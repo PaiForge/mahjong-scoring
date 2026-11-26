@@ -7,7 +7,7 @@ import {
 } from "@mahjong-scoring/features/leaderboard/boards";
 import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
 
-import { LEADERBOARD_CACHE_TAG } from "../cache-tags";
+import { LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag } from "../cache-tags";
 import type { RankedLeaderboardRow } from "../db/leaderboard-queries";
 import { logExternalError } from "../log-error";
 import {
@@ -68,7 +68,10 @@ function getCachedRanking(
       String(offset),
       String(limit),
     ],
-    { revalidate: REVALIDATE_SECONDS, tags: [LEADERBOARD_CACHE_TAG] },
+    {
+      revalidate: REVALIDATE_SECONDS,
+      tags: [LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag(board)],
+    },
   )();
 }
 
