@@ -24,7 +24,7 @@ const jaYaku: Readonly<Record<string, string>> = jaMessages.agariScore.yaku;
  * - `YAKU_HAN_ENTRIES` の役名（翻数の表）
  * - ライブラリの役名を日本語にした表（`SCORE_YAKU_NAME_MAP`）のうち、出題に出ない
  *   状況役（海底・河底・嶺上・槍槓 等）を除いたもの
- * - 役ではない加算: ドラ（`build-question.ts` の `DORA_NAME`）・裏ドラ（`reconciler.ts`）
+ * - 役ではない加算: ドラ・裏ドラ（core の `core/yaku-names.ts` の `DORA_NAME`・`URA_DORA_NAME`）
  * - 内訳の並べ替えが読み替える名前: 場風牌・自風牌・連風牌（`YAKUHAI_ALIASES`）・
  *   ダブル立直（`POSITION_ALIASES`。出題をやめる前に保存された内訳に残る）
  */
