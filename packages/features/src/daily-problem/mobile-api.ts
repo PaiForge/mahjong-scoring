@@ -7,6 +7,7 @@ import {
 import type { AgariProblemPayload } from "@mahjong-scoring/core";
 
 import type { DailyAnswerDetail } from "./answer-detail";
+import { createCodeGuard } from "../mobile-api-parse";
 
 /**
  * アプリ向けの本日の問題の API の契約
@@ -120,16 +121,10 @@ export const MOBILE_DAILY_PROBLEM_ERROR_CODES = [
 export type MobileDailyProblemErrorCode =
   (typeof MOBILE_DAILY_PROBLEM_ERROR_CODES)[number];
 
-const dailyProblemErrorCodeSet: ReadonlySet<string> = new Set(
+/** 値が本日の問題の API 固有の失敗の理由かを判定する型ガード */
+export const isMobileDailyProblemErrorCode = createCodeGuard(
   MOBILE_DAILY_PROBLEM_ERROR_CODES,
 );
-
-/** 値が本日の問題の API 固有の失敗の理由かを判定する型ガード */
-export function isMobileDailyProblemErrorCode(
-  value: unknown,
-): value is MobileDailyProblemErrorCode {
-  return typeof value === "string" && dailyProblemErrorCodeSet.has(value);
-}
 
 /**
  * 日付キーの形（JST の `YYYY-MM-DD`）のスキーマ
