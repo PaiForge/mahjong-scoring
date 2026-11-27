@@ -18,13 +18,9 @@ import {
 } from "../notifications/queries";
 import { parsePageParam } from "../pagination";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { parseMobileBody } from "./request";
-import {
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { mobileJson, mobileServerError } from "./response";
 
 /** 既読化の本文の上限。UUID 1 つの `{"id":"…"}` が収まれば足りる */
 const READ_BODY_MAX_BYTES = 256;
@@ -69,9 +65,11 @@ function mobileNotificationOf(item: NotificationListItem): MobileNotification {
 export async function handleReadNotifications(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readMobileNotifications");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "readMobileNotifications",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const page = parsePageParam(
     new URL(request.url).searchParams.get("page") ?? undefined,
   );
@@ -109,9 +107,11 @@ export async function handleReadNotifications(
 export async function handleMarkNotificationsRead(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "markNotificationsRead");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "markNotificationsRead",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const body = await parseMobileBody(
     request,
     readBodySchema,

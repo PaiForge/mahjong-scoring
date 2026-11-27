@@ -17,7 +17,7 @@ import { getProfileCardByUserId } from "../db/queries";
 import { getUserRankSlugs } from "../db/rank-queries";
 import { countUnreadNotifications } from "../notifications/queries";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import {
   mobileJson,
   mobileServerError,
@@ -40,9 +40,8 @@ import {
 export async function handleReadMypage(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readMobileMypage");
+  const auth = await authorizeMobileProfileRequest(request, "readMobileMypage");
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const userId = auth.user.id;
   try {
     const now = new Date();
