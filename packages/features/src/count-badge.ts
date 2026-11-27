@@ -6,7 +6,7 @@
  */
 
 /** これを超える件数は「99+」にまとめる（バッジが件数で横に伸びないように） */
-const MAX_BADGE_COUNT = 99;
+const COUNT_BADGE_CAP = 99;
 
 /**
  * 件数をバッジに出す文字にする
@@ -18,7 +18,7 @@ const MAX_BADGE_COUNT = 99;
  * @param count - 出す件数
  */
 export function countBadgeLabel(count: number): string {
-  return count > MAX_BADGE_COUNT
-    ? `${String(MAX_BADGE_COUNT)}+`
+  return count > COUNT_BADGE_CAP
+    ? `${String(COUNT_BADGE_CAP)}+`
     : String(count);
 }

@@ -209,7 +209,7 @@ export function glossaryTermPreview(
 }
 
 /** 例示牌を 1 段小さい牌にする枚数（この枚数以上で小さくする） */
-const MANY_TILES_THRESHOLD = 7;
+const SMALL_TILE_MIN_COUNT = 7;
 
 /**
  * 用語の例示牌に使う牌の大きさを返す
@@ -223,5 +223,5 @@ const MANY_TILES_THRESHOLD = 7;
  * @param tileCount - 例に並べる牌の枚数
  */
 export function glossaryExampleTileSize(tileCount: number): "xs" | "sm" {
-  return tileCount >= MANY_TILES_THRESHOLD ? "xs" : "sm";
+  return tileCount >= SMALL_TILE_MIN_COUNT ? "xs" : "sm";
 }
