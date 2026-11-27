@@ -10,8 +10,8 @@ import {
 } from "@mahjong-scoring/features/notifications/message";
 import type { MobileNotification } from "@mahjong-scoring/features/notifications/mobile-api";
 import {
-  NotificationType,
-  isNotificationType,
+  notificationAppearance,
+  type NotificationAppearance,
 } from "@mahjong-scoring/features/notifications/types";
 
 import {
@@ -245,69 +245,53 @@ function StaticRow({
   );
 }
 
-/** 種別のアイコンの見た目 */
-interface Appearance {
-  readonly icon: (color: string) => ReactNode;
-  readonly border: string;
-  readonly background: string;
-  readonly foreground: string;
-}
-
-const NEUTRAL: Appearance = {
-  icon: (color) => <ClockIcon size={16} color={color} />,
-  border: colors.surface300,
-  background: colors.surface50,
-  foreground: colors.surface600,
-};
-
-/** 良い知らせ（購入・付与）の色 */
-const GOOD_NEWS: Omit<Appearance, "icon"> = {
-  border: colors.success,
-  background: colors.successSubtle,
-  foreground: colors.successStrong,
-};
-
-/**
- * 種別の見た目（web の `NotificationTypeIcon` と同じ対応）。良い知らせは緑
- * （購入はチェック、運営からの付与はプレゼント）、期限切れは時計、取り消しは赤のバツ。登録に
- * 無い種別は期限切れと同じ中立の時計
- */
-function appearanceOf(type: string): Appearance {
-  if (!isNotificationType(type)) return NEUTRAL;
-  switch (type) {
-    case NotificationType.PurchaseCompleted:
-      return {
-        ...GOOD_NEWS,
-        icon: (color) => <CheckIcon size={16} color={color} />,
-      };
-    case NotificationType.BenefitGranted:
-      return {
-        ...GOOD_NEWS,
-        icon: (color) => <GiftIcon size={16} color={color} />,
-      };
-    case NotificationType.PurchaseRevoked:
-    case NotificationType.BenefitGrantRevoked:
-      return {
-        icon: (color) => <CloseIcon size={16} color={color} />,
-        border: colors.destructive,
-        background: colors.destructiveSubtle,
-        foreground: colors.destructive,
-      };
-    case NotificationType.PlanExpired:
-      return NEUTRAL;
-    default: {
-      const exhaustive: never = type;
-      return exhaustive;
+/** 見た目の系統ごとの色の組（丸の枠・地・記号） */
+const TONE_COLORS: Readonly<
+  Record<
+    NotificationAppearance["tone"],
+    {
+      readonly border: string;
+      readonly background: string;
+      readonly foreground: string;
     }
-  }
-}
+  >
+> = {
+  good: {
+    border: colors.success,
+    background: colors.successSubtle,
+    foreground: colors.successStrong,
+  },
+  revoked: {
+    border: colors.destructive,
+    background: colors.destructiveSubtle,
+    foreground: colors.destructive,
+  },
+  neutral: {
+    border: colors.surface300,
+    background: colors.surface50,
+    foreground: colors.surface600,
+  },
+};
+
+/** 記号ごとのアイコンの描き方（色は系統の記号の色を受け取る） */
+const ICONS: Readonly<
+  Record<NotificationAppearance["icon"], (color: string) => ReactNode>
+> = {
+  check: (color) => <CheckIcon size={16} color={color} />,
+  gift: (color) => <GiftIcon size={16} color={color} />,
+  close: (color) => <CloseIcon size={16} color={color} />,
+  clock: (color) => <ClockIcon size={16} color={color} />,
+};
 
 /**
  * 行頭の種別のアイコン（web の `NotificationTypeIcon`）。装飾なので読み上げない
- * （文面が内容を持つ）。丸の 2px の枠は状態の印（面の枠ではない）
+ * （文面が内容を持つ）。丸の 2px の枠は状態の印（面の枠ではない）。種別ごとの
+ * 見た目は web と共有の `notificationAppearance` が決め、ここは色とアイコンを当てるだけ
  */
 function NotificationTypeIcon({ type }: { readonly type: string }) {
-  const { icon, border, background, foreground } = appearanceOf(type);
+  const appearance = notificationAppearance(type);
+  const { border, background, foreground } = TONE_COLORS[appearance.tone];
+  const icon = ICONS[appearance.icon];
   return (
     <View
       accessibilityElementsHidden
