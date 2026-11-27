@@ -11,6 +11,7 @@ import {
 } from "@mahjong-scoring/features/my-record/period";
 import { resolveRequestedBoard } from "@mahjong-scoring/features/my-record/requested-board";
 import {
+  ATTEMPT_TABLE_DISPLAY_LIMIT,
   buildChartData,
   AVG_SCORE_FRACTION_DIGITS,
   computeStatsComparison,
@@ -44,9 +45,6 @@ import { useMypageRead } from "../../../../mypage/use-mypage-read";
 import { useGoToTab } from "../../../../hooks/use-go-to-tab";
 import { useOpenFromModal } from "../../../../hooks/use-open-from-modal";
 import { usePullToRefresh } from "../../../../components/screen-refresh";
-
-/** 直近の履歴に並べる件数（web と同じ） */
-const TABLE_DISPLAY_LIMIT = 5;
 
 /** 全履歴のパス */
 const RESULTS_PATH = "/mypage/challenges/results";
@@ -246,7 +244,7 @@ function Records({
         <View style={styles.block}>
           <Text style={styles.blockTitle}>{t("recentHistory")}</Text>
           <AttemptTable
-            attempts={current.slice(0, TABLE_DISPLAY_LIMIT)}
+            attempts={current.slice(0, ATTEMPT_TABLE_DISPLAY_LIMIT)}
             emptyMessage={t("noData")}
             headers={{
               date: t("tableDate"),
@@ -254,7 +252,7 @@ function Records({
               incorrectAnswers: t("tableIncorrectAnswers"),
             }}
           />
-          {current.length > TABLE_DISPLAY_LIMIT && (
+          {current.length > ATTEMPT_TABLE_DISPLAY_LIMIT && (
             <View style={styles.center}>
               <TextLink
                 testID="my-record-view-all"

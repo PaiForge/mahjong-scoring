@@ -203,12 +203,21 @@ export function aggregateByDay(
 }
 
 /**
+ * マイレコードの直近の履歴の表に並べる件数
+ * 履歴表の表示件数
+ *
+ * これより多ければ表の下に全履歴への導線を出す。web とモバイルのマイレコードが
+ * 同じ件数で切るためにここに置く。
+ */
+export const ATTEMPT_TABLE_DISPLAY_LIMIT = 5;
+
+/**
  * チャレンジ配列からテーブル表示用の行データを生成する
  * テーブル行変換
  */
 export function toAttemptRows(
   attempts: readonly ChallengeAttempt[],
-  limit = 5,
+  limit = ATTEMPT_TABLE_DISPLAY_LIMIT,
   locale: SupportedLocale,
 ): AttemptRow[] {
   return attempts.slice(0, limit).map((s) => ({

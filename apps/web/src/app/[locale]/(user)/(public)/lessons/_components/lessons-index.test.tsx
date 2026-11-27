@@ -12,11 +12,7 @@ import {
 import { rankBySlug } from "@mahjong-scoring/features/ranks/registry";
 
 import type { ChapterRowData } from "./chapter-row";
-import {
-  LessonsIndex,
-  publishedLessonSlugs,
-  resolveRankFilter,
-} from "./lessons-index";
+import { LessonsIndex, publishedLessonSlugs } from "./lessons-index";
 
 const { mockGetCompleted } = vi.hoisted(() => ({
   mockGetCompleted: vi.fn<() => Promise<string[]>>(),
@@ -191,16 +187,5 @@ describe("LessonsIndex（?rank= で絞った目次）", () => {
     setSearchParams("rank=no-such-rank");
     const { container } = renderIndex();
     expect(container.querySelectorAll("li")).toHaveLength(CURRICULUM.length);
-  });
-});
-
-describe("resolveRankFilter", () => {
-  it("rank が無ければ絞らない", () => {
-    expect(resolveRankFilter(null)).toBeUndefined();
-  });
-
-  it("前提レッスンを持つ級だけを返す", () => {
-    expect(resolveRankFilter("kyu-4")?.slug).toBe("kyu-4");
-    expect(resolveRankFilter("no-such-rank")).toBeUndefined();
   });
 });

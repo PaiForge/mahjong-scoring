@@ -1,3 +1,4 @@
+import { manganNoteKeyOf } from "@mahjong-scoring/features/lessons/mangan-note-key";
 import { formatLessonPoints } from "@mahjong-scoring/features/lessons/quiz-labels";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
@@ -94,11 +95,6 @@ function ManganTableShell({
   );
 }
 
-/** nameKey から manganScoreTable 名前空間の備考キーを導出する */
-function noteKeyOf(nameKey: string): string {
-  return `note${nameKey.charAt(0).toUpperCase()}${nameKey.slice(1)}`;
-}
-
 const SCORE_COLUMNS: readonly ManganTableColumn[] = [
   { headerKey: "colScore", align: "right", tone: "strong" },
   { headerKey: "colNote", align: "left", tone: "muted", flex: 1.3 },
@@ -116,7 +112,7 @@ export function ManganScoreTable({ role }: { readonly role: Role }) {
       columns={SCORE_COLUMNS}
       renderCells={(row, t, locale) => [
         formatLessonPoints(role === "ko" ? row.ronKo : row.ronOya, locale),
-        t(noteKeyOf(row.nameKey)),
+        t(manganNoteKeyOf(row.nameKey)),
       ]}
     />
   );

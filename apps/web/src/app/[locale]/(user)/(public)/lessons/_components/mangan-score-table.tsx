@@ -1,16 +1,12 @@
 import type { Role } from "@mahjong-scoring/core";
 
+import { manganNoteKeyOf } from "@mahjong-scoring/features/lessons/mangan-note-key";
 import { formatLessonPoints } from "@mahjong-scoring/features/lessons/quiz-labels";
 import { ManganTableShell, type ManganTableColumn } from "./mangan-table-shell";
 
 interface ManganScoreTableProps {
   /** 子・親のどちらの点数を表示するか */
   readonly role: Role;
-}
-
-/** nameKey から manganScoreTable 名前空間の備考キーを導出する */
-function noteKeyOf(nameKey: string): string {
-  return `note${nameKey.charAt(0).toUpperCase()}${nameKey.slice(1)}`;
 }
 
 const COLUMNS: readonly ManganTableColumn[] = [
@@ -37,7 +33,7 @@ export function ManganScoreTable({ role }: ManganScoreTableProps) {
       columns={COLUMNS}
       renderCells={(row, t, locale) => [
         formatLessonPoints(role === "ko" ? row.ronKo : row.ronOya, locale),
-        t(noteKeyOf(row.nameKey)),
+        t(manganNoteKeyOf(row.nameKey)),
       ]}
     />
   );
