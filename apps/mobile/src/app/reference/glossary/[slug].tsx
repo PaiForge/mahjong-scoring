@@ -19,6 +19,7 @@ import {
   type GlossaryTermExample,
 } from "@mahjong-scoring/features/glossary/types";
 import {
+  glossaryExampleTileSize,
   glossaryTermViewBySlug,
   glossaryTermViews,
   type GlossaryTermView,
@@ -40,9 +41,6 @@ import { useAppLocale } from "../../../lib/use-app-locale";
 import { ExampleCard } from "../../../lessons/components/example-card";
 import { MentsuSet, TileSet } from "../../../lessons/components/tile-row";
 import { TermLinkList } from "../../../reference/term-link-list";
-
-/** 7 枚以上並べる例（面子手・七対子など）は 1 段小さい牌にする（web と同じ） */
-const MANY_TILES_THRESHOLD = 7;
 
 /**
  * 用語
@@ -183,7 +181,7 @@ function TermExample({ example }: { readonly example: GlossaryTermExample }) {
         ) : (
           <TileSet
             tiles={example.tiles}
-            size={example.tiles.length >= MANY_TILES_THRESHOLD ? "xs" : "sm"}
+            size={glossaryExampleTileSize(example.tiles.length)}
           />
         )}
       </ScrollView>

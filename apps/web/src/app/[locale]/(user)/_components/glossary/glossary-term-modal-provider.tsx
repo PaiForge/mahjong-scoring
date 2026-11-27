@@ -12,7 +12,10 @@ import {
 import { MentsuSet } from "@/app/[locale]/(user)/_components/mentsu-set";
 import { TileSet } from "@/app/[locale]/(user)/_components/tile-set";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
-import type { GlossaryTermPreview } from "@mahjong-scoring/features/glossary/views";
+import {
+  glossaryExampleTileSize,
+  type GlossaryTermPreview,
+} from "@mahjong-scoring/features/glossary/views";
 import {
   PREFERENCE_ANCHORS,
   preferencesHref,
@@ -51,9 +54,6 @@ interface GlossaryTermModalProviderProps {
   readonly closeLabel: string;
   readonly children: ReactNode;
 }
-
-/** 7 枚以上並べる例は 1 段小さい牌にする（モーダルの幅に収めるため） */
-const MANY_TILES_THRESHOLD = 7;
 
 /**
  * 配下の用語リンクが共有する 1 枚のモーダル
@@ -139,11 +139,7 @@ export function GlossaryTermModalProvider({
                 ) : (
                   <TileSet
                     tiles={active.example.tiles}
-                    size={
-                      active.example.tiles.length >= MANY_TILES_THRESHOLD
-                        ? "xs"
-                        : "sm"
-                    }
+                    size={glossaryExampleTileSize(active.example.tiles.length)}
                   />
                 )}
               </div>

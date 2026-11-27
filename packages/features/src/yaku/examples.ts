@@ -1,5 +1,11 @@
-import { YAKUHAI_ENTRY_NAME } from "@mahjong-scoring/core";
-import type { WinType } from "@mahjong-scoring/core";
+import {
+  YAKUHAI_ENTRY_NAME,
+  YAKU_HAN_ENTRIES,
+  groupYakuHanEntriesByMenzenHan,
+} from "@mahjong-scoring/core";
+import type { WinType, YakuHanEntry } from "@mahjong-scoring/core";
+
+import { matchesNakiFilter, type NakiFilter } from "./naki-kind";
 
 /**
  * 役チートシート用の例示手牌（Extended MPSZ 記法）
@@ -305,6 +311,29 @@ export function hasYakuCheatsheetEntry(yakuName: string): boolean {
   return (
     !YAKU_CHEATSHEET_EXCLUDED.has(yakuName) &&
     YAKU_EXAMPLES[yakuName] !== undefined
+  );
+}
+
+/**
+ * 早見表に載せる役を、鳴きの絞り込みを掛けて門前翻数ごとにまとめる
+ * 早見表の翻数別グループ
+ *
+ * 載せるのは {@link hasYakuCheatsheetEntry} が真の役（状況役と例の無い役を除く）
+ * のうち、絞り込みに当てはまるものだけ。絞り込みに当てはまる役が 1 つも無い翻数は、
+ * まとまりごと出さない。web とモバイルの早見表が同じ役を同じまとまりで出すために
+ * ここに置く（例示手牌を束ねる・カードを描くのは各アプリ）。
+ *
+ * @param filter - 選択中の鳴きの絞り込み
+ */
+export function groupCheatsheetYakuByMenzenHan(filter: NakiFilter): readonly {
+  readonly han: number;
+  readonly entries: readonly YakuHanEntry[];
+}[] {
+  return groupYakuHanEntriesByMenzenHan(
+    YAKU_HAN_ENTRIES.filter(
+      (entry) =>
+        hasYakuCheatsheetEntry(entry.name) && matchesNakiFilter(filter, entry),
+    ),
   );
 }
 

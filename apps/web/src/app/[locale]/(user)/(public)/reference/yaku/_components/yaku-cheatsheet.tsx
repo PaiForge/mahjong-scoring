@@ -2,11 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import {
-  YAKU_HAN_ENTRIES,
-  groupYakuHanEntriesByMenzenHan,
-  isKuisagariEntry,
-} from "@mahjong-scoring/core";
+import { isKuisagariEntry } from "@mahjong-scoring/core";
 import type { YakuHanEntry } from "@mahjong-scoring/core";
 import { yakuHanLabel } from "@mahjong-scoring/features/yaku/yaku-han-label";
 import { YAKU_TO_KEY } from "@mahjong-scoring/features/yaku/yaku-labels";
@@ -19,7 +15,7 @@ import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { ToggleGroup } from "@/app/[locale]/(user)/_components/toggle-group";
 import {
   YAKU_EXAMPLES,
-  hasYakuCheatsheetEntry,
+  groupCheatsheetYakuByMenzenHan,
 } from "@mahjong-scoring/features/yaku/examples";
 import type { YakuExampleSet } from "@mahjong-scoring/features/yaku/examples";
 import { YakuExampleList } from "./yaku-example-list";
@@ -28,7 +24,6 @@ import { adIndexAfterGroup } from "@mahjong-scoring/features/ads/spacing";
 import {
   ALL_NAKI_KINDS,
   NAKI_FILTER_OPTIONS,
-  matchesNakiFilter,
   type NakiFilter,
 } from "@mahjong-scoring/features/yaku/naki-kind";
 
@@ -39,20 +34,15 @@ interface YakuCheatItem {
 }
 
 /**
- * チートシートに載せる役（除外役・例未定義を除く）を門前翻数ごとにグループ化する
+ * チートシートに載せる役を門前翻数ごとにまとめ、例示手牌を束ねる
  *
- * 絞り込みに当てはまる役が 1 つも無い翻数は、まとまりごと出さない。
+ * 載せる役とまとまり方は `groupCheatsheetYakuByMenzenHan`（モバイルと共有）が決める。
  */
 function groupByMenzenHan(filter: NakiFilter): readonly {
   readonly han: number;
   readonly items: readonly YakuCheatItem[];
 }[] {
-  const groups = groupYakuHanEntriesByMenzenHan(
-    YAKU_HAN_ENTRIES.filter(
-      (entry) =>
-        hasYakuCheatsheetEntry(entry.name) && matchesNakiFilter(filter, entry),
-    ),
-  );
+  const groups = groupCheatsheetYakuByMenzenHan(filter);
   return groups.map(({ han, entries }) => ({
     han,
     items: entries.map((entry) => ({

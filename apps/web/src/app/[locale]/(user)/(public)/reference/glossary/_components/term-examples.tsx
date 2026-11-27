@@ -5,16 +5,11 @@ import { MentsuSet } from "@/app/[locale]/(user)/_components/mentsu-set";
 import { TileSet } from "@/app/[locale]/(user)/_components/tile-set";
 import { isMentsuExample } from "@mahjong-scoring/features/glossary/types";
 import type { GlossaryTermExample } from "@mahjong-scoring/features/glossary/types";
+import { glossaryExampleTileSize } from "@mahjong-scoring/features/glossary/views";
 
 interface TermExamplesProps {
   readonly examples: readonly GlossaryTermExample[];
 }
-
-/**
- * 7 枚以上並べる例（面子手・七対子など）は 1 段小さい牌にする。
- * それでも狭い画面では収まらないため、外側で横スクロールさせる。
- */
-const MANY_TILES_THRESHOLD = 7;
 
 /**
  * 用語の例示牌
@@ -37,9 +32,7 @@ export async function TermExamples({ examples }: TermExamplesProps) {
             ) : (
               <TileSet
                 tiles={example.tiles}
-                size={
-                  example.tiles.length >= MANY_TILES_THRESHOLD ? "xs" : "sm"
-                }
+                size={glossaryExampleTileSize(example.tiles.length)}
               />
             )}
           </div>

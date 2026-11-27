@@ -8,7 +8,10 @@ import {
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { glossaryTermPreview } from "@mahjong-scoring/features/glossary/views";
+import {
+  glossaryExampleTileSize,
+  glossaryTermPreview,
+} from "@mahjong-scoring/features/glossary/views";
 import {
   PREFERENCE_ANCHORS,
   preferencesItemHref,
@@ -19,9 +22,6 @@ import { TextLink } from "../components/text-link";
 import { linkStyles } from "../lib/link-styles";
 import { colors } from "../lib/theme";
 import { MentsuSet, TileSet } from "../lessons/components/tile-row";
-
-/** 7 枚以上並べる例は 1 段小さい牌にする（シートの幅に収めるため） */
-const MANY_TILES_THRESHOLD = 7;
 
 /** slug の用語のシートを開く。未知の slug なら何もしない */
 type OpenTerm = (slug: string) => void;
@@ -106,11 +106,7 @@ export function TermSheetProvider({
                 ) : (
                   <TileSet
                     tiles={active.example.tiles}
-                    size={
-                      active.example.tiles.length >= MANY_TILES_THRESHOLD
-                        ? "xs"
-                        : "sm"
-                    }
+                    size={glossaryExampleTileSize(active.example.tiles.length)}
                   />
                 )}
               </ScrollView>

@@ -3,8 +3,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
 import {
-  YAKU_HAN_ENTRIES,
-  groupYakuHanEntriesByMenzenHan,
   isKuisagariEntry,
   parseHais,
   parseTehai,
@@ -12,7 +10,7 @@ import {
 } from "@mahjong-scoring/core";
 import {
   YAKU_EXAMPLES,
-  hasYakuCheatsheetEntry,
+  groupCheatsheetYakuByMenzenHan,
   type YakuExampleHand,
   type YakuExampleSet,
 } from "@mahjong-scoring/features/yaku/examples";
@@ -21,7 +19,6 @@ import { yakuHanLabel } from "@mahjong-scoring/features/yaku/yaku-han-label";
 import {
   ALL_NAKI_KINDS,
   NAKI_FILTER_OPTIONS,
-  matchesNakiFilter,
   type NakiFilter,
 } from "@mahjong-scoring/features/yaku/naki-kind";
 
@@ -32,20 +29,6 @@ import { FilterChips } from "../components/filter-chips";
 import { useFocusAnchor } from "../components/scroll-into-view";
 import { SectionTitle } from "../components/section-title";
 import { colors } from "../lib/theme";
-
-/**
- * 早見表に載せる役（除外役・例未定義を除く）を門前翻数ごとにまとめる
- *
- * 絞り込みに当てはまる役が 1 つも無い翻数は、まとまりごと出さない。
- */
-function groupByMenzenHan(filter: NakiFilter) {
-  return groupYakuHanEntriesByMenzenHan(
-    YAKU_HAN_ENTRIES.filter(
-      (entry) =>
-        hasYakuCheatsheetEntry(entry.name) && matchesNakiFilter(filter, entry),
-    ),
-  );
-}
 
 /**
  * 役の早見表（翻数別の一覧。web の `YakuCheatsheet`）
@@ -120,53 +103,55 @@ export function YakuCheatsheet({
           accessibilityLabel={t("nakiFilterLabel")}
         />
       )}
-      {groupByMenzenHan(nakiFilter).map(({ han, entries }, groupIndex) => {
-        const adIndex = adIndexAfterGroup(groupIndex);
-        const ad = adIndex === undefined ? undefined : ads[adIndex];
-        return (
-          <View key={han} style={styles.group}>
-            <SectionTitle>{yakuHanLabel(han, t)}</SectionTitle>
-            <View style={styles.cards}>
-              {entries.map((entry) => {
-                const isFocused = entry.name === focusedYakuName;
-                const card = (
-                  <AccordionCard
-                    key={entry.name}
-                    defaultOpen={isFocused}
-                    title={
-                      <View style={styles.title}>
-                        <Text style={styles.name}>
-                          {/* 例: yakuNames.honitsu（core の「混一色」） */}
-                          {yakuLabel(entry.name, tYakuNames)}
-                        </Text>
-                        {markedYakuNames?.includes(entry.name) === true && (
-                          <Chip tone="primary">{t("inThisHand")}</Chip>
-                        )}
-                      </View>
-                    }
-                    trailing={nakiLabel(entry)}
-                  >
-                    <YakuExampleList examples={YAKU_EXAMPLES[entry.name]} />
-                  </AccordionCard>
-                );
-                return isFocused ? (
-                  <View
-                    key={entry.name}
-                    ref={focusAnchor.ref}
-                    onLayout={focusAnchor.onLayout}
-                    collapsable={false}
-                  >
-                    {card}
-                  </View>
-                ) : (
-                  card
-                );
-              })}
-              {ad}
+      {groupCheatsheetYakuByMenzenHan(nakiFilter).map(
+        ({ han, entries }, groupIndex) => {
+          const adIndex = adIndexAfterGroup(groupIndex);
+          const ad = adIndex === undefined ? undefined : ads[adIndex];
+          return (
+            <View key={han} style={styles.group}>
+              <SectionTitle>{yakuHanLabel(han, t)}</SectionTitle>
+              <View style={styles.cards}>
+                {entries.map((entry) => {
+                  const isFocused = entry.name === focusedYakuName;
+                  const card = (
+                    <AccordionCard
+                      key={entry.name}
+                      defaultOpen={isFocused}
+                      title={
+                        <View style={styles.title}>
+                          <Text style={styles.name}>
+                            {/* 例: yakuNames.honitsu（core の「混一色」） */}
+                            {yakuLabel(entry.name, tYakuNames)}
+                          </Text>
+                          {markedYakuNames?.includes(entry.name) === true && (
+                            <Chip tone="primary">{t("inThisHand")}</Chip>
+                          )}
+                        </View>
+                      }
+                      trailing={nakiLabel(entry)}
+                    >
+                      <YakuExampleList examples={YAKU_EXAMPLES[entry.name]} />
+                    </AccordionCard>
+                  );
+                  return isFocused ? (
+                    <View
+                      key={entry.name}
+                      ref={focusAnchor.ref}
+                      onLayout={focusAnchor.onLayout}
+                      collapsable={false}
+                    >
+                      {card}
+                    </View>
+                  ) : (
+                    card
+                  );
+                })}
+                {ad}
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        },
+      )}
     </View>
   );
 }

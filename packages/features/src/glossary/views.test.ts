@@ -7,6 +7,7 @@ import { HaiKind } from "@mahjong-scoring/core";
 import { exampleMinkan, exampleMinkou } from "../board/example-mentsu";
 import { GLOSSARY_TERM_SLUGS } from "./registry";
 import {
+  glossaryExampleTileSize,
   glossaryTermPreview,
   glossaryTermViewBySlug,
   glossaryTermViews,
@@ -147,5 +148,16 @@ describe("glossaryTermPreview", () => {
 
   it("未知の slug は undefined（呼び出し側は素のテキストに戻す）", () => {
     expect(glossaryTermPreview("no-such-term", jaGlossary)).toBeUndefined();
+  });
+});
+
+describe("glossaryExampleTileSize", () => {
+  it("6 枚までの例はふつうの大きさの牌で並べる", () => {
+    expect(glossaryExampleTileSize(6)).toBe("sm");
+  });
+
+  it("7 枚以上の例は 1 段小さい牌で並べる", () => {
+    expect(glossaryExampleTileSize(7)).toBe("xs");
+    expect(glossaryExampleTileSize(14)).toBe("xs");
   });
 });
