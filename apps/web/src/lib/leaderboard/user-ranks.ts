@@ -9,7 +9,7 @@ import {
   type PracticeBoard,
 } from "@mahjong-scoring/features/practice-menu-types";
 
-import { LEADERBOARD_CACHE_TAG } from "../cache-tags";
+import { LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag } from "../cache-tags";
 import { logExternalError } from "../log-error";
 
 import { getQueriesForPeriod } from "./period-queries";
@@ -63,7 +63,10 @@ export async function getUserRanks(
           return row?.rank;
         },
         ["user-rank", userId, cacheKey, practiceBoardKey(board)],
-        { revalidate: REVALIDATE_SECONDS, tags: [LEADERBOARD_CACHE_TAG] },
+        {
+          revalidate: REVALIDATE_SECONDS,
+          tags: [LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag(board)],
+        },
       )();
       return rank === undefined ? undefined : { ...board, rank };
     } catch (error) {

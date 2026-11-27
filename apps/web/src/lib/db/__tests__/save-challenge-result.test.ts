@@ -56,6 +56,20 @@ const validInput: ChallengeResultInput = {
   timeTaken: 45,
 };
 
+/** ヒートマップのタグを捨てた呼び出しだけ */
+function heatmapRevalidations(): unknown[][] {
+  return mockRevalidateTag.mock.calls.filter(
+    ([tag]) => typeof tag === "string" && tag.startsWith("exp-heatmap:"),
+  );
+}
+
+/** ランキングのタグを捨てた呼び出しだけ */
+function leaderboardRevalidations(): unknown[][] {
+  return mockRevalidateTag.mock.calls.filter(
+    ([tag]) => typeof tag === "string" && tag.startsWith("leaderboard"),
+  );
+}
+
 describe("saveChallengeResult", () => {
   let insertCallCount: number;
 
@@ -197,7 +211,7 @@ describe("saveChallengeResult", () => {
 
       await saveChallengeResult(validInput);
 
-      expect(mockRevalidateTag).toHaveBeenCalledTimes(1);
+      expect(heatmapRevalidations()).toHaveLength(1);
       expect(mockRevalidateTag).toHaveBeenCalledWith("exp-heatmap:user-123", {
         expire: 0,
       });
@@ -208,7 +222,7 @@ describe("saveChallengeResult", () => {
 
       await saveChallengeResult(validInput);
 
-      expect(mockRevalidateTag).not.toHaveBeenCalled();
+      expect(heatmapRevalidations()).toHaveLength(0);
     });
 
     it("calls revalidateTag only once per save when EXP is granted", async () => {
@@ -222,13 +236,13 @@ describe("saveChallengeResult", () => {
 
       await saveChallengeResult(validInput);
 
-      expect(mockRevalidateTag).toHaveBeenCalledTimes(1);
+      expect(heatmapRevalidations()).toHaveLength(1);
     });
 
     it("calls revalidateTag AFTER db.transaction resolves (not inside)", async () => {
       const order: string[] = [];
-      mockRevalidateTag.mockImplementation(() => {
-        order.push("revalidateTag");
+      mockRevalidateTag.mockImplementation((tag: string) => {
+        if (tag.startsWith("exp-heatmap:")) order.push("revalidateTag");
       });
       mockGrantChallengeExp.mockImplementationOnce(async () => {
         order.push("grantChallengeExp");
@@ -261,6 +275,45 @@ describe("saveChallengeResult", () => {
       expect(revalidateIdx).toBeGreaterThan(-1);
       expect(grantIdx).toBeLessThan(txCommitIdx);
       expect(revalidateIdx).toBeGreaterThan(txCommitIdx);
+    });
+  });
+
+  describe("leaderboard cache invalidation", () => {
+    it("expires the saved board's leaderboard cache so the next read is fresh", async () => {
+      await saveChallengeResult(validInput);
+
+      expect(leaderboardRevalidations()).toEqual([
+        ["leaderboard:jantou_fu:default", { expire: 0 }],
+      ]);
+    });
+
+    it("leaves other boards' caches alone", async () => {
+      await saveChallengeResult({
+        ...validInput,
+        menuType: "total_fu",
+        leaderboardKey: "all",
+      });
+
+      expect(leaderboardRevalidations()).toEqual([
+        ["leaderboard:total_fu:all", { expire: 0 }],
+      ]);
+    });
+
+    it("does not touch the leaderboard cache for a variant that is not ranked", async () => {
+      await saveChallengeResult({
+        ...validInput,
+        menuType: "total_fu",
+        leaderboardKey: "up_to_40",
+      });
+
+      expect(leaderboardRevalidations()).toHaveLength(0);
+    });
+
+    it("does not touch the leaderboard cache when the transaction fails", async () => {
+      mockTransaction.mockRejectedValue(new Error("DB connection lost"));
+
+      await expect(saveChallengeResult(validInput)).rejects.toThrow();
+      expect(leaderboardRevalidations()).toHaveLength(0);
     });
   });
 
