@@ -50,7 +50,11 @@ vi.mock("./app-usage", () => ({
 
 import { _resetStore } from "../rate-limit-ip";
 
-import { authorizeMobileRequest, readBearerToken } from "./auth";
+import {
+  authorizeMobileProfileRequest,
+  authorizeMobileRequest,
+  readBearerToken,
+} from "./auth";
 
 const LIMIT = { maxRequests: 2, windowMs: 60_000 };
 
@@ -432,5 +436,92 @@ describe("authorizeMobileRequest", () => {
 
       expect(mockRecordAppUsage).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("authorizeMobileProfileRequest", () => {
+  it("ユーザー名を決めたプロフィールがあれば通し、ユーザーとプロフィールを返す", async () => {
+    activeUser();
+
+    const result = await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      user: { id: "user-1", provider: "apple" },
+      profile: { username: "alice" },
+    });
+  });
+
+  it("プロフィール未作成（ユーザー名を決める前）は 409 usernameRequired で弾く", async () => {
+    activeUser();
+    mockGetProfileCore.mockResolvedValue(undefined);
+
+    const result = await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+    );
+
+    expect(result.ok).toBe(false);
+    const response = result.ok === false ? result.response : undefined;
+    expect(response?.status).toBe(409);
+    await expect(response?.json()).resolves.toEqual({
+      error: "usernameRequired",
+    });
+  });
+
+  it("認証に失敗したら、ユーザー名の確認より先にその応答をそのまま返す", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: null },
+      error: { name: "AuthApiError", status: 403 },
+    });
+    mockGetProfileCore.mockResolvedValue(undefined);
+
+    const result = await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+    );
+
+    const response = result.ok === false ? result.response : undefined;
+    expect(response?.status).toBe(401);
+    await expect(response?.json()).resolves.toEqual({ error: "unauthorized" });
+  });
+
+  it("回数の上限を超えたら、ユーザー名の確認より先に 429 を返す", async () => {
+    activeUser();
+    mockGetProfileCore.mockResolvedValue(undefined);
+    const options = { config: { maxRequests: 1, windowMs: 60_000 } };
+
+    await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+      options,
+    );
+    const result = await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+      options,
+    );
+
+    expect(result.ok === false && result.response.status).toBe(429);
+  });
+
+  it("options をそのまま渡す（BAN の知らせは BAN 中でも通す）", async () => {
+    activeUser();
+    mockGetProfileCore.mockResolvedValue({
+      username: "alice",
+      bannedAt: new Date(),
+      deletedAt: null,
+    });
+
+    const result = await authorizeMobileProfileRequest(
+      withToken(),
+      "readMobileAccount",
+      { forBanNotice: true },
+    );
+
+    expect(result.ok).toBe(true);
   });
 });

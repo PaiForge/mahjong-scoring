@@ -12,23 +12,9 @@ import { APPLE_APP_BUNDLE_ID } from "@mahjong-scoring/features/account/apple";
 
 import { logExternalError } from "@/lib/log-error";
 
-/**
- * App Store の課金環境
- * 課金環境
- *
- * - `Sandbox` — TestFlight・審査・開発中の課金。実際には課金されず、本番の
- *   サーバーにも届く
- * - `Production` — App Store で配布したアプリの実際の課金
- *
- * Apple にはほかに `Xcode` / `LocalTesting`（StoreKit の設定ファイルによる
- * 端末内の試験。Apple の署名が無い）があるが、検証を通らないので扱わない。
- */
-export const AppleEnvironment = {
-  Sandbox: "Sandbox",
-  Production: "Production",
-} as const;
-export type AppleEnvironment =
-  (typeof AppleEnvironment)[keyof typeof AppleEnvironment];
+import { AppleEnvironment } from "../environment";
+
+export { AppleEnvironment };
 
 /**
  * 検証済みの取引（署名付き取引を検証して読んだもの）

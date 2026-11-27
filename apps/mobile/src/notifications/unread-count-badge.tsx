@@ -1,9 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
+import { countBadgeLabel } from "@mahjong-scoring/features/count-badge";
 
 import { colors } from "../lib/theme";
-
-/** これを超える未読数は「99+」にまとめる（web のベルと同じ。バッジが横に伸びないように） */
-const MAX_BADGE_COUNT = 99;
 
 /**
  * 未読の通知の件数のバッジ（web のヘッダーのベルの数字）
@@ -29,7 +27,7 @@ export function UnreadCountBadge({
       style={[styles.badge, size === "sm" && styles.badgeSm]}
     >
       <Text style={[styles.label, size === "sm" && styles.labelSm]}>
-        {count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : count}
+        {countBadgeLabel(count)}
       </Text>
     </View>
   );

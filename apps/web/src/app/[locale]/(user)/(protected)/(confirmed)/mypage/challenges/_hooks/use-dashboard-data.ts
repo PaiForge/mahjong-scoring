@@ -11,6 +11,7 @@ import {
 
 import { getChallengeAttempts } from "../_actions/get-challenge-attempts";
 import {
+  ATTEMPT_TABLE_DISPLAY_LIMIT,
   buildChartData,
   computeStatsComparison,
   toAttemptRows,
@@ -27,8 +28,6 @@ import type {
 } from "@mahjong-scoring/features/my-record/types";
 import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-
-const TABLE_DISPLAY_LIMIT = 5;
 
 interface UseDashboardDataOptions {
   /** サーバーサイドでプリフェッチした、記録を持つ土俵の一覧 */
@@ -135,11 +134,11 @@ export function useDashboardData({
   );
 
   const tableRows: AttemptRow[] = useMemo(
-    () => toAttemptRows(currentAttempts, TABLE_DISPLAY_LIMIT, locale),
+    () => toAttemptRows(currentAttempts, ATTEMPT_TABLE_DISPLAY_LIMIT, locale),
     [currentAttempts, locale],
   );
 
-  const hasMoreResults = currentAttempts.length > TABLE_DISPLAY_LIMIT;
+  const hasMoreResults = currentAttempts.length > ATTEMPT_TABLE_DISPLAY_LIMIT;
 
   return {
     selectedBoard,

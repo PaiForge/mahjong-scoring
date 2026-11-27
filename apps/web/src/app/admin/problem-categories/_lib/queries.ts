@@ -35,6 +35,7 @@ import {
   practiceProblems,
   type PracticeProblem,
 } from "@/lib/db";
+import { resolvePagination } from "@/lib/pagination";
 import {
   categoryCondition,
   currentOkFacetSet,
@@ -172,11 +173,11 @@ export async function fetchCategoryProblems(
     )
     .where(condition);
   const total = counted?.total ?? 0;
-  const totalPages = Math.max(
-    1,
-    Math.ceil(total / CATEGORY_PROBLEMS_PAGE_SIZE),
+  const { currentPage, totalPages, limit, offset } = resolvePagination(
+    page,
+    total,
+    CATEGORY_PROBLEMS_PAGE_SIZE,
   );
-  const currentPage = Math.min(Math.max(1, page), totalPages);
 
   const parents = await db
     .select({ problem: practiceProblems, set: practiceProblemFacetSets })
@@ -187,8 +188,8 @@ export async function fetchCategoryProblems(
     )
     .where(condition)
     .orderBy(desc(practiceProblems.createdAt), asc(practiceProblems.id))
-    .limit(CATEGORY_PROBLEMS_PAGE_SIZE)
-    .offset((currentPage - 1) * CATEGORY_PROBLEMS_PAGE_SIZE);
+    .limit(limit)
+    .offset(offset);
 
   const children =
     parents.length === 0

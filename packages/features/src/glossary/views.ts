@@ -207,3 +207,21 @@ export function glossaryTermPreview(
       : {}),
   };
 }
+
+/** 例示牌を 1 段小さい牌にする枚数（この枚数以上で小さくする） */
+const SMALL_TILE_MIN_COUNT = 7;
+
+/**
+ * 用語の例示牌に使う牌の大きさを返す
+ * 例示牌の大きさ
+ *
+ * 牌が多い例（面子手・七対子など 7 枚以上）は 1 段小さい牌にして、モーダル・
+ * シート・用語ページの幅に 1 行で収める。それでも狭い画面では収まらないため、
+ * 描く側が外側で横スクロールさせる。web とモバイルが同じ枚数で大きさを
+ * 切り替えるためにここに置く（JSX と牌の部品は各アプリに残す）。
+ *
+ * @param tileCount - 例に並べる牌の枚数
+ */
+export function glossaryExampleTileSize(tileCount: number): "xs" | "sm" {
+  return tileCount >= SMALL_TILE_MIN_COUNT ? "xs" : "sm";
+}

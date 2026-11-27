@@ -1,18 +1,6 @@
-/**
- * Google Play の購入の課金環境
- * 課金環境（Google Play）
- *
- * - `Test` — ライセンステスターの購入（課金されない）と、開発用のモック購入
- * - `Production` — 実際に課金された購入
- *
- * `purchases.google_environment` にこの値をそのまま入れる。
- */
-export const GoogleEnvironment = {
-  Test: "Test",
-  Production: "Production",
-} as const;
-export type GoogleEnvironment =
-  (typeof GoogleEnvironment)[keyof typeof GoogleEnvironment];
+import { GoogleEnvironment } from "../environment";
+
+export { GoogleEnvironment };
 
 /**
  * Google Play に確かめた購入

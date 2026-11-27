@@ -44,3 +44,57 @@ export function isNotificationType(value: unknown): value is NotificationType {
     NOTIFICATION_TYPES.some((type) => type === value)
   );
 }
+
+/**
+ * 通知の種別の見た目の分類
+ * 通知の見た目
+ *
+ * - `tone`: 色の系統。`good` = 良い知らせ（緑）、`revoked` = 取り消し（赤）、
+ *   `neutral` = 中立（灰）
+ * - `icon`: 行頭に置く記号。`check` = チェック、`gift` = プレゼント、
+ *   `close` = バツ、`clock` = 時計
+ *
+ * 色の値とアイコンの部品は各アプリが持ち、この分類から引く。
+ */
+export interface NotificationAppearance {
+  readonly tone: "good" | "revoked" | "neutral";
+  readonly icon: "check" | "gift" | "close" | "clock";
+}
+
+const NEUTRAL_APPEARANCE: NotificationAppearance = {
+  tone: "neutral",
+  icon: "clock",
+};
+
+/**
+ * 通知の種別から行頭のアイコンの見た目を返す
+ * 通知の見た目
+ *
+ * 良い知らせは緑（購入はチェック、運営からの付与はプレゼント）、取り消し（購入・
+ * 付与のどちらも）は赤のバツ、期限切れは中立の時計。登録に無い種別（DB に残った
+ * 古い値等）は期限切れと同じ中立の時計にする。`switch` は `never` で閉じ、種別を
+ * 足したらここも型エラーで気づけるようにする（文面・遷移先と同じ）。
+ * web とモバイルが同じ種別に同じ見た目を出すためにここに置く（色の値とアイコンの
+ * 部品は各アプリが `Record` で対応させる）。
+ *
+ * @param type - 通知の種別（DB の値。未知の文字列でよい）
+ */
+export function notificationAppearance(type: string): NotificationAppearance {
+  if (!isNotificationType(type)) return NEUTRAL_APPEARANCE;
+
+  switch (type) {
+    case NotificationType.PurchaseCompleted:
+      return { tone: "good", icon: "check" };
+    case NotificationType.BenefitGranted:
+      return { tone: "good", icon: "gift" };
+    case NotificationType.PurchaseRevoked:
+    case NotificationType.BenefitGrantRevoked:
+      return { tone: "revoked", icon: "close" };
+    case NotificationType.PlanExpired:
+      return NEUTRAL_APPEARANCE;
+    default: {
+      const exhaustive: never = type;
+      return exhaustive;
+    }
+  }
+}

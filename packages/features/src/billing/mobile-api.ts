@@ -11,6 +11,7 @@ import { isPurchaseProvider, PurchaseProvider } from "./provider";
 import { isPurchaseState, PurchaseState } from "./purchase-state";
 import type { MobileAppPlatform } from "../app-version/mobile-api";
 import type { QuotaMenu } from "../quota/limits";
+import { createCodeGuard } from "../mobile-api-parse";
 
 /**
  * アプリ向けのプラン（Pro）・アプリ内課金・練習の回数制限の API の契約
@@ -303,14 +304,8 @@ export const MOBILE_PLAN_ERROR_CODES = [
 /** プラン・取引の記録の API 固有の失敗の理由（{@link MOBILE_PLAN_ERROR_CODES}） */
 export type MobilePlanErrorCode = (typeof MOBILE_PLAN_ERROR_CODES)[number];
 
-const planErrorCodeSet: ReadonlySet<string> = new Set(MOBILE_PLAN_ERROR_CODES);
-
 /** 値がプラン・取引の記録の API 固有の失敗の理由かを判定する型ガード */
-export function isMobilePlanErrorCode(
-  value: unknown,
-): value is MobilePlanErrorCode {
-  return typeof value === "string" && planErrorCodeSet.has(value);
-}
+export const isMobilePlanErrorCode = createCodeGuard(MOBILE_PLAN_ERROR_CODES);
 
 const offerSchema = z.object({ key: z.string(), productId: z.string() });
 

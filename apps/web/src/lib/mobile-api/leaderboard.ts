@@ -14,14 +14,9 @@ import { isHiddenFromLeaderboard } from "../db/leaderboard-visibility";
 import { getUserRanks } from "../leaderboard/user-ranks";
 import { saveLeaderboardVisibility } from "../users/leaderboard-visibility";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest, authorizeMobileRequest } from "./auth";
 import { parseMobileBody } from "./request";
-import {
-  mobileDeleted,
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { mobileDeleted, mobileJson, mobileServerError } from "./response";
 
 /** 設定の本文の上限。`{"hidden":false}` が収まれば足りる */
 const VISIBILITY_BODY_MAX_BYTES = 256;
@@ -76,9 +71,8 @@ export async function handleReadLeaderboardRanks(
 export async function handleReadLeaderboardVisibility(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readLeaderboard");
+  const auth = await authorizeMobileProfileRequest(request, "readLeaderboard");
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   try {
     const hidden = await isHiddenFromLeaderboard(auth.user.id);
     return mobileJson<MobileLeaderboardVisibility>({ hidden });
@@ -102,12 +96,11 @@ export async function handleReadLeaderboardVisibility(
 export async function handleUpdateLeaderboardVisibility(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(
+  const auth = await authorizeMobileProfileRequest(
     request,
     "updateLeaderboardVisibility",
   );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const body = await parseMobileBody(
     request,
     visibilityBodySchema,

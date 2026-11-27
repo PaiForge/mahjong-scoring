@@ -10,7 +10,11 @@ import {
 import type { YakuDetail } from "../types";
 import { recalculateScore } from "../../../score/calculator";
 import { isOya } from "../../../core/kaze";
-import { SCORE_YAKU_NAME_MAP, hasYakumanYaku } from "../../../core/yaku-names";
+import {
+  SCORE_YAKU_NAME_MAP,
+  URA_DORA_NAME,
+  hasYakumanYaku,
+} from "../../../core/yaku-names";
 
 /** 立直の内訳名（`yakuDetails.name` の語彙は役名の対応表に合わせる） */
 const RIICHI_NAME = SCORE_YAKU_NAME_MAP.Riichi;
@@ -56,7 +60,7 @@ export function applyRiichiAndUraDora(input: {
 
   const additionalYakuDetails: readonly YakuDetail[] = [
     { name: RIICHI_NAME, han: RIICHI_HAN },
-    ...(uraHan > 0 ? [{ name: "裏ドラ", han: uraHan }] : []),
+    ...(uraHan > 0 ? [{ name: URA_DORA_NAME, han: uraHan }] : []),
   ];
 
   const newHan = currentAnswer.han + RIICHI_HAN + uraHan;

@@ -31,6 +31,7 @@ import {
   readAttemptStatus,
   revealExpiredAttempt,
 } from "../challenge/attempts";
+import { isAttemptId } from "../challenge/attempt-views";
 import { deriveRecordView } from "@/app/[locale]/(user)/(public)/practice/_lib/derive-record-view";
 
 import { getUserRankSlugs } from "../db/rank-queries";
@@ -64,13 +65,6 @@ const answerSchema: z.ZodType<MobileAnswerChallengeRequest> = z.object({
 const pauseSchema: z.ZodType<MobilePauseChallengeRequest> = z.object({
   paused: z.boolean(),
 });
-const attemptIdSchema = z.string().uuid();
-
-/** パスの attemptId がチャレンジの ID の形（UUID）か */
-function isAttemptId(attemptId: string): boolean {
-  return attemptIdSchema.safeParse(attemptId).success;
-}
-
 /** チャレンジ固有の失敗の応答 */
 function challengeError(
   error: MobileChallengeErrorCode,

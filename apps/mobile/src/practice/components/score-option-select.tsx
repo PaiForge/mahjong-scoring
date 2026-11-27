@@ -1,19 +1,11 @@
+import {
+  type SelectFeedbackState,
+  showsAnswerFeedback,
+} from "@mahjong-scoring/features/practice/feedback-tone";
 import type { ScoreSelectOption } from "@mahjong-scoring/features/practice/score/score-select-options";
 
 import { SelectField } from "../../components/select-field";
 import { feedbackFrameStyle } from "../feedback-styles";
-
-/**
- * 回答直後に選択欄が返す正誤
- * セレクト正誤状態
- *
- * セッションの同名の値をそのまま渡す。`lastAnswerCorrect` が undefined の間
- * （未回答・無回答の正解開示中）は色を付けない（web の `SelectFeedbackState`）。
- */
-interface SelectFeedbackState {
-  readonly showFeedback: boolean;
-  readonly lastAnswerCorrect: boolean | undefined;
-}
 
 interface ScoreOptionSelectProps {
   /** 選んだ選択肢の値（未選択・選択肢に無い値は undefined） */
@@ -55,10 +47,7 @@ export function ScoreOptionSelect({
   feedback,
   testID,
 }: ScoreOptionSelectProps) {
-  const showsFeedback =
-    feedback !== undefined &&
-    feedback.showFeedback &&
-    feedback.lastAnswerCorrect !== undefined;
+  const showsFeedback = showsAnswerFeedback(feedback);
 
   return (
     <SelectField

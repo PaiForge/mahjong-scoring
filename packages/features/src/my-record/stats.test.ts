@@ -4,6 +4,7 @@ import { practiceMenuByType } from "../practice-menu-types";
 
 import { getNavigablePreviousPeriod } from "./period";
 import {
+  ATTEMPT_TABLE_DISPLAY_LIMIT,
   aggregateByDay,
   buildChartData,
   computeStats,
@@ -247,6 +248,17 @@ describe("toAttemptRows", () => {
 
   it("上限より少なければ全件を行にする", () => {
     expect(toAttemptRows(attempts, 5, "ja")).toHaveLength(3);
+  });
+
+  it("件数を省くと直近の履歴の表の件数（5 件）で切る", () => {
+    const many = Array.from({ length: 7 }, (_, index) =>
+      attempt(`2026-08-${String(10 + index)}T00:00:00Z`, index),
+    );
+
+    expect(ATTEMPT_TABLE_DISPLAY_LIMIT).toBe(5);
+    expect(toAttemptRows(many, undefined, "ja")).toHaveLength(
+      ATTEMPT_TABLE_DISPLAY_LIMIT,
+    );
   });
 });
 

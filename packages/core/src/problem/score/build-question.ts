@@ -11,7 +11,7 @@ import {
 } from "@pai-forge/riichi-mahjong";
 import { ScoreLevel } from "../../core/constants";
 import { isOya } from "../../core/kaze";
-import { hasYakumanYaku } from "../../core/yaku-names";
+import { DORA_NAME, hasYakumanYaku } from "../../core/yaku-names";
 import { recalculateScore } from "../../score/calculator";
 import type { AgariContext } from "../shared/agari-context";
 import {
@@ -21,9 +21,6 @@ import {
 import type { ScoreQuestion, ScoreRange, YakuDetail } from "./types";
 import { applyAppScoringRules, type RiichiInput } from "./utils/reconciler";
 import { sumYakuHan } from "./yaku-han";
-
-/** 表ドラの内訳名（`yakuDetails.name` の語彙。裏ドラは reconciler.ts） */
-const DORA_NAME = "ドラ";
 
 /**
  * 点数計算入力

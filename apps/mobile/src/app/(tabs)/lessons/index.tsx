@@ -12,7 +12,7 @@ import {
   type CurriculumChapterSlug,
 } from "@mahjong-scoring/features/curriculum/registry";
 import {
-  rankBySlug,
+  rankForLessonFilter,
   type RankDefinition,
 } from "@mahjong-scoring/features/ranks/registry";
 
@@ -51,16 +51,6 @@ interface LessonsTabNavigation {
     | undefined;
 }
 
-/** `?rank=` から絞り込む級を引く。未知の級・前提レッスンを持たない級は絞らない */
-function resolveRankFilter(value: unknown): RankDefinition | undefined {
-  if (typeof value !== "string") return undefined;
-  const rank = rankBySlug(value);
-  if (rank === undefined || rank.learnChapterSlugs.length === 0) {
-    return undefined;
-  }
-  return rank;
-}
-
 /**
  * レッスン（目次）
  *
@@ -83,7 +73,7 @@ function resolveRankFilter(value: unknown): RankDefinition | undefined {
 export default function LessonsTab() {
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
   const navigation = useNavigation<LessonsTabNavigation>();
-  const rank = resolveRankFilter(rankParam);
+  const rank = rankForLessonFilter(rankParam);
 
   useEffect(
     () =>

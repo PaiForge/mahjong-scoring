@@ -15,15 +15,10 @@ import {
 } from "../billing/google/record";
 import type { GooglePurchaseVerifier } from "../billing/google/verifier";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { buildMobilePlanResponse, mobilePlanError } from "./plan";
 import { parseMobileBody } from "./request";
-import {
-  mobileDeleted,
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { mobileDeleted, mobileJson, mobileServerError } from "./response";
 
 /** 本文の上限。購入トークンの上限（`PURCHASE_TOKEN_MAX_LENGTH`）に JSON の包みの余裕を足す */
 const BODY_MAX_BYTES = 8 * 1024;
@@ -79,9 +74,11 @@ export async function handleRecordGooglePurchase(
   getVerifier: () =>
     GooglePurchaseVerifier | undefined = getGooglePurchaseVerifier,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "recordGooglePurchase");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "recordGooglePurchase",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const body = await parseMobileBody(request, requestSchema, BODY_MAX_BYTES);
   if (!body.ok) return body.response;
 

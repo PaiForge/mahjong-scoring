@@ -1,5 +1,7 @@
 import type { RankSlug } from "./ranks/registry";
 import type { CurriculumChapterSlug } from "./curriculum/registry";
+import type { RankJourney } from "./journey/journey";
+import type { JourneyStage } from "./journey/journey-progress";
 import {
   DEFAULT_VARIANT,
   practiceMenuBySlug,
@@ -124,6 +126,39 @@ export function practiceListHrefForRank(slug: RankSlug): string {
 export function lessonsListHref(rank?: RankSlug): string {
   if (rank === undefined) return LESSONS_PATH;
   return `${LESSONS_PATH}?${RANK_PARAM}=${rank}`;
+}
+
+/**
+ * 級の進み具合の段から、その段の一覧へのパスを返す
+ * 段の行き先パス
+ *
+ * 学ぶはその級で絞ったレッスンの目次、練習するはその級で絞った練習一覧、
+ * 試験は試験の説明ページ。web の道場・ホームとモバイルの同じ画面が、同じ段から
+ * 同じ一覧を開くためにここに置く。
+ *
+ * 学ぶは以前、全レッスンの目次のその級の最初のレッスンの位置へ着地させて
+ * いたが、「3 / 5」を押して開いた先に他の級のレッスンまで同じ重さで並び、
+ * どれが 5 件なのかが分からなかった。練習するとそろえて級で絞り、全体へは
+ * 絞った目次の下のリンクから抜ける。
+ *
+ * 行程の型は `journey/` から型だけを読む（`journey/journey-step.ts` がこの
+ * ファイルを読むので、値の import にすると読み込みが循環する）。
+ *
+ * @param stage - 行き先を引く段
+ * @param journey - その段を持つ級の行程
+ */
+export function journeyStageHref(
+  stage: JourneyStage,
+  journey: RankJourney,
+): string {
+  switch (stage) {
+    case "learn":
+      return lessonsListHref(journey.rank.slug);
+    case "practice":
+      return practiceListHrefForRank(journey.rank.slug);
+    case "exam":
+      return practiceHref(journey.exam.slug);
+  }
 }
 
 /** お知らせ一覧のパス */

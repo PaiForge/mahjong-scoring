@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { createCodeGuard } from "../mobile-api-parse";
 import { isRankSlug, type RankSlug } from "../ranks/registry";
 
 /**
@@ -79,16 +80,10 @@ export const MOBILE_MYPAGE_ERROR_CODES = ["usernameRequired"] as const;
 /** マイページの API 固有の失敗の理由（{@link MOBILE_MYPAGE_ERROR_CODES}） */
 export type MobileMypageErrorCode = (typeof MOBILE_MYPAGE_ERROR_CODES)[number];
 
-const mypageErrorCodeSet: ReadonlySet<string> = new Set(
+/** 値がマイページの API 固有の失敗の理由かを判定する型ガード */
+export const isMobileMypageErrorCode = createCodeGuard(
   MOBILE_MYPAGE_ERROR_CODES,
 );
-
-/** 値がマイページの API 固有の失敗の理由かを判定する型ガード */
-export function isMobileMypageErrorCode(
-  value: unknown,
-): value is MobileMypageErrorCode {
-  return typeof value === "string" && mypageErrorCodeSet.has(value);
-}
 
 const mypageSchema = z.object({
   profile: z.object({

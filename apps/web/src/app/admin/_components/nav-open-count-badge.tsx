@@ -1,9 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { countBadgeLabel } from "@mahjong-scoring/features/count-badge";
 
 import { requireAdmin } from "../_lib/auth";
-
-/** これより多い件数は「99+」と出す（サイドバーの幅を件数で動かさない） */
-const MAX_SHOWN_COUNT = 99;
 
 /**
  * サイドバーの項目に添える、未対応の件数のバッジ
@@ -38,7 +36,8 @@ export async function NavOpenCountBadge({
   return (
     <span className="admin-nav-badge">
       <span aria-hidden="true">
-        {open > MAX_SHOWN_COUNT ? `${String(MAX_SHOWN_COUNT)}+` : open}
+        {/* 99 を超えたら「99+」（サイドバーの幅を件数で動かさない） */}
+        {countBadgeLabel(open)}
       </span>
       <span className="sr-only">{t("openCount", { count: open })}</span>
     </span>

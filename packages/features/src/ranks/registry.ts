@@ -323,3 +323,25 @@ export function rankRequiringMenu(menuType: string):
 export function rankBySlug(slug: string): RankDefinition | undefined {
   return RANK_REGISTRY.find((rank) => rank.slug === slug);
 }
+
+/**
+ * レッスン一覧の `?rank=` の値から、目次を絞り込む級を引く
+ * 絞り込む級
+ *
+ * 未知の級・前提レッスンを持たない級（`learnChapterSlugs` が空）は絞らずに
+ * undefined を返す。文字列でない値（未指定の null・undefined、expo-router の
+ * 検索パラメータが配列で来た場合）も絞らない。web とモバイルのレッスン一覧が
+ * 同じ値から同じ目次に着地するためにここに置く。
+ *
+ * @param value - `rank` の検索パラメータの値
+ */
+export function rankForLessonFilter(
+  value: unknown,
+): RankDefinition | undefined {
+  if (typeof value !== "string") return undefined;
+  const rank = rankBySlug(value);
+  if (rank === undefined || rank.learnChapterSlugs.length === 0) {
+    return undefined;
+  }
+  return rank;
+}

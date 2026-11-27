@@ -19,3 +19,23 @@ export function parseWithSchema<TSchema extends z.ZodType>(
   const parsed = schema.safeParse(body);
   return parsed.success ? parsed.data : undefined;
 }
+
+/**
+ * 列挙したコードのどれかかを判定する型ガードを作る
+ * コードの型ガード生成
+ *
+ * アプリ向け API の契約（各 `mobile-api.ts`）は失敗の理由を `as const` の
+ * 配列で列挙し、応答の `error` がその 1 つかを確かめる型ガードを公開する。
+ * 判定は「文字列で、列挙に含まれる」だけなので、契約ごとに同じ形を書かず
+ * ここで組む。web の Route Handler とモバイルの API クライアントが同じ判定を
+ * 共有するため、両アプリが読める純粋な層に置く。集合は生成時に 1 度だけ作る。
+ *
+ * @param codes - 通す値の一覧（`as const` の配列。型述語はその要素の型になる）
+ */
+export function createCodeGuard<const T extends string>(
+  codes: readonly T[],
+): (value: unknown) => value is T {
+  const codeSet: ReadonlySet<string> = new Set(codes);
+  return (value: unknown): value is T =>
+    typeof value === "string" && codeSet.has(value);
+}

@@ -13,7 +13,7 @@ import {
   type CurriculumSection,
 } from "@mahjong-scoring/features/curriculum/registry";
 import {
-  rankBySlug,
+  rankForLessonFilter,
   type RankDefinition,
 } from "@mahjong-scoring/features/ranks/registry";
 import { RANK_PARAM } from "@mahjong-scoring/features/routes";
@@ -51,8 +51,9 @@ interface LessonsIndexProps {
  *
  * - `?rank=` は `useSearchParams` で読み、`Suspense` で包む。fallback（= 静的
  *   HTML）は全体の目次。Suspense の外で読むと静的ページ全体がクライアント描画に
- *   落ちる。`rank` が `rankBySlug` で引けて前提レッスンを持つときだけ絞り、
- *   未知の級・前提レッスンを持たない級は全体を出す
+ *   落ちる。`rank` が級として引けて前提レッスンを持つときだけ絞り、
+ *   未知の級・前提レッスンを持たない級は全体を出す（`rankForLessonFilter`。
+ *   モバイルの目次と同じ判定）
  * - 絞った目次はその級の前提レッスンだけを並べ、進捗バーと「次はここから」も
  *   その級の中で数える（ダッシュボード・道場の「学ぶ 3 / 5」から来た人が見る数と
  *   食い違わないように）。`rankFilterTitle` の見出しと「すべてのレッスンを見る」を
@@ -79,25 +80,9 @@ export function LessonsIndex(props: LessonsIndexProps) {
 
 /** `?rank=` を読んで全体 / 級で絞った目次を選ぶ（`useSearchParams` を読むのはここだけ） */
 function LessonsIndexByRank(props: LessonsIndexProps) {
-  const rank = resolveRankFilter(useSearchParams().get(RANK_PARAM));
+  const rank = rankForLessonFilter(useSearchParams().get(RANK_PARAM));
   if (rank === undefined) return <FullLessonsIndex {...props} />;
   return <RankLessonsIndex {...props} rank={rank} />;
-}
-
-/**
- * `?rank=` から絞り込む級を引く。未知の級・前提レッスンを持たない級は絞らない
- *
- * @param value - `rank` の値（無ければ null）
- */
-export function resolveRankFilter(
-  value: string | null,
-): RankDefinition | undefined {
-  if (value === null) return undefined;
-  const rank = rankBySlug(value);
-  if (rank === undefined || rank.learnChapterSlugs.length === 0) {
-    return undefined;
-  }
-  return rank;
 }
 
 /**

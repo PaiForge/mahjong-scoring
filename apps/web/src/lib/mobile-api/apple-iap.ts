@@ -15,15 +15,10 @@ import {
 } from "../billing/apple/record";
 import type { AppleSignedDataVerifier } from "../billing/apple/verifier";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { buildMobilePlanResponse, mobilePlanError } from "./plan";
 import { parseMobileBody } from "./request";
-import {
-  mobileDeleted,
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { mobileDeleted, mobileJson, mobileServerError } from "./response";
 
 /**
  * 本文の上限。取引そのものの上限（`JWS_MAX_LENGTH`）の 2 倍を取り、JSON の
@@ -75,9 +70,11 @@ export async function handleRecordAppleTransaction(
   getVerifier: () =>
     AppleSignedDataVerifier | undefined = getAppleSignedDataVerifier,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "recordAppleTransaction");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "recordAppleTransaction",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const body = await parseMobileBody(request, requestSchema, BODY_MAX_BYTES);
   if (!body.ok) return body.response;
 

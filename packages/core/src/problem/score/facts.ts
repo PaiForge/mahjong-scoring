@@ -7,13 +7,14 @@ import type {
 } from "@pai-forge/riichi-mahjong";
 
 import { isOya } from "../../core/kaze";
-import { scoreYakuIdOfName, type ScoreYakuId } from "../../core/yaku-names";
+import {
+  DORA_NAME,
+  scoreYakuIdOfName,
+  URA_DORA_NAME,
+  type ScoreYakuId,
+} from "../../core/yaku-names";
 import { countKantsu } from "../shared/count-kantsu";
 import type { ScoreQuestion } from "./types";
-
-/** 内訳に出る表ドラ・裏ドラの名前（`build-question.ts` / `utils/reconciler.ts` が足す語彙） */
-const DORA_NAME = "ドラ";
-const URA_DORA_NAME = "裏ドラ";
 
 /**
  * 和了 1 つの正解（保存・比較に使う形）
