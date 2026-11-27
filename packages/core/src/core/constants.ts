@@ -48,16 +48,4 @@ export const SUIT_BASES: readonly HaiKindId[] = [
   HaiKind.SouZu1,
 ].filter(isHaiKindId);
 
-/**
- * 点数レベル定数
- * 点数レベル
- */
-export const ScoreLevel = {
-  Normal: "Normal",
-  Mangan: "Mangan",
-  Haneman: "Haneman",
-  Baiman: "Baiman",
-  Sanbaiman: "Sanbaiman",
-  Yakuman: "Yakuman",
-  DoubleYakuman: "DoubleYakuman",
-} as const;
+export { ScoreLevel } from "./score-level";

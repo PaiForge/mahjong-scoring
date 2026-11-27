@@ -20,6 +20,7 @@ import {
   ARCHIVE_REBUILD_ERRORS,
   type PracticeProblemArchiveRequest,
 } from "@mahjong-scoring/core/problem/archive/types";
+import { ScoreLevel } from "@mahjong-scoring/core/core/score-level";
 import { sql, type SQL } from "drizzle-orm";
 import {
   boolean,
@@ -1802,8 +1803,6 @@ export const practiceProblemFacets = pgTable(
         practiceProblemFacetSets.scoringVersion,
       ],
     }).onDelete("cascade"),
-    // score_level の値は core の `ScoreLevel` と同じ集合。core の定数のモジュールは
-    // ESM 専用のライブラリを引き drizzle-kit が読めないので、ここでは導出しない。
     // machi の値は core の `MACHI_TYPES` と同じ集合。並びが違うので導出しない
     // （導出すると CHECK の文面が変わりマイグレーションが出る）
     check(
@@ -1811,7 +1810,7 @@ export const practiceProblemFacets = pgTable(
       sql`(
       ${table.scoringVersion} > 0 AND ${table.agariHai} BETWEEN 0 AND 33 AND (
         (${table.result} = 'scored' AND ${table.han} > 0 AND ${table.fu} >= 0
-          AND ${table.scoreLevel} IN ('Normal', 'Mangan', 'Haneman', 'Baiman', 'Sanbaiman', 'Yakuman', 'DoubleYakuman')
+          AND ${table.scoreLevel} IN (${sqlInList(Object.values(ScoreLevel))})
           AND ${table.yakumanMultiplier} >= 0 AND ${table.points} > 0
           AND ${table.yaku} IS NOT NULL AND cardinality(${table.yaku}) > 0
           AND array_position(${table.yaku}, NULL) IS NULL
