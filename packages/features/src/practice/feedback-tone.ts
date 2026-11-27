@@ -63,3 +63,36 @@ export function choiceFeedbackTone(
   if (isCorrect) return "correct";
   return isSelected ? "wrong" : "dimmed";
 }
+
+/**
+ * 回答直後に点数の選択欄・タイルが返す正誤
+ * セレクト正誤状態
+ *
+ * セッション（`useTimedSession` / `useTrainingSession`）の同名の値をそのまま
+ * 渡す。web とモバイルが同じ条件で正誤の色を付けるため、型と判定
+ * （{@link showsAnswerFeedback}）をここに置く。色・スタイルは各アプリが持つ。
+ */
+export interface SelectFeedbackState {
+  readonly showFeedback: boolean;
+  readonly lastAnswerCorrect: boolean | undefined;
+}
+
+/**
+ * 正誤を返している間かを判定する
+ * 正誤表示判定
+ *
+ * `showFeedback` が立っていても、`lastAnswerCorrect` が undefined の間
+ * （未回答・無回答の正解開示中）は色を付けない。web とモバイルが同じ条件で
+ * 選択欄・タイルを染めるため、判定をここに 1 つ置く。
+ *
+ * @param feedback - 回答直後の正誤（正誤を返さない画面では undefined）
+ */
+export function showsAnswerFeedback(
+  feedback: SelectFeedbackState | undefined,
+): feedback is SelectFeedbackState & { readonly lastAnswerCorrect: boolean } {
+  return (
+    feedback !== undefined &&
+    feedback.showFeedback &&
+    feedback.lastAnswerCorrect !== undefined
+  );
+}
