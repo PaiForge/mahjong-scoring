@@ -23,12 +23,8 @@ import {
 } from "@/app/[locale]/(user)/(protected)/(confirmed)/mypage/challenges/_lib/queries";
 import { parsePageParam } from "../pagination";
 
-import { authorizeMobileRequest } from "./auth";
-import {
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { authorizeMobileProfileRequest } from "./auth";
+import { mobileJson, mobileServerError } from "./response";
 
 /** URL クエリを `resolveRequestedBoard` が読む形にする */
 function queryOf(request: Request): Record<string, string> {
@@ -48,9 +44,11 @@ function queryOf(request: Request): Record<string, string> {
 export async function handleReadRecords(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readMobileRecords");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "readMobileRecords",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const userId = auth.user.id;
   const query = queryOf(request);
   const period = isDatePeriod(query.period) ? query.period : "thisWeek";
@@ -102,9 +100,11 @@ export async function handleReadRecords(
 export async function handleReadRecordResults(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readMobileRecords");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "readMobileRecords",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const query = queryOf(request);
   const requestedPage = parsePageParam(query.page);
   try {

@@ -19,7 +19,11 @@ import {
 } from "../rate-limit-ip";
 
 import { recordAppUsage } from "./app-usage";
-import { mobileJson, mobileRateLimited } from "./response";
+import {
+  mobileJson,
+  mobileRateLimited,
+  mobileUsernameRequired,
+} from "./response";
 
 /**
  * アプリ向け API の認証で弾く理由（意味はアプリと共有する `MobileApiErrorCode` の TSDoc）
@@ -243,4 +247,44 @@ export async function authorizeMobileRequest(
   if (!options.forAccountDeletion) recordAppUsage(request, auth.user.id);
 
   return { ok: true, ...auth };
+}
+
+/** ユーザー名を決めたプロフィールが必ずある、認証を通ったユーザーの状態 */
+export type MobileProfileAuthContext = Omit<MobileAuthContext, "profile"> & {
+  readonly profile: NonNullable<MobileAuthContext["profile"]>;
+};
+
+type AuthorizeMobileProfileResult =
+  | ({ readonly ok: true } & MobileProfileAuthContext)
+  | { readonly ok: false; readonly response: NextResponse };
+
+/**
+ * {@link authorizeMobileRequest} を通し、ユーザー名を決める前なら 409 で弾く
+ * アプリAPIユーザー名必須認証前処理
+ *
+ * 応答の順序は {@link authorizeMobileRequest} の 429 → 401 / 403 / 503 の後に
+ * 409 `usernameRequired`（`mobileUsernameRequired`）。通った結果の `profile` は
+ * 非 null に絞られているので、呼び出し側に確認が残らない。
+ *
+ * @design 認可の関数を別に足し、`authorizeMobileRequest` は変えない
+ *
+ * ユーザー名を要るハンドラが「認可 → プロフィールが無ければ 409」の同じ 2 行を
+ * 並べていたので、ここに内包した。`authorizeMobileRequest` に「ユーザー名を要る」
+ * オプションを足す案は採らない — 戻り値の `profile` の型が null 可のまま絞れず、
+ * 呼び出し側に非 null の確認が残るため。ユーザー名を確かめずに読む API（ランキングの
+ * 順位など、意図して確かめないもの）は `authorizeMobileRequest` のまま使う。
+ *
+ * @param rateLimitKey - レートリミットのアクションキー（`IP_RATE_LIMITS` のキー）
+ * @param options - {@link authorizeMobileRequest} の options にそのまま渡す
+ */
+export async function authorizeMobileProfileRequest(
+  request: Request,
+  rateLimitKey: keyof typeof IP_RATE_LIMITS,
+  options: Parameters<typeof authorizeMobileRequest>[2] = {},
+): Promise<AuthorizeMobileProfileResult> {
+  const auth = await authorizeMobileRequest(request, rateLimitKey, options);
+  if (!auth.ok) return auth;
+  const { profile } = auth;
+  if (!profile) return { ok: false, response: mobileUsernameRequired() };
+  return { ...auth, profile };
 }

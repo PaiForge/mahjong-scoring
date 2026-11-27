@@ -18,13 +18,12 @@ import { isGoogleIapOnSale } from "../billing/google/env";
 import type { BeginPracticeQuestionResult } from "@mahjong-scoring/features/quota/answer";
 import { beginUserQuota, peekUserQuota } from "../practice-quota/user-quota";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { parseMobileBody } from "./request";
 import {
   mobileInvalidRequest,
   mobileJson,
   mobileServerError,
-  mobileUsernameRequired,
 } from "./response";
 
 const BODY_MAX_BYTES = 1024;
@@ -84,12 +83,11 @@ function mobileQuotaResponseOf({
 export async function handleBeginPracticeQuota(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(
+  const auth = await authorizeMobileProfileRequest(
     request,
     "mobileBeginPracticeQuestion",
   );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const body = await parseMobileBody(request, beginSchema, BODY_MAX_BYTES);
   if (!body.ok) return body.response;
   const { menu } = body.data;
@@ -121,9 +119,11 @@ export async function handleBeginPracticeQuota(
 export async function handlePeekPracticeQuota(
   request: Request,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "mobilePeekPracticeQuota");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "mobilePeekPracticeQuota",
+  );
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   const menu = quotaMenuOf(new URL(request.url).searchParams.get("menu"));
   if (menu === undefined) return mobileInvalidRequest();
   try {

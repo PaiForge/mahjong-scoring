@@ -31,14 +31,10 @@ import type { Purchase } from "../db";
 import { listBenefitGrants } from "../entitlements/benefit-grants";
 import { getActiveBenefits } from "../entitlements/has-benefit";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { mobilePlatformOf } from "./platform";
 import { limitPublicMobileRequest } from "./public-rate-limit";
-import {
-  mobileJson,
-  mobileServerError,
-  mobileUsernameRequired,
-} from "./response";
+import { mobileJson, mobileServerError } from "./response";
 
 /** プラン・取引の記録の API 固有の失敗の理由ごとの HTTP ステータス */
 const PLAN_ERROR_STATUS = {
@@ -178,9 +174,8 @@ export async function buildMobilePlanResponse(
  * 販売中の商品はヘッダ `X-App-Platform` の OS のもの（無ければ iOS。`mobilePlatformOf`）。
  */
 export async function handleReadPlan(request: Request): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readMobilePlan");
+  const auth = await authorizeMobileProfileRequest(request, "readMobilePlan");
   if (!auth.ok) return auth.response;
-  if (!auth.profile) return mobileUsernameRequired();
   try {
     return mobileJson<MobilePlanResponse>(
       await buildMobilePlanResponse(
