@@ -1,7 +1,7 @@
-import { sql } from "drizzle-orm";
 import "server-only";
 
 import type { TransactionClient } from "@/lib/db";
+import { lockByKey } from "@/lib/db/advisory-lock";
 
 /**
  * 購入の記録と取り消し・戻しを App Store の取引ごとに直列化する
@@ -17,7 +17,5 @@ export async function lockAppleTransaction(
   tx: TransactionClient,
   transactionId: string,
 ): Promise<void> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`apple-transaction:${transactionId}`}, 0))`,
-  );
+  await lockByKey(tx, "apple-transaction", transactionId);
 }

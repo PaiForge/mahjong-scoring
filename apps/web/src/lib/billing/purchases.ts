@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import "server-only";
 import type Stripe from "stripe";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import {
   type Purchase,
   type TransactionClient,
 } from "@/lib/db";
+import { lockByKey } from "@/lib/db/advisory-lock";
 import {
   notifyQuietly,
   type NotificationInput,
@@ -285,7 +286,5 @@ async function lockPaymentIntent(
   tx: TransactionClient,
   paymentIntentId: string,
 ): Promise<void> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`billing-payment:${paymentIntentId}`}, 0))`,
-  );
+  await lockByKey(tx, "billing-payment", paymentIntentId);
 }
