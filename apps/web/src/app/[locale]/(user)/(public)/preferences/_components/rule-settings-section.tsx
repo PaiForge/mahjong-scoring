@@ -6,23 +6,10 @@ import {
   SettingToggleRow,
 } from "@/app/[locale]/(user)/_components/setting-toggle-row";
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
-import type { RuleSettings } from "@mahjong-scoring/core";
-import { RULE_SETTING_TOGGLES } from "@mahjong-scoring/features/settings/rule-setting-toggles";
 import {
-  PREFERENCE_ANCHORS,
-  type PreferenceAnchor,
-} from "@mahjong-scoring/features/settings/preference-anchors";
-
-/**
- * 設定項目へのアンカー（教本などから `/preferences#renfonpai` で直接飛んで来られる）
- *
- * ダブル役満・複合役満の採否は設定群の先頭項目にだけ付ける。
- */
-const ANCHOR_BY_FIELD: Partial<Record<keyof RuleSettings, PreferenceAnchor>> = {
-  renfonpaiAs4Fu: PREFERENCE_ANCHORS.renfonpai,
-  kiriageMangan: PREFERENCE_ANCHORS.kiriageMangan,
-  suuankouTankiDouble: PREFERENCE_ANCHORS.doubleYakuman,
-};
+  RULE_SETTING_ANCHORS,
+  RULE_SETTING_TOGGLES,
+} from "@mahjong-scoring/features/settings/rule-setting-toggles";
 
 /**
  * ルール設定セクション
@@ -47,7 +34,7 @@ export function RuleSettingsSection() {
       {RULE_SETTING_TOGGLES.map(({ field, setter, messageKey }) => (
         <SettingToggleRow
           key={field}
-          id={ANCHOR_BY_FIELD[field]}
+          id={RULE_SETTING_ANCHORS[field]}
           title={t(`${messageKey}Title`)}
           description={t(`${messageKey}Description`)}
           checked={settings[field]}
