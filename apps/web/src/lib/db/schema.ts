@@ -42,6 +42,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { AD_PLATFORMS } from "../ads/registry";
+import { AppleEnvironment, GoogleEnvironment } from "../billing/environment";
 import { PRACTICE_PROBLEM_SOURCES } from "../practice-problems/source";
 import type { ProblemReportSnapshot } from "../problem-reports/snapshot";
 import {
@@ -1184,11 +1185,11 @@ export const purchases = pgTable(
     ),
     check(
       "purchases_chk_apple_environment",
-      sql`${table.appleEnvironment} IS NULL OR ${table.appleEnvironment} IN ('Sandbox', 'Production')`,
+      sql`${table.appleEnvironment} IS NULL OR ${table.appleEnvironment} IN (${sqlInList(Object.values(AppleEnvironment))})`,
     ),
     check(
       "purchases_chk_google_environment",
-      sql`${table.googleEnvironment} IS NULL OR ${table.googleEnvironment} IN ('Test', 'Production')`,
+      sql`${table.googleEnvironment} IS NULL OR ${table.googleEnvironment} IN (${sqlInList(Object.values(GoogleEnvironment))})`,
     ),
   ],
 );

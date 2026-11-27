@@ -7,6 +7,8 @@ import {
   type TransactionClient,
 } from "@/lib/db";
 
+import { AppleEnvironment, GoogleEnvironment } from "./environment";
+
 /**
  * 未取消で、期限内または永久の購入を読む。開始待ち（`starts_at` が未来）も含む
  * 未失効の購入取得
@@ -40,8 +42,8 @@ export async function findUnexpiredPurchases(
         eq(purchases.userId, userId),
         isNull(purchases.revokedAt),
         or(isNull(purchases.expiresAt), gt(purchases.expiresAt, now)),
-        sql`${purchases.appleEnvironment} IS DISTINCT FROM 'Sandbox'`,
-        sql`${purchases.googleEnvironment} IS DISTINCT FROM 'Test'`,
+        sql`${purchases.appleEnvironment} IS DISTINCT FROM ${AppleEnvironment.Sandbox}`,
+        sql`${purchases.googleEnvironment} IS DISTINCT FROM ${GoogleEnvironment.Test}`,
       ),
     );
 }
