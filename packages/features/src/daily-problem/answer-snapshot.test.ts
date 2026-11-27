@@ -81,4 +81,27 @@ describe("選出時スナップショットの保存契約", () => {
       }).success,
     ).toBe(false);
   });
+  it("待ちの形は5つの形と未設定（null）を受け、それ以外を受けない", () => {
+    for (const machi of [
+      "Ryanmen",
+      "Shanpon",
+      "Kanchan",
+      "Penchan",
+      "Tanki",
+      null,
+    ]) {
+      expect(
+        dailyAnswerSnapshotSchema.safeParse({
+          ...snapshot,
+          facets: { ...snapshot.facets, machi },
+        }).success,
+      ).toBe(true);
+    }
+    expect(
+      dailyAnswerSnapshotSchema.safeParse({
+        ...snapshot,
+        facets: { ...snapshot.facets, machi: "Nobetan" },
+      }).success,
+    ).toBe(false);
+  });
 });

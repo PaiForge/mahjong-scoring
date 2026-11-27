@@ -1801,7 +1801,9 @@ export const practiceProblemFacets = pgTable(
       ],
     }).onDelete("cascade"),
     // score_level の値は core の `ScoreLevel` と同じ集合。core の定数のモジュールは
-    // ESM 専用のライブラリを引き drizzle-kit が読めないので、ここでは導出しない
+    // ESM 専用のライブラリを引き drizzle-kit が読めないので、ここでは導出しない。
+    // machi の値は core の `MACHI_TYPES` と同じ集合。並びが違うので導出しない
+    // （導出すると CHECK の文面が変わりマイグレーションが出る）
     check(
       "practice_problem_facets_chk_state",
       sql`(

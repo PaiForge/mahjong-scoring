@@ -5,6 +5,7 @@ import {
   type MachiType,
   compareNumbers,
 } from "@mahjong-scoring/core";
+import { MACHI_TYPES } from "@mahjong-scoring/core/score/machi-fu";
 
 import type { LessonQuestion, LessonQuiz } from "./quiz";
 
@@ -58,22 +59,13 @@ const QUESTIONS: readonly {
   },
 ];
 
-/** 待ちの形すべて（選択肢を章のまとめの表の符の列と同じ集合にする） */
-const ALL_MACHI_TYPES: readonly MachiType[] = [
-  "Ryanmen",
-  "Kanchan",
-  "Penchan",
-  "Shanpon",
-  "Tanki",
-];
-
 /**
  * 「待ちの符」レッスンの確認問題
  * 待ち符レッスン確認問題
  *
  * 聴牌の形と和了牌を示して、待ち符を選ばせる。符は core の
  * `calculateMachiFu`（待ち符の練習と同じ表）から引き、選択肢は待ちの形
- * すべてに現れる符。
+ * すべて（core の `MACHI_TYPES`）に現れる符。章のまとめの表の符の列と同じ集合になる。
  */
 export const MACHI_FU_LESSON_QUIZ: LessonQuiz = {
   questions: QUESTIONS.map(
@@ -83,7 +75,7 @@ export const MACHI_FU_LESSON_QUIZ: LessonQuiz = {
       answer: { kind: "fu", fu: calculateMachiFu(machiType) },
     }),
   ),
-  choices: [...new Set(ALL_MACHI_TYPES.map(calculateMachiFu))]
+  choices: [...new Set(MACHI_TYPES.map(calculateMachiFu))]
     .sort(compareNumbers)
     .map((fu) => ({ kind: "fu", fu })),
 };
