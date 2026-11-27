@@ -1,4 +1,5 @@
 import { HaiKind } from "@mahjong-scoring/core";
+import { DORA_NAME } from "@mahjong-scoring/core/core/yaku-names";
 
 import { buildDemoScoreQuestion } from "../../board/demo-score-question";
 
@@ -21,6 +22,6 @@ export const MANGAN_SCORE_CALCULATION_DEMO_QUESTION = buildDemoScoreQuestion({
     { name: "門前清自摸和", han: 1 },
     { name: "断么九", han: 1 },
     { name: "平和", han: 1 },
-    { name: "ドラ", han: 1 },
+    { name: DORA_NAME, han: 1 },
   ],
 });
