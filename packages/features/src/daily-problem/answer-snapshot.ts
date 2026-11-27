@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
 import {
   isScoreYakuId,
   type ScoreYakuId,
@@ -16,15 +17,7 @@ export const dailyAnswerSnapshotSchema = z.strictObject({
   answer: z.strictObject({
     han: amount,
     fu: count,
-    scoreLevel: z.enum([
-      "Normal",
-      "Mangan",
-      "Haneman",
-      "Baiman",
-      "Sanbaiman",
-      "Yakuman",
-      "DoubleYakuman",
-    ]),
+    scoreLevel: z.enum(ScoreLevel),
     yakumanMultiplier: count,
     payment: z.discriminatedUnion("type", [
       z.strictObject({ type: z.literal("ron"), amount }),

@@ -57,4 +57,28 @@ describe("選出時スナップショットの保存契約", () => {
       }).success,
     ).toBe(false);
   });
+  it("点数レベルは平場から二倍役満までの7段階を受け、それ以外を受けない", () => {
+    for (const scoreLevel of [
+      "Normal",
+      "Mangan",
+      "Haneman",
+      "Baiman",
+      "Sanbaiman",
+      "Yakuman",
+      "DoubleYakuman",
+    ]) {
+      expect(
+        dailyAnswerSnapshotSchema.safeParse({
+          ...snapshot,
+          answer: { ...snapshot.answer, scoreLevel },
+        }).success,
+      ).toBe(true);
+    }
+    expect(
+      dailyAnswerSnapshotSchema.safeParse({
+        ...snapshot,
+        answer: { ...snapshot.answer, scoreLevel: "TripleYakuman" },
+      }).success,
+    ).toBe(false);
+  });
 });
