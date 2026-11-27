@@ -41,6 +41,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { AMAZON_NETWORK } from "../ads/amazon";
 import { AD_PLATFORMS } from "../ads/registry";
 import { AppleEnvironment, GoogleEnvironment } from "../billing/environment";
 import { PRACTICE_PROBLEM_SOURCES } from "../practice-problems/source";
@@ -851,7 +852,7 @@ export const adNetworkSettings = pgTable(
     primaryKey({ columns: [table.network, table.platform] }),
     check(
       "ad_network_settings_chk_network",
-      sql`${table.network} IN ('amazon_jp')`,
+      sql`${table.network} IN (${sqlInList([AMAZON_NETWORK])})`,
     ),
     check(
       "ad_network_settings_chk_platform",
