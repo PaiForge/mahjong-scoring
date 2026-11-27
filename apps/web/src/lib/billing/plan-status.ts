@@ -15,6 +15,8 @@ import {
   JST_TIME_ZONE,
 } from "@mahjong-scoring/features/jst";
 
+import { AppleEnvironment, GoogleEnvironment } from "./environment";
+
 /**
  * 購入記録と手動付与から導く「いまの状態」
  * プラン状態
@@ -76,9 +78,9 @@ export function purchaseStateOf(purchase: Purchase, now: Date): PurchaseState {
 export function blocksNewPurchase(purchase: Purchase, now: Date): boolean {
   if (
     (purchase.provider === PurchaseProvider.Apple &&
-      purchase.appleEnvironment === "Sandbox") ||
+      purchase.appleEnvironment === AppleEnvironment.Sandbox) ||
     (purchase.provider === PurchaseProvider.Google &&
-      purchase.googleEnvironment === "Test")
+      purchase.googleEnvironment === GoogleEnvironment.Test)
   )
     return false;
   const state = purchaseStateOf(purchase, now);

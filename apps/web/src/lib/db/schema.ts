@@ -41,7 +41,9 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { AMAZON_NETWORK } from "../ads/amazon";
 import { AD_PLATFORMS } from "../ads/registry";
+import { AppleEnvironment, GoogleEnvironment } from "../billing/environment";
 import { PRACTICE_PROBLEM_SOURCES } from "../practice-problems/source";
 import type { ProblemReportSnapshot } from "../problem-reports/snapshot";
 import {
@@ -850,7 +852,7 @@ export const adNetworkSettings = pgTable(
     primaryKey({ columns: [table.network, table.platform] }),
     check(
       "ad_network_settings_chk_network",
-      sql`${table.network} IN ('amazon_jp')`,
+      sql`${table.network} IN (${sqlInList([AMAZON_NETWORK])})`,
     ),
     check(
       "ad_network_settings_chk_platform",
@@ -1184,11 +1186,11 @@ export const purchases = pgTable(
     ),
     check(
       "purchases_chk_apple_environment",
-      sql`${table.appleEnvironment} IS NULL OR ${table.appleEnvironment} IN ('Sandbox', 'Production')`,
+      sql`${table.appleEnvironment} IS NULL OR ${table.appleEnvironment} IN (${sqlInList(Object.values(AppleEnvironment))})`,
     ),
     check(
       "purchases_chk_google_environment",
-      sql`${table.googleEnvironment} IS NULL OR ${table.googleEnvironment} IN ('Test', 'Production')`,
+      sql`${table.googleEnvironment} IS NULL OR ${table.googleEnvironment} IN (${sqlInList(Object.values(GoogleEnvironment))})`,
     ),
   ],
 );
@@ -1800,6 +1802,10 @@ export const practiceProblemFacets = pgTable(
         practiceProblemFacetSets.scoringVersion,
       ],
     }).onDelete("cascade"),
+    // score_level の値は core の `ScoreLevel` と同じ集合。core の定数のモジュールは
+    // ESM 専用のライブラリを引き drizzle-kit が読めないので、ここでは導出しない。
+    // machi の値は core の `MACHI_TYPES` と同じ集合。並びが違うので導出しない
+    // （導出すると CHECK の文面が変わりマイグレーションが出る）
     check(
       "practice_problem_facets_chk_state",
       sql`(

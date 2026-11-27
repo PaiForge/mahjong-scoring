@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
+import { MACHI_TYPES } from "@mahjong-scoring/core/score/machi-fu";
 import {
   isScoreYakuId,
   type ScoreYakuId,
@@ -16,15 +18,7 @@ export const dailyAnswerSnapshotSchema = z.strictObject({
   answer: z.strictObject({
     han: amount,
     fu: count,
-    scoreLevel: z.enum([
-      "Normal",
-      "Mangan",
-      "Haneman",
-      "Baiman",
-      "Sanbaiman",
-      "Yakuman",
-      "DoubleYakuman",
-    ]),
+    scoreLevel: z.enum(ScoreLevel),
     yakumanMultiplier: count,
     payment: z.discriminatedUnion("type", [
       z.strictObject({ type: z.literal("ron"), amount }),
@@ -54,9 +48,7 @@ export const dailyAnswerSnapshotSchema = z.strictObject({
     jikaze: wind,
     bakaze: wind,
     agariHai: count.max(33),
-    machi: z
-      .enum(["Tanki", "Shanpon", "Ryanmen", "Kanchan", "Penchan"])
-      .nullable(),
+    machi: z.enum(MACHI_TYPES).nullable(),
   }),
 });
 
