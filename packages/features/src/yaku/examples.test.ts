@@ -11,8 +11,15 @@ import type { YakuExampleHand, YakuExampleSet } from "./examples";
 import {
   YAKU_EXAMPLES,
   YAKU_CHEATSHEET_EXCLUDED,
+  groupCheatsheetYakuByMenzenHan,
   resolveYakuCheatsheetName,
 } from "./examples";
+import {
+  ALL_NAKI_KINDS,
+  NAKI_FILTER_OPTIONS,
+  NakiKind,
+  matchesNakiFilter,
+} from "./naki-kind";
 
 /** 副露を含む手牌の有効牌数（槓子は4枚だが面子として3枚分で数える） */
 function effectiveTileCount(
@@ -213,5 +220,41 @@ describe("例示の牌の見出し（variant / variantKey）", () => {
       if (example.variantKey === undefined) continue;
       expect(enVariants[example.variantKey]).toBeTypeOf("string");
     }
+  });
+});
+
+describe("groupCheatsheetYakuByMenzenHan", () => {
+  it("早見表に載らない役（状況役）は入らない", () => {
+    const names = groupCheatsheetYakuByMenzenHan(ALL_NAKI_KINDS).flatMap(
+      ({ entries }) => entries.map((entry) => entry.name),
+    );
+    for (const excluded of YAKU_CHEATSHEET_EXCLUDED) {
+      expect(names).not.toContain(excluded);
+    }
+    for (const name of names) {
+      expect(YAKU_EXAMPLES[name]).toBeDefined();
+    }
+    expect(names).toContain("断么九");
+  });
+
+  it("絞り込みに当てはまる役だけが入り、空のまとまりは出ない", () => {
+    for (const filter of NAKI_FILTER_OPTIONS) {
+      for (const { han, entries } of groupCheatsheetYakuByMenzenHan(filter)) {
+        expect(entries.length).toBeGreaterThan(0);
+        for (const entry of entries) {
+          expect(entry.menzenHan).toBe(han);
+          expect(matchesNakiFilter(filter, entry)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("絞り込みに当てはまる役が無い翻数はまとまりごと出ない", () => {
+    // 1 翻の役は鳴いて 1 翻下がると役が消えるので、食い下がりの役は 1 翻に無い
+    const hans = groupCheatsheetYakuByMenzenHan(NakiKind.Kuisagari).map(
+      ({ han }) => han,
+    );
+    expect(hans).not.toContain(1);
+    expect(groupCheatsheetYakuByMenzenHan(ALL_NAKI_KINDS)[0]?.han).toBe(1);
   });
 });
