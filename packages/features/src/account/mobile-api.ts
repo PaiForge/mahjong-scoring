@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { AccountDeletionStatus } from "./deletion-status";
-import { parseWithSchema } from "../mobile-api-parse";
+import { createCodeGuard, parseWithSchema } from "../mobile-api-parse";
 
 /**
  * アプリ向け API のパスの接頭辞（サイトの origin からの相対）
@@ -111,16 +111,8 @@ export const MOBILE_API_ERROR_CODES = [
 /** アプリ向け API が返すエラーの理由（{@link MOBILE_API_ERROR_CODES}） */
 export type MobileApiErrorCode = (typeof MOBILE_API_ERROR_CODES)[number];
 
-const mobileApiErrorCodeSet: ReadonlySet<string> = new Set(
-  MOBILE_API_ERROR_CODES,
-);
-
 /** 値がアプリ向け API のエラーの理由かを判定する型ガード */
-export function isMobileApiErrorCode(
-  value: unknown,
-): value is MobileApiErrorCode {
-  return typeof value === "string" && mobileApiErrorCodeSet.has(value);
-}
+export const isMobileApiErrorCode = createCodeGuard(MOBILE_API_ERROR_CODES);
 
 /**
  * ユーザー名を決めてプロフィールを作る API のパス（POST）
@@ -162,16 +154,10 @@ export const MOBILE_USERNAME_ERROR_CODES = [
 export type MobileUsernameErrorCode =
   (typeof MOBILE_USERNAME_ERROR_CODES)[number];
 
-const mobileUsernameErrorCodeSet: ReadonlySet<string> = new Set(
+/** 値がユーザー名登録で弾く理由かを判定する型ガード */
+export const isMobileUsernameErrorCode = createCodeGuard(
   MOBILE_USERNAME_ERROR_CODES,
 );
-
-/** 値がユーザー名登録で弾く理由かを判定する型ガード */
-export function isMobileUsernameErrorCode(
-  value: unknown,
-): value is MobileUsernameErrorCode {
-  return typeof value === "string" && mobileUsernameErrorCodeSet.has(value);
-}
 
 /**
  * 退会の API のパス（POST）
@@ -220,13 +206,7 @@ export const MOBILE_DELETE_ACCOUNT_ERROR_CODES = [
 export type MobileDeleteAccountErrorCode =
   (typeof MOBILE_DELETE_ACCOUNT_ERROR_CODES)[number];
 
-const deleteAccountErrorCodeSet: ReadonlySet<string> = new Set(
+/** 値が退会の API 固有の失敗の理由かを判定する型ガード */
+export const isMobileDeleteAccountErrorCode = createCodeGuard(
   MOBILE_DELETE_ACCOUNT_ERROR_CODES,
 );
-
-/** 値が退会の API 固有の失敗の理由かを判定する型ガード */
-export function isMobileDeleteAccountErrorCode(
-  value: unknown,
-): value is MobileDeleteAccountErrorCode {
-  return typeof value === "string" && deleteAccountErrorCodeSet.has(value);
-}

@@ -7,7 +7,7 @@ import { isRankSlug, type RankSlug } from "../ranks/registry";
 import { RECORD_STATUSES, type RecordView } from "./record-view";
 import { challengeSettingsSchema } from "./settings-schema";
 import type { ChallengeQuestion, ChallengeSettings } from "./types";
-import { parseWithSchema } from "../mobile-api-parse";
+import { createCodeGuard, parseWithSchema } from "../mobile-api-parse";
 
 /**
  * アプリ向けのチャレンジ・進み具合の API の契約（パス・要求・応答）
@@ -75,16 +75,10 @@ export const MOBILE_CHALLENGE_ERROR_CODES = [
 export type MobileChallengeErrorCode =
   (typeof MOBILE_CHALLENGE_ERROR_CODES)[number];
 
-const challengeErrorCodeSet: ReadonlySet<string> = new Set(
+/** 値がチャレンジ固有の失敗の理由かを判定する型ガード */
+export const isMobileChallengeErrorCode = createCodeGuard(
   MOBILE_CHALLENGE_ERROR_CODES,
 );
-
-/** 値がチャレンジ固有の失敗の理由かを判定する型ガード */
-export function isMobileChallengeErrorCode(
-  value: unknown,
-): value is MobileChallengeErrorCode {
-  return typeof value === "string" && challengeErrorCodeSet.has(value);
-}
 
 /**
  * チャレンジ開始の要求

@@ -1,12 +1,19 @@
 import type { YakuDetail } from "@mahjong-scoring/core";
+import {
+  DORA_NAME,
+  URA_DORA_NAME,
+} from "@mahjong-scoring/core/core/yaku-names";
 
 /**
  * 役ではない加算。役の後ろに、この配列の順で置く
  *
  * ドラは役ではないので、どこに並べ替えても最後に数える。手牌を見て役を
  * 拾い、最後にドラを足す——という数え方の順に読める並びにする。
+ * 名前の集合は core の判定から外す集合（`yaku-names.ts` の `DORA_NAMES`）と
+ * 同じだが、あちらは順に意味を持たず、こちらは表示の順を決める。順の決定を
+ * core に預けないよう、名前の 2 定数からここで組む。
  */
-const NON_YAKU_NAMES: readonly string[] = ["ドラ", "裏ドラ"];
+const NON_YAKU_NAMES: readonly string[] = [DORA_NAME, URA_DORA_NAME];
 
 /**
  * 役の並び順の一覧に無い役名を、位置決めのために読み替える表

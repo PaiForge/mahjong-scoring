@@ -133,8 +133,34 @@ export const SITUATIONAL_YAKU_KEYS: readonly string[] = [
   "Chiihou",
 ];
 
-/** ドラ（役ではないが役名として返ってくる） */
-const DORA_NAMES: readonly string[] = ["ドラ", "裏ドラ"];
+/**
+ * 表ドラの内訳名
+ * ドラの名前
+ *
+ * ライブラリの役の内訳（`yakuDetails.name`）に載る、役ではない加点の名前。
+ * 出題の組み立て（表ドラを足す）・正解の事実（ドラの翻数を数える）・結果の並べ替えが
+ * 同じ文字列で突き合わせるため、リテラルを書かずこの定数を読む。
+ */
+export const DORA_NAME = "ドラ";
+
+/**
+ * 裏ドラの内訳名
+ * 裏ドラの名前
+ *
+ * ライブラリの役の内訳（`yakuDetails.name`）に載る、役ではない加点の名前。
+ * 立直の手に裏ドラを足す（`utils/reconciler.ts`）側と、それを数える・並べる側が
+ * 同じ文字列で突き合わせるため、リテラルを書かずこの定数を読む。
+ */
+export const URA_DORA_NAME = "裏ドラ";
+
+/**
+ * 役ではないが役名として内訳に載る名前の集合（判定から外す用。並び順に意味は無い）
+ * ドラの名前の集合
+ *
+ * 結果の内訳を並べる側（features の `results/order-yaku-details.ts`）も同じ 2 つを
+ * 持つが、あちらは表示の順を決めるので、この集合を流用せず 2 定数から組む。
+ */
+const DORA_NAMES: readonly string[] = [DORA_NAME, URA_DORA_NAME];
 
 /**
  * 判定時に無視する役（ドラ・偶然役など）
