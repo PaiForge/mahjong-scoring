@@ -2,6 +2,10 @@ import { useState } from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useTranslations } from "use-intl";
 import type { ScoreRange } from "@mahjong-scoring/core";
+import {
+  type SelectFeedbackState,
+  showsAnswerFeedback,
+} from "@mahjong-scoring/features/practice/feedback-tone";
 import type { SingleInputScores } from "@mahjong-scoring/features/practice/score/get-available-scores";
 import {
   resolveScoreTileBands,
@@ -14,12 +18,6 @@ import { PressableSurface } from "../../components/pressable-surface";
 import { ToggleGroup } from "../../components/toggle-group";
 import { borderWidth, colors, radius } from "../../lib/theme";
 import { choiceFeedbackStyle } from "../feedback-styles";
-
-/** 回答直後にタイルが返す正誤（`ScoreOptionSelect` と同じ形） */
-interface TileFeedbackState {
-  readonly showFeedback: boolean;
-  readonly lastAnswerCorrect: boolean | undefined;
-}
 
 interface ScoreTilePickerProps {
   /** 選択肢（子ツモは組の `koTsumoCombined` だけを受ける） */
@@ -43,7 +41,7 @@ interface ScoreTilePickerProps {
    */
   readonly autoSubmit?: boolean;
   /** 回答直後の正誤（正誤を返さない画面では省略する） */
-  readonly feedback?: TileFeedbackState;
+  readonly feedback?: SelectFeedbackState;
   /**
    * Maestro のフローで引く印。切り替えは `<testID>-band-<帯>`、タイルは
    * `<testID>-<値>`
@@ -99,10 +97,7 @@ export function ScoreTilePicker({
       suffix,
     });
 
-  const showsFeedback =
-    feedback !== undefined &&
-    feedback.showFeedback &&
-    feedback.lastAnswerCorrect !== undefined;
+  const showsFeedback = showsAnswerFeedback(feedback);
 
   const tileStyle = (isSelected: boolean): ViewStyle => {
     if (showsFeedback) {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ScoreRange } from "@mahjong-scoring/core";
+import { showsAnswerFeedback } from "@mahjong-scoring/features/practice/feedback-tone";
 import type { SingleInputScores } from "@mahjong-scoring/features/practice/score/get-available-scores";
 import {
   resolveScoreTileBands,
@@ -83,10 +84,7 @@ export function ScoreTilePicker({
       suffix,
     });
 
-  const showsFeedback =
-    feedback !== undefined &&
-    feedback.showFeedback &&
-    feedback.lastAnswerCorrect !== undefined;
+  const showsFeedback = showsAnswerFeedback(feedback);
 
   const tileClasses = (isSelected: boolean): string => {
     if (showsFeedback) {
