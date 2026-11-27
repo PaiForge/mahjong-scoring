@@ -1,4 +1,5 @@
 import { ARCHIVE_KINDS, type ArchiveKind } from "@mahjong-scoring/core";
+import { roundedPercent } from "@mahjong-scoring/features/percent";
 
 import {
   PRACTICE_PROBLEM_SOURCES,
@@ -140,10 +141,12 @@ export function buildPracticeProblemStats(
  * 割合（0〜100 の整数に丸めた %）
  * 割合計算
  *
+ * 丸めは正答率などと同じ `roundedPercent` に委ね、分母 0 のときだけ
+ * 「割合が無い」を返す（0% と見せない）。
+ *
  * @param count - 当てはまる数
  * @param total - 分母。0 なら割合は無い（undefined）
  */
 export function percentOf(count: number, total: number): number | undefined {
-  if (total === 0) return undefined;
-  return Math.round((count / total) * 100);
+  return total === 0 ? undefined : roundedPercent(count, total);
 }
