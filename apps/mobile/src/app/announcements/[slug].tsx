@@ -11,11 +11,11 @@ import { ANNOUNCEMENTS_PATH } from "@mahjong-scoring/features/routes";
 import { fetchAnnouncement } from "../../announcements/announcements-api";
 import { LoadFailed, LoadingIndicator } from "../../components/load-state";
 import { MarkdownBody } from "../../announcements/markdown-body";
-import { useAnnouncementRead } from "../../announcements/use-announcement-read";
 import { SheetScreen, useReturnToIndex } from "../../components/sheet-screen";
 import { TextLink } from "../../components/text-link";
 import { colors } from "../../lib/theme";
 import { useAppLocale } from "../../lib/use-app-locale";
+import { useFocusRead } from "../../lib/use-focus-read";
 
 /**
  * お知らせ詳細
@@ -47,7 +47,7 @@ function Announcement({ slug }: { readonly slug: string }) {
   const t = useTranslations("announcements");
   const locale = useAppLocale();
   const timeZone = useTimeZone();
-  const { state, reload } = useAnnouncementRead(
+  const { state, reload } = useFocusRead(
     useCallback(() => fetchAnnouncement(slug, locale), [slug, locale]),
   );
 

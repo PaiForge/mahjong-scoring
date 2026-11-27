@@ -8,13 +8,13 @@ import { useNativeAds } from "../../ads/use-native-ads";
 import { AnnouncementRow } from "../../announcements/announcement-rows";
 import { fetchAnnouncements } from "../../announcements/announcements-api";
 import { LoadFailed, LoadingIndicator } from "../../components/load-state";
-import { useAnnouncementRead } from "../../announcements/use-announcement-read";
 import { LoadMoreButton } from "../../components/load-more-button";
 import { LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
 import { SectionTitle } from "../../components/section-title";
 import { colors } from "../../lib/theme";
 import { useAppLocale } from "../../lib/use-app-locale";
+import { useFocusRead } from "../../lib/use-focus-read";
 import { useLoadMore } from "../../lib/use-load-more";
 import { usePullToRefresh } from "../../components/screen-refresh";
 
@@ -46,7 +46,7 @@ function AnnouncementList() {
   const t = useTranslations("announcements");
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.announcementsIndex);
   const locale = useAppLocale();
-  const { state, reload } = useAnnouncementRead(
+  const { state, reload } = useFocusRead(
     useCallback(() => fetchAnnouncements(1, locale), [locale]),
   );
   usePullToRefresh(reload);

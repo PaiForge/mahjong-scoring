@@ -7,12 +7,12 @@ import { ANNOUNCEMENTS_PATH } from "@mahjong-scoring/features/routes";
 
 import { AnnouncementRow } from "../announcements/announcement-rows";
 import { fetchAnnouncements } from "../announcements/announcements-api";
-import { useAnnouncementRead } from "../announcements/use-announcement-read";
 import { LinkRowList } from "../components/link-row";
 import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
 import { colors } from "../lib/theme";
 import { useAppLocale } from "../lib/use-app-locale";
+import { useFocusRead } from "../lib/use-focus-read";
 
 /**
  * ホームのお知らせの節（web のダッシュボードの `HomeAnnouncements`）
@@ -27,7 +27,7 @@ export function HomeAnnouncements() {
   const t = useTranslations("announcements");
   const router = useRouter();
   const locale = useAppLocale();
-  const { state } = useAnnouncementRead(
+  const { state } = useFocusRead(
     useCallback(() => fetchAnnouncements(1, locale), [locale]),
   );
   if (state.kind !== "loaded") return null;
