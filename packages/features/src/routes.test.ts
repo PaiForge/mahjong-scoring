@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { buildJourney } from "./journey/journey";
+import { input } from "./journey/journey-input.fixture";
+
 import {
   AGARI_SCORE_PRACTICE_HREF,
   ANNOUNCEMENTS_PATH,
@@ -21,6 +24,7 @@ import {
   YAKU_ORDER_PATH,
   announcementHref,
   chapterHref,
+  journeyStageHref,
   lessonsListHref,
   myRecordHref,
   practiceHref,
@@ -51,6 +55,23 @@ describe("practiceHref", () => {
 describe("practiceListHrefForRank", () => {
   it("級の slug を rank のクエリに載せる", () => {
     expect(practiceListHrefForRank("kyu-4")).toBe("/practice?rank=kyu-4");
+  });
+});
+
+describe("journeyStageHref", () => {
+  // 先頭の級（5級）の行程
+  const journey = buildJourney(input()).ranks[0];
+
+  it("学ぶはその級で絞ったレッスンの目次を開く", () => {
+    expect(journeyStageHref("learn", journey)).toBe("/lessons?rank=kyu-5");
+  });
+
+  it("練習するはその級で絞った練習一覧を開く", () => {
+    expect(journeyStageHref("practice", journey)).toBe("/practice?rank=kyu-5");
+  });
+
+  it("試験はその級の試験の説明ページを開く", () => {
+    expect(journeyStageHref("exam", journey)).toBe("/exam/mangan");
   });
 });
 

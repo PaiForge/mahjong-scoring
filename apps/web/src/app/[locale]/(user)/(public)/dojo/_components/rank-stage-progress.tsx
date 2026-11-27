@@ -9,15 +9,9 @@ import type { RankJourney } from "@mahjong-scoring/features/journey/journey";
 import {
   buildStageCells,
   currentStage,
-  type JourneyStage,
 } from "@mahjong-scoring/features/journey/journey-progress";
+import { journeyStageHref } from "@mahjong-scoring/features/routes";
 
-import {
-  lessonsListHref,
-  practiceHref,
-} from "@mahjong-scoring/features/routes";
-
-import { practiceListHref } from "../../practice/_lib/practice-web-routes";
 import { DojoLink, type DojoLinkLocale } from "./dojo-link";
 
 interface RankStageProgressProps {
@@ -46,26 +40,6 @@ interface RankStageProgressProps {
 }
 
 /**
- * 段の行き先 — 学ぶはその級で絞ったレッスンの目次、練習するはその級で
- * 絞った練習一覧、試験は試験の説明ページ
- *
- * 学ぶは以前、全レッスンの目次のその級の最初のレッスンの位置へ着地させて
- * いたが、「3 / 5」を押して開いた先に他の級のレッスンまで同じ重さで並び、
- * どれが 5 件なのかが分からなかった。練習するとそろえて級で絞り、全体へは
- * 絞った目次の下のリンクから抜ける。
- */
-function stageHref(stage: JourneyStage, journey: RankJourney): string {
-  switch (stage) {
-    case "learn":
-      return lessonsListHref(journey.rank.slug);
-    case "practice":
-      return practiceListHref({ kind: "rank", value: journey.rank.slug });
-    case "exam":
-      return practiceHref(journey.exam.slug);
-  }
-}
-
-/**
  * 級の進み具合（学ぶ → 練習する → 試験）のステップ表示
  * 段級位の進み具合
  *
@@ -84,7 +58,7 @@ function stageHref(stage: JourneyStage, journey: RankJourney): string {
  * 記録しないので受けていない人と落ちた人を見分けられず、落ちた人に
  * 「未受験」は事実と違う。
  *
- * いま取り組む級では各段がその段の一覧へのリンクになる（{@link stageHref}）。
+ * いま取り組む級では各段がその段の一覧へのリンクになる（{@link journeyStageHref}）。
  * 練習するの行き先はボタンの下の「自分で練習を選ぶ」と同じ。一覧を見に行く
  * だけの導線なので、ボタンにはせず、段の名前に行リンクと
  * 同じ常時の下線を引く。
@@ -155,7 +129,7 @@ export function RankStageProgress({
           >
             {isCurrentRank ? (
               <DojoLink
-                path={stageHref(cell.stage, journey)}
+                path={journeyStageHref(cell.stage, journey)}
                 linkLocale={linkLocale}
                 className={`group ${cellClasses} ${rounded} transition-colors hover:bg-surface-900/5 ${FOCUS_RING_CLASSES}`}
               >

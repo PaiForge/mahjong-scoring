@@ -6,33 +6,13 @@ import type { RankJourney } from "@mahjong-scoring/features/journey/journey";
 import {
   buildStageCells,
   currentStage,
-  type JourneyStage,
 } from "@mahjong-scoring/features/journey/journey-progress";
-import {
-  lessonsListHref,
-  practiceHref,
-  practiceListHrefForRank,
-} from "@mahjong-scoring/features/routes";
+import { journeyStageHref } from "@mahjong-scoring/features/routes";
 
 import { ChevronRightIcon } from "../components/icons/icons";
 import { colors, radius } from "../lib/theme";
 import { beltStyle } from "./belt-style";
 import { DoneMark } from "./done-mark";
-
-/**
- * 段の行き先 — 学ぶはその級で絞ったレッスンの目次、練習するはその級で
- * 絞った練習一覧、試験は試験の説明画面（web の `stageHref`）
- */
-function stageHref(stage: JourneyStage, journey: RankJourney): string {
-  switch (stage) {
-    case "learn":
-      return lessonsListHref(journey.rank.slug);
-    case "practice":
-      return practiceListHrefForRank(journey.rank.slug);
-    case "exam":
-      return practiceHref(journey.exam.slug);
-  }
-}
 
 /**
  * 級の進み具合（学ぶ → 練習する → 試験）のステップ表示（web の `RankStageProgress`）
@@ -99,7 +79,9 @@ export function RankStageProgress({
               <Pressable
                 accessibilityRole="link"
                 accessibilityState={{ selected: isCurrent }}
-                onPress={() => router.navigate(stageHref(cell.stage, journey))}
+                onPress={() =>
+                  router.navigate(journeyStageHref(cell.stage, journey))
+                }
                 style={({ pressed }) => [cellStyle, pressed && styles.pressed]}
               >
                 {content}
