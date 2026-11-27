@@ -1,18 +1,11 @@
+import {
+  type SelectFeedbackState,
+  showsAnswerFeedback,
+} from "@mahjong-scoring/features/practice/feedback-tone";
 import { getFeedbackBorderClass } from "./feedback-styles";
 
-/**
- * 回答直後に select が返す正誤
- * セレクト正誤状態
- *
- * セッション（{@link import("../_hooks/use-timed-session").useTimedSession} /
- * {@link import("../_hooks/use-training-session").useTrainingSession}）の同名の
- * 値をそのまま渡す。`lastAnswerCorrect` が undefined の間（未回答・無回答の
- * 正解開示中）は色を付けない。
- */
-export interface SelectFeedbackState {
-  readonly showFeedback: boolean;
-  readonly lastAnswerCorrect: boolean | undefined;
-}
+// web 内の import 元を変えずに済むよう、features の型をここから再 export する
+export type { SelectFeedbackState };
 
 /**
  * select 要素の共通スタイルクラスを返す
@@ -32,10 +25,7 @@ export function getSelectClass(
   hasValue: boolean,
   feedback?: SelectFeedbackState,
 ): string {
-  const showsFeedback =
-    feedback !== undefined &&
-    feedback.showFeedback &&
-    feedback.lastAnswerCorrect !== undefined;
+  const showsFeedback = showsAnswerFeedback(feedback);
   // 回答を送ると select は disabled になるため、正誤を返している間だけ
   // disabled のグレーを外す（付けたままだと正誤の地の色を塗り潰す）
   const surfaceClass = showsFeedback
