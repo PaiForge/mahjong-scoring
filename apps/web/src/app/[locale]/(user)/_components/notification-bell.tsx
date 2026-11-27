@@ -9,11 +9,9 @@ import { FOCUS_RING_CLASSES } from "@/app/_components/_lib/link-classes";
 import { NOTIFICATIONS_READ_EVENT } from "@/lib/notifications/read-event";
 
 import { BellIcon } from "./icons/bell-icon";
+import { countBadgeLabel } from "@mahjong-scoring/features/count-badge";
 import { MYPAGE_NOTIFICATIONS_PATH } from "@mahjong-scoring/features/routes";
 import { resolveNavTarget, type LocaleLinks } from "./_lib/locale-links";
-
-/** これを超える未読数は「99+」にまとめる（バッジが横に伸びないように） */
-const MAX_BADGE_COUNT = 99;
 
 /**
  * ヘッダーのベル（未読の通知の件数つき）
@@ -76,7 +74,7 @@ export function NotificationBell({
           aria-hidden="true"
           className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground tabular-nums"
         >
-          {count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : count}
+          {countBadgeLabel(count)}
         </span>
       )}
     </Link>
