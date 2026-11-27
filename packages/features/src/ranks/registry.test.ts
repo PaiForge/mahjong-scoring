@@ -8,6 +8,7 @@ import {
   highestRank,
   isRankSlug,
   nextRank,
+  rankForLessonFilter,
   rankTier,
 } from "./registry";
 import { compareNumbers } from "@mahjong-scoring/core";
@@ -105,5 +106,31 @@ describe("isRankSlug", () => {
 
   it("未知の値に false を返す", () => {
     expect(isRankSlug("kyu-99")).toBe(false);
+  });
+});
+
+describe("rankForLessonFilter", () => {
+  it("rank が無ければ絞らない", () => {
+    expect(rankForLessonFilter(null)).toBeUndefined();
+    expect(rankForLessonFilter(undefined)).toBeUndefined();
+  });
+
+  it("文字列でない値（配列で来た検索パラメータ）は絞らない", () => {
+    expect(rankForLessonFilter(["kyu-4"])).toBeUndefined();
+  });
+
+  it("前提レッスンを持つ級だけを返す", () => {
+    expect(rankForLessonFilter("kyu-4")?.slug).toBe("kyu-4");
+    expect(rankForLessonFilter("no-such-rank")).toBeUndefined();
+  });
+
+  it("前提レッスンを持たない級は絞らない", () => {
+    const withoutLessons = RANK_REGISTRY.filter(
+      (rank) => rank.learnChapterSlugs.length === 0,
+    );
+    expect(withoutLessons.length).toBeGreaterThan(0);
+    for (const rank of withoutLessons) {
+      expect(rankForLessonFilter(rank.slug)).toBeUndefined();
+    }
   });
 });
