@@ -1,7 +1,7 @@
-import { sql } from "drizzle-orm";
 import "server-only";
 
 import type { TransactionClient } from "@/lib/db";
+import { lockByKey } from "@/lib/db/advisory-lock";
 
 /**
  * 購入の記録を Google Play の購入トークンごとに直列化する
@@ -17,7 +17,5 @@ export async function lockGooglePurchase(
   tx: TransactionClient,
   purchaseToken: string,
 ): Promise<void> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`google-purchase:${purchaseToken}`}, 0))`,
-  );
+  await lockByKey(tx, "google-purchase", purchaseToken);
 }

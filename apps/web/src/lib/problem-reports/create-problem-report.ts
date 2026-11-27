@@ -33,8 +33,8 @@ import "server-only";
 import {
   parsePracticeProblemArchiveRequest,
   type ArchiveKind,
-  type RuleSettings,
 } from "@mahjong-scoring/core";
+import { answerRuleSettingsSchema } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import {
   isProblemReportReasonAllowed,
   PROBLEM_REPORT_CONTEXTS,
@@ -44,7 +44,6 @@ import {
   type ProblemReportStage,
 } from "@mahjong-scoring/features/problem-reports/problem-report";
 import { and, count, eq, gt, sql } from "drizzle-orm";
-import { z } from "zod";
 
 import { db, problemReports } from "../db";
 import { ensurePracticeProblem } from "../practice-problems/archive";
@@ -83,17 +82,6 @@ const STAGES: Record<ProblemReportStage, true> = {
   machiRevealed: true,
   revealed: true,
 };
-
-/** ルール設定はちょうど真偽値 7 つ（余分なキーも欠けたキーも受け付けない） */
-const ruleSettingsSchema = z.strictObject({
-  renfonpaiAs4Fu: z.boolean(),
-  kiriageMangan: z.boolean(),
-  suuankouTankiDouble: z.boolean(),
-  daisuushiiDouble: z.boolean(),
-  kokushiJuusanmenDouble: z.boolean(),
-  junseiChuurenDouble: z.boolean(),
-  fukugouYakuman: z.boolean(),
-}) satisfies z.ZodType<RuleSettings>;
 
 function isProblemReportContext(value: unknown): value is ProblemReportContext {
   return PROBLEM_REPORT_CONTEXTS.some((context) => context === value);
@@ -137,7 +125,8 @@ export async function createProblemReport(
   if (!isProblemReportContext(context) || !isProblemReportStage(stage)) {
     return "invalidRequest";
   }
-  const ruleSettings = ruleSettingsSchema.safeParse(request.ruleSettings);
+  // ルール設定はちょうど真偽値 7 つ（余分なキーも欠けたキーも受け付けない）
+  const ruleSettings = answerRuleSettingsSchema.safeParse(request.ruleSettings);
   if (!ruleSettings.success) return "invalidRequest";
   if (!contextMatchesKind(context, problem.value.kind)) return "invalidRequest";
   // 入口が先に検証して個別の誤りを返している。ここでは信頼境界として確かめ直すだけ

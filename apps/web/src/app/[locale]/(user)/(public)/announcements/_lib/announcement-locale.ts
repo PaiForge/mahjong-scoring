@@ -16,7 +16,7 @@
  */
 import type { Metadata } from "next";
 
-import { robotsForPublication } from "@/app/_lib/metadata";
+import { withPublicationRobots } from "@/app/[locale]/(user)/(public)/dojo/_lib/publication-metadata";
 import { localizedHref } from "@/i18n/public-path";
 import {
   DEFAULT_LOCALE,
@@ -53,7 +53,8 @@ export function announcementsPageHref(
  * （`alternates.languages`）を外して自己 canonical だけを残す。hreflang の組は
  * パス単位で、日本語が索引対象なら英語のページにも `ja`・`x-default` が載る。
  * 索引させないページから翻訳の対応を宣言すると、検索エンジンへの指示が
- * 食い違う（道場の `withPublicationRobots` と同じ扱い）。
+ * 食い違う。日本語以外の合成は道場の `withPublicationRobots` に委ね、
+ * 公開状態の robots の扱いを 1 箇所に保つ。
  *
  * @param metadata - ページの言語で組んだ metadata
  * @param path - ロケール非依存のパス
@@ -64,15 +65,7 @@ export function withAnnouncementRobots(
   path: string,
   locale: SupportedLocale,
 ): Metadata {
-  if (locale === DEFAULT_LOCALE) return metadata;
-  const robots = robotsForPublication(path, locale);
-  if (robots === undefined) return metadata;
-  const canonical = metadata.alternates?.canonical;
-  return {
-    ...metadata,
-    robots,
-    ...(canonical === undefined || canonical === null
-      ? {}
-      : { alternates: { canonical } }),
-  };
+  return locale === DEFAULT_LOCALE
+    ? metadata
+    : withPublicationRobots(metadata, path, locale);
 }
