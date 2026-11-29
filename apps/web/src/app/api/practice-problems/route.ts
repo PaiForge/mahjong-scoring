@@ -1,12 +1,12 @@
 import { authorizeApiRequest } from "@/lib/api-auth";
 import { jsonPrivate } from "@/lib/api-response";
-import { readMobileJson } from "@/lib/mobile-api/request";
 import {
   archivePracticeProblem,
   isPracticeProblemArchiveDisabled,
   PRACTICE_PROBLEM_ARCHIVE_BODY_MAX_BYTES,
 } from "@/lib/practice-problems/archive";
 import { enforceUserRateLimit } from "@/lib/rate-limit-ip";
+import { readJsonBody } from "@/lib/request-body";
 
 /**
  * 出題した問題の保存（web 向け。POST）
@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<Response> {
     return jsonPrivate({ error: "rateLimited" }, { status: 429 });
   }
 
-  const body = await readMobileJson(
+  const body = await readJsonBody(
     request,
     PRACTICE_PROBLEM_ARCHIVE_BODY_MAX_BYTES,
   );
