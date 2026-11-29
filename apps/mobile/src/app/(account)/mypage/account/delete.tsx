@@ -57,6 +57,7 @@ function deletionErrorKey(
     case "banned":
     case "authUnavailable":
     case "userChanged":
+    case "serverError":
     case "unknown":
     case "deleteFailed":
       return "error";
