@@ -1,13 +1,10 @@
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { judgeMachiSelection } from "@mahjong-scoring/core";
 import {
   answerFieldsOf,
-  buildTenpaiHelpCells,
+  buildTenpaiHelpTour,
   generateTenpaiHelpSample,
-  tenpaiHelpCellFormatters,
-  tenpaiHelpProgress,
 } from "@mahjong-scoring/features/practice/help-tour-sample";
 import { useHelpTourSample } from "@mahjong-scoring/features/practice/use-help-tour-sample";
 
@@ -45,15 +42,21 @@ export function TenpaiScoreHelpTour() {
 
   const steps = useMemo((): readonly HelpTourStep[] => {
     if (sample === undefined) return [];
-    const waits = sample.waits.map((wait) => wait.agariHai);
-    const { answers, results } = buildTenpaiHelpCells(sample, {
+    // マスのスライドはツモ列を回答済み、ロン列を選択中の途中経過で見せる
+    const {
+      waits,
+      machiJudgement,
+      answers,
+      results,
+      tsumoAnswers,
+      ronCells,
+      formatAnswer,
+      formatAnswerLines,
+    } = buildTenpaiHelpTour(sample, {
       requireHanFu,
+      t: tScore,
+      noYakuLabel: t("cells.noYakuShort"),
     });
-    const { formatAnswer, formatAnswerLines } = tenpaiHelpCellFormatters(
-      sample,
-      { t: tScore, noYakuLabel: t("cells.noYakuShort") },
-    );
-    const { tsumoAnswers, ronCells } = tenpaiHelpProgress(sample, answers);
 
     return [
       {
@@ -66,7 +69,7 @@ export function TenpaiScoreHelpTour() {
             <MachiPicker
               selected={waits}
               onToggle={noop}
-              judgement={judgeMachiSelection(sample, waits)}
+              judgement={machiJudgement}
             />
           </View>
         ),
@@ -99,7 +102,7 @@ export function TenpaiScoreHelpTour() {
           <TenpaiScoreResult
             question={sample}
             selectedMachi={waits}
-            machiJudgement={judgeMachiSelection(sample, waits)}
+            machiJudgement={machiJudgement}
             cellAnswers={answers}
             cellResults={results}
             formatAnswerLines={formatAnswerLines}
