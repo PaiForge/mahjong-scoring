@@ -32,7 +32,10 @@ import { ActivityChart } from "../../../mypage/activity-chart";
 import { ProfileHeading } from "../../../mypage/profile-heading";
 import { fetchMypage } from "../../../mypage/mypage-api";
 import { MypageGate, MypageLoadFailed } from "../../../mypage/mypage-gate";
-import { LoadingIndicator } from "../../../components/load-state";
+import {
+  AccountEntriesSkeleton,
+  MypageSkeleton,
+} from "../../../mypage/mypage-skeleton";
 import { useMypageRead } from "../../../mypage/use-mypage-read";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
@@ -110,7 +113,7 @@ export default function MypageScreen() {
       ref={scrollRef}
     >
       <DeletionNoticePanel />
-      <MypageGate preview={<MypagePreview />}>
+      <MypageGate preview={<MypagePreview />} loading={<MypageSkeleton />}>
         {(userId) => <SignedInMypage userId={userId} />}
       </MypageGate>
       <AccountEntries />
@@ -133,7 +136,8 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
     if (IAP_AVAILABLE && unreadCount !== undefined)
       publishUnreadNotificationCount(userId, unreadCount);
   }, [userId, unreadCount]);
-  if (state.kind === "loading") return <LoadingIndicator />;
+  // 読み終えるまで中身と同じ高さの形を出す（下のアカウントの行等を押し下げない）
+  if (state.kind === "loading") return <MypageSkeleton />;
   if (state.kind === "failed")
     return <MypageLoadFailed message={t("loadFailed")} onRetry={reload} />;
   return <MypageBody mypage={state.value} />;
@@ -284,14 +288,17 @@ function NotificationsRow({
 
 /**
  * アカウントと設定の行（ログイン中だけ）。ログインを出せないビルドは
- * アカウントが無く設定にゲートが掛からないので、設定の行だけを出す
+ * アカウントが無く設定にゲートが掛からないので、設定の行だけを出す。
+ * ログインの状態を読んでいる間は同じ高さの形（`AccountEntriesSkeleton`）を出す
  */
 function AccountEntries() {
   const t = useTranslations("nav");
   const tMypage = useTranslations("mypage");
   const router = useRouter();
   const { status } = useAuth();
-  if (status === "loading" || status === "signedOut") return null;
+  // 読み終えるまではログイン中の形を出す。出さないと行が後から現れて下を押し下げる
+  if (status === "loading") return <AccountEntriesSkeleton />;
+  if (status === "signedOut") return null;
   return (
     <LinkRowList>
       {status === "signedIn" && (

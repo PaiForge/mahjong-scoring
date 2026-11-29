@@ -20,6 +20,7 @@ import { Divider } from "../components/divider";
 import { LinkRow, LinkRowList } from "../components/link-row";
 import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
+import { SkeletonGroup, SkeletonText } from "../components/skeleton";
 import { showToast } from "../components/toast";
 import { panelFrame } from "../lib/panel-styles";
 import { colors } from "../lib/theme";
@@ -68,6 +69,9 @@ export function SignedInAccount() {
   const tNav = useTranslations("nav");
   const router = useRouter();
   const { user, account, accountError } = useAuth();
+  // アカウントを読んでいる間。ユーザー名の行の形を置いておき、読み終えたときに
+  // 行が現れて下のメールアドレス・ログアウトを押し下げないようにする
+  const accountLoading = account === undefined && accountError === undefined;
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   // 知らない値はそのまま出す（無いキーを引くと use-intl がエラーを出す）
   const providerLabel = (provider: string | undefined) =>
@@ -106,6 +110,12 @@ export function SignedInAccount() {
           {account?.profile && (
             <>
               <InfoRow label={t("username")} value={account.profile.username} />
+              <Divider />
+            </>
+          )}
+          {accountLoading && (
+            <>
+              <InfoRowSkeleton />
               <Divider />
             </>
           )}
@@ -163,6 +173,19 @@ function InfoRow({
         {value}
       </Text>
     </View>
+  );
+}
+
+/**
+ * 情報の 1 行（{@link InfoRow}）の読み込み中の形。余白と文字の大きさ（ラベル
+ * 15pt・値 15pt の太字）を本物と同じにして高さをそろえる
+ */
+function InfoRowSkeleton() {
+  return (
+    <SkeletonGroup style={styles.infoRow} testID="account-username-loading">
+      <SkeletonText fontSize={15} width="25%" />
+      <SkeletonText fontSize={15} fontWeight="600" width="35%" />
+    </SkeletonGroup>
   );
 }
 
