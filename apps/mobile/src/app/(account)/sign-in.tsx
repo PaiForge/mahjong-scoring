@@ -1,7 +1,7 @@
 /**
  * ログイン
  *
- * @description Apple（iOS だけ）か、メールアドレスとパスワードでログインする。
+ * @description Apple（iOS だけ）・Google か、メールアドレスとパスワードでログインする。
  * web で登録したアカウントもそのまま使える（同じ Supabase の認証）。ユーザー名をまだ
  * 決めていなければ、続けてユーザー名の設定へ進む。
  * パスワードを忘れた人は再設定のリンクを送る画面へ（新しいパスワードはメールの
@@ -19,8 +19,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 
-import { AppleSignInSection } from "../../auth/apple-sign-in-section";
+import { ExternalSignInSection } from "../../auth/external-sign-in-section";
 import { FormMessage } from "../../auth/form-message";
+import { GOOGLE_SIGN_IN_AVAILABLE } from "../../auth/google-sign-in";
 import { supabase } from "../../auth/supabase-client";
 import { refreshAccount } from "../../auth/use-auth";
 import {
@@ -101,7 +102,7 @@ export default function SignInScreen() {
 
   return (
     <Screen title={t("signInPageTitle")} back contentStyle={styles.content}>
-      <AppleSignInSection mode="signIn" />
+      <ExternalSignInSection mode="signIn" />
       <View style={styles.form}>
         <TextField
           label={t("emailLabel")}
@@ -159,9 +160,11 @@ export default function SignInScreen() {
           </TextLink>
         </View>
       </View>
-      {/* web はログインに Google を持ち、アプリは持たない。web で Google だけを
-          使ってきた人も、パスワードを足せば同じアカウントに入れる */}
-      <Text style={styles.hint}>{t("googleAccountHint")}</Text>
+      {/* Google のクライアント ID を入れていないビルドは Google のログインを出せない。
+          web で Google だけを使ってきた人も、パスワードを足せば同じアカウントに入れる */}
+      {!GOOGLE_SIGN_IN_AVAILABLE && (
+        <Text style={styles.hint}>{t("googleAccountHint")}</Text>
+      )}
     </Screen>
   );
 }
