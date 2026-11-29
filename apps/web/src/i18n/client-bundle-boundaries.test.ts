@@ -87,6 +87,36 @@ function resolveSpecifier(from: string, specifier: string): string | undefined {
   );
 }
 
+/** ファイルから辿る先（解決済みの import 先。Server Action なら空） */
+interface ModuleEdges {
+  readonly isServerBoundary: boolean;
+  readonly targets: readonly string[];
+}
+
+/**
+ * ファイルごとの辿る先の覚え書き
+ *
+ * 起点（`"use client"` のファイル、350 本ほど）ごとに幅優先で辿るので、共有の
+ * 部品は起点の数だけ訪ねる。読み込み・正規表現・`existsSync` での解決を毎回
+ * やり直すと、ファイルの読み込みが 1 万 8 千回・`existsSync` が 8 万回になり、
+ * 全パッケージを並列に流す `pnpm test` では CPU と I/O の取り合いで 5 秒の
+ * 上限を超えることがあった。結果はファイルの中身だけで決まるので 1 度だけ求める。
+ */
+const edgesCache = new Map<string, ModuleEdges>();
+
+function moduleEdges(file: string): ModuleEdges {
+  const cached = edgesCache.get(file);
+  if (cached !== undefined) return cached;
+  const source = readFileSync(file, "utf8");
+  const targets = runtimeSpecifiers(source).flatMap((specifier) => {
+    const next = resolveSpecifier(file, specifier);
+    return next === undefined ? [] : [next];
+  });
+  const edges = { isServerBoundary: isServerBoundary(source), targets };
+  edgesCache.set(file, edges);
+  return edges;
+}
+
 /** 起点から禁止モジュールへ届く import の鎖（届かなければ undefined） */
 function findChain(
   entry: string,
@@ -108,11 +138,10 @@ function findChain(
       }
       return chain;
     }
-    const source = readFileSync(current, "utf8");
-    if (current !== entry && isServerBoundary(source)) continue;
-    for (const specifier of runtimeSpecifiers(source)) {
-      const next = resolveSpecifier(current, specifier);
-      if (next !== undefined && !parents.has(next)) {
+    const edges = moduleEdges(current);
+    if (current !== entry && edges.isServerBoundary) continue;
+    for (const next of edges.targets) {
+      if (!parents.has(next)) {
         parents.set(next, current);
         queue.push(next);
       }
