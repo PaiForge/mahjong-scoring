@@ -90,4 +90,12 @@ describe("markNotificationsRead", () => {
       }),
     ).toEqual({ error: "rateLimited" });
   });
+
+  it("500 は serverError（読み取りと同じ丸め）", async () => {
+    callMobileApi.mockResolvedValue(new Response("", { status: 500 }));
+
+    expect(await markNotificationsRead("user-a", { all: true })).toEqual({
+      error: "serverError",
+    });
+  });
 });
