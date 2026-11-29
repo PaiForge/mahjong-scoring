@@ -48,7 +48,7 @@ Dashboard の両方を更新してください。
 | Minimum password length | `6`                | `[auth] minimum_password_length`      | `packages/features/src/account/password.ts` の `MIN_PASSWORD_LENGTH` と同じ値                                     |
 | Password Requirements   | Letters and digits | `[auth] password_requirements`        | 同上（`letters_digits`）                                                                                          |
 
-**Google** — [Google サインインの設定](#google-サインインの設定) を参照。
+**Google** — web は [Google サインインの設定](#google-サインインの設定)、アプリは [apps/mobile/README.md](../../mobile/README.md) の「Google でログイン」を参照。
 
 **Apple** — iOS アプリ用。[apps/mobile/README.md](../../mobile/README.md) の「Apple でログイン（iOS）」を参照。
 
@@ -127,6 +127,9 @@ IP ごとの枠（`apps/web/src/lib/rate-limit-ip.ts`）と二重に掛かりま
 3. **Authentication** > **Sign In / Providers** に移動
 4. **Google** を見つけて有効化
 5. ステップ 1 で取得した**本番用**の **Client ID** と **Client Secret** を入力
+6. アプリのネイティブの Google ログインも受けるため、**Client IDs** に iOS のクライアント ID を
+   カンマ区切りで続け、**Skip nonce checks** を ON にする（先頭は web の Client ID のまま。
+   理由と手順は [apps/mobile/README.md](../../mobile/README.md) の「Google でログイン」）
 
 ### 3. Supabase の Redirect URLs を設定（本番環境）
 

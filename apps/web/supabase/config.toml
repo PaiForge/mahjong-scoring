@@ -272,13 +272,22 @@ url = ""
 skip_nonce_check = false
 email_optional = false
 
+# web の「Google でログイン」（OAuth）と、アプリのネイティブの Google ログイン
+# （signInWithIdToken）の両方を受け付ける。client_id はカンマ区切りで、先頭が web の
+# OAuth に使う Web のクライアント ID、続けて iOS のクライアント ID を並べる（アプリの
+# ID トークンの aud。Android の ID トークンの aud は Web のクライアント ID）。
+# skip_nonce_check: iOS の Google の SDK は自分で作った nonce を ID トークンに入れ、
+# アプリ（@react-native-google-signin/google-signin の無料版）はその値を知れないため照合を切る。
+# web の OAuth はリダイレクトの state で守られ、nonce の照合に依らない。
+# 本番はダッシュボードの Authentication > Sign In / Providers > Google に同じ値を入れる
+# （手順は apps/mobile/README.md「Google でログイン」）。
 [auth.external.google]
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 redirect_uri = ""
 url = ""
-skip_nonce_check = false
+skip_nonce_check = true
 
 [auth.web3.solana]
 enabled = false

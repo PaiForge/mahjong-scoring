@@ -1,17 +1,17 @@
 /**
  * アカウント登録
  *
- * @description Apple（iOS だけ）か、メールアドレスとパスワードで登録する。
- * Apple はその場で登録とログインが済み、ユーザー名の設定へ進む。メールの
+ * @description Apple（iOS だけ）・Google か、メールアドレスとパスワードで登録する。
+ * Apple・Google はその場で登録とログインが済み、ユーザー名の設定へ進む。メールの
  * 確認メールのリンクは web に着地する（どの端末で開いても確認が済むよう
  * `token_hash` で検証する）ので、確認が済んだらアプリに戻ってログインしてもらう。メールを開いた
  * ブラウザでも web にログインした状態になるが、同じアカウントなので
  * どちらでユーザー名を決めてもよい。
  * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート → 登録 → 確認メールの案内
  * （`/sign-up/verify-email`）→（メールのリンク）→ ログイン
- * （Apple: 記録の案内 → 登録 → Apple のシート → ユーザー名の設定）
+ * （Apple・Google: 記録の案内 → 登録 → Apple・Google の画面 → ユーザー名の設定）
  *
- * 利用規約への同意は、登録の手段（Apple・メール）より上に置いた一文で取る
+ * 利用規約への同意は、登録の手段（Apple・Google・メール）より上に置いた一文で取る
  * （web の登録画面と同じ）。規約とプライバシーポリシーはマイページの「その他」と
  * 同じく web のページをブラウザで開く（英語の端末では `/en/terms`・`/en/privacy`）。
  */
@@ -26,7 +26,7 @@ import {
 } from "@mahjong-scoring/features/account/password";
 import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 
-import { AppleSignInSection } from "../../../auth/apple-sign-in-section";
+import { ExternalSignInSection } from "../../../auth/external-sign-in-section";
 import { FormMessage } from "../../../auth/form-message";
 import {
   isAuthNetworkError,
@@ -155,7 +155,7 @@ export default function SignUpScreen() {
           ),
         })}
       </Text>
-      <AppleSignInSection mode="signUp" />
+      <ExternalSignInSection mode="signUp" />
       <View style={styles.form}>
         <TextField
           label={t("emailLabel")}
