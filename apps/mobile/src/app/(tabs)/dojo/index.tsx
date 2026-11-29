@@ -20,6 +20,7 @@ import { linkStyles } from "../../../lib/link-styles";
 import { panelFrame } from "../../../lib/panel-styles";
 import { colors } from "../../../lib/theme";
 import { usePracticeModeStore } from "../../../hooks/use-practice-mode-store";
+import { DojoSkeleton } from "../../../dojo/dojo-skeleton";
 import { useAccountProgress } from "../../../records/use-account-progress";
 import { useGoToTab } from "../../../hooks/use-go-to-tab";
 
@@ -41,6 +42,10 @@ import { useGoToTab } from "../../../hooks/use-go-to-tab";
  * 未ログインにはバーの下に段級位の記録にはアカウントが要ることとログインへの
  * 導線を添える（web と同じ）。
  *
+ * 進み具合を読み終えるまで（`useAccountProgress` の `pending`）は本文を
+ * スケルトン（`DojoSkeleton`）に置き換える。空の記録で描くと、級を持つ人に
+ * 無級のバーと 5 級のカードを一瞬見せてから替わる。
+ *
  * 初段（黒帯）を取った人には、バーの下に実戦練習への案内を出す（web と同じ）。
  * 練習一覧の表示はストアが持つので、実戦に切り替えてから練習のタブへ移る。
  *
@@ -51,7 +56,7 @@ import { useGoToTab } from "../../../hooks/use-go-to-tab";
 export default function DojoPage() {
   const t = useTranslations("dojo");
   const journey = useMobileJourney();
-  const { input, includesDeviceAttempts } = useAccountProgress();
+  const { input, includesDeviceAttempts, pending } = useAccountProgress();
   const current = highestRank(input.achievedRankSlugs);
   const goToTab = useGoToTab();
   const setPracticeMode = usePracticeModeStore((state) => state.setMode);
@@ -64,66 +69,72 @@ export default function DojoPage() {
       titleAction={<DojoHelp />}
       contentStyle={styles.content}
     >
-      {/* 現在の段級位は節にせずバーで示す。ゲストは常に無級 */}
-      <View style={styles.rank}>
-        <RankProgressBar currentSlug={current?.slug} />
-        {status === "signedOut" && (
-          <Text style={styles.note}>
-            {t("signInNote")}{" "}
-            <Text
-              style={linkStyles.inline}
-              accessibilityRole="link"
-              onPress={() => router.push("/sign-in")}
-            >
-              {t("signInLink")}
-            </Text>
-          </Text>
-        )}
-      </View>
+      {pending ? (
+        <DojoSkeleton />
+      ) : (
+        <>
+          {/* 現在の段級位は節にせずバーで示す。ゲストは常に無級 */}
+          <View style={styles.rank}>
+            <RankProgressBar currentSlug={current?.slug} />
+            {status === "signedOut" && (
+              <Text style={styles.note}>
+                {t("signInNote")}{" "}
+                <Text
+                  style={linkStyles.inline}
+                  accessibilityRole="link"
+                  onPress={() => router.push("/sign-in")}
+                >
+                  {t("signInLink")}
+                </Text>
+              </Text>
+            )}
+          </View>
 
-      {current?.slug === BLACK_BELT_SLUG && (
-        <View style={[panelFrame, styles.practical]}>
-          <SectionTitle>{t("practicalTitle")}</SectionTitle>
-          <Text style={styles.body}>{t("practicalDescription")}</Text>
-          <TextLink
-            onPress={() => {
-              setPracticeMode("practical");
-              goToTab(PRACTICE_PATH);
-            }}
-          >
-            {t("practicalCta")}
-          </TextLink>
-        </View>
-      )}
+          {current?.slug === BLACK_BELT_SLUG && (
+            <View style={[panelFrame, styles.practical]}>
+              <SectionTitle>{t("practicalTitle")}</SectionTitle>
+              <Text style={styles.body}>{t("practicalDescription")}</Text>
+              <TextLink
+                onPress={() => {
+                  setPracticeMode("practical");
+                  goToTab(PRACTICE_PATH);
+                }}
+              >
+                {t("practicalCta")}
+              </TextLink>
+            </View>
+          )}
 
-      {journey.current !== undefined && (
-        // 見出しは置かない（web と同じ）。カードの中に「次の目標」の状態の印が
-        // あり、すぐ上の区切りバーでも次の級を示しているため、見出しを重ねると
-        // 同じことを 3 度言う。節の名前は読み上げ用に残す
-        <View accessible={false} accessibilityLabel={t("nextRankTitle")}>
-          <RankJourneyCard journey={journey.current} expanded />
-        </View>
-      )}
+          {journey.current !== undefined && (
+            // 見出しは置かない（web と同じ）。カードの中に「次の目標」の状態の印が
+            // あり、すぐ上の区切りバーでも次の級を示しているため、見出しを重ねると
+            // 同じことを 3 度言う。節の名前は読み上げ用に残す
+            <View accessible={false} accessibilityLabel={t("nextRankTitle")}>
+              <RankJourneyCard journey={journey.current} expanded />
+            </View>
+          )}
 
-      <View style={styles.section}>
-        <SectionTitle>{t("journeyTitle")}</SectionTitle>
-        {includesDeviceAttempts && (
-          <Text style={styles.note}>{t("includesDeviceHistory")}</Text>
-        )}
-        {journey.ranks.map((rankJourney) => (
-          <RankJourneyCard
-            key={rankJourney.rank.slug}
-            journey={rankJourney}
-            expanded={false}
-          />
-        ))}
-      </View>
+          <View style={styles.section}>
+            <SectionTitle>{t("journeyTitle")}</SectionTitle>
+            {includesDeviceAttempts && (
+              <Text style={styles.note}>{t("includesDeviceHistory")}</Text>
+            )}
+            {journey.ranks.map((rankJourney) => (
+              <RankJourneyCard
+                key={rankJourney.rank.slug}
+                journey={rankJourney}
+                expanded={false}
+              />
+            ))}
+          </View>
 
-      {journey.current === undefined && (
-        <View style={styles.section}>
-          <SectionTitle>{t("comingSoonTitle")}</SectionTitle>
-          <Text style={styles.body}>{t("comingSoon")}</Text>
-        </View>
+          {journey.current === undefined && (
+            <View style={styles.section}>
+              <SectionTitle>{t("comingSoonTitle")}</SectionTitle>
+              <Text style={styles.body}>{t("comingSoon")}</Text>
+            </View>
+          )}
+        </>
       )}
     </Screen>
   );

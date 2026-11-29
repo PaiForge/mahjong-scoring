@@ -15,7 +15,7 @@ import { ContinueLearningSection } from "../../../home/continue-learning-section
 import { DailyProblemSection } from "../../../home/daily-problem-section";
 import { HomeAnnouncements } from "../../../home/home-announcements";
 import { HomeNotifications } from "../../../home/home-benefit-grant-card";
-import { NextStepCard } from "../../../home/next-step-card";
+import { NextStepCard, NextStepSkeleton } from "../../../home/next-step-card";
 import { RecordCtaCard } from "../../../home/record-cta-card";
 import { UNPORTED_LESSON_SLUGS } from "../../../lessons/ported-lessons";
 import { colors } from "../../../lib/theme";
@@ -40,6 +40,10 @@ const ENTRY_SIZE = 28;
  * 「次にやること」が無いので、代わりに「レッスンの続き」（未完了のレッスンが
  * 残っていれば）と「おすすめの練習」（和了形の点数計算）を出す。出し分けは
  * web と同じ features の `selectDashboardGuidance` が決める。
+ *
+ * 進み具合を読み終えるまで（`useAccountProgress` の `pending`）は「次にやること」の
+ * 代わりにスケルトン（`NextStepSkeleton`）を出し、全級取得済みの人向けの節も
+ * 出さない。空の記録で組んだ案内を一瞬見せてから替えない。
  *
  * 「次にやること」の直下に「本日の問題」（全員に同じ和了形の点数計算 1 問。
  * `DailyProblemSection`）を置く。主役は「次にやること」のままで、日課は別の軸
@@ -89,7 +93,7 @@ export default function HomeScreen() {
     status === "signedIn" ? user?.id : undefined,
   );
   const unreadCount = unread?.unreadCount ?? 0;
-  const { input } = useAccountProgress();
+  const { input, pending } = useAccountProgress();
   const { journey, nextChapter, showAgariScorePractice } = useMemo(
     () =>
       selectDashboardGuidance(input, {
@@ -116,15 +120,15 @@ export default function HomeScreen() {
       }
     >
       <HomeNotifications />
-      <NextStepCard journey={journey} />
+      {pending ? <NextStepSkeleton /> : <NextStepCard journey={journey} />}
       <DailyProblemSection />
-      {nextChapter !== undefined && (
+      {!pending && nextChapter !== undefined && (
         <ContinueLearningSection
           completedSlugs={input.completedLessonSlugs}
           nextChapter={nextChapter}
         />
       )}
-      {showAgariScorePractice && <AgariScorePracticeSection />}
+      {!pending && showAgariScorePractice && <AgariScorePracticeSection />}
       <RecordCtaCard placement="home" />
       <HomeAnnouncements />
     </Screen>

@@ -22,10 +22,14 @@ import { LinkRowList } from "../../../components/link-row";
 import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { TextLink } from "../../../components/text-link";
-import { useCompletedLessons } from "../../../records/use-account-progress";
+import {
+  useAccountProgress,
+  useCompletedLessons,
+} from "../../../records/use-account-progress";
 import { colors } from "../../../lib/theme";
 import {
   CurriculumProgressBar,
+  CurriculumProgressBarSkeleton,
   CurriculumToc,
 } from "../../../lessons/components/curriculum-toc";
 import {
@@ -99,7 +103,10 @@ export default function LessonsTab() {
 /** 全レッスンの目次 */
 function AllLessonsIndex() {
   const t = useTranslations("learnCurriculum.index");
-  const completedSlugs = useCompletedLessons();
+  const { pending } = useAccountProgress();
+  // 読み終えるまでは完了の印も「次はここから」も出さない（空の記録で描くと、
+  // 完了した章がある人にも 1 章目を「次」と一瞬見せてから替わる）
+  const completedSlugs = useCompletedLessonsOrNone(pending);
   const next = pickNextChapter(
     new Set([...completedSlugs, ...UNPORTED_LESSON_SLUGS]),
   );
@@ -110,11 +117,15 @@ function AllLessonsIndex() {
   return (
     <Screen title={t("pageTitle")}>
       <View style={styles.page}>
-        <CurriculumProgressBar
-          completedCount={completedCount}
-          totalCount={PORTED_LESSONS.length}
-          allCompleted={allCompleted}
-        />
+        {pending ? (
+          <CurriculumProgressBarSkeleton />
+        ) : (
+          <CurriculumProgressBar
+            completedCount={completedCount}
+            totalCount={PORTED_LESSONS.length}
+            allCompleted={allCompleted}
+          />
+        )}
 
         {CURRICULUM_SECTIONS.map((section, index) => {
           const adIndex = adIndexAfterGroup(index);
@@ -125,7 +136,7 @@ function AllLessonsIndex() {
                 section={section}
                 chapters={GROUPED.get(section) ?? []}
                 completedSlugs={completedSlugs}
-                nextSlug={next?.slug}
+                nextSlug={pending ? undefined : next?.slug}
               />
               {/* 広告はセクションの切れ目に 1 行ずつ。セクションの中（章の並び）には
                   入れない — レッスンの順序は学習の順序で、間に挟まると順路が途切れる。
@@ -139,7 +150,7 @@ function AllLessonsIndex() {
           );
         })}
 
-        {allCompleted && (
+        {!pending && allCompleted && (
           <Text style={styles.allCompleted}>{t("allCompletedMessage")}</Text>
         )}
       </View>
@@ -162,7 +173,8 @@ function RankLessonsIndex({
 }) {
   const t = useTranslations("learnCurriculum.index");
   const tRanks = useTranslations("ranks");
-  const completedSlugs = useCompletedLessons();
+  const { pending } = useAccountProgress();
+  const completedSlugs = useCompletedLessonsOrNone(pending);
   const rankSlugs: ReadonlySet<CurriculumChapterSlug> = new Set(
     rank.learnChapterSlugs,
   );
@@ -183,18 +195,22 @@ function RankLessonsIndex({
         <SectionTitle>
           {t("rankFilterTitle", { rank: tRanks(`names.${rank.slug}`) })}
         </SectionTitle>
-        <CurriculumProgressBar
-          completedCount={completedCount}
-          totalCount={lessons.length}
-          allCompleted={next === undefined}
-        />
+        {pending ? (
+          <CurriculumProgressBarSkeleton />
+        ) : (
+          <CurriculumProgressBar
+            completedCount={completedCount}
+            totalCount={lessons.length}
+            allCompleted={next === undefined}
+          />
+        )}
         {CURRICULUM_SECTIONS.map((section) => (
           <CurriculumToc
             key={section}
             section={section}
             chapters={chapters.filter((chapter) => chapter.section === section)}
             completedSlugs={completedSlugs}
-            nextSlug={next?.slug}
+            nextSlug={pending ? undefined : next?.slug}
           />
         ))}
         <View style={styles.showAll}>
@@ -205,6 +221,16 @@ function RankLessonsIndex({
       </View>
     </Screen>
   );
+}
+
+const NO_COMPLETED_LESSONS: ReadonlySet<CurriculumChapterSlug> = new Set();
+
+/** 完了したレッスン。読み終えるまで（`pending`）は空 */
+function useCompletedLessonsOrNone(
+  pending: boolean,
+): ReadonlySet<CurriculumChapterSlug> {
+  const completed = useCompletedLessons();
+  return pending ? NO_COMPLETED_LESSONS : completed;
 }
 
 const styles = StyleSheet.create({

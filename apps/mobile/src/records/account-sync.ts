@@ -50,17 +50,32 @@ const FINISH_RETRY_DELAYS_MS = [1000, 2000] as const;
  * サーバーから読んだ本人の進み具合（メモリのみ）
  *
  * 読んだときのユーザーを一緒に持ち、別のユーザーの値を見せない。
+ * `failed` は「このユーザーの値を 1 度も読めないまま同期が終わった」印。
+ * 読み込み中（スケルトンを出す）と、読めなかった（端末の記録だけで案内する）を
+ * 分けるために持つ — どちらも `input` は undefined。
  */
 interface ProgressState {
   readonly userId: string | undefined;
   readonly input: BuildJourneyInput | undefined;
+  readonly failed: boolean;
 }
 
 /** 進み具合のキャッシュ */
 export const useServerProgressStore = create<ProgressState>(() => ({
   userId: undefined,
   input: undefined,
+  failed: false,
 }));
+
+/**
+ * 同期が終わったのに、このユーザーの値を 1 度も読めていなければ「読めなかった」に
+ * する。前に読めた値があれば残す（古くても、無いより正しい案内になる）
+ */
+function markProgressUnreadable(userId: string): void {
+  const state = useServerProgressStore.getState();
+  if (state.userId === userId && state.input !== undefined) return;
+  useServerProgressStore.setState({ userId, input: undefined, failed: true });
+}
 
 /** 今の画面が解いているチャレンジ（後始末の対象から外す） */
 const liveAttemptIds = new Set<string>();
@@ -84,7 +99,11 @@ export function markAttemptLive(attemptId: string): () => void {
 async function refreshServerProgress(userId: string): Promise<void> {
   const result = await fetchProgress(userId);
   if ("value" in result)
-    useServerProgressStore.setState({ userId, input: result.value });
+    useServerProgressStore.setState({
+      userId,
+      input: result.value,
+      failed: false,
+    });
 }
 
 /** 送り直しの最中のユーザー（同じユーザーで重ねて走らせない） */
@@ -115,6 +134,8 @@ export function syncAccountRecords(userId: string): Promise<void> {
       } while (requestedAgain.has(userId));
     } finally {
       running.delete(userId);
+      // 読めなかった・途中で例外が出たときに、読み込み中のまま残さない
+      markProgressUnreadable(userId);
     }
   })();
   running.set(userId, run);
@@ -264,7 +285,11 @@ async function sendPendingLessons(userId: string): Promise<void> {
 onAccountDeleted((userId) => {
   updateAccountRecords((records) => purgeUser(records, userId));
   if (useServerProgressStore.getState().userId === userId)
-    useServerProgressStore.setState({ userId: undefined, input: undefined });
+    useServerProgressStore.setState({
+      userId: undefined,
+      input: undefined,
+      failed: false,
+    });
 });
 
 /**

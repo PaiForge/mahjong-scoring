@@ -14,8 +14,8 @@ import { colors } from "../lib/theme";
 import type { TehaiHandProps } from "@mahjong-scoring/features/board/tehai-hand-props";
 import { LocaleHai } from "../components/locale-hai";
 
-/** 和了牌ラベルが牌の上に足す高さ（px） */
-const AGARI_LABEL_HEIGHT = 12;
+/** 和了牌ラベルが牌の上に足す高さ（px。読み込み中の枠が同じ高さを取るために公開する） */
+export const AGARI_LABEL_HEIGHT = 12;
 
 /**
  * 手牌の牌画像表示（純手牌 + 和了牌 + 副露 + 横幅自動縮小）

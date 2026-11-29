@@ -22,8 +22,9 @@ import {
 import { ExamCtaCard } from "../../../dojo/exam-cta-card";
 import { RankStatusBadge } from "../../../dojo/rank-status-badge";
 import { useGoToTab } from "../../../hooks/use-go-to-tab";
+import { SkeletonBlock, SkeletonGroup } from "../../../components/skeleton";
 import { useAccountProgress } from "../../../records/use-account-progress";
-import { colors } from "../../../lib/theme";
+import { colors, radius } from "../../../lib/theme";
 
 /**
  * 段級位の詳細
@@ -46,8 +47,11 @@ export default function RankDetailPage() {
   const { slug: param } = useLocalSearchParams<{ slug: string }>();
   const t = useTranslations("dojo");
   const tRanks = useTranslations("ranks");
-  const { input } = useAccountProgress();
-  const completedSlugs = input.completedLessonSlugs;
+  const { input, pending } = useAccountProgress();
+  // 読み終えるまでは完了の印を出さない（空の記録の「未完了」を一瞬見せない）
+  const completedSlugs = pending
+    ? NO_COMPLETED_LESSONS
+    : input.completedLessonSlugs;
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.rankDetail);
   const rank = typeof param === "string" ? rankBySlug(param) : undefined;
 
@@ -65,9 +69,17 @@ export default function RankDetailPage() {
         <BeltBadge slug={rank.slug} size="lg" />
         <View style={styles.summaryBody}>
           <View style={styles.statusRow}>
-            <RankStatusBadge
-              status={resolveRankStatus(rank.slug, input.achievedRankSlugs)}
-            />
+            {pending ? (
+              // 取得状態の pill（Chip。高さ 24pt）と同じ大きさの枠。空の記録で描くと
+              // 取得済みの級にも「未取得」を一瞬見せる
+              <SkeletonGroup>
+                <SkeletonBlock style={styles.statusSkeleton} />
+              </SkeletonGroup>
+            ) : (
+              <RankStatusBadge
+                status={resolveRankStatus(rank.slug, input.achievedRankSlugs)}
+              />
+            )}
           </View>
           <Text style={styles.criterion}>
             <Text style={styles.criterionLabel}>
@@ -130,7 +142,14 @@ function RankNotFound() {
   );
 }
 
+const NO_COMPLETED_LESSONS: ReadonlySet<string> = new Set();
+
 const styles = StyleSheet.create({
+  statusSkeleton: {
+    width: 64,
+    height: 24,
+    borderRadius: radius.md,
+  },
   content: {
     gap: 32,
   },

@@ -9,6 +9,12 @@ import {
 import { listedPracticeRanks } from "@mahjong-scoring/features/practice/rank-practices";
 
 import { SectionTitle } from "../components/section-title";
+import {
+  SkeletonBlock,
+  SkeletonGroup,
+  SkeletonText,
+} from "../components/skeleton";
+import { RankHeadingSkeleton, RankStagesSkeleton } from "../dojo/rank-skeleton";
 import { TextLink } from "../components/text-link";
 import { BeltButton } from "../dojo/belt-button";
 import { beltCardFrame } from "../dojo/belt-style";
@@ -79,6 +85,38 @@ export function NextStepCard({ journey }: { readonly journey: Journey }) {
   );
 }
 
+/**
+ * 「次にやること」の読み込み中（`useAccountProgress` の `pending` の間）
+ * 次にやることスケルトン
+ *
+ * 進み具合を読み終える前に `buildJourney` の案内を出すと、級を持つ人に 5 級の
+ * 案内を一瞬見せてから替わる（中身の入れ替わり）。読み終えるまでは、どの級かを
+ * 決めずに同じ高さの枠を出す。高さは本物の部品と同じ決め方で組む: 級の見出しは
+ * 帯のバッジ（48pt）が行の高さを決め、段の行は `RankStageProgress` の余白と文字、
+ * ボタンは `BeltButton` の余白と文字、その下は `TextLink` の余白と文字。帯色は
+ * 級が決まっていないときの灰色（`beltCardFrame(undefined)`）。
+ */
+export function NextStepSkeleton() {
+  const t = useTranslations("dashboard.nextStep");
+  return (
+    <View style={styles.section} testID="home-next-step-loading">
+      <SectionTitle>{t("title")}</SectionTitle>
+      <SkeletonGroup style={[styles.card, beltCardFrame(undefined)]}>
+        <RankHeadingSkeleton />
+        <RankStagesSkeleton />
+        <View style={styles.actions}>
+          <SkeletonBlock style={styles.skeletonButton}>
+            <SkeletonText fontSize={14} fontWeight="700" width={0} />
+          </SkeletonBlock>
+          <View style={styles.skeletonLink}>
+            <SkeletonText fontSize={15} width={128} />
+          </View>
+        </View>
+      </SkeletonGroup>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   section: {
     gap: 16,
@@ -90,5 +128,16 @@ const styles = StyleSheet.create({
   actions: {
     gap: 16,
     alignItems: "center",
+  },
+  // BeltButton と同じ上下の余白 + 1px の枠
+  skeletonButton: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    paddingVertical: 13 + 1,
+  },
+  // TextLink と同じ余白
+  skeletonLink: {
+    paddingVertical: 6,
+    paddingHorizontal: 8,
   },
 });

@@ -19,23 +19,31 @@ import { colors } from "../lib/theme";
  * 人には記録の案内（ホームと同じ `RecordCtaCard`）を中身の代わりに出す。
  * `preview` を渡すと、案内の下にそれ（登録すると並ぶ中身の見本）を添える。
  *
+ * ログインの状態・アカウントを読んでいる間は `loading`（既定は回るアイコン）を
+ * 出す。下に節が続く画面（マイページのトップ）は中身と同じ高さのスケルトンを
+ * 渡し、続く画面の読み込みでも同じものを出して、回るアイコン → スケルトン →
+ * 中身と 2 回入れ替わらないようにする。
+ *
  * 記録が残る人にだけ `children` を呼ぶ。ユーザーが変わったら前のユーザーの
  * 値を持ち越さないよう、userId を key にして描き直す。
  */
 export function MypageGate({
   preview,
+  loading = <LoadingIndicator />,
   children,
 }: {
   /** 記録が残らない人に、記録の案内の下へ添える中身の見本 */
   readonly preview?: ReactNode;
+  /** ログインの状態・アカウントを読んでいる間に出すもの */
+  readonly loading?: ReactNode;
   readonly children: (userId: string) => ReactNode;
 }) {
   const { status, user, account, accountError } = useAuth();
   if (status === "signedOut") return <RecordCta preview={preview} />;
-  if (status !== "signedIn" || user === undefined) return <LoadingIndicator />;
+  if (status !== "signedIn" || user === undefined) return loading;
   if (account === undefined) {
     return accountError === undefined ? (
-      <LoadingIndicator />
+      loading
     ) : (
       <AccountLoadFailed banned={accountError === "banned"} />
     );
