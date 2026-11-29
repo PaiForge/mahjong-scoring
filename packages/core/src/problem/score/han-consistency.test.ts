@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { generateValidScoreQuestion } from "./generator";
 import { ALL_YAKUMAN_RULES_ENABLED } from "../../rules/settings";
+import { seededRandom } from "../../test/seeded-random";
 import type { QuestionGeneratorOptions } from "./types";
 
 /**
@@ -14,7 +15,7 @@ import type { QuestionGeneratorOptions } from "./types";
  * 混一色・混全帯么九を含む手で 30000 手あたり 19 件）、その頃からの検査。
  *
  * 結果ページが役の内訳を出すため、ここがずれると画面上で見えてしまう
- * （「6翻」の横に合計 7 翻の内訳が並ぶ）。乱数生成なので件数で押す。
+ * （「6翻」の横に合計 7 翻の内訳が並ぶ）。手を列挙できないので件数で押す。
  */
 const CASES: readonly (readonly [string, QuestionGeneratorOptions])[] = [
   ["既定", {}],
@@ -25,19 +26,49 @@ const CASES: readonly (readonly [string, QuestionGeneratorOptions])[] = [
   ["役満ルール全有効", { yakumanRules: ALL_YAKUMAN_RULES_ENABLED }],
 ];
 
+/**
+ * 標本を分けるシード
+ *
+ * 条件ごとに {@link QUESTIONS_PER_SEED} 手 × 8 シード = 2000 手を検査する。
+ * 件数は乱数で回していた頃と同じで、減らしていない（当時の食い違いは満貫以上の
+ * 30000 手あたり 19 件なので、2000 手でも期待値は 1.3 件しかなく、削る余地は無い。
+ * 後付けの翻の足し忘れのような、立直や役牌の手すべてに出る崩れ方はこの件数で足りる）。
+ *
+ * 1 つの `it` で 2000 手を回さずシードで分けるのは、時間切れを避けるため。
+ * 満貫以上は生成した手の 20 回に 1 回しか条件を通らず（1 手あたり平均 20.5 回、
+ * 最大 193 回の生成。上限の 500 回には届かない）、2000 手で約 42000 回の生成になる。
+ * 単独では 2 秒（1 回 50µs）だが、リポジトリ全体を並列で流すと CPU を分け合って
+ * 1 回 360〜1100µs まで遅くなり、1 つの `it` では 15〜21 秒、ときに `testTimeout` の
+ * 30 秒を超えた。250 手ずつなら 1 つの `it` は約 5300 回の生成で、同じ遅さでも 6 秒に収まる。
+ *
+ * シードを固定しているので、生成の回数も検査する手も実行ごとに変わらない
+ * （落ちたときは同じ手で再現する）。このシードの標本には門前の清一色・混一色・
+ * 混全帯么九の手（満貫以上で 253 手）とダブル役満の手（役満ルール全有効で 5 手）が
+ * 入っていることを確かめてある。生成器が乱数を引く順を変えると標本も変わる。
+ */
+const SEEDS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/** 1 シードで検査する手の数 */
+const QUESTIONS_PER_SEED = 250;
+
 describe.each(CASES)("翻数と役の内訳の整合性: %s", (_label, options) => {
-  it("役の内訳の合計が翻数と一致する", () => {
+  it.each(SEEDS)("役の内訳の合計が翻数と一致する（シード %i）", (seed) => {
+    const rng = seededRandom(seed);
     const mismatches: string[] = [];
+    let checked = 0;
 
-    for (let i = 0; i < 2000; i++) {
-      const question = generateValidScoreQuestion(options, 500);
+    for (let i = 0; i < QUESTIONS_PER_SEED; i++) {
+      const question = generateValidScoreQuestion({ ...options, rng }, 500);
       if (!question) continue;
+      checked++;
 
-      const details = question.yakuDetails ?? [];
-      const sum = details.reduce((total, yaku) => total + yaku.han, 0);
+      const sum = question.yakuDetails.reduce(
+        (total, yaku) => total + yaku.han,
+        0,
+      );
       if (sum !== question.answer.han) {
         mismatches.push(
-          `内訳 ${sum} vs 翻数 ${question.answer.han}: ${details
+          `内訳 ${sum} vs 翻数 ${question.answer.han}: ${question.yakuDetails
             .map((yaku) => `${yaku.name}${yaku.han}`)
             .join(",")}`,
         );
@@ -45,5 +76,7 @@ describe.each(CASES)("翻数と役の内訳の整合性: %s", (_label, options) 
     }
 
     expect(mismatches, mismatches.slice(0, 3).join(" / ")).toEqual([]);
+    // 生成に失敗した手を黙って飛ばすと、何も検査しないまま通ってしまう
+    expect(checked).toBe(QUESTIONS_PER_SEED);
   });
 });
