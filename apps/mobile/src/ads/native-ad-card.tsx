@@ -4,9 +4,15 @@ import type { NativeAdView } from "@mahjong-scoring/features/ads/native-ad";
 
 import { Chip } from "../components/chip";
 import { ChevronRightIcon } from "../components/icons/icons";
+import {
+  SkeletonBlock,
+  SkeletonGroup,
+  SkeletonText,
+} from "../components/skeleton";
 import { colors, radius } from "../lib/theme";
 import { linkCard } from "../lib/link-card-styles";
 import { nativeAdAccessibilityLabel, openNativeAd } from "./open-native-ad";
+import { isNativeAdPlaceholder } from "./use-native-ads";
 import {
   CardVisualBand,
   CardVisualHand,
@@ -21,8 +27,20 @@ import {
  * 文言 — で描く。一覧に混ざったときに 1 枚だけ別の形にならないように。
  * 手牌を持つ広告は練習カードと同じ緑の帯に手牌を並べ、持たない広告は
  * 画像（書影など）か絵文字を左に置く。リンクは OS に開かせる（{@link openNativeAd}）。
+ *
+ * 読み込み中の印（`useNativeAds` の `NATIVE_AD_PLACEHOLDER`）を受け取ると、
+ * 同じ高さのスケルトン（{@link NativeAdCardSkeleton}）を描く。
  */
 export function NativeAdCard({
+  creative,
+}: {
+  readonly creative: NativeAdView;
+}) {
+  if (isNativeAdPlaceholder(creative)) return <NativeAdCardSkeleton />;
+  return <NativeAdCardContent creative={creative} />;
+}
+
+function NativeAdCardContent({
   creative,
 }: {
   readonly creative: NativeAdView;
@@ -93,6 +111,35 @@ function CreativeVisual({ creative }: { readonly creative: NativeAdView }) {
   );
 }
 
+/**
+ * 広告カードの読み込み中の形
+ *
+ * 本物と同じ骨格（`linkCard` の枠・余白・間隔）に、題名の帯と「PR」の
+ * チップ（24pt）・80pt の見た目（帯も画像も 80pt）と説明 2 行（15pt / 24pt）・
+ * 行き先の文言（14pt）を置く。説明が 3 行までなら見た目の 80pt が高さを
+ * 決めるので、本物の広告と同じ高さになる。
+ */
+function NativeAdCardSkeleton() {
+  return (
+    <SkeletonGroup style={styles.card} testID="native-ad-loading">
+      <View style={styles.header}>
+        <SkeletonText fontSize={16} fontWeight="700" width="60%" />
+        <SkeletonBlock style={styles.skeletonChip} />
+      </View>
+      <View style={styles.body}>
+        <SkeletonBlock style={styles.visual} />
+        <View style={[styles.bodyText, styles.skeletonLines]}>
+          <SkeletonText fontSize={15} lineHeight={24} width="100%" />
+          <SkeletonText fontSize={15} lineHeight={24} width="70%" />
+        </View>
+      </View>
+      <View style={styles.footer}>
+        <SkeletonText fontSize={14} fontWeight="600" width={80} />
+      </View>
+    </SkeletonGroup>
+  );
+}
+
 const styles = StyleSheet.create({
   card: linkCard.card,
   pressed: linkCard.pressed,
@@ -123,6 +170,16 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 36,
+  },
+  // 帯の行の間に文字の行間ぶんの隙間を見せる
+  skeletonLines: {
+    gap: 4,
+  },
+  // 「PR」の Chip と同じ高さ・角丸
+  skeletonChip: {
+    width: 32,
+    height: 24,
+    borderRadius: radius.md,
   },
   footer: linkCard.footer,
   cta: linkCard.footerLabel,

@@ -39,12 +39,37 @@ type EntryQuotaState =
  * 出す中身が無い。web の「Pro なら回数無制限」（料金ページへのリンク）は
  * 出さない — アプリの外での購入への誘導と読まれうる（審査ガイドライン 3.1.1）。
  * Pro の案内はペイウォールとマイページのプラン画面が持つ。
+ *
+ * @design 販売中か確かめている間も場所を取る
+ *
+ * 販売中の商品（`usePlanOffers`。起動中に 1 回読んでキャッシュする）を読み終える
+ * までは、残数を読み込み中と同じ表示（{@link EntryQuotaPending}。同じ
+ * `minHeight` と文言）で場所を取る。以前は何も描かず、読み終えた瞬間にこの
+ * 欄が現れて下のカード・節を押し下げていた。iOS ではふつう販売中なので、
+ * そのまま残数の読み込み中 → 結果へ高さを変えずにつながる。販売していない
+ * （空・読めなかった）と分かったら消える — このときだけ下が詰まる（受け入れた
+ * ずれ）。ストアを使えないビルド（`IAP_AVAILABLE` が false。ストアに出す
+ * Android）は商品を読まず、最初から何も描かない。
  */
 export function PracticeEntryQuota({ menu }: { readonly menu: QuotaMenu }) {
   const offers = usePlanOffers();
-  if (!IAP_AVAILABLE || offers === undefined || offers.length === 0)
-    return null;
+  if (!IAP_AVAILABLE) return null;
+  if (offers === undefined) return <EntryQuotaPending menu={menu} />;
+  if (offers.length === 0) return null;
   return <EntryQuota menu={menu} />;
+}
+
+/**
+ * 販売中か確かめている間の欄。残数の読み込み中（`EntryQuota` の `loading`）と
+ * 同じ枠と文言で、続けて残数を読み始めても見た目が変わらない
+ */
+function EntryQuotaPending({ menu }: { readonly menu: QuotaMenu }) {
+  const t = useTranslations("practiceQuota.entry");
+  return (
+    <View style={styles.root} testID={`practice-entry-quota-pending-${menu}`}>
+      <Text style={styles.text}>{t("loading")}</Text>
+    </View>
+  );
 }
 
 function EntryQuota({ menu }: { readonly menu: QuotaMenu }) {
