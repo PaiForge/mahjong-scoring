@@ -24,6 +24,18 @@ export function isSupportedLocale(value: string): value is SupportedLocale {
 }
 
 /**
+ * アプリの言語から、`Intl`（数・金額・日付の書式）に渡す BCP 47 の言語タグへの対応
+ * Intlロケールタグ
+ *
+ * 地域まで付けて書式を固定する（日本語は `ja-JP`、英語は `en-US`）。言語を足すときは
+ * ここに 1 行足せば、書式を組む側をすべて追従させられる。
+ */
+export const INTL_LOCALE_TAGS: Readonly<Record<SupportedLocale, string>> = {
+  ja: "ja-JP",
+  en: "en-US",
+};
+
+/**
  * ロケール優先度に従って best な variant を選ぶ。
  *
  * 優先順位: 要求ロケール → DEFAULT_LOCALE → 配列の先頭。

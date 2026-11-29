@@ -8,6 +8,7 @@ import {
 import type { PurchaseState } from "@mahjong-scoring/features/billing/purchase-state";
 import {
   DEFAULT_LOCALE,
+  INTL_LOCALE_TAGS,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 import {
@@ -274,16 +275,6 @@ function timedStatus(
 }
 
 /**
- * 短い日付の書式に渡す BCP 47 の言語タグ
- *
- * 日本語は「2026/10/31」、英語は en-US の「10/31/2026」。
- */
-const PLAN_DATE_SHORT_LOCALES: Readonly<Record<SupportedLocale, string>> = {
-  ja: "ja-JP",
-  en: "en-US",
-};
-
-/**
  * 日付を「2026/10/31」の形にする（JST）。表の列幅を取らない
  *
  * 英語は「10/31/2026」。言語に依らず JST の日付で切る（変えるのは表記だけ）。
@@ -295,7 +286,7 @@ export function formatPlanDateShort(
   date: Date,
   locale: SupportedLocale = DEFAULT_LOCALE,
 ): string {
-  return new Intl.DateTimeFormat(PLAN_DATE_SHORT_LOCALES[locale], {
+  return new Intl.DateTimeFormat(INTL_LOCALE_TAGS[locale], {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

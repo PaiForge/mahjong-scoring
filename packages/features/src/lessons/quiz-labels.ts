@@ -1,7 +1,7 @@
 import type { Translate } from "../i18n/translate";
 import { type Kazehai, MentsuType } from "@mahjong-scoring/core";
 
-import type { SupportedLocale } from "../i18n/locales";
+import { INTL_LOCALE_TAGS, type SupportedLocale } from "../i18n/locales";
 import type { LessonChoice, LessonPrompt } from "./quiz";
 
 /**
@@ -9,17 +9,6 @@ import type { LessonChoice, LessonPrompt } from "./quiz";
  * ここで使う形）
  */
 type LessonTranslator = Translate;
-
-/**
- * アプリの言語から、数の桁区切りに使う BCP 47 の言語タグへの対応
- *
- * 日本語・英語とも 3 桁ごとのカンマで、今は同じ文字列になる。言語ごとに書式が
- * 分かれたときに描く側を書き換えずに済むよう、言語を受ける形にしておく。
- */
-const NUMBER_FORMAT_LOCALES: Readonly<Record<SupportedLocale, string>> = {
-  ja: "ja-JP",
-  en: "en-US",
-};
 
 /**
  * 点数をその言語の桁区切りで表示する
@@ -32,7 +21,7 @@ export function formatLessonPoints(
   points: number,
   locale: SupportedLocale,
 ): string {
-  return points.toLocaleString(NUMBER_FORMAT_LOCALES[locale]);
+  return points.toLocaleString(INTL_LOCALE_TAGS[locale]);
 }
 
 /**

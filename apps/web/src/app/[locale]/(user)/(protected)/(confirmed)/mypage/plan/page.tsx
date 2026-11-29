@@ -35,23 +35,15 @@ import { MypageSubpageLayout } from "../_components/mypage-subpage-layout";
 import { prepareRouteLocale } from "@/i18n/route-locale";
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
 import { JapaneseOnlyMark } from "@/app/[locale]/(user)/_components/locale-nav-link";
-import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
+import {
+  INTL_LOCALE_TAGS,
+  type SupportedLocale,
+} from "@mahjong-scoring/features/i18n/locales";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 
 import { confirmedGuardOptions } from "../../_lib/guard-options";
 
 import { PlanBenefitCards } from "./_components/plan-benefit-cards";
-
-/**
- * 金額の書式の地域（`Intl.NumberFormat` のロケール）
- *
- * 通貨は購入時のもの（`purchase.currency`）のまま。区切りと通貨記号の並びだけを
- * ページの言語に合わせる。
- */
-const AMOUNT_FORMAT_LOCALES = {
-  ja: "ja-JP",
-  en: "en-US",
-} as const satisfies Record<SupportedLocale, string>;
 
 export async function generateMetadata({
   params,
@@ -191,7 +183,7 @@ export default async function MypagePlanPage({
     searchParams,
   ]);
   const planPageTarget = resolveNavTargetFor(PLAN_PAGE_HREF, locale);
-  const amountLocale = AMOUNT_FORMAT_LOCALES[locale];
+  const amountLocale = INTL_LOCALE_TAGS[locale];
   const plan = planStatusOf(purchases, grants, now);
   const canPurchase = offersPurchase(purchases, grants, now);
   const buyLabel = (
