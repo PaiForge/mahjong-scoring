@@ -3,6 +3,7 @@
 import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
 import type { ActionResult } from "@/lib/action-types";
 import { announcements, db } from "@/lib/db";
+import { logExternalError } from "@/lib/log-error";
 import { requireAdminActor } from "@/app/admin/_lib/auth";
 import {
   ContentActionKind,
@@ -32,6 +33,9 @@ export type CreateAnnouncementError =
  * お知らせ作成
  *
  * 行の INSERT と監査ログ（作った行の値を `after` に）を 1 つのトランザクションで書く。
+ * slug とロケールの重複は `errorDuplicate`、それ以外の DB の失敗はログに残して
+ * `errorSaveFailed` を返す（例外を Server Action の外へ投げると、フォームの
+ * startTransition から画面全体の error boundary に落ちる）。
  */
 export async function createAnnouncement(
   data: AnnouncementInput,
@@ -69,7 +73,12 @@ export async function createAnnouncement(
     if (isUniqueViolation(err)) {
       return { error: "errorDuplicate" };
     }
-    throw err;
+    logExternalError(
+      "createAnnouncement",
+      "failed to create announcement",
+      err,
+    );
+    return { error: "errorSaveFailed" };
   }
 
   revalidateAnnouncementPaths(data.slug);

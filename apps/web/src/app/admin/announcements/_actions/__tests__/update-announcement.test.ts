@@ -68,6 +68,7 @@ let tx: { select: Mock; update: Mock };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
   selectChain = createQueryChain([BEFORE]);
   updateChain = createQueryChain([AFTER]);
   tx = { select: vi.fn(() => selectChain), update: vi.fn(() => updateChain) };
@@ -98,6 +99,19 @@ describe("updateAnnouncement", () => {
     expect(await updateAnnouncement("ann-1", INPUT)).toEqual({
       error: "errorDuplicate",
     });
+    expect(mockRevalidateAnnouncementPaths).not.toHaveBeenCalled();
+  });
+
+  it("重複以外の DB の失敗は errorSaveFailed でログを残し、例外を外へ投げない", async () => {
+    mockTransaction.mockRejectedValue(new Error("connection lost"));
+
+    expect(await updateAnnouncement("ann-1", INPUT)).toEqual({
+      error: "errorSaveFailed",
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining("[updateAnnouncement]"),
+      "connection lost",
+    );
     expect(mockRevalidateAnnouncementPaths).not.toHaveBeenCalled();
   });
 
