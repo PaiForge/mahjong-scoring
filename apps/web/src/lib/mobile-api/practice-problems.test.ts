@@ -51,6 +51,7 @@ vi.mock("../db", async () => ({
 }));
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 
+import { logExternalError } from "../log-error";
 import { _resetStore, IP_RATE_LIMITS } from "../rate-limit-ip";
 import {
   meldedAgariRequest,
@@ -222,5 +223,9 @@ describe("handleArchivePracticeProblem", () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "serverError" });
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    // 記録は保存の本体が 1 回だけ出す（入口で重ねない）
+    expect(logExternalError).toHaveBeenCalledOnce();
   });
 });

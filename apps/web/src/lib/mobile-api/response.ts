@@ -50,6 +50,19 @@ export function mobileServerError(
   error: unknown,
 ): NextResponse {
   logExternalError(where, message, error);
+  return mobileServerErrorLogged();
+}
+
+/**
+ * 呼び出し先が失敗を記録済みのときの 500 `serverError`（ここではログを出さない）
+ * アプリAPIサーバーエラー応答（記録済み）
+ *
+ * 応答は {@link mobileServerError} と同じ。失敗の理由を Result で返す本体が自分で
+ * 記録する場合に使う（問題の保存 `archivePracticeProblem` は、Drizzle の例外が SQL の
+ * パラメータを含むのでエラーコードだけを記録する）。入口で {@link mobileServerError} を
+ * 呼ぶとログが二重になり、記録すべき例外も手元に無い。
+ */
+export function mobileServerErrorLogged(): NextResponse {
   return mobileJson({ error: "serverError" }, { status: 500 });
 }
 
