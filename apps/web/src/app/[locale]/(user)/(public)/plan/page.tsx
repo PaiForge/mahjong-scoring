@@ -24,23 +24,7 @@ import { ViewerPlanProvider } from "./_components/viewer-plan-provider";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { prepareRouteLocale } from "@/i18n/route-locale";
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
-import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-
-/**
- * 金額の書式の地域（`Intl.NumberFormat` のロケール）
- *
- * 通貨・税・販売地域は言語で変えない（日本円・税込のまま）。区切りと通貨記号の
- * 並びだけをページの言語に合わせる（英語は `¥480`）。英語の購入者には
- * `plan.offers.shared` の「Prices are in Japanese yen (JPY)」と
- * `plan.offers.taxIncluded` で通貨と税込を知らせ、請求通貨は Stripe の
- * Checkout が表示する。マイページの購入状況（`mypage/plan/page.tsx`）と同じ表で、
- * `lib/billing/prices.ts` へは移さない（購入の共有ロジックの担当と重ならないよう
- * ページに持つ）。
- */
-const AMOUNT_FORMAT_LOCALES = {
-  ja: "ja-JP",
-  en: "en-US",
-} as const satisfies Record<SupportedLocale, string>;
+import { INTL_LOCALE_TAGS } from "@mahjong-scoring/features/i18n/locales";
 
 export async function generateMetadata({
   params,
@@ -93,7 +77,7 @@ export const revalidate = 3600;
  *
  * @design 英語の料金ページと英語からの購入
  * ページの言語（`prepareRouteLocale` の戻り値）を metadata・金額の書式
- * （{@link AMOUNT_FORMAT_LOCALES}）・本文のリンク・購入ボタンに明示で渡す。
+ * （{@link INTL_LOCALE_TAGS}）・本文のリンク・購入ボタンに明示で渡す。
  * 特商法の表記と購入状況へのリンクは公開状態の表から張る先を決める
  * （`resolveNavTargetFor`。英語で公開していれば `/en/...`）。購入ボタンは
  * クライアント部品なので公開状態を読まず、言語だけを props で受けて
@@ -105,7 +89,7 @@ export default async function PlanPage({
 }: PageProps<"/[locale]/plan">) {
   const locale = await prepareRouteLocale(params, "/plan");
   const t = await getTranslations("plan");
-  const amountLocale = AMOUNT_FORMAT_LOCALES[locale];
+  const amountLocale = INTL_LOCALE_TAGS[locale];
   const tokushohoHref = resolveNavTargetFor("/tokushoho", locale).href;
   const mypagePlanHref = resolveNavTargetFor(MYPAGE_PLAN_PATH, locale).href;
   const prices = await getOfferPrices("pro");

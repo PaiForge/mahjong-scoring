@@ -20,12 +20,7 @@ vi.mock("next-intl/server", async () => ({
 }));
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 vi.mock("next/link", async () => await import("@/test/next-link-mock"));
-vi.mock("next/image", () => ({
-  default: ({ alt }: { readonly alt: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} />
-  ),
-}));
+vi.mock("next/image", async () => await import("@/test/next-image-mock"));
 
 import { setPathname, setSearchParams } from "@/test/navigation-mock";
 

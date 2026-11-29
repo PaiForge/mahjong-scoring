@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
 
 import { usePageLocale } from "../_hooks/use-page-locale";
-import { clientNavTarget } from "../_lib/client-nav-target";
 import { PracticeNavLink } from "./practice-nav-link";
 
 interface PracticeQuotaRemainingProps {

@@ -17,7 +17,6 @@ import { useAutoScale } from "../../_hooks/use-auto-scale";
 import { RiichiStick } from "./riichi-stick";
 import { PracticeNavLink } from "./practice-nav-link";
 import { usePageLocale } from "../_hooks/use-page-locale";
-import { clientNavTarget } from "../_lib/client-nav-target";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { HelpIconButton } from "@/app/[locale]/(user)/_components/help-icon-button";
 import { InfoModal } from "@/app/[locale]/(user)/_components/info-modal";
@@ -26,6 +25,7 @@ import {
   preferencesHref,
 } from "@mahjong-scoring/features/settings/preference-anchors";
 import { useDoraDisplayMode } from "@/app/_hooks/use-display-settings-store";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import { resolveBoardDora } from "@mahjong-scoring/features/settings/dora-display";
 import { splitAgariHai } from "@mahjong-scoring/features/board/agari-hai";
 import { useHandPresentation } from "@mahjong-scoring/features/board/use-hand-presentation";

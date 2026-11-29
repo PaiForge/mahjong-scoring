@@ -13,6 +13,7 @@ import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { localizedHref } from "@/i18n/public-path";
 import {
   DEFAULT_LOCALE,
+  INTL_LOCALE_TAGS,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 import { JST_TIME_ZONE } from "@mahjong-scoring/features/jst";
@@ -140,16 +141,6 @@ export function LegalLink({
 const LEGAL_NAMESPACE = "legal";
 
 /**
- * 日付の書式に使う Intl のロケール
- *
- * 日本語は従来どおり「2026年10月10日」（`ja` と `ja-JP` は同じ出力）。
- * それ以外は英語の「October 10, 2026」。
- */
-function dateFormatLocale(locale: SupportedLocale): string {
-  return locale === DEFAULT_LOCALE ? "ja-JP" : "en-US";
-}
-
-/**
  * 最終更新日
  *
  * @param date - 改定日（`YYYY-MM-DD`）。日付だけの ISO 文字列は UTC の 0 時と
@@ -166,7 +157,7 @@ export async function LegalLastUpdated({
   readonly locale: SupportedLocale;
 }) {
   const t = await getTranslations({ locale, namespace: LEGAL_NAMESPACE });
-  const formatted = new Intl.DateTimeFormat(dateFormatLocale(locale), {
+  const formatted = new Intl.DateTimeFormat(INTL_LOCALE_TAGS[locale], {
     dateStyle: "long",
     timeZone: JST_TIME_ZONE,
   }).format(new Date(date));

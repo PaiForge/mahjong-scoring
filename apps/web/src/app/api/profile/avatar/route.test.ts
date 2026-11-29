@@ -24,7 +24,6 @@ import type { NextResponse } from "next/server";
 
 const {
   mockAuthorizeApiRequest,
-  mockRevalidateTag,
   mockUpdate,
   mockSharp,
   mockToBuffer,
@@ -34,13 +33,12 @@ const {
   mockCreateAdminClient: vi.fn(),
   mockWriteAsAccount: vi.fn(),
   mockAuthorizeApiRequest: vi.fn(),
-  mockRevalidateTag: vi.fn(),
   mockUpdate: vi.fn(),
   mockSharp: vi.fn(),
   mockToBuffer: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ revalidateTag: mockRevalidateTag }));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 
 vi.mock("@/lib/api-auth", () => ({
   authorizeApiRequest: mockAuthorizeApiRequest,
@@ -77,6 +75,7 @@ vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 // そのまま渡ることなので、チェーンの形だけ模す。
 vi.mock("sharp", () => ({ default: mockSharp }));
 
+import { mockRevalidateTag } from "@/test/next-cache-mock";
 import { logActivityEvent } from "@/lib/activity-log";
 import { passThroughAccountWrite } from "@/test/account-write-lock-mock";
 import { createQueryChain } from "@/test/drizzle-mock";

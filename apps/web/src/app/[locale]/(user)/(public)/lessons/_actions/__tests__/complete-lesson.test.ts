@@ -1,22 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  mockAuthenticateAndCheckBan,
-  mockInsert,
-  mockRevalidatePath,
-  mockFetchJourneyInput,
-  mockLockAccountForWrite,
-} = vi.hoisted(() => ({
-  mockAuthenticateAndCheckBan: vi.fn(),
-  mockInsert: vi.fn(),
-  mockRevalidatePath: vi.fn(),
-  mockFetchJourneyInput: vi.fn(),
-  mockLockAccountForWrite: vi.fn(),
-}));
+const { mockInsert, mockFetchJourneyInput, mockLockAccountForWrite } =
+  vi.hoisted(() => ({
+    mockInsert: vi.fn(),
+    mockFetchJourneyInput: vi.fn(),
+    mockLockAccountForWrite: vi.fn(),
+  }));
 
-vi.mock("@/lib/auth", () => ({
-  authenticateAndCheckBan: mockAuthenticateAndCheckBan,
-}));
+vi.mock("@/lib/auth", async () => await import("@/test/auth-mocks"));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -34,9 +25,7 @@ vi.mock("@/lib/users/account-write-lock", async () =>
 
 vi.mock("@/lib/db/schema", async () => await import("@/test/schema-mock"));
 
-vi.mock("next/cache", () => ({
-  revalidatePath: mockRevalidatePath,
-}));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 
 vi.mock("../../_lib/journey-input", () => ({
   fetchJourneyInput: mockFetchJourneyInput,
@@ -49,6 +38,8 @@ const NO_PROGRESS = {
   achievedRankSlugs: [],
 };
 
+import { mockRevalidatePath } from "@/test/next-cache-mock";
+import { mockAuthenticateAndCheckBan } from "@/test/auth-mocks";
 import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
 
 import { completeLesson, completeLessons } from "../complete-lesson";

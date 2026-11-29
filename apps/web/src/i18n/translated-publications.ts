@@ -3,6 +3,8 @@ import {
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
+import type { NavTarget } from "@/app/[locale]/(user)/_components/_lib/locale-links";
+
 import { localizedHref, splitHref } from "./public-path";
 
 /**
@@ -447,8 +449,38 @@ export function translatedTemplateOf(
  * @param locale - 今のページの言語
  */
 export function publishedHomeHref(locale: SupportedLocale): string {
-  if (locale === DEFAULT_LOCALE) return "/";
-  return getTranslatedPublication("/", locale) === "unpublished"
-    ? "/"
-    : localizedHref("/", locale);
+  return clientNavTarget("/", locale).href;
+}
+
+/**
+ * クライアントの部品が張るリンクの先を、今のページの言語に合わせる
+ * リンク先解決（クライアント）
+ *
+ * サーバーの `resolveNavTargetFor`（`locale-nav-target.ts`）と同じ規則を、
+ * クライアントから読める軽い公開状態の表（このファイル）で引く版。クライアントの
+ * 木の奥にある部品（練習の無料枠のペイウォール・残り回数・手牌の設定へのリンク、
+ * 用語リンクとモーダル、点数表の切り上げ満貫の注記、エラー境界の戻り先）は、
+ * サーバーの親から `NavTarget` を props で受け取るには何段も貫く必要があるため、
+ * ここで自分で解く。`route-policy.ts` は sitemap のレジストリを読み込むので
+ * クライアントから import しない。
+ *
+ * - 既定の言語（日本語）では入力をそのまま返す（日本語のリンクを 1 本も動かさない）
+ * - その言語で公開しているページならその言語の href（query・hash は残す）
+ * - 未公開なら日本語の href のまま `crossLocale: true`（英語の存在しない URL を
+ *   作らない）。描く側は `LocaleNavLink`（素の `<a hrefLang="ja">`）と
+ *   `JapaneseOnlyMark` で「日本語のみ」と明示する
+ *
+ * @param path - ロケール非依存の href（query・hash を含んでよい）
+ * @param locale - リンクを置くページの言語
+ */
+export function clientNavTarget(
+  path: string,
+  locale: SupportedLocale,
+): NavTarget {
+  if (locale === DEFAULT_LOCALE) return { href: path, crossLocale: false };
+  if (
+    getTranslatedPublication(splitHref(path).pathname, locale) === "unpublished"
+  )
+    return { href: path, crossLocale: true };
+  return { href: localizedHref(path, locale), crossLocale: false };
 }

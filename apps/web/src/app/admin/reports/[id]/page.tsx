@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import type { Profile, ReportedProfileSnapshot } from "@/lib/db";
 import { ReportStatus } from "@/lib/report-status";
@@ -81,7 +82,7 @@ export default async function AdminReportDetailPage({
   await requireAdminPage();
   const { id } = await params;
   // 形の違う ID は DB に問い合わせる前に落とす（uuid 型の比較が例外になる）
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuidShape(id)) notFound();
 
   const [t, tReasons, detail] = await Promise.all([
     getTranslations("admin.reports"),

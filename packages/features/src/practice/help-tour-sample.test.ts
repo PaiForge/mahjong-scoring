@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { judgeAnswer, judgeYakuSelection } from "@mahjong-scoring/core";
+import {
+  judgeAnswer,
+  judgeMachiSelection,
+  judgeYakuSelection,
+} from "@mahjong-scoring/core";
 
 import { scoreAnswerToUserAnswer } from "../results/payment-adapter";
 import {
   answerFieldsOf,
   buildTenpaiHelpCells,
+  buildTenpaiHelpTour,
   generateAgariHelpSample,
   generateTenpaiHelpSample,
   helpSampleAnswer,
@@ -186,5 +191,42 @@ describe("tenpaiHelpCellFormatters", () => {
         false,
       ),
     ).toBe("役満 32000点");
+  });
+});
+
+describe("buildTenpaiHelpTour", () => {
+  const t = (key: string) => key;
+
+  it("正解の待ち牌・全マスの正解・ツモ列だけ回答済みの途中経過を同じ見本から組む", () => {
+    const question = TENPAI_SCORE_DEMO_QUESTION;
+    const tour = buildTenpaiHelpTour(question, {
+      requireHanFu: false,
+      t,
+      noYakuLabel: "役なし",
+    });
+
+    expect(tour.waits).toEqual(question.waits.map((wait) => wait.agariHai));
+    expect(tour.answers).toEqual(
+      buildTenpaiHelpCells(question, { requireHanFu: false }).answers,
+    );
+    const progress = tenpaiHelpProgress(question, tour.answers);
+    expect(tour.tsumoAnswers).toEqual(progress.tsumoAnswers);
+    expect(tour.ronCells).toEqual(progress.ronCells);
+    expect(Object.values(tour.results)).not.toHaveLength(0);
+    for (const result of Object.values(tour.results)) {
+      expect(result).toBe(HELP_TOUR_ALL_CORRECT);
+    }
+  });
+
+  it("選んだ待ち牌（正解のすべて）の判定を添える", () => {
+    const tour = buildTenpaiHelpTour(TENPAI_SCORE_DEMO_QUESTION, {
+      requireHanFu: true,
+      t,
+      noYakuLabel: "役なし",
+    });
+
+    expect(tour.machiJudgement).toEqual(
+      judgeMachiSelection(TENPAI_SCORE_DEMO_QUESTION, tour.waits),
+    );
   });
 });

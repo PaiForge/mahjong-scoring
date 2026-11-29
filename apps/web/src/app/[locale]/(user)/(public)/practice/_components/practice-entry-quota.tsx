@@ -19,12 +19,13 @@ import {
 import { PlanBadge } from "@/app/_components/plan-badges";
 import { ChevronRightIcon } from "@/app/[locale]/(user)/_components/icons/chevron-right-icon";
 import { InfinityIcon } from "@/app/[locale]/(user)/_components/icons/infinity-icon";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   peekPracticeQuota,
   type BeginPracticeQuestionResult,
 } from "../_actions/begin-practice-question";
 import { usePageLocale } from "../_hooks/use-page-locale";
-import { clientNavTarget, signInNavTarget } from "../_lib/client-nav-target";
+import { signInNavTarget } from "../_lib/client-nav-target";
 import { PracticeNavLink } from "./practice-nav-link";
 
 /**

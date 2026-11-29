@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { getPublication } from "@/i18n/route-policy";
-import { getTranslatedPublication } from "@/i18n/translated-publications";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import { PREFERENCES_PATH } from "@mahjong-scoring/features/routes";
 
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
@@ -14,7 +14,7 @@ vi.mock("@/i18n/translated-publications", async (importOriginal) => {
     await importOriginal<typeof import("@/i18n/translated-publications")>();
   return {
     ...actual,
-    getTranslatedPublication: vi.fn(actual.getTranslatedPublication),
+    clientNavTarget: vi.fn(actual.clientNavTarget),
   };
 });
 
@@ -51,7 +51,10 @@ describe("KiriageManganNote", () => {
   });
 
   it("設定ページが未公開の言語では /en を付けずに日本語の設定ページへ向け、日本語のみと示す", () => {
-    vi.mocked(getTranslatedPublication).mockReturnValueOnce("unpublished");
+    vi.mocked(clientNavTarget).mockReturnValueOnce({
+      href: `${PREFERENCES_PATH}#kiriage-mangan`,
+      crossLocale: true,
+    });
     render(<KiriageManganNote enabled pageLocale="en" />);
 
     const link = screen.getByRole("link");

@@ -3,8 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { ErrorFallback } from "@/app/[locale]/(user)/_components/error-fallback";
-import { localizedHref } from "@/i18n/public-path";
-import { getTranslatedPublication } from "@/i18n/translated-publications";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   DEFAULT_LOCALE,
   isSupportedLocale,
@@ -19,10 +18,7 @@ import { PRACTICE_PATH } from "@mahjong-scoring/features/routes";
  * 読める軽い表（`translated-publications.ts`）から引く。
  */
 function practiceListHref(locale: SupportedLocale): string {
-  if (locale === DEFAULT_LOCALE) return PRACTICE_PATH;
-  return getTranslatedPublication(PRACTICE_PATH, locale) === "unpublished"
-    ? PRACTICE_PATH
-    : localizedHref(PRACTICE_PATH, locale);
+  return clientNavTarget(PRACTICE_PATH, locale).href;
 }
 
 /**

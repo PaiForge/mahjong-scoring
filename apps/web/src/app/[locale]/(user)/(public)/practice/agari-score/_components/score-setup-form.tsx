@@ -18,12 +18,12 @@ import { useIsClient } from "../../../../../../_hooks/use-is-client";
 import { SettingToggle, SettingToggleGroup } from "./setting-toggle";
 import { SmallCheckbox } from "./small-checkbox";
 import { usePageLocale } from "../../_hooks/use-page-locale";
-import { clientNavTarget } from "../../_lib/client-nav-target";
 import { ScoreSetupFormSkeleton } from "./score-setup-form-skeleton";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { PlayIcon } from "@/app/[locale]/(user)/_components/icons/play-icon";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { useAuth } from "@/app/_contexts/auth-context";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   hasPracticeTools as hasPracticeToolsBenefit,
   PLAN_PAGE_HREF,

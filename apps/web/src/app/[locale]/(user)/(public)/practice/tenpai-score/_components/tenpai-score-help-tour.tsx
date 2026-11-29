@@ -2,15 +2,12 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { judgeMachiSelection } from "@mahjong-scoring/core";
 import type { HelpTourSlide } from "../../_components/help-tour-modal";
 import { PracticeHelpTour } from "../../_components/practice-help-tour";
 import {
   answerFieldsOf,
-  buildTenpaiHelpCells,
+  buildTenpaiHelpTour,
   generateTenpaiHelpSample,
-  tenpaiHelpCellFormatters,
-  tenpaiHelpProgress,
 } from "@mahjong-scoring/features/practice/help-tour-sample";
 import { useHelpTourSample } from "@mahjong-scoring/features/practice/use-help-tour-sample";
 import { useTenpaiScoreSettingsStore } from "../_hooks/use-tenpai-score-settings-store";
@@ -48,16 +45,21 @@ export function TenpaiScoreHelpTour() {
 
   const slides = useMemo((): readonly HelpTourSlide[] => {
     if (!sample) return [];
-    const waits = sample.waits.map((wait) => wait.agariHai);
-    const { answers, results } = buildTenpaiHelpCells(sample, {
-      requireHanFu,
-    });
-    const { formatAnswer, formatAnswerLines } = tenpaiHelpCellFormatters(
-      sample,
-      { t: tScore, noYakuLabel: t("cells.noYakuShort") },
-    );
     // マスのスライドはツモ列を回答済み、ロン列を選択中の途中経過で見せる
-    const { tsumoAnswers, ronCells } = tenpaiHelpProgress(sample, answers);
+    const {
+      waits,
+      machiJudgement,
+      answers,
+      results,
+      tsumoAnswers,
+      ronCells,
+      formatAnswer,
+      formatAnswerLines,
+    } = buildTenpaiHelpTour(sample, {
+      requireHanFu,
+      t: tScore,
+      noYakuLabel: t("cells.noYakuShort"),
+    });
 
     return [
       {
@@ -70,7 +72,7 @@ export function TenpaiScoreHelpTour() {
             <MachiPicker
               selected={waits}
               onToggle={noop}
-              judgement={judgeMachiSelection(sample, waits)}
+              judgement={machiJudgement}
               disabled
             />
           </div>
@@ -102,7 +104,7 @@ export function TenpaiScoreHelpTour() {
           <TenpaiScoreResult
             question={sample}
             selectedMachi={waits}
-            machiJudgement={judgeMachiSelection(sample, waits)}
+            machiJudgement={machiJudgement}
             cellAnswers={answers}
             cellResults={results}
             formatAnswerLines={formatAnswerLines}

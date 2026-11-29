@@ -2,6 +2,7 @@ import {
   generateValidScoreQuestion,
   generateValidTenpaiScoreQuestion,
   isOya,
+  judgeMachiSelection,
 } from "@mahjong-scoring/core";
 import type {
   JudgementResult,
@@ -160,4 +161,69 @@ export function tenpaiHelpProgress(
     else ronCells.push(cell);
   }
   return { tsumoAnswers, ronCells };
+}
+
+/** 聴牌形のヘルプツアーの 3 枚（待ち牌・マス・答え合わせ）に渡す値 */
+export interface TenpaiHelpTour {
+  /** 待ち牌のスライドで選んだ状態にする待ち牌（正解のすべて） */
+  readonly waits: readonly TenpaiScoreQuestion["waits"][number]["agariHai"][];
+  /** {@link waits} の判定（待ち牌・答え合わせのスライドで見せる） */
+  readonly machiJudgement: ReturnType<typeof judgeMachiSelection>;
+  /** 全マスの正解の回答（答え合わせのスライド） */
+  readonly answers: Readonly<Record<string, MachiCellAnswer>>;
+  /** 全マスの判定（答え合わせのスライド。すべて正解） */
+  readonly results: Readonly<Record<string, JudgementResult>>;
+  /** マスのスライドで回答済みにするツモ列の回答 */
+  readonly tsumoAnswers: Readonly<Record<string, MachiCellAnswer>>;
+  /** マスのスライドで選択中にするロン列のマス */
+  readonly ronCells: readonly MachiCellRef[];
+  /** マスの回答の整形（1 行） */
+  readonly formatAnswer: CellAnswerFormatters["formatAnswer"];
+  /** マスの回答の整形（行に分ける。答え合わせのスライド） */
+  readonly formatAnswerLines: CellAnswerFormatters["formatAnswerLines"];
+}
+
+/**
+ * 聴牌形のヘルプツアーで見せる値をまとめて組む
+ * 聴牌形ヘルプツアー組み立て
+ *
+ * web とモバイルのヘルプツアーが同じ見本を同じ途中経過で見せるよう、
+ * 正解のマス（{@link buildTenpaiHelpCells}）・整形（{@link tenpaiHelpCellFormatters}）・
+ * マスのスライドの途中経過（{@link tenpaiHelpProgress}）を 1 か所で組む。
+ * 描く部品（スライドの枠・盤面）は各アプリが持つ。
+ *
+ * @param options.requireHanFu - 翻数と符も答える設定か（設定画面の値）
+ * @param options.t - 点数の辞書（`agariScore`）
+ * @param options.noYakuLabel - 役なしのマスの短い文言
+ */
+export function buildTenpaiHelpTour(
+  question: TenpaiScoreQuestion,
+  {
+    requireHanFu,
+    t,
+    noYakuLabel,
+  }: { readonly requireHanFu: boolean } & Pick<
+    FormatCellAnswerOptions,
+    "t" | "noYakuLabel"
+  >,
+): TenpaiHelpTour {
+  const waits = question.waits.map((wait) => wait.agariHai);
+  const { answers, results } = buildTenpaiHelpCells(question, {
+    requireHanFu,
+  });
+  const { formatAnswer, formatAnswerLines } = tenpaiHelpCellFormatters(
+    question,
+    { t, noYakuLabel },
+  );
+  const { tsumoAnswers, ronCells } = tenpaiHelpProgress(question, answers);
+  return {
+    waits,
+    machiJudgement: judgeMachiSelection(question, waits),
+    answers,
+    results,
+    tsumoAnswers,
+    ronCells,
+    formatAnswer,
+    formatAnswerLines,
+  };
 }

@@ -2,22 +2,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  mockEnforceIpRateLimit,
   mockGetOptionalVerifiedUser,
   mockGetStripeCustomerId,
   mockRecordPurchase,
   mockSessionsRetrieve,
 } = vi.hoisted(() => ({
-  mockEnforceIpRateLimit: vi.fn(),
   mockGetOptionalVerifiedUser: vi.fn(),
   mockGetStripeCustomerId: vi.fn(),
   mockRecordPurchase: vi.fn(),
   mockSessionsRetrieve: vi.fn(),
 }));
 
-vi.mock("@/lib/rate-limit-ip", () => ({
-  enforceIpRateLimit: mockEnforceIpRateLimit,
-}));
+vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/auth", () => ({
   getOptionalVerifiedUser: mockGetOptionalVerifiedUser,
 }));
@@ -32,6 +28,8 @@ vi.mock("@/lib/billing/stripe", () => ({
     checkout: { sessions: { retrieve: mockSessionsRetrieve } },
   }),
 }));
+
+import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
 
 import { GET } from "./route";
 

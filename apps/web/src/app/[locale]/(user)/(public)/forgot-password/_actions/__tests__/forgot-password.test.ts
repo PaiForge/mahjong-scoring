@@ -9,17 +9,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockEnforceIpRateLimit, mockResetPasswordForEmail, mockCurrentLocale } =
-  vi.hoisted(() => ({
-    mockEnforceIpRateLimit: vi.fn(),
-    mockResetPasswordForEmail: vi.fn(),
-    mockCurrentLocale: vi.fn(),
-  }));
+const { mockResetPasswordForEmail, mockCurrentLocale } = vi.hoisted(() => ({
+  mockResetPasswordForEmail: vi.fn(),
+  mockCurrentLocale: vi.fn(),
+}));
 
 vi.mock("@/config", () => ({ SITE_URL: "https://example.test" }));
-vi.mock("@/lib/rate-limit-ip", () => ({
-  enforceIpRateLimit: mockEnforceIpRateLimit,
-}));
+vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { resetPasswordForEmail: mockResetPasswordForEmail },
@@ -28,6 +24,8 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/i18n/current-locale", () => ({
   currentLocale: mockCurrentLocale,
 }));
+
+import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
 
 import { forgotPassword } from "../forgot-password";
 

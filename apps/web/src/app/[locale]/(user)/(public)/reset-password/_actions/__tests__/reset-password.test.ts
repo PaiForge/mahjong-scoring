@@ -12,16 +12,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Mocks
 // ---------------------------------------------------------------------------
 
-const { mockEnforceIpRateLimit, mockUpdateUser, mockEnsureEmailIdentity } =
-  vi.hoisted(() => ({
-    mockEnforceIpRateLimit: vi.fn(),
-    mockUpdateUser: vi.fn(),
-    mockEnsureEmailIdentity: vi.fn(),
-  }));
-
-vi.mock("@/lib/rate-limit-ip", () => ({
-  enforceIpRateLimit: mockEnforceIpRateLimit,
+const { mockUpdateUser, mockEnsureEmailIdentity } = vi.hoisted(() => ({
+  mockUpdateUser: vi.fn(),
+  mockEnsureEmailIdentity: vi.fn(),
 }));
+
+vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { updateUser: mockUpdateUser } }),
 }));
@@ -34,6 +30,7 @@ vi.mock(
 );
 
 import { logActivityEvent } from "@/lib/activity-log";
+import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
 import { resetPassword } from "../reset-password";
 
 // ---------------------------------------------------------------------------
