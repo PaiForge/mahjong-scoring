@@ -11,6 +11,8 @@ import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
 import { useYakuCheatsheetState } from "@mahjong-scoring/features/yaku/use-yaku-cheatsheet-state";
 import { BreakdownPanel } from "../../_components/breakdown-panel";
+import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
+import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
 import { ReferenceLinkButton } from "@/app/[locale]/(user)/_components/reference-link-button";
@@ -36,6 +38,10 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * （{@link BreakdownPanel}）にまとめる。開いたときは間違えたほうの内訳を選ぶ。
  * 内訳の答えの値（翻数の合計・符）は押すと正解のセルをハイライトした点数表を
  * 開き、内訳の下には点数の行と同じ「点数表を確認」を添える。
+ *
+ * 正解の列の翻数・符の値は、押すと内訳をその内訳で開く（もう一度押すと畳む）。
+ * そのため内訳の開閉の状態はこの部品が持ち、パネルへ渡す。問題が変わったら
+ * 閉じた状態に戻すのは、置く側がこの部品を問題ごとに作り直すことで保つ。
  */
 export function ResultDisplay({
   question,
@@ -117,6 +123,17 @@ export function ResultDisplay({
     fuDetails: question.fuDetails,
   });
 
+  const breakdownPanel = useBreakdownPanelState();
+  // 正解の値から開く入口。その内訳が無い（満貫以上の符など）ときは文字のまま
+  const revealBreakdown = (kind: BreakdownKind) =>
+    breakdownSections.some((section) => section.kind === kind)
+      ? () =>
+          breakdownPanel.reveal(
+            kind,
+            breakdownPanel.chosenKind ?? initialBreakdown,
+          )
+      : undefined;
+
   return (
     <div className="space-y-4">
       {/* 表の箱・見出し・列幅の約束は ResultTableFrame（役なしのマスの表と共有） */}
@@ -129,6 +146,7 @@ export function ResultDisplay({
               sections={breakdownSections}
               initialKind={initialBreakdown}
               surface="sunken"
+              state={breakdownPanel}
               action={
                 // 点数の行の「点数表を確認」と同じ導線。正解の位置へ着地
                 // させたいときは内訳の答えの値（翻数・符）を押す
@@ -157,8 +175,15 @@ export function ResultDisplay({
           correctHan={answer.han}
           scoreLevelName={scoreLevelName || undefined}
           hanDisplay={hanDisplay}
+          onRevealBreakdown={revealBreakdown("han")}
         />
-        {showsFu && <FuRow judgedHanFu={judgedHanFu} correctFu={answer.fu} />}
+        {showsFu && (
+          <FuRow
+            judgedHanFu={judgedHanFu}
+            correctFu={answer.fu}
+            onRevealBreakdown={revealBreakdown("fu")}
+          />
+        )}
         <ScoreRow
           judged={judged}
           paymentDescription={paymentDescription}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { YakuSelectionJudgement } from "@mahjong-scoring/core";
 import type { JudgedScoreAnswer } from "@mahjong-scoring/features/results/score-result-view";
@@ -19,6 +20,35 @@ import { YakuJudgementChips } from "./yaku-judgement-chips";
  * それぞれ 1 つの `<tbody>`。「あなたの回答」の列は判定付きのセルか未回答の印、
  * 「正解」の列は値と、押すと資料（役一覧・点数表）が開く導線。
  */
+
+/**
+ * 正解の列の翻数・符の値
+ *
+ * `onRevealBreakdown` を渡すと、押すと表の下の内訳がその内訳で開く値になる
+ * （「なぜこの翻数・符か」を正解の値からそのまま確かめる）。押せることは
+ * 正解の点数と同じ常時の点線の下線で示す。内訳が無い値（満貫以上の符など）は
+ * 文字のまま
+ */
+function CorrectHanFuValue({
+  onRevealBreakdown,
+  children,
+}: {
+  readonly onRevealBreakdown: (() => void) | undefined;
+  readonly children: ReactNode;
+}) {
+  const t = useTranslations("agariScore");
+  if (onRevealBreakdown === undefined) return children;
+  return (
+    <button
+      type="button"
+      onClick={onRevealBreakdown}
+      title={t("result.openBreakdown")}
+      className={`text-right font-bold ${SCORE_TABLE_LINK_CLASSES}`}
+    >
+      {children}
+    </button>
+  );
+}
 
 /** 役の行。成立役のチップは押すと役一覧をその役で開く */
 export function YakuRow({
@@ -83,6 +113,7 @@ export function HanRow({
   correctHan,
   scoreLevelName,
   hanDisplay,
+  onRevealBreakdown,
 }: {
   readonly judgedHanFu: JudgedScoreAnswer | undefined;
   readonly answerSummary: string | undefined;
@@ -90,6 +121,8 @@ export function HanRow({
   /** 区分で答える設定のときに添える区分名。無ければ添えない */
   readonly scoreLevelName: string | undefined;
   readonly hanDisplay: (han: number) => string;
+  /** 正解の値を押したときに翻数の内訳を開く。内訳が無ければ渡さない */
+  readonly onRevealBreakdown?: () => void;
 }) {
   const t = useTranslations("agariScore");
   return (
@@ -110,7 +143,9 @@ export function HanRow({
           <ResultUnansweredCell />
         )}
         <td className="py-2 text-right font-bold text-surface-800">
-          {hanDisplay(correctHan)}
+          <CorrectHanFuValue onRevealBreakdown={onRevealBreakdown}>
+            {hanDisplay(correctHan)}
+          </CorrectHanFuValue>
           {scoreLevelName !== undefined && ` (${scoreLevelName})`}
         </td>
       </tr>
@@ -122,9 +157,12 @@ export function HanRow({
 export function FuRow({
   judgedHanFu,
   correctFu,
+  onRevealBreakdown,
 }: {
   readonly judgedHanFu: JudgedScoreAnswer | undefined;
   readonly correctFu: number;
+  /** 正解の値を押したときに符の内訳を開く。内訳が無ければ渡さない */
+  readonly onRevealBreakdown?: () => void;
 }) {
   const t = useTranslations("agariScore");
   const suffix = t("form.options.fuSuffix");
@@ -143,8 +181,10 @@ export function FuRow({
           <ResultUnansweredCell />
         )}
         <td className="py-2 text-right font-bold text-surface-800">
-          {correctFu}
-          {suffix}
+          <CorrectHanFuValue onRevealBreakdown={onRevealBreakdown}>
+            {correctFu}
+            {suffix}
+          </CorrectHanFuValue>
         </td>
       </tr>
     </tbody>

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
+import { linkStyles } from "../../../lib/link-styles";
 import { panelFrame } from "../../../lib/panel-styles";
 import { colors, radius } from "../../../lib/theme";
 import { JudgementMark } from "../../components/judgement-mark";
@@ -182,8 +183,45 @@ export function JudgedValue({
 }
 
 /** 正解の値（太字） */
-export function CorrectValue({ value }: { readonly value: string }) {
-  return <Text style={[styles.valueText, styles.correctText]}>{value}</Text>;
+export function CorrectValue({
+  value,
+  onPress,
+  accessibilityHint,
+  testID,
+}: {
+  readonly value: string;
+  /**
+   * 押したときの処理（正解の翻数・符から内訳を開く）。渡すと値が押せる文字に
+   * なり、正解の点数と同じ点線の下線で示す。省略時は文字のまま
+   */
+  readonly onPress?: () => void;
+  /** 押せるときの読み上げの補足 */
+  readonly accessibilityHint?: string;
+  readonly testID?: string;
+}) {
+  const text = (
+    <Text
+      style={[
+        styles.valueText,
+        styles.correctText,
+        onPress !== undefined && linkStyles.scoreTableValue,
+      ]}
+    >
+      {value}
+    </Text>
+  );
+  if (onPress === undefined) return text;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityHint={accessibilityHint}
+      hitSlop={6}
+      testID={testID}
+    >
+      {text}
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({

@@ -1,9 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { ToggleGroup } from "@/app/[locale]/(user)/_components/toggle-group";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
+import {
+  useBreakdownPanelState,
+  type BreakdownPanelState,
+} from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 import type { BreakdownSurface } from "@mahjong-scoring/features/results/breakdown-props";
 
 /** 切り替えの 1 枠（翻数の内訳 / 符の内訳） */
@@ -39,6 +43,12 @@ interface BreakdownPanelProps {
    * 内訳だけに属さない。
    */
   readonly action?: ReactNode;
+  /**
+   * 開閉と選択の状態（{@link useBreakdownPanelState}）。パネルの外（答え合わせの
+   * 表の正解の翻数・符）から開く置き場所だけが持ち上げて渡す。省略時はパネルが
+   * 自分で持つ
+   */
+  readonly state?: BreakdownPanelState;
 }
 
 const SURFACE_CLASSES: Readonly<Record<BreakdownSurface, string>> = {
@@ -86,6 +96,11 @@ const SURFACE_CLASSES: Readonly<Record<BreakdownSurface, string>> = {
  * 進む（模試で実際に起きた）。トレーニングの盤面の末尾では
  * {@link import("./answer-review-panel").AnswerReviewPanel} に入れ、
  * 点数系では答え合わせの表の面（`ResultTableFrame` の `footer`）に入れる。
+ *
+ * 答え合わせの表（`ResultDisplay`）では、正解の列の翻数・符の値もこのパネルを
+ * その内訳で開く入口になる（`state` を持ち上げて渡す）。正解の値を見て
+ * 「なぜこの翻数か」を確かめたい人が、表の下の入口を探して開いてから
+ * 切り替える 2 手を省く。
  */
 export function BreakdownPanel({
   title,
@@ -93,11 +108,10 @@ export function BreakdownPanel({
   initialKind,
   surface = "raised",
   action,
+  state,
 }: BreakdownPanelProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [chosenKind, setChosenKind] = useState<BreakdownKind | undefined>(
-    undefined,
-  );
+  const ownState = useBreakdownPanelState();
+  const { isOpen, chosenKind, toggle, choose } = state ?? ownState;
   const panelId = useId();
 
   const selected =
@@ -110,7 +124,7 @@ export function BreakdownPanel({
     <div>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggle}
         aria-expanded={isOpen}
         aria-controls={panelId}
         className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
@@ -139,7 +153,7 @@ export function BreakdownPanel({
                   label: section.tabLabel,
                 }))}
                 selected={selected.kind}
-                onChange={setChosenKind}
+                onChange={choose}
               />
             </div>
           )}

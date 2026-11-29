@@ -354,11 +354,13 @@ describe("ResultDisplay の内訳", () => {
     renderWith({ isHanCorrect: true, isFuCorrect: false });
     fireEvent.click(toggle());
 
+    // 正解の列の「40符」も押せる（内訳を開く）ので、内訳の中だけを見る
+    const panel = within(toggle().parentElement!);
     expect(
-      screen.queryByRole("button", { name: "32form.options.fuSuffix" }),
+      panel.queryByRole("button", { name: "32form.options.fuSuffix" }),
     ).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: "40form.options.fuSuffix" }),
+      panel.getByRole("button", { name: "40form.options.fuSuffix" }),
     );
     expect(openedModalTitle()).toBe("pageTitle");
   });
@@ -382,5 +384,61 @@ describe("ResultDisplay の内訳", () => {
     renderWith({});
 
     expect(toggle().closest("table")).toBeNull();
+  });
+
+  describe("正解の列の翻数・符から開く", () => {
+    // 正解の列の値は答え合わせの表（先頭の表）の中にある。内訳の表の答えの値と分けて引く
+    const resultTable = () => within(screen.getAllByRole("table")[0]!);
+    const correctValue = (name: string) =>
+      resultTable().getByRole("button", { name });
+
+    it("正解の符を押すと、間違えたのが翻数でも符の内訳で開く", () => {
+      renderWith({ isHanCorrect: false, isFuCorrect: true });
+
+      fireEvent.click(correctValue("40form.options.fuSuffix"));
+
+      expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      expect(screen.getByText("副底")).toBeTruthy();
+      expect(screen.queryByText("三暗刻")).toBeNull();
+    });
+
+    it("開いている内訳と別の値を押すと、閉じずにその内訳へ切り替える", () => {
+      renderWith({});
+      fireEvent.click(correctValue("40form.options.fuSuffix"));
+
+      fireEvent.click(correctValue("4form.options.hanSuffix"));
+
+      expect(toggle().getAttribute("aria-expanded")).toBe("true");
+      expect(screen.getByText("三暗刻")).toBeTruthy();
+      expect(screen.queryByText("副底")).toBeNull();
+    });
+
+    it("出している内訳の値をもう一度押すと畳む", () => {
+      renderWith({});
+      fireEvent.click(correctValue("4form.options.hanSuffix"));
+
+      fireEvent.click(correctValue("4form.options.hanSuffix"));
+
+      expect(toggle().getAttribute("aria-expanded")).toBe("false");
+      expect(screen.queryByText("result.details.total")).toBeNull();
+    });
+
+    it("内訳を持たない値は押せない", () => {
+      render(
+        <ResultDisplay
+          question={{ ...fuQuestion, fuDetails: undefined }}
+          userAnswer={userAnswer}
+          result={result}
+        />,
+      );
+
+      const table = resultTable();
+      expect(
+        table.queryByRole("button", { name: "40form.options.fuSuffix" }),
+      ).toBeNull();
+      expect(
+        table.getByRole("button", { name: "4form.options.hanSuffix" }),
+      ).toBeTruthy();
+    });
   });
 });
