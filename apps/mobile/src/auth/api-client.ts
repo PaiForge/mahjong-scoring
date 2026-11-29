@@ -1,9 +1,4 @@
 import {
-  isMobileApiErrorCode,
-  type MobileApiErrorCode,
-} from "@mahjong-scoring/features/account/mobile-api";
-
-import {
   APP_PLATFORM_HEADER,
   APP_VERSION_HEADER,
 } from "@mahjong-scoring/features/app-version/mobile-api";
@@ -16,16 +11,9 @@ import {
   decideUnauthorizedRecovery,
   type Credentials,
 } from "./unauthorized-recovery";
-import { readJson } from "./read-json";
+import { errorOf, type ApiFailure } from "./api-failure";
 
-/**
- * API 呼び出しの失敗
- *
- * - `network` — 応答が得られなかった
- * - `userChanged` — 送る前に、指定したユーザーのログインではなくなっていた（送っていない）
- */
-export type ApiFailure =
-  MobileApiErrorCode | "network" | "userChanged" | "unknown";
+export { apiFailureOf, errorOf, type ApiFailure } from "./api-failure";
 
 /** API 呼び出しの指定 */
 export interface MobileApiInit {
@@ -263,18 +251,4 @@ async function signOutIfStillCurrent(sent: Credentials): Promise<boolean> {
   if (current?.user.id !== sent.userId) return false;
   await supabase.auth.signOut({ scope: "local" });
   return true;
-}
-
-/** 失敗の応答の `error` を読む。形が違えば undefined */
-export async function errorOf(response: Response): Promise<unknown> {
-  const body = await readJson(response);
-  return typeof body === "object" && body !== null && "error" in body
-    ? body.error
-    : undefined;
-}
-
-/** 失敗の応答を {@link ApiFailure} に丸める */
-export async function apiFailureOf(response: Response): Promise<ApiFailure> {
-  const error = await errorOf(response);
-  return isMobileApiErrorCode(error) ? error : "unknown";
 }

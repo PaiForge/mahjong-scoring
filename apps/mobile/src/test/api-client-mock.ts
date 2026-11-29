@@ -1,12 +1,12 @@
 import { vi } from "vitest";
-import { isMobileApiErrorCode } from "@mahjong-scoring/features/account/mobile-api";
+import { apiFailureOf, errorOf } from "../auth/api-failure";
 
 /**
  * テスト用の `auth/api-client` の置き換え
  * API クライアントモック
  *
  * api-client は React Native を読むので Node のテストからは import できない。
- * 応答から失敗の理由を読む関数は本物と同じ規則で持ち、`callMobileApi` は
+ * 応答から失敗の理由を読む関数は本物（`auth/api-failure`）をそのまま渡し、`callMobileApi` は
  * spy（{@link callMobileApi}）にする。module 形に揃えてあるので、`vi.mock` の
  * ファクトリにそのまま渡せる:
  *
@@ -25,19 +25,7 @@ export const apiClientMock = {
 /** `callMobileApi` の差し替え先。各テストが応答を `mockResolvedValue` で決める */
 export const callMobileApi = vi.fn();
 
-/** 失敗の応答の `error` を読む（本物の `apiFailureOf` と同じ規則） */
-export async function apiFailureOf(response: Response) {
-  const error = await errorOf(response);
-  return isMobileApiErrorCode(error) ? error : "unknown";
-}
-
-/** 失敗の応答の `error` を読む。形が違えば undefined */
-export async function errorOf(response: Response): Promise<unknown> {
-  const body: unknown = await response.json().catch(() => undefined);
-  return typeof body === "object" && body !== null && "error" in body
-    ? body.error
-    : undefined;
-}
+export { apiFailureOf, errorOf };
 
 /**
  * JSON の本文を持つ応答を作る

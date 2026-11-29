@@ -54,6 +54,7 @@ function errorMessageKey(
     case "userChanged":
       return "unauthorized";
     case "authUnavailable":
+    case "serverError":
       return "error";
     default:
       return usernameErrorMessageKey(error);

@@ -71,12 +71,12 @@ export async function readMobileApi<T extends object, F>(
 }
 
 /**
- * 失敗の応答を、API 固有の理由・サーバーの一時的な失敗・共通の理由の順に丸める
+ * 失敗の応答を、API 固有の理由・共通の丸めの順に丸める
  * アプリAPI失敗の丸め
  *
  * 本文の `error` が API 固有の理由なら、その理由（503 の「Apple に届かない」
- * 等を含む）。そうでない 5xx（503 を除く）は `serverError` で、同じ要求を
- * 送り直してよい。それ以外は共通の理由（{@link apiFailureOf}）。
+ * 等を含む）。それ以外は共通の丸め（{@link apiFailureOf}。503 を除く 5xx は
+ * `serverError`）。
  *
  * @param response - 失敗の応答
  * @param isDomainError - API 固有の理由かを判定する型ガード
@@ -84,9 +84,7 @@ export async function readMobileApi<T extends object, F>(
 export async function domainFailureOf<E>(
   response: Response,
   isDomainError: (value: unknown) => value is E,
-): Promise<E | ApiFailure | "serverError"> {
+): Promise<E | ApiFailure> {
   const error = await errorOf(response.clone());
-  if (isDomainError(error)) return error;
-  if (response.status >= 500 && response.status !== 503) return "serverError";
-  return apiFailureOf(response);
+  return isDomainError(error) ? error : apiFailureOf(response);
 }
