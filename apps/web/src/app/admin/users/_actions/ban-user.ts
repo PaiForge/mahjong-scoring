@@ -36,7 +36,7 @@ export async function banUser(
   targetUserId: string,
   reason: string,
 ): Promise<ActionResult<BanUserError>> {
-  const admin = await requireAdminActor("unauthorized");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

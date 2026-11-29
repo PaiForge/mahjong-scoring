@@ -33,7 +33,11 @@ vi.mock("../../../../lib/db", async () => {
 
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
-import { requireAdmin, requireAdminPage } from "../auth";
+vi.mock("../../../../lib/client-ip", () => ({
+  getClientIp: vi.fn(async () => "203.0.113.1"),
+}));
+
+import { requireAdmin, requireAdminActor, requireAdminPage } from "../auth";
 
 describe("requireAdmin", () => {
   beforeEach(() => {
@@ -141,5 +145,33 @@ describe("requireAdminPage", () => {
 
     await expect(requireAdminPage()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mockNotFound).toHaveBeenCalledOnce();
+  });
+});
+
+describe("requireAdminActor", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("管理者なら操作した管理者の id と操作元の IP を返す", async () => {
+    mockGetVerifiedUser.mockResolvedValue({ id: "user-123" });
+    holder.chain.limit.mockResolvedValue([
+      { userId: "user-123", role: "admin" },
+    ]);
+
+    expect(await requireAdminActor()).toEqual({
+      actorId: "user-123",
+      ipAddress: "203.0.113.1",
+    });
+  });
+
+  // どのアクションも同じキーで拒否する（画面ごとに別の失敗のキーへ変えない）
+  it("管理者でなければ unauthorized を返す", async () => {
+    mockGetVerifiedUser.mockResolvedValue({ id: "user-456" });
+    holder.chain.limit.mockResolvedValue([
+      { userId: "user-456", role: "user" },
+    ]);
+
+    expect(await requireAdminActor()).toEqual({ error: "unauthorized" });
   });
 });

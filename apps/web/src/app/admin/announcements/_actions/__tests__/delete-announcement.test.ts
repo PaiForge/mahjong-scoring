@@ -60,11 +60,11 @@ beforeEach(() => {
 });
 
 describe("deleteAnnouncement", () => {
-  it("管理者でなければ errorDeleteFailed で DB に触らない", async () => {
+  it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
     expect(await deleteAnnouncement("ann-1")).toEqual({
-      error: "errorDeleteFailed",
+      error: "unauthorized",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
   });

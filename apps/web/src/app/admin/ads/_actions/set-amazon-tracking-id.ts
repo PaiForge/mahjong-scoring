@@ -35,8 +35,10 @@ import { revalidateAdCreatives } from "../_lib/revalidate";
 export async function setAmazonTrackingId(
   platform: string,
   trackingId: string,
-): Promise<ActionResult<"errorSaveFailed" | "errorTrackingIdInvalid">> {
-  const admin = await requireAdminActor("errorSaveFailed");
+): Promise<
+  ActionResult<"unauthorized" | "errorSaveFailed" | "errorTrackingIdInvalid">
+> {
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
   if (!isAdPlatform(platform)) return { error: "errorSaveFailed" };
 

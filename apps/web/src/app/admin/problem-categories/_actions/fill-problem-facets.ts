@@ -37,7 +37,7 @@ export interface FillProblemFacetsSummary {
 export async function fillProblemFacets(): Promise<
   ActionResult<"unauthorized" | "failed", { summary: FillProblemFacetsSummary }>
 > {
-  const actor = await requireAdminActor("unauthorized");
+  const actor = await requireAdminActor();
   if ("error" in actor) return actor;
   try {
     const { computed, failed, errored } = await fillMissingProblemFacets();

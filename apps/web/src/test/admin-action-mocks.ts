@@ -108,14 +108,12 @@ export function setupAdminActor(tx: unknown): void {
  * 管理者でない（`requireAdminActor` が拒否を返す）状態にする
  * 管理者拒否設定
  *
- * `setupAdminActor()` のあとに呼ぶ。実物と同じく、アクションが渡した
- * エラーキー（`unauthorized` / `errorSaveFailed` 等）をそのまま返す。拒否の形
- * （`{ error: <キー> }`）を各テストが書き写さないよう、ここで 1 つ持つ。
+ * `setupAdminActor()` のあとに呼ぶ。実物と同じく、どのアクションにも
+ * `{ error: "unauthorized" }` を返す。拒否の形を各テストが書き写さないよう、
+ * ここで 1 つ持つ。
  */
 export function setupNotAdmin(): void {
-  mockRequireAdminActor.mockImplementation(async (failureError: string) => ({
-    error: failureError,
-  }));
+  mockRequireAdminActor.mockResolvedValue({ error: "unauthorized" });
 }
 
 /** `tx.update(table).set(...).where(...)` を受ける偽のトランザクション */

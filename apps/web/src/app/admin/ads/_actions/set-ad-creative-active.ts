@@ -24,8 +24,8 @@ import { revalidateAdCreatives } from "../_lib/revalidate";
 export async function setAdCreativeActive(
   id: string,
   isActive: boolean,
-): Promise<ActionResult<"errorSaveFailed" | "errorNotFound">> {
-  const admin = await requireAdminActor("errorSaveFailed");
+): Promise<ActionResult<"unauthorized" | "errorSaveFailed" | "errorNotFound">> {
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
   let updated: boolean;

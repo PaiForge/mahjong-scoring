@@ -70,7 +70,7 @@ export async function grantBenefits(
   reason: string,
   notice: { readonly title?: string; readonly body?: string } = {},
 ): Promise<ActionResult<GrantBenefitsError>> {
-  const admin = await requireAdminActor("unauthorized");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

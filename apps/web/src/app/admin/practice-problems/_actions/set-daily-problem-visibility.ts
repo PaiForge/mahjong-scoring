@@ -31,7 +31,7 @@ export async function setDailyProblemVisibility(
 ): Promise<
   ActionResult<"unauthorized" | "invalidInput" | "notFound" | "saveFailed">
 > {
-  const actor = await requireAdminActor("unauthorized");
+  const actor = await requireAdminActor();
   if ("error" in actor) return actor;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalidInput" };

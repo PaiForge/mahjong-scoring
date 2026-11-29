@@ -40,7 +40,6 @@ describe("fillProblemFacets", () => {
     mocks.actor.mockResolvedValue({ error: "unauthorized" });
 
     expect(await fillProblemFacets()).toEqual({ error: "unauthorized" });
-    expect(mocks.actor).toHaveBeenCalledWith("unauthorized");
     expect(mocks.fill).not.toHaveBeenCalled();
   });
 

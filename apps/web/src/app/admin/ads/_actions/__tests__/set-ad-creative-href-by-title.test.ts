@@ -62,12 +62,12 @@ beforeEach(() => {
 });
 
 describe("setAdCreativeHrefByTitle", () => {
-  it("管理者でなければ errorSaveFailed で DB に触らない", async () => {
+  it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
     expect(
       await setAdCreativeHrefByTitle("本", "web", "https://example.com/new"),
-    ).toEqual({ error: "errorSaveFailed" });
+    ).toEqual({ error: "unauthorized" });
     expect(mockTransaction).not.toHaveBeenCalled();
   });
 

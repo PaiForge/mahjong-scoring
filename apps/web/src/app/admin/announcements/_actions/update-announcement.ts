@@ -25,6 +25,7 @@ import {
 /** お知らせ更新の失敗理由 */
 export type UpdateAnnouncementError =
   | AnnouncementValidationError
+  | "unauthorized"
   | "errorSaveFailed"
   | "errorNotFound"
   | "errorDuplicate";
@@ -41,7 +42,7 @@ export async function updateAnnouncement(
   id: string,
   data: AnnouncementInput,
 ): Promise<ActionResult<UpdateAnnouncementError, { id: string }>> {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

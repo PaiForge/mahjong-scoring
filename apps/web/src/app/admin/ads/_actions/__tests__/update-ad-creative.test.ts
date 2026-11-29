@@ -103,11 +103,11 @@ beforeEach(() => {
 });
 
 describe("updateAdCreative", () => {
-  it("管理者でなければ errorSaveFailed で DB に触らない", async () => {
+  it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
     expect(await updateAdCreative("ad-1", INPUT)).toEqual({
-      error: "errorSaveFailed",
+      error: "unauthorized",
     });
     expect(mockSelect).not.toHaveBeenCalled();
     expect(mockTransaction).not.toHaveBeenCalled();
