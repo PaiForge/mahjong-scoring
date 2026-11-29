@@ -62,11 +62,11 @@ beforeEach(() => {
 });
 
 describe("setAdCreativeActiveByTitle", () => {
-  it("管理者でなければ errorSaveFailed で DB に触らない", async () => {
+  it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
     expect(await setAdCreativeActiveByTitle("本", true)).toEqual({
-      error: "errorSaveFailed",
+      error: "unauthorized",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
   });

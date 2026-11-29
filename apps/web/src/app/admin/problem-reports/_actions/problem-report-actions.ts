@@ -65,7 +65,7 @@ export async function closeProblemReportAction(
   status: ClosedProblemReportStatus,
   note: string,
 ): Promise<ActionResult<CloseProblemReportError>> {
-  const actor = await requireAdminActor("unauthorized");
+  const actor = await requireAdminActor();
   if ("error" in actor) return actor;
   const parsed = inputSchema.safeParse({ id, status, note });
   if (!parsed.success) return { error: "invalidInput" };

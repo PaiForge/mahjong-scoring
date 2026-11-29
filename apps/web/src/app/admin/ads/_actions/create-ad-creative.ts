@@ -25,7 +25,7 @@ import {
 
 /** 広告作成の失敗理由 */
 export type CreateAdCreativeError =
-  AdCreativeValidationError | "errorSaveFailed";
+  AdCreativeValidationError | "unauthorized" | "errorSaveFailed";
 
 /**
  * 広告を作成する
@@ -38,7 +38,7 @@ export type CreateAdCreativeError =
 export async function createAdCreative(
   data: AdCreativeInput,
 ): Promise<ActionResult<CreateAdCreativeError, { id: string }>> {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
   const validated = validateAdCreative(data, adImageUrlPrefix());

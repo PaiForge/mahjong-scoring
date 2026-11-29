@@ -39,11 +39,11 @@ export async function setAdCreativeHrefByTitle(
   href: string,
 ): Promise<
   ActionResult<
-    "errorSaveFailed" | "errorNotFound" | "errorHrefInvalid",
+    "unauthorized" | "errorSaveFailed" | "errorNotFound" | "errorHrefInvalid",
     { updated: number }
   >
 > {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
   if (title === "" || !isAdPlatform(platform)) {
     return { error: "errorNotFound" };

@@ -15,7 +15,8 @@ import {
 } from "@/app/admin/_lib/content-action";
 
 /** お知らせ削除の失敗理由 */
-export type DeleteAnnouncementError = "errorDeleteFailed" | "errorNotFound";
+export type DeleteAnnouncementError =
+  "unauthorized" | "errorDeleteFailed" | "errorNotFound";
 
 /**
  * お知らせを削除する
@@ -28,7 +29,7 @@ export type DeleteAnnouncementError = "errorDeleteFailed" | "errorNotFound";
 export async function deleteAnnouncement(
   id: string,
 ): Promise<ActionResult<DeleteAnnouncementError>> {
-  const admin = await requireAdminActor("errorDeleteFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

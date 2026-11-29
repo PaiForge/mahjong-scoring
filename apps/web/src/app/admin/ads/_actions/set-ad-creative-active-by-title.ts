@@ -33,9 +33,12 @@ export async function setAdCreativeActiveByTitle(
   isActive: boolean,
   platform?: string,
 ): Promise<
-  ActionResult<"errorSaveFailed" | "errorNotFound", { updated: number }>
+  ActionResult<
+    "unauthorized" | "errorSaveFailed" | "errorNotFound",
+    { updated: number }
+  >
 > {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
   if (title === "") return { error: "errorNotFound" };
   if (platform !== undefined && !isAdPlatform(platform)) {

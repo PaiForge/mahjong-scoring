@@ -61,19 +61,20 @@ export interface AdminActor {
 /**
  * Server Action 用の管理者ガード。
  *
- * `requireAdmin()` に失敗した場合、アクションが返すべきエラーキーに
- * 変換して返す（アクションごとに UI 側の i18n キーが異なるため引数で受け取る）。
+ * `requireAdmin()` に失敗したら、どのアクションも同じ `unauthorized` を返す。
+ * 画面はこのキーを「権限がありません」と出すか、操作の失敗の文言に畳む
+ * （`admin.ads` / `admin.announcements` はキーをそのまま辞書で引くので、
+ * それぞれの名前空間に `unauthorized` を持つ）。以前はアクションごとに
+ * 「保存に失敗しました」等の失敗のキーを渡していたが、権限切れを保存の
+ * 失敗と見分けられず、同じ失敗に画面ごとに別のキーが付いていた。
+ *
  * 通ったときは監査ログに残す操作元の IP も一緒に返す — 管理者の操作は
  * すべて記録するので、アクションごとに `getClientIp()` を呼ばせない。
- *
- * @param failureError - 認証失敗時に返すエラーキー
  */
-export async function requireAdminActor<E extends string>(
-  failureError: E,
-): Promise<AdminActor | { readonly error: E }> {
+export async function requireAdminActor(): Promise<AdminActor | AuthFailure> {
   const result = await requireAdmin();
   if ("error" in result) {
-    return { error: failureError };
+    return result;
   }
   return { actorId: result.userId, ipAddress: await getClientIp() };
 }

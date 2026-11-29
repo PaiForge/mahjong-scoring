@@ -362,6 +362,7 @@
     "errorDuplicate": "同じスラッグとロケールのお知らせが既に存在します",
     "errorSaveFailed": "保存に失敗しました",
     "errorDeleteFailed": "削除に失敗しました",
+    "unauthorized": "権限がありません。管理者としてログインし直してください",
     "errorNotFound": "お知らせが見つかりません"
   },
   "appPlatforms": {
@@ -620,6 +621,7 @@
     "errorCopyTooLong": "文言が長すぎます",
     "errorSaveFailed": "保存に失敗しました",
     "errorNotFound": "広告が見つかりません",
+    "unauthorized": "権限がありません。管理者としてログインし直してください",
     "errorUploadFailed": "画像のアップロードに失敗しました",
     "errorTrackingIdInvalid": "トラッキング ID は「英小文字・数字・ハイフン」で、末尾が -22 の形で入力してください",
     "trackingId": {

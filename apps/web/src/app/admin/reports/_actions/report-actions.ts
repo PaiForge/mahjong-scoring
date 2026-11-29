@@ -35,7 +35,7 @@ async function prepare(
   reportId: string,
   reason: string,
 ): Promise<AdminContext | { readonly error: ReportActionError }> {
-  const admin = await requireAdminActor("unauthorized");
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
   const trimmed = normalizeModerationReason(reason);
   if (trimmed === undefined) return { error: "invalidReason" };

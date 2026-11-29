@@ -36,7 +36,7 @@ export async function revokeBenefitGrantAction(
   grantId: string,
   reason: string,
 ): Promise<ActionResult<RevokeBenefitGrantError>> {
-  const admin = await requireAdminActor("unauthorized");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

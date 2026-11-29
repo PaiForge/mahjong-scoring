@@ -29,7 +29,7 @@ export type UnbanUserError = "unauthorized" | "unbanFailed";
 export async function unbanUser(
   targetUserId: string,
 ): Promise<ActionResult<UnbanUserError>> {
-  const admin = await requireAdminActor("unauthorized");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }

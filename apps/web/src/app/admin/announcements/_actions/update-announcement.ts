@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
 import type { ActionResult } from "@/lib/action-types";
 import { announcements, db } from "@/lib/db";
+import { logExternalError } from "@/lib/log-error";
 import { requireAdminActor } from "@/app/admin/_lib/auth";
 import {
   ContentActionKind,
@@ -25,6 +26,7 @@ import {
 /** お知らせ更新の失敗理由 */
 export type UpdateAnnouncementError =
   | AnnouncementValidationError
+  | "unauthorized"
   | "errorSaveFailed"
   | "errorNotFound"
   | "errorDuplicate";
@@ -36,12 +38,15 @@ export type UpdateAnnouncementError =
  * 更新前の行を押さえて読み、UPDATE と監査ログ（更新前後の行を `before` /
  * `after` に）を 1 つのトランザクションで書く。本文の差分は残さず行ごと残す
  * — 件数が少なく、差分は隣の記録と見比べれば出せる。
+ *
+ * 失敗の扱いは作成（`createAnnouncement`）と同じ: 重複は `errorDuplicate`、
+ * それ以外の DB の失敗はログに残して `errorSaveFailed`。
  */
 export async function updateAnnouncement(
   id: string,
   data: AnnouncementInput,
 ): Promise<ActionResult<UpdateAnnouncementError, { id: string }>> {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) {
     return admin;
   }
@@ -89,7 +94,12 @@ export async function updateAnnouncement(
     if (isUniqueViolation(err)) {
       return { error: "errorDuplicate" };
     }
-    throw err;
+    logExternalError(
+      "updateAnnouncement",
+      "failed to update announcement",
+      err,
+    );
+    return { error: "errorSaveFailed" };
   }
   if (!found) {
     return { error: "errorNotFound" };

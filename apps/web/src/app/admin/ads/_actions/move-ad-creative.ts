@@ -26,8 +26,8 @@ import { revalidateAdCreatives } from "../_lib/revalidate";
 export async function moveAdCreative(
   id: string,
   direction: MoveDirection,
-): Promise<ActionResult<"errorSaveFailed" | "errorNotFound">> {
-  const admin = await requireAdminActor("errorSaveFailed");
+): Promise<ActionResult<"unauthorized" | "errorSaveFailed" | "errorNotFound">> {
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
   let moved: boolean;

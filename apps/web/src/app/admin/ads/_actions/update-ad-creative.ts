@@ -25,7 +25,10 @@ import { isAdSlot } from "@/lib/ads/registry";
 
 /** 広告更新の失敗理由 */
 export type UpdateAdCreativeError =
-  AdCreativeValidationError | "errorSaveFailed" | "errorNotFound";
+  | AdCreativeValidationError
+  | "unauthorized"
+  | "errorSaveFailed"
+  | "errorNotFound";
 
 /**
  * 広告を更新する
@@ -45,7 +48,7 @@ export async function updateAdCreative(
   id: string,
   data: AdCreativeInput,
 ): Promise<ActionResult<UpdateAdCreativeError, { id: string }>> {
-  const admin = await requireAdminActor("errorSaveFailed");
+  const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
   const [existing] = await db
