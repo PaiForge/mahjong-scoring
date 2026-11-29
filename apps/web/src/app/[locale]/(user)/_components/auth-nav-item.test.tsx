@@ -32,12 +32,7 @@ vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 
 vi.mock("next/link", async () => await import("@/test/next-link-mock"));
 
-vi.mock("next/image", () => ({
-  default: ({ src, alt }: { readonly src: string; readonly alt: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} />
-  ),
-}));
+vi.mock("next/image", async () => await import("@/test/next-image-mock"));
 
 import { LOCALE_LINK_TABLE } from "./_lib/locale-link-table";
 import { AuthNavItem } from "./auth-nav-item";

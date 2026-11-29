@@ -39,12 +39,7 @@ vi.mock("react-hot-toast", () => ({
   default: { success: mockToastSuccess, error: vi.fn() },
 }));
 
-vi.mock("next/image", () => ({
-  default: ({ src, alt }: { readonly src: string; readonly alt: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} />
-  ),
-}));
+vi.mock("next/image", async () => await import("@/test/next-image-mock"));
 
 import { AvatarUpload } from "./avatar-upload";
 
