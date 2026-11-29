@@ -5,10 +5,10 @@ import {
   isPracticeProblemArchiveDisabled,
   PRACTICE_PROBLEM_ARCHIVE_BODY_MAX_BYTES,
 } from "../practice-problems/archive";
+import { readJsonBody } from "../request-body";
 
 import { authorizeMobileRequest } from "./auth";
 import { mobilePlatformOf } from "./platform";
-import { readMobileJson } from "./request";
 import {
   mobileInvalidRequest,
   mobilePreflight,
@@ -43,7 +43,7 @@ export async function handleArchivePracticeProblem(
   const auth = await authorizeMobileRequest(request, "archivePracticeProblem");
   if (!auth.ok) return auth.response;
 
-  const body = await readMobileJson(
+  const body = await readJsonBody(
     request,
     PRACTICE_PROBLEM_ARCHIVE_BODY_MAX_BYTES,
   );
