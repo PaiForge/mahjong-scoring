@@ -1,5 +1,4 @@
-import { localizedHref, splitHref } from "@/i18n/public-path";
-import { getTranslatedPublication } from "@/i18n/translated-publications";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   DEFAULT_LOCALE,
   isSupportedLocale,
@@ -31,11 +30,5 @@ export function glossaryLinkTarget(path: string, locale: string): NavTarget {
   const pageLocale: SupportedLocale = isSupportedLocale(locale)
     ? locale
     : DEFAULT_LOCALE;
-  if (pageLocale === DEFAULT_LOCALE) return { href: path, crossLocale: false };
-  const published =
-    getTranslatedPublication(splitHref(path).pathname, pageLocale) !==
-    "unpublished";
-  return published
-    ? { href: localizedHref(path, pageLocale), crossLocale: false }
-    : { href: path, crossLocale: true };
+  return clientNavTarget(path, pageLocale);
 }

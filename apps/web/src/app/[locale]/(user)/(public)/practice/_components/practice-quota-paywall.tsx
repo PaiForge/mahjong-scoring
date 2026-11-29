@@ -16,9 +16,9 @@ import {
   type QuotaMenu,
 } from "@mahjong-scoring/features/quota/limits";
 import { buildSignInHref } from "@/lib/redirect";
+import { clientNavTarget } from "@/i18n/translated-publications";
 
 import { usePageLocale } from "../_hooks/use-page-locale";
-import { clientNavTarget } from "../_lib/client-nav-target";
 import { PRACTICE_SCROLL_ANCHOR_ID } from "../_lib/scroll-anchor";
 import { PracticeNavLink } from "./practice-nav-link";
 import {

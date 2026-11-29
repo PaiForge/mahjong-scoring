@@ -15,6 +15,7 @@ import {
 
 import { EN_PUBLISHED_PATHS, getPublication } from "./route-policy";
 import {
+  clientNavTarget,
   getTranslatedPublication,
   publishedHomeHref,
   translatedPublishedPaths,
@@ -300,5 +301,32 @@ describe("publishedHomeHref", () => {
   it("英語のトップを公開しているので英語のトップへ向ける", () => {
     expect(getTranslatedPublication("/", "en")).toBe("published-indexable");
     expect(publishedHomeHref("en")).toBe("/en");
+  });
+});
+
+describe("clientNavTarget", () => {
+  it("日本語では入力をそのまま返す", () => {
+    expect(clientNavTarget("/admin?x=1#a", "ja")).toEqual({
+      href: "/admin?x=1#a",
+      crossLocale: false,
+    });
+  });
+
+  it("その言語で公開しているページはその言語の href にし、query・hash を残す", () => {
+    expect(getTranslatedPublication("/preferences", "en")).not.toBe(
+      "unpublished",
+    );
+    expect(clientNavTarget("/preferences?tab=1#rule", "en")).toEqual({
+      href: "/en/preferences?tab=1#rule",
+      crossLocale: false,
+    });
+  });
+
+  it("その言語で未公開のページは日本語の href のまま言語をまたぐ印を付ける", () => {
+    expect(getTranslatedPublication("/admin", "en")).toBe("unpublished");
+    expect(clientNavTarget("/admin#top", "en")).toEqual({
+      href: "/admin#top",
+      crossLocale: true,
+    });
   });
 });

@@ -3,8 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { JapaneseOnlyMark } from "@/app/[locale]/(user)/_components/locale-nav-link";
-import { localizedHref, splitHref } from "@/i18n/public-path";
-import { getTranslatedPublication } from "@/i18n/translated-publications";
+import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   DEFAULT_LOCALE,
   type SupportedLocale,
@@ -61,12 +60,10 @@ export function KiriageManganNote({
 }: KiriageManganNoteProps) {
   const t = useTranslations("scoreTable");
   const tNav = useTranslations("nav");
-  const path = preferencesHref(PREFERENCE_ANCHORS.kiriageMangan);
-  const crossLocale =
-    pageLocale !== DEFAULT_LOCALE &&
-    getTranslatedPublication(splitHref(path).pathname, pageLocale) ===
-      "unpublished";
-  const href = crossLocale ? path : localizedHref(path, pageLocale);
+  const { href, crossLocale } = clientNavTarget(
+    preferencesHref(PREFERENCE_ANCHORS.kiriageMangan),
+    pageLocale,
+  );
 
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-surface-500">
