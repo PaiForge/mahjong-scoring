@@ -1,5 +1,5 @@
 /** zustand の `persist` ミドルウェアが付いたストアのうち、待つのに要る部分 */
-interface PersistedStore {
+export interface PersistedStore {
   readonly persist: {
     hasHydrated(): boolean;
     onFinishHydration(listener: () => void): () => void;

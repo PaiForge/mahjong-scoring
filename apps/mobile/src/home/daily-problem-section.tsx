@@ -6,15 +6,25 @@ import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import type { AgariProblemPayload } from "@mahjong-scoring/core";
 import type { DailyProblemAnswerState } from "@mahjong-scoring/features/daily-problem/mobile-api";
 import { buildDailyProblemQuestion } from "@mahjong-scoring/features/daily-problem/question";
+import {
+  HAI_SM_HEIGHT,
+  REFERENCE_HAND_WIDTH,
+} from "@mahjong-scoring/features/board/hand-layout";
 import { DAILY_PROBLEM_HREF } from "@mahjong-scoring/features/routes";
 
 import { useAuth } from "../auth/use-auth";
-import { TehaiHand } from "../board/tehai-hand";
+import { AGARI_LABEL_HEIGHT, TehaiHand } from "../board/tehai-hand";
+import { AutoScale } from "../components/auto-scale";
 import { Button } from "../components/button";
 import { Chip, chipForeground } from "../components/chip";
 import { CheckIcon } from "../components/icons/icons";
 import { usePullToRefresh } from "../components/screen-refresh";
 import { SectionTitle } from "../components/section-title";
+import {
+  SkeletonBlock,
+  SkeletonGroup,
+  SkeletonText,
+} from "../components/skeleton";
 import { TextLink } from "../components/text-link";
 import {
   fetchDailyProblem,
@@ -29,9 +39,16 @@ import { useFocusRead } from "../lib/use-focus-read";
  * 本日の問題カード
  *
  * 全員に同じ和了形の点数計算 1 問（日課）への入口。ログイン中だけ今日の問題と
- * 自分の解答を読み、読めて今日の問題があるときだけ節を描く。読み込み中・
- * 読めなかった・今日は問題が無い・ゲストのときは何も出さない（お知らせの節と
- * 同じ扱い）— ホームの主役は「次にやること」で、日課の失敗でホームを落とさない。
+ * 自分の解答を読み、読めて今日の問題があるときだけ節を描く。読めなかった・
+ * 今日は問題が無い・ゲストのときは何も出さない — ホームの主役は「次にやること」で、
+ * 日課の失敗でホームを落とさない。
+ *
+ * 初めて読んでいる間は、同じ高さのスケルトン（{@link DailyProblemSkeleton}）を
+ * 出しておく。「次にやること」の直下で最初の画面に入る位置なので、読めた瞬間に
+ * カードが現れると下の節がまとめて押し下げられる。今日は問題が無い・読めなかった
+ * ときだけはスケルトンが消えて詰まるが、どちらもまれで、問題がある日の
+ * ずれを無くす方を採る。読み直し（前面に戻ったとき・引っ張って更新）は前の
+ * カードを出したまま読むので、スケルトンは出ない。
  * ゲストには API も呼ばない（端末側に解答済みを残す仕組みが無く、初版はログイン
  * 中だけに出す）。
  *
@@ -53,13 +70,8 @@ export function DailyProblemSection() {
 
 /** 本人の読み取り状態はアカウント変更時に破棄する。 */
 function AccountDailyProblemSection({ userId }: { readonly userId: string }) {
-  // ゲスト（とログインの状態を読んでいる間）は read を渡さず、API を呼ばない
   const { state, reload } = useFocusRead(
-    useMemo(
-      () =>
-        userId === undefined ? undefined : () => fetchDailyProblem(userId),
-      [userId],
-    ),
+    useMemo(() => () => fetchDailyProblem(userId), [userId]),
   );
   usePullToRefresh(reload);
   useEffect(
@@ -69,7 +81,8 @@ function AccountDailyProblemSection({ userId }: { readonly userId: string }) {
       }),
     [reload, userId],
   );
-  if (userId === undefined || state.kind !== "loaded") return null;
+  if (state.kind === "loading") return <DailyProblemSkeleton />;
+  if (state.kind !== "loaded") return null;
   const { problem, answer } = state.value;
   if (problem === null) return null;
   return <DailyProblemCard payload={problem.payload} answer={answer} />;
@@ -144,6 +157,39 @@ function DailyProblemCard({
   );
 }
 
+/** 手牌のプレビューの行の高さ（`TehaiHand` の和了牌ラベル付きと同じ） */
+const PREVIEW_NATURAL_HEIGHT = HAI_SM_HEIGHT + AGARI_LABEL_HEIGHT;
+
+/**
+ * 読み込み中のカード（見出し・手牌の帯・「解く」のボタン）
+ *
+ * 高さは未解答のカードと同じ決め方で組む: 手牌は `TehaiHand` と同じ基準の幅と
+ * 高さの `AutoScale`、ボタンは `Button` の `lg` と同じ上下の余白・枠・文字。
+ * 解答済みのカード（チップと文字の操作）はこれより低いので、解答済みの人では
+ * 読めたときに少し詰まる。
+ */
+function DailyProblemSkeleton() {
+  const t = useTranslations("dailyProblem");
+  return (
+    <View style={styles.section} testID="home-daily-problem-loading">
+      <SectionTitle>{t("title")}</SectionTitle>
+      <SkeletonGroup style={styles.card}>
+        <SkeletonBlock style={styles.previewSkeleton}>
+          <AutoScale
+            referenceWidth={REFERENCE_HAND_WIDTH}
+            naturalHeight={PREVIEW_NATURAL_HEIGHT}
+          >
+            <View style={{ width: REFERENCE_HAND_WIDTH }} />
+          </AutoScale>
+        </SkeletonBlock>
+        <SkeletonBlock style={styles.buttonSkeleton}>
+          <SkeletonText fontSize={16} fontWeight="700" width={0} />
+        </SkeletonBlock>
+      </SkeletonGroup>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   section: {
     gap: 16,
@@ -158,6 +204,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.primary800,
     padding: 12,
+  },
+  previewSkeleton: {
+    padding: 12,
+  },
+  // Button の lg と同じ上下の余白 + 1px の枠
+  buttonSkeleton: {
+    paddingVertical: 14 + 1,
+    alignItems: "center",
   },
   answered: {
     flexDirection: "row",
