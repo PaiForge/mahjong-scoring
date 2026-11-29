@@ -144,8 +144,11 @@ EAS の枠を使い切った月に TestFlight へ出すなら、手元でビル�
 | `EXPO_PUBLIC_SUPABASE_URL`             | 本番の Supabase の URL（`https://<ref>.supabase.co`。Supabase の Project Settings > API） |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 本番の Supabase の公開キー（`sb_publishable_…`。同じ画面）                                |
 | `EXPO_PUBLIC_SITE_URL`                 | web の URL。省略すると本番（`https://score.mahjong.help`）                                |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`     | Google の Web のクライアント ID（Android の Google ログイン）。無いと Android に出さない  |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`     | Google の iOS のクライアント ID（iOS の Google ログイン）。無いと iOS に出さない          |
 
-`EXPO_PUBLIC_` の値はアプリの中に埋め込まれる。公開キー以外の秘密を入れないこと。
+`EXPO_PUBLIC_` の値はアプリの中に埋め込まれる。公開キー以外の秘密を入れないこと
+（Google のクライアント ID も秘密ではない。クライアントシークレットは入れない）。
 
 EAS の `production` 環境に入れる（`eas.json` の `production` プロファイルがこの環境を読む）:
 
@@ -396,6 +399,74 @@ npx expo run:ios --device   # 繋いだ iPhone を選ぶ。初回は数分かか
 
 サーバーの環境変数が無い環境では、Apple でログインした人は退会できない（Apple の連携を
 取り消せないまま退会を受け付けないため。退会の画面に通信の失敗の案内が出る）。
+
+## Google でログイン
+
+iOS と Android のネイティブの Google ログイン（`src/auth/google-sign-in.ts`。部品は
+`@react-native-google-signin/google-signin`）。web の「Google でログイン」と同じ Supabase の
+Google プロバイダに ID トークンを渡す（`signInWithIdToken`）ので、web で Google を使ってきた人は
+同じアカウントに入る。Apple と違い、退会で Google 側の連携を取り消す決まりは無く、サーバーに
+預けるトークンも無い。
+
+ネイティブのモジュールなので、足した版から先のビルド（開発ビルド・TestFlight）でだけ動く。
+Expo Go と画面確認用の web 版では出ない。
+
+### 出す条件
+
+クライアント ID を EAS の環境変数（上の「ビルドの環境変数（EAS）」）に入れたビルドだけが
+ボタンを出す。無いビルドは出さず、ログインの画面に「web で Google を使っている方は
+パスワードを設定すると…」の案内を出す（Google のログインを入れる前の形）。
+
+- iOS は `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`。`app.config.ts` が同じ値から URL スキーム
+  （`com.googleusercontent.apps.…`）を Info.plist に足す。値を入れた・替えたらネイティブの
+  ビルドを作り直す（JS の差し替えだけではスキームが変わらない）
+- Android は `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`（Android の ID トークンはこの ID 宛てに出る）。
+  加えて、署名鍵の SHA-1 を登録した Android のクライアントが同じ Google Cloud のプロジェクトに
+  要る（無いと `DEVELOPER_ERROR` で失敗する）
+
+```bash
+cd apps/mobile
+npx eas-cli env:set --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value <番号>-<文字列>.apps.googleusercontent.com
+npx eas-cli env:set --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value <番号>-<文字列>.apps.googleusercontent.com
+```
+
+### Google Cloud の設定
+
+web の Google ログインと同じプロジェクトの「認証情報」に、種類の違う OAuth クライアントを足す
+（web の手順は `apps/web/docs/authentication-setup.md`「Google サインインの設定」）。
+
+| 種類                    | 値                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ウェブ アプリケーション | web で使っているもの。作り足さない。その Client ID を `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` に入れる                                                              |
+| iOS                     | バンドル ID `help.mahjong.score`。Client ID を `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` と Supabase の Client IDs に入れる                                           |
+| Android                 | パッケージ名 `help.mahjong.score` と SHA-1。ストアのビルドは Play Console の「アプリの署名」のアプリ署名鍵、開発ビルドは手元の debug の鍵の SHA-1 で別々に作る |
+
+OAuth の同意画面は web と共有する（アプリ名・ロゴ・プライバシーポリシーの URL は web の設定のまま）。
+
+### Supabase の設定
+
+本番はダッシュボードの Authentication > Sign In / Providers > **Google**（ローカルは
+`apps/web/supabase/config.toml` の `[auth.external.google]` と `apps/web/supabase/.env`）。
+
+1. **Client IDs** を `<Web の Client ID>,<iOS の Client ID>` にする（カンマ区切り。先頭は web の
+   OAuth に使うので、web の Client ID のまま先頭に置く）。Supabase は ID トークンの `aud` が
+   この中のどれかであることを確かめる。Android の ID トークンの `aud` は Web の Client ID なので、
+   Android のクライアントは並べなくてよい
+2. **Skip nonce checks** を ON。iOS の Google の SDK は自分で作った nonce を ID トークンに入れ、
+   アプリ（部品の無料版）はその値を知れないので、照合を切らないと iOS のログインが
+   「nonce が合わない」で失敗する。web の OAuth は nonce の照合に依らないので影響しない
+3. Client Secret はそのまま（web の OAuth の値）
+
+### 確かめること
+
+1. ログインと登録の画面で、メールのフォームの上に「Google でログイン」（登録は「Google で登録」）が
+   出る。iOS では「Apple でサインイン」の下
+2. 押すと Google のアカウントの選択が出て、続けると初めての人はユーザー名の設定へ進む
+3. web で Google を使ってきたアカウントで入ると、web と同じユーザー名・記録が出る
+4. ログアウトしてもう一度押すと、アカウントの選択がまた出る（別のアカウントに切り替えられる）
+5. マイページのアカウントの「ログイン方法」が「Google アカウント」になる（Google で登録した人）
 
 ## アプリ内課金（iOS）
 

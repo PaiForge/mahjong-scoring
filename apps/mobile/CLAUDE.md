@@ -2,7 +2,7 @@
 
 web と同じ画面をネイティブで出す Expo アプリ。リポジトリ全体の規約（用語・i18n・
 `packages/features`・コミット）はルートの `CLAUDE.md`。ここにはアプリだけの規約を置く。
-開発環境の作り方・EAS の環境変数・TestFlight・Apple でログインの設定は `README.md`。
+開発環境の作り方・EAS の環境変数・TestFlight・Apple / Google でログインの設定は `README.md`。
 
 ## 方針
 
@@ -146,7 +146,9 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
   ログイン・登録・ユーザー名の設定・退会の画面は web と同じパスに置く。セッションは
   SecureStore、サーバーへの書き込みは web のアプリ向け API（`/api/mobile/v1/*`、
   `Authorization: Bearer`。web の `lib/mobile-api/`）を通す。DB を直接読み書きしない。
-  ログインはメールと Apple（iOS のネイティブだけ。`auth/apple-sign-in.ts`）。Apple の認可コードは
+  ログインはメール・Apple（iOS のネイティブだけ。`auth/apple-sign-in.ts`）・Google（iOS と Android の
+  ネイティブ。`auth/google-sign-in.ts`。クライアント ID を EAS の環境変数に入れたビルドだけ出す）。
+  Apple・Google のボタンは `auth/external-sign-in-section.tsx` に並べ、Apple を上に置く。Apple の認可コードは
   サーバーが交換して保存し、退会の最後の工程で Apple 側の連携を取り消す（`apple_refresh_tokens`）。
   外部の設定と実機での確かめ方は `apps/mobile/README.md`。
   ログインは任意で、ゲストのまま設定以外の全機能を使える。結果はメモリのストアで結果画面へ運ぶ
