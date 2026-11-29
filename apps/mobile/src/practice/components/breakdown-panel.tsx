@@ -1,7 +1,11 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
 import type { BreakdownSurface } from "@mahjong-scoring/features/results/breakdown-props";
+import {
+  useBreakdownPanelState,
+  type BreakdownPanelState,
+} from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 
 import { ChevronDownIcon } from "../../components/icons/icons";
 import { ToggleGroup } from "../../components/toggle-group";
@@ -34,6 +38,9 @@ export interface BreakdownPanelSection {
  * 入口は押せる行の定石（文言を左・右端に矢印・押している間は地の色）で、
  * 開くと矢印が上を向く。開いても入口は同じ位置に残り、その下に切り替えと
  * 内訳が続く。
+ *
+ * 答え合わせの表（`ResultDisplay`）では、正解の列の翻数・符の値もこのパネルを
+ * その内訳で開く入口になる（`state` を持ち上げて渡す。web と同じ）。
  */
 export function BreakdownPanel({
   title,
@@ -42,6 +49,7 @@ export function BreakdownPanel({
   surface = "raised",
   action,
   testID,
+  state,
 }: {
   /** 開閉の入口の文言（「内訳を確認」） */
   readonly title: string;
@@ -64,11 +72,15 @@ export function BreakdownPanel({
   readonly action?: ReactNode;
   /** Maestro のフローで引く印。入口に付け、切り替えには `<testID>-tab-<種類>` を付ける */
   readonly testID?: string;
+  /**
+   * 開閉と選択の状態（{@link useBreakdownPanelState}）。パネルの外（答え合わせの
+   * 表の正解の翻数・符）から開く置き場所だけが持ち上げて渡す。省略時はパネルが
+   * 自分で持つ
+   */
+  readonly state?: BreakdownPanelState;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [chosenKind, setChosenKind] = useState<BreakdownKind | undefined>(
-    undefined,
-  );
+  const ownState = useBreakdownPanelState();
+  const { isOpen, chosenKind, toggle, choose } = state ?? ownState;
 
   const selected =
     sections.find((section) => section.kind === chosenKind) ??
@@ -79,7 +91,7 @@ export function BreakdownPanel({
   return (
     <View>
       <Pressable
-        onPress={() => setIsOpen((prev) => !prev)}
+        onPress={toggle}
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
         testID={testID}
@@ -102,7 +114,7 @@ export function BreakdownPanel({
                   })),
                 ]}
                 selected={selected.kind}
-                onSelect={setChosenKind}
+                onSelect={choose}
                 testID={testID === undefined ? undefined : `${testID}-tab`}
               />
             </View>

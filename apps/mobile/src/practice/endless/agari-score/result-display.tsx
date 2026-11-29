@@ -18,6 +18,8 @@ import { ReferenceLinkButton } from "../../components/reference-link-button";
 import { useYakuCheatsheetModal } from "../../use-yaku-cheatsheet-modal";
 import { useFuHanOrder } from "../../../hooks/use-display-settings-store";
 import { BreakdownPanel } from "../../components/breakdown-panel";
+import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
+import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 import { useResultBreakdownSections } from "./use-result-breakdown-sections";
 import {
   CorrectValue,
@@ -46,6 +48,9 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * 正解の点数と内訳の答えの値（翻数の合計・符）を押すと点数早見表をその和了の
  * セルで開き、役のチップを押すと役一覧をその役で開く（web と同じ。どちらも
  * 表への補助リンクも置き、点数表の補助リンクは内訳の下にも添える）。
+ *
+ * 正解の列の翻数・符の値は、押すと内訳をその内訳で開く（もう一度押すと畳む。
+ * web と同じ）。そのため内訳の開閉の状態はこの部品が持ち、パネルへ渡す。
  */
 export function ResultDisplay({
   question,
@@ -124,6 +129,17 @@ export function ResultDisplay({
     fuDetails: question.fuDetails,
   });
 
+  const breakdownPanel = useBreakdownPanelState();
+  // 正解の値から開く入口。その内訳が無い（満貫以上の符など）ときは文字のまま
+  const revealBreakdown = (kind: BreakdownKind) =>
+    breakdownSections.some((section) => section.kind === kind)
+      ? () =>
+          breakdownPanel.reveal(
+            kind,
+            breakdownPanel.chosenKind ?? initialBreakdown,
+          )
+      : undefined;
+
   return (
     <View>
       <ResultTableFrame
@@ -136,6 +152,7 @@ export function ResultDisplay({
               initialKind={initialBreakdown}
               surface="sunken"
               testID="result-breakdown"
+              state={breakdownPanel}
               action={
                 // 点数の行と同じ導線。正解の位置へ着地させたいときは内訳の
                 // 答えの値（翻数・符）を押す
@@ -192,6 +209,9 @@ export function ResultDisplay({
                 value={`${hanDisplay(answer.han)}${
                   exactHan && scoreLevelName ? ` (${scoreLevelName})` : ""
                 }`}
+                onPress={revealBreakdown("han")}
+                accessibilityHint={t("result.openBreakdown")}
+                testID="result-correct-han"
               />
             }
           />
@@ -214,6 +234,9 @@ export function ResultDisplay({
               correct={
                 <CorrectValue
                   value={`${answer.fu ?? "-"}${t("form.options.fuSuffix")}`}
+                  onPress={revealBreakdown("fu")}
+                  accessibilityHint={t("result.openBreakdown")}
+                  testID="result-correct-fu"
                 />
               }
             />
