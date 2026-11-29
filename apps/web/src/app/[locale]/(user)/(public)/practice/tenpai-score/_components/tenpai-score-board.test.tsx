@@ -51,30 +51,40 @@ async function visitCells() {
 /**
  * 盤面を mount し、待ちが minWaits 面以上（子の出題に限るなら koOnly）の
  * 問題で点数の回答（cells）まで進める
+ *
+ * 条件に合う問題は盤面を外した状態で作り直し、合うものが出てから mount し直す
+ * （盤面を離れて戻ってきた経路で、解答中の問題を引き継ぐ）。作り直しの回数は
+ * 乱数次第（子の 3 面待ち以上は数回〜十数回）で、盤面を mount したまま作り直すと
+ * 1 回ごとに盤面全体を描き直すため、並列の全体実行の負荷で 5 秒の上限を超えていた
  */
 async function visitCellsWithWaits(minWaits: number, koOnly = false) {
-  await visitCells();
+  const first = await visitCells();
   const fits = (q: TenpaiScoreQuestion) =>
     q.waits.length >= minWaits && (!koOnly || !isOya(q.jikaze));
-  // 条件に合う問題が出るまで作り直す
+  if (fits(first)) return first;
+
+  cleanup();
   for (let i = 0; i < 100; i++) {
+    useTenpaiScoreStore.getState().generateNewQuestion();
     const q = useTenpaiScoreStore.getState().currentQuestion;
     if (q && fits(q)) break;
-    act(() => {
-      useTenpaiScoreStore.getState().generateNewQuestion();
-    });
-    const store = useTenpaiScoreStore.getState();
-    const question = store.currentQuestion;
-    if (!question) throw new Error("問題が無い");
-    act(() => {
-      for (const wait of question.waits) store.toggleMachi(wait.agariHai);
-      useTenpaiScoreStore.getState().submitMachi();
-      useTenpaiScoreStore.getState().proceedToCells();
-    });
   }
   const question = useTenpaiScoreStore.getState().currentQuestion;
   if (!question || !fits(question)) {
     throw new Error(`${minWaits} 面待ち以上の問題を作れなかった`);
+  }
+  const store = useTenpaiScoreStore.getState();
+  for (const wait of question.waits) store.toggleMachi(wait.agariHai);
+  useTenpaiScoreStore.getState().submitMachi();
+  useTenpaiScoreStore.getState().proceedToCells();
+
+  await act(async () => {
+    render(<TenpaiScoreBoard />);
+  });
+  // 戻ってきた経路で問題を引き継げていなければ、以降の検証の前提が崩れる
+  const resumed = useTenpaiScoreStore.getState();
+  if (resumed.currentQuestion !== question || resumed.phase !== "cells") {
+    throw new Error("作り直した問題を盤面が引き継がなかった");
   }
   return question;
 }
