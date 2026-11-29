@@ -9,12 +9,11 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockRevalidateTag, mockUpdate } = vi.hoisted(() => ({
-  mockRevalidateTag: vi.fn(),
+const { mockUpdate } = vi.hoisted(() => ({
   mockUpdate: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ revalidateTag: mockRevalidateTag }));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 
 vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 
@@ -39,6 +38,7 @@ vi.mock("@/lib/users/account-write-lock", async () =>
 
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
+import { mockRevalidateTag } from "@/test/next-cache-mock";
 import { createQueryChain } from "@/test/drizzle-mock";
 import { setupAuthorized } from "@/test/auth-mocks";
 import { LEADERBOARD_CACHE_TAG } from "@/lib/cache-tags";

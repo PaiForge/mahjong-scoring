@@ -1,6 +1,17 @@
 import { vi, type Mock } from "vitest";
 
 /**
+ * `next/cache` の再検証の差し替え先（`revalidatePath`・BAN でランキングのキャッシュを
+ * 捨てる `revalidateTag`）。管理者以外のテストと同じ関数を `next-cache-mock` から渡す
+ */
+export {
+  mockRevalidatePath,
+  mockRevalidateTag,
+  revalidatePath,
+  revalidateTag,
+} from "./next-cache-mock";
+
+/**
  * 管理者の Server Action（BAN・特典の付与と取り消し・広告・お知らせ）のテスト用スタブ
  * 管理者アクションモック
  *
@@ -44,17 +55,11 @@ export const mockRequireAdminActor = vi.fn();
 /** `@/lib/db` の `db.transaction` の差し替え先 */
 export const mockTransaction = vi.fn();
 
-/** `next/cache` の `revalidatePath` の差し替え先 */
-export const mockRevalidatePath = vi.fn();
-
 /** `admin/users/_lib/moderation` の `recordModerationAction` の差し替え先 */
 export const mockRecordModerationAction = vi.fn();
 
 /** `admin/_lib/content-action` の `recordContentAction` の差し替え先 */
 export const mockRecordContentAction = vi.fn();
-
-/** `next/cache` の `revalidateTag`（BAN でランキングのキャッシュを捨てる） */
-export const mockRevalidateTag = vi.fn();
 
 /** `@/lib/notifications/create-notification` の `notifyQuietly` の差し替え先 */
 export const mockNotify = vi.fn();
@@ -72,12 +77,6 @@ export function createAdminClient() {
 
 /** `vi.mock("<admin/_lib/auth>", ...)` 用のエイリアス */
 export const requireAdminActor = mockRequireAdminActor;
-
-/** `vi.mock("next/cache", ...)` 用のエイリアス */
-export const revalidatePath = mockRevalidatePath;
-
-/** `next/cache` の `revalidateTag` */
-export const revalidateTag = mockRevalidateTag;
 
 /** `vi.mock("@/lib/notifications/create-notification", ...)` 用のエイリアス */
 export const notifyQuietly = mockNotify;
