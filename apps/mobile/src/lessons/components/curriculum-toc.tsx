@@ -16,6 +16,11 @@ import { colors, radius } from "../../lib/theme";
 import { isLessonPorted } from "../ported-lessons";
 import { lessonColors, SECTION_COLORS } from "../lesson-colors";
 import { DoneMark } from "./done-mark";
+import {
+  SkeletonBlock,
+  SkeletonGroup,
+  SkeletonText,
+} from "../../components/skeleton";
 
 /** 途中の進み具合のバー（web の `bg-success/70`） */
 const SUCCESS_70 = "rgba(0, 122, 61, 0.7)";
@@ -271,7 +276,30 @@ export function CurriculumProgressBar({
   );
 }
 
+/**
+ * 進捗バーの読み込み中（レッスンの完了を読み終える前）
+ * 進捗バースケルトン
+ *
+ * 空の記録で描くと、完了した章がある人にも「0 / n」と 0% を一瞬見せてから
+ * 替わる。文字（12pt）と軌道（8pt）を本物と同じ寸法で出し、高さをそろえる。
+ */
+export function CurriculumProgressBarSkeleton() {
+  return (
+    <SkeletonGroup style={styles.progress}>
+      <View style={styles.progressLabels}>
+        <SkeletonText fontSize={12} fontWeight="700" width="30%" />
+        <SkeletonText fontSize={12} width={32} />
+      </View>
+      <SkeletonBlock style={styles.progressTrackSkeleton} />
+    </SkeletonGroup>
+  );
+}
+
 const styles = StyleSheet.create({
+  progressTrackSkeleton: {
+    height: 8,
+    borderRadius: radius.full,
+  },
   guideLine: {
     position: "absolute",
     left: GUIDE_LINE_LEFT,

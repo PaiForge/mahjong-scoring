@@ -14,12 +14,12 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from "../components/skeleton";
+import { RankHeadingSkeleton, RankStagesSkeleton } from "../dojo/rank-skeleton";
 import { TextLink } from "../components/text-link";
 import { BeltButton } from "../dojo/belt-button";
 import { beltCardFrame } from "../dojo/belt-style";
 import { RankHeading } from "../dojo/rank-heading";
 import { RankStageProgress } from "../dojo/rank-stage-progress";
-import { colors, radius } from "../lib/theme";
 import {
   PRACTICE_PATH,
   practiceListHrefForRank,
@@ -85,9 +85,6 @@ export function NextStepCard({ journey }: { readonly journey: Journey }) {
   );
 }
 
-/** 進み具合の段の数（学ぶ・練習する・試験） */
-const STAGE_COUNT = 3;
-
 /**
  * 「次にやること」の読み込み中（`useAccountProgress` の `pending` の間）
  * 次にやることスケルトン
@@ -105,24 +102,8 @@ export function NextStepSkeleton() {
     <View style={styles.section} testID="home-next-step-loading">
       <SectionTitle>{t("title")}</SectionTitle>
       <SkeletonGroup style={[styles.card, beltCardFrame(undefined)]}>
-        <View style={styles.skeletonHeading}>
-          <SkeletonBlock style={styles.skeletonBadge} />
-          <View style={styles.skeletonHeadingLines}>
-            <SkeletonText fontSize={16} fontWeight="700" width="80%" />
-            <SkeletonText fontSize={16} fontWeight="700" width="45%" />
-          </View>
-        </View>
-        <View style={styles.skeletonStages}>
-          {Array.from({ length: STAGE_COUNT }, (_, index) => (
-            <View
-              key={index}
-              style={[styles.skeletonStage, index > 0 && styles.divided]}
-            >
-              <SkeletonText fontSize={12} fontWeight="700" width="50%" />
-              <SkeletonText fontSize={14} fontWeight="700" width="35%" />
-            </View>
-          ))}
-        </View>
+        <RankHeadingSkeleton />
+        <RankStagesSkeleton />
         <View style={styles.actions}>
           <SkeletonBlock style={styles.skeletonButton}>
             <SkeletonText fontSize={14} fontWeight="700" width={0} />
@@ -147,40 +128,6 @@ const styles = StyleSheet.create({
   actions: {
     gap: 16,
     alignItems: "center",
-  },
-  skeletonHeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  // BeltBadge の md と同じ直径
-  skeletonBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
-  skeletonHeadingLines: {
-    flex: 1,
-    gap: 4,
-  },
-  // RankStageProgress の行と同じ枠と余白（段の名前 12pt + 値 14pt）
-  skeletonStages: {
-    flexDirection: "row",
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  skeletonStage: {
-    flex: 1,
-    alignItems: "center",
-    gap: 2,
-    paddingHorizontal: 4,
-    paddingVertical: 8,
-  },
-  divided: {
-    borderLeftWidth: 1,
-    borderLeftColor: colors.panel,
   },
   // BeltButton と同じ上下の余白 + 1px の枠
   skeletonButton: {
