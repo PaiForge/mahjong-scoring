@@ -9,15 +9,15 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { mockAuthenticateAndCheckBan } from "@/test/auth-mocks";
 import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
 
-const { mockAuthenticate, mockGetClientIp, mockInsert } = vi.hoisted(() => ({
-  mockAuthenticate: vi.fn(),
+const { mockGetClientIp, mockInsert } = vi.hoisted(() => ({
   mockGetClientIp: vi.fn(),
   mockInsert: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ authenticateAndCheckBan: mockAuthenticate }));
+vi.mock("@/lib/auth", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: mockGetClientIp }));
 vi.mock("@/lib/db", async () => ({
   ...(await import("@/lib/db/schema")),
@@ -51,7 +51,7 @@ function archiveRequest(
 }
 
 function signedInAs(userId: string) {
-  mockAuthenticate.mockResolvedValue({ user: { id: userId } });
+  mockAuthenticateAndCheckBan.mockResolvedValue({ user: { id: userId } });
 }
 
 beforeEach(() => {
@@ -96,7 +96,7 @@ describe("POST /api/practice-problems", () => {
     const response = await POST(archiveRequest());
 
     expect(response.status).toBe(204);
-    expect(mockAuthenticate).not.toHaveBeenCalled();
+    expect(mockAuthenticateAndCheckBan).not.toHaveBeenCalled();
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
@@ -117,7 +117,7 @@ describe("POST /api/practice-problems", () => {
   });
 
   it("未ログインは 401 にせず、保存しないまま 204（匿名の出題のたびにブラウザへ通信エラーを残さない）", async () => {
-    mockAuthenticate.mockResolvedValue({ error: "unauthorized" });
+    mockAuthenticateAndCheckBan.mockResolvedValue({ error: "unauthorized" });
 
     const response = await POST(archiveRequest());
 
@@ -127,7 +127,7 @@ describe("POST /api/practice-problems", () => {
   });
 
   it("BAN 中は 403", async () => {
-    mockAuthenticate.mockResolvedValue({ error: "banned" });
+    mockAuthenticateAndCheckBan.mockResolvedValue({ error: "banned" });
 
     const response = await POST(archiveRequest());
 
@@ -141,7 +141,7 @@ describe("POST /api/practice-problems", () => {
     );
 
     expect(response.status).toBe(403);
-    expect(mockAuthenticate).not.toHaveBeenCalled();
+    expect(mockAuthenticateAndCheckBan).not.toHaveBeenCalled();
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
@@ -155,7 +155,7 @@ describe("POST /api/practice-problems", () => {
     const response = await POST(archiveRequest());
 
     expect(response.status).toBe(429);
-    expect(mockAuthenticate).toHaveBeenCalledTimes(LIMIT);
+    expect(mockAuthenticateAndCheckBan).toHaveBeenCalledTimes(LIMIT);
   });
 
   it("同じアカウントの枠を使い切ると、回線（IP）を変えても 429", async () => {

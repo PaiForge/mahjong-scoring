@@ -3,22 +3,20 @@ import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import type { ProblemReportRequest } from "@mahjong-scoring/features/problem-reports/problem-report";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockGuard, mockUserRateLimit, mockCreate } = vi.hoisted(() => ({
+const { mockGuard, mockCreate } = vi.hoisted(() => ({
   mockGuard: vi.fn(),
-  mockUserRateLimit: vi.fn(),
   mockCreate: vi.fn(),
 }));
 
 vi.mock("@/lib/action-guard", () => ({ guardUserAction: mockGuard }));
-vi.mock("@/lib/rate-limit-ip", () => ({
-  enforceUserRateLimit: mockUserRateLimit,
-}));
+vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/problem-reports/create-problem-report", () => ({
   createProblemReport: mockCreate,
   PROBLEM_REPORT_BODY_MAX_BYTES: 4096,
 }));
 vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 
+import { mockEnforceUserRateLimit as mockUserRateLimit } from "@/test/auth-mocks";
 import { logExternalError } from "@/test/log-error-mock";
 
 import { reportProblemAction } from "../problem-reports";

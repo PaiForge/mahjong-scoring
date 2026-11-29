@@ -1,24 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockRateLimit, mockResend, mockSignUp } = vi.hoisted(() => ({
-  mockRateLimit: vi.fn(),
+const { mockResend, mockSignUp } = vi.hoisted(() => ({
   mockResend: vi.fn(),
   mockSignUp: vi.fn(),
 }));
 
-vi.mock("@/lib/rate-limit-ip", () => ({ enforceIpRateLimit: mockRateLimit }));
+vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { resend: mockResend, signUp: mockSignUp },
   }),
 }));
 
+import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
+
 import { signUp } from "../../../_actions/sign-up";
 import { resendEmail } from "../resend-email";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockRateLimit.mockResolvedValue(null);
+  mockEnforceIpRateLimit.mockResolvedValue(null);
   mockResend.mockResolvedValue({ error: null });
   mockSignUp.mockResolvedValue({ error: null });
 });

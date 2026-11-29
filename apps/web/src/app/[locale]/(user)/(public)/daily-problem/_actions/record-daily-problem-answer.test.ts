@@ -1,18 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const {
-  mockAuthenticateAndCheckBan,
-  mockRecordDailyProblemAnswer,
-  mockRevalidatePath,
-} = vi.hoisted(() => ({
-  mockAuthenticateAndCheckBan: vi.fn(),
+const { mockRecordDailyProblemAnswer, mockRevalidatePath } = vi.hoisted(() => ({
   mockRecordDailyProblemAnswer: vi.fn(),
   mockRevalidatePath: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  authenticateAndCheckBan: mockAuthenticateAndCheckBan,
-}));
+vi.mock("@/lib/auth", async () => await import("@/test/auth-mocks"));
 
 vi.mock("@/lib/daily-problem/answers", () => ({
   recordDailyProblemAnswer: mockRecordDailyProblemAnswer,
@@ -23,6 +16,8 @@ vi.mock("next/cache", () => ({
 }));
 
 import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
+
+import { mockAuthenticateAndCheckBan } from "@/test/auth-mocks";
 
 import { recordDailyProblemAnswerAction } from "./record-daily-problem-answer";
 

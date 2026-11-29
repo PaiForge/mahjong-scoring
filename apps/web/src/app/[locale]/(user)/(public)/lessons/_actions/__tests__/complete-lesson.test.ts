@@ -1,22 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  mockAuthenticateAndCheckBan,
   mockInsert,
   mockRevalidatePath,
   mockFetchJourneyInput,
   mockLockAccountForWrite,
 } = vi.hoisted(() => ({
-  mockAuthenticateAndCheckBan: vi.fn(),
   mockInsert: vi.fn(),
   mockRevalidatePath: vi.fn(),
   mockFetchJourneyInput: vi.fn(),
   mockLockAccountForWrite: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  authenticateAndCheckBan: mockAuthenticateAndCheckBan,
-}));
+vi.mock("@/lib/auth", async () => await import("@/test/auth-mocks"));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -49,6 +45,7 @@ const NO_PROGRESS = {
   achievedRankSlugs: [],
 };
 
+import { mockAuthenticateAndCheckBan } from "@/test/auth-mocks";
 import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
 
 import { completeLesson, completeLessons } from "../complete-lesson";
