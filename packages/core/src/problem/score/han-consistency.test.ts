@@ -25,19 +25,52 @@ const CASES: readonly (readonly [string, QuestionGeneratorOptions])[] = [
   ["役満ルール全有効", { yakumanRules: ALL_YAKUMAN_RULES_ENABLED }],
 ];
 
-describe.each(CASES)("翻数と役の内訳の整合性: %s", (_label, options) => {
-  it("役の内訳の合計が翻数と一致する", () => {
-    const mismatches: string[] = [];
+/**
+ * 1 条件の検査を分ける数
+ *
+ * 条件ごとに {@link QUESTIONS_PER_BATCH} 手 × 16 回 = 2000 手を検査する。
+ * 件数は 1 つの `it` で回していた頃と同じで、減らしていない（当時の食い違いは満貫以上の
+ * 30000 手あたり 19 件なので、2000 手でも 1 回の実行での期待値は 1.3 件しかなく、
+ * 削る余地は無い。後付けの翻の足し忘れのような、立直や役牌の手すべてに出る崩れ方は
+ * この件数で足りる）。
+ *
+ * 1 つの `it` で 2000 手を回さず分けるのは、時間切れを避けるため。満貫以上は
+ * 生成した手の 20 回に 1 回しか条件を通らず（1 手あたり平均 21 回、最大で 200 回弱の
+ * 生成。上限の 500 回には届かない）、2000 手で約 42000 回の生成になる。単独では
+ * 2 秒（1 回 50µs）だが、リポジトリ全体を並列で流すと CPU を分け合って 1 回
+ * 360〜2400µs まで遅くなり、1 つの `it` に 2000 手を持たせると `testTimeout` の
+ * 30 秒を超える。125 手ずつなら 1 つの `it` は約 2600 回（多くて 3100 回ほど）の
+ * 生成で、最も遅かったときの速さでも 8 秒に収まる。
+ *
+ * シードは固定しない。実行のたびに別の手を引くことで、1 回では期待値 1.3 件の
+ * 稀な食い違いも実行を重ねるうちに踏む（統計的テストの乱数を固定しない方針は
+ * `mutator.config.ts` のコメント）。
+ */
+const BATCHES: readonly number[] = Array.from(
+  { length: 16 },
+  (_, index) => index + 1,
+);
 
-    for (let i = 0; i < 2000; i++) {
+/** 1 つの `it` で検査する手の数 */
+const QUESTIONS_PER_BATCH = 125;
+
+describe.each(CASES)("翻数と役の内訳の整合性: %s", (_label, options) => {
+  it.each(BATCHES)("役の内訳の合計が翻数と一致する（%i 回目）", () => {
+    const mismatches: string[] = [];
+    let checked = 0;
+
+    for (let i = 0; i < QUESTIONS_PER_BATCH; i++) {
       const question = generateValidScoreQuestion(options, 500);
       if (!question) continue;
+      checked++;
 
-      const details = question.yakuDetails ?? [];
-      const sum = details.reduce((total, yaku) => total + yaku.han, 0);
+      const sum = question.yakuDetails.reduce(
+        (total, yaku) => total + yaku.han,
+        0,
+      );
       if (sum !== question.answer.han) {
         mismatches.push(
-          `内訳 ${sum} vs 翻数 ${question.answer.han}: ${details
+          `内訳 ${sum} vs 翻数 ${question.answer.han}: ${question.yakuDetails
             .map((yaku) => `${yaku.name}${yaku.han}`)
             .join(",")}`,
         );
@@ -45,5 +78,7 @@ describe.each(CASES)("翻数と役の内訳の整合性: %s", (_label, options) 
     }
 
     expect(mismatches, mismatches.slice(0, 3).join(" / ")).toEqual([]);
+    // 生成に失敗した手を黙って飛ばすと、何も検査しないまま通ってしまう
+    expect(checked).toBe(QUESTIONS_PER_BATCH);
   });
 });
