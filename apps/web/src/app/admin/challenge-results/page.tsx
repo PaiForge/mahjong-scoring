@@ -210,7 +210,7 @@ export default async function AdminChallengeResultsPage({
                     <td className="px-4 py-3 whitespace-nowrap text-surface-500">
                       {formatAdminDateTime(row.createdAt)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <Link
                         href={`/admin/users/${row.userId}`}
                         className={TEXT_LINK_CLASSES}
@@ -218,7 +218,7 @@ export default async function AdminChallengeResultsPage({
                         {row.username ?? t("noUsername")}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <div>{label.title}</div>
                       {label.variant !== undefined && (
                         <div className="text-xs text-surface-500">
@@ -226,14 +226,16 @@ export default async function AdminChallengeResultsPage({
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">{row.score}</td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
+                      {row.score}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {row.incorrectAnswers}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {t("seconds", { seconds: row.timeTaken })}
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {pace === undefined ? (
                         <span className="text-surface-400">-</span>
                       ) : (
@@ -263,7 +265,7 @@ export default async function AdminChallengeResultsPage({
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       {!isRemoved && (
                         <DeleteChallengeResultButton
                           resultId={row.id}
