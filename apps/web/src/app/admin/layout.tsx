@@ -91,6 +91,10 @@ export default async function AdminLayout({
             </Suspense>
           ),
         },
+        {
+          href: "/admin/challenge-results",
+          label: t("challengeResults.navLabel"),
+        },
         { href: "/admin/benefit-grants", label: t("benefitGrants.navLabel") },
         { href: "/admin/announcements", label: t("announcements.navLabel") },
         { href: "/admin/ads", label: t("ads.navLabel") },
