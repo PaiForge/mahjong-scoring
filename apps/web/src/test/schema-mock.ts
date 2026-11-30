@@ -41,6 +41,7 @@ export const challengeResults = {
   incorrectAnswers: "incorrect_answers",
   timeTaken: "time_taken",
   createdAt: "created_at",
+  deletedAt: "deleted_at",
 } as const;
 
 /** challenge_best_scores のカラム */

@@ -8,6 +8,7 @@
 import { and, count, desc, eq, gte, lt, notInArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
+import { liveChallengeResult } from "@/lib/db/challenge-results-visibility";
 import {
   DEFAULT_PAGE_SIZE,
   getPaginationData,
@@ -61,6 +62,7 @@ export async function getChallengeResultsPaginated(
   const conditions = [
     eq(challengeResults.userId, userId),
     notInArray(challengeResults.menuType, EXCLUDED_MENU_TYPES),
+    liveChallengeResult(),
   ];
   if (board) {
     conditions.push(
@@ -148,6 +150,7 @@ async function queryAttemptsByRange(
         eq(challengeResults.leaderboardKey, board.variant),
         gte(challengeResults.createdAt, range.start),
         lt(challengeResults.createdAt, range.end),
+        liveChallengeResult(),
       ),
     )
     .orderBy(desc(challengeResults.createdAt));
@@ -203,6 +206,7 @@ export async function fetchAvailableBoards(
       and(
         eq(challengeResults.userId, userId),
         notInArray(challengeResults.menuType, EXCLUDED_MENU_TYPES),
+        liveChallengeResult(),
       ),
     );
 

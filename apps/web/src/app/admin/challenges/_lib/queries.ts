@@ -3,6 +3,7 @@ import "server-only";
 import { and, gte, lt, sql } from "drizzle-orm";
 
 import { challengeResults, db } from "@/lib/db";
+import { liveChallengeResult } from "@/lib/db/challenge-results-visibility";
 
 /** 練習 1 つ分のチャレンジの回数と挑戦者数 */
 export interface ChallengeCountRow {
@@ -57,6 +58,9 @@ export interface ChallengeCounts {
  * 除外には profiles / user_roles との結合が要り、数への影響は小さい。含めたままにして、
  * 表の数と DB の行数が一致する方が調べやすい（レッスンの完了状況と同じ方針）。
  *
+ * 管理者が取り除いた記録（`/admin/challenge-results`）は数えない。取り除いた記録は
+ * ランキング・マイページから消える「記録の残らなかった回」として扱う。
+ *
  * 失敗は握りつぶさず throw のまま返す。管理画面で「0 件」と「取得失敗」を取り違えないため。
  *
  * @param range - 期間内として数える半開区間 `[from, toExclusive)`
@@ -83,13 +87,15 @@ export async function fetchChallengeCounts(range: {
         challengersInPeriod: sql<number>`(count(distinct ${challengeResults.userId}) filter (where ${inPeriod}))::int`,
       })
       .from(challengeResults)
+      .where(liveChallengeResult())
       .groupBy(challengeResults.menuType),
     db
       .select({
         challengers: sql<number>`count(distinct ${challengeResults.userId})::int`,
         challengersInPeriod: sql<number>`(count(distinct ${challengeResults.userId}) filter (where ${inPeriod}))::int`,
       })
-      .from(challengeResults),
+      .from(challengeResults)
+      .where(liveChallengeResult()),
   ]);
 
   const [challengerRow] = challengerRows;

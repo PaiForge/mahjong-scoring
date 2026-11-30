@@ -217,6 +217,14 @@ function scoreTupleColumns() {
  * @design ランキング基準: score DESC, incorrectAnswers ASC, timeTaken ASC
  *
  * 3段階の順位決定: スコアが高い順 → ミスが少ない順 → 時間が短い順。
+ *
+ * @design 管理者が取り除いた記録は論理削除（`deleted_at`）
+ *
+ * 不正な記録は管理画面（`/admin/challenge-results`）から理由を添えて取り除く。
+ * 行は消さずに `deleted_at` を入れ、読む側はすべて `liveChallengeResult()`
+ * （`challenge-results-visibility.ts`）を通して取り除いた行を見せない。
+ * 消さないのは、取り除いた記録を管理画面で見返せるようにするため（何を
+ * 取り除いたかは監査ログにも残る）。退会の削除は従来どおり物理削除。
  */
 export const challengeResults = pgTable(
   "challenge_results",
@@ -225,6 +233,8 @@ export const challengeResults = pgTable(
     ...scoreTupleColumns(),
     /** 作成日時 */
     createdAt: createdAtColumn(),
+    /** 管理者が取り除いた日時。NULL は有効な記録 */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (table) => [
     index("idx_cr_period_ranking").on(

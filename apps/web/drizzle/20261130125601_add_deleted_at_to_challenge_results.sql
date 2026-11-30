@@ -1,0 +1,1 @@
+ALTER TABLE "challenge_results" ADD COLUMN "deleted_at" timestamp with time zone;

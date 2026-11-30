@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, desc, eq, lte, ne } from "drizzle-orm";
 
+import { liveChallengeResult } from "./challenge-results-visibility";
 import { db } from "./index";
 import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
 import type { RankingValues } from "./ranking-order";
@@ -83,6 +84,7 @@ export async function getScoreComparison(
     eq(challengeResults.userId, userId),
     eq(challengeResults.menuType, menuType),
     eq(challengeResults.leaderboardKey, leaderboardKey),
+    liveChallengeResult(),
     ...(current
       ? [
           ne(challengeResults.id, current.id),
@@ -146,6 +148,7 @@ async function fetchCurrentResult(
         eq(challengeResults.userId, userId),
         eq(challengeResults.menuType, menuType),
         eq(challengeResults.leaderboardKey, leaderboardKey),
+        liveChallengeResult(),
       ),
     )
     .limit(1);
