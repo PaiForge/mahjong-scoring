@@ -121,7 +121,7 @@ export default async function AdminChallengeResultsPage({
   const userFilter = rawUser.trim();
   const maxPace = parseMaxPace(rawPace);
 
-  const [t, tAll, userIds] = await Promise.all([
+  const [t, tRoot, userIds] = await Promise.all([
     getTranslations("admin.challengeResults"),
     getTranslations(),
     resolvePlayerIds(userFilter),
@@ -159,11 +159,11 @@ export default async function AdminChallengeResultsPage({
     }
     const practice = practiceMenuByType(menuType);
     // 例: practice.practices.jantouFu.title
-    const title = tAll(`practice.practices.${practice.messageKey}.title`);
+    const title = tRoot(`practice.practices.${practice.messageKey}.title`);
     if (practice.variants.length <= 1) return { title, variant: undefined };
     const variant = practice.variants.includes(leaderboardKey)
       ? // 例: jantou-fu.variants.all.label
-        tAll(`${practice.namespace}.variants.${leaderboardKey}.label`)
+        tRoot(`${practice.namespace}.variants.${leaderboardKey}.label`)
       : leaderboardKey;
     return { title, variant };
   };
