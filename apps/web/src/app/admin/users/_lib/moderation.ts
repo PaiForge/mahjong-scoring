@@ -31,6 +31,11 @@ export const ModerationActionKind = {
   ResolveReport: "resolve_report",
   /** 通報を対応不要として閉じた */
   DismissReport: "dismiss_report",
+  /**
+   * チャレンジの記録を 1 件取り除いた（`/admin/challenge-results`）。対象は記録の
+   * 持ち主で、記録の id と取り除いた値は metadata（`challengeResultId` ほか）
+   */
+  DeleteChallengeResult: "delete_challenge_result",
 } as const;
 export type ModerationActionKind =
   (typeof ModerationActionKind)[keyof typeof ModerationActionKind];

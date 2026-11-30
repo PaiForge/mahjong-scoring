@@ -218,3 +218,85 @@ export async function getExpInfoByChallengeResultId(
   if (!event) return undefined;
   return buildExpInfoFromRow(event);
 }
+
+/** チャレンジの記録を取り除いたときに積む、EXP の取り消しの `exp_events.source` */
+export const CHALLENGE_RESULT_REVERSAL_SOURCE = "challenge_result_reversal";
+
+/**
+ * 取り除いたチャレンジの記録が付与した EXP を取り消す
+ * チャレンジ経験値取り消し
+ *
+ * 付与の行（`source = 'challenge_result'`）は消さずに、同じ `source_id` で
+ * 金額を負にした取り消しの行（{@link CHALLENGE_RESULT_REVERSAL_SOURCE}）を積み、
+ * `user_exp.total_exp` を同じだけ下げる。付与の行を残すのは、何をいくら付与して
+ * いたかを後から辿れるようにするため。
+ *
+ * @design 取り消しの行の `created_at` は付与の行と同じ時刻にする
+ * `exp_events` を読む側（学習のヒートマップ）は `created_at` の範囲と `menu_type`
+ * ごとに `amount` を足す。付与と同じ時刻・同じ練習の行なら、付与が入る範囲に
+ * 必ず一緒に入って差し引き 0 になり、読む側を直さずに済む。取り除いた時刻で
+ * 積むと、今日の合計が負になり、付与した日は膨らんだまま残る。取り除いた時刻は
+ * `metadata.reversedAt` に残す。
+ *
+ * 冪等: 取り消しの行も `(source, source_id)` の部分一意インデックスを通るので、
+ * 2 回目は何も積まず `user_exp` にも触れずに 0 を返す。付与が無い記録（EXP の
+ * 対象外の練習）も 0。累計は 0 で止める（手で直した累計が負にならないよう）。
+ * レベルは累計から読むときに決まるので、累計と一緒に下がる。
+ *
+ * @param tx トランザクションクライアント（記録の取り除きと同じもの）
+ * @returns 取り消した EXP。付与が無い・取り消し済みなら 0
+ */
+export async function reverseChallengeExp(
+  tx: TransactionClient,
+  params: { readonly userId: string; readonly challengeResultId: string },
+): Promise<number> {
+  const { userId, challengeResultId } = params;
+
+  const [grant] = await tx
+    .select({
+      amount: expEvents.amount,
+      menuType: expEvents.menuType,
+      createdAt: expEvents.createdAt,
+    })
+    .from(expEvents)
+    .where(
+      and(
+        eq(expEvents.userId, userId),
+        eq(expEvents.source, "challenge_result"),
+        eq(expEvents.sourceId, challengeResultId),
+      ),
+    )
+    .limit(1);
+
+  if (!grant) return 0;
+
+  // 推論の述語は grantChallengeExp と同じ（schema.ts の部分インデックスと一致させる）
+  const inserted = await tx
+    .insert(expEvents)
+    .values({
+      userId,
+      source: CHALLENGE_RESULT_REVERSAL_SOURCE,
+      sourceId: challengeResultId,
+      menuType: grant.menuType,
+      amount: -grant.amount,
+      metadata: { reversedAt: new Date().toISOString() },
+      createdAt: grant.createdAt,
+    })
+    .onConflictDoNothing({
+      target: [expEvents.source, expEvents.sourceId],
+      where: sql`${expEvents.sourceId} IS NOT NULL`,
+    })
+    .returning({ id: expEvents.id });
+
+  if (inserted.length === 0) return 0;
+
+  await tx
+    .update(userExp)
+    .set({
+      totalExp: sql`GREATEST(${userExp.totalExp} - ${grant.amount}, 0)`,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(userExp.userId, userId));
+
+  return grant.amount;
+}

@@ -94,6 +94,7 @@ const DYNAMIC_ROUTES: ReadonlySet<string> = new Set([
   "/admin/announcements/new",
   "/admin/audit-log",
   "/admin/benefit-grants",
+  "/admin/challenge-results",
   "/admin/challenges",
   "/admin/lessons",
   "/admin/practice-problems",

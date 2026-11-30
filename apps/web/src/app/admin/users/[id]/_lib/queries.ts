@@ -5,6 +5,7 @@ import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { buildProfileMap } from "@/app/admin/_lib/log-query-helpers";
+import { liveChallengeResult } from "@/lib/db/challenge-results-visibility";
 import {
   appUsage,
   benefitGrants,
@@ -108,7 +109,7 @@ export async function fetchUserDetail(
     db
       .select({ value: count() })
       .from(challengeResults)
-      .where(eq(challengeResults.userId, id)),
+      .where(and(eq(challengeResults.userId, id), liveChallengeResult())),
     db
       .select({ value: count() })
       .from(lessonCompletions)

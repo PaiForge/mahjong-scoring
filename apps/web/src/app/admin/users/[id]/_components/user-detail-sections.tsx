@@ -161,6 +161,14 @@ export async function LearningSection({
         </InfoRow>
         <InfoRow label={t("learning.challengeCount")}>
           {detail.challengeCount.toLocaleString("ja-JP")}
+          {detail.challengeCount > 0 && (
+            <Link
+              href={`/admin/challenge-results?user=${detail.authUser.id}`}
+              className={`ml-3 ${TEXT_LINK_CLASSES}`}
+            >
+              {t("learning.challengeResultsLink")}
+            </Link>
+          )}
         </InfoRow>
         <InfoRow label={t("learning.lessonCompletionCount")}>
           {detail.lessonCompletionCount.toLocaleString("ja-JP")}

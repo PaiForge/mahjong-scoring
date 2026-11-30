@@ -62,6 +62,65 @@
     },
     "unknownPractice": "現在の練習一覧に無い記録"
   },
+  "challengeResults": {
+    "navLabel": "チャレンジ記録",
+    "title": "チャレンジ記録",
+    "description": "記録の残ったチャレンジを 1 回 1 行で並べます。不正な記録は理由を添えて取り除けます。取り除いた記録は月間ランキング・マイページの履歴・自己ベストとの比較から消え、自己ベスト（全期間ランキング）は残りの記録から組み直され、付与した EXP は取り消されます。段級位はそのままです。",
+    "count": "{count} 件",
+    "noResults": "記録がありません",
+    "noUsername": "（ユーザー名なし）",
+    "seconds": "{seconds} 秒",
+    "statusLive": "有効",
+    "statusRemoved": "取り除き済み",
+    "columns": {
+      "recordedAt": "日時",
+      "player": "プレイヤー",
+      "practice": "練習",
+      "score": "正答",
+      "mistakes": "ミス",
+      "time": "時間",
+      "pace": "秒/問",
+      "status": "状態",
+      "actions": "操作"
+    },
+    "filters": {
+      "board": "練習",
+      "allBoards": "すべての練習",
+      "allVariants": "{practice}（すべての出題範囲）",
+      "status": "状態",
+      "statuses": {
+        "live": "有効",
+        "removed": "取り除き済み",
+        "all": "すべて"
+      },
+      "sort": "並び順",
+      "sorts": {
+        "recent": "新しい順",
+        "score": "成績の良い順",
+        "pace": "1 問あたりの秒数の短い順"
+      },
+      "user": "ユーザー",
+      "userPlaceholder": "ユーザー名・表示名・メール・ユーザー ID",
+      "maxPace": "秒/問の上限",
+      "maxPacePlaceholder": "例: 0.5",
+      "apply": "絞り込む",
+      "clear": "条件をクリア",
+      "paceHint": "秒/問 = 時間 ÷（正答 + ミス）。速すぎる記録を探すときは「1 問あたりの秒数の短い順」か上限で絞ります。一覧は何も判定しません。"
+    },
+    "deleteModal": {
+      "button": "取り除く",
+      "title": "記録を取り除く",
+      "target": "{player} / {practice} / 正答 {score}・ミス {mistakes}・{seconds} 秒（{recordedAt}）",
+      "description": "月間ランキング・マイページの履歴から消え、自己ベストは残りの記録から組み直し、付与した EXP は取り消します。段級位は取り消しません。元に戻す操作はありません。",
+      "reasonLabel": "理由（監査ログに残ります）",
+      "reasonPlaceholder": "例: 1 問あたり 0.1 秒の記録が続いている",
+      "reasonRequired": "理由を入力してください",
+      "failed": "取り除けませんでした。再読み込みして状態を確かめてください",
+      "cancel": "キャンセル",
+      "confirm": "取り除く",
+      "pending": "取り除いています…"
+    }
+  },
   "practiceProblemStats": {
     "navLabel": "問題保存状況",
     "title": "問題の保存状況",
@@ -696,6 +755,7 @@
       "noRank": "無級",
       "totalExp": "累計 EXP",
       "challengeCount": "チャレンジ回数",
+      "challengeResultsLink": "記録を見る",
       "lessonCompletionCount": "完了したレッスン"
     },
     "purchases": {

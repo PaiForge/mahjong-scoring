@@ -2,6 +2,7 @@ import { and, eq, gte, sql } from "drizzle-orm";
 
 import { jstStartOfMonth } from "@mahjong-scoring/features/jst";
 
+import { liveChallengeResult } from "./challenge-results-visibility";
 import { db } from "./index";
 import { visibleOnLeaderboard } from "./leaderboard-visibility";
 import { rankingOrder } from "./ranking-order";
@@ -84,7 +85,8 @@ export function startOfCurrentMonth(now: Date): Date {
  * 「当月の challenge_results をユーザーごとに最良1件」という母集団定義のうち、
  * 対象行の絞り込み部分の唯一の定義。Drizzle のクエリビルダから組む一覧取得と、
  * 生 SQL で ROW_NUMBER を回すユーザーランク取得の双方がここを通る
- * （期間の粒度を変えるときに片方だけ直す事故を防ぐ）。
+ * （期間の粒度を変えるときに片方だけ直す事故を防ぐ）。管理者が取り除いた記録
+ * （{@link liveChallengeResult}）もここで落とす。
  */
 export function periodResultsWhere(
   menuType: string,
@@ -95,6 +97,7 @@ export function periodResultsWhere(
     eq(challengeResults.menuType, menuType),
     eq(challengeResults.leaderboardKey, leaderboardKey),
     gte(challengeResults.createdAt, periodStart),
+    liveChallengeResult(),
   );
 }
 
