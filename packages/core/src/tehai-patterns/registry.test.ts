@@ -87,6 +87,53 @@ describe("手牌パターンの契約", () => {
 });
 
 describe("和了形のパターン", () => {
+  it("連風牌4符で40符から50符になるロンの根拠も同じルールで採点する", () => {
+    const results = [2, 4].map((doubleWindJantouFu) => {
+      const question = agari("111455556678m11z", "1m", {
+        jikaze: HaiKind.Ton,
+        ruleConfig: { doubleWindJantouFu: doubleWindJantouFu as 2 | 4 },
+      });
+      const hit = detectAgariTehaiPatterns(question).find(
+        ({ key }) => key === "ron-minko",
+      );
+      expect(hit?.evidence.kind).toBe("agari");
+      if (hit?.evidence.kind !== "agari") throw new Error("ロンの明刻がない");
+      expect(hit.evidence.candidate.payment).toEqual(question.answer.payment);
+      expect(hit.evidence.candidate.fu).toBe(question.answer.fu);
+      return hit.evidence.candidate.fu;
+    });
+    expect(results).toEqual([40, 50]);
+  });
+
+  it("切り上げ満貫と立直で変わる支払いを読み替え候補にも反映する", () => {
+    const payments = [false, true].map((kiriageMangan) => {
+      const question = agari("23444m567p678s234s", "4m", {
+        ruleConfig: { kiriageMangan },
+        riichi: { uraDoraMarkers: [] },
+        doraMarkers: [HaiKind.PinZu6],
+      });
+      const hit = detectAgariTehaiPatterns(question).find(
+        ({ key }) => key === "machi-nijuu-kaishaku",
+      );
+      expect(hit?.evidence.kind).toBe("interpretations");
+      if (hit?.evidence.kind !== "interpretations")
+        throw new Error("読み替え候補がない");
+      const selected = hit.evidence.candidates.find(
+        (candidate) => candidate.isSelected,
+      );
+      expect(selected).toMatchObject({
+        han: 4,
+        fu: 30,
+        payment: question.answer.payment,
+      });
+      return selected?.payment;
+    });
+    expect(payments).toEqual([
+      { type: "ron", amount: 7700 },
+      { type: "ron", amount: 8000 },
+    ]);
+  });
+
   it("同じ40符でも待ち符0と2の読みを根拠に残す", () => {
     const hit = findAgari("machi-nijuu-kaishaku", "23444m567p678s222z", "4m");
     expect(hit?.evidence.kind).toBe("interpretations");
