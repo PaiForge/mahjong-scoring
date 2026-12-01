@@ -164,6 +164,7 @@ describe("和了形のパターン", () => {
     expect(hit?.evidence.kind).toBe("agari");
     if (hit?.evidence.kind !== "agari") return;
     expect(hit.evidence.candidate.isSelected).toBe(true);
+    expect(hit.evidence.blockIndexes).toEqual([2, 4]);
     expect(
       hit.evidence.blockIndexes.map(
         (index) =>
@@ -195,6 +196,7 @@ describe("和了形のパターン", () => {
 
   it.each([
     ["123345m456p678s88p", "3m"],
+    ["234m456p678s22p234s", "4m"],
     ["111222333m456p88s", "6p"],
     ["22223333444466s", "4s"],
     ["1133m2244p5577s55z", "5z"],
@@ -226,6 +228,24 @@ describe("和了形のパターン", () => {
       ),
     ).not.toContain("kui-pinfu");
   });
+
+  it.each([
+    ["pinfu-kuzure", "123234m456p678s55z", "4p", true],
+    ["ron-minko", "222m456p678s555z99m", "2m", false],
+  ] as const)(
+    "符内訳がなくても面子から読める根拠を保持する: %s",
+    (key, mpsz, hai, isTsumo) => {
+      const question = agari(mpsz, hai, { isTsumo });
+      const hit = detectAgariTehaiPatterns({
+        ...question,
+        fuDetails: undefined,
+      }).find((entry) => entry.key === key);
+      expect(hit?.evidence.kind).toBe("agari");
+      if (hit?.evidence.kind !== "agari") return;
+      expect(hit.evidence.fuDetails).toEqual([]);
+      expect(hit.evidence.candidate.isSelected).toBe(true);
+    },
+  );
 
   it("ロンで完成した手の内の刻子だけを強調する", () => {
     const hit = findAgari("ron-minko", "222m456p678s555z99m", "2m");
@@ -284,6 +304,7 @@ describe("和了形のパターン", () => {
     ["112222333344m55p", "4m"],
     ["1133m2244p5577s55z", "5z"],
     ["234m556677p88s[2-34m]", "8s"],
+    ["223344m88s[5=55z][1-23p]", "8s"],
   ])(
     "4枚使い・面子解釈なし・副露を七対子形の二盃口にしない: %s",
     (mpsz, hai) => {
@@ -419,7 +440,7 @@ describe("聴牌形のパターン", () => {
     );
   });
 
-  it.each(["456m88m22334p678s", "123m456p789s22z55z"])(
+  it.each(["456m88m22334p678s", "123m456p789s33z44z"])(
     "全待ちロン可能または全待ちロン役なしなら片和了りにしない: %s",
     (mpsz) => {
       expect(findTenpai("kata-agari", mpsz)).toBeUndefined();

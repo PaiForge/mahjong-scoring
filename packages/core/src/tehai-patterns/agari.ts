@@ -6,7 +6,8 @@ import type { TehaiPattern } from "./types";
  * 和了形パターン
  *
  * 役満では通常役が内訳から消えるので、平和の不成立理由として扱わない。
- * 七対子の候補は面子分解一覧に無いため、牌の枚数と二盃口候補の両方で確かめる。
+ * 七対子の候補は面子分解一覧に無いため、14 枚の純手牌が各牌種 2 枚であることと
+ * 面子候補の存在で確かめる。この条件の面子手は二盃口形になる。
  */
 export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
   {
@@ -97,19 +98,16 @@ export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
   {
     key: "chiitoitsu-ryanpeikou",
     detectAgari: (question, candidates) => {
-      if (question.tehai.exposed.length > 0) return undefined;
+      if (question.tehai.closed.length !== 14) return undefined;
       const pairs = [...new Set(question.tehai.closed)];
       if (
-        pairs.length !== 7 ||
         pairs.some(
           (hai) =>
             question.tehai.closed.filter((value) => value === hai).length !== 2,
         )
       )
         return undefined;
-      const candidate = candidates.find((entry) =>
-        entry.yakuResult.some(([yaku]) => yaku === "Ryanpeikou"),
-      );
+      const candidate = candidates[0];
       return candidate ? { kind: "chiitoitsu", candidate, pairs } : undefined;
     },
   },
