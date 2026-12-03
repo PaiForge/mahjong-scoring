@@ -1,5 +1,12 @@
 {
   "badgeAlt": "Download on the App Store",
   "qrLabel": "QR code that opens the app's page on the App Store",
-  "androidComingSoon": "An Android version is in the works"
+  "androidComingSoon": "An Android version is in the works",
+  "banner": {
+    "label": "Get the app",
+    "title": "Mahjong Scoring",
+    "subtitle": "Practice anytime with the app",
+    "get": "Get",
+    "close": "Close"
+  }
 }
