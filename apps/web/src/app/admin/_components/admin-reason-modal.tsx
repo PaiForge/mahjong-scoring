@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useTransition, type SubmitEvent, type ReactNode } from "react";
+import {
+  useState,
+  useTransition,
+  type SubmitEvent,
+  type ReactNode,
+} from "react";
 
 import { MODERATION_REASON_MAX_LENGTH } from "../users/_lib/moderation-reason";
 import { AdminModalShell } from "./admin-modal-shell";
