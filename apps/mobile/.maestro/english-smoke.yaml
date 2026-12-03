@@ -16,6 +16,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 # 01 ホーム（dashboard.nextStep.title）
 - extendedWaitUntil:
     visible: "What to do next"
@@ -93,6 +94,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 - extendedWaitUntil:
     visible: "What to do next"
     timeout: 20000

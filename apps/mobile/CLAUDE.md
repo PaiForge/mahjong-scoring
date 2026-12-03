@@ -144,6 +144,14 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
     パスまで照合する）で確かめてから `dismissTo`、無ければ積む。`dismissTo` はルート名だけで照合し、
     見つからないと今の画面を置き換える
   - Android の戻るボタンは `useHardwareBack`（フォーカス中だけ購読する）
+- **初めての起動では全画面の紹介（`/onboarding`、`src/onboarding/`）を出す。** 機能を 1 枚 1 つずつ
+  見せるスライド（レッスン → 練習 → 道場 → 登録）で、右上にスキップ、下端の固定のフッターに点と
+  「次へ」。見本は画像ではなく、その画面の本物の部品を端末の枠（`DeviceFrame`）に縮めて描く。
+  出すかどうかはタブの手前（`app/(tabs)/_layout.tsx`）が `resolveOnboardingGate` で決め、見終えた
+  記録は端末（AsyncStorage）に持つ。ログイン中の人には出さない（登録で終わる紹介なので）。
+  最後の枚には登録せずに出る操作を必ず置く（ログインは任意のまま）。見返す入口はマイページの
+  「その他」の「アプリの紹介」。枚を足すときは `ONBOARDING_SLIDES`・`SlidePreview`・辞書の
+  `mobileApp.onboarding.slides.<名前>` の 3 か所
 - **ログインは web と同じ Supabase Auth（`src/auth/`）。** ゲストの入口はホーム・
   マイページ・チャレンジの結果画面・レッスンの完了の記録の案内（`RecordCtaCard`）、ログアウト・退会はマイページの下のアカウントの
   画面（web の `/mypage/account`。web はログアウトをヘッダーのメニューに置くが、アプリには無い）で、
@@ -323,6 +331,8 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
   iOS の反復は `sim:release` を毎回回さず、`expo export:embed --platform ios --dev false
 --bundle-output "$APP/main.jsbundle" --assets-dest "$APP"`（`APP` は `simctl get_app_container`）で
   JS だけ差し替えられる（`EXPO_PUBLIC_*` と metro-cache の削除は `sim-release.sh` と同じにする）
+- `launchApp` の `clearState` の直後には `- runFlow: _skip-onboarding.yaml` を置く。`clearState` は
+  端末の「紹介を見終えた」記録も消し、ゲストの起動ではタブの代わりに初回の紹介が出る
 - 状態の用意は web の dev seed（`apps/web/CLAUDE.md`「管理者ロールと開発用シード」）。
   ゲストは `launchApp` の `clearState`、ユーザー名未設定は `ivan@`、記録が残る人は `bob@` 等
 - 本番の接続先（EAS の `production` 環境の値）でビルドしたときは、登録・ログイン・記録を

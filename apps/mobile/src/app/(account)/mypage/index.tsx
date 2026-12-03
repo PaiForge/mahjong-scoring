@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { jstDayKey } from "@mahjong-scoring/features/jst";
 import type { MobileMypageResponse } from "@mahjong-scoring/features/mypage/mobile-api";
 import {
   LEADERBOARD_PATH,
@@ -36,6 +35,7 @@ import {
   AccountEntriesSkeleton,
   MypageSkeleton,
 } from "../../../mypage/mypage-skeleton";
+import { useMypagePreviewSample } from "../../../mypage/use-mypage-preview-sample";
 import { useMypageRead } from "../../../mypage/use-mypage-read";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
@@ -170,34 +170,17 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
   );
 }
 
-/** 見本の直近 7 日の経験値（古い順）。棒の高さに起伏が出る値 */
-const PREVIEW_EXP = [40, 0, 120, 80, 0, 160, 60] as const;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /**
  * 登録すると並ぶマイページの見本
  * マイページ見本
  *
  * 記録が残らない人に、記録の案内の下へ本物の部品を淡く描いて見せる。
  * 言葉で項目を並べるより、自分の画面に何が並ぶかが一目で伝わる。値は
- * 架空なので、押せず（`pointerEvents`）、読み上げにも載せない。日付だけは
- * 開いた日までの 7 日にして、本物と同じ見え方にする。
+ * 架空（`useMypagePreviewSample`）なので、押せず（`pointerEvents`）、読み上げにも
+ * 載せない。
  */
 function MypagePreview() {
-  const t = useTranslations("mypage.preview");
-  const [now] = useState(() => Date.now());
-  const mypage: MobileMypageResponse = {
-    profile: { username: t("username"), displayName: t("name") },
-    rankSlug: "kyu-3",
-    recentActivity: PREVIEW_EXP.map((exp, index) => ({
-      date: jstDayKey(
-        new Date(now - (PREVIEW_EXP.length - 1 - index) * DAY_MS),
-      ),
-      exp,
-      expByMenuType: {},
-    })),
-  };
+  const mypage = useMypagePreviewSample();
   return (
     <View
       testID="mypage-preview"

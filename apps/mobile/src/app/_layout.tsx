@@ -87,6 +87,16 @@ export default function RootLayout() {
                 options={SHEET_OPTIONS}
               />
               <Stack.Screen name="dojo/ranks/[slug]" options={SHEET_OPTIONS} />
+              {/* 初回の紹介。自前の枠で全画面に出す。スライドを横に送るので、
+                  端からの戻るスワイプは切る（マイページから見返すときに下の画面がある） */}
+              <Stack.Screen
+                name="onboarding"
+                options={{
+                  headerShown: false,
+                  animation: "fade",
+                  gestureEnabled: false,
+                }}
+              />
             </Stack>
           </TermSheetProvider>
         </TileImageProvider>

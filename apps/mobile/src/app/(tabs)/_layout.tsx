@@ -1,7 +1,9 @@
+import { Redirect } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useTranslations } from "use-intl";
 
 import { colors } from "../../lib/theme";
+import { useOnboardingGate } from "../../onboarding/onboarding-status";
 
 /** タブの文字（OS のタブバーに渡せるのは大きさ・太さ・色だけ） */
 const LABEL_STYLE = { fontSize: 11, fontWeight: "600" } as const;
@@ -37,9 +39,18 @@ const LABEL_STYLE = { fontSize: 11, fontWeight: "600" } as const;
  * ボタンの名前はラベルで正しいので放置する（`accessibilityLabel` を足しても二重になるだけ）。
  * タブバーの高さは OS 任せで JS から読めない（トーストの位置は `toast.tsx` の
  * 定数で持つ）。
+ *
+ * タブはアプリの入口（`/` がホーム）なので、初めて開いた人を紹介（`/onboarding`）へ
+ * 送るのもここ。出すかどうかの規則は `resolveOnboardingGate`。材料（端末の記録と、
+ * 見ていない人についてはログインの状態）を読み終えるまでは何も描かない — タブを
+ * 一瞬見せてから紹介に替えない。詳細の画面をリンクで直接開いたときはタブを通らない
+ * ので紹介は出ず、次にタブを開いたときに出る。
  */
 export default function TabsLayout() {
   const t = useTranslations("nav");
+  const gate = useOnboardingGate();
+  if (gate === "wait") return null;
+  if (gate === "show") return <Redirect href="/onboarding" />;
   return (
     <NativeTabs
       tintColor={colors.selected}
