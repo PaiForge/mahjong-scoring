@@ -680,20 +680,14 @@ describe("useHandPresentation", () => {
   } as const;
 
   function renderWith(
-    value:
-      | Parameters<typeof HandPresentationContext.Provider>[0]["value"]
-      | undefined,
+    value: Parameters<typeof HandPresentationContext>[0]["value"] | undefined,
   ) {
     return renderHook(() => useHandPresentation(split), {
       wrapper:
         value === undefined
           ? undefined
           : ({ children }: { readonly children: ReactNode }) =>
-              createElement(
-                HandPresentationContext.Provider,
-                { value },
-                children,
-              ),
+              createElement(HandPresentationContext, { value }, children),
     });
   }
 

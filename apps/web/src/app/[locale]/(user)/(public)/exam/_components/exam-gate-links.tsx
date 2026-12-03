@@ -31,11 +31,7 @@ export function ExamGateLinksProvider({
   readonly links: ExamGateLinks;
   readonly children: ReactNode;
 }) {
-  return (
-    <ExamGateLinksContext.Provider value={links}>
-      {children}
-    </ExamGateLinksContext.Provider>
-  );
+  return <ExamGateLinksContext value={links}>{children}</ExamGateLinksContext>;
 }
 
 /** 受験ゲートの導線（Provider の外では言語をまたがない既定の導線） */

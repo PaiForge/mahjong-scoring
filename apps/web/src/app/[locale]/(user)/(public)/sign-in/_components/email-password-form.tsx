@@ -38,7 +38,7 @@ export function EmailPasswordForm({ redirectTo }: { redirectTo?: string }) {
   const [password, setPassword] = useState("");
   const { error, isLoading, submit } = useAuthFormSubmit();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     void submit({
       action: () => signIn(email, password),

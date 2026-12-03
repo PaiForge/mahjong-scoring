@@ -58,7 +58,7 @@ export function TrainingModeProvider({
   readonly children: ReactNode;
 }) {
   // features は .ts だけを書き出すため JSX を使わない
-  return createElement(TrainingModeContext.Provider, { value }, children);
+  return createElement(TrainingModeContext, { value }, children);
 }
 
 /**

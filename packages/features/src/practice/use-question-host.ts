@@ -57,7 +57,7 @@ export function QuestionHostProvider({
   readonly children: ReactNode;
 }) {
   // features は .ts だけを書き出すため JSX を使わない
-  return createElement(QuestionHostContext.Provider, { value }, children);
+  return createElement(QuestionHostContext, { value }, children);
 }
 
 /**
