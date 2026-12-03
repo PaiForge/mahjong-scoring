@@ -12,7 +12,10 @@ import { SectionTitle } from "../../../components/section-title";
 import { useTenpaiScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { colors } from "../../../lib/theme";
 import { useTenpaiScoreStore } from "../../../practice/endless/tenpai-score/use-tenpai-score-store";
-import { ScoreSetupForm } from "../../../practice/endless/agari-score/score-setup-form";
+import {
+  ScoreSetupForm,
+  ScoreSetupStartButton,
+} from "../../../practice/endless/agari-score/score-setup-form";
 
 /**
  * 聴牌形の点数計算 設定
@@ -21,12 +24,12 @@ import { ScoreSetupForm } from "../../../practice/endless/agari-score/score-setu
  * 聴牌形の点数計算の設定画面。聴牌形から待ち牌を読み、待ちごとにツモ・ロンの
  * 点数を答える練習で、設定項目は和了形の点数計算と同じ（保存先だけ分ける）。役の
  * 絞り込みは持たない — 待ちごとに役が変わる出題で「どの待ちに掛けるか」を
- * 定められないため。出題範囲の但し書きは開始ボタンの下に脚注として出す。
+ * 定められないため。出題範囲の但し書きは設定の下に脚注として出す。
  *
  * @flow
  * 1. 練習一覧のバナーから遷移
  * 2. 設定を選ぶ（端末に保存される）
- * 3. 「開始する」で play 画面へ
+ * 3. 画面の下端に固定した「開始する」で play 画面へ
  */
 export default function TenpaiScoreSetupPage() {
   const t = useTranslations("tenpaiScore");
@@ -39,13 +42,18 @@ export default function TenpaiScoreSetupPage() {
       back
       titleAction={<TenpaiScoreHelpTour />}
       contentStyle={styles.content}
+      footer={
+        <ScoreSetupStartButton
+          settingsStore={useTenpaiScoreSettingsStore}
+          playPath={`${TENPAI_SCORE_PRACTICE_HREF}/play`}
+          onStart={() => useTenpaiScoreStore.getState().setQuestion(undefined)}
+        />
+      }
     >
       <View style={styles.section}>
         <SectionTitle>{tp("settingsTitle")}</SectionTitle>
         <ScoreSetupForm
           settingsStore={useTenpaiScoreSettingsStore}
-          playPath={`${TENPAI_SCORE_PRACTICE_HREF}/play`}
-          onStart={() => useTenpaiScoreStore.getState().setQuestion(undefined)}
           showYakuFilter={false}
         >
           {/* 始める前に読ませる告知ではなく、「なぜこの形しか出ないのか」を
