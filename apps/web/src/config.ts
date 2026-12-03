@@ -25,8 +25,12 @@ export const CORPORATE_SITE_URL = "https://www.fuji.llc/";
  * iOS アプリの App Store Connect の数値の App ID
  * iOSアプリID
  *
- * `apps/mobile/eas.json` の `ascAppId` と同じ値。iOS Safari の Smart App Banner
- * （`<meta name="apple-itunes-app">`。ルートレイアウトの metadata）が読む。
+ * `apps/mobile/eas.json` の `ascAppId` と同じ値。App Store のページの URL
+ * （`iosAppStoreUrl`）を組む。
+ *
+ * iOS の Smart App Banner（`<meta name="apple-itunes-app">`）は置かない。
+ * Safari にしか出ないため、端末とブラウザを問わず出る自前の帯
+ * （`AppInstallBanner`）に揃えた。
  */
 export const IOS_APP_STORE_ID = "6820905974";
 

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { AppInstallBanner } from "@/app/[locale]/(user)/_components/app-download/app-install-banner";
 import { Header } from "@/app/[locale]/(user)/_components/header";
 import { MobileTabBar } from "@/app/[locale]/(user)/_components/mobile-tab-bar";
 import { Footer } from "@/app/[locale]/(user)/_components/footer";
@@ -28,6 +29,8 @@ export default async function UserLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      {/* スマホでだけ出るアプリ入手の帯（ハイドレーションの後に出す） */}
+      <AppInstallBanner />
       <Header />
       {/* 背景は敷かず、body の無地の下地（bg-secondary）をそのまま地にする。
           白い角丸カード（ContentContainer）がこの上に置かれる。

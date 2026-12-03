@@ -51,9 +51,8 @@ interface AppDownloadPanelProps {
  * 残り続けるため。Android 版を出したら、この 1 行を Google Play のバッジに
  * 差し替える。
  *
- * iOS Safari ではルートレイアウトの Smart App Banner（`apple-itunes-app`）も
- * 上端に出る。こちらはそれが出ない端末（デスクトップ・他のブラウザ）向けの
- * 常設の導線。
+ * スマホではページ上端のアプリ入手バナー（`AppInstallBanner`。閉じられる）も
+ * 出る。こちらはデスクトップと、帯を閉じた人にも残る常設の導線。
  *
  * 言語は props で受ける（LP は静的生成のため headers を読まない。フッターは
  * `getLocaleLinks()` の言語を渡す）。
