@@ -69,7 +69,9 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
 - サーバーの値を出す画面は「引っ張って更新」を持つ。材料を読む部品が `usePullToRefresh(reload)`
   （`components/screen-refresh.ts`）で読み直しを登録すると、`Screen` が OS の更新の印を出す。
   サーバーから読む画面を足したら登録する（`useFocusRead` の `reload` をそのまま渡せる）
-- 答え合わせは色に加えて触覚（`lib/haptics.ts`、expo-haptics）でも知らせる
+- 振動（触覚）は `lib/haptics.ts` からだけ出す（lint が他からの `expo-haptics` の import を禁じる）。
+  いま鳴らすのは答え合わせの不正解だけで、正解では鳴らさない。出来事と振動の対応・足すときの基準は
+  同ファイルの TSDoc。設定の「振動をオフにする」（`hooks/use-haptics-settings-store.ts`）がすべてを止める
 - 短い知らせは画面下の帯（`components/toast.tsx` の `showToast`。react-native-toast-message に
   自前の見た目を渡す）。位置は Android の Snackbar と同じ画面下（上端は OS の通知バナーと
   重なる）で、タブの入口では浮いたタブバーの上に出す。タブバーの高さは JS から読めないので

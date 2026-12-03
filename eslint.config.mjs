@@ -21,6 +21,49 @@ const scopeTo = (dir) => (config) => ({
     : [`${dir}/**/*.{js,jsx,ts,tsx}`],
 });
 
+/**
+ * アプリ（apps/mobile/src）で、言語に依る入口を 1 か所に絞るための import の禁止
+ *
+ * 理由は、これを使う下の項目のコメントにある。
+ */
+const MOBILE_LOCALE_IMPORT_BANS = [
+  {
+    name: "@pai-forge/mahjong-react-ui",
+    importNames: ["Hai"],
+    message:
+      "アプリの画面では Hai ではなく components/locale-hai の LocaleHai を使う（英語の端末で牌の読み上げを英語の牌名にするため）",
+  },
+  ...["@mahjong-scoring/messages/ja", "@mahjong-scoring/messages/en"].map(
+    (name) => ({
+      name,
+      message:
+        "辞書は lib/app-locale.ts の APP_MESSAGES か use-intl（useTranslations）から引く（端末の言語で選んだ辞書を使うため）",
+    }),
+  ),
+];
+
+/**
+ * アプリ（apps/mobile/src）で、振動を出す場所を lib/haptics.ts だけに絞るための import の禁止
+ *
+ * 画面が expo-haptics を直接呼ぶと、同じ出来事が画面によって違う感触になり、設定の
+ * 「振動をオフにする」も通らない。React Native 本体の `Vibration` は固定時間の粗い振動で、
+ * OS の触覚の設定に従わない（Android が触覚の用途に勧めない経路）ので、どこからも使わない。
+ * 出来事と振動の対応は lib/haptics.ts の TSDoc の表。
+ */
+const MOBILE_HAPTICS_IMPORT_BANS = [
+  {
+    name: "expo-haptics",
+    message:
+      "振動は lib/haptics.ts の出来事の名前の関数（hapticJudgement 等）から出す。出来事を足すときは haptics.ts の対応表に足す",
+  },
+  {
+    name: "react-native",
+    importNames: ["Vibration"],
+    message:
+      "Vibration は使わない（固定時間の振動で OS の触覚の設定に従わない）。振動は lib/haptics.ts から出す",
+  },
+];
+
 /** @type {import("eslint").Linter.Config[]} */
 export default [
   ...baseConfig,
@@ -139,35 +182,35 @@ export default [
     //   英語の端末に日本語が出る
     // テスト（*.test.ts）は辞書の中身を ja / en と突き合わせるために直接読むので除く
     // （Node で走り、画面を描かない）。
+    // 振動（触覚フィードバック）の import の禁止も同じ項目に載せる（理由は
+    // MOBILE_HAPTICS_IMPORT_BANS）。振動を出す lib/haptics.ts だけはこの項目から外し、
+    // 下の項目で言語の禁止だけを掛け直す。
     // no-restricted-imports を同じファイルに掛かる別の設定と重ねると後の設定が前を
     // 置き換えるため、features・admin・web の [locale] 向けの上の設定と files が重ならない
     // 独立した項目にする
     files: ["apps/mobile/src/**/*.{ts,tsx}"],
     ignores: [
       "apps/mobile/src/components/locale-hai.tsx",
+      "apps/mobile/src/lib/haptics.ts",
       "apps/mobile/src/**/*.test.ts",
     ],
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "@pai-forge/mahjong-react-ui",
-              importNames: ["Hai"],
-              message:
-                "アプリの画面では Hai ではなく components/locale-hai の LocaleHai を使う（英語の端末で牌の読み上げを英語の牌名にするため）",
-            },
-            ...[
-              "@mahjong-scoring/messages/ja",
-              "@mahjong-scoring/messages/en",
-            ].map((name) => ({
-              name,
-              message:
-                "辞書は lib/app-locale.ts の APP_MESSAGES か use-intl（useTranslations）から引く（端末の言語で選んだ辞書を使うため）",
-            })),
-          ],
+          paths: [...MOBILE_LOCALE_IMPORT_BANS, ...MOBILE_HAPTICS_IMPORT_BANS],
         },
+      ],
+    },
+  },
+  {
+    // 振動を出す唯一の場所。上の項目から外した代わりに、言語の禁止だけを掛け直す
+    // （同じファイルに 2 つの項目を重ねると後が前を置き換えるので、外して掛け直す）
+    files: ["apps/mobile/src/lib/haptics.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { paths: MOBILE_LOCALE_IMPORT_BANS },
       ],
     },
   },
