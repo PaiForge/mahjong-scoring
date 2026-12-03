@@ -43,11 +43,16 @@ const SAMPLE_NEXT = pickNextChapter(
   new Set([...SAMPLE_COMPLETED, ...UNPORTED_LESSON_SLUGS]),
 );
 
-/** 見本の行程: 最初の 2 レッスンを終え、5級を取ったところ */
+/**
+ * 見本の行程: まだ何も始めていない人のもの（5級が「次の目標」）
+ *
+ * 紹介を見た人が道場を開いたときに並ぶものと同じにする。取得済みの級を混ぜた
+ * 見本は彩りが出るが、段の進み具合（学ぶ 0 / n）と食い違って見える
+ */
 const SAMPLE_JOURNEY = buildJourney({
-  completedLessonSlugs: SAMPLE_COMPLETED,
+  completedLessonSlugs: new Set(),
   attemptedPractices: [],
-  achievedRankSlugs: ["kyu-5"],
+  achievedRankSlugs: [],
 });
 
 /** レッスンの目次の見本（進捗バーと目次。本物は `app/(tabs)/lessons/index.tsx`） */

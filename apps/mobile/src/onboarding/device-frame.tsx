@@ -6,16 +6,17 @@ import { colors } from "../lib/theme";
 /** 枠の線の太さ。端末の縁の絵なので、面の枠（1px）より太い */
 const BEZEL = 3;
 
-/** 枠の上の角の丸み（端末の角） */
+/** 枠の角の丸み（端末の角） */
 const CORNER = 32;
 
 /**
  * 画面の見本を入れる端末の枠
  * 端末の枠
  *
- * 紹介のスライドの下半分に置き、アプリの画面を縮めて見せる。枠は上と左右だけを
- * 描き、下は閉じない — 置き場所の下端（固定のフッターの上端）で切れ、画面が
- * 下へ続いて見える。
+ * 紹介のスライドの下半分に置き、アプリの画面を縮めて見せる。枠の下辺は見せない —
+ * 置き場所の下端（固定のフッターの上端）で切れ、画面が下へ続いて見える。枠は
+ * 四辺とも同じ線で描き、下辺と下の角を置き場所の外へはみ出させて切る（下辺だけ
+ * 線を 0 にすると、太さの違う辺が出会う上の角で線が欠ける）。
  *
  * 中身は実際の画面と同じ幅（端末の幅）で組んでから、枠の内側の幅に合う倍率で
  * 縮める。枠の幅で組むと、部品が狭い画面用に折り返し、実際の画面と違う形になる。
@@ -39,14 +40,17 @@ export function DeviceFrame({
   const scale = innerWidth > 0 ? innerWidth / screenWidth : 0;
   return (
     <View
-      style={styles.frame}
+      style={styles.clip}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       <View
-        style={styles.viewport}
-        onLayout={(event) => setInnerWidth(event.nativeEvent.layout.width)}
+        style={styles.frame}
+        // 測れるのは線を含む外側の幅なので、線の分を引く
+        onLayout={(event) =>
+          setInnerWidth(event.nativeEvent.layout.width - 2 * BEZEL)
+        }
       >
         {scale > 0 && (
           <View
@@ -69,18 +73,21 @@ export function DeviceFrame({
 }
 
 const styles = StyleSheet.create({
-  frame: {
+  clip: {
     flex: 1,
-    borderWidth: BEZEL,
-    borderBottomWidth: 0,
-    borderColor: colors.surface800,
-    borderTopLeftRadius: CORNER,
-    borderTopRightRadius: CORNER,
-    backgroundColor: colors.background,
     overflow: "hidden",
   },
-  viewport: {
-    flex: 1,
+  frame: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    // 下辺と下の角を置き場所の外へ出す
+    bottom: -(CORNER + BEZEL),
+    borderWidth: BEZEL,
+    borderColor: colors.surface800,
+    borderRadius: CORNER,
+    backgroundColor: colors.background,
     overflow: "hidden",
   },
   screen: {

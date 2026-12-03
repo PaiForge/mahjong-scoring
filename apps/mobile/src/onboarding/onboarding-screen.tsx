@@ -164,7 +164,8 @@ export function OnboardingScreen({
             <Text accessibilityRole="header" style={styles.title}>
               {t(`slides.${slide}.title`)}
             </Text>
-            <Text style={styles.description}>
+            {/* 2 行目に 1〜2 文字だけ残さない（iOS。日本語は語の切れ目が無く、端で折れる） */}
+            <Text style={styles.description} lineBreakStrategyIOS="push-out">
               {t(`slides.${slide}.description`)}
             </Text>
             <View style={styles.preview}>
