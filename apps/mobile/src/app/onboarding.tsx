@@ -1,12 +1,55 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BackHandler } from "react-native";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 
 import {
   OnboardingScreen,
   type OnboardingExit,
 } from "../onboarding/onboarding-screen";
 import { completeOnboarding } from "../onboarding/onboarding-status";
+
+/**
+ * `transitionStart` が来なかったときに中身を描き始めるまでの時間（ms）。遷移の
+ * 知らせを取り逃しても、紹介が空の画面のまま残らないようにする
+ */
+const SHOW_FALLBACK_MS = 1000;
+
+/**
+ * この画面の navigation のうち使う分（遷移の始まりの知らせ）。expo-router の
+ * `useNavigation` の既定の型はネイティブスタックのイベントを持たないので、ここで絞る
+ */
+interface OnboardingNavigation {
+  addListener(type: "transitionStart", callback: () => void): () => void;
+}
+
+/**
+ * 画面の遷移が始まったか（中身を描いてよいか）
+ *
+ * 初めての起動では、紹介の画面を描いてから 100〜200ms ほどの間に起きた
+ * `onLayout` が JS に届かない（iOS の Release ビルドで実測。ルートの view から
+ * スライドまで 1 つも届かない回と、一部だけ届く回があり、マイページから見返す
+ * ときは毎回届く）。`onLayout` は大きさが変わったときにしか呼び直されないので、
+ * その間に描いた部品は測れないまま残る — 見本の牌の並び（`AutoScale`）は透明・
+ * 高さ 0 のまま消えていた。1 フレーム遅らせるだけでは足りなかった。
+ *
+ * 届き始めるのはネイティブの画面が載った後で、遷移はその画面が載ってから始まる。
+ * 実測でも `transitionStart` より前に届き始めていたので、それを待ってから描く。
+ * 描くまでは空だが、遷移（フェード）の始まる前なので見えない。
+ */
+function useTransitionStarted(): boolean {
+  const navigation = useNavigation<OnboardingNavigation>();
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const start = () => setStarted(true);
+    const unsubscribe = navigation.addListener("transitionStart", start);
+    const fallback = setTimeout(start, SHOW_FALLBACK_MS);
+    return () => {
+      unsubscribe();
+      clearTimeout(fallback);
+    };
+  }, [navigation]);
+  return started;
+}
 
 /**
  * 初回の紹介（`/onboarding`）
@@ -27,6 +70,7 @@ import { completeOnboarding } from "../onboarding/onboarding-status";
  */
 export default function Onboarding() {
   const router = useRouter();
+  const started = useTransitionStarted();
 
   const exit = useCallback(
     (to: OnboardingExit) => {
@@ -50,5 +94,7 @@ export default function Onboarding() {
     else BackHandler.exitApp();
   }, [router]);
 
+  // 中身を描くのは遷移が始まってから（理由は `useTransitionStarted`）
+  if (!started) return null;
   return <OnboardingScreen onExit={exit} onLeaveFirst={leaveFirst} />;
 }
