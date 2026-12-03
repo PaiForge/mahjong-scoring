@@ -81,6 +81,8 @@ const appBuildId =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // 応答に `X-Powered-By: Next.js` を付けない（利用者にもクローラにも要らない情報）
+  poweredByHeader: false,
   env: appBuildId === undefined ? {} : { NEXT_PUBLIC_BUILD_ID: appBuildId },
   // next dev による AGENTS.md / CLAUDE.md の自動生成を無効化する。
   // AI 向けの規約は手で書いた CLAUDE.md（ルートと各ディレクトリ）を正とするため。
