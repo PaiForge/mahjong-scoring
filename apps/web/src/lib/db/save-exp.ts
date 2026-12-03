@@ -244,13 +244,19 @@ export const CHALLENGE_RESULT_REVERSAL_SOURCE = "challenge_result_reversal";
  * レベルは累計から読むときに決まるので、累計と一緒に下がる。
  *
  * @param tx トランザクションクライアント（記録の取り除きと同じもの）
+ * @param params.removedAt 取り除いた時刻。記録の `deleted_at` と同じ値を渡す
+ *   （ここで時計を読み直すと、同じ 1 回の取り除きに 2 つの時刻が付く）
  * @returns 取り消した EXP。付与が無い・取り消し済みなら 0
  */
 export async function reverseChallengeExp(
   tx: TransactionClient,
-  params: { readonly userId: string; readonly challengeResultId: string },
+  params: {
+    readonly userId: string;
+    readonly challengeResultId: string;
+    readonly removedAt: Date;
+  },
 ): Promise<number> {
-  const { userId, challengeResultId } = params;
+  const { userId, challengeResultId, removedAt } = params;
 
   const [grant] = await tx
     .select({
@@ -279,7 +285,7 @@ export async function reverseChallengeExp(
       sourceId: challengeResultId,
       menuType: grant.menuType,
       amount: -grant.amount,
-      metadata: { reversedAt: new Date().toISOString() },
+      metadata: { reversedAt: removedAt.toISOString() },
       createdAt: grant.createdAt,
     })
     .onConflictDoNothing({

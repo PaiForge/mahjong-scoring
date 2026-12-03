@@ -197,6 +197,7 @@ export async function removeChallengeResult(
   const expReversed = await reverseChallengeExp(tx, {
     userId,
     challengeResultId: resultId,
+    removedAt: now,
   });
 
   return { ...result, bestBefore, bestAfter, expReversed };
