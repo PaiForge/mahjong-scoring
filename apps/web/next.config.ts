@@ -7,6 +7,10 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // ブラウザに HTTPS での接続を覚えさせる。Vercel が既定で付ける値と同じものを
+  // 明示し、配信元を変えても落ちないようにする。http で開く手元の開発環境では
+  // ブラウザがこのヘッダを無視する
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
