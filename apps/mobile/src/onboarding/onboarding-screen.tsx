@@ -36,6 +36,12 @@ const SLIDE_ICONS: Readonly<Record<OnboardingSlide, SymbolName>> = {
 /** 下端の余白の下限（ホームインジケーターの無い端末） */
 const FOOTER_PADDING = 16;
 
+/** 1 枚の左右の余白 */
+const SLIDE_PADDING = 24;
+
+/** 見本（端末の枠）の左右の余白。1 枚の余白の内側にさらに空ける */
+const PREVIEW_MARGIN = 24;
+
 /**
  * 初回の紹介（全画面のスライド）
  * 紹介画面
@@ -169,7 +175,10 @@ export function OnboardingScreen({
               {t(`slides.${slide}.description`)}
             </Text>
             <View style={styles.preview}>
-              <DeviceFrame title={previewTitles[slide]}>
+              <DeviceFrame
+                title={previewTitles[slide]}
+                width={width - 2 * (SLIDE_PADDING + PREVIEW_MARGIN)}
+              >
                 <SlidePreview slide={slide} />
               </DeviceFrame>
             </View>
@@ -241,7 +250,7 @@ const styles = StyleSheet.create({
   slide: {
     flex: 1,
     alignItems: "center",
-    paddingHorizontal: 24,
+    paddingHorizontal: SLIDE_PADDING,
   },
   icon: {
     width: 52,
@@ -273,7 +282,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignSelf: "stretch",
     marginTop: 20,
-    marginHorizontal: 24,
+    marginHorizontal: PREVIEW_MARGIN,
   },
   footer: {
     gap: 16,
