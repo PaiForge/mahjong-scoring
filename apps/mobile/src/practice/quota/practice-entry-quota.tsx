@@ -13,9 +13,9 @@ import { useAuth } from "../../auth/use-auth";
 import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import { usePlanOffers } from "../../billing/use-plan-offers";
 import { Chip } from "../../components/chip";
-import { InfinityIcon } from "../../components/icons/icons";
+import { CrownIcon, InfinityIcon } from "../../components/icons/icons";
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { colors, radius } from "../../lib/theme";
 import { peekPracticeQuotaAnswer } from "./use-practice-quota";
 
 /**
@@ -104,14 +104,24 @@ function EntryQuota({ menu }: { readonly menu: QuotaMenu }) {
       return <Text style={styles.text}>{t("unavailable")}</Text>;
     const { quota } = state;
     if (quota.remaining === "unlimited") {
-      return hasUnlimitedPractice(quota.benefits) ? (
+      if (!hasUnlimitedPractice(quota.benefits))
+        return <Text style={styles.strong}>{t("unlimited")}</Text>;
+      // 運営から付与された Pro（web の VIP の帯と同じ紫の地に金の王冠）
+      if (quota.planBadge === "vip")
+        return (
+          <View style={styles.vip} testID={`practice-entry-quota-vip-${menu}`}>
+            <CrownIcon size={14} color={colors.amber300} />
+            <Text style={styles.vipLabel}>{tQuota("vipBadge")}</Text>
+            <InfinityIcon size={16} color={colors.amber100} />
+            <Text style={styles.vipText}>{t("proUnlimited")}</Text>
+          </View>
+        );
+      return (
         <View style={styles.pro}>
           <Chip tone="amber">{tQuota("proBadge")}</Chip>
           <InfinityIcon size={16} color={colors.surface900} />
           <Text style={styles.strong}>{t("proUnlimited")}</Text>
         </View>
-      ) : (
-        <Text style={styles.strong}>{t("unlimited")}</Text>
       );
     }
     return (
@@ -173,5 +183,30 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  vip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.amber300,
+    backgroundColor: colors.vip,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  vipLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    color: colors.amber100,
+  },
+  vipText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "700",
+    color: colors.amber100,
   },
 });
