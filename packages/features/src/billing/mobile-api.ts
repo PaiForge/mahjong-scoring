@@ -7,6 +7,7 @@ import {
   type OfferKey,
   type PlanBenefit,
 } from "./plans";
+import type { PlanBadge } from "./plan-badge";
 import { isPurchaseProvider, PurchaseProvider } from "./provider";
 import { isPurchaseState, PurchaseState } from "./purchase-state";
 import type { MobileAppPlatform } from "../app-version/mobile-api";
@@ -246,12 +247,16 @@ export interface MobilePracticeQuotaRequest {
  * - `remaining` — 今日の残り。無制限なら `"unlimited"`
  * - `limit` — 1 日の上限。無制限なら `"unlimited"`
  * - `benefits` — 保有する特典。拡張機能（回答時間の計測）の出し分けに使う
+ * - `planBadge` — Pro の出どころのラベル（`planBadgeOf`）。回数無制限の帯に添える。
+ *   後から足した項目なので省略可能（古いサーバーの応答・Pro でない人には無い）。
+ *   無ければアプリは Pro の帯に倒す
  */
 export interface MobilePracticeQuotaResponse {
   readonly allowed: boolean;
   readonly remaining: number | "unlimited";
   readonly limit: number | "unlimited";
   readonly benefits: readonly PlanBenefit[];
+  readonly planBadge?: PlanBadge;
 }
 
 /**
@@ -341,6 +346,8 @@ const practiceQuotaSchema = z.object({
   remaining: z.union([z.number(), z.literal("unlimited")]),
   limit: z.union([z.number(), z.literal("unlimited")]),
   benefits: z.array(z.string()),
+  // 知らないラベル（後の版で足したもの）は無いものとして読み、応答ごと捨てない
+  planBadge: z.enum(["pro", "vip"]).optional().catch(undefined),
 });
 
 /** 知っている売り方の商品だけを残す（知らない売り方はアプリが売れない） */
@@ -462,12 +469,17 @@ export const parseMobileAppleTransactionResponse =
  * 回数制限の答えを検証する。形が違えば undefined
  * 出題許可応答検証
  *
- * 知らない特典は除く。
+ * 知らない特典は除く。知らないラベルは無いものとして読む。
  */
 export function parseMobilePracticeQuotaResponse(
   body: unknown,
 ): MobilePracticeQuotaResponse | undefined {
   const parsed = practiceQuotaSchema.safeParse(body);
   if (!parsed.success) return undefined;
-  return { ...parsed.data, benefits: benefitsOf(parsed.data.benefits) };
+  const { planBadge, ...rest } = parsed.data;
+  return {
+    ...rest,
+    benefits: benefitsOf(rest.benefits),
+    ...(planBadge === undefined ? {} : { planBadge }),
+  };
 }

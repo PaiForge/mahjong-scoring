@@ -55,12 +55,14 @@ function mobileQuotaResponseOf({
   remaining,
   limit,
   benefits,
+  planBadge,
 }: BeginPracticeQuestionResult): NextResponse {
   return mobileJson<MobilePracticeQuotaResponse>({
     allowed,
     remaining,
     limit,
     benefits,
+    ...(planBadge === undefined ? {} : { planBadge }),
   });
 }
 

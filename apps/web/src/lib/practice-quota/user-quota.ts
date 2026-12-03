@@ -1,7 +1,18 @@
 import "server-only";
 
+import { planStatusOf } from "@/lib/billing/plan-status";
+import { listPurchases } from "@/lib/billing/purchases";
+import { listBenefitGrants } from "@/lib/entitlements/benefit-grants";
 import { getActiveBenefits } from "@/lib/entitlements/has-benefit";
 import { logExternalError } from "@/lib/log-error";
+import {
+  planBadgeOf,
+  type PlanBadge,
+} from "@mahjong-scoring/features/billing/plan-badge";
+import {
+  hasUnlimitedPractice,
+  type PlanBenefit,
+} from "@mahjong-scoring/features/billing/plans";
 import { jstDayKey } from "@mahjong-scoring/features/jst";
 import type { QuotaMenu } from "@mahjong-scoring/features/quota/limits";
 
@@ -42,10 +53,47 @@ async function readUserAudience(
   userId: string,
   now: Date,
 ): Promise<QuotaAudience> {
+  const benefits = [...(await getActiveBenefits(userId, now))];
+  const planBadge = await readPlanBadge(userId, benefits, now);
   return {
     signedIn: true,
-    benefits: [...(await getActiveBenefits(userId, now))],
+    benefits,
+    ...(planBadge === undefined ? {} : { planBadge }),
   };
+}
+
+/**
+ * 回数無制限の帯に添えるラベル（購入 = Pro / 運営からの付与 = VIP）を読む
+ * 回数無制限のラベル
+ *
+ * 回数無制限（`unlimited_practice`）を持つ人にだけ、購入と付与の行を読んで
+ * プラン状況（`planStatusOf`）からラベルを導く。購入と付与が重なる人の扱いは
+ * マイページの見出しと同じ規則に従う（`planBadgeOf` の TSDoc）。無料の人は
+ * 帯を出さないので読まない（回数を数える人に問い合わせを増やさない）。
+ *
+ * 読み出しに失敗したらラベル無しで返し、画面は Pro の帯に倒す。回数の判定は
+ * 特典だけで決まっていて、ラベルは見た目の違いでしかないので、練習を止めない。
+ */
+async function readPlanBadge(
+  userId: string,
+  benefits: readonly PlanBenefit[],
+  now: Date,
+): Promise<PlanBadge | undefined> {
+  if (!hasUnlimitedPractice(benefits)) return undefined;
+  try {
+    const [purchases, grants] = await Promise.all([
+      listPurchases(userId),
+      listBenefitGrants(userId),
+    ]);
+    return planBadgeOf(planStatusOf(purchases, grants, now));
+  } catch (error) {
+    logExternalError(
+      "readPlanBadge",
+      "failed to load purchases and grants; omitting the plan badge",
+      error,
+    );
+    return undefined;
+  }
 }
 
 /**
