@@ -65,7 +65,8 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
 - 画面の主操作は下端に固定する（`Screen` の `footer`。本文をスクロールしても常に押せる）。いまは
   練習の説明画面の「トレーニング / スタート」（`PracticeStartCta`）、試験の説明画面の「模試 / 本番の試験」
   （`ExamStartFooter`。受けられない本番は鍵付きのボタンで、押すとシートで理由を出す）、和了形・聴牌形の
-  点数計算の設定画面の「開始する」（`ScoreSetupStartButton`）。本文の途中に主ボタンを置いて
+  点数計算の設定画面の「開始する」（`ScoreSetupStartButton`）、同じ練習の答え合わせの「次の問題へ」
+  （`EndlessNextButton`。答え合わせの間だけ出し、回答中の「わからない / 終了する」は本文の末尾のまま）。本文の途中に主ボタンを置いて
   「または」の線で区切る web の形は写さない。トーストは帯の上に出る（`setToastFooterClearance`）
 - サーバーの値を出す画面は「引っ張って更新」を持つ。材料を読む部品が `usePullToRefresh(reload)`
   （`components/screen-refresh.ts`）で読み直しを登録すると、`Screen` が OS の更新の印を出す。
