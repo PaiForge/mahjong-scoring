@@ -9,5 +9,32 @@
     "title": "Update required",
     "description": "This version of the app can no longer be used. Please update to the latest version in the App Store.",
     "openStore": "Update in the App Store"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started",
+    "signUp": "Sign up for free",
+    "startAsGuest": "Start without an account",
+    "progress": "{current} of {total}",
+    "replay": "App introduction",
+    "slides": {
+      "lessons": {
+        "title": "Learn scoring\nfrom the basics",
+        "description": "Short lessons take you from counting fu to working out the score."
+      },
+      "practice": {
+        "title": "Practice until you\nanswer fast and right",
+        "description": "Read a winning hand and give its score, as many times as you like."
+      },
+      "dojo": {
+        "title": "Pass the exams\nand earn a black belt",
+        "description": "Ranks from 5 Kyu to Shodan show how far you have come."
+      },
+      "account": {
+        "title": "Sign up to keep\nyour progress",
+        "description": "Your records won't be lost when you change phones, and you can continue on the web."
+      }
+    }
   }
 }
