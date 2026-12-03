@@ -18,7 +18,9 @@ import {
 } from "@mahjong-scoring/features/practice/tenpai-score/cell-ref";
 import {
   buildWaitCellRuns,
+  waitCellStateOf,
   type WaitCellRun,
+  type WaitCellState,
 } from "@mahjong-scoring/features/practice/tenpai-score/wait-cell-runs";
 
 import { InsetRing } from "../../../components/inset-ring";
@@ -37,9 +39,6 @@ const WAIT_COLUMN_WIDTH = 56;
 const AMBER_400 = "#fbbf24";
 const AMBER_300 = "#fcd34d";
 
-/** マスの状態（描画の見た目と文言を決める。web の `CellState`） */
-type CellState = "answered" | "answering" | "joinable" | "unanswered";
-
 /**
  * マスの枠と背景（web の `CELL_CLASSES`）
  *
@@ -47,7 +46,7 @@ type CellState = "answered" | "answering" | "joinable" | "unanswered";
  * `InsetRing` を足して 2px で囲む）。同じ列の未回答は琥珀の破線で「回答中に
  * 加われる」ことを示し、他の列の未回答は灰の破線。
  */
-const CELL_STYLES: Readonly<Record<CellState, ViewStyle>> = {
+const CELL_STYLES: Readonly<Record<WaitCellState, ViewStyle>> = {
   answered: {
     borderColor: colors.selected,
     backgroundColor: colors.selectedSubtle,
@@ -69,14 +68,14 @@ const CELL_STYLES: Readonly<Record<CellState, ViewStyle>> = {
 };
 
 /** 押している間の塗り（web の hover。状態の色相のまま一段濃くする） */
-const CELL_PRESSED_STYLES: Readonly<Record<CellState, ViewStyle>> = {
+const CELL_PRESSED_STYLES: Readonly<Record<WaitCellState, ViewStyle>> = {
   answered: { backgroundColor: colors.surface200 },
   answering: { backgroundColor: colors.amber100 },
   joinable: { backgroundColor: colors.amber50 },
   unanswered: { backgroundColor: colors.surface100 },
 };
 
-const CELL_TEXT_COLORS: Readonly<Record<CellState, string>> = {
+const CELL_TEXT_COLORS: Readonly<Record<WaitCellState, string>> = {
   answered: colors.surface900,
   answering: colors.surface900,
   joinable: colors.surface700,
@@ -134,7 +133,7 @@ export function WaitCellGrid({
       : t("answeringTogether");
 
   const cellFace = (
-    state: CellState,
+    state: WaitCellState,
     label: string,
     height: number,
     onPress: () => void,
@@ -221,13 +220,10 @@ export function WaitCellGrid({
 
           const answer = cellAnswers[key];
           const isSelected = selectedKeys.has(key);
-          const state: CellState = isSelected
-            ? "answering"
-            : answer
-              ? "answered"
-              : selectedIsTsumo === isTsumo
-                ? "joinable"
-                : "unanswered";
+          const state = waitCellStateOf(
+            { isSelected, isAnswered: answer !== undefined, isTsumo },
+            selectedIsTsumo,
+          );
           return (
             <Fragment key={key}>
               {cellFace(
