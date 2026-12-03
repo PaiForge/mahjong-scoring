@@ -19,10 +19,8 @@ appId: help.mahjong.score
     visible: "翻数と符も回答する"
     timeout: 10000
 - tapOn: "翻数と符も回答する"
-- scrollUntilVisible:
-    element: "開始する"
-    direction: DOWN
-- tapOn: "開始する"
+- tapOn:
+    id: "score-setup-start"
 - extendedWaitUntil:
     visible:
       id: "han-select"
