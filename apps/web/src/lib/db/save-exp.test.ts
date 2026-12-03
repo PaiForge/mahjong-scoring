@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -333,16 +333,14 @@ function createReversalTx(opts: {
 describe("reverseChallengeExp", () => {
   const grantedAt = new Date("2026-11-01T03:00:00.000Z");
   const removedAt = new Date("2026-12-03T10:20:30.456Z");
-  const params = { userId: "user-001", challengeResultId: "result-001" };
+  const params = {
+    userId: "user-001",
+    challengeResultId: "result-001",
+    removedAt,
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers();
-    vi.setSystemTime(removedAt);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("付与と同じ時刻・同じ練習で金額を負にした行を積み、取り除いた時刻は metadata に残す", async () => {
