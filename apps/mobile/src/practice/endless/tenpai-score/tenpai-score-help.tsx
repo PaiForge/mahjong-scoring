@@ -110,7 +110,6 @@ export function TenpaiScoreHelpTour() {
             requireHanFu={requireHanFu}
             exactHan={false}
             requireFuForMangan={false}
-            onNext={noop}
           />
         ),
       },

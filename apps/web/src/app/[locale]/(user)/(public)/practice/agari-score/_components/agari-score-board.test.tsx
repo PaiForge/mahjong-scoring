@@ -141,7 +141,8 @@ describe("AgariScoreBoard", () => {
 
     await act(async () => release?.());
     expect(useAgariScoreStore.getState().isAnswered).toBe(false);
-    expect(screen.getByText("board.questionPrompt")).toBeDefined();
+    // 回答欄（フォーム）が出ている
+    expect(document.querySelector("form")).not.toBeNull();
   });
 
   it("クエリの出題条件をストアへ移してから問題を作る", async () => {
@@ -195,7 +196,7 @@ describe("AgariScoreBoard", () => {
     await visit("yaku=chiitoitsu&ranges=non");
 
     expect(useAgariScoreStore.getState().currentQuestion).toBeUndefined();
-    expect(screen.queryByText("board.questionPrompt")).toBeNull();
+    expect(document.querySelector("form")).toBeNull();
 
     await act(async () => release?.());
     expect(useAgariScoreStore.getState().currentQuestion).toBeDefined();
@@ -261,7 +262,8 @@ describe("AgariScoreBoard", () => {
       const state = useAgariScoreStore.getState();
       expect(state.currentQuestion).toBe(question);
       expect(state.stats).toEqual({ total: 2, correct: 1 });
-      expect(screen.getByText("board.questionPrompt")).toBeDefined();
+      // 回答欄（フォーム）が出ている
+      expect(document.querySelector("form")).not.toBeNull();
       expect(screen.getByText("remaining")).toBeDefined();
     });
 
@@ -323,7 +325,8 @@ describe("AgariScoreBoard", () => {
 
       await act(async () => release?.());
       expect(useAgariScoreStore.getState().currentQuestion).toBeDefined();
-      expect(screen.getByText("board.questionPrompt")).toBeDefined();
+      // 回答欄（フォーム）が出ている
+      expect(document.querySelector("form")).not.toBeNull();
     });
 
     it("上限で止まっていたら聞き直す（ペイウォールからログインして戻る経路）", async () => {

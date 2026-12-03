@@ -11,7 +11,6 @@ import {
 } from "@mahjong-scoring/features/practice/tenpai-score/machi-tile-mark";
 
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
-import { Button } from "../../../components/button";
 import { colors, radius } from "../../../lib/theme";
 import { JudgementMark } from "../../components/judgement-mark";
 import { ResultDisplay } from "../agari-score/result-display";
@@ -55,6 +54,9 @@ function MarkedHai({
  * 上に待ち牌（あなたの回答と正解）、下に待ちごとの点数計算（マスを選ぶ
  * タブと、選んだマスの内訳）を出す。どちらも「あなたの回答」と「正解」を
  * 並べた同じ形にする。面子分解はパネルの末尾、結果表の下に置く。
+ *
+ * 「次の問題へ」はここに持たず、盤面が画面の下端の帯（`Screen` の `footer`）に
+ * 置く（web は結果の末尾。型は web と共有するので `onNext` だけ外して受ける）。
  */
 export function TenpaiScoreResult({
   question,
@@ -67,8 +69,7 @@ export function TenpaiScoreResult({
   requireHanFu,
   exactHan,
   requireFuForMangan,
-  onNext,
-}: TenpaiScoreResultProps) {
+}: Omit<TenpaiScoreResultProps, "onNext">) {
   const t = useTranslations("tenpaiScore.result");
   const tCells = useTranslations("tenpaiScore.cells");
   const tScore = useTranslations("agariScore");
@@ -197,10 +198,6 @@ export function TenpaiScoreResult({
           </View>
         </View>
       </View>
-
-      <Button size="lg" fullWidth onPress={onNext}>
-        {tScore("result.next")}
-      </Button>
     </View>
   );
 }
