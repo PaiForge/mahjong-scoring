@@ -83,6 +83,17 @@ export function InfinityIcon(props: IconProps) {
   );
 }
 
+/**
+ * 王冠（VIP の印）。path は web の VIP のラベル（`plan-badges.tsx`）と同じ
+ */
+export function CrownIcon(props: IconProps) {
+  return (
+    <Filled {...props}>
+      <Path d="M2.5 7.5 7.5 11 12 4l4.5 7 5-3.5-2 11.5h-15l-2-11.5Z" />
+    </Filled>
+  );
+}
+
 function ChevronRightIconSvg(props: IconProps) {
   return (
     <Outline {...props}>

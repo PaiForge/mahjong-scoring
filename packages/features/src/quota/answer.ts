@@ -1,3 +1,4 @@
+import type { PlanBadge } from "../billing/plan-badge";
 import { hasUnlimitedPractice, type PlanBenefit } from "../billing/plans";
 import { PRACTICE_QUOTA_LIMITS, type QuotaMenu } from "./limits";
 
@@ -23,6 +24,9 @@ import { PRACTICE_QUOTA_LIMITS, type QuotaMenu } from "./limits";
  * - `limit` — 1 日の上限。文言「1 日 n 問」に使う。Pro は `"unlimited"`
  * - `signedIn` — ログインしているか。未ログインのペイウォールは先にログインを勧める
  * - `benefits` — 保有する特典。拡張機能の出し分けに使う
+ * - `planBadge` — Pro の出どころのラベル（購入 = `pro` / 運営からの付与 = `vip`。
+ *   `planBadgeOf`）。回数無制限の帯に添える。Pro でない・判定できなかったときは無く、
+ *   画面は Pro の帯に倒す（特典の中身は同じで、ラベルだけが分かれるため）
  *
  * `interface` ではなく `type` なのは `ActionResult` の `Record<string, unknown>`
  * 制約を満たすため（interface は暗黙のインデックスシグネチャを持たない）。
@@ -34,12 +38,23 @@ export type BeginPracticeQuestionResult = {
   readonly limit: number | "unlimited";
   readonly signedIn: boolean;
   readonly benefits: readonly PlanBenefit[];
+  readonly planBadge?: PlanBadge;
 };
 
-/** 答えの宛先。未ログインは特典を持たない */
+/** 答えの宛先。未ログインは特典もラベルも持たない */
 export interface QuotaAudience {
   readonly signedIn: boolean;
   readonly benefits: readonly PlanBenefit[];
+  readonly planBadge?: PlanBadge;
+}
+
+/** 宛先のラベルを答えへ写す。無ければ項目ごと持たない */
+function planBadgeField(
+  audience: QuotaAudience,
+): Pick<BeginPracticeQuestionResult, "planBadge"> {
+  return audience.planBadge === undefined
+    ? {}
+    : { planBadge: audience.planBadge };
 }
 
 /**
@@ -65,6 +80,7 @@ export function unlimitedAnswer(
     limit: "unlimited",
     signedIn: audience.signedIn,
     benefits: audience.benefits,
+    ...planBadgeField(audience),
   };
 }
 
@@ -130,6 +146,7 @@ export function limitedAnswer(
     limit,
     signedIn: audience.signedIn,
     benefits: audience.benefits,
+    ...planBadgeField(audience),
   };
 }
 
