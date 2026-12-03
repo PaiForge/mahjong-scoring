@@ -1,5 +1,6 @@
 {
   "proBadge": "Pro",
+  "vipBadge": "VIP",
   "remaining": "{count, select, 0 {This is your last question for today} other {Questions left today: {count}}}",
   "planLink": "How to keep going without limits",
   "paywall": {

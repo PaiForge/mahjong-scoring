@@ -1,5 +1,6 @@
 {
   "proBadge": "Pro",
+  "vipBadge": "VIP",
   "remaining": "{count, select, 0 {今日はこの問題で最後です} other {今日はあと {count} 問}}",
   "planLink": "制限なしで続けるには",
   "paywall": {

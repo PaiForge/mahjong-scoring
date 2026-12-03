@@ -67,6 +67,26 @@ it.each([true, false])(
     expect(screen.queryByRole("link")).toBeNull();
   },
 );
+it.each([
+  { planBadge: "vip", shown: "VIP", hidden: "Pro" },
+  { planBadge: "pro", shown: "Pro", hidden: "VIP" },
+  { planBadge: undefined, shown: "Pro", hidden: "VIP" },
+] as const)(
+  "回数無制限の帯は Pro の出どころのラベルを出す（ラベルが無ければ Pro）: $planBadge",
+  async ({ planBadge, shown, hidden }) => {
+    vi.mocked(peekPracticeQuota).mockResolvedValue({
+      ...result,
+      remaining: "unlimited",
+      limit: "unlimited",
+      benefits: [PlanBenefit.UnlimitedPractice],
+      ...(planBadge === undefined ? {} : { planBadge }),
+    });
+    show();
+    await screen.findByText("回数無制限で練習できます");
+    expect(screen.getByText(shown)).toBeTruthy();
+    expect(screen.queryByText(hidden)).toBeNull();
+  },
+);
 it("取得失敗を残量ゼロとして扱わない", async () => {
   vi.mocked(peekPracticeQuota).mockRejectedValue(new Error("offline"));
   show();
