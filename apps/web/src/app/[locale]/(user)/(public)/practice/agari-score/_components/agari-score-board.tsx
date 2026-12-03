@@ -26,7 +26,6 @@ import {
 } from "../_lib/parse-practice-params";
 import { QuestionDisplay } from "./question-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
-import { QuestionPrompt } from "../../_components/question-prompt";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { AgariScoreBoardSkeleton } from "./agari-score-board-skeleton";
 import { HandPresentationNotice } from "../../_components/hand-presentation-notice";
@@ -252,7 +251,22 @@ function AgariScoreBoardInner() {
     // 他の練習（challenge-shell / training-shell）と同じく、開始時も回答・開示・
     // 次へのたびに盤面が画面最上部へ来る（タイトルはスクロールで画面外へ送る）。
     <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
-      <PageTitle>{t("title")}</PageTitle>
+      {/* 回答中だけ、見出しの右にヘルプツアーの「?」を添える（答え合わせでは
+          説明する欄が無い）。出題文（「この和了の点数を回答してください」）は
+          盤面を見れば分かることで、回答欄の上を混ませるだけなので置かない */}
+      <PageTitle
+        action={
+          isAnswered ? undefined : (
+            <AgariScoreSpotlightTour
+              requireHanFu={requireHanFu}
+              exactHan={exactHan}
+              requireFuForMangan={requireFuForMangan}
+            />
+          )
+        }
+      >
+        {t("title")}
+      </PageTitle>
       <HandPresentationNotice />
 
       {/* 要素間の余白を ContentContainer カードのパディング（p-4 sm:p-6 md:p-8）と同じ
@@ -302,8 +316,7 @@ function AgariScoreBoardInner() {
             </Button>
           </div>
         ) : (
-          /* 出題文はフォームの見出しなので、盤面全体の余白ではなく
-             フォームと近い間隔で組にする */
+          /* 面子分解のヒントとフォームは、盤面全体の余白ではなく近い間隔で組にする */
           <div className="space-y-4">
             {/* 七対子・国士無双は分解を持たない。包みごと置かず、ツアーが
                 空の要素を照らさないようにする（無い対象はツアーが飛ばす） */}
@@ -316,18 +329,6 @@ function AgariScoreBoardInner() {
                 />
               </div>
             )}
-            {/* 出題文の右端にヘルプツアーの「?」を添える。説明する欄は
-                この下に並ぶので、ページの見出しより入口として近い
-                （聴牌形の点数計算と同じ置き方） */}
-            <div className="flex items-center justify-center gap-1.5">
-              <QuestionPrompt>{t("board.questionPrompt")}</QuestionPrompt>
-              <AgariScoreSpotlightTour
-                requireHanFu={requireHanFu}
-                exactHan={exactHan}
-                requireFuForMangan={requireFuForMangan}
-              />
-            </div>
-
             <ScorePracticeAnswerForm
               key={questionSeq}
               onSubmit={handleSubmit}

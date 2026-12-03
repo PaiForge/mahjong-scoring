@@ -12,7 +12,6 @@ import { Button } from "../../../components/button";
 import { Screen } from "../../../components/screen";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { QuestionDisplay } from "../../components/question-display";
-import { QuestionPrompt } from "../../components/question-prompt";
 import { ScoreCounter } from "../../components/score-counter";
 import { AnswerTimeBadge } from "../../quota/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../quota/practice-quota-paywall";
@@ -196,7 +195,6 @@ function AgariScoreBoardInner({
                     context={currentQuestion}
                     hint
                   />
-                  <QuestionPrompt>{t("board.questionPrompt")}</QuestionPrompt>
                   <ScorePracticeAnswerForm
                     key={questionSeq}
                     onSubmit={handleSubmit}
