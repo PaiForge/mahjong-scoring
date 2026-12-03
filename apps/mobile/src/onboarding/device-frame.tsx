@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { colors } from "../lib/theme";
@@ -23,21 +23,30 @@ const CORNER = 32;
  * 縮小は左上を軸にした `transform` で、レイアウトの大きさは変わらないので、
  * はみ出す分は枠で切る。
  *
+ * 枠の幅は置き場所を組む側が計算して渡す（`width`）。枠を `onLayout` で測って
+ * 倍率を決める形だと、`onLayout` が届かなかったとき、測れるまで描かない中身が
+ * 空のまま残る。初めての起動では実際に届かないことがあった（`app/onboarding.tsx`
+ * の `useTransitionStarted`）。幅はスライドの余白から決まるので、測る必要が無い。
+ *
  * 見本は架空の値で描いた絵なので、押せず（`pointerEvents`）、読み上げにも載せない。
  * 線が 3px なのは端末の縁を描いているからで、面の枠は 1px という規則の対象ではない。
  *
  * @param title - 見本の画面の見出し（ヘッダーの中央に出す）
+ * @param width - 枠の外側の幅（線を含む）。置き場所の幅と同じにする
  */
 export function DeviceFrame({
   title,
+  width,
   children,
 }: {
   readonly title: string;
+  readonly width: number;
   readonly children: ReactNode;
 }) {
   const { width: screenWidth } = useWindowDimensions();
-  const [innerWidth, setInnerWidth] = useState(0);
-  const scale = innerWidth > 0 ? innerWidth / screenWidth : 0;
+  const innerWidth = width - 2 * BEZEL;
+  const scale =
+    innerWidth > 0 && screenWidth > 0 ? innerWidth / screenWidth : 0;
   return (
     <View
       style={styles.clip}
@@ -45,13 +54,7 @@ export function DeviceFrame({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <View
-        style={styles.frame}
-        // 測れるのは線を含む外側の幅なので、線の分を引く
-        onLayout={(event) =>
-          setInnerWidth(event.nativeEvent.layout.width - 2 * BEZEL)
-        }
-      >
+      <View style={styles.frame}>
         {scale > 0 && (
           <View
             style={[
