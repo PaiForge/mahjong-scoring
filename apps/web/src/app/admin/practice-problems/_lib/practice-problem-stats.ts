@@ -6,6 +6,7 @@ import {
   type PracticeProblemSource,
 } from "@/lib/practice-problems/source";
 
+import { compareStrings, summarizeStatRows } from "@/app/admin/_lib/stat-rows";
 import type { PracticeProblemCountRow } from "./queries";
 
 /** 由来の表の 1 行の数 */
@@ -56,11 +57,6 @@ export interface PracticeProblemStats {
 /** 種別 × 由来の組を 1 つの文字列キーにする（Map 用。区切りは値に現れない改行） */
 function pairKey(kind: string, source: string): string {
   return `${kind}\n${source}`;
-}
-
-/** 文字列の昇順の比較（ロケールに依らない） */
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /**
@@ -128,13 +124,7 @@ export function buildPracticeProblemStats(
   });
 
   const rows = [...knownRows, ...unknownRows];
-  return {
-    rows,
-    kindTotals,
-    total: rows.reduce((sum, row) => sum + row.total, 0),
-    inPeriod: rows.reduce((sum, row) => sum + row.inPeriod, 0),
-    maxTotal: rows.reduce((max, row) => Math.max(max, row.total), 0),
-  };
+  return { rows, kindTotals, ...summarizeStatRows(rows) };
 }
 
 /**

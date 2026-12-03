@@ -3,6 +3,7 @@ import {
   type CurriculumChapter,
 } from "@mahjong-scoring/features/curriculum/registry";
 
+import { compareStrings, summarizeStatRows } from "@/app/admin/_lib/stat-rows";
 import type { LessonCompletionCountRow } from "./queries";
 
 /**
@@ -111,13 +112,14 @@ export function buildLessonStats(
       total: row.total,
       inPeriod: row.inPeriod,
     }))
-    .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+    .sort((a, b) => compareStrings(a.slug, b.slug));
 
   const rows = [...lessonRows, ...unknownRows];
+  const totals = summarizeStatRows(rows);
   return {
     rows,
-    maxTotal: rows.reduce((max, row) => Math.max(max, row.total), 0),
-    totalCompletions: rows.reduce((sum, row) => sum + row.total, 0),
-    periodCompletions: rows.reduce((sum, row) => sum + row.inPeriod, 0),
+    maxTotal: totals.maxTotal,
+    totalCompletions: totals.total,
+    periodCompletions: totals.inPeriod,
   };
 }

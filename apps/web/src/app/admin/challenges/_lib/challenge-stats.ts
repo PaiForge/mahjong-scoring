@@ -5,6 +5,7 @@ import {
   type PracticeMenuDescriptor,
 } from "@mahjong-scoring/features/practice-menu-types";
 
+import { compareStrings, summarizeStatRows } from "@/app/admin/_lib/stat-rows";
 import type { ChallengeCountRow } from "./queries";
 
 /**
@@ -122,15 +123,14 @@ export function buildChallengeStats(
       inPeriod: row.inPeriod,
       challengersInPeriod: row.challengersInPeriod,
     }))
-    .sort((a, b) =>
-      a.menuType < b.menuType ? -1 : a.menuType > b.menuType ? 1 : 0,
-    );
+    .sort((a, b) => compareStrings(a.menuType, b.menuType));
 
   const rows = [...practiceRows, ...unknownRows];
+  const totals = summarizeStatRows(rows);
   return {
     rows,
-    maxTotal: rows.reduce((max, row) => Math.max(max, row.total), 0),
-    totalChallenges: rows.reduce((sum, row) => sum + row.total, 0),
-    periodChallenges: rows.reduce((sum, row) => sum + row.inPeriod, 0),
+    maxTotal: totals.maxTotal,
+    totalChallenges: totals.total,
+    periodChallenges: totals.inPeriod,
   };
 }
