@@ -27,6 +27,16 @@ interface LinkRowProps {
    * 通知だけを太字にする等）に、残りの行に渡す
    */
   readonly plainTitle?: boolean;
+  /**
+   * 並んだ行の中で「次に開く 1 行」を琥珀の地で示す（レッスンの目次の
+   * 「次はここから」）。読み上げには選択中として伝える
+   */
+  readonly highlighted?: boolean;
+  /**
+   * 並びには残すが開けない行（アプリに本文が無いレッスン）。題名を淡くし、
+   * 右端の矢印を出さず、押しても何も起きない
+   */
+  readonly disabled?: boolean;
   /** Maestro のフローで引く印 */
   readonly testID?: string;
 }
@@ -46,18 +56,23 @@ export function LinkRow({
   trailing,
   accessibilityLabel,
   plainTitle = false,
+  highlighted = false,
+  disabled = false,
   testID,
 }: LinkRowProps) {
   const framed = useContext(LinkRowFramedContext);
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="link"
+      disabled={disabled}
+      accessibilityRole={disabled ? undefined : "link"}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled, selected: highlighted }}
       testID={testID}
       style={({ pressed }) => [
         styles.row,
         framed && styles.rowFramed,
+        highlighted && styles.highlighted,
         pressed && styles.pressed,
       ]}
     >
@@ -68,6 +83,7 @@ export function LinkRow({
             styles.title,
             linkStyles.rowTitle,
             plainTitle && styles.plainTitle,
+            disabled && styles.disabledTitle,
           ]}
         >
           {title}
@@ -79,9 +95,11 @@ export function LinkRow({
       {trailing !== undefined && <View style={styles.side}>{trailing}</View>}
       {/* 右端の印（完了など）があっても矢印は残す。行全体が押せることを示すのは
           矢印で、印は状態を言うだけ（web と同じ） */}
-      <View style={styles.side}>
-        <ChevronRightIcon size={18} color={colors.surface400} />
-      </View>
+      {!disabled && (
+        <View style={styles.side}>
+          <ChevronRightIcon size={18} color={colors.surface400} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -137,6 +155,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
     borderRadius: 0,
   },
+  highlighted: {
+    backgroundColor: colors.amber50,
+  },
   pressed: {
     backgroundColor: colors.surface50,
   },
@@ -153,6 +174,9 @@ const styles = StyleSheet.create({
   },
   plainTitle: {
     fontWeight: "400",
+  },
+  disabledTitle: {
+    color: colors.surface400,
   },
   description: {
     marginTop: 2,
