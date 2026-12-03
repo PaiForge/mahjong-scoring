@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useCallback, useState } from "react";
+import { type SubmitEvent, useCallback, useState } from "react";
 import { ProfileTextField } from "@/app/[locale]/(user)/(protected)/_components/profile-text-field";
 
 import { useRouter } from "next/navigation";
@@ -59,7 +59,7 @@ export function UsernameForm() {
     handleUsernameChange(generateUsername());
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
 
     const trimmedUsername = username.trim();
