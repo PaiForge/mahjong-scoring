@@ -1,0 +1,78 @@
+# 初回の紹介: 初めての起動で出て、4 枚を送り、登録の画面へ進める。
+# 登録せずに出た人には次の起動で出ず、マイページの「その他」から見返せる
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+# 1 枚目（レッスン）。右上にスキップ、フッターに「次へ」
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-next"
+    timeout: 20000
+- assertVisible:
+    id: "onboarding-skip"
+- takeScreenshot: onboarding-1-lessons
+- tapOn:
+    id: "onboarding-next"
+- waitForAnimationToEnd
+- takeScreenshot: onboarding-2-practice
+- tapOn:
+    id: "onboarding-next"
+- waitForAnimationToEnd
+- takeScreenshot: onboarding-3-dojo
+- tapOn:
+    id: "onboarding-next"
+# 4 枚目（登録）。スキップが「登録せずに始める」に、主ボタンが登録に替わる
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-sign-up"
+    timeout: 10000
+- assertVisible:
+    id: "onboarding-guest"
+- assertNotVisible:
+    id: "onboarding-skip"
+- takeScreenshot: onboarding-4-account
+# 登録へ進むと、ホームの上に登録の画面が出る
+- tapOn:
+    id: "onboarding-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "screen-close"
+    timeout: 10000
+- takeScreenshot: onboarding-sign-up
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible:
+      id: "home-mypage"
+    timeout: 10000
+# 見終えた人には、次の起動で出ない
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home-mypage"
+    timeout: 20000
+- assertNotVisible:
+    id: "onboarding-next"
+# マイページの「その他」から見返せる。スキップすると元のホームへ戻る
+- tapOn:
+    id: "home-mypage"
+- scrollUntilVisible:
+    element:
+      id: "mypage-onboarding-replay"
+    direction: DOWN
+- tapOn:
+    id: "mypage-onboarding-replay"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-skip"
+    timeout: 10000
+- takeScreenshot: onboarding-replay
+- tapOn:
+    id: "onboarding-skip"
+- extendedWaitUntil:
+    visible:
+      id: "home-mypage"
+    timeout: 10000

@@ -4,6 +4,7 @@ appId: help.mahjong.score
 # 中身を掴んで閉じられること（OS 標準のシートの振る舞い）を確かめる
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 # 起動しきる前に開いたリンクは Android で捨てられる
 - extendedWaitUntil:
     visible: "次にやること"

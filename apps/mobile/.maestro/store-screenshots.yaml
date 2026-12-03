@@ -15,6 +15,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 # 01 ホーム: 次にやること 1 つ（学ぶ → 練習する → 認定される の入口）
 - extendedWaitUntil:
     visible: "What to do next|次にやること"
@@ -113,6 +114,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 - extendedWaitUntil:
     visible: "What to do next|次にやること"
     timeout: 20000
