@@ -13,7 +13,9 @@ import {
 } from "@mahjong-scoring/features/practice/tenpai-score/cell-ref";
 import {
   buildWaitCellRuns,
+  waitCellStateOf,
   type WaitCellRun,
+  type WaitCellState,
 } from "@mahjong-scoring/features/practice/tenpai-score/wait-cell-runs";
 import { TENPAI_SCORE_TOUR_ID } from "../_lib/tour-ids";
 import { FOCUS_RING_CLASSES } from "@/app/_components/_lib/link-classes";
@@ -29,21 +31,6 @@ interface WaitCellGridProps {
   readonly disabled?: boolean;
 }
 
-/** マスの状態（描画の見た目とラベルを決める） */
-type CellState =
-  /** 回答済み。緑で塗る（決めた面） */
-  | "answered"
-  /**
-   * 回答中（選択中）。琥珀で塗る（今触っている面）。回答済みのマスを
-   * 選び直したときもこれで、回答の文字はそのまま残す（当てはめるまで
-   * 何も変わっていないことを見せる）
-   */
-  | "answering"
-  /** 未回答で、選択中のマスと同じ列。押すと選択に加わり同じ回答になる */
-  | "joinable"
-  /** 未回答 */
-  | "unanswered";
-
 /**
  * マスの枠と背景
  *
@@ -52,7 +39,7 @@ type CellState =
  * HighlightPanel と同じ琥珀に寄せる。同じ列の未回答は琥珀の破線で
  * 「回答中に加われる」ことを示し、他の列の未回答は灰の破線のまま。
  */
-const CELL_CLASSES: Readonly<Record<CellState, string>> = {
+const CELL_CLASSES: Readonly<Record<WaitCellState, string>> = {
   answered: "border-selected bg-selected-subtle text-surface-900",
   answering:
     "border-amber-500 bg-amber-50 text-surface-900 ring-1 ring-inset ring-amber-500",
@@ -118,7 +105,7 @@ export function WaitCellGrid({
     selectedKeys,
   } = buildWaitCellRuns(question, cellAnswers, selectedCells);
 
-  const buttonClasses = (state: CellState) =>
+  const buttonClasses = (state: WaitCellState) =>
     `flex h-full min-h-14 w-full items-center justify-center rounded-lg border px-2 transition-colors ${FOCUS_RING_CLASSES} py-2 text-center text-sm font-bold leading-snug ${CELL_CLASSES[state]}`;
 
   /** 塊の文字。全マスの回答が同じならその回答、そうでなければ「まとめて回答中」 */
@@ -194,13 +181,10 @@ export function WaitCellGrid({
 
     const answer = cellAnswers[key];
     const isSelected = selectedKeys.has(key);
-    const state: CellState = isSelected
-      ? "answering"
-      : answer
-        ? "answered"
-        : selectedIsTsumo === cell.isTsumo
-          ? "joinable"
-          : "unanswered";
+    const state = waitCellStateOf(
+      { isSelected, isAnswered: answer !== undefined, isTsumo: cell.isTsumo },
+      selectedIsTsumo,
+    );
     return (
       <td key={key} className="h-px p-1 sm:p-1.5">
         <button

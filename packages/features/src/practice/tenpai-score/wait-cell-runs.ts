@@ -103,3 +103,48 @@ export function buildWaitCellRuns(
   const { runAt, absorbed } = indexRuns(runs);
   return { selectedKeys, runAt, absorbed };
 }
+
+/**
+ * 塊に入らない 1 マスの状態（描画の見た目と、未回答のマスに出す文言を決める）
+ * 待ちマスの状態
+ *
+ * 値は辞書キーを兼ねる（`tenpaiScore.cells.<状態>`。例: `tenpaiScore.cells.joinable`）。
+ */
+export type WaitCellState =
+  /** 回答済み。墨で塗る（決めた面。答え合わせ前なので正解の緑にしない） */
+  | "answered"
+  /**
+   * 回答中（選択中）。琥珀で塗る（今触っている面）。回答済みのマスを
+   * 選び直したときもこれで、回答の文字はそのまま残す（当てはめるまで
+   * 何も変わっていないことを見せる）
+   */
+  | "answering"
+  /** 未回答で、選択中のマスと同じ列。押すと選択に加わり同じ回答になる */
+  | "joinable"
+  /** 未回答 */
+  | "unanswered";
+
+/**
+ * 塊に入らない 1 マスの状態を決める
+ * 待ちマスの状態判定
+ *
+ * 選択中が回答済みに勝ち（選び直したマスは回答中として見せる）、未回答の
+ * マスは選択中のマスと同じ列にあるときだけ「加われる」になる。web と
+ * モバイルの表が同じ規則で塗り分ける。
+ *
+ * @param cell - マスの選択・回答の有無と列
+ * @param selectedIsTsumo - 選択中のマスの列（ツモなら true）。選択が無ければ
+ *   undefined（選択中のマスは同じ列に限られるので、先頭のマスで決まる）
+ */
+export function waitCellStateOf(
+  cell: {
+    readonly isSelected: boolean;
+    readonly isAnswered: boolean;
+    readonly isTsumo: boolean;
+  },
+  selectedIsTsumo: boolean | undefined,
+): WaitCellState {
+  if (cell.isSelected) return "answering";
+  if (cell.isAnswered) return "answered";
+  return selectedIsTsumo === cell.isTsumo ? "joinable" : "unanswered";
+}

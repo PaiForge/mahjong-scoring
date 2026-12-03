@@ -7,7 +7,7 @@ import { generateValidTenpaiScoreQuestion } from "@mahjong-scoring/core";
 
 import { cellKeyOf, type MachiCellRef } from "./cell-ref";
 import { sharedAnswerOfCells } from "./cell-runs";
-import { buildWaitCellRuns } from "./wait-cell-runs";
+import { buildWaitCellRuns, waitCellStateOf } from "./wait-cell-runs";
 
 /** n 面待ち以上の出題。生成器は core の実物 */
 function seedQuestion(minWaits = 2): TenpaiScoreQuestion {
@@ -158,5 +158,46 @@ describe("buildWaitCellRuns", () => {
       cellKeyOf(cells[0]),
     );
     expect(run?.answer).toBeUndefined();
+  });
+});
+
+describe("waitCellStateOf", () => {
+  const unanswered = { isSelected: false, isAnswered: false, isTsumo: true };
+
+  it("選択中のマスは回答中。回答済みを選び直したときも回答中になる", () => {
+    expect(waitCellStateOf({ ...unanswered, isSelected: true }, true)).toBe(
+      "answering",
+    );
+    expect(
+      waitCellStateOf(
+        { isSelected: true, isAnswered: true, isTsumo: true },
+        true,
+      ),
+    ).toBe("answering");
+  });
+
+  it("選択していない回答済みのマスは、選択中の列に関わらず回答済み", () => {
+    const answered = { ...unanswered, isAnswered: true };
+    expect(waitCellStateOf(answered, true)).toBe("answered");
+    expect(waitCellStateOf(answered, false)).toBe("answered");
+    expect(waitCellStateOf(answered, undefined)).toBe("answered");
+  });
+
+  it("未回答のマスは、選択中のマスと同じ列のときだけ選択に加われる", () => {
+    expect(waitCellStateOf(unanswered, true)).toBe("joinable");
+    expect(waitCellStateOf({ ...unanswered, isTsumo: false }, false)).toBe(
+      "joinable",
+    );
+    expect(waitCellStateOf(unanswered, false)).toBe("unanswered");
+    expect(waitCellStateOf({ ...unanswered, isTsumo: false }, true)).toBe(
+      "unanswered",
+    );
+  });
+
+  it("選択が無ければ未回答のマスはただの未回答", () => {
+    expect(waitCellStateOf(unanswered, undefined)).toBe("unanswered");
+    expect(waitCellStateOf({ ...unanswered, isTsumo: false }, undefined)).toBe(
+      "unanswered",
+    );
   });
 });
