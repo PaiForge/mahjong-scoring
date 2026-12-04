@@ -135,7 +135,14 @@ enabled = true
 # 揃える（src/lib/local-web-server.test.ts が照合する）。
 site_url = "http://mahjong.localhost:3200"
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://mahjong.localhost:3200"]
+# `mahjong-scoring://auth-callback` はアプリの Google ログインの戻り先（apps/mobile の
+# src/auth/google-sign-in.ts の OAUTH_REDIRECT_URL）。本番も Authentication >
+# URL Configuration > Redirect URLs に同じ値を足す。無いと Supabase は site_url へ戻し、
+# アプリのブラウザが閉じない。
+additional_redirect_urls = [
+  "http://mahjong.localhost:3200",
+  "mahjong-scoring://auth-callback",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # If disabled, the refresh token will never expire.
@@ -272,22 +279,18 @@ url = ""
 skip_nonce_check = false
 email_optional = false
 
-# web の「Google でログイン」（OAuth）と、アプリのネイティブの Google ログイン
-# （signInWithIdToken）の両方を受け付ける。client_id はカンマ区切りで、先頭が web の
-# OAuth に使う Web のクライアント ID、続けて iOS のクライアント ID を並べる（アプリの
-# ID トークンの aud。Android の ID トークンの aud は Web のクライアント ID）。
-# skip_nonce_check: iOS の Google の SDK は自分で作った nonce を ID トークンに入れ、
-# アプリ（@react-native-google-signin/google-signin の無料版）はその値を知れないため照合を切る。
-# web の OAuth はリダイレクトの state で守られ、nonce の照合に依らない。
+# web とアプリの「Google でログイン」の両方がこの 1 つを使う。アプリも web と同じ OAuth を
+# アプリ内のブラウザで開く（戻り先は上の additional_redirect_urls）ので、client_id は
+# web の OAuth に使う Web のクライアント ID だけでよく、nonce の照合も切らない。
 # 本番はダッシュボードの Authentication > Sign In / Providers > Google に同じ値を入れる
-# （手順は apps/mobile/README.md「Google でログイン」）。
+# （手順は apps/web/docs/authentication-setup.md「Google サインインの設定」）。
 [auth.external.google]
 enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 redirect_uri = ""
 url = ""
-skip_nonce_check = true
+skip_nonce_check = false
 
 [auth.web3.solana]
 enabled = false

@@ -62,6 +62,9 @@ Dashboard の両方を更新してください。
 認証メールのリンクは `{{ .SiteURL }}/auth/callback?...` なので、Site URL が違うとメールの
 リンクが別のサイトへ飛びます。
 
+アプリで Google のログインを出すなら、Redirect URLs に `mahjong-scoring://auth-callback` も足します
+（アプリの戻り先。無いと Supabase は Site URL へ戻し、アプリのブラウザが閉じません）。
+
 ### Authentication > Emails > Templates
 
 認証メール 3 通（登録の確認・パスワードの再設定・メールアドレス変更の確認）の本文は
@@ -127,9 +130,9 @@ IP ごとの枠（`apps/web/src/lib/rate-limit-ip.ts`）と二重に掛かりま
 3. **Authentication** > **Sign In / Providers** に移動
 4. **Google** を見つけて有効化
 5. ステップ 1 で取得した**本番用**の **Client ID** と **Client Secret** を入力
-6. アプリのネイティブの Google ログインも受けるため、**Client IDs** に iOS のクライアント ID を
-   カンマ区切りで続け、**Skip nonce checks** を ON にする（先頭は web の Client ID のまま。
-   理由と手順は [apps/mobile/README.md](../../mobile/README.md) の「Google でログイン」）
+6. **Client IDs** は web の Client ID だけ、**Skip nonce checks** は OFF のままにする。アプリの
+   Google ログインも同じ OAuth をアプリ内のブラウザで開くので、アプリ用のクライアント ID は要らない
+   （[apps/mobile/README.md](../../mobile/README.md) の「Google でログイン」）
 
 ### 3. Supabase の Redirect URLs を設定（本番環境）
 
