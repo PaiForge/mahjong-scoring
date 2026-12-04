@@ -1,7 +1,7 @@
 # apps/mobile
 
-web と同じ画面をネイティブで出す Expo アプリ。リポジトリ全体の規約（用語・i18n・
-`packages/features`・コミット）はルートの `CLAUDE.md`。ここにはアプリだけの規約を置く。
+web と同じ画面をネイティブで出す Expo アプリ。リポジトリ全体の規約（用語・Git の運用）は
+ルートの `CLAUDE.md`、辞書は `packages/messages/CLAUDE.md`、共有ロジックは `packages/features/CLAUDE.md`。ここにはアプリだけの規約を置く。
 開発環境の作り方・EAS の環境変数・TestFlight・Apple / Google でログインの設定は `README.md`。
 
 ## 方針

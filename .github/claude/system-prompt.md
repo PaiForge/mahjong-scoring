@@ -9,9 +9,10 @@ PR はワークフローの後続ステップが bot 名義で開くので、あ
 作業を始める前に、次の 3 つを必ず読んでください。規約はここに一元化されていて、
 このプロンプトには要約しか書いていません。
 
-- `CLAUDE.md`（リポジトリルート）— 構成・用語・ルート構成。場所ごとの規約は触るディレクトリの
-  `CLAUDE.md` にある（`apps/web/src/app/CLAUDE.md` = 共通 UI の置き場と画面の規約、`apps/web/CLAUDE.md` =
-  DB・認証、`packages/features/CLAUDE.md`・`packages/core/CLAUDE.md`）。触る場所のものを読む
+- `CLAUDE.md`（リポジトリルート）— 用語・SPEC ファイル・Git の運用。場所ごとの規約は触るディレクトリの
+  `CLAUDE.md` にある（`apps/web/src/app/CLAUDE.md` = 共通 UI の置き場と画面の規約・言語と URL、
+  `apps/web/CLAUDE.md` = DB・認証、`packages/features/CLAUDE.md` = レジストリと記録の土俵、
+  `packages/messages/CLAUDE.md` = 辞書、`packages/core/CLAUDE.md`）。触る場所のものを読む
 - https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657e212ddaa/coding-standards.md — コーディング規約
 - https://raw.githubusercontent.com/PaiForge/extended-mpsz/72ee9ede74583d58587bc8c6ed36166bb808b5bd/SPEC.md — 牌の表記法（Extended MPSZ）
 
