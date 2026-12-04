@@ -43,6 +43,21 @@ const MOBILE_LOCALE_IMPORT_BANS = [
 ];
 
 /**
+ * アプリ（apps/mobile/src）で、web 専用の牌の部品を使わせないための import の禁止
+ *
+ * `@pai-forge/mahjong-react-ui` の `Furo` / `HaiBack` / `Tehai` は `div` と Tailwind の
+ * クラスで描く web 専用の実装で、ネイティブでは描けない（型も web のテストも通る）。
+ */
+const MOBILE_WEB_ONLY_IMPORT_BANS = [
+  {
+    name: "@pai-forge/mahjong-react-ui",
+    importNames: ["Furo", "HaiBack", "Tehai"],
+    message:
+      "Furo / HaiBack / Tehai は web 専用の実装でネイティブでは描けない。牌は components/locale-hai の LocaleHai、副露は board/furo-tiles の FuroTiles で描く",
+  },
+];
+
+/**
  * アプリ（apps/mobile/src）で、振動を出す場所を lib/haptics.ts だけに絞るための import の禁止
  *
  * 画面が expo-haptics を直接呼ぶと、同じ出来事が画面によって違う感触になり、設定の
@@ -338,6 +353,7 @@ export default [
     //   英語の端末に日本語が出る
     // テスト（*.test.ts）は辞書の中身を ja / en と突き合わせるために直接読むので除く
     // （Node で走り、画面を描かない）。
+    // web 専用の牌の部品（理由は MOBILE_WEB_ONLY_IMPORT_BANS）と、
     // 振動（触覚フィードバック）の import の禁止も同じ項目に載せる（理由は
     // MOBILE_HAPTICS_IMPORT_BANS）。振動を出す lib/haptics.ts だけはこの項目から外し、
     // 下の項目で言語の禁止だけを掛け直す。
@@ -354,7 +370,11 @@ export default [
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
-          paths: [...MOBILE_LOCALE_IMPORT_BANS, ...MOBILE_HAPTICS_IMPORT_BANS],
+          paths: [
+            ...MOBILE_LOCALE_IMPORT_BANS,
+            ...MOBILE_WEB_ONLY_IMPORT_BANS,
+            ...MOBILE_HAPTICS_IMPORT_BANS,
+          ],
         },
       ],
     },
@@ -366,7 +386,9 @@ export default [
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { paths: MOBILE_LOCALE_IMPORT_BANS },
+        {
+          paths: [...MOBILE_LOCALE_IMPORT_BANS, ...MOBILE_WEB_ONLY_IMPORT_BANS],
+        },
       ],
     },
   },
