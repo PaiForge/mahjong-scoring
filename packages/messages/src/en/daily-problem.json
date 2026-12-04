@@ -2,7 +2,7 @@
   "title": "Daily problem",
   "meta": {
     "title": "Daily problem",
-    "description": "One riichi mahjong scoring question a day, the same for everyone. Read the winning hand and the situation, then answer the han, fu and points."
+    "description": "One riichi mahjong scoring question a day, the same for everyone. A new one starts at midnight Japan time (JST). Read the winning hand and the situation, then answer the han, fu and points."
   },
   "card": {
     "start": "Solve",
@@ -24,7 +24,7 @@
   },
   "save": {
     "failed": "Your answer could not be saved. You can retry saving your first answer.",
-    "staleDay": "The day has changed or this problem is no longer available. This answer was not recorded.",
+    "staleDay": "The day has changed or this problem is no longer available. This answer was not recorded. A new problem starts every day at midnight Japan time (JST).",
     "anonymous": "Your answer was not recorded because you are not signed in.",
     "blocked": "This account cannot record an answer.",
     "invalidDetail": "Your answer could not be saved. This answer was not recorded.",
