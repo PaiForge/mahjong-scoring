@@ -47,6 +47,10 @@ interface LinkRowProps {
  * 太枠 + ハードシャドウは「押して始める面」の記号なので、見に行くだけの導線は
  * カードにせずこれを使う。押せることは行の形（右端の矢印と押したときの地の色）
  * で示し、題名は地の文と同じ濃さにする（`linkStyles.rowTitle`）。
+ *
+ * 左右の部品（アイコン・済みの印・矢印）は行の高さの中央に置く。web は題名の
+ * 1 行目にそろえるが、説明が付いて行が高くなると矢印が上に浮いて見えるため、
+ * iOS の一覧（設定アプリ等）と同じ中央揃えにする。
  */
 export function LinkRow({
   onPress,
@@ -142,7 +146,7 @@ export function LinkRowList({
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 8,
