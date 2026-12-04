@@ -34,8 +34,14 @@ export const supabase: SupabaseClient | undefined = config
         storage: sessionStorage,
         autoRefreshToken: true,
         persistSession: true,
-        // ログインの結果を URL で受け取る経路（OAuth）はまだ無い
+        // URL からセッションを読むのはブラウザの仕組みで、アプリには無い。Google の
+        // ログインの戻りは `google-sign-in.ts` が自分で読む
         detectSessionInUrl: false,
+        // Google のログインはアプリのスキームへ戻ってくる。そこで読み取れるのは PKCE の
+        // 1 度きりの `code` だけで、トークンを URL に載せて返す既定の方式（implicit）は
+        // 使わない。交換に要る検証用の値（code verifier）は、交換が済むまでセッションと
+        // 同じ保存先に置かれる。パスワードと Apple の ID トークンでのログインには影響しない
+        flowType: "pkce",
       },
     })
   : undefined;

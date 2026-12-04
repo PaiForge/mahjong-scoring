@@ -27,10 +27,9 @@ type ExternalSignInResult = "signedIn" | "canceled" | "networkError" | "failed";
  *   文言・色・ロゴは Apple の決まり（Human Interface Guidelines）で、独自の
  *   ボタンに描き直さない。上に置く（App Store の審査ガイドライン 4.8 は、Google 等の
  *   ログインを出すアプリに Apple のログインも同等の選択肢として求める）
- * - Google — クライアント ID を入れたビルドだけ（`GOOGLE_SIGN_IN_AVAILABLE`）。
- *   Google のブランドの決まりに沿い、白地・枠・色付きの「G」・「Google でログイン」の
- *   文言にする。部品の `GoogleSigninButton` は文言が英語の "Sign in" だけで、
- *   「Google で登録」を出せないので使わない
+ * - Google — ビルドの変数で出すと決めたビルドだけ（`GOOGLE_SIGN_IN_AVAILABLE`）。
+ *   押すとアプリ内のブラウザが開く。Google のブランドの決まりに沿い、白地・枠・
+ *   色付きの「G」・「Google でログイン」の文言にする
  *
  * ログインできたら、ユーザー名をまだ決めていなければユーザー名の設定へ、
  * 決めていれば元の画面へ戻る（メールのログインと同じ）。1 つを押している間は

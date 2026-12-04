@@ -1,0 +1,41 @@
+# Google でログイン: ログイン画面に「Google でログイン」が出て、押すと iOS がアプリ内の
+# ブラウザを開く確認（「…サインインしようとしています」）を出し、キャンセルすると何も
+# 出ずにログイン画面のまま。
+#
+# ボタンはビルドの変数に google があるビルドだけが出すので、先にその変数を付けてビルドする:
+#
+#   EXPO_PUBLIC_OAUTH_PROVIDERS=google pnpm --filter @mahjong-scoring/mobile sim:release
+#
+# Google の画面から先（アカウントの選択・戻ってきてのログイン）は本物の Google の認証情報が
+# 要るので、ここでは確かめない（README.md「Google でログイン」の「確かめること」）。
+appId: help.mahjong.score
+---
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-google"
+    timeout: 10000
+- takeScreenshot: google-sign-in
+- tapOn:
+    id: "sign-in-google"
+# iOS（ASWebAuthenticationSession）の確認。ブラウザを開く前に必ず出る
+- extendedWaitUntil:
+    visible:
+      text: "Cancel|キャンセル"
+    timeout: 10000
+- takeScreenshot: google-sign-in-consent
+- tapOn:
+    text: "Cancel|キャンセル"
+# 閉じたことは失敗として伝えない。ボタンは押せる状態に戻る
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-google"
+    timeout: 10000
+- assertNotVisible: "認証に失敗しました.*"
+- takeScreenshot: google-sign-in-canceled

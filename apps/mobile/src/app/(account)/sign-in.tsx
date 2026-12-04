@@ -160,7 +160,7 @@ export default function SignInScreen() {
           </TextLink>
         </View>
       </View>
-      {/* Google のクライアント ID を入れていないビルドは Google のログインを出せない。
+      {/* Google のログインを出さないビルド（ビルドの変数に google が無い）のための案内。
           web で Google だけを使ってきた人も、パスワードを足せば同じアカウントに入れる */}
       {!GOOGLE_SIGN_IN_AVAILABLE && (
         <Text style={styles.hint}>{t("googleAccountHint")}</Text>
