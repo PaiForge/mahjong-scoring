@@ -1,7 +1,7 @@
 # apps/web/src/app — 画面の規約
 
-web の App Router 配下だけに関わる規約。用語・ルート構成・バリアント・黒帯への道などの
-アプリ全体の方針はルートの `CLAUDE.md`、DB・認証・Supabase・デプロイは `apps/web/CLAUDE.md`。
+web の App Router 配下だけに関わる規約。用語はルートの `CLAUDE.md`、バリアント・記録の土俵・
+行程は `packages/features/CLAUDE.md`、DB・認証・Supabase・デプロイは `apps/web/CLAUDE.md`。
 
 ## コロケーション
 
@@ -199,7 +199,7 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 
 ## 文言
 
-UI に日本語をベタ書きしない。辞書は `packages/messages/src/ja/<名前空間>.json`
+UI に日本語をベタ書きしない（JSX への直書きは ESLint の `local/no-japanese-in-jsx` が弾く）。辞書は `packages/messages/src/ja/<名前空間>.json`
 （規約は `packages/messages/CLAUDE.md`）。`next start` の HTML をボタンの文言で grep しても描画の確認に
 ならない — クライアント用の名前空間の辞書が全ページの RSC ペイロードに丸ごと載る
 （`src/i18n/client-messages.ts`）ため、どのページでも当たる。描画の有無は ICU の引数が埋まった形
@@ -213,7 +213,7 @@ UI に日本語をベタ書きしない。辞書は `packages/messages/src/ja/<�
   他の `/en/...` は proxy が 404 + noindex を返す。page / layout の入口は
   `prepareRouteLocale(params, path)` で言語を確定させる（未公開なら 404）
 - リンク・hreflang・sitemap・言語切替は公開状態の表から組む（`localizedHref` / `resolvePublishedHref`）。
-  `/en` を手で付けない
+  `/en` を手で付けない（ESLint の `local/no-hand-written-locale-prefix` が弾く）
 
 ## Feature Documentation
 
