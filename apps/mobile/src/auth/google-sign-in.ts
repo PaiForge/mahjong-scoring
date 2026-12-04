@@ -1,104 +1,114 @@
 import { Platform } from "react-native";
-import {
-  GoogleSignin,
-  isErrorWithCode,
-  isSuccessResponse,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 
 import { isAuthNetworkError } from "./auth-error-status";
-import { resolveGoogleSignInConfig } from "./google-sign-in-config";
+import { isGoogleSignInOffered, parseOAuthRedirect } from "./oauth-providers";
 import { supabase } from "./supabase-client";
 
 /**
  * Google でのログインの結果
  *
  * - `signedIn` — ログインした（初めての Google アカウントなら、このときアカウントができる）
- * - `canceled` — 本人が Google の画面を閉じた。何も伝えない
+ * - `canceled` — 本人がブラウザを閉じた。何も伝えない
  * - `networkError` — 認証サーバーに届かなかった
- * - `failed` — それ以外の失敗（Android で Google Play 開発者サービスが無い端末を含む）
+ * - `failed` — それ以外の失敗（Google の画面で断った・戻り先が Supabase の許可リストに無い等）
  */
 export type GoogleSignInResult =
   "signedIn" | "canceled" | "networkError" | "failed";
 
 /**
- * このビルドと端末で使う Google のクライアント ID
- *
- * EAS の環境変数（`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`・`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`）から
- * 決める。iOS の URL スキームは `app.config.ts` が同じ変数から Info.plist に足す。
- */
-const config = resolveGoogleSignInConfig({
-  platform: Platform.OS,
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
-
-/**
- * この端末で Google のネイティブのログインを出せるか
+ * この端末で Google のログインを出せるか
  * Googleログイン可否
  *
- * クライアント ID が無いビルド・Supabase の接続先が無いビルド・画面確認用の web 版では
+ * ビルドの変数 `EXPO_PUBLIC_OAUTH_PROVIDERS` に `google` があるビルドだけ
+ * （`isGoogleSignInOffered`）。Supabase の接続先が無いビルドと画面確認用の web 版では
  * 出さない。
  */
 export const GOOGLE_SIGN_IN_AVAILABLE: boolean =
-  config !== undefined && supabase !== undefined;
-
-let configured = false;
+  supabase !== undefined &&
+  isGoogleSignInOffered({
+    setting: process.env.EXPO_PUBLIC_OAUTH_PROVIDERS,
+    platform: Platform.OS,
+  });
 
 /**
- * Google のネイティブのログインでログイン（初めてなら登録）する
+ * Google のログインの後に Supabase がブラウザを戻す先
+ * OAuthの戻り先
+ *
+ * ビルドでは `mahjong-scoring://auth-callback`（スキームは `app.json` の `scheme`）。
+ * Supabase は許可リスト（Authentication > URL Configuration > Redirect URLs。ローカルは
+ * `apps/web/supabase/config.toml` の `additional_redirect_urls`）にある URL にしか
+ * 戻さないので、この URL をそのまま載せておく。無いと Supabase は web のサイトへ戻し、
+ * アプリのブラウザは閉じない。
+ */
+export const OAUTH_REDIRECT_URL = Linking.createURL("auth-callback");
+
+/**
+ * Google でログイン（初めてなら登録）する
  * Googleログイン
  *
- * Google の ID トークンを Supabase に渡してセッションを作る（`signInWithIdToken`。
- * web の「Google でログイン」と同じ Supabase の Google プロバイダなので、web で Google を
- * 使ってきた人は同じアカウントに入る）。
+ * Supabase の OAuth のページをアプリ内のブラウザ（iOS は ASWebAuthenticationSession、
+ * Android は Custom Tabs）で開き、PKCE で受け取る。Supabase は 1 度きりの `code` を
+ * 付けて {@link OAUTH_REDIRECT_URL} へ戻し、それをここでセッションに交換する。
  *
- * nonce は渡さない。この部品の無料版は nonce を指定できず、iOS の Google の SDK は
- * 自分で作った nonce を ID トークンに入れるため、Supabase の Google プロバイダは
- * nonce の照合を切っておく（`skip_nonce_check`。設定は `apps/mobile/README.md`
- * 「Google でログイン」）。ID トークンの署名・発行先（`aud` がこちらのクライアント ID か）・
- * 期限の検証は Supabase が行う。
+ * @design Google のネイティブの SDK ではなく、ブラウザ経由の OAuth にする
  *
- * ID トークンを得たら Google 側のログイン状態はすぐ捨てる（`signOut`）。アプリが Google の
- * API を呼ぶことは無く、残すと次に押したとき（Android）アカウントの選択を出さずに同じ
- * アカウントで入ってしまい、別のアカウントに切り替えられない。
+ * アプリは Google のクライアント ID を持たない。使うのは Supabase に web 用として
+ * 設定済みの Google プロバイダそのものなので、web で Google を使ってきた人は同じ
+ * アカウントに入る。
  *
- * 求めるのは既定の範囲（メールアドレスと基本のプロフィール）だけ。
+ * 以前はネイティブの SDK（`@react-native-google-signin/google-signin`）で ID トークンを
+ * 取って `signInWithIdToken` に渡していた。その形は、端末の種類ごとのクライアント ID を
+ * ビルドに入れ、iOS の URL スキームを Info.plist に足し、Supabase 側で iOS の
+ * クライアント ID を並べたうえ nonce の照合を切る（SDK の無料版は自分の nonce を
+ * 渡せない）必要があった。設定が 1 つ欠けるとボタンが出ないか押して失敗し、ストアの
+ * ビルドでしか確かめられない。ブラウザ経由はアカウントの選択がシートではなくブラウザに
+ * なる代わりに、端末側の設定がビルドの変数 1 つと戻り先 1 つで済み、nonce の照合を
+ * 切らずに済む。
+ *
+ * アカウントの選択を毎回出す（`prompt=select_account`）。ブラウザには Google の
+ * ログイン状態が残るので、出さないと 2 回目からは前と同じアカウントでそのまま入り、
+ * 別のアカウントに切り替えられない。
+ *
+ * 求めるのは Supabase の既定の範囲（メールアドレスと基本のプロフィール）だけ。
  */
 export async function signInWithGoogle(): Promise<GoogleSignInResult> {
-  if (!supabase || !config) return "failed";
-  if (!configured) {
-    GoogleSignin.configure({
-      webClientId: config.webClientId,
-      iosClientId: config.iosClientId,
-    });
-    configured = true;
-  }
+  if (!supabase || !GOOGLE_SIGN_IN_AVAILABLE) return "failed";
 
-  let idToken: string | null;
+  // ブラウザで開く URL を組むだけで、通信はしない（PKCE の検証用の値を保存する）
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: OAUTH_REDIRECT_URL,
+      skipBrowserRedirect: true,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) return "failed";
+
+  let result: WebBrowser.WebBrowserAuthSessionResult;
   try {
-    if (Platform.OS === "android")
-      await GoogleSignin.hasPlayServices({
-        showPlayServicesUpdateDialog: true,
-      });
-    const response = await GoogleSignin.signIn();
-    if (!isSuccessResponse(response)) return "canceled";
-    idToken = response.data.idToken;
-  } catch (error) {
-    return isErrorWithCode(error) &&
-      error.code === statusCodes.SIGN_IN_CANCELLED
+    result = await WebBrowser.openAuthSessionAsync(
+      data.url,
+      OAUTH_REDIRECT_URL,
+    );
+  } catch {
+    return "failed";
+  }
+  if (result.type !== "success")
+    return result.type === "cancel" || result.type === "dismiss"
       ? "canceled"
       : "failed";
-  } finally {
-    void GoogleSignin.signOut().catch(() => undefined);
-  }
-  if (!idToken) return "failed";
 
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: "google",
-    token: idToken,
-  });
-  if (error || !data.user)
-    return isAuthNetworkError(error?.status) ? "networkError" : "failed";
+  const redirect = parseOAuthRedirect(result.url);
+  if (redirect.kind === "error") return "failed";
+
+  const { data: exchanged, error: exchangeError } =
+    await supabase.auth.exchangeCodeForSession(redirect.code);
+  if (exchangeError || !exchanged.user)
+    return isAuthNetworkError(exchangeError?.status)
+      ? "networkError"
+      : "failed";
   return "signedIn";
 }

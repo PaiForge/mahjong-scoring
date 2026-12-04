@@ -116,6 +116,12 @@ export default function RootLayout() {
                   gestureEnabled: false,
                 }}
               />
+              {/* Google のログインの戻り先（Android だけが通る）。何も描かずにすぐ戻るので、
+                  ヘッダーも動きも出さない */}
+              <Stack.Screen
+                name="auth-callback"
+                options={{ headerShown: false, animation: "none" }}
+              />
             </Stack>
           </TermSheetProvider>
         </TileImageProvider>
