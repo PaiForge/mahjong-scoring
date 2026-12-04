@@ -27,9 +27,10 @@ MAESTRO_LOCALE=en pnpm --filter @mahjong-scoring/mobile maestro english-smoke
 
 - `english-smoke` — 英語の端末でゲストのホーム（"What to do next"）・練習一覧 → 雀頭の符の説明 →
   トレーニングの盤面で 1 問・レッスン 1 章、起動し直して `bob@` でマイページ → Pro プラン（"Pro plan"・
-  "Restore Purchases"）→ 設定を開き、英語の辞書の文言で確かめて `01-home` … `08-settings` を撮る。
-  プラン画面と設定は日本語の文字（かな・カナ・漢字・和文の句読点と括弧）が見えないことまで確かめる
-  （広告の行と牌の読み上げは辞書の外なので、他の画面では見ない。PNG を目で見る）。`MAESTRO_LOCALE=en`
+  "Restore Purchases"）→ 設定 → 通知（日時と期限に "JST" が付く）を開き、英語の辞書の文言で確かめて
+  `01-home` … `09-notifications` を撮る。プラン画面と設定は日本語の文字（かな・カナ・漢字・和文の
+  句読点と括弧）が見えないことまで確かめる（広告の行・牌の読み上げ・運営が書く通知のタイトルは辞書の
+  外なので、他の画面では見ない。PNG を目で見る）。`MAESTRO_LOCALE=en`
 - `store-screenshots` — App Store のスクリーンショットの 8 画面を撮る。下の「ストア用の撮影」
 
 ## ストア用の撮影（`store-screenshots`）
