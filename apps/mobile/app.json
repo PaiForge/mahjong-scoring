@@ -97,6 +97,7 @@
       "expo-apple-authentication",
       "expo-iap",
       "expo-status-bar",
+      "expo-web-browser",
       [
         "expo-localization",
         {
