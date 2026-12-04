@@ -76,39 +76,39 @@ export const OAUTH_REDIRECT_URL = Linking.createURL("auth-callback");
 export async function signInWithGoogle(): Promise<GoogleSignInResult> {
   if (!supabase || !GOOGLE_SIGN_IN_AVAILABLE) return "failed";
 
-  // ブラウザで開く URL を組むだけで、通信はしない（PKCE の検証用の値を保存する）
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: OAUTH_REDIRECT_URL,
-      skipBrowserRedirect: true,
-      queryParams: { prompt: "select_account" },
-    },
-  });
-  if (error || !data.url) return "failed";
-
-  let result: WebBrowser.WebBrowserAuthSessionResult;
+  // 例外を外へ出さない。出すと、押した画面のボタンが「ログイン中…」のまま戻らない
   try {
-    result = await WebBrowser.openAuthSessionAsync(
+    // ブラウザで開く URL を組むだけで、通信はしない（PKCE の検証用の値を保存する）
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: OAUTH_REDIRECT_URL,
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (error || !data.url) return "failed";
+
+    const result = await WebBrowser.openAuthSessionAsync(
       data.url,
       OAUTH_REDIRECT_URL,
     );
+    if (result.type !== "success")
+      return result.type === "cancel" || result.type === "dismiss"
+        ? "canceled"
+        : "failed";
+
+    const redirect = parseOAuthRedirect(result.url);
+    if (redirect.kind === "error") return "failed";
+
+    const { data: exchanged, error: exchangeError } =
+      await supabase.auth.exchangeCodeForSession(redirect.code);
+    if (exchangeError || !exchanged.user)
+      return isAuthNetworkError(exchangeError?.status)
+        ? "networkError"
+        : "failed";
+    return "signedIn";
   } catch {
     return "failed";
   }
-  if (result.type !== "success")
-    return result.type === "cancel" || result.type === "dismiss"
-      ? "canceled"
-      : "failed";
-
-  const redirect = parseOAuthRedirect(result.url);
-  if (redirect.kind === "error") return "failed";
-
-  const { data: exchanged, error: exchangeError } =
-    await supabase.auth.exchangeCodeForSession(redirect.code);
-  if (exchangeError || !exchanged.user)
-    return isAuthNetworkError(exchangeError?.status)
-      ? "networkError"
-      : "failed";
-  return "signedIn";
 }
