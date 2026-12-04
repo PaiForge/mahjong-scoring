@@ -340,3 +340,22 @@ packages/features / core を共有し、アプリ側は画面と RN の部品だ
   確かめてから操作する（`sim-release.sh` がローカル向けに行うのと同じ検査）
 - TestFlight はスキル `ship-to-testflight`（`scripts/testflight.sh` で投入し、`testflight-status.sh` で
   見届ける）。EAS 側の設定は `README.md` の「TestFlight に出す」
+
+## リリースとタグ
+
+ストアに出す版ごとに注記付きタグ `mobile@<version>` を、その版のビルドを作ったコミットに付ける
+（`<version>` は `app.json` の `expo.version`。番号の上げ方・付け方・注記の書式・過去の版の引き方は
+`README.md`「バージョンとタグ」）。タグを付けるのはこのアプリだけで、web はコミット SHA がそのまま版、
+`packages/*` は publish せず `version` も触らない（Changesets 等のツールは入れない）。iOS と Android は
+同じ番号の系列を共有し、1 つの番号 = 1 つのコミット（使い回さない）。ビルド番号は EAS が持ち、タグに載せない。
+
+次の場面では、自分から「タグを付けるべきか」を確かめる。付けるときは、コマンドと対象のコミットを
+見せてユーザーに 1 回だけ確認する。
+
+1. TestFlight / ストアへの提出が終わったとき（スキル `ship-to-testflight` の最後）
+2. `app.json` の `version` を上げるとき。前の番号に `mobile@<前の番号>` が無ければ付け忘れを指摘する
+3. ユーザーが「リリースした」「審査に出した」「審査が通った」と言ったとき
+4. 不具合が「どの版から入ったか」を引くとき（`git log mobile@1.0.0..mobile@1.1.0 -- apps/mobile packages`）
+
+タグの push・付け替え・削除は、push と同じく明示的な許可を取る。クラウドセッションでタグの push が
+拒否されたら回避せず、ユーザーが手元で打つコマンドを示して止まる。

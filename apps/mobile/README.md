@@ -211,7 +211,7 @@ uv run scripts/asc.py audit
 
 ストアに出した版は、Git の注記付きタグ `mobile@<version>` で記録する。`<version>` は `app.json` の
 `expo.version`（ストアに出る番号）。タグを付けるのはこのアプリだけ（方針の要点とエージェントが
-タグを確かめる場面はルートの `CLAUDE.md`「リリースとバージョン（タグ）」）。
+タグを確かめる場面は `CLAUDE.md`「リリースとタグ」）。
 
 ### 番号の決め方
 

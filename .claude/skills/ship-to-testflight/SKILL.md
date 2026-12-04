@@ -61,8 +61,8 @@ cd apps/mobile && scripts/testflight-status.sh <ビルド ID>
 
 ## 4. タグを確かめる
 
-`submission=FINISHED` を報告したら、続けてこの版のタグを確かめる（方針はルートの `CLAUDE.md`
-「リリースとバージョン（タグ）」、手順は `apps/mobile/README.md`「バージョンとタグ」）。
+`submission=FINISHED` を報告したら、続けてこの版のタグを確かめる（方針は `apps/mobile/CLAUDE.md`
+「リリースとタグ」、手順は `apps/mobile/README.md`「バージョンとタグ」）。
 
 ```bash
 cd apps/mobile && npx eas-cli build:view <ビルド ID> --json   # appVersion・appBuildVersion・gitCommitHash
