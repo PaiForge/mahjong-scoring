@@ -77,5 +77,5 @@ git tag -l "mobile@<appVersion>"
 
 ## やらないこと
 
-- 出来たビルドで本番の登録・ログイン・記録を試すこと（`apps/mobile/CLAUDE.md` の「確かめ方」）
+- 出来たビルドで本番の登録・ログイン・記録を試すこと（`apps/mobile/CLAUDE.md` の冒頭。確かめ方の手順はスキル `mobile-verification`）
 - App Store の審査への提出。TestFlight までで止める

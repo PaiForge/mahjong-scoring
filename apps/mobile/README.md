@@ -48,7 +48,7 @@ expo-router が `apps/mobile/app` を探し、アプリのコードが 1 行も�
 ### iOS シミュレーターと Maestro を入れる
 
 アプリの見た目と動きは iOS シミュレーターの Release ビルド（`pnpm --filter @mahjong-scoring/mobile sim:release`）
-で確かめ、操作と撮影は Maestro（`.maestro/` のフロー）で流す（[CLAUDE.md](./CLAUDE.md)「確かめ方」）。
+で確かめ、操作と撮影は Maestro（`.maestro/` のフロー）で流す（手順はスキル [mobile-verification](../../.claude/skills/mobile-verification/SKILL.md)）。
 どちらも Mac に一度入れれば済むが、Xcode を入れただけでは使えない。
 
 なぜ要るか:

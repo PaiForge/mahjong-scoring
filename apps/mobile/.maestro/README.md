@@ -1,6 +1,6 @@
 # Maestro フロー
 
-操作と撮影のフロー。流し方・`testID` の引き方・Android の注意は `apps/mobile/CLAUDE.md`「確かめ方」。
+操作と撮影のフロー。流し方・`testID` の引き方・Android の注意はスキル `mobile-verification`（`.claude/skills/mobile-verification/SKILL.md`）。
 画面を変えたら該当のフローを流し、無ければここに足して、この一覧にも 1 行書く。
 
 ## 端末の言語（`MAESTRO_LOCALE`）
