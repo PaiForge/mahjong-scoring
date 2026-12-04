@@ -21,7 +21,7 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
 `globals.css` と同じ値）、線と影の規則（フラット）、緑の塗り = 押して始める面の記号だけ。
 
 - 画面の枠は `Screen`（OS のヘッダーを載せる）。画面は `Screen` の props だけを渡し、`Stack.*` を直接
-  書かない。主操作は下端に固定する（`footer`）。サーバーの値を出す画面は `usePullToRefresh` で読み直しを登録する
+  書かない（lint が強制）。主操作は下端に固定する（`footer`）。サーバーの値を出す画面は `usePullToRefresh` で読み直しを登録する
 - アイコンは `SymbolIcon`（iOS は SF Symbols、Android は Material Symbols）。盤面とボタンの中の記号は
   SVG（`components/icons/icons.tsx`）
 - リンクは下線を引かない（`lib/link-styles.ts`・`InlineLink`）

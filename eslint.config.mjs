@@ -200,12 +200,49 @@ const noJapaneseInJsx = {
   },
 };
 
+/**
+ * アプリの画面に `Stack.*`（expo-router のスタックの要素）を直接書かせない
+ *
+ * 画面の枠（OS のヘッダー・戻る / ×・ヘッダーのボタン）は `Screen`
+ * （`apps/mobile/src/components/screen.tsx`）が載せ、画面は `Screen` の props だけを渡す。
+ * 呼び出しが多く、画面ごとに `Stack.Screen` 等を書くと余白・戻り先・testID の決まりが散る。
+ * `Screen` 自身とスタックを組む `_layout.tsx` は、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noDirectStackElement = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      stackElement:
+        "画面に Stack.* を直接書かない。見出し・戻る・ヘッダーのボタン・下端の主操作は Screen（components/screen.tsx）の props で渡す",
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        let object = node.name;
+        while (object.type === "JSXMemberExpression") object = object.object;
+        if (
+          node.name.type === "JSXMemberExpression" &&
+          object.type === "JSXIdentifier" &&
+          object.name === "Stack"
+        ) {
+          context.report({ node, messageId: "stackElement" });
+        }
+      },
+    };
+  },
+};
+
 /** CLAUDE.md の規約のうち、機械で確かめられるものを規則にしたもの */
 const localPlugin = {
   rules: {
     "no-spec-file-reference": noSpecFileReference,
     "no-hand-written-locale-prefix": noHandWrittenLocalePrefix,
     "no-japanese-in-jsx": noJapaneseInJsx,
+    "no-direct-stack-element": noDirectStackElement,
   },
 };
 
@@ -236,6 +273,15 @@ export default [
       "**/__tests__/**",
     ],
     rules: { "local/no-japanese-in-jsx": "error" },
+  },
+  {
+    files: ["apps/mobile/src/**/*.tsx"],
+    ignores: [
+      "apps/mobile/src/**/_layout.tsx",
+      "apps/mobile/src/components/screen.tsx",
+      "**/*.test.tsx",
+    ],
+    rules: { "local/no-direct-stack-element": "error" },
   },
   ...baseConfig,
   ...nextJsConfig.map(scopeTo("apps/web")),
