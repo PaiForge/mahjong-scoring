@@ -20,6 +20,10 @@
 汚さないよう `<一時ディレクトリ>/dedupe-nightly-<ルートの sha1 先頭 12 桁>.json` に置く。
 `preflight` が作り、`measure`・`budget`・`record-run`・`render pr` が読む。
 
+手動実行（対話でスキルを使う回）も同じ記録を残す。`preflight --manual` は作業ブランチの上で
+動き、`record-run --mode manual` で 1 行追記する。手動でも記録するのは、手で直した回が推移表から
+抜けると、残件の減り方を夜間と同じ物差しで追えなくなるため。
+
 標準出力は指定が無ければ JSON。終了コードは 0 = 成功、1 = 環境・検証の失敗、
 2 = 使い方の誤り・許されない状態遷移。`--now ISO` は全コマンドで受け、時刻に依存する
 判定（全体走査の期日・経過分・runId）をテストで固定できるようにしている。
@@ -848,6 +852,27 @@ def decide_mode(pending: list, declined_streak: int, full_reasons: list, changed
 # ---------------------------------------------------------------- コマンド
 
 
+def manual_base_sha(ctx: Context, base_branch: str, current: str) -> str:
+    """手動実行の基点を確かめて、ベースブランチの先頭の SHA を返す。
+
+    手動の作業は作業ブランチ（worktree）の上で行うので、ベースブランチにいることは求めない。
+    代わりに、作業ブランチがベースの最新から切られ、台帳がまだベースと同じであることを
+    求める。突き合わせの R1 は「この台帳の `pr-open` はベースに届いた」とみなして `done` に
+    するので、作業ブランチで既に `pr-open` にした項目があると、未マージのものを採用と誤る。
+    """
+    proc = ctx.git("rev-parse", "--verify", "--quiet", f"refs/heads/{base_branch}^{{commit}}",
+                   check=False)
+    base_sha = proc.stdout.strip()
+    if proc.returncode != 0 or not base_sha:
+        raise EnvError(f"ベースブランチ {base_branch} が無い")
+    if not ctx.is_ancestor(base_sha):
+        raise EnvError(f"作業ブランチ {current} がベースブランチ {base_branch} の最新から切られていない")
+    if ctx.git("diff", "--quiet", base_sha, "HEAD", "--", ctx.rel("ledger.json"),
+               check=False).returncode != 0:
+        raise EnvError("作業ブランチの台帳がベースブランチと違う（preflight --manual は作業の最初に実行する）")
+    return base_sha
+
+
 def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
     config = ctx.config  # 読み込むと _config_raw も決まる
     errors = validate_config(ctx._config_raw, config) + validate_ledger(ctx.ledger)
@@ -855,11 +880,14 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
         raise EnvError("検証に失敗した: " + "; ".join(errors))
     base_branch = ctx.config["baseBranch"]
     current = ctx.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    if current != base_branch:
+    if not args.manual and current != base_branch:
         raise EnvError(f"ベースブランチ {base_branch} にいない（現在 {current}）")
     if ctx.git("status", "--porcelain").stdout.strip():
         raise EnvError("作業ツリーに未コミットの変更がある")
-    base_sha = ctx.git("rev-parse", "HEAD").stdout.strip()
+    if args.manual:
+        base_sha = manual_base_sha(ctx, base_branch, current)
+    else:
+        base_sha = ctx.git("rev-parse", "HEAD").stdout.strip()
     run_id = ctx.now.strftime("%Y-%m-%d")
     # preflight は新しい実行の始まりなので、古い実行状態の runId を引き継がない
     ctx._state = {"startedAt": iso(ctx.now), "runId": run_id}
@@ -882,11 +910,14 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
     ctx.changed_path.parent.mkdir(parents=True, exist_ok=True)
     ctx.changed_path.write_text("".join(f"{p}\n" for p in changed_list), encoding="utf-8")
 
+    # 手動では mode は参考情報で、作業を止める判断は人がする。ブランチは人が切ったもの
+    branch = current if args.manual else f"{ctx.config['branchPrefix']}{ctx.now.strftime('%Y%m%d')}"
     output = {
         "mode": mode,
         "reasons": reasons,
+        "manual": bool(args.manual),
         "runId": run_id,
-        "branch": f"{ctx.config['branchPrefix']}{ctx.now.strftime('%Y%m%d')}",
+        "branch": branch,
         "base": {"branch": base_branch, "sha": base_sha},
         "backlog": backlog_counts(ledger),
         "scan": {
@@ -907,6 +938,7 @@ def cmd_preflight(ctx: Context, args: argparse.Namespace) -> int:
         "baseBranch": base_branch,
         "baseSha": base_sha,
         "mode": mode,
+        "manual": bool(args.manual),
         "reasons": reasons,
         "scan": output["scan"],
         "reconcile": rec,
@@ -1404,11 +1436,14 @@ def cmd_record_run(ctx: Context, args: argparse.Namespace) -> int:
     scan_state = state.get("scan") or {}
     rec = state.get("reconcile") or {}
     jscpd = state.get("jscpd") or {}
+    # 手動の経過時間は承認待ちを含み、無人の実行と比べられないので記録しない
+    manual = bool(state.get("manual")) or args.mode == "manual"
+    timed = bool(state.get("startedAt")) and not manual
     row = {
         "runId": run_id,
         "mode": args.mode,
         "baseSha": base_sha,
-        "durationMin": elapsed_minutes(ctx, state) if state.get("startedAt") else None,
+        "durationMin": elapsed_minutes(ctx, state) if timed else None,
         "scan": {
             "mode": args.mode if args.mode in ("full", "incremental") else None,
             "changedFiles": scan_state.get("changedFiles", 0),
@@ -1465,6 +1500,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("preflight", parents=[common], help="突き合わせと実行の種類の決定")
     p.add_argument("--no-gh", action="store_true")
+    p.add_argument("--manual", action="store_true",
+                   help="手動実行。ベースの最新から切った作業ブランチの上で、作業の最初に実行する")
     p.set_defaults(func=cmd_preflight)
 
     p = sub.add_parser("list", parents=[common], help="項目の一覧")
