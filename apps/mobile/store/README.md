@@ -30,6 +30,12 @@ ASC にだけある素材はレビューも差分も残らない。ファイル�
   足してから貼る。アプリのホーム画面の名前（"Mahjong Scoring"）は `app.json` の `locales` が持ち、
   ASC の Name（"Riichi Mahjong Scoring"）とは別。ホーム画面は 12〜13 字で切れるので短くし、ストアの名前は
   web の英語の説明と同じ語にしてある
+- 主言語が日本語なら、English (U.K.) にも同じ素材を貼る（アプリ内課金も）。英国・フランス・
+  ドイツ・ブラジル・韓国などのストアが対応する英語は English (U.K.) で、English (U.S.) は
+  対応表に無い。どのローカライズにも当たらない国には主言語の素材が出るので、English (U.S.)
+  だけでは日本語のページが出るおそれがある
+  （[App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/)）。
+  主言語を English (U.S.) に変えれば要らない。どちらかが済んでいるかは `asc.py audit` が見る
 - キーワードはカンマ区切りで、カンマの後に空白を入れない（空白も字数に入る）。Name と Subtitle の
   語は ASC が検索に使うので、キーワードに重ねない（検査が Name の語を落とす）
 - アプリ内課金の表示名はプラン画面の商品名（辞書の `mobilePlan.offers.*.title`）と同じにする。

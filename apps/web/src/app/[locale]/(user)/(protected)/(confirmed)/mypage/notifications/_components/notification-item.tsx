@@ -18,7 +18,7 @@ import {
 } from "@/app/[locale]/(user)/_components/link-row";
 import type { NotificationListItem } from "@/lib/notifications/queries";
 import { dispatchNotificationsRead } from "@/lib/notifications/read-event";
-import { formatJstDateTime } from "@mahjong-scoring/features/jst";
+import { formatJstDateTimeWithZone } from "@mahjong-scoring/features/jst";
 
 import { markNotificationReadAction } from "../_actions/mark-read";
 import { notificationHref } from "@mahjong-scoring/features/notifications/link";
@@ -105,7 +105,7 @@ export function NotificationItem({ notification }: NotificationItemProps) {
         <span className="mt-0.5 block text-xs tabular-nums text-surface-400">
           {/* 相対表記（「3 日前」）にしない。サーバーで描いた文字列をそのまま
               出すので、クライアントの時計とのずれでハイドレーションが崩れない */}
-          {formatJstDateTime(notification.createdAt, locale)}
+          {formatJstDateTimeWithZone(notification.createdAt, locale)}
         </span>
       </span>
       {isUnread && (

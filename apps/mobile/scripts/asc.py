@@ -20,7 +20,18 @@ API でしか「未設定」と分からない。項目は Parqsee（同じチ�
 1.0 の提出で要ったものに、このアプリのアプリ内課金の分を足したもの。
 ロケールごとの項目（説明文・キーワード・サポート URL・アプリ内課金のローカライズ）は
 日本語（ja）と英語（en-US）の両方を見て、ロケールそのものが無いときも欠けとして出す
-（英語の素材は store/en-US/。ASC へ貼るのは別の承認で行う）。
+（英語の素材は store/en-US/。ASC へ貼るのは別の承認で行う）。アプリ内課金の
+ローカライズは承認済みの商品も見る（購入シートと領収書に出るため）。
+
+日本の外へ配信するための項目も見る（理由は `UK_ENGLISH_STOREFRONT_LOCALE` と
+`EXCLUDED_TERRITORIES` の注）:
+
+- 配信地域の国の一覧（3 文字の国コード）と、中国本土を外しているか
+- 各アプリ内課金の配信地域がアプリ本体の配信地域を覆っているか。商品の配信地域は
+  アプリと別の設定で、商品の無い国ではプラン画面の購入が失敗し、払えない回数制限だけが
+  残る
+- English (U.K.) を対応言語に持つストアフロント（英国・フランス・ドイツ・ブラジル・
+  韓国など）で英語の製品ページが出るか
 
 `audit` が見られないもの:
 
@@ -37,6 +48,8 @@ API でしか「未設定」と分からない。項目は Parqsee（同じチ�
   `reviewSubmissionItems` には商品との関連が無い。加えた後は Web の画面の
   App Review のページで確かめる
 - デモアカウントのパスワードは中身を出さない（入っているかどうかだけ）
+- EU のデジタルサービス法（DSA）のトレーダー申告は Web の画面（Business）で行い、
+  ここでは読まない。申告と確認が済んでいないアプリは EU のストアから外れる
 
 `get` / `patch` / `post` / `delete` は素の呼び出しで、状態コードと JSON の
 応答を出す。1 回きりの書き込み（価格・提出）は、本文をその場で書き、ここには
@@ -81,6 +94,20 @@ UNSUBMITTED_PRODUCT_IDS = {"help.mahjong.score.pro.pass30"}
 # 英語の端末のストアと購入シートにも英語を出すため、English (U.S.) も欠けとして数える。
 # 英語の素材は store/en-US/ にあり、ASC へ貼るのは別の承認で行う（store/README.md）
 REQUIRED_LOCALES = ("ja", "en-US")
+
+# English (U.K.) を対応言語に持つストアフロント（英国・フランス・ドイツ・ブラジル・
+# 韓国など）の表に English (U.S.) は無い。どのローカライズにも当たらない国では主言語の
+# 素材が出るので、主言語が日本語のままだとそれらの国に日本語の製品ページが出るおそれが
+# ある（「次に近いローカライズ」に en-US が選ばれるかは Apple の文書から決められない）。
+# 次のどちらかで英語にする: このロケールを足す（素材は store/en-US/ と同じ）か、
+# 主言語を en-US にする（en-US が過去の版で承認済みであること）。
+# https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations/
+UK_ENGLISH_STOREFRONT_LOCALE = "en-GB"
+
+# 配信地域に入れない国（3 文字の国コード）。中国本土は ICP 備案番号（ゲームなら
+# NPPA の承認番号も）が要り、中国本土の法人が無いと取れない
+# https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/
+EXCLUDED_TERRITORIES = {"CHN": "中国本土（ICP 備案番号が要る）"}
 
 # App Store Connect がバージョンの編集を許している状態。audit はこの 1 つを見る。
 # READY_FOR_REVIEW は、まだ送っていない下書きの提出に入っているバージョン
@@ -154,6 +181,51 @@ class Audit:
         print(f"note     {label} — {detail}")
 
 
+def territory_code(territory_availability: dict) -> str | None:
+    """territoryAvailability の国コード（`include=territory` の関連の id。`JPN` 等）"""
+    data = territory_availability.get("relationships", {}).get("territory", {}).get("data")
+    return data.get("id") if data else None
+
+
+def check_uk_english(a: Audit, label: str, primary_locale: str | None, locales: set[str]) -> None:
+    """English (U.K.) を対応言語に持つストアフロントで英語が出るか（`UK_ENGLISH_STOREFRONT_LOCALE` の注）"""
+    covered = primary_locale == "en-US" or UK_ENGLISH_STOREFRONT_LOCALE in locales
+    detail = f"primary {primary_locale}, locales {', '.join(sorted(locales))}"
+    if not covered:
+        detail += f" — {UK_ENGLISH_STOREFRONT_LOCALE} を足すか主言語を en-US にする"
+    a.check(label, covered, detail)
+
+
+def audit_iap_availability(a: Audit, iap: dict, app_territories: set[str]) -> None:
+    """アプリ内課金の配信地域がアプリ本体の配信地域を覆っているかを見る
+
+    商品の配信地域はアプリと別の設定（ASC の商品のページ > Availability）。アプリの
+    ある国に商品が無いと、プラン画面は価格の代わりに案内を出し、購入は失敗する
+    （iOS の回数制限は掛かったまま）。
+    """
+    product_id = iap["attributes"]["productId"]
+    status, body = call("GET", f"/v2/inAppPurchases/{iap['id']}/inAppPurchaseAvailability")
+    if status != 200 or not body or not body.get("data"):
+        a.check(f"{product_id} availability", False, f"配信地域が未設定か読めない（{status}）")
+        return
+    availability = body["data"]
+    a.note(
+        f"{product_id} available in new territories",
+        str(availability["attributes"].get("availableInNewTerritories")),
+    )
+    iap_territories = {
+        t["id"]
+        for t in get(f"/v1/inAppPurchaseAvailabilities/{availability['id']}/availableTerritories?limit=200")["data"]
+    }
+    missing = app_territories - iap_territories
+    a.check(
+        f"{product_id} territories cover the app",
+        not missing,
+        f"{len(iap_territories)} territories"
+        + (f"; not sold in {', '.join(sorted(missing))}" if missing else ""),
+    )
+
+
 def audit(version: str | None) -> int:
     a = Audit()
     app = get(f"/v1/apps?filter[bundleId]={BUNDLE_ID}")["data"][0]
@@ -168,6 +240,8 @@ def audit(version: str | None) -> int:
         a.check(f"server notifications [{field}]", aa.get(field) == NOTIFICATION_URL, str(aa.get(field)))
     for field in ("subscriptionStatusUrlVersion", "subscriptionStatusUrlVersionForSandbox"):
         a.check(f"server notifications [{field}]", aa.get(field) == "V2", str(aa.get(field)))
+    primary_locale = aa.get("primaryLocale")
+    a.note("primary locale", str(primary_locale))
 
     versions = get(f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS")
     candidates = [
@@ -247,6 +321,7 @@ def audit(version: str | None) -> int:
         if locale not in version_locales:
             for field in ("description", "keywords", "supportUrl"):
                 a.check(f"{field} [{locale}]", False, "バージョンにこのロケールが無い（素材は store/README.md）")
+    check_uk_english(a, "English for English (U.K.) storefronts", primary_locale, version_locales)
     for loc in version_locs:
         la = loc["attributes"]
         for field in ("description", "keywords", "supportUrl"):
@@ -264,20 +339,38 @@ def audit(version: str | None) -> int:
     status, prices = call("GET", f"/v1/apps/{app_id}/appPriceSchedule")
     a.check("price schedule", status == 200 and prices["data"] is not None)
     availability = get(f"/v1/apps/{app_id}/appAvailabilityV2")["data"]
-    territories = get(f"/v2/appAvailabilities/{availability['id']}/territoryAvailabilities?limit=200")["data"]
+    territories = get(
+        f"/v2/appAvailabilities/{availability['id']}/territoryAvailabilities?include=territory&limit=200"
+    )["data"]
     available = sum(1 for t in territories if t["attributes"]["available"])
     a.check("territories", available > 0, f"{available} of {len(territories)} available")
+    app_territories = {
+        code for t in territories if t["attributes"]["available"] and (code := territory_code(t)) is not None
+    }
+    # 国コードが読めないと、下の中国本土・アプリ内課金の突き合わせが空の集合で素通りする
+    a.check(
+        "territory codes readable",
+        len(app_territories) == available,
+        f"{len(app_territories)} of {available} available territories have a code",
+    )
+    unavailable = {code for t in territories if not t["attributes"]["available"] and (code := territory_code(t))}
+    # 多い側は数だけで分かるので、少ない側の国コードを並べる
+    a.note(
+        "available territories" if len(app_territories) <= len(unavailable) else "unavailable territories",
+        ", ".join(sorted(app_territories if len(app_territories) <= len(unavailable) else unavailable)) or "none",
+    )
+    for code, reason in EXCLUDED_TERRITORIES.items():
+        a.check(f"territory {code} excluded", code not in app_territories, reason)
 
     for iap in get(f"/v1/apps/{app_id}/inAppPurchasesV2?limit=200")["data"]:
         ia = iap["attributes"]
         a.note(f"in-app purchase {ia['productId']}", f"{ia['inAppPurchaseType']} {ia['state']}")
         if ia["productId"] in UNSUBMITTED_PRODUCT_IDS:
             continue
-        if ia["state"] in {"APPROVED", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}:
+        if ia["state"] in {"REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE"}:
             continue
-        a.check(f"{ia['productId']} ready to submit", ia["state"] == "READY_TO_SUBMIT", ia["state"])
-        # サーバーも家族共有の取引を記録しない（README「アプリ内課金」）
-        a.check(f"{ia['productId']} family sharing off", ia.get("familySharable") is not True, str(ia.get("familySharable")))
+        # 承認済みの商品も、配信地域とローカライズは見る（売る国・購入シートの言語に効く）
+        audit_iap_availability(a, iap, app_territories)
         locales = [
             loc["attributes"]["locale"]
             for loc in get(f"/v2/inAppPurchases/{iap['id']}/inAppPurchaseLocalizations")["data"]
@@ -285,6 +378,12 @@ def audit(version: str | None) -> int:
         # 表示名・説明は購入シートと領収書に出る。英語は store/en-US/iap/<Product ID>.json
         for locale in REQUIRED_LOCALES:
             a.check(f"{ia['productId']} localization [{locale}]", locale in locales, ", ".join(locales))
+        check_uk_english(a, f"{ia['productId']} English for English (U.K.) storefronts", primary_locale, set(locales))
+        if ia["state"] == "APPROVED":
+            continue
+        a.check(f"{ia['productId']} ready to submit", ia["state"] == "READY_TO_SUBMIT", ia["state"])
+        # サーバーも家族共有の取引を記録しない（README「アプリ内課金」）
+        a.check(f"{ia['productId']} family sharing off", ia.get("familySharable") is not True, str(ia.get("familySharable")))
         shot = get(f"/v2/inAppPurchases/{iap['id']}/appStoreReviewScreenshot")["data"]
         a.check(
             f"{ia['productId']} review screenshot",

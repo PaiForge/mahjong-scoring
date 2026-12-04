@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatJstDateLong,
   formatJstDateTime,
+  formatJstDateTimeWithZone,
   formatJstDayKeyLong,
   formatJstDayKeyMonthDay,
+  formatJstDeadline,
   jstCalendarDate,
   jstDayKey,
   jstDayStartIso,
@@ -169,6 +171,29 @@ describe("表示の関数の言語（locale）", () => {
     ).toBe("Oct 2, 2026, 3:05 PM");
   });
 
+  it("印付きの日時は、英語にだけ JST の印を添える", () => {
+    const instant = new Date("2026-09-18T23:22:00Z");
+    expect(formatJstDateTimeWithZone(instant, "ja")).toBe("2026/09/19 08:22");
+    expect(normalizeSpaces(formatJstDateTimeWithZone(instant, "en"))).toBe(
+      "Sep 19, 2026, 8:22 AM JST",
+    );
+  });
+
+  it("日本語の期限は長い日付だけ（JST の印を付けない）", () => {
+    expect(formatJstDeadline(new Date("2026-10-20T15:00:00Z"), "ja")).toBe(
+      "2026年10月21日",
+    );
+  });
+
+  it("英語の期限は JST の日付と時刻に JST の印を添える", () => {
+    // UTC 04:00 は JST の 13:00。米州ではまだ前日にあたる
+    expect(
+      normalizeSpaces(
+        formatJstDeadline(new Date("2027-01-04T04:00:00Z"), "en"),
+      ),
+    ).toBe("January 4, 2027 at 1:00 PM JST");
+  });
+
   it("英語の長い日付は「月 日, 年」で、日付は JST で切る", () => {
     // UTC 15:00 は JST の翌日 0:00
     expect(formatJstDateLong(new Date("2026-10-20T15:00:00Z"), "en")).toBe(
@@ -193,6 +218,16 @@ describe.each(["Asia/Tokyo", "UTC", "America/Los_Angeles"])(
       expect(formatJstDateLong(new Date("2026-10-01T15:30:00Z"), "en")).toBe(
         "October 2, 2026",
       );
+    });
+
+    it("英語の期限も JST の日付と時刻", () => {
+      vi.stubEnv("TZ", tz);
+      expect(
+        formatJstDeadline(new Date("2026-10-01T15:30:00Z"), "en").replace(
+          /\s/gu,
+          " ",
+        ),
+      ).toBe("October 2, 2026 at 12:30 AM JST");
     });
   },
 );
