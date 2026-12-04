@@ -76,26 +76,6 @@ web と同じ画面をネイティブで出す Expo アプリ。web 側の作業
   （表示名・自己紹介・SNS・アバター）は web だけのもの。web に足してもアプリには持ち込まず、
   アプリ向け API にも他の利用者の情報を返す経路を作らない（理由は `apps/mobile/CLAUDE.md`）
 
-## i18n
-
-- web の URL は「日本語は接頭辞なし・英語は `/en`」（next-intl の `as-needed`。言語は URL だけで決め、
-  `Accept-Language`・cookie で推測しない）。ユーザー向けのルートは `apps/web/src/app/[locale]/` の下。
-  規則の全文は `apps/web/src/i18n/` の各ファイルの TSDoc（`routing.ts`・`route-policy.ts`）
-- **英語は許可リストで公開する。** 英語で出すページは `apps/web/src/i18n/translated-publications.ts` に
-  載ったものだけで、他の `/en/...` は proxy が 404 + noindex を返す。page / layout の入口は
-  `prepareRouteLocale(params, path)` で言語を確定させる（未公開なら 404）。リンク・hreflang・sitemap・
-  言語切替は公開状態の表から組み、`/en` を手で付けない（`localizedHref` / `resolvePublishedHref`）
-- 英語の辞書（`packages/messages/src/en.ts`）は完訳の名前空間だけを束ねる。英語で日本語へ fallback しない
-- 辞書: `packages/messages/src/ja/<名前空間>.json`（名前空間ごとに 1 ファイル。モバイルと共有）。
-  `src/ja.ts` が束ねて `messages` として公開する。名前空間を足したらそこに 1 行足す（`ja.test.ts` が食い違いを落とす）
-- サーバーコンポーネント: `getTranslations()` / クライアントコンポーネント: `useTranslations()`
-- UI コンポーネントに日本語をベタ書きしない
-- モバイルは i18next ではなく use-intl（next-intl の土台）で同じ辞書を丸ごと読む。辞書キーは
-  レジストリと結び付いた契約（`practice.practices.<messageKey>`・`<namespace>.variants.<key>`・
-  `ranks.names.<slug>`）なので、辞書を 2 つに分けない
-- キーをテンプレートリテラルで組む箇所（``t(`${option}.hint`)`` 等）は、完成形のキーの例を
-  コメントに持つ。完成形で grep したときにその場所へ着地させるため。足すときも同じにする
-
 ## 用語（チャレンジ / トレーニング / 模試 / レッスン / コラム / 本日の問題 / セッション）
 
 同じものを別の名前で呼ばない。この 7 語の意味は次に固定する。
