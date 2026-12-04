@@ -139,10 +139,8 @@ site_url = "http://mahjong.localhost:3200"
 # src/auth/google-sign-in.ts の OAUTH_REDIRECT_URL）。本番も Authentication >
 # URL Configuration > Redirect URLs に同じ値を足す。無いと Supabase は site_url へ戻し、
 # アプリのブラウザが閉じない。
-additional_redirect_urls = [
-  "http://mahjong.localhost:3200",
-  "mahjong-scoring://auth-callback",
-]
+# 1 行で書く（src/lib/local-web-server.test.ts がこの行から site_url を読む）。
+additional_redirect_urls = ["http://mahjong.localhost:3200", "mahjong-scoring://auth-callback"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # If disabled, the refresh token will never expire.
