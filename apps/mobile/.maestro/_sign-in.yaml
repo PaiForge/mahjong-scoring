@@ -8,6 +8,15 @@
 #
 # 終わると、ユーザー名を決めた人はログイン前の画面、決めていない人は
 # ユーザー名の設定へ送られている。
+#
+# ログインの後に iOS が出すパスワードの保存のシート（「パスワードを保存しますか?」/
+# "Save Password?"）は、ログイン画面が消えてから遅れて出る。2026-12-05 に Xcode 27.2 の
+# iOS 27.0 の iPhone 18 Pro（Release ビルド）で測ると、続けて流した 2 回目以降は 0.5 秒、
+# 端末を起動した直後は 12〜21 秒だった（maestro.sh は言語を替えると端末を再起動する）。
+# optional の tapOn は最後の操作（ログインの tap）から 7 秒しか探さないので、遅れたシートを
+# 見逃し、次の画面の確認がシートの下で落ちていた。出るまで待ってから押す。
+# clearKeychain の後のログインでは毎回出るので待ちは出たところで終わり、出ない回だけ
+# 待ちの timeout（30 秒）の分だけ遅くなる。
 appId: help.mahjong.score
 ---
 - runFlow:
@@ -30,8 +39,11 @@ appId: help.mahjong.score
     notVisible:
       id: "sign-in-submit"
     timeout: 15000
-# iOS がパスワードの保存を尋ねるシートを出すことがある（2026-10 に iOS 27 で確かめた）。
-# 出たら閉じる。残すと次の画面の確認がシートの下で失敗する
+# パスワードの保存のシートを閉じる（遅れて出るので待つ。頭のコメント）
+- extendedWaitUntil:
+    visible: "Not Now|今はしない"
+    timeout: 30000
+    optional: true
 - tapOn:
     text: "Not Now|今はしない"
     optional: true
