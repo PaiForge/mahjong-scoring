@@ -9,6 +9,7 @@ import type {
 } from "@mahjong-scoring/features/billing/mobile-api";
 import { planBadgeOf } from "@mahjong-scoring/features/billing/plan-badge";
 import { PurchaseProvider } from "@mahjong-scoring/features/billing/provider";
+import { formatJstDeadline } from "@mahjong-scoring/features/jst";
 
 import { Button } from "../components/button";
 import { DataTable } from "../components/data-table";
@@ -35,6 +36,7 @@ import {
   usePurchaseRecording,
 } from "./use-purchase-sync";
 import { usePullToRefresh } from "../components/screen-refresh";
+import { useAppLocale } from "../lib/use-app-locale";
 
 /**
  * プラン画面の中身（ログイン中でユーザー名を決めた人）
@@ -158,13 +160,9 @@ function RecordingNotice() {
  */
 function StatusCard({ status }: { readonly status: MobilePlanStatus }) {
   const t = useTranslations("mobilePlan.status");
-  const format = useFormatter();
-  const dateOf = (iso: string) =>
-    format.dateTime(new Date(iso), {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  const locale = useAppLocale();
+  // 期限は web のプラン表示と同じ書式（英語は時刻と「JST」を添える。日本語は年月日）
+  const dateOf = (iso: string) => formatJstDeadline(new Date(iso), locale);
   const [heading, hint] = ((): readonly [string, string] => {
     switch (status.kind) {
       case "free":

@@ -23,7 +23,10 @@
  * 表示の関数（`formatJst*`）は `locale` を受ける（省略させない — 省略できた頃、英語に
  * 対応したアプリが渡し忘れ、英語の画面に日本語の書式の日付が残った）。英語（`en`）は
  * `en-US` の書式で、**時刻は英語でも JST のまま**（サービスの暦は JST で、
- * 英語の画面でも「今日」「期限」は JST で切る。変えるのは表記だけ）。
+ * 英語の画面でも「今日」「期限」は JST で切る。変えるのは表記だけ）。英語では
+ * 単独で出る時刻と期限に「JST」を添え（`formatJstDateTimeWithZone`・
+ * `formatJstDeadline`）、表は見出しで「(JST)」と言う — 日本の外の利用者が自分の
+ * 地域の時刻と読まないよう。
  * モバイルは端末の言語から決めたアプリの言語（`useAppLocale()`）を、web は表示中の
  * ページの言語を渡す。日付の区切り
  * （`jstStartOfDay` 等の業務境界）は言語に依らない。
@@ -176,12 +179,36 @@ const JST_DATE_TIME_FORMATS: Readonly<
 };
 
 /**
+ * 時刻の後ろに添えるタイムゾーンの印（言語ごと）
+ *
+ * 日本語は付けない — 日本語の利用者には JST が当たり前で、既存の表示を変えない。
+ * 英語は「JST」を付ける。英語の利用者は日本の外にいることが多く、印の無い時刻は
+ * 自分の地域の時刻と読まれる（米国では日付ごと 1 日ずれて見える）。`Intl` の
+ * `timeZoneName: "short"` は en-US で「GMT+9」になるので使わず、回数制限の案内
+ * （「midnight Japan time (JST)」）と同じ「JST」を書く。
+ */
+const JST_TIME_ZONE_LABELS: Readonly<Partial<Record<SupportedLocale, string>>> =
+  {
+    en: "JST",
+  };
+
+/** 時刻の文字列に、その言語のタイムゾーンの印を添える */
+function withJstLabel(formatted: string, locale: SupportedLocale): string {
+  const label = JST_TIME_ZONE_LABELS[locale];
+  return label === undefined ? formatted : `${formatted} ${label}`;
+}
+
+/**
  * 日時を JST の「2026/10/02 10:30」の形にする
  * JST日時表示
  *
  * 時刻は 24 時間表記。サーバーで描く画面とクライアントで描く画面が同じ文字列を
  * 出すよう、実行環境のタイムゾーンに依らず JST で整形する。
  * 英語は「Oct 2, 2026, 10:30 AM」（JST の時刻を en-US の書式で）。
+ *
+ * タイムゾーンの印は付けない。表の列のように見出しで JST と言える所で使う
+ * （英語の見出しが「Date (JST)」）。時刻が単独で出る所（通知の日時）は
+ * {@link formatJstDateTimeWithZone}。
  *
  * @param instant - 表示する瞬間
  * @param locale - 表示する言語
@@ -191,6 +218,24 @@ export function formatJstDateTime(
   locale: SupportedLocale,
 ): string {
   return JST_DATE_TIME_FORMATS[locale].format(instant);
+}
+
+/**
+ * 日時を JST で表示し、英語ではタイムゾーンの印を添える
+ * JST日時表示（印付き）
+ *
+ * 日本語は {@link formatJstDateTime} と同じ「2026/10/02 10:30」。英語は
+ * 「Oct 2, 2026, 10:30 AM JST」（印の理由は {@link JST_TIME_ZONE_LABELS}）。
+ * 見出しで JST と言えない、時刻が単独で出る所（通知の日時）で使う。
+ *
+ * @param instant - 表示する瞬間
+ * @param locale - 表示する言語
+ */
+export function formatJstDateTimeWithZone(
+  instant: Date,
+  locale: SupportedLocale,
+): string {
+  return withJstLabel(formatJstDateTime(instant, locale), locale);
 }
 
 const JST_DATE_LONG_FORMATS: Readonly<
@@ -225,6 +270,44 @@ export function formatJstDateLong(
   locale: SupportedLocale,
 ): string {
   return JST_DATE_LONG_FORMATS[locale].format(instant);
+}
+
+const JST_DEADLINE_FORMATS: Readonly<
+  Partial<Record<SupportedLocale, Intl.DateTimeFormat>>
+> = {
+  // 英語は「January 4, 2027 at 1:00 PM」（月を長く書くと ICU が日付と時刻を
+  // 「at」でつなぐ）。日付だけだと、日本より時刻が遅い地域（米州）では実際の
+  // 期限の翌日の日付を読むことになるので、時刻まで出す
+  en: new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: JST_TIME_ZONE,
+  }),
+};
+
+/**
+ * 期限（Pro の終わり・次に買えるようになる時）を表示する
+ * JST期限表示
+ *
+ * 日本語は {@link formatJstDateLong} と同じ「2026年10月2日」（既存の表示を変えない）。
+ * 英語は「January 4, 2027 at 1:00 PM JST」で、時刻と JST の印まで出す。期限は
+ * 購入の瞬間から数えた瞬間（30 日パスは 30×24 時間）で、JST の日付だけを出すと
+ * 米州の利用者には 1 日遅い日付に見える。
+ *
+ * @param instant - 期限の瞬間
+ * @param locale - 表示する言語
+ */
+export function formatJstDeadline(
+  instant: Date,
+  locale: SupportedLocale,
+): string {
+  const format = JST_DEADLINE_FORMATS[locale];
+  return format === undefined
+    ? formatJstDateLong(instant, locale)
+    : withJstLabel(format.format(instant), locale);
 }
 
 /**

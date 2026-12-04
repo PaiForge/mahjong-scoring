@@ -15,7 +15,7 @@ import {
 import { buildSignInHref } from "@/lib/redirect";
 import { localizedHref } from "@/i18n/public-path";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { formatJstDateLong } from "@mahjong-scoring/features/jst";
+import { formatJstDeadline } from "@mahjong-scoring/features/jst";
 import type { ViewerPurchaseBlock } from "@/lib/billing/viewer-plan";
 
 import { createCheckoutSession } from "../../../(protected)/(confirmed)/mypage/plan/_actions/create-checkout-session";
@@ -71,7 +71,7 @@ function blockedLabelOf(
       ? { inUse: true, label: t("offers.inUse") }
       : { inUse: false, label: t("offers.notNeeded") };
   }
-  const until = formatJstDateLong(new Date(block.until), locale);
+  const until = formatJstDeadline(new Date(block.until), locale);
   if (offer === "lifetime") {
     return { inUse: false, label: t("offers.availableAfter", { until }) };
   }

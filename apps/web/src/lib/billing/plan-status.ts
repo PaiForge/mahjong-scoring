@@ -12,7 +12,7 @@ import {
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 import {
-  formatJstDateLong,
+  formatJstDeadline,
   JST_TIME_ZONE,
 } from "@mahjong-scoring/features/jst";
 
@@ -295,16 +295,17 @@ export function formatPlanDateShort(
 }
 
 /**
- * 日付を「2026年10月31日」の形にする（JST）
+ * Pro の期限を「2026年10月31日」の形にする（JST）
  *
- * 英語は「October 31, 2026」（`formatJstDateLong` の英語の形）。
+ * 英語は「October 31, 2026 at 1:00 PM JST」（`formatJstDeadline` の英語の形。
+ * 日付だけだと米州では 1 日遅い日付に見えるので、時刻と JST の印まで出す）。
  *
- * @param date - 表示する日時
+ * @param date - 期限の瞬間
  * @param locale - 表示する言語（省略時は日本語）
  */
 export function formatPlanDate(
   date: Date,
   locale: SupportedLocale = DEFAULT_LOCALE,
 ): string {
-  return formatJstDateLong(date, locale);
+  return formatJstDeadline(date, locale);
 }

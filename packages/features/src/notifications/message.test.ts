@@ -38,18 +38,17 @@ describe("buildNotificationMessage", () => {
     });
   });
 
-  it("英語を渡すと期限を英語の日付（JST で切る）で差し込む", () => {
-    expect(
-      buildNotificationMessage(
-        "purchase_completed",
-        // UTC 15:30 は JST の翌日
-        { kind: "pass", expiresAt: "2026-10-30T15:30:00.000Z" },
-        "en",
-      ),
-    ).toEqual({
-      key: "purchaseCompletedPass",
-      values: { until: "October 31, 2026" },
-    });
+  it("英語を渡すと期限を英語の日時（JST で切り、「JST」を添える）で差し込む", () => {
+    const message = buildNotificationMessage(
+      "purchase_completed",
+      // UTC 15:30 は JST の翌日の 0:30
+      { kind: "pass", expiresAt: "2026-10-30T15:30:00.000Z" },
+      "en",
+    );
+    expect(message.key).toBe("purchaseCompletedPass");
+    expect(message.values?.until?.replace(/\s/gu, " ")).toBe(
+      "October 31, 2026 at 12:30 AM JST",
+    );
   });
 
   it("期限が日時として読めなければ期限を差し込まない文面", () => {
