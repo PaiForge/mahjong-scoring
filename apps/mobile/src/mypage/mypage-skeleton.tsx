@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   // LinkRow の row + rowFramed / side / body / description
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,

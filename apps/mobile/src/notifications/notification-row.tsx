@@ -321,10 +321,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // `LinkRow` の枠の中の行と同じ余白
+  // `LinkRow` の枠の中の行と同じ余白・揃え（左右の部品は行の高さの中央）
   staticRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,
