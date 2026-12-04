@@ -61,21 +61,6 @@ packages/eslint-config/ — 共通 ESLint 設定（PaiForge コーディング�
 `.ignore`（ルートと `apps/web/`）が `pnpm-lock.yaml` と `apps/web/drizzle/meta/`（マイグレーションの
 スナップショット）を Grep の対象から外している。見たいときは `rg --no-ignore` かファイルを直接開く。
 
-## モバイル（apps/mobile）
-
-web と同じ画面をネイティブで出す Expo アプリ。web 側の作業で関わるのは次の 4 つだけ。
-
-- アプリ向け API（`/api/mobile/v1/*`、`lib/mobile-api/`）の応答の形は `packages/features`
-  の契約（`*/mobile-api.ts`）で決める。項目を足すときは省略可能にする — ストアに出ている
-  版のアプリが古い形のまま読む
-- web に広告の置き場所を足したら、アプリに同じ画面があればこちらにも足す（スロットは
-  `MOBILE_AD_SLOTS`。成果をトラッキング ID で分けるため web とは別に持つ）
-- 練習の回数制限（practice-quota）は iOS のアプリにも掛かる（同じ表・同じ規則。アプリ向け
-  API `practice-quota`）。要求の本文の申告（「iOS から」等）で web の制限を外す経路は作らない
-- 他の利用者を見せる画面（ランキング・公開プロフィール）と、他の利用者に見せる自由入力
-  （表示名・自己紹介・SNS・アバター）は web だけのもの。web に足してもアプリには持ち込まず、
-  アプリ向け API にも他の利用者の情報を返す経路を作らない（理由は `apps/mobile/CLAUDE.md`）
-
 ## 用語（チャレンジ / トレーニング / 模試 / レッスン / コラム / 本日の問題 / セッション）
 
 同じものを別の名前で呼ばない。この 7 語の意味は次に固定する。
@@ -196,11 +181,6 @@ web と同じ画面をネイティブで出す Expo アプリ。web 側の作業
   `packages/features/src/challenge/rule-boundary.ts` の TSDoc）。トレーニングは設定どおりに出題する
 - 昇級試験は記録を残さない（`submitExamResult` が合否だけ判定して `user_ranks` に
   付与する）。`savePracticeResult` は試験の menuType を入口で弾く
-- Pro の購入は web の Stripe・iOS の App Store・Android の Google Play の経路で、どれも `purchases`
-  の 1 行になる（`purchases.provider`）。特典の判定（`hasBenefit`）は経路を知らない。App Store の
-  Sandbox（TestFlight・審査）と Google Play の Test の購入は許可リスト（`APPLE_IAP_SANDBOX_USER_IDS` /
-  `GOOGLE_IAP_TEST_USER_IDS`）のユーザーにだけ記録する（運用の手順は `apps/mobile/README.md`「アプリ内課金」）。
-  Google Play は記録の経路だけで、検証器は開発用のモックしか無く、本番では販売していない
 
 ## 点数計算・黒帯への道（段級位の行程）
 
