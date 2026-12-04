@@ -148,6 +148,10 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
  *
  * 未読の通知があるときは、通知の行を各機能の行から外して見出しの直下に出す。
  * 各機能の行はアクティビティの下にあり、スクロールしないと未読に気づけない。
+ *
+ * 通知（`/mypage/notifications`）とプランの行は、ストアを使えるビルド（`IAP_AVAILABLE`）
+ * だけに出す。通知の種別はすべて Pro の出来事で、Pro を扱わないビルド（ストアに出す
+ * Android）では読む中身が無いため。
  */
 function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
   const t = useTranslations("mypage");

@@ -46,7 +46,13 @@ export function resolveOnboardingGate(
   return auth === "signedIn" ? "pass" : "show";
 }
 
-/** 紹介のスライド。並びは「学ぶ → 練習する → 認定される」の順で、最後が登録 */
+/**
+ * 紹介のスライド。並びは「学ぶ → 練習する → 認定される」の順で、最後が登録
+ *
+ * 枚を足すときは 3 か所: ここ・`slide-previews.tsx` の `SlidePreview`（見本）・
+ * 辞書の `mobileApp.onboarding.slides.<名前>`。見本は画像ではなく、その画面の
+ * 本物の部品を端末の枠（`DeviceFrame`）に縮めて描く。
+ */
 export const ONBOARDING_SLIDES = [
   "lessons",
   "practice",

@@ -68,6 +68,10 @@ export function setToastFooterClearance(clearance: number): void {
  * 画面下に短い知らせを出す
  * トースト
  *
+ * 見た目は react-native-toast-message に自前の描画（`ToastHost`）を渡している。
+ * OS の Toast（Android）や iOS の中央の HUD は使わない（両 OS で見た目が割れ、
+ * 配色も選べない）。web がトーストを出す操作は、こちらでも出す。
+ *
  * 出すのは「読み流してよい完了」だけ（登録した・保存した・練習を終了した）。
  * 次の行動が要る知らせ（確認メールを送った・退会を受け付けた）は画面や
  * パネルに残し、失敗の理由はフォームの下（`FormMessage`）に出す。取り返しの

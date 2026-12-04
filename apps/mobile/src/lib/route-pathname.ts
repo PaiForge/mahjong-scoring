@@ -34,6 +34,10 @@ export function routePathname(
  *
  * 見つからなければ `undefined`。今の画面（`index`）自身は数えない。
  *
+ * 履歴にある画面へ戻るリンクは、`dismissTo` を使う前にこれで履歴にあることを
+ * 確かめ、無ければ積む。`dismissTo` はルート名だけで照合する（パスの動的な部分は
+ * 見ない）うえ、見つからないと今の画面を置き換えてしまうため。
+ *
  * @param routes - スタックの画面（下から順）
  * @param index - 今の画面の位置
  * @param href - 行き先（クエリ・ハッシュは見ない）
