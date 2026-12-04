@@ -41,5 +41,9 @@
     "title": "Leaderboard positions",
     "description": "Your position on the web leaderboard for each practice.",
     "signedOut": "Log in to see your position for each practice."
+  },
+  "error": {
+    "title": "We couldn't load the leaderboard",
+    "description": "This may be a temporary problem. Please try again."
   }
 }

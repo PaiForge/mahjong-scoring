@@ -51,7 +51,7 @@
 // `vitestConfig` 等）にはインスタンスを回ごとに作り直すものも、前の回の結果を除くものも
 // 無いので、設定では避けられない。読み込みを壊すミュータントは範囲を広げるほど後続に
 // 無関係な回が増えるので、全件の実行で最も多く出る。信頼できる測り方と RuntimeError の
-// 確かめ方はルートの CLAUDE.md「ミューテーションテスト」
+// 確かめ方はスキル `.claude/skills/mutation-testing`
 import { defineConfig } from "@mizchi/mutator";
 
 export default defineConfig({

@@ -57,7 +57,9 @@ export function useAppleSignInAvailable(): boolean {
  *
  * ログインできたら、Apple の認可コードをサーバーへ預ける
  * （{@link handOverAppleAuthorizationCode}）。退会のときに Apple 側の連携を
- * 取り消すために要る。預けるのを待たずにログインの結果を返す。
+ * 取り消すために要る。サーバーはコードを Apple のトークンと交換して保存し
+ * （`apple_refresh_tokens`）、退会の最後の工程で Apple 側の連携を取り消す。
+ * 預けるのを待たずにログインの結果を返す。
  *
  * 氏名は求めない。表示名は使っておらず、要らない情報を受け取らない。
  */

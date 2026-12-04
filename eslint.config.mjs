@@ -43,6 +43,21 @@ const MOBILE_LOCALE_IMPORT_BANS = [
 ];
 
 /**
+ * アプリ（apps/mobile/src）で、web 専用の牌の部品を使わせないための import の禁止
+ *
+ * `@pai-forge/mahjong-react-ui` の `Furo` / `HaiBack` / `Tehai` は `div` と Tailwind の
+ * クラスで描く web 専用の実装で、ネイティブでは描けない（型も web のテストも通る）。
+ */
+const MOBILE_WEB_ONLY_IMPORT_BANS = [
+  {
+    name: "@pai-forge/mahjong-react-ui",
+    importNames: ["Furo", "HaiBack", "Tehai"],
+    message:
+      "Furo / HaiBack / Tehai は web 専用の実装でネイティブでは描けない。牌は components/locale-hai の LocaleHai、副露は board/furo-tiles の FuroTiles で描く",
+  },
+];
+
+/**
  * アプリ（apps/mobile/src）で、振動を出す場所を lib/haptics.ts だけに絞るための import の禁止
  *
  * 画面が expo-haptics を直接呼ぶと、同じ出来事が画面によって違う感触になり、設定の
@@ -64,8 +79,210 @@ const MOBILE_HAPTICS_IMPORT_BANS = [
   },
 ];
 
+/**
+ * 作者の手元にしか無い作業メモ（ルートの `SPEC*.md`。`.gitignore` 済み）をコメントから参照させない
+ *
+ * 他の読者には最初から壊れたリンクで、参照した時点でコメントが自己完結しなくなる。
+ * 別リポジトリの文書（`.../extended-mpsz/<SHA>/SPEC.md` のような URL・パスの一部）は対象にしない。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noSpecFileReference = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      specReference:
+        "{{name}} は作者の手元にしか無い作業メモなので参照しない。説明はコメント自身に全文を書く（ルートの CLAUDE.md「SPEC ファイル」）",
+    },
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          for (const match of comment.value.matchAll(
+            /(?<![\w./-])SPEC[\w-]*\.md/g,
+          )) {
+            context.report({
+              loc: comment.loc,
+              messageId: "specReference",
+              data: { name: match[0] },
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+/** 先頭に手で書いた `/en`（`"/en"`・`"/en/..."`・`` `/en${path}` ``）。`/entry` 等は当てない */
+const HAND_WRITTEN_LOCALE_PREFIX = /^\/en(?=$|[/?#])/;
+
+/**
+ * URL の先頭に `/en` を手で付けさせない
+ *
+ * 英語のページは許可リスト（`apps/web/src/i18n/translated-publications.ts`）に載ったものだけを
+ * 出す。リンク・hreflang・sitemap・言語切替を公開状態の表から組まず手で `/en` を付けると、
+ * 未公開のページ（proxy が 404 を返す）へのリンクを作れてしまう。表を実装する側
+ * （`src/i18n/`・`proxy.ts`）とテストは、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noHandWrittenLocalePrefix = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      localePrefix:
+        "`/en` を手で付けない。英語のリンクは公開状態の表から組む（localizedHref / resolvePublishedHref。apps/web/src/app/CLAUDE.md「言語と URL」）",
+    },
+  },
+  create(context) {
+    return {
+      Literal(node) {
+        if (
+          typeof node.value === "string" &&
+          HAND_WRITTEN_LOCALE_PREFIX.test(node.value)
+        ) {
+          context.report({ node, messageId: "localePrefix" });
+        }
+      },
+      TemplateLiteral(node) {
+        if (HAND_WRITTEN_LOCALE_PREFIX.test(node.quasis[0].value.raw)) {
+          context.report({ node, messageId: "localePrefix" });
+        }
+      },
+    };
+  },
+};
+
+/** ひらがな・カタカナ・漢字（長音符や約物は Common なので当たらない） */
+const JAPANESE_CHARACTER =
+  /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+/**
+ * UI の日本語を JSX に直書きさせない
+ *
+ * 文言は辞書（`packages/messages`）から引く。見るのは JSX のテキストと、属性・式に直接置いた
+ * 文字列リテラルだけで、変数や既定値に入れた文字列までは追わない（辞書を通さない文言を
+ * すべて捕まえるものではない）。辞書を読めない `app/global-error.tsx`（理由は同ファイルの
+ * TSDoc）とテストは、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noJapaneseInJsx = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      japanese:
+        "UI の文言を JSX に直書きしない。辞書（packages/messages/src/ja/<名前空間>.json）から引く",
+    },
+  },
+  create(context) {
+    /**
+     * @param {import("estree").Node} node
+     * @param {unknown} text
+     */
+    const check = (node, text) => {
+      if (typeof text === "string" && JAPANESE_CHARACTER.test(text)) {
+        context.report({ node, messageId: "japanese" });
+      }
+    };
+    return {
+      JSXText(node) {
+        check(node, node.value);
+      },
+      "JSXAttribute > Literal, JSXExpressionContainer > Literal"(node) {
+        check(node, node.value);
+      },
+    };
+  },
+};
+
+/**
+ * アプリの画面に `Stack.*`（expo-router のスタックの要素）を直接書かせない
+ *
+ * 画面の枠（OS のヘッダー・戻る / ×・ヘッダーのボタン）は `Screen`
+ * （`apps/mobile/src/components/screen.tsx`）が載せ、画面は `Screen` の props だけを渡す。
+ * 呼び出しが多く、画面ごとに `Stack.Screen` 等を書くと余白・戻り先・testID の決まりが散る。
+ * `Screen` 自身とスタックを組む `_layout.tsx` は、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noDirectStackElement = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      stackElement:
+        "画面に Stack.* を直接書かない。見出し・戻る・ヘッダーのボタン・下端の主操作は Screen（components/screen.tsx）の props で渡す",
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        let object = node.name;
+        while (object.type === "JSXMemberExpression") object = object.object;
+        if (
+          node.name.type === "JSXMemberExpression" &&
+          object.type === "JSXIdentifier" &&
+          object.name === "Stack"
+        ) {
+          context.report({ node, messageId: "stackElement" });
+        }
+      },
+    };
+  },
+};
+
+/** CLAUDE.md の規約のうち、機械で確かめられるものを規則にしたもの */
+const localPlugin = {
+  rules: {
+    "no-spec-file-reference": noSpecFileReference,
+    "no-hand-written-locale-prefix": noHandWrittenLocalePrefix,
+    "no-japanese-in-jsx": noJapaneseInJsx,
+    "no-direct-stack-element": noDirectStackElement,
+  },
+};
+
 /** @type {import("eslint").Linter.Config[]} */
 export default [
+  {
+    files: ["**/*.{js,mjs,jsx,ts,tsx,mts}"],
+    plugins: { local: localPlugin },
+    rules: { "local/no-spec-file-reference": "error" },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}", "packages/features/src/**/*.ts"],
+    ignores: [
+      "apps/web/src/i18n/**",
+      "apps/web/src/proxy.ts",
+      "apps/web/src/test/**",
+      "packages/features/src/i18n/**",
+      "**/*.test.{ts,tsx}",
+      "**/__tests__/**",
+    ],
+    rules: { "local/no-hand-written-locale-prefix": "error" },
+  },
+  {
+    files: ["apps/web/src/**/*.tsx", "apps/mobile/src/**/*.tsx"],
+    ignores: [
+      "apps/web/src/app/global-error.tsx",
+      "**/*.test.tsx",
+      "**/__tests__/**",
+    ],
+    rules: { "local/no-japanese-in-jsx": "error" },
+  },
+  {
+    files: ["apps/mobile/src/**/*.tsx"],
+    ignores: [
+      "apps/mobile/src/**/_layout.tsx",
+      "apps/mobile/src/components/screen.tsx",
+      "**/*.test.tsx",
+    ],
+    rules: { "local/no-direct-stack-element": "error" },
+  },
   ...baseConfig,
   ...nextJsConfig.map(scopeTo("apps/web")),
   ...reactConfig.map(scopeTo("apps/mobile")),
@@ -112,7 +329,7 @@ export default [
     // AdminPaginationNav と、部品を自前で持つ。app/_components はユーザー向け画面と
     // 管理画面の両方が使う共有部品で、ここから (user)/_components を読むと依存が
     // 双方向になる。どちらも (user)/_components（ブランド UI）を import しない
-    // （ルートの CLAUDE.md「共通UIコンポーネント」）。app/not-found.tsx（日本語の
+    // （apps/web/src/app/CLAUDE.md「共通 UI コンポーネント」）。app/not-found.tsx（日本語の
     // ユーザー向けの 404。ブランド UI で描く）と app/global-error.tsx はどちらの
     // 配下でもないので、この files には掛けていない。
     // no-restricted-imports を同じファイルに掛かる別の設定と重ねると後の設定が前を
@@ -182,6 +399,7 @@ export default [
     //   英語の端末に日本語が出る
     // テスト（*.test.ts）は辞書の中身を ja / en と突き合わせるために直接読むので除く
     // （Node で走り、画面を描かない）。
+    // web 専用の牌の部品（理由は MOBILE_WEB_ONLY_IMPORT_BANS）と、
     // 振動（触覚フィードバック）の import の禁止も同じ項目に載せる（理由は
     // MOBILE_HAPTICS_IMPORT_BANS）。振動を出す lib/haptics.ts だけはこの項目から外し、
     // 下の項目で言語の禁止だけを掛け直す。
@@ -198,7 +416,11 @@ export default [
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
-          paths: [...MOBILE_LOCALE_IMPORT_BANS, ...MOBILE_HAPTICS_IMPORT_BANS],
+          paths: [
+            ...MOBILE_LOCALE_IMPORT_BANS,
+            ...MOBILE_WEB_ONLY_IMPORT_BANS,
+            ...MOBILE_HAPTICS_IMPORT_BANS,
+          ],
         },
       ],
     },
@@ -210,7 +432,9 @@ export default [
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { paths: MOBILE_LOCALE_IMPORT_BANS },
+        {
+          paths: [...MOBILE_LOCALE_IMPORT_BANS, ...MOBILE_WEB_ONLY_IMPORT_BANS],
+        },
       ],
     },
   },

@@ -158,3 +158,25 @@ preview branch の既知の穴: `config.toml` の `site_url = "http://mahjong.lo
 - 採点待ちの灰色を撮るには alice で `/practice/yaku-han/play` を開き、正解は伏せられているので
   不正解が出るまで数問押す
 - dev seed のユーザーで保存まで走らせたら `lesson_completions` 等の残骸を psql で消して元に戻す
+
+## アプリ（apps/mobile）との境界
+
+web 側の作業でアプリに関わるのは次のとき。
+
+- アプリ向け API（`/api/mobile/v1/*`、`src/lib/mobile-api/`）の応答の形は `packages/features` の契約
+  （`*/mobile-api.ts`）で決める。項目を足すときは省略可能にする — ストアに出ている版のアプリが古い形のまま読む
+- 広告の置き場所を足したら、アプリに同じ画面があればアプリにも足す（スロットは `MOBILE_AD_SLOTS`。
+  成果をトラッキング ID で分けるため web とは別に持つ）
+- 練習の回数制限（practice-quota）は iOS のアプリにも掛かる（同じ表・同じ規則。アプリ向け API
+  `practice-quota`）。要求の本文の申告（「iOS から」等）で web の制限を外す経路は作らない
+- 他の利用者を見せる画面（ランキング・公開プロフィール）と、他の利用者に見せる自由入力（表示名・
+  自己紹介・SNS・アバター）は web だけのもの。web に足してもアプリには持ち込まず、アプリ向け API にも
+  他の利用者の情報を返す経路を作らない（理由は `apps/mobile/CLAUDE.md`）
+
+## Pro の購入
+
+web の Stripe・iOS の App Store・Android の Google Play のどの経路の購入も `purchases` の 1 行になる
+（`purchases.provider`）。特典の判定（`hasBenefit`）は経路を知らない。App Store の Sandbox
+（TestFlight・審査）と Google Play の Test の購入は、許可リスト（`APPLE_IAP_SANDBOX_USER_IDS` /
+`GOOGLE_IAP_TEST_USER_IDS`）のユーザーにだけ記録する（運用は `apps/mobile/README.md`「アプリ内課金」）。
+Google Play は記録の経路だけで、検証器は開発用のモックしか無く、本番では販売していない。

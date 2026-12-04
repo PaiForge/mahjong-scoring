@@ -24,6 +24,9 @@ export const ScreenRefreshContext = createContext<
  * 居たまま新しくするための操作。スマホアプリでは一覧を新しくしたいときに
  * まず試す操作で、無いと「更新できない画面」に見える。
  *
+ * サーバーから読む画面を足したら、その材料を読む部品で登録する
+ * （`useFocusRead` の `reload` をそのまま渡せる）。
+ *
  * 登録口を Context で配るのは、`Screen` を描く部品と材料を読む部品が別だから
  * （読む部品は `Screen` の子。ヘッダーのボタンの `HeaderIconButton` と同じ形）。
  *

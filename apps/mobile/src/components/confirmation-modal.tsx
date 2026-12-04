@@ -19,6 +19,9 @@ interface ConfirmationModalProps {
 /**
  * 確認モーダル（web の `ConfirmationModal`）
  *
+ * 確認だけを出す中央のダイアログ。説明・選択肢の一覧・選択欄は中央に出さず
+ * `BottomSheet`（下からのシート）に置く（スマホアプリでは下からのシートが定石）。
+ *
  * 画面の上に浮く層なので、細枠に柔らかい影（`floatingShadow`）を添えて
  * 暗い幕から離す。地に置かれた面には影を付けない。
  */
