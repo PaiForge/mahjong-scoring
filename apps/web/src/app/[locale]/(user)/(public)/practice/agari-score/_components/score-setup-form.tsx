@@ -23,6 +23,7 @@ import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { PlayIcon } from "@/app/[locale]/(user)/_components/icons/play-icon";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { useAuth } from "@/app/_contexts/auth-context";
+import { isViewerProfilePending } from "@/app/_contexts/viewer-profile-pending";
 import { clientNavTarget } from "@/i18n/translated-publications";
 import {
   hasPracticeTools as hasPracticeToolsBenefit,
@@ -80,7 +81,11 @@ export function ScoreSetupForm({
     : false;
   // 特典の有無が決まるまではスケルトンを出す。ロック行はスイッチ行より背が高く、
   // 決まる前に描くと Pro の閲覧者にロック行が一瞬出てから縮む
-  const isBenefitPending = isLoading || (user !== null && isProfileLoading);
+  const isBenefitPending = isViewerProfilePending({
+    user,
+    isLoading,
+    isProfileLoading,
+  });
   const useSettingsStore = settingsStore;
   const {
     requireYaku,

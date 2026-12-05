@@ -59,7 +59,9 @@
 
 - `drain`: 走査しない。4 へ進む。
 - `full`: `procedure.md` のフェーズ 1 のとおりに走査する。走査エージェントを起動するなら
-  `caps.scanAgents` 体までにする。`measure` が `seeds` を返していればレンズ 1 の seed にする。
+  `caps.scanAgents` 体までにし、下の照合の 1 で再提案しないと分かるものを「報告しない既知の
+  項目」として各エージェントへの指示に含める。`measure` が `seeds` を返していればレンズ 1 の
+  seed にする。
 - `incremental`: `scan.changedFilesPath` に列挙されたファイルだけを起点にする。そこで
   足された・変わった関数・型・規則が、リポジトリの他の場所と重複していないかを本体が直接
   調べる（走査エージェントは起動しない）。判断基準は `procedure.md` のフェーズ 1 の除外と
@@ -68,15 +70,26 @@
 どの mode でも、候補を台帳に足す前に照合する。
 
 1. `list --format compact` を読む。既にある項目と同じものは足さない。とくに `declined`
-   （人が却下した）・`needs-decision`（人の判断待ち）・`done`（採用済み）を再提案しない。
-2. 新しい項目だけ `add --title ... --lens <1-5> --priority <high|medium|low>
+   （人が却下した）・`needs-decision`（人の判断待ち）・`done`（採用済み）の項目と、`active`
+   の共通化しない判断（`K-`）を再提案しない。`expired` の判断は箇所が大きく変わって失効した
+   ものなので、見直して同じ結論なら `set <K-ID> --status active`、変わったなら項目として足す。
+2. 足す前に、`procedure.md` フェーズ 1 の「表に載せる前の確認」の 3 点（フラグ引数や
+   条件分岐が生えないか・行や箇所が本当に減るか・共有しないと決めた記述が無いか）を本体が
+   確かめる。外れた候補は足さない。無人実行では表で人が見ないまま高・中を実装するので、
+   ここが表の代わりの関門になる。
+3. 新しい項目だけ `add --title ... --lens <1-5> --priority <high|medium|low>
    --locations "path:行,path:行" --plan ... --impact ...` で足す。
-3. 次の項目は `--status needs-decision --reason "<理由>"` を付けて足す。自動では実装しない。
+4. 除外基準や 2 の確認で足さなかった候補のうち紛らわしいもの（`procedure.md` フェーズ 1 の
+   「共通化しない判断をしたもの」）は、`keep --title ... --locations "path:行,path:行"
+   --reason "<共通化しない理由>"` で残す。次の全体走査で同じ候補を判断し直さないため。
+   確かめていない箇所は残さない。`measure` の未判断クローン数はこの判断で下がるので、
+   数を下げるために残すと数が意味を失う。
+5. 次の項目は `--status needs-decision --reason "<理由>"` を付けて足す。自動では実装しない。
    - `config.json` の `restricted` に当たる箇所に触るもの
    - 寄せると振る舞いが変わるもの、依存・スキーマ・公開 API の変更を伴うもの
-4. 重複以外の気付き（疑いバグ・設計上の懸念）は直さず、`add-finding --title ...
+6. 重複以外の気付き（疑いバグ・設計上の懸念）は直さず、`add-finding --title ...
    --location path:行 --note ...` で足す。
-5. 走査を終えたら（`drain` 以外）、`set-scan --mode <full|incremental> --commit <base.sha>`。
+7. 走査を終えたら（`drain` 以外）、`set-scan --mode <full|incremental> --commit <base.sha>`。
 
 ## 4. 実装
 
@@ -87,10 +100,15 @@
 
 1. `budget` を見る。`stop` が真なら新しい項目を始めず 5 へ進む。
 2. 着手前に、項目の箇所が今も重複しているかを確かめる。解消済み・箇所が消えていれば
-   `set <ID> --status stale` にして次へ。
+   `set <ID> --status stale` にして次へ。`procedure.md` フェーズ 1 の「表に載せる前の確認」の
+   3 点のどれかが外れ、共通化の根拠が無いと分かったら
+   `set <ID> --status withdrawn --reason "<外れた点と根拠>"` にして次へ。人の却下ではないので
+   `declined` にしない（推移表の却下累計は人の判断だけを数える）。
 3. `procedure.md` のフェーズ 2 の実装規則に従って直す。振る舞いを変えない。ゲートを回し、
    ベースライン比で新規の失敗を出さない。2 回試して解消できなければ変更を revert する。
-4. コミットできたら `set <ID> --status pr-open --commit <SHA> --branch <branch>`。
+4. コミットできたら `set <ID> --status pr-open --commit <SHA> --branch <branch>
+   --sites-before <集約前の箇所数> --sites-after <集約後の箇所数>`。箇所数は、同じ知識が
+   実装されていた場所の数を集約の前後で数える（3 箇所の再実装を 1 つの関数に寄せたら 3 と 1）。
 5. revert したら `set <ID> --attempt`。出力の試行回数が 2 に達していれば、
    `set <ID> --status needs-decision --reason "<失敗の要点>"` にして人に渡す。
 
@@ -130,6 +148,7 @@
   （amend・rebase・reset 等）、今回のブランチ以外への push
 - `config.json`・`jscpd.json`・`ledger.py`・`procedure.md`・`runbook.md` の編集
 - 台帳（`ledger.json`・`runs.jsonl`）の手書き編集。必ず `ledger.py` を通す
+- `declined` の項目を動かすこと、`migrate` の実行。どちらも人の判断を書き換える
 - `issue-candidates` が返していない issue の作成（上限を超える issue を作らない）
 - 依存の追加・更新、スキーマや公開 API の変更（その項目は `needs-decision` にする）
 
@@ -138,10 +157,11 @@
 次を簡潔に書く。
 
 - 実行の種類（`mode`）と `reasons`
-- 実装した項目（ID・コミットのハッシュ・一行要約）、revert・`stop` で見送った項目
-- 足した項目と気付き、`needs-decision` にした項目とその理由
-- 突き合わせの結果（採用・却下・取り込み・再開・消滅）
-- ゲートのベースラインとの差分、`measure` の before / after（クローン数・重複行数）
+- 実装した項目（ID・コミットのハッシュ・一行要約・集約前後の箇所数）、revert・`stop` で見送った項目
+- 足した項目と気付き、`needs-decision` にした項目とその理由、取り下げた項目とその理由
+- 残した共通化しない判断（ID・題名・理由）
+- 突き合わせの結果（採用・却下・取り込み・再開・消滅・判断の失効）
+- ゲートのベースラインとの差分、`measure` の before / after（クローン数・未判断クローン数・重複行数）
 - `render trend` の表
 - PR と issue の URL（作れなかったならその理由）
 - 朝に人が判断すること（PR のレビュー、`needs-decision` の項目、止まっている理由）

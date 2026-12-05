@@ -5,7 +5,6 @@ const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   transaction: vi.fn(),
   audit: vi.fn(),
-  revalidate: vi.fn(),
 }));
 vi.mock("../../_lib/auth", () => ({ requireAdminActor: mocks.actor }));
 vi.mock("../../_lib/content-action", async (original) => ({
@@ -16,8 +15,9 @@ vi.mock("@/lib/db", async () => ({
   ...(await import("@/lib/db/schema")),
   db: { transaction: mocks.transaction },
 }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 vi.mock("@/lib/log-error", () => ({ logExternalError: vi.fn() }));
+import { mockRevalidatePath } from "@/test/next-cache-mock";
 import { setDailyProblemVisibility } from "./set-daily-problem-visibility";
 
 const input = {
@@ -74,8 +74,8 @@ describe("daily problem visibility", () => {
           },
         }),
       );
-      expect(mocks.revalidate).toHaveBeenCalledWith("/en/daily-problem");
-      expect(mocks.revalidate).toHaveBeenCalledWith("/ja/dashboard");
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/en/daily-problem");
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/ja/dashboard");
     },
   );
   it("does not manufacture a problem for a missing day", async () => {
@@ -87,13 +87,13 @@ describe("daily problem visibility", () => {
       error: "notFound",
     });
     expect(mocks.audit).not.toHaveBeenCalled();
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
   it("treats failure of the audit transaction as failure of the change", async () => {
     mocks.transaction.mockRejectedValue(new Error("audit unavailable"));
     expect(await setDailyProblemVisibility(input)).toEqual({
       error: "saveFailed",
     });
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });

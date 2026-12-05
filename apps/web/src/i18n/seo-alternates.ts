@@ -29,7 +29,7 @@
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import { PRODUCTION_SITE_URL } from "@mahjong-scoring/features/site-url";
 
-import { localizedHref, splitHref } from "./public-path";
+import { absoluteUrlOf, localizedHref, splitHref } from "./public-path";
 import { getPublication } from "./route-policy";
 
 /** hreflang の言語キー（`x-default` を含む） */
@@ -46,10 +46,7 @@ export type HreflangKey = SupportedLocale | "x-default";
  */
 export function productionUrl(path: string, locale: SupportedLocale): string {
   const { pathname } = splitHref(path);
-  const localized = localizedHref(pathname, locale);
-  return localized === "/"
-    ? PRODUCTION_SITE_URL
-    : `${PRODUCTION_SITE_URL}${localized}`;
+  return absoluteUrlOf(PRODUCTION_SITE_URL, localizedHref(pathname, locale));
 }
 
 /**

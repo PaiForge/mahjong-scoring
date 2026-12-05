@@ -9,7 +9,7 @@ import {
   STATIC_SITEMAP_ROUTE_DEFS,
 } from "@/app/_lib/sitemap-routes";
 import { SITE_URL } from "@/config";
-import { localizedHref } from "@/i18n/public-path";
+import { absoluteUrlOf, localizedHref } from "@/i18n/public-path";
 import { EN_PUBLISHED_PATHS, getPublication } from "@/i18n/route-policy";
 import { getIndexableAlternates } from "@/i18n/seo-alternates";
 
@@ -81,15 +81,6 @@ const EN_FALLBACK = {
 } as const;
 
 /**
- * パスを sitemap の `loc` にする（日本語のトップは末尾スラッシュ無しの origin）
- *
- * @param localizedPath - 公開 URL のパス（`/`・`/practice`・`/en/reference/score-table`）
- */
-function toLoc(localizedPath: string): string {
-  return localizedPath === "/" ? SITE_URL : `${SITE_URL}${localizedPath}`;
-}
-
-/**
  * 1 項目を組む（hreflang が無いページは `alternates` を付けない）
  *
  * @param source - 項目の材料
@@ -158,9 +149,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   return [
-    ...japanese.map((source) => toEntry(source, toLoc(source.path))),
+    ...japanese.map((source) =>
+      toEntry(source, absoluteUrlOf(SITE_URL, source.path)),
+    ),
     ...buildEnglishSources(japanese).map((source) =>
-      toEntry(source, toLoc(localizedHref(source.path, "en"))),
+      toEntry(
+        source,
+        absoluteUrlOf(SITE_URL, localizedHref(source.path, "en")),
+      ),
     ),
   ];
 }
