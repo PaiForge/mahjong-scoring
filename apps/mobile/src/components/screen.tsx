@@ -48,6 +48,7 @@ import {
 } from "./header-action";
 import {
   ScreenRefreshContext,
+  useRefreshControlReady,
   type ScreenRefreshRegistry,
 } from "./screen-refresh";
 import { ScrollIntoViewProvider, type ScrollInsets } from "./scroll-into-view";
@@ -418,6 +419,8 @@ export function Screen({
     [],
   );
   const [refreshing, setRefreshing] = useState(false);
+  // 出終わるまで印を付けない（iOS 26.5 のシートが固まる。理由は `useRefreshControlReady`）
+  const refreshControlReady = useRefreshControlReady();
   const onRefresh = () => {
     setRefreshing(true);
     void Promise.all([...refreshers.values()].map((refresh) => refresh()))
@@ -525,7 +528,7 @@ export function Screen({
               ]}
               keyboardShouldPersistTaps="handled"
               refreshControl={
-                refreshers.size > 0 ? (
+                refreshControlReady && refreshers.size > 0 ? (
                   <RefreshControl
                     refreshing={refreshing}
                     onRefresh={onRefresh}
