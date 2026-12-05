@@ -9,7 +9,7 @@ import {
 
 import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
-import { borderWidth, colors, radius } from "../lib/theme";
+import { colors, radius } from "../lib/theme";
 
 /**
  * 手牌パターンの注意書き（web の `TehaiPatternNotes`）
@@ -23,8 +23,9 @@ import { borderWidth, colors, radius } from "../lib/theme";
  * パネル（`BreakdownPanel`）と同じ押せる行の定石で、開くと矢印が上を向く。
  * 問題が変わると閉じた状態に戻る（開いた問題を覚え、同じ問題のあいだだけ開く）。
  *
- * 開いた中身は琥珀色の囲み（web の `HighlightPanel` と同じ色）。待ちの間で割れる
- * パターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
+ * 開いた中身は内訳のパネルと同じ面（枠なしの淡い灰）に載せる。琥珀色の囲みには
+ * しない — 補足であって、翻数・符・点数の表より目立つと、それらより重要な情報に見える。
+ * 待ちの間で割れるパターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
  */
 function TehaiPatternNotes({
   title,
@@ -132,11 +133,10 @@ export function TenpaiTehaiPatternNotes({
 const styles = StyleSheet.create({
   panel: {
     gap: 12,
-    borderWidth: borderWidth.panel,
-    borderColor: colors.amber300,
     borderRadius: radius.panel,
-    backgroundColor: colors.amber50,
-    padding: 16,
+    backgroundColor: colors.surface50,
+    padding: 12,
+    marginBottom: 4,
   },
   trigger: {
     minHeight: 44,
