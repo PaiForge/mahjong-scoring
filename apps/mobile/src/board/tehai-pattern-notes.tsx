@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ScoreQuestion, TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import {
   useAgariTehaiPatternNotes,
@@ -6,49 +7,88 @@ import {
   type TehaiPatternNotesModel,
 } from "@mahjong-scoring/features/board/use-tehai-pattern-notes";
 
+import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
 import { borderWidth, colors, radius } from "../lib/theme";
 
 /**
- * 手牌パターンの注意書きの囲み（web の `TehaiPatternNotes`）
+ * 手牌パターンの注意書き（web の `TehaiPatternNotes`）
  *
  * 点数を間違えやすい形に当たる問題で、形の名前と短い説明を答え合わせに添える。
  * 当たらない問題では何も描かない。正誤で出し分けず、回答中は置かない（理由は
  * web と同じ: 問題の性質であって誤答の原因ではなく、回答中に出すと答えを割る）。
  *
- * 囲みは琥珀色（web の `HighlightPanel` と同じ色）。待ちの間で割れるパターンは、
- * 役が付く待ちと付かない待ちを牌と一言の行で並べる。
+ * 答え合わせの末尾に 1 行の入口（見出しと形の名前）だけを置き、既定で閉じる。
+ * 開いた囲みを上のほうに置くと、正誤と点数より先に画面を占める。入口は内訳の
+ * パネル（`BreakdownPanel`）と同じ押せる行の定石で、開くと矢印が上を向く。
+ * 問題が変わると閉じた状態に戻る（開いた問題を覚え、同じ問題のあいだだけ開く）。
+ *
+ * 開いた中身は琥珀色の囲み（web の `HighlightPanel` と同じ色）。待ちの間で割れる
+ * パターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
  */
-function TehaiPatternNotes({ title, notes }: TehaiPatternNotesModel) {
+function TehaiPatternNotes({
+  title,
+  notes,
+  question,
+}: TehaiPatternNotesModel & {
+  /** 開閉を結び付ける問題。別の問題に変わると閉じる */
+  readonly question: object;
+}) {
+  const [openedFor, setOpenedFor] = useState<object>();
   if (notes.length === 0) return undefined;
+  const isOpen = openedFor === question;
 
   return (
-    <View style={styles.panel} testID="tehai-pattern-notes">
-      <Text style={styles.title}>{title}</Text>
-      {notes.map((note) => (
-        <View
-          key={note.key}
-          style={styles.note}
-          // 例: tehai-pattern-note-kata-agari / tehai-pattern-note-ron-minkou
-          testID={`tehai-pattern-note-${note.key}`}
-        >
-          <Text style={styles.name}>{note.name}</Text>
-          <Text style={styles.summary}>{note.summary}</Text>
-          {note.rows.map((row) => (
-            <View key={row.id} style={styles.row}>
-              <View style={styles.tiles} pointerEvents="none">
-                {row.hais.map((hai) => (
-                  <LocaleHai key={hai} hai={hai} size="sm" />
-                ))}
-              </View>
-              {row.agariLabel !== undefined && (
-                <Text style={styles.agariLabel}>{row.agariLabel}</Text>
-              )}
-              <Text style={styles.rowLabel}>{row.label}</Text>
+    <View>
+      <Pressable
+        onPress={() => {
+          setOpenedFor(isOpen ? undefined : question);
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isOpen }}
+        testID="tehai-pattern-notes"
+        style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
+      >
+        <View style={styles.triggerText}>
+          <Text style={styles.triggerLabel}>{title}</Text>
+          {notes.map((note) => (
+            <Text key={note.key} style={styles.triggerName}>
+              {note.name}
+            </Text>
+          ))}
+        </View>
+        <View style={isOpen && styles.chevronOpen}>
+          <ChevronDownIcon size={18} color={colors.surface400} />
+        </View>
+      </Pressable>
+      {isOpen && (
+        <View style={styles.panel} testID="tehai-pattern-notes-panel">
+          {notes.map((note) => (
+            <View
+              key={note.key}
+              style={styles.note}
+              // 例: tehai-pattern-note-kata-agari / tehai-pattern-note-ron-minkou
+              testID={`tehai-pattern-note-${note.key}`}
+            >
+              <Text style={styles.name}>{note.name}</Text>
+              <Text style={styles.summary}>{note.summary}</Text>
+              {note.rows.map((row) => (
+                <View key={row.id} style={styles.row}>
+                  <View style={styles.tiles} pointerEvents="none">
+                    {row.hais.map((hai) => (
+                      <LocaleHai key={hai} hai={hai} size="sm" />
+                    ))}
+                  </View>
+                  {row.agariLabel !== undefined && (
+                    <Text style={styles.agariLabel}>{row.agariLabel}</Text>
+                  )}
+                  <Text style={styles.rowLabel}>{row.label}</Text>
+                </View>
+              ))}
             </View>
           ))}
         </View>
-      ))}
+      )}
     </View>
   );
 }
@@ -56,27 +96,37 @@ function TehaiPatternNotes({ title, notes }: TehaiPatternNotesModel) {
 /**
  * 和了形の出題の注意書き（web の `AgariTehaiPatternNotes`）
  *
- * 面子分解のリンクと答え合わせの表の間に置く。
+ * 答え合わせの表の下（答え合わせの末尾）に置く。
  */
 export function AgariTehaiPatternNotes({
   question,
 }: {
   readonly question: Readonly<ScoreQuestion>;
 }) {
-  return <TehaiPatternNotes {...useAgariTehaiPatternNotes(question)} />;
+  return (
+    <TehaiPatternNotes
+      {...useAgariTehaiPatternNotes(question)}
+      question={question}
+    />
+  );
 }
 
 /**
  * 聴牌形の出題の注意書き（web の `TenpaiTehaiPatternNotes`）
  *
- * 待ちの間で割れるパターンだけを、待ち牌の答え合わせと待ちごとの点数のタブの間に出す。
+ * 待ちの間で割れるパターンだけを、待ちごとの点数の答え合わせの下（末尾）に出す。
  */
 export function TenpaiTehaiPatternNotes({
   question,
 }: {
   readonly question: Readonly<TenpaiScoreQuestion>;
 }) {
-  return <TehaiPatternNotes {...useTenpaiTehaiPatternNotes(question)} />;
+  return (
+    <TehaiPatternNotes
+      {...useTenpaiTehaiPatternNotes(question)}
+      question={question}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
@@ -88,10 +138,34 @@ const styles = StyleSheet.create({
     backgroundColor: colors.amber50,
     padding: 16,
   },
-  title: {
-    fontSize: 14,
+  trigger: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    borderRadius: radius.md,
+    paddingVertical: 4,
+  },
+  pressed: {
+    backgroundColor: colors.surface100,
+  },
+  triggerText: {
+    flex: 1,
+    gap: 2,
+  },
+  triggerLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.surface700,
+  },
+  triggerName: {
+    fontSize: 15,
     fontWeight: "700",
     color: colors.surface900,
+  },
+  chevronOpen: {
+    transform: [{ rotate: "180deg" }],
   },
   note: {
     gap: 4,

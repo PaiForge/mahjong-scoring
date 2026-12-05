@@ -1,8 +1,8 @@
-# Pro（bob。回数制限なし）で和了形の点数計算の答え合わせに、手牌パターンの注意書き
-# （琥珀色の囲み）が出るのを撮る。ゲストは 1 日 1 問で止まり、当たる問題まで送れない。
+# Pro（bob。回数制限なし）で和了形の点数計算の答え合わせの末尾に、手牌パターンの注意書きの
+# 入口（「この形の注意点」と形の名前の 1 行。既定で閉じる）が出て、押すと琥珀色の囲みが開くのを撮る。ゲストは 1 日 1 問で止まり、当たる問題まで送れない。
 # 注意書きは間違えやすい形に当たる問題（およそ 4 問に 1 問）にだけ
-# 出るので、「わからない」で正解を開いては次へ送り、囲みが出た問題で止める。
-# 回答中の盤面には囲みが出ないことも、最初の問題で見る
+# 出るので、「わからない」で正解を開いては次へ送り、入口が出た問題で止める。
+# 回答中の盤面には入口が出ないことも、最初の問題で見る
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -49,7 +49,24 @@ appId: help.mahjong.score
           direction: DOWN
       - tapOn: "わからない"
       - waitForAnimationToEnd
+      # 入口は答え合わせの末尾にあるので、画面の外にあれば下へ送って探す
+      - scrollUntilVisible:
+          element:
+            id: "tehai-pattern-notes"
+          direction: DOWN
+          timeout: 3000
+          optional: true
 - assertVisible:
     id: "tehai-pattern-notes"
 - assertVisible: "この形の注意点"
+# 既定では閉じている
+- assertNotVisible:
+    id: "tehai-pattern-notes-panel"
+- takeScreenshot: tehai-pattern-notes-agari-closed
+- tapOn:
+    id: "tehai-pattern-notes"
+- scrollUntilVisible:
+    element:
+      id: "tehai-pattern-notes-panel"
+    direction: DOWN
 - takeScreenshot: tehai-pattern-notes-agari

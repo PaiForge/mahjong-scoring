@@ -140,9 +140,6 @@ export function TenpaiScoreResult({
         </View>
       </View>
 
-      {/* 待ちの間で役の有無・ロンの可否が割れる形だけ、どの待ちで割れるかを添える（web と同じ） */}
-      <TenpaiTehaiPatternNotes question={question} />
-
       {/* 待ちごとの点数計算の答え合わせ。タブで 1 マスずつ切り替える */}
       <View style={styles.section}>
         <Text style={styles.heading}>{t("summaryTitle")}</Text>
@@ -204,6 +201,9 @@ export function TenpaiScoreResult({
           </View>
         </View>
       </View>
+
+      {/* 待ちの間で役の有無・ロンの可否が割れる形だけ、末尾に閉じた入口を添える（web と同じ） */}
+      <TenpaiTehaiPatternNotes question={question} />
     </View>
   );
 }
