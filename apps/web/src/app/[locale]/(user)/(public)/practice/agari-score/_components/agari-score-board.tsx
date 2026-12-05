@@ -26,6 +26,7 @@ import {
 } from "../_lib/parse-practice-params";
 import { QuestionDisplay } from "./question-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "../../_components/tehai-pattern-notes";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { AgariScoreBoardSkeleton } from "./agari-score-board-skeleton";
 import { HandPresentationNotice } from "../../_components/hand-presentation-notice";
@@ -296,6 +297,8 @@ function AgariScoreBoardInner() {
                 tehai={currentQuestion.tehai}
                 context={currentQuestion}
               />
+              {/* 間違えやすい形に当たる問題だけ、形の名前と説明を表の上に添える */}
+              <AgariTehaiPatternNotes question={currentQuestion} />
               <ResultDisplay
                 question={currentQuestion}
                 userAnswer={userAnswer}
