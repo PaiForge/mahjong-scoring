@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 import type { ScoreQuestion, TenpaiScoreQuestion } from "@mahjong-scoring/core";
-import { HighlightPanel } from "@/app/[locale]/(user)/_components/highlight-panel";
 import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import {
   useAgariTehaiPatternNotes,
@@ -11,7 +10,7 @@ import {
 } from "@mahjong-scoring/features/board/use-tehai-pattern-notes";
 
 /**
- * 手牌パターンの注意書き（開閉する 1 行と、開いたときの囲み）
+ * 手牌パターンの注意書き（開閉する 1 行と、開いたときの面）
  * 手牌パターン注意書き
  *
  * 点数を間違えやすい形（待ちの取り方で符が変わる・ロンで明刻になる・片和了り等）に
@@ -22,7 +21,9 @@ import {
  * 「次の問題へ」の直上に置く。答え合わせでまず読むのは正解と自分の回答で、
  * 注意書きを表の上に開いたまま置くと、当たる問題のたびに表が下へ押し出されて
  * 画面を占める。入口に形の名前を出すので、閉じたままでも何の形かは分かり、
- * 説明を読みたいときだけ開く。入口の行の姿は内訳の入口（`BreakdownPanel`）に揃える。
+ * 説明を読みたいときだけ開く。入口の行も開いた面も内訳（`BreakdownPanel`）と同じ姿に
+ * 揃える（面は枠なしの淡い灰）。琥珀色の囲み（`HighlightPanel`）にはしない — 補足で
+ * あって、翻数・符・点数の表より目立つと、それらより重要な情報に見える。
  * 問題が変わったら閉じた状態に戻る（開閉を、開いた問題と結び付けて持つ）。
  *
  * 正誤で出し分けない。注意書きは問題の性質で、誤答の原因を言い当てるものではなく、
@@ -78,42 +79,40 @@ function TehaiPatternNotes({
       </button>
       {isOpen && (
         <div id={panelId} className="pb-1">
-          <HighlightPanel>
-            <ul className="space-y-4">
-              {notes.map((note) => (
-                <li key={note.key} className="space-y-1">
-                  <p className="text-sm font-bold text-surface-900">
-                    {note.name}
-                  </p>
-                  <p className="text-sm leading-relaxed text-surface-700">
-                    {note.summary}
-                  </p>
-                  {note.rows.length > 0 && (
-                    <ul className="space-y-1 pt-1">
-                      {note.rows.map((row) => (
-                        <li
-                          key={row.id}
-                          className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-surface-700"
-                        >
-                          <span className="flex items-end">
-                            {row.hais.map((hai) => (
-                              <LocaleHai key={hai} hai={hai} size="sm" />
-                            ))}
+          <ul className="space-y-4 rounded-panel bg-surface-50 p-3">
+            {notes.map((note) => (
+              <li key={note.key} className="space-y-1">
+                <p className="text-sm font-bold text-surface-900">
+                  {note.name}
+                </p>
+                <p className="text-sm leading-relaxed text-surface-700">
+                  {note.summary}
+                </p>
+                {note.rows.length > 0 && (
+                  <ul className="space-y-1 pt-1">
+                    {note.rows.map((row) => (
+                      <li
+                        key={row.id}
+                        className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-surface-700"
+                      >
+                        <span className="flex items-end">
+                          {row.hais.map((hai) => (
+                            <LocaleHai key={hai} hai={hai} size="sm" />
+                          ))}
+                        </span>
+                        {row.agariLabel !== undefined && (
+                          <span className="text-surface-500">
+                            {row.agariLabel}
                           </span>
-                          {row.agariLabel !== undefined && (
-                            <span className="text-surface-500">
-                              {row.agariLabel}
-                            </span>
-                          )}
-                          <span>{row.label}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </HighlightPanel>
+                        )}
+                        <span>{row.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
