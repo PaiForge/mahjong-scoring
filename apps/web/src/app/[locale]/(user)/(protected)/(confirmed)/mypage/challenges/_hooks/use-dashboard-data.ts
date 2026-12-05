@@ -37,6 +37,11 @@ interface UseDashboardDataOptions {
    * プリフェッチと同じ値を渡すこと（食い違うと初回描画だけ別の土俵のデータが出る）。
    */
   readonly initialBoard: PracticeBoard | undefined;
+  /**
+   * 初期選択の期間（`?period=` の指定、無ければ今週）。`initialAttempts` と
+   * 同じ期間を渡すこと（{@link UseDashboardDataOptions.initialBoard} と同じ理由）
+   */
+  readonly initialPeriod: DatePeriod;
   /** サーバーサイドでプリフェッチした初期チャレンジデータ */
   readonly initialAttempts: {
     readonly current: readonly ChallengeAttempt[];
@@ -57,13 +62,15 @@ interface UseDashboardDataOptions {
 export function useDashboardData({
   initialBoards,
   initialBoard,
+  initialPeriod,
   initialAttempts,
   locale,
 }: UseDashboardDataOptions) {
   const [selectedBoard, setSelectedBoard] = useState<PracticeBoard | undefined>(
     initialBoard,
   );
-  const [selectedPeriod, setSelectedPeriod] = useState<DatePeriod>("thisWeek");
+  const [selectedPeriod, setSelectedPeriod] =
+    useState<DatePeriod>(initialPeriod);
   const [availableBoards] = useState<PracticeBoard[] | undefined>([
     ...initialBoards,
   ]);

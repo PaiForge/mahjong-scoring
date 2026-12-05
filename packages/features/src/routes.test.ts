@@ -27,6 +27,7 @@ import {
   journeyStageHref,
   lessonsListHref,
   myRecordHref,
+  myRecordPracticeHref,
   practiceHref,
   practiceListHrefForRank,
   practicePlayHref,
@@ -95,6 +96,20 @@ describe("myRecordHref", () => {
   it("土俵を menu と variant のクエリで運ぶ", () => {
     expect(myRecordHref({ menuType: "yaku_han", variant: "kuisagari" })).toBe(
       "/mypage/challenges?menu=yaku_han&variant=kuisagari",
+    );
+  });
+});
+
+describe("myRecordPracticeHref", () => {
+  it("練習と期間を menu と period のクエリで運ぶ", () => {
+    expect(myRecordPracticeHref("yaku_han", "lastWeek")).toBe(
+      "/mypage/challenges?menu=yaku_han&period=lastWeek",
+    );
+  });
+
+  it("期間を省くと period を付けない", () => {
+    expect(myRecordPracticeHref("jantou_fu")).toBe(
+      "/mypage/challenges?menu=jantou_fu",
     );
   });
 });

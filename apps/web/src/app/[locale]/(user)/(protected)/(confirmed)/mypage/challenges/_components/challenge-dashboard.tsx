@@ -20,7 +20,10 @@ import {
   AVG_SCORE_FRACTION_DIGITS,
   formatAvgScore,
 } from "@mahjong-scoring/features/my-record/stats";
-import type { ChallengeAttempt } from "@mahjong-scoring/features/my-record/types";
+import type {
+  ChallengeAttempt,
+  DatePeriod,
+} from "@mahjong-scoring/features/my-record/types";
 import {
   DATE_PERIOD_VALUES,
   isDatePeriod,
@@ -58,7 +61,9 @@ interface ChallengeDashboardProps {
   readonly initialBoards: readonly PracticeBoard[];
   /** 初期選択の土俵（`?menu=&variant=` の指定、無ければ先頭） */
   readonly initialBoard: PracticeBoard | undefined;
-  /** サーバーサイドでプリフェッチした初期チャレンジデータ（デフォルト期間・初期選択の土俵） */
+  /** 初期選択の期間（`?period=` の指定、無ければ今週） */
+  readonly initialPeriod: DatePeriod;
+  /** サーバーサイドでプリフェッチした初期チャレンジデータ（初期選択の期間・土俵） */
   readonly initialAttempts: {
     readonly current: readonly ChallengeAttempt[];
     readonly previous: readonly ChallengeAttempt[];
@@ -80,6 +85,7 @@ interface ChallengeDashboardProps {
 export function ChallengeDashboard({
   initialBoards,
   initialBoard,
+  initialPeriod,
   initialAttempts,
 }: ChallengeDashboardProps) {
   const locale = useLocale();
@@ -102,6 +108,7 @@ export function ChallengeDashboard({
   } = useDashboardData({
     initialBoards,
     initialBoard,
+    initialPeriod,
     initialAttempts,
     locale,
   });
