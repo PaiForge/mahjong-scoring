@@ -1,5 +1,5 @@
 # ゲストのお知らせ: ホームの末尾に最新の 3 件（ピン留めが先）、「すべて見る」で一覧
-# （末尾に広告の行）、行を押すと詳細。dev seed の「書式の見本」で本文の描き方を撮る
+# （末尾に広告の行）、行を押すと詳細（シート）。dev seed の「書式の見本」で本文の描き方を撮る
 appId: help.mahjong.score
 ---
 - launchApp:
@@ -37,6 +37,14 @@ appId: help.mahjong.score
     visible: "リンク"
     timeout: 10000
 - takeScreenshot: announcement-detail
+# 詳細は半分の高さから出るシートで、画面の中央より下にある。scrollUntilVisible の引き
+# （画面の中央）がシートの外の一覧に掛かるので、先に本文を引き上げて全画面の段へ広げる
+# （sheets.yaml と同じ）
+- swipe:
+    start: 50%, 65%
+    end: 50%, 15%
+    duration: 400
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "引用とコード"
     direction: DOWN
