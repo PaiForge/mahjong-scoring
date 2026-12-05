@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import { BeltPill } from "@/app/[locale]/(user)/_components/belt-pill";
 import { BookIcon } from "@/app/[locale]/(user)/_components/icons/book-icon";
 import { ChevronRightIcon } from "@/app/[locale]/(user)/_components/icons/chevron-right-icon";
+import { PracticeIcon } from "@/app/[locale]/(user)/_components/icons/practice-icon";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
+import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
 import type { PracticeCardVisual as CardVisual } from "@mahjong-scoring/features/practice/card-visual";
 import { PracticeCardVisual } from "./practice-card-visual";
 
@@ -19,6 +21,11 @@ interface PracticeCardProps {
   visual?: CardVisual;
   href: string;
   title: string;
+  /**
+   * 練習名の前に置くアイコンの練習種別。マイレコードの練習の選択と同じ絵で、
+   * 一覧で見た練習を記録の側でも絵で見つけられる
+   */
+  menuType: PracticeMenuType;
   /**
    * その練習が身につける段級位。どの級の範囲にも入らない練習は undefined で、
    * ピルを出さない（「級なし」を表すラベルは出さない — 空白のままの方が、
@@ -48,6 +55,7 @@ export function PracticeCard({
   visual,
   href,
   title,
+  menuType,
   rank,
   detailLabel,
   learnHref,
@@ -58,7 +66,15 @@ export function PracticeCard({
     <div className="flex flex-col justify-between rounded-panel border border-panel bg-white p-5">
       <div>
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-bold text-surface-900">{title}</h3>
+          {/* アイコンは字の色（墨）ではなく補助面の濃い緑。名前より一段控えて、
+              名前を読む前に絵で練習を見分けさせる */}
+          <h3 className="flex items-center gap-1.5 text-base font-bold text-surface-900">
+            <PracticeIcon
+              menuType={menuType}
+              className="size-5 shrink-0 text-brand-subtle-foreground"
+            />
+            <span>{title}</span>
+          </h3>
           {/* 教本アイコンと段級位ピルは同じ「練習名に添うもの」なので右端に
               まとめる。どちらもリンクのため、間隔は押し間違いが起きない
               幅（gap-3 = 12px）を取る */}
