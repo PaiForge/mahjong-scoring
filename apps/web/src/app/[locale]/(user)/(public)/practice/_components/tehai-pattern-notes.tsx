@@ -75,7 +75,8 @@ function TehaiPatternNotes({
         type="button"
         onClick={() => setOpenedFor(isOpen ? undefined : question)}
         aria-expanded={isOpen}
-        aria-controls={panelId}
+        // 面は開いたときだけ描くので、閉じている間は指す先が無い
+        aria-controls={isOpen ? panelId : undefined}
         className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
       >
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
