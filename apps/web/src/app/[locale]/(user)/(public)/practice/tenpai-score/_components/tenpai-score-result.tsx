@@ -253,9 +253,12 @@ export function TenpaiScoreResult({
                   requireFuForMangan={requireFuForMangan}
                   embedded
                 />
+                {/* 待ちごとの和了形に付く手牌パターン（待ちの取り方で符が変わる形など）は、
+                    そのマスの分解の中で根拠を見せる */}
                 <TehaiMentsuBreakdown
                   tehai={focusedQuestion.tehai}
                   context={focusedQuestion}
+                  patternQuestion={focusedQuestion}
                 />
               </div>
             ) : (

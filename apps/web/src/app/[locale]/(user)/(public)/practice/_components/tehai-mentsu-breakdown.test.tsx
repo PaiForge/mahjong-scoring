@@ -5,7 +5,11 @@ import {
   HaiKind,
   MentsuType,
   Tacha,
+  buildScoreQuestion,
+  parseHais,
+  parseTehai,
   sortTehai,
+  validateTehai14,
 } from "@mahjong-scoring/core";
 import type { CompletedMentsu, HaiKindId } from "@mahjong-scoring/core";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
@@ -415,5 +419,88 @@ describe("TehaiMentsuBreakdown", () => {
       expect(screen.queryByText("mentsuBreakdownBest")).toBeNull();
       expect(jantouHighlighted()).toBe(false);
     });
+  });
+});
+
+describe("手牌パターンの強調", () => {
+  /** ロンの和了形の出題 */
+  function ronQuestion(mpsz: string, hai: string) {
+    const tehai = parseTehai(mpsz);
+    if (!tehai) throw new Error(mpsz);
+    return buildScoreQuestion({
+      jikaze: HaiKind.Nan,
+      bakaze: HaiKind.Ton,
+      doraMarkers: [],
+      ruleConfig: {},
+      tehai: validateTehai14(tehai)._unsafeUnwrap(),
+      agariHai: parseHais(hai)[0],
+      isTsumo: false,
+    })._unsafeUnwrap();
+  }
+
+  /** 琥珀色の行の、種別の列の文言 */
+  function emphasizedRowLabels(): (string | null | undefined)[] {
+    return within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .filter((row) => row.className.includes("bg-amber-50"))
+      .map((row) => row.querySelector("td:last-child")?.textContent);
+  }
+
+  it("ロンで明刻になる形は、明刻の行に色を付けて名前を添える", () => {
+    const question = ronQuestion("222m456p678s555z99m", "2m");
+    render(
+      <TehaiMentsuBreakdown
+        tehai={question.tehai}
+        context={question}
+        patternQuestion={question}
+      />,
+    );
+    openModal();
+
+    expect(screen.getByText("patterns.ron-minkou.name")).toBeDefined();
+    expect(screen.getByText("breakdown.rows")).toBeDefined();
+    expect(emphasizedRowLabels()).toEqual(["minkou"]);
+  });
+
+  it("待ちの取り方で符が変わる形は、表示中の解釈の待ちを一言で添える", () => {
+    const question = ronQuestion("23444m567p678s234s", "4m");
+    render(
+      <TehaiMentsuBreakdown
+        tehai={question.tehai}
+        context={question}
+        patternQuestion={question}
+      />,
+    );
+    openModal();
+
+    expect(
+      screen.getByText("patterns.machi-nijuu-kaishaku.name"),
+    ).toBeDefined();
+    expect(screen.getByText("breakdown.wait")).toBeDefined();
+  });
+
+  it("出題を渡さない面と、ヒントでは強調しない", () => {
+    const question = ronQuestion("222m456p678s555z99m", "2m");
+    const { unmount } = render(
+      <TehaiMentsuBreakdown tehai={question.tehai} context={question} />,
+    );
+    openModal();
+    expect(screen.queryByText("patterns.ron-minkou.name")).toBeNull();
+    expect(emphasizedRowLabels()).toEqual([]);
+    unmount();
+
+    render(
+      <TehaiMentsuBreakdown
+        tehai={question.tehai}
+        context={question}
+        patternQuestion={question}
+        hint
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "mentsuBreakdownHint" }),
+    );
+    expect(screen.queryByText("patterns.ron-minkou.name")).toBeNull();
+    expect(emphasizedRowLabels()).toEqual([]);
   });
 });

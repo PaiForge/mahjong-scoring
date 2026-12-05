@@ -296,6 +296,7 @@ function AgariScoreBoardInner() {
               <TehaiMentsuBreakdown
                 tehai={currentQuestion.tehai}
                 context={currentQuestion}
+                patternQuestion={currentQuestion}
               />
               {/* 間違えやすい形に当たる問題だけ、形の名前と説明を表の上に添える */}
               <AgariTehaiPatternNotes question={currentQuestion} />
