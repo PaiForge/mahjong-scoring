@@ -92,6 +92,7 @@ import mobileApp from "./en/mobile-app.json";
 import appDownload from "./en/app-download.json";
 import dailyProblem from "./en/daily-problem.json";
 import problemReport from "./en/problem-report.json";
+import tehaiPatterns from "./en/tehai-patterns.json";
 import type {
   EnTranslatedNamespace,
   MessagesShape,
@@ -210,6 +211,7 @@ export const messages = {
   appDownload,
   dailyProblem,
   problemReport,
+  tehaiPatterns,
 } satisfies Pick<MessagesShape, EnTranslatedNamespace>;
 
 /** 英語の辞書の型（完訳の名前空間 → 文言の木） */

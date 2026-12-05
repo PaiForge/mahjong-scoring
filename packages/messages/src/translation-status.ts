@@ -104,6 +104,9 @@ export type MessagesShape = DictionaryShape<typeof jaMessages>;
  *
  * 出題した問題の誤りの報告（和了形・聴牌形の点数計算の play と本日の問題のボタンと
  * フォーム）は `problemReport` を最初から完訳で足した。
+ *
+ * 点数に効く手牌の形の注意書き（和了形・聴牌形の点数計算の答え合わせ）は
+ * `tehaiPatterns` を最初から完訳で足した。
  */
 export const EN_TRANSLATED_NAMESPACES = [
   "metadata",
@@ -200,6 +203,7 @@ export const EN_TRANSLATED_NAMESPACES = [
   "appDownload",
   "dailyProblem",
   "problemReport",
+  "tehaiPatterns",
 ] as const satisfies readonly MessageNamespace[];
 
 /** 英語で完訳した名前空間の型（完訳の名前空間だけを受け付ける依存の宣言に使う） */
@@ -495,6 +499,7 @@ function practiceMenuRoutes(): Readonly<
  * （`tenpaiScore`）を足し、設定フォームは和了形のものを共有する。設定ページは
  * 広告（`nativeAd`）も読む。答え合わせの役の内訳・役チップ・役なしの表と役の早見表は
  * core の役名を `yakuNames` で描く（設定ページも遊び方のヘルプで同じ部品を描く）。
+ * 答え合わせは点数に効く手牌の形の注意書き（`tehaiPatterns`）も読む。
  */
 const EN_ENDLESS_PRACTICE_NAMESPACES = [
   ...EN_SHELL_NAMESPACES,
@@ -507,6 +512,7 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
   "training",
   "practiceQuota",
   "yakuNames",
+  "tehaiPatterns",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
