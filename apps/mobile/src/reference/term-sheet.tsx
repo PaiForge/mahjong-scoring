@@ -48,11 +48,22 @@ export function useOpenTerm(): OpenTerm | undefined {
  * 用語リンクを切る設定への導線もここに置く。リンクが邪魔だと感じるのは
  * たいてい意図せずシートが開いた瞬間で、設定を自分から見に行く読者しか
  * 辿り着けない状態では、いちばん困っている人に届かないため（web と同じ）。
+ *
+ * ルートのプロバイダが開くシートは、全画面のモーダル（解答中・結果の `(session)`）の
+ * 上には出せない（シートはルートの画面から出るが、そこは既にモーダルを出している）。
+ * モーダルの中の本文で用語を開くには、その本文を自分のプロバイダで包む。そのときは
+ * `linksOut={false}` で用語の画面・設定への導線を外す — モーダルの中からの移動は
+ * モーダルの下に積まれるか、解答中の盤面を閉じることになる。語の意味はシートの中で
+ * 読み切れる。
+ *
+ * @param linksOut - 用語の画面・設定へ進むリンクを出すか（既定は出す）
  */
 export function TermSheetProvider({
   children,
+  linksOut = true,
 }: {
   readonly children: ReactNode;
+  readonly linksOut?: boolean;
 }) {
   const t = useTranslations("glossary");
   const router = useRouter();
@@ -86,13 +97,15 @@ export function TermSheetProvider({
         closeLabel={t("closeLabel")}
         footnote={
           // 主役は語の意味なので、「用語ページを見る」と同じ強さで並べない
-          <TextLink
-            onPress={() =>
-              go(preferencesItemHref(PREFERENCE_ANCHORS.termLinks))
-            }
-          >
-            {t("turnOffTermLinks")}
-          </TextLink>
+          linksOut ? (
+            <TextLink
+              onPress={() =>
+                go(preferencesItemHref(PREFERENCE_ANCHORS.termLinks))
+              }
+            >
+              {t("turnOffTermLinks")}
+            </TextLink>
+          ) : undefined
         }
       >
         {active !== undefined && (
@@ -114,13 +127,15 @@ export function TermSheetProvider({
             {active.example?.caption !== undefined && (
               <Text style={styles.caption}>{active.example.caption}</Text>
             )}
-            <Text
-              onPress={() => go(active.href)}
-              accessibilityRole="link"
-              style={[styles.details, linkStyles.textButton]}
-            >
-              {t("viewDetails")}
-            </Text>
+            {linksOut && (
+              <Text
+                onPress={() => go(active.href)}
+                accessibilityRole="link"
+                style={[styles.details, linkStyles.textButton]}
+              >
+                {t("viewDetails")}
+              </Text>
+            )}
           </View>
         )}
       </InfoModal>

@@ -16,6 +16,8 @@ import {
 
 import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
+import { TermText } from "../lessons/components/term-text";
+import { TermSheetProvider } from "../reference/term-sheet";
 import { colors, radius } from "../lib/theme";
 
 /**
@@ -33,6 +35,11 @@ import { colors, radius } from "../lib/theme";
  * 開いた中身は内訳のパネルと同じ面（枠なしの淡い灰）に載せる。琥珀色の囲みには
  * しない — 補足であって、翻数・符・点数の表より目立つと、それらより重要な情報に見える。
  * 待ちの間で割れるパターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
+ *
+ * 説明文の語（明刻・平和・待ち等）は押すと用語のシートを開く。注意書きを置くのは
+ * 全画面のモーダル（解答中・結果）の中で、ルートの用語シートはその上に出せないので、
+ * 開いた面を自分の `TermSheetProvider` で包む。用語の画面へ進む導線は外す
+ * （盤面を離れさせない）。
  */
 function TehaiPatternNotes({
   title,
@@ -76,32 +83,36 @@ function TehaiPatternNotes({
         </View>
       </Pressable>
       {isOpen && (
-        <View style={styles.panel} testID="tehai-pattern-notes-panel">
-          {notes.map((note) => (
-            <View
-              key={note.key}
-              style={styles.note}
-              // 例: tehai-pattern-note-kata-agari / tehai-pattern-note-ron-minkou
-              testID={`tehai-pattern-note-${note.key}`}
-            >
-              {showsNames && <Text style={styles.name}>{note.name}</Text>}
-              <Text style={styles.summary}>{note.summary}</Text>
-              {note.rows.map((row) => (
-                <View key={row.id} style={styles.row}>
-                  <View style={styles.tiles} pointerEvents="none">
-                    {row.hais.map((hai) => (
-                      <LocaleHai key={hai} hai={hai} size="sm" />
-                    ))}
+        <TermSheetProvider linksOut={false}>
+          <View style={styles.panel} testID="tehai-pattern-notes-panel">
+            {notes.map((note) => (
+              <View
+                key={note.key}
+                style={styles.note}
+                // 例: tehai-pattern-note-kata-agari / tehai-pattern-note-ron-minkou
+                testID={`tehai-pattern-note-${note.key}`}
+              >
+                {showsNames && <Text style={styles.name}>{note.name}</Text>}
+                <Text style={styles.summary}>
+                  <TermText>{note.summary}</TermText>
+                </Text>
+                {note.rows.map((row) => (
+                  <View key={row.id} style={styles.row}>
+                    <View style={styles.tiles} pointerEvents="none">
+                      {row.hais.map((hai) => (
+                        <LocaleHai key={hai} hai={hai} size="sm" />
+                      ))}
+                    </View>
+                    {row.agariLabel !== undefined && (
+                      <Text style={styles.agariLabel}>{row.agariLabel}</Text>
+                    )}
+                    <Text style={styles.rowLabel}>{row.label}</Text>
                   </View>
-                  {row.agariLabel !== undefined && (
-                    <Text style={styles.agariLabel}>{row.agariLabel}</Text>
-                  )}
-                  <Text style={styles.rowLabel}>{row.label}</Text>
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
+                ))}
+              </View>
+            ))}
+          </View>
+        </TermSheetProvider>
       )}
     </View>
   );
