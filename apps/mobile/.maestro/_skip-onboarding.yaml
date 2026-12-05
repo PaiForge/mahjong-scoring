@@ -9,8 +9,19 @@
 # 閉じた先が紹介になる。
 # ログインが Keychain に残っているとき（`clearState` は Keychain を消さない）は紹介が出ないので、
 # 出たときだけ押す（`optional`）。紹介そのものを確かめるのは onboarding.yaml
+#
+# 起動の直後は、紹介を出すかを決める材料を読み終えるまで紹介もタブも描かない
+# （`src/app/(tabs)/_layout.tsx`）。その間が長いと、optional の tapOn が探す 7 秒
+# （最後の操作の launchApp から数える）を過ぎてから紹介が出て見逃し、次の「次にやること」の
+# 待ちが紹介の下で落ちる（2026-12-05 に Xcode 27.2 の iOS 27.0 の iPhone 18 Pro の Release
+# ビルドで、端末を起動した直後に起きた）。紹介かホームのどちらかは必ず出るので、どちらかが
+# 出るまで待ってから押す。待ちは出たところで終わる。
 appId: help.mahjong.score
 ---
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-skip|home-mypage"
+    timeout: 30000
 - tapOn:
     id: "onboarding-skip"
     optional: true
