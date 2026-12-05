@@ -1,15 +1,429 @@
 {
-  "schema": 1,
+  "schema": 2,
   "kind": "dedupe",
-  "nextId": 1,
+  "nextId": 7,
   "nextFindingId": 1,
+  "nextKeptId": 17,
   "scan": {
-    "lastFullScanAt": null,
-    "lastFullScanCommit": null,
-    "lastScanCommit": null
+    "lastFullScanAt": "2026-12-05T21:05:25+09:00",
+    "lastFullScanCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+    "lastScanCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5"
   },
-  "reconciledPrs": [],
+  "reconciledPrs": [
+    28
+  ],
   "declinedStreak": 0,
-  "items": [],
-  "findings": []
+  "items": [
+    {
+      "id": "D-0001",
+      "title": "自己ベストの「より上位なら更新」の upsert",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/db/save-challenge-result.ts:95",
+        "apps/web/src/lib/db/remove-challenge-result.ts:168"
+      ],
+      "plan": "lib/db に upsertBestScoreIfBetter(tx, row) を抽出して両方から呼ぶ（2 → 1）",
+      "impact": "3 ファイル。save / remove の単体テストあり",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "c85f4d453",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0002",
+      "title": "アプリの購入の記録が withRetries を手書きしている",
+      "lens": 3,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/mobile/src/billing/use-purchase-sync.ts:218",
+        "apps/mobile/src/billing/use-purchase-sync.ts:243",
+        "packages/features/src/session/with-retries.ts:31"
+      ],
+      "plan": "features の withRetries に送信・判定・間隔を渡し、ローカルの wait とループを消す（再送ループ 2 → 1、wait 2 → 1）",
+      "impact": "1 ファイル。use-purchase-sync.test.ts あり",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "14a81e2bb",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0003",
+      "title": "日本語トップだけ末尾スラッシュ無しの origin にする絶対 URL の組み立て",
+      "lens": 2,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/_components/breadcrumb.tsx:79",
+        "apps/web/src/app/sitemap.ts:88",
+        "apps/web/src/i18n/seo-alternates.ts:47"
+      ],
+      "plan": "i18n に absoluteUrlOf(origin, localizedPath) を抽出して 3 箇所から呼ぶ（3 → 1）",
+      "impact": "3〜4 ファイル。sitemap・seo-alternates・breadcrumb のテストあり",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "accc34dbd",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0004",
+      "title": "特典（プロフィール）の判定が確定していないかの式",
+      "lens": 2,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/_components/auth-nav-item.tsx:95",
+        "apps/web/src/app/[locale]/(user)/(public)/preferences/_components/practice-settings-section.tsx:89",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/score-setup-form.tsx:83"
+      ],
+      "plan": "auth-context に isViewerProfilePending(auth) を足して 3 箇所から呼ぶ（3 → 1）",
+      "impact": "4 ファイル。各コンポーネントのテストあり",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "1135aa6e6",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0005",
+      "title": "統合テストの practice_problems 1 行 INSERT の手書き",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/problem-categories/_lib/__tests__/queries.integration.test.ts:61",
+        "apps/web/src/lib/practice-problems/facets.integration.test.ts:73"
+      ],
+      "plan": "lib/practice-problems/test-database.ts に insertPracticeProblem(kind, payload) を足す（2 → 1）",
+      "impact": "3 ファイル。統合テスト（BILLING_TEST_DATABASE_URL が無いと skip）",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "a0b9ff4ce",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0006",
+      "title": "next/cache の revalidatePath を手書きでモックしているテスト",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/problem-reports/_actions/__tests__/close-problem-report.test.ts:17",
+        "apps/web/src/app/admin/practice-problems/_actions/set-daily-problem-visibility.test.ts:19",
+        "apps/web/src/app/admin/problem-categories/_actions/fill-problem-facets.test.ts:15",
+        "apps/web/src/app/admin/announcements/_lib/__tests__/announcement-row.test.ts:3"
+      ],
+      "plan": "test/next-cache-mock を渡し、assert を mockRevalidatePath に読み替える（手書き 4 → 0）",
+      "impact": "4 テストファイルのみ",
+      "createdRun": "2026-12-05",
+      "updatedRun": "2026-12-05",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-05",
+      "commit": "e8a21b20e",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 5,
+      "sitesAfter": 1
+    }
+  ],
+  "findings": [],
+  "kept": [
+    {
+      "id": "K-0001",
+      "title": "マイページのアクティビティ 1 日分の型（web の型と API の契約）",
+      "lens": 4,
+      "locations": [
+        "packages/features/src/mypage/activity-summary.ts:12",
+        "packages/features/src/mypage/mobile-api.ts:34"
+      ],
+      "reason": "アプリ向け API の応答の形は */mobile-api.ts の契約で決める方針（features/CLAUDE.md）。内部の型の別名にすると、web 側の変更が黙って契約を変える",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0002",
+      "title": "通報と問題の報告の状態の定数・状態チップ",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/lib/report-status.ts:1",
+        "apps/web/src/lib/problem-reports/status.ts:1",
+        "apps/web/src/app/admin/reports/_components/report-status-chip.tsx:1",
+        "apps/web/src/app/admin/problem-reports/_components/problem-report-status-chip.tsx:1"
+      ],
+      "reason": "status.ts のコメントが、片方に状態を足してももう片方の CHECK が黙って変わらないよう定数を共有しないと決めている",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0003",
+      "title": "管理画面の一覧のページング + profileMap の骨組み（audit-log・activity-log・reports・problem-reports・benefit-grants）",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/app/admin/audit-log/_lib/queries.ts:6",
+        "apps/web/src/app/admin/activity-log/_lib/queries.ts:6",
+        "apps/web/src/app/admin/reports/_lib/queries.ts:30",
+        "apps/web/src/app/admin/problem-reports/_lib/queries.ts:64",
+        "apps/web/src/app/admin/benefit-grants/_lib/queries.ts:30"
+      ],
+      "reason": "ユーザー検索・profileMap は log-query-helpers.ts に抽出済み。残りは表ごとに count の書き方・emailMap の有無・フィルタが違い、寄せると引数と分岐が生える。audit-log の queries にも意図して分けた NOTE がある",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0004",
+      "title": "管理画面のチャレンジとレッスンの統計（並べ替え・集計クエリ）",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/app/admin/challenges/_lib/challenge-stats.ts:1",
+        "apps/web/src/app/admin/lessons/_lib/lesson-stats.ts:1",
+        "apps/web/src/app/admin/challenges/page.tsx:83",
+        "apps/web/src/app/admin/lessons/page.tsx:83"
+      ],
+      "reason": "2 箇所のみ。共通部（compareStrings・summarizeStatRows）は stat-rows に抽出済みで、残りは列（challengersInPeriod / section）・既定の並び・除外条件が違う",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0005",
+      "title": "web とアプリで同じ形の画面コンポーネント・フック（use-result-breakdown-sections・score-calculation-question-board・create-score-exam-board 等）",
+      "lens": 1,
+      "locations": [
+        "apps/mobile/src/practice/endless/agari-score/use-result-breakdown-sections.tsx:8",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/use-result-breakdown-sections.tsx:10",
+        "apps/mobile/src/practice/components/score-calculation-question-board.tsx:36",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/_components/score-calculation-question-board.tsx:36"
+      ],
+      "reason": "画面は web とアプリが別々に持つ設計（apps/mobile/CLAUDE.md）。ロジックは features に寄せ済みで、残る一致は JSX と各アプリの部品（ResultBreakdownTable 等）への配線。features には部品を置けない",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0006",
+      "title": "App Store と Google Play の購入の記録のハンドラ",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/lib/mobile-api/apple-iap.ts:121",
+        "apps/web/src/lib/mobile-api/google-iap.ts:125"
+      ],
+      "reason": "2 箇所のみ。要求の形・本文の上限・rejected の理由・pending の扱いがストアごとに違い、寄せるとストアの分岐が生える",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0007",
+      "title": "guardUserAction を通さずに IP 制限・認証・ユーザー単位の制限を組む Action",
+      "lens": 3,
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/_actions/problem-reports.ts:72",
+        "apps/web/src/lib/challenge/actions.ts:168",
+        "apps/web/src/app/[locale]/(user)/(public)/exam/_actions/submit-exam-result.ts:86",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/_actions/save-practice-result.ts:84"
+      ],
+      "reason": "IP 制限の有無・匿名を許す認証（resolveRecorder）・ユーザー制限のキーが箇所ごとに違い、guardUserAction に寄せるとフラグ引数が 2 つ以上要る",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0008",
+      "title": "管理画面の Action の catch で返すエラーコード（errorSaveFailed・failed・saveFailed 等）",
+      "lens": 3,
+      "locations": [
+        "apps/web/src/app/admin/ads/_actions/create-ad-creative.ts:1",
+        "apps/web/src/app/admin/reports/_actions/report-actions.ts:1",
+        "apps/web/src/app/admin/practice-problems/_actions/set-daily-problem-visibility.ts:1"
+      ],
+      "reason": "コードの名前を揃えると画面に返す値が変わる（振る舞いの変更）。catch の中身も重複判定・補償処理の有無で違う",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0009",
+      "title": "アプリの API の失敗の解釈（domainFailureOf を使わない mypage・account・leaderboard・announcements）",
+      "lens": 3,
+      "locations": [
+        "apps/mobile/src/mypage/mypage-api.ts:35",
+        "apps/mobile/src/auth/account-api.ts:80",
+        "apps/mobile/src/leaderboard/leaderboard-api.ts:26",
+        "apps/mobile/src/announcements/announcements-api.ts:34"
+      ],
+      "reason": "特定の status（409・422・404）のときだけドメインのコードを読む形で、status を問わない domainFailureOf とは別物。寄せると status の引数が生える",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0010",
+      "title": "記録の送り直しの失敗の分類表（アプリと web）",
+      "lens": 4,
+      "locations": [
+        "apps/mobile/src/records/failure-policy.ts:26",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/_lib/challenge-failure-policy.ts:51"
+      ],
+      "reason": "コード体系が違い、banned・unauthorized の分類も食い違う（アプリは後で送る unsettled を持つ）。機械的に寄せられない",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0011",
+      "title": "昇級試験の合格点 rankRequiringMenu(menuType)?.requirement.minScore",
+      "lens": 2,
+      "locations": [
+        "packages/features/src/practice/challenge-view-settings.ts:49",
+        "apps/web/src/lib/challenge/transitions.ts:68",
+        "apps/web/src/lib/mobile-api/challenge.ts:129",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/_lib/create-practice-result-page.tsx:223"
+      ],
+      "reason": "正本（rankRequiringMenu）を引く 1 式で、規則の再実装ではない。関数を足しても行は減らない",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0012",
+      "title": "1 日のミリ秒の定数 24 * 60 * 60 * 1000",
+      "lens": 2,
+      "locations": [
+        "apps/web/scripts/dev-seed/app-usage.ts:26",
+        "apps/web/scripts/dev-seed/purchases.ts:41",
+        "apps/web/scripts/dev-seed/practice-problems.ts:35",
+        "apps/web/scripts/dev-seed/announcements.ts:23",
+        "apps/web/scripts/dev-seed/benefit-grants.ts:27"
+      ],
+      "reason": "ドメインの知識ではない算術の定数。import に置き換えても行は減らない",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0013",
+      "title": "問題の保存の送信（web とアプリ）・練習の回数制限（サーバーとアプリ）",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/practice/_lib/problem-archive.ts:49",
+        "apps/mobile/src/practice/endless/problem-archive.ts:34",
+        "apps/mobile/src/practice/quota/use-practice-quota.ts:1",
+        "apps/web/src/lib/mobile-api/practice-quota.ts:49"
+      ],
+      "reason": "共通部（キュー・要求の組み立て・quotaAnswer）は features に寄せ済み。残りは送信の経路（fetch / callMobileApi）とゲストの数え方（cookie / 端末）の違いで、各アプリの持ち物",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0014",
+      "title": "本日の問題の解答の詳細の switch・記録の期間の既定値（web の Action とアプリ向け API）",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/daily-problem/_actions/record-daily-problem-answer.ts:1",
+        "apps/web/src/lib/mobile-api/daily-problem.ts:158",
+        "apps/web/src/lib/mobile-api/records.ts:54"
+      ],
+      "reason": "2 箇所ずつ。返す形（Action の error / mobile の応答）・source・userId の照合が違う。records.ts は web と同じ規則を写すと明記している",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0015",
+      "title": "段級位の帯色・表の強調・正誤の色（web の Tailwind とアプリの hex）",
+      "lens": 4,
+      "locations": [
+        "apps/web/src/lib/ranks/belt-colors.ts:1",
+        "apps/mobile/src/lib/belt-colors.ts:1",
+        "apps/web/src/app/[locale]/(user)/_components/_lib/table-highlight.ts:1",
+        "apps/mobile/src/lib/table-highlight.ts:1"
+      ],
+      "reason": "外観はアプリが値だけを web から写して自分の部品で持つ方針（apps/mobile/CLAUDE.md の外観の節）。表現（className と StyleSheet）が別物",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0016",
+      "title": "管理画面の Action のテストの vi.mock の並び",
+      "lens": 5,
+      "locations": [
+        "apps/web/src/test/admin-action-mocks.ts:15",
+        "apps/web/src/app/admin/ads/_actions/__tests__/create-ad-creative.test.ts:1",
+        "apps/web/src/app/admin/announcements/_actions/__tests__/delete-announcement.test.ts:1"
+      ],
+      "reason": "モックの本体は admin-action-mocks に共通化済み。vi.mock は巻き上げられるため登録は各ファイルに残る（ヘルパーの TSDoc がこの並びを各ファイルに書く例を示している）",
+      "status": "active",
+      "decidedRun": "2026-12-05",
+      "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    }
+  ]
 }
