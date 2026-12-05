@@ -43,7 +43,7 @@ function TehaiPatternNotes({
   const showsNames = notes.length > 1;
 
   return (
-    <View>
+    <View style={styles.root}>
       <Pressable
         onPress={() => {
           setOpenedFor(isOpen ? undefined : question);
@@ -134,6 +134,11 @@ export function TenpaiTehaiPatternNotes({
 }
 
 const styles = StyleSheet.create({
+  // 左右の余白は答え合わせの表の枠の内側と同じ。入口の文字の頭を、枠の中の
+  // 「内訳を確認」と揃える
+  root: {
+    paddingHorizontal: 16,
+  },
   panel: {
     gap: 12,
     borderRadius: radius.panel,

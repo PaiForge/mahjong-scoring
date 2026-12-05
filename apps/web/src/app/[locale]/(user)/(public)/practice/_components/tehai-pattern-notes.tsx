@@ -51,7 +51,9 @@ function TehaiPatternNotes({
   const showsNames = notes.length > 1;
 
   return (
-    <div>
+    // 左右の余白は答え合わせの表の枠の内側（p-4）と同じ。入口の文字の頭を、枠の中の
+    // 「内訳を確認」と揃える
+    <div className="px-4">
       <button
         type="button"
         onClick={() => setOpenedFor(isOpen ? undefined : question)}
