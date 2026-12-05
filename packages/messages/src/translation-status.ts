@@ -306,7 +306,10 @@ const EN_LESSON_CHAPTER_NAMESPACES = [
  * アプリ側の `publication-gate.test.ts` が検査する。`exam` は昇級試験（`basePath` が
  * `/exam/<級>`）。`introNamespaces` は説明ページだけが追加で読む名前空間 — 役の練習・
  * 翻数の練習・満貫の点数計算は、遊び方のヘルプ（`*-how-to-play.tsx`）が出題の見本の
- * 役名を `yakuNames` で描く（役の練習は役の早見表のモーダルも開く）。
+ * 役名を `yakuNames` で描く（役の練習は役の早見表のモーダルも開く）。`termModal` は
+ * 答え合わせに手牌の形の注意書きを出す練習（点数を答えるもの）で、入口のレイアウトが
+ * 用語のモーダルを持つので、配下のどのページも用語の文言を読む
+ * （{@link EN_TEHAI_PATTERN_TERM_NAMESPACES}）。
  */
 const EN_PRACTICE_MENUS = [
   { path: "/practice/jantou-fu", namespace: "jantouFu", exam: false },
@@ -333,6 +336,7 @@ const EN_PRACTICE_MENUS = [
     path: "/practice/score-calculation",
     namespace: "scoreCalculationChallenge",
     exam: false,
+    termModal: true,
   },
   { path: "/practice/han-count", namespace: "hanCountChallenge", exam: false },
   {
@@ -345,23 +349,46 @@ const EN_PRACTICE_MENUS = [
     path: "/practice/mangan-score-calculation",
     namespace: "manganScoreCalculationChallenge",
     exam: false,
+    termModal: true,
     introNamespaces: ["yakuNames"],
   },
-  { path: "/exam/mangan", namespace: "manganExamChallenge", exam: true },
+  {
+    path: "/exam/mangan",
+    namespace: "manganExamChallenge",
+    exam: true,
+    termModal: true,
+  },
   { path: "/exam/fu", namespace: "fuExamChallenge", exam: true },
   {
     path: "/exam/chiitoitsu",
     namespace: "chiitoitsuExamChallenge",
     exam: true,
+    termModal: true,
   },
-  { path: "/exam/pinfu", namespace: "pinfuExamChallenge", exam: true },
-  { path: "/exam/fu-score", namespace: "fuScoreExamChallenge", exam: true },
-  { path: "/exam/score", namespace: "scoreExamChallenge", exam: true },
+  {
+    path: "/exam/pinfu",
+    namespace: "pinfuExamChallenge",
+    exam: true,
+    termModal: true,
+  },
+  {
+    path: "/exam/fu-score",
+    namespace: "fuScoreExamChallenge",
+    exam: true,
+    termModal: true,
+  },
+  {
+    path: "/exam/score",
+    namespace: "scoreExamChallenge",
+    exam: true,
+    termModal: true,
+  },
 ] as const satisfies readonly {
   readonly path: string;
   readonly namespace: EnTranslatedNamespace;
   readonly exam: boolean;
   readonly introNamespaces?: readonly EnTranslatedNamespace[];
+  readonly termModal?: true;
 }[];
 
 /**
@@ -372,13 +399,13 @@ const EN_ALL_PRACTICE_NAMESPACES: readonly EnTranslatedNamespace[] =
   EN_PRACTICE_MENUS.map((menu) => menu.namespace);
 
 /**
- * 練習・昇級試験・本日の問題の配下のページがどれも読む、用語のモーダルの名前空間
+ * 手牌の形の注意書きを出す練習と本日の問題の配下のページが読む、用語のモーダルの名前空間
  * 英語の注意書き用語名前空間
  *
  * 答え合わせの手牌の形の注意書きは説明文の語を用語集へリンクし、その場で意味を開く
- * モーダルを `/practice`・`/exam`・`/daily-problem` の入口のレイアウト
+ * モーダルを、注意書きを出す練習・昇級試験・本日の問題の入口のレイアウト
  * （`TehaiPatternTermsLayout`）が持つ。レイアウトは配下のどのページでも評価されるので、
- * 注意書きを出さないページ（一覧・説明）も用語の文言（`glossary`）を読む。
+ * 注意書きを出さない説明ページも用語の文言（`glossary`）を読む。
  */
 const EN_TEHAI_PATTERN_TERM_NAMESPACES = [
   "glossary",
@@ -401,7 +428,6 @@ const EN_PRACTICE_INTRO_NAMESPACES = [
   "ranks",
   "learnCurriculum",
   "nativeAd",
-  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -425,7 +451,6 @@ const EN_PRACTICE_PLAY_NAMESPACES = [
   "agariScore",
   "yakuNames",
   "tehaiPatterns",
-  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -459,7 +484,6 @@ const EN_PRACTICE_RESULT_NAMESPACES = [
   "agariScore",
   "yakuNames",
   "tehaiPatterns",
-  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
   "nativeAd",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
@@ -485,25 +509,31 @@ function practiceMenuRoutes(): Readonly<
     const examResult: readonly EnTranslatedNamespace[] = exam
       ? ["examResult"]
       : [];
+    const terms: readonly EnTranslatedNamespace[] =
+      "termModal" in menu ? EN_TEHAI_PATTERN_TERM_NAMESPACES : [];
     routes[path] = [
       ...EN_PRACTICE_INTRO_NAMESPACES,
       namespace,
       ...examTraining,
       ...introNamespaces,
+      ...terms,
     ];
     routes[`${path}/play`] = [
       ...EN_PRACTICE_PLAY_NAMESPACES,
       namespace,
       ...examTraining,
+      ...terms,
     ];
     routes[`${path}/training`] = [
       ...EN_PRACTICE_TRAINING_NAMESPACES,
       namespace,
+      ...terms,
     ];
     routes[`${path}/result`] = [
       ...EN_PRACTICE_RESULT_NAMESPACES,
       namespace,
       ...examResult,
+      ...terms,
     ];
   }
   return routes;
@@ -728,7 +758,6 @@ export const EN_ROUTE_NAMESPACES = {
     "learnCurriculum",
     "practiceQuota",
     "nativeAd",
-    ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
     ...EN_ALL_PRACTICE_NAMESPACES,
   ],
   ...practiceMenuRoutes(),
