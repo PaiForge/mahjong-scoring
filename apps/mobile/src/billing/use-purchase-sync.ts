@@ -2,6 +2,10 @@ import { useEffect, useRef } from "react";
 import { createTranslator } from "use-intl";
 import { create } from "zustand";
 import type { MobilePurchaseRecordResponse } from "@mahjong-scoring/features/billing/mobile-api";
+import {
+  wait,
+  withRetries,
+} from "@mahjong-scoring/features/session/with-retries";
 
 import { useAuth } from "../auth/use-auth";
 import { showToast } from "../components/toast";
@@ -215,10 +219,6 @@ async function isConsumable(productId: string): Promise<boolean> {
   );
 }
 
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /**
  * ストアから届いた購入を記録する。通信に失敗したら間を置いて送り直す
  *
@@ -240,12 +240,11 @@ async function recordPurchase(
   }
   changeRecording(1);
   try {
-    let result = await submitPurchase(userId, purchase);
-    for (const delay of RETRY_DELAYS_MS) {
-      if (!("error" in result) || !isRetryable(result.error)) break;
-      await wait(delay);
-      result = await submitPurchase(userId, purchase);
-    }
+    const result = await withRetries(
+      () => submitPurchase(userId, purchase),
+      (sent) => "error" in sent && isRetryable(sent.error),
+      RETRY_DELAYS_MS,
+    );
     if ("value" in result) {
       if (
         result.value.outcome === "recorded" ||
