@@ -21,11 +21,11 @@ import {
   TrophyIcon,
   UserIcon,
 } from "../../../components/icons/icons";
+import { IconTile, iconTileForeground } from "../../../components/icon-tile";
 import { LinkRow, LinkRowList } from "../../../components/link-row";
 import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { useAuth } from "../../../auth/use-auth";
-import { colors } from "../../../lib/theme";
 import { DeletionNoticePanel } from "../../../mypage/account-section";
 import { ActivityChart } from "../../../mypage/activity-chart";
 import { ProfileHeading } from "../../../mypage/profile-heading";
@@ -217,14 +217,22 @@ function MypageMenu({
         testID="mypage-menu-challenges"
         title={t("cards.challenges.title")}
         description={t("cards.challenges.summary")}
-        leading={<ChartIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="brand">
+            <ChartIcon size={20} color={iconTileForeground.brand} />
+          </IconTile>
+        }
         onPress={() => router.push(MY_RECORD_PATH)}
       />
       <LinkRow
         testID="mypage-menu-ranks"
         title={t("cards.ranks.title")}
         description={t("cards.ranks.summary")}
-        leading={<TrophyIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <TrophyIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(LEADERBOARD_PATH)}
       />
       {IAP_AVAILABLE && (
@@ -232,7 +240,11 @@ function MypageMenu({
           testID="mypage-menu-plan"
           title={t("cards.plan.title")}
           description={t("cards.plan.summary")}
-          leading={<StarIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <StarIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
         />
       )}
@@ -259,7 +271,11 @@ function NotificationsRow({
       testID="mypage-menu-notifications"
       title={t("cards.notifications.title")}
       description={t("cards.notifications.summary")}
-      leading={<BellIcon size={22} color={colors.surface600} />}
+      leading={
+        <IconTile tone="neutral">
+          <BellIcon size={20} color={iconTileForeground.neutral} />
+        </IconTile>
+      }
       trailing={
         unreadCount > 0 ? <UnreadCountBadge count={unreadCount} /> : undefined
       }
@@ -292,14 +308,22 @@ function AccountEntries() {
         <LinkRow
           testID="mypage-menu-account"
           title={tMypage("cards.account.title")}
-          leading={<UserIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <UserIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_ACCOUNT_PATH)}
         />
       )}
       <LinkRow
         testID="mypage-menu-settings"
         title={t("settings")}
-        leading={<SettingsIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <SettingsIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(PREFERENCES_PATH)}
       />
     </LinkRowList>

@@ -2,8 +2,8 @@ import { Linking, Platform } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { GlobeIcon } from "../components/icons/icons";
+import { IconTile, iconTileForeground } from "../components/icon-tile";
 import { LinkRow, LinkRowList } from "../components/link-row";
-import { colors } from "../lib/theme";
 
 /**
  * 言語の行（iOS の設定アプリのこのアプリの画面を開く）
@@ -37,7 +37,11 @@ export function LanguageSettingsRow() {
         testID="mypage-menu-language"
         title={t("title")}
         description={t("summary", { language: t("current") })}
-        leading={<GlobeIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile>
+            <GlobeIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => void Linking.openSettings()}
       />
     </LinkRowList>
