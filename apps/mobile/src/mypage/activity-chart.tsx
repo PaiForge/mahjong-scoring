@@ -104,7 +104,7 @@ export function ActivityChart({
           return (
             <Pressable
               key={day.date}
-              testID={`mypage-activity-${day.date}`}
+              testID={`mypage-activity-bar-${day.date}`}
               onPress={() =>
                 setSelectedDate((prev) =>
                   prev === day.date ? undefined : day.date,

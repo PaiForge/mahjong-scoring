@@ -1,7 +1,9 @@
 # 記録が残る人（bob）のマイページ: 見出し（名前・@ユーザー名・段級位）と直近 7 日の
-# アクティビティ。今日の棒を押すとその日の内訳が出る。EXP はシードに無いので、棒を
-# 見るなら先に challenge-recorded を流す（clearState で消えるのは端末だけで、
-# サーバーの EXP は残る）。手元の web（:3200）とその DB が動いていること
+# アクティビティ。アクティビティは見出しに 7 日の合計と内訳を常に出し、今日の棒を押すと
+# その日の合計と内訳に替わる。内訳の練習の行を押すとその練習のマイレコードが開く
+# （行が無ければ飛ばす）。EXP はシードに無いので、棒と内訳を見るなら先に
+# challenge-recorded を流す（clearState で消えるのは端末だけで、サーバーの EXP は残る）。
+# 手元の web（:3200）とその DB が動いていること
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -29,14 +31,43 @@ appId: help.mahjong.score
 - assertNotVisible:
     id: "mypage-sign-up-cta"
 - takeScreenshot: mypage-signed-in
-# 7 本の棒の最後（今日）
+- scrollUntilVisible:
+    element:
+      id: "mypage-activity-total"
+- assertVisible: "直近 7 日"
+- takeScreenshot: mypage-activity-week
+# 7 本の棒の最後（今日）。見出しが 7 日からその日に替わる
 - tapOn:
-    id: "mypage-activity-.*"
+    id: "mypage-activity-bar-.*"
     index: 6
 - extendedWaitUntil:
-    visible: "合計.*"
+    notVisible: "直近 7 日"
     timeout: 5000
 - takeScreenshot: mypage-activity-detail
+# もう一度押すと 7 日に戻る
+- tapOn:
+    id: "mypage-activity-bar-.*"
+    index: 6
+- extendedWaitUntil:
+    visible: "直近 7 日"
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: "mypage-activity-row-.*"
+    commands:
+      - tapOn:
+          id: "mypage-activity-row-.*"
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: "my-record-board"
+          timeout: 15000
+      - takeScreenshot: mypage-activity-to-my-record
+      - runFlow: _back.yaml
+- scrollUntilVisible:
+    element: "5級"
+    direction: UP
 - tapOn:
     text: "5級"
 - extendedWaitUntil:
