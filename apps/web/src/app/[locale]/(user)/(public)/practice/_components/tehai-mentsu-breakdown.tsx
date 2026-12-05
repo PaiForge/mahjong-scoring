@@ -20,7 +20,6 @@ import { LightbulbIcon } from "@/app/[locale]/(user)/_components/icons/lightbulb
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { useMentsuBreakdown } from "@mahjong-scoring/features/board/use-mentsu-breakdown";
 import type { TehaiMentsuBreakdownProps } from "@mahjong-scoring/features/board/tehai-mentsu-breakdown-props";
-import { useTehaiPatternEmphasis } from "@mahjong-scoring/features/board/use-tehai-pattern-notes";
 
 /**
  * 面子・雀頭1つ分の行
@@ -31,16 +30,13 @@ import { useTehaiPatternEmphasis } from "@mahjong-scoring/features/board/use-teh
  */
 function BreakdownRow({
   label,
-  emphasized,
   children,
 }: {
   readonly label: string;
-  /** 手牌パターンの根拠の行か。琥珀色の地にする（注意書きの囲みと同じ色） */
-  readonly emphasized: boolean;
   readonly children: React.ReactNode;
 }) {
   return (
-    <tr className={emphasized ? "bg-amber-50" : "bg-white"}>
+    <tr className="bg-white">
       <td className="px-4 py-2">
         <div className="flex items-end">{children}</div>
       </td>
@@ -133,14 +129,6 @@ function ClosedTiles({
  * 和了牌には枠を付ける。ツモ・ロンのどちらだったかは盤面が既に示して
  * いるので、モーダル側で言い直さない。
  *
- * 出題（`patternQuestion`）を渡した面では、間違えやすい形の根拠を表に添える。
- * 解釈の間で割れる形は、表示中の解釈の待ちと待ち符（または刻子の数）を表の上に
- * 一言で出す — 候補を切り替えるとこの一言も変わり、何が割れているのかが読める。
- * 採用解釈の性質の形（ロンで明刻になる刻子・平和を消す雀頭と待ち）は、根拠の行を
- * 琥珀色にする。形の名前と説明は答え合わせの注意書き（`TehaiPatternNotes`）が
- * 持つので、ここでは名前と根拠だけにする。渡すのは点数を問う答え合わせだけで、
- * 面子分解を共有する他の盤面には何も足さない。
- *
  * 回答を受け付けている間は原則置かないこと。待ちや符を問う練習では分解が
  * 答えを割ってしまう。出すのは正解を開示する文脈（結果の問題詳細と、
  * トレーニング・模試で止まっている間）に限る。例外は和了形の点数計算の
@@ -151,7 +139,6 @@ export function TehaiMentsuBreakdown({
   tehai,
   context,
   hint = false,
-  patternQuestion,
 }: TehaiMentsuBreakdownProps) {
   const t = useTranslations("common");
   const {
@@ -166,11 +153,6 @@ export function TehaiMentsuBreakdown({
   } = useMentsuBreakdown(tehai, context, useFuHanOrder());
   // ヒントは高点法の先頭の解釈だけを見せる（候補を選ぶタブを出さない）
   const shown = hint ? candidates[0] : selected;
-  // ヒントでは強調しない（待ち符や明暗の読み方は答えそのもの）
-  const emphasis = useTehaiPatternEmphasis(
-    hint ? undefined : patternQuestion,
-    shown,
-  );
   if (shown === undefined) return undefined;
 
   const candidateLabel = (candidate: MentsuBreakdownCandidate) => {
@@ -235,30 +217,6 @@ export function TehaiMentsuBreakdown({
               />
             </div>
           )}
-          {emphasis.lines.length > 0 && (
-            <ul className="space-y-1 text-sm text-surface-700">
-              {emphasis.lines.map((line) => (
-                <li
-                  key={line.key}
-                  className="flex flex-wrap items-center gap-x-2"
-                >
-                  <span className="font-bold text-surface-900">
-                    {line.name}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    {line.pointsAtRows && (
-                      // 表の行と同じ色の見本。文字だけだとどの色の話かが分からない
-                      <span
-                        aria-hidden
-                        className="inline-block size-3 rounded-sm border border-amber-300 bg-amber-50"
-                      />
-                    )}
-                    {line.detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
           {/* 雀頭と4面子を1行ずつ縦に積む。上の手牌の左から右と同じ順
               （手の内は雀頭も含めて理牌の順、副露はその後）にし、表の行を
               手牌の中で探さずに済むようにする */}
@@ -276,22 +234,14 @@ export function TehaiMentsuBreakdown({
           >
             {breakdown.blocks.map(({ kind, row }, i) =>
               kind === "Jantou" ? (
-                <BreakdownRow
-                  key={i}
-                  label={t("jantou")}
-                  emphasized={emphasis.rowIndexes.includes(i)}
-                >
+                <BreakdownRow key={i} label={t("jantou")}>
                   <ClosedTiles
                     hais={row.hais}
                     agariHaiIndex={row.agariHaiIndex}
                   />
                 </BreakdownRow>
               ) : (
-                <BreakdownRow
-                  key={i}
-                  label={mentsuLabel(row)}
-                  emphasized={emphasis.rowIndexes.includes(i)}
-                >
+                <BreakdownRow key={i} label={mentsuLabel(row)}>
                   {row.isExposed ? (
                     <Furo
                       mentsu={row.mentsu}

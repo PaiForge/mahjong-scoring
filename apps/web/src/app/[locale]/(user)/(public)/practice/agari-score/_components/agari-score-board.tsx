@@ -296,7 +296,6 @@ function AgariScoreBoardInner() {
               <TehaiMentsuBreakdown
                 tehai={currentQuestion.tehai}
                 context={currentQuestion}
-                patternQuestion={currentQuestion}
               />
               <ResultDisplay
                 question={currentQuestion}
