@@ -1,6 +1,7 @@
 import {
   HaiKind,
   MANGAN_MIN_HAN,
+  detectAgariTehaiPatterns,
   generateValidScoreQuestion,
   mulberry32,
 } from "@mahjong-scoring/core";
@@ -14,6 +15,7 @@ import { buildDemoScoreQuestion } from "../board/demo-score-question";
 import { makeScoreQuestionResult } from "./score-question-result.fixture";
 import {
   parseQuestionResults,
+  restoreAgariTehaiPatternQuestion,
   restoreScoreQuestion,
   scoreResultSummary,
   toScoreQuestionResult,
@@ -528,5 +530,43 @@ describe("toScoreQuestionResult", () => {
     expect(result.outcome).toBe("timeUp");
     expect(result.userAnswer).toBeUndefined();
     expect(parseQuestionResults([result])).toHaveLength(1);
+  });
+});
+
+describe("restoreAgariTehaiPatternQuestion", () => {
+  it("保存された結果から復元した問題は、出題時と同じ手牌パターンに当たる", () => {
+    const rng = mulberry32(20261206);
+    const compared = Array.from({ length: 300 }, () => {
+      const question = generateOrThrow(() =>
+        generateValidScoreQuestion({ rng }),
+      );
+      // 符の内訳を保存しない 5 翻以上は、符に依る食い平和形だけ判定が欠けうる
+      const live = detectAgariTehaiPatterns(question)
+        .map((hit) => hit.key)
+        .filter(
+          (key) => key !== "kui-pinfu" || question.answer.han < MANGAN_MIN_HAN,
+        );
+      const restored = restoreAgariTehaiPatternQuestion(
+        toScoreQuestionResult(question, undefined),
+      );
+      const keys =
+        restored === undefined
+          ? undefined
+          : detectAgariTehaiPatterns(restored).map((hit) => hit.key);
+      return { live, keys };
+    });
+    expect(compared.map(({ keys }) => keys)).toEqual(
+      compared.map(({ live }) => live),
+    );
+    // 比較が空振りしていないこと（当たる問題が実際に混ざっている）
+    expect(compared.some(({ live }) => live.length > 0)).toBe(true);
+  });
+
+  it("出題を持たない結果（点数表早引き）では undefined", () => {
+    expect(
+      restoreAgariTehaiPatternQuestion(
+        makeScoreQuestionResult({ question: undefined }),
+      ),
+    ).toBeUndefined();
   });
 });

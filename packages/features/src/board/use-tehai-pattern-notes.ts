@@ -7,8 +7,8 @@ import {
   detectTenpaiTehaiPatterns,
 } from "@mahjong-scoring/core";
 import type {
+  AgariTehaiPatternQuestion,
   HaiKindId,
-  ScoreQuestion,
   TehaiPatternKey,
   TehaiPatternHit,
   TenpaiScoreQuestion,
@@ -80,7 +80,7 @@ function useTehaiPatternNotes(
  * 答え合わせの間の再描画では判定し直さない。
  */
 export function useAgariTehaiPatternNotes(
-  question: Readonly<ScoreQuestion>,
+  question: Readonly<AgariTehaiPatternQuestion>,
 ): TehaiPatternNotesModel {
   const hits = useMemo(() => detectAgariTehaiPatterns(question), [question]);
   return useTehaiPatternNotes(hits);
