@@ -7,16 +7,16 @@ import { createQueryChain } from "@/test/drizzle-mock";
 const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   transaction: vi.fn(),
-  revalidate: vi.fn(),
 }));
 vi.mock("../../../_lib/auth", () => ({ requireAdminActor: mocks.actor }));
 vi.mock("@/lib/db", async () => ({
   ...(await import("@/lib/db/schema")),
   db: { transaction: mocks.transaction },
 }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 vi.mock("@/lib/log-error", () => ({ logExternalError: vi.fn() }));
 
+import { mockRevalidatePath } from "@/test/next-cache-mock";
 import { moderationActions, problemReports } from "@/lib/db/schema";
 
 import { closeProblemReportAction } from "../problem-report-actions";
@@ -53,7 +53,7 @@ describe("closeProblemReportAction", () => {
       error: "unauthorized",
     });
     expect(mocks.transaction).not.toHaveBeenCalled();
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -115,7 +115,7 @@ describe("closeProblemReportAction", () => {
           note: "採点を直した",
         },
       });
-      expect(mocks.revalidate).toHaveBeenCalledWith(
+      expect(mockRevalidatePath).toHaveBeenCalledWith(
         "/admin/problem-reports",
         "layout",
       );
@@ -137,7 +137,7 @@ describe("closeProblemReportAction", () => {
     });
     expect(update.update).not.toHaveBeenCalled();
     expect(insert.insert).not.toHaveBeenCalled();
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
   it("トランザクションが失敗したら閉じずに失敗を返す", async () => {
@@ -145,6 +145,6 @@ describe("closeProblemReportAction", () => {
     expect(await closeProblemReportAction(REPORT_ID, "resolved", "")).toEqual({
       error: "failed",
     });
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });
