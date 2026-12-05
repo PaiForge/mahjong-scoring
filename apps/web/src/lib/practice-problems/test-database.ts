@@ -1,4 +1,5 @@
 import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
+import { practiceProblems, type PracticeProblem } from "../db/schema";
 
 /**
  * 問題の保存の統合テスト用の DB
@@ -69,6 +70,39 @@ export async function queryPracticeProblemsAsClient(
       (kind, schema_version, identity_version, content_hash, payload, source)
       VALUES ('agari-score', 1, 1, repeat('0', 64), '{}', 'web')`);
   });
+}
+
+let insertedProblems = 0;
+
+/**
+ * 保存の入口を通さずに盤面を 1 行入れて ID を返す（属性の行は無い）
+ *
+ * 同一性のハッシュは行ごとに別の値にする（一意制約に当たらないように）。
+ * 保存の日時は入れた順に 1 秒ずつ新しくする（古い順・新しい順に読むことを
+ * 確かめられるように）。
+ *
+ * @param kind - 盤面の種類
+ * @param payload - 盤面
+ */
+export async function insertPracticeProblem(
+  kind: "agari-score" | "tenpai-score",
+  payload: PracticeProblem["payload"],
+): Promise<string> {
+  insertedProblems += 1;
+  const [row] = await practiceProblemsTestDb()
+    .insert(practiceProblems)
+    .values({
+      kind,
+      schemaVersion: 1,
+      identityVersion: 1,
+      contentHash: insertedProblems.toString(16).padStart(64, "0"),
+      payload,
+      source: "web",
+      createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, insertedProblems)),
+    })
+    .returning({ id: practiceProblems.id });
+  if (!row) throw new Error("Missing fixture");
+  return row.id;
 }
 
 /** 行を空にする（テストの間で使う） */

@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 
 import {
@@ -9,13 +8,9 @@ import {
 import { expireLeaderboardBoardCache } from "../cache-tags";
 import { expHeatmapCacheTag } from "./get-exp-heatmap-data";
 import { db } from "./index";
-import { excludedRanksBetter } from "./ranking-order";
+import { upsertBestScoreIfBetter } from "./best-scores";
 import { grantChallengeExp } from "./save-exp";
-import {
-  challengeBestScores,
-  challengeResults,
-  type NewChallengeResult,
-} from "./schema";
+import { challengeResults, type NewChallengeResult } from "./schema";
 
 /**
  * 書き込む 1 回のチャレンジの成績
@@ -57,7 +52,7 @@ export interface SaveChallengeResultReturn {
  * 捨てる（全期間・月間とも保存の直後から新しい記録を出す）。
  *
  * UPSERT は新結果が既存より上位の場合のみ更新する。上位かどうかの判定は
- * ランキングと同じ順序規則（{@link excludedRanksBetter}）から導出する。
+ * ランキングと同じ順序規則から導出する（{@link upsertBestScoreIfBetter}）。
  *
  * @param now 自己ベストの達成日時。チャレンジを確定した時刻を渡す
  * @returns 挿入された `challenge_results.id`
@@ -92,32 +87,15 @@ export async function saveChallengeResult(
 
     // 2. UPSERT into challenge_best_scores (all-time best per user/menu/key)
     //    Only updates when the new result ranks strictly higher.
-    await tx
-      .insert(challengeBestScores)
-      .values({
-        userId,
-        menuType,
-        leaderboardKey,
-        score,
-        incorrectAnswers,
-        timeTaken,
-        achievedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [
-          challengeBestScores.userId,
-          challengeBestScores.menuType,
-          challengeBestScores.leaderboardKey,
-        ],
-        set: {
-          score: sql`EXCLUDED.score`,
-          incorrectAnswers: sql`EXCLUDED.incorrect_answers`,
-          timeTaken: sql`EXCLUDED.time_taken`,
-          achievedAt: sql`EXCLUDED.achieved_at`,
-          updatedAt: sql`now()`,
-        },
-        setWhere: excludedRanksBetter(challengeBestScores),
-      });
+    await upsertBestScoreIfBetter(tx, {
+      userId,
+      menuType,
+      leaderboardKey,
+      score,
+      incorrectAnswers,
+      timeTaken,
+      achievedAt: now,
+    });
 
     // 3. Grant EXP based on this challenge result
     const expInfo = await grantChallengeExp(tx, {

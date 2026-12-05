@@ -5,16 +5,16 @@ const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
   fill: vi.fn(),
   coverage: vi.fn(),
-  revalidate: vi.fn(),
 }));
 vi.mock("../../_lib/auth", () => ({ requireAdminActor: mocks.actor }));
 vi.mock("@/lib/practice-problems/facets", () => ({
   fillMissingProblemFacets: mocks.fill,
   countProblemFacetCoverage: mocks.coverage,
 }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
+vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 
+import { mockRevalidatePath } from "@/test/next-cache-mock";
 import { logExternalError } from "@/test/log-error-mock";
 
 import { fillProblemFacets } from "./fill-problem-facets";
@@ -50,7 +50,9 @@ describe("fillProblemFacets", () => {
     });
     // 上限は cron と同じ既定に任せる
     expect(mocks.fill).toHaveBeenCalledWith();
-    expect(mocks.revalidate).toHaveBeenCalledWith("/admin/problem-categories");
+    expect(mockRevalidatePath).toHaveBeenCalledWith(
+      "/admin/problem-categories",
+    );
   });
 
   it("失敗は failed を返してログに残し、ページを更新しない", async () => {
@@ -62,6 +64,6 @@ describe("fillProblemFacets", () => {
       expect.any(String),
       expect.any(Error),
     );
-    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });

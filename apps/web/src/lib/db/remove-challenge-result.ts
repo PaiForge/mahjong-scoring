@@ -4,11 +4,8 @@ import { and, asc, eq, sql } from "drizzle-orm";
 
 import { liveChallengeResult } from "./challenge-results-visibility";
 import type { TransactionClient } from "./index";
-import {
-  excludedRanksBetter,
-  rankingOrder,
-  type RankingValues,
-} from "./ranking-order";
+import { upsertBestScoreIfBetter } from "./best-scores";
+import { rankingOrder, type RankingValues } from "./ranking-order";
 import { reverseChallengeExp } from "./save-exp";
 import { challengeBestScores, challengeResults } from "./schema";
 
@@ -164,30 +161,13 @@ export async function removeChallengeResult(
     } else {
       // ロックする行が無い = 同じ土俵の最初の記録が並行して入りうる。主キーで
       // 落とさず、保存側と同じく「より上位なら更新」で決着させる
-      await tx
-        .insert(challengeBestScores)
-        .values({
-          userId,
-          menuType,
-          leaderboardKey,
-          ...bestAfter,
-          achievedAt: next.createdAt,
-        })
-        .onConflictDoUpdate({
-          target: [
-            challengeBestScores.userId,
-            challengeBestScores.menuType,
-            challengeBestScores.leaderboardKey,
-          ],
-          set: {
-            score: sql`EXCLUDED.score`,
-            incorrectAnswers: sql`EXCLUDED.incorrect_answers`,
-            timeTaken: sql`EXCLUDED.time_taken`,
-            achievedAt: sql`EXCLUDED.achieved_at`,
-            updatedAt: sql`now()`,
-          },
-          setWhere: excludedRanksBetter(challengeBestScores),
-        });
+      await upsertBestScoreIfBetter(tx, {
+        userId,
+        menuType,
+        leaderboardKey,
+        ...bestAfter,
+        achievedAt: next.createdAt,
+      });
     }
   } else if (bestRow) {
     await tx.delete(challengeBestScores).where(bestScope);
