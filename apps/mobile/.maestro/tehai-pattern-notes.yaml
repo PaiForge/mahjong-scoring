@@ -58,7 +58,8 @@ appId: help.mahjong.score
           optional: true
 - assertVisible:
     id: "tehai-pattern-notes"
-- assertVisible: "この形の注意点"
+# 入口は押せる 1 行なので、見出しと形の名前が 1 つの文言にまとまって読まれる
+- assertVisible: "この形の注意点.*"
 # 既定では閉じている
 - assertNotVisible:
     id: "tehai-pattern-notes-panel"
