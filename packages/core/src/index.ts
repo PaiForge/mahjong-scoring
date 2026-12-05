@@ -323,3 +323,17 @@ export type {
   YakuResult,
   YakumanRuleConfig,
 } from "@pai-forge/riichi-mahjong";
+export {
+  TEHAI_PATTERNS,
+  detectAgariTehaiPatterns,
+  detectTenpaiTehaiPatterns,
+} from "./tehai-patterns/registry";
+export { TEHAI_PATTERN_KEYS } from "./tehai-patterns/types";
+export type {
+  AgariTehaiPatternQuestion,
+  TehaiPattern,
+  TehaiPatternKey,
+  TehaiPatternHit,
+  TehaiPatternEvidence,
+  TehaiPatternWaitComparison,
+} from "./tehai-patterns/types";

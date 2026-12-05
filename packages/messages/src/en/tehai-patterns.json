@@ -1,0 +1,55 @@
+{
+  "title": "Watch out for this shape",
+  "tsumo": "Tsumo",
+  "ron": "Ron",
+  "patterns": {
+    "machi-nijuu-kaishaku": {
+      "name": "The wait can be read more than one way",
+      "summary": "The shape of the [[machi|wait]], and so the wait fu, depends on which [[mentsu|set]] or [[jantou|pair]] you place the winning tile in. Count the reading that scores higher."
+    },
+    "pinfu-kuzure": {
+      "name": "All sequences, but no pinfu",
+      "summary": "Even when all four sets are [[shuntsu|sequences]], [[pinfu|pinfu]] does not apply if the pair is a [[yakuhai|value tile]] or the wait is not a [[ryanmen|two-sided wait]]. Count the [[fu|fu]] for the pair and the wait."
+    },
+    "kui-pinfu": {
+      "name": "Open pinfu shape",
+      "summary": "A ron with an [[furo|open hand]] where no set, the pair or the wait earns any [[fu|fu]]. Do not leave it at 20 fu; count it as 30 fu."
+    },
+    "ron-minkou": {
+      "name": "A triplet completed by ron is open",
+      "summary": "A [[koutsu|triplet]] whose third tile came from a ron counts as an [[minkou|open triplet]] even though it sits in your hand. It earns half the fu of a [[ankou|closed triplet]] and does not count as a closed triplet for sanankou or suuankou."
+    },
+    "shuntsu-koutsu-yomikae": {
+      "name": "Tiles that read as sequences or triplets",
+      "summary": "The same tiles can be used in a [[koutsu|triplet]], or in [[shuntsu|sequences]] or the [[jantou|pair]]. The yaku and fu change with the reading, so count the one that scores higher."
+    },
+    "chiitoitsu-ryanpeikou": {
+      "name": "Ryanpeikou that also reads as chiitoitsu",
+      "summary": "The hand is seven [[toitsu|pairs]], but it also reads as four sequences and a pair. Count it as ryanpeikou, which scores higher, not as [[chiitoitsu|chiitoitsu]]."
+    },
+    "kata-iipeikou": {
+      "name": "Iipeikou on one wait only",
+      "summary": "Whether iipeikou applies depends on the [[machi|wait]].",
+      "present": "Iipeikou applies",
+      "absent": "No iipeikou"
+    },
+    "kata-tanyao": {
+      "name": "Tanyao on one wait only",
+      "summary": "Whether tanyao applies depends on the [[machi|wait]].",
+      "present": "Tanyao applies",
+      "absent": "No tanyao"
+    },
+    "takame-sanshoku-ittsu": {
+      "name": "{yaku, select, sanshoku {Sanshoku on the high wait} ittsu {Ittsu on the high wait} other {Sanshoku or ittsu on the high wait}}",
+      "summary": "Whether {yaku, select, sanshoku {sanshoku} ittsu {ittsu} other {sanshoku or ittsu}} applies depends on the [[machi|wait]]. The wait that scores higher is called the high wait, and the one that scores lower is called the low wait.",
+      "present": "{yaku, select, sanshoku {Sanshoku} other {Ittsu}} applies",
+      "absent": "No {yaku, select, sanshoku {sanshoku} other {ittsu}}"
+    },
+    "kata-agari": {
+      "name": "Ron on some waits only",
+      "summary": "Some [[machi|waits]] have no [[yaku|yaku]], so you cannot [[ron|ron]] on those tiles. You can still win on them by [[tsumo|tsumo]].",
+      "present": "Can ron",
+      "absent": "Cannot ron"
+    }
+  }
+}

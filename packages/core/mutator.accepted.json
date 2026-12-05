@@ -43,6 +43,10 @@
     "reason": "equivalent: within one tehai a mentsu is open or closed with the same furo in every candidate, so closed and open keys stay distinct whether the marker is empty or not",
     "where": "src/score/mentsu-structure.ts:192:51 `${m.furo.type}/${m.furo.from}` -> ``"
   },
+  "1ewbmadudce": {
+    "reason": "等価: 候補は必ず4面子なので、刻子以外の数は4から刻子数を引いた値。刻子数の異なる候補が存在することと、その補数の異なる候補が存在することは同値で、Setの要素数による判定も返す根拠も変わらない。",
+    "where": "src/tehai-patterns/agari.ts:90:22 row.mentsu.type === MentsuType.Koutsu -> row.mentsu.type !== MentsuType.Koutsu"
+  },
   "1gle97csyli": {
     "reason": "equivalent: starts are filtered by tracker.canUse for each of the three distinct tiles, so tracker.use on the chosen run cannot fail; the isErr branch is unobservable",
     "where": "src/problem/score/utils/shape-generator.ts:75:9 tracker.use(hai).isErr() -> false"
@@ -94,6 +98,10 @@
   "1wgcd5ihg74": {
     "reason": "equivalent: shuntsuHaisOf also requires b === a + 1, c === b + 1 and all three in a's suit; suit ranges are contiguous, so if c is in a's suit then b is too, and a consecutive same-suit run is either all suupai or all jihai, so checking c alone decides the same",
     "where": "src/problem/archive/melds.ts:108:7 !isSuupai(a) || !isSuupai(b) -> (!isSuupai(a) && !isSuupai(b))"
+  },
+  "1x8xacrhtc5": {
+    "reason": "等価（現行の出題・採点の有効入力）: 門前4順子の解釈を持ちうる出題役満は緑一色だけで、234sを4組と66s・88s・發發のいずれかの雀頭になる。どれにも222s・333s・444s・234sの高符の解釈があり、高点法では4順子側を採用しない。3牌姿の和了位置4通り×ツモロンの24ケースでも確認済み。役満ガードを外しても後続の4順子条件で落ちるが、将来の採点拡張に備えて防御条件は残す。",
+    "where": "src/tehai-patterns/agari.ts:27:9 question.answer.yakumanMultiplier > 0 -> false"
   },
   "1ycslt0gyhl": {
     "reason": "equivalent: getSimplifiedHan is the identity below MANGAN_MIN_HAN (no tier, clamp only applies at 13+) and maps 5+ to a tier minimum >= 5, so when either side is below 5 the tier comparison and userHan === answer.han agree; every variant of the guard yields the same result",

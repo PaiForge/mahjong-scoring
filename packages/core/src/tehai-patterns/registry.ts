@@ -1,0 +1,60 @@
+import type { TenpaiScoreQuestion } from "../problem/tenpai-score/types";
+import { resolveMentsuBreakdowns } from "../score/mentsu-structure";
+import { AGARI_TEHAI_PATTERNS } from "./agari";
+import { TENPAI_TEHAI_PATTERNS } from "./tenpai";
+import type {
+  AgariTehaiPatternQuestion,
+  TehaiPattern,
+  TehaiPatternHit,
+} from "./types";
+
+/**
+ * 採点上の注意を要する手牌パターンのレジストリ
+ *
+ * 点数差の存在は保証しない。丸め・上限で同額でも、待ち符や役の読み替えを教える。
+ * 問題の性質であり、誤答の原因を断定するものではない。1 問に複数付いてよい。
+ *
+ * 分類用の保存属性や leaderboard_key には追加しない。既存の分類は和了 1 つの事実に
+ * SQL と共通の条件を当てる仕組みで、候補間・待ち間の比較とは粒度が異なる。
+ * 今回は保存属性・採点を変えないため SCORING_VERSION を更新しない。将来保存属性へ
+ * 統合する際は、属性の版とルール差の比較対象を合わせて見直す必要がある。
+ */
+export const TEHAI_PATTERNS: readonly TehaiPattern[] = [
+  ...AGARI_TEHAI_PATTERNS,
+  ...TENPAI_TEHAI_PATTERNS,
+];
+
+/**
+ * 和了形から手牌パターンと根拠を取り出す純粋関数
+ * 和了形手牌パターン検出
+ *
+ * buildScoreQuestion 等が組み立てた問題か、保存された出題から復元した同じ項目を渡す。候補はその問題のルール・立直・ドラで
+ * 一度だけ解決する。役なしの解釈は候補に入らず、形だけの全解釈を網羅する関数ではない。
+ * 判定結果の順序はレジストリ順。候補の配列や問題は変更しない。
+ */
+export function detectAgariTehaiPatterns(
+  question: Readonly<AgariTehaiPatternQuestion>,
+): readonly TehaiPatternHit[] {
+  const candidates = resolveMentsuBreakdowns(question.tehai, question);
+  return TEHAI_PATTERNS.flatMap((pattern) => {
+    const evidence = pattern.detectAgari?.(question, candidates);
+    return evidence ? [{ key: pattern.key, evidence }] : [];
+  });
+}
+
+/**
+ * 聴牌形の待ち間パターンと根拠を取り出す純粋関数
+ * 聴牌形手牌パターン検出
+ *
+ * buildTenpaiScoreQuestion 等が組み立てた問題を渡す。和了形のタグは自動合併しない。
+ * 各和了のタグが必要なら waits の各 ScoreQuestion に detectAgariTehaiPatterns を使う。
+ * ロン役なしは比較対象に残す。全待ちツモ可能・2 待ち以上という既存の出題境界を守る。
+ */
+export function detectTenpaiTehaiPatterns(
+  question: Readonly<TenpaiScoreQuestion>,
+): readonly TehaiPatternHit[] {
+  return TEHAI_PATTERNS.flatMap((pattern) => {
+    const evidence = pattern.detectTenpai?.(question);
+    return evidence ? [{ key: pattern.key, evidence }] : [];
+  });
+}

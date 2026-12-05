@@ -26,6 +26,7 @@ import {
 } from "../_lib/parse-practice-params";
 import { QuestionDisplay } from "./question-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "../../_components/tehai-pattern-notes";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { AgariScoreBoardSkeleton } from "./agari-score-board-skeleton";
 import { HandPresentationNotice } from "../../_components/hand-presentation-notice";
@@ -305,6 +306,9 @@ function AgariScoreBoardInner() {
                 exactHan={exactHan}
                 requireFuForMangan={requireFuForMangan}
               />
+              {/* 間違えやすい形に当たる問題だけ、注意書きの入口を表の下に添える
+                  （既定では閉じている） */}
+              <AgariTehaiPatternNotes question={currentQuestion} />
             </div>
             <Button
               size="lg"

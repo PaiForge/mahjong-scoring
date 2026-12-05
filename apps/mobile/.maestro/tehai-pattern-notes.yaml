@@ -1,0 +1,12 @@
+# 和了形の点数計算の答え合わせで、手牌パターンの注意書きの入口を開く（手順は _tehai-pattern-notes.yaml）
+appId: help.mahjong.score
+---
+- runFlow:
+    file: _tehai-pattern-notes.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+      HOME: "次にやること"
+      REVEAL: "わからない"
+      NEXT: "次の問題へ"
+      TITLE: "この形の注意点"
+      SHOT: "tehai-pattern-notes"

@@ -48,6 +48,7 @@ import footer from "./ja/footer.json";
 import appDownload from "./ja/app-download.json";
 import dailyProblem from "./ja/daily-problem.json";
 import problemReport from "./ja/problem-report.json";
+import tehaiPatterns from "./ja/tehai-patterns.json";
 import terms from "./ja/terms.json";
 import privacy from "./ja/privacy.json";
 import legal from "./ja/legal.json";
@@ -208,6 +209,7 @@ export const messages = {
   appDownload,
   dailyProblem,
   problemReport,
+  tehaiPatterns,
 };
 
 /** 辞書の型（名前空間 → 文言の木） */

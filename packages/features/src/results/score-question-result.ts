@@ -9,6 +9,7 @@ import {
 import type {
   FuDetail,
   RuleConfig,
+  AgariTehaiPatternQuestion,
   ScoreQuestion,
   ScoreTableAnswer,
   YakuDetail,
@@ -237,6 +238,27 @@ export function restoreScoreQuestion(
     isRiichi: snapshot.isRiichi,
     uraDoraMarkers: parseMarkers(snapshot.uraDoraMarkers),
     ruleConfig: snapshot.ruleConfig,
+  };
+}
+
+/**
+ * 保存された結果から、手牌パターンの判定に渡す問題を復元する
+ * 手牌パターン判定入力の復元
+ *
+ * 出題を持たない結果（点数表早引き）と、牌を読めなかった結果では undefined。
+ * 符の内訳は 5 翻未満の問題だけが保存しているので、5 翻以上の食い平和形は
+ * 振り返りでは判定されない（符が点数に効かない手なので注意書きも要らない）。
+ */
+export function restoreAgariTehaiPatternQuestion(
+  result: ScoreQuestionResult,
+): AgariTehaiPatternQuestion | undefined {
+  const snapshot = result.question;
+  const question = snapshot && restoreScoreQuestion(snapshot, result.isTsumo);
+  if (!snapshot || !question) return undefined;
+  return {
+    ...question,
+    fuDetails: snapshot.fuDetails,
+    answer: { yakumanMultiplier: result.yakumanMultiplier ?? 0 },
   };
 }
 
