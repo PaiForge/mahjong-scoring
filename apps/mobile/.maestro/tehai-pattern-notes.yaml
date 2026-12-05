@@ -1,5 +1,6 @@
-# ゲストで和了形の点数計算の答え合わせに、手牌パターンの注意書き（琥珀色の囲み）が
-# 出るのを撮る。注意書きは間違えやすい形に当たる問題（およそ 4 問に 1 問）にだけ
+# Pro（bob。回数制限なし）で和了形の点数計算の答え合わせに、手牌パターンの注意書き
+# （琥珀色の囲み）が出るのを撮る。ゲストは 1 日 1 問で止まり、当たる問題まで送れない。
+# 注意書きは間違えやすい形に当たる問題（およそ 4 問に 1 問）にだけ
 # 出るので、「わからない」で正解を開いては次へ送り、囲みが出た問題で止める。
 # 回答中の盤面には囲みが出ないことも、最初の問題で見る
 appId: help.mahjong.score
@@ -12,9 +13,22 @@ appId: help.mahjong.score
     visible: "次にやること"
     timeout: 20000
 - runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
     file: _open-link.yaml
     env:
       LINK: "mahjong-scoring://practice/agari-score/play"
+# パスワードの保存を尋ねるシートは、ログインの部品が一度閉じたあと、盤面を開いてから
+# もう一度出ることがある（2026-12 に iOS 27 で確かめた）。出たら閉じる
+- tapOn:
+    text: "Not Now|今はしない"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: "score-tiles"
