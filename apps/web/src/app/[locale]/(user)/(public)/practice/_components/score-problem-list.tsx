@@ -15,6 +15,7 @@ import { scoreTableFocusOf } from "@mahjong-scoring/features/score-table/focus";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
+import { ScoreResultTehaiPatternNotes } from "./tehai-pattern-notes";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 
 interface ScoreProblemListProps {
@@ -41,8 +42,8 @@ interface ScoreProblemListProps {
  * 出題スナップショットを持つ結果（点数表早引き以外）は、出題時と同じ手牌
  * 表示も再現する。
  *
- * 詳細は「手牌 → 面子分解 → 答え合わせ → 符・翻数の内訳（符と翻の根拠）」の
- * 順に並べる。内訳を答え合わせの後に置くのは、トレーニングの答え合わせ
+ * 詳細は「手牌 → 面子分解 → 答え合わせ → 符・翻数の内訳（符と翻の根拠）→
+ * 当たる問題だけ手牌パターンの注意書き」の順に並べる。内訳を答え合わせの後に置くのは、トレーニングの答え合わせ
  * （`ResultDisplay`）と同じく、開いても正解と自分の回答が内訳の下へ
  * 押し出されないようにするため。要約行は「子・ロン・40符・2翻」としか言わないので、
  * 間違えた人が数え直すには符と翻それぞれの根拠が要る。面子分解は牌の分け方まで
@@ -117,6 +118,8 @@ export function ScoreProblemList({
                 })}
               />
             )}
+            {/* 間違えやすい形に当たる問題だけ、詳細の末尾に閉じた入口を添える */}
+            <ScoreResultTehaiPatternNotes result={result} />
           </div>
         );
       }}

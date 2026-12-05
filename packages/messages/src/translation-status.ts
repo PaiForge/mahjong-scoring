@@ -428,7 +428,7 @@ const EN_PRACTICE_TRAINING_NAMESPACES = [
  *
  * 結果の見出しと記録（`challenge`・`practice`）、獲得 EXP（`exp`）、昇級の案内
  * （`ranks`）、答え合わせ（`scoreTable`・`agariScore`。役の内訳と役の早見表の役名は
- * `yakuNames`）、広告。昇級試験は合否（`examResult`）も読む。ランキングのプレビュー
+ * `yakuNames`。問題別一覧の手牌の形の注意書きは `tehaiPatterns`）、広告。昇級試験は合否（`examResult`）も読む。ランキングのプレビュー
  * （`leaderboard`）は英語では出さない。
  */
 const EN_PRACTICE_RESULT_NAMESPACES = [
@@ -440,6 +440,7 @@ const EN_PRACTICE_RESULT_NAMESPACES = [
   "scoreTable",
   "agariScore",
   "yakuNames",
+  "tehaiPatterns",
   "nativeAd",
 ] as const satisfies readonly EnTranslatedNamespace[];
 

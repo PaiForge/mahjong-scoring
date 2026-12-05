@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { ScoreQuestion, TenpaiScoreQuestion } from "@mahjong-scoring/core";
+import type {
+  AgariTehaiPatternQuestion,
+  TenpaiScoreQuestion,
+} from "@mahjong-scoring/core";
+import {
+  restoreAgariTehaiPatternQuestion,
+  type ScoreQuestionResult,
+} from "@mahjong-scoring/features/results/score-question-result";
 import {
   useAgariTehaiPatternNotes,
   useTenpaiTehaiPatternNotes,
@@ -31,9 +38,12 @@ function TehaiPatternNotes({
   title,
   notes,
   question,
+  flush = false,
 }: TehaiPatternNotesModel & {
   /** 開閉を結び付ける問題。別の問題に変わると閉じる */
   readonly question: object;
+  /** 左右の余白を持たない（枠の無い並び = 結果の問題別一覧に置くとき） */
+  readonly flush?: boolean;
 }) {
   const [openedFor, setOpenedFor] = useState<object>();
   if (notes.length === 0) return undefined;
@@ -43,7 +53,7 @@ function TehaiPatternNotes({
   const showsNames = notes.length > 1;
 
   return (
-    <View style={styles.root}>
+    <View style={flush ? undefined : styles.root}>
       <Pressable
         onPress={() => {
           setOpenedFor(isOpen ? undefined : question);
@@ -104,15 +114,38 @@ function TehaiPatternNotes({
  */
 export function AgariTehaiPatternNotes({
   question,
+  flush,
 }: {
-  readonly question: Readonly<ScoreQuestion>;
+  readonly question: Readonly<AgariTehaiPatternQuestion>;
+  readonly flush?: boolean;
 }) {
   return (
     <TehaiPatternNotes
       {...useAgariTehaiPatternNotes(question)}
       question={question}
+      flush={flush}
     />
   );
+}
+
+/**
+ * チャレンジの結果の振り返り（問題別一覧）に置く注意書き（web の `ScoreResultTehaiPatternNotes`）
+ *
+ * 保存された結果から判定に要る項目を復元して、和了形と同じ注意書きを出す。出題を
+ * 持たない結果（点数表早引き）では何も描かない。復元は結果ごとに一度だけ行う —
+ * 描画のたびに作り直すと、開閉を結び付けている問題が毎回別物になって開けない。
+ */
+export function ScoreResultTehaiPatternNotes({
+  result,
+}: {
+  readonly result: ScoreQuestionResult;
+}) {
+  const question = useMemo(
+    () => restoreAgariTehaiPatternQuestion(result),
+    [result],
+  );
+  if (question === undefined) return undefined;
+  return <AgariTehaiPatternNotes question={question} flush />;
 }
 
 /**

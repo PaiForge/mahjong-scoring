@@ -10,8 +10,10 @@ import {
   validateTehai14,
 } from "@mahjong-scoring/core";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
+import { toScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
 import {
   AgariTehaiPatternNotes,
+  ScoreResultTehaiPatternNotes,
   TenpaiTehaiPatternNotes,
 } from "./tehai-pattern-notes";
 
@@ -121,5 +123,32 @@ describe("TenpaiTehaiPatternNotes", () => {
     expect(haisOf(absent)).toEqual(
       question.waits.filter((w) => w.ron === undefined).map((w) => w.agariHai),
     );
+  });
+});
+
+describe("ScoreResultTehaiPatternNotes", () => {
+  it("保存された結果からも同じ注意書きを出し、再描画しても開いたままにする", () => {
+    const result = toScoreQuestionResult(
+      agari("222m456p678s555z99m", "2m"),
+      undefined,
+    );
+    const { rerender } = render(
+      <ScoreResultTehaiPatternNotes result={result} />,
+    );
+    expect(entry().textContent).toContain("patterns.ron-minkou.name");
+    fireEvent.click(entry());
+    rerender(<ScoreResultTehaiPatternNotes result={result} />);
+    expect(entry().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("出題を持たない結果では何も描かない", () => {
+    const { question: _question, ...withoutQuestion } = toScoreQuestionResult(
+      agari("222m456p678s555z99m", "2m"),
+      undefined,
+    );
+    const { container } = render(
+      <ScoreResultTehaiPatternNotes result={withoutQuestion} />,
+    );
+    expect(container.innerHTML).toBe("");
   });
 });

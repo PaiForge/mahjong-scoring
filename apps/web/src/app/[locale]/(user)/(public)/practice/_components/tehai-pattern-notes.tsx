@@ -1,7 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
-import type { ScoreQuestion, TenpaiScoreQuestion } from "@mahjong-scoring/core";
+import { useId, useMemo, useState } from "react";
+import type {
+  AgariTehaiPatternQuestion,
+  TenpaiScoreQuestion,
+} from "@mahjong-scoring/core";
+import {
+  restoreAgariTehaiPatternQuestion,
+  type ScoreQuestionResult,
+} from "@mahjong-scoring/features/results/score-question-result";
 import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import {
   useAgariTehaiPatternNotes,
@@ -36,12 +43,17 @@ import {
  * 一言の位置が揃うようにするため。
  *
  * @param question - 開閉を結び付ける出題。別の出題に変わると閉じる
+ * @param flush - 左右の余白を持たない（枠の無い並びに置くとき）
  */
 function TehaiPatternNotes({
   title,
   notes,
   question,
-}: TehaiPatternNotesModel & { readonly question: object }) {
+  flush = false,
+}: TehaiPatternNotesModel & {
+  readonly question: object;
+  readonly flush?: boolean;
+}) {
   const [openedFor, setOpenedFor] = useState<object | undefined>(undefined);
   const isOpen = openedFor === question;
   const panelId = useId();
@@ -52,8 +64,8 @@ function TehaiPatternNotes({
 
   return (
     // 左右の余白は答え合わせの表の枠の内側（p-4）と同じ。入口の文字の頭を、枠の中の
-    // 「内訳を確認」と揃える
-    <div className="px-4">
+    // 「内訳を確認」と揃える。枠の無い並び（結果ページの問題別一覧）では余白を持たない
+    <div className={flush ? undefined : "px-4"}>
       <button
         type="button"
         onClick={() => setOpenedFor(isOpen ? undefined : question)}
@@ -136,15 +148,39 @@ function TehaiPatternNotes({
  */
 export function AgariTehaiPatternNotes({
   question,
+  flush,
 }: {
-  readonly question: Readonly<ScoreQuestion>;
+  readonly question: Readonly<AgariTehaiPatternQuestion>;
+  readonly flush?: boolean;
 }) {
   return (
     <TehaiPatternNotes
       {...useAgariTehaiPatternNotes(question)}
       question={question}
+      flush={flush}
     />
   );
+}
+
+/**
+ * チャレンジの結果の振り返り（問題別一覧）に置く注意書き
+ * 結果の注意書き
+ *
+ * 保存された結果から判定に要る項目を復元して、和了形と同じ注意書きを出す。出題を
+ * 持たない結果（点数表早引き）では何も描かない。復元は結果ごとに一度だけ行う —
+ * 描画のたびに作り直すと、開閉を結び付けている出題が毎回別物になって開けない。
+ */
+export function ScoreResultTehaiPatternNotes({
+  result,
+}: {
+  readonly result: ScoreQuestionResult;
+}) {
+  const question = useMemo(
+    () => restoreAgariTehaiPatternQuestion(result),
+    [result],
+  );
+  if (question === undefined) return undefined;
+  return <AgariTehaiPatternNotes question={question} flush />;
 }
 
 /**

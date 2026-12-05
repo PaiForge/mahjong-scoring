@@ -15,6 +15,7 @@ import {
 import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-cap-note";
 
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
+import { ScoreResultTehaiPatternNotes } from "../../board/tehai-pattern-notes";
 import { useFuHanOrder } from "../../hooks/use-display-settings-store";
 import { linkStyles } from "../../lib/link-styles";
 import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
@@ -146,6 +147,8 @@ export function ScoreProblemList({
                   })}
                 />
               )}
+              {/* 間違えやすい形に当たる問題だけ、詳細の末尾に閉じた入口を添える */}
+              <ScoreResultTehaiPatternNotes result={result} />
             </View>
           );
         }}
