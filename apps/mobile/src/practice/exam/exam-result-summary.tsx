@@ -89,7 +89,6 @@ export function ExamResultSummary(input: ExamOutcomeInput) {
         {outcome.ending !== "goal" && reveal !== undefined ? (
           <InlineLink
             onPress={reveal}
-            cue="chevron"
             fontSize={LEGEND_FONT_SIZE}
             accessibilityHint={tChallenge("revealMistakesHint")}
           >

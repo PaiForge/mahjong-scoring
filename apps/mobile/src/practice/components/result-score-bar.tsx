@@ -79,7 +79,6 @@ export function ResultScoreBar({
             {incorrect > 0 && reveal !== undefined ? (
               <InlineLink
                 onPress={reveal}
-                cue="chevron"
                 fontSize={LEGEND_FONT_SIZE}
                 accessibilityLabel={incorrectLabel}
                 accessibilityHint={tc("revealMistakesHint")}

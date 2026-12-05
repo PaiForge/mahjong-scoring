@@ -1,11 +1,7 @@
 import { useTranslations } from "use-intl";
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
 
-import { InlineLink } from "../../../components/inline-link";
-import {
-  DETAIL_TABLE_FONT_SIZE,
-  DetailTable,
-} from "../../components/detail-table";
+import { DetailTable } from "../../components/detail-table";
 
 /** 内訳の 1 行（役名と翻数 / 符の理由と符） */
 export interface DetailItem {
@@ -29,7 +25,7 @@ export interface DetailItem {
  * として据える（理由は {@link DetailTable} の `conclusion`）。
  *
  * 翻数の内訳の役名は、ほかの練習の翻数の内訳（`YakuBreakdown`）と同じく
- * 押すと役一覧がその役で開く。表の「役」の行の役チップは役も答える設定の
+ * 行を押すと役一覧がその役で開く。表の「役」の行の役チップは役も答える設定の
  * ときにしか出ないため、既定の設定ではここが役一覧を役の位置で開く導線になる。
  */
 export function ResultBreakdownTable({
@@ -49,38 +45,31 @@ export function ResultBreakdownTable({
   readonly roundedTotal?: number;
   /**
    * 答えの値（切り上げ後、切り上げが無ければ合計）を押したときの処理。
-   * 渡すとその値が点数表を開く（{@link DetailTable} の `answerLink`）
+   * 渡すとその値の行が点数表を開く（{@link DetailTable} の `answerLink`）
    */
   readonly onOpenScoreTable?: () => void;
   /**
-   * 役名を押したときの処理（翻数の内訳だけで渡す）。渡すと早見表に載る役の
-   * 行の役名が押せる文字になる。状況役・ドラは一覧に無いため文字のまま
+   * 役の行を押したときの処理（翻数の内訳だけで渡す）。渡すと早見表に載る役の
+   * 行が押せる行になる。状況役・ドラは一覧に無いため文字のまま
    */
   readonly onOpenYakuList?: (yakuName: string) => void;
 }) {
   const t = useTranslations("agariScore");
   const tChallenge = useTranslations("challenge");
   const withSuffix = (value: number) => `${value}${suffix}`;
-  const itemLabel = (name: string, label: string) =>
-    onOpenYakuList !== undefined &&
-    resolveYakuCheatsheetName(name) !== undefined ? (
-      <InlineLink
-        onPress={() => onOpenYakuList(name)}
-        cue="info"
-        fontSize={DETAIL_TABLE_FONT_SIZE}
-        accessibilityHint={tChallenge("openInYakuList")}
-      >
-        {label}
-      </InlineLink>
-    ) : (
-      label
-    );
-
   return (
     <DetailTable
       rows={items.map((detail) => ({
-        label: itemLabel(detail.name, detail.label ?? detail.name),
+        label: detail.label ?? detail.name,
         value: withSuffix(detail.value),
+        link:
+          onOpenYakuList !== undefined &&
+          resolveYakuCheatsheetName(detail.name) !== undefined
+            ? {
+                onPress: () => onOpenYakuList(detail.name),
+                accessibilityHint: tChallenge("openInYakuList"),
+              }
+            : undefined,
       }))}
       total={{
         label: t("result.details.total"),
