@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { ChevronRightIcon } from "@/app/[locale]/(user)/_components/icons/chevron-right-icon";
 import { PracticeIcon } from "@/app/[locale]/(user)/_components/icons/practice-icon";
-import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
+import { localizedHref } from "@/i18n/public-path";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import { isMyRecordMenuType } from "@mahjong-scoring/features/my-record/menu-scope";
 import {
@@ -28,7 +28,11 @@ interface ActivityBreakdownProps {
   readonly recentDaysCount: number;
   /** 「今」（ISO 8601）。開くマイレコードの期間の境界をサーバーと同じ時刻で切る */
   readonly now: string;
-  /** ページの言語（リンクの張り先を公開状態の表から引く） */
+  /**
+   * ページの言語。マイレコードはマイページを出している言語ではどれも出している
+   * （`mypage-link-targets.test.ts`）ので、公開状態の表は引かずに同じ言語で張る。
+   * 表（`route-policy`）はクライアントの束に入れない（`client-bundle-boundaries.test.ts`）
+   */
   readonly locale: SupportedLocale;
 }
 
@@ -76,13 +80,13 @@ export function ActivityBreakdown({
   }
 
   const hrefOf = (menuType: PracticeMenuType) =>
-    resolveNavTargetFor(
+    localizedHref(
       myRecordPracticeHref(
         menuType,
         activityRecordsPeriod(days, menuType, new Date(now)),
       ),
       locale,
-    ).href;
+    );
 
   return (
     <ul className="space-y-0.5 text-sm">
