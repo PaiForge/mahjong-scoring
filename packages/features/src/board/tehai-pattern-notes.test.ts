@@ -97,6 +97,40 @@ describe("tehaiPatternNotesOf", () => {
     ]);
   });
 
+  it("片和了りの手では、ロンできない待ちをロンの役の比較から外す", () => {
+    const kataAgari: TehaiPatternHit = {
+      key: "kata-agari",
+      evidence: {
+        kind: "ron-availability",
+        canRon: hais("4m"),
+        cannotRon: hais("1m"),
+      },
+    };
+    // ロンに役が無い 1m は、判定ではロンでも「断么九が付かない待ち」に数えられる
+    const [tanyao] = tehaiPatternNotesOf([
+      waitsHit("kata-tanyao", [
+        comparison(["Tanyao"], true, "4m", "1m"),
+        comparison(["Tanyao"], false, "4m", "1m"),
+      ]),
+      kataAgari,
+    ]);
+    // ロンの比較は付かない側が空になって消え、ツモの比較だけが残る
+    expect(tanyao.comparisons).toEqual([
+      { agari: "tsumo", yaku: "both", present: hais("4m"), absent: hais("1m") },
+    ]);
+
+    // ロンできる待ちが付かない側に残るなら、ロンの比較はその待ちだけで残す
+    const [iipeikou] = tehaiPatternNotesOf([
+      waitsHit("kata-iipeikou", [
+        comparison(["Iipeikou", "Ryanpeikou"], false, "4m", "17m"),
+      ]),
+      kataAgari,
+    ]);
+    expect(iipeikou.comparisons).toEqual([
+      { agari: "ron", yaku: "both", present: hais("4m"), absent: hais("7m") },
+    ]);
+  });
+
   it("高めの注意書きは割れる役を辞書の出し分けに渡す", () => {
     const sanshoku = [
       comparison(["SanshokuDoujun"], true, "4m", "1m"),

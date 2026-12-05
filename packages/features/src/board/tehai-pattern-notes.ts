@@ -102,10 +102,27 @@ function comparisonsOf(
 export function tehaiPatternNotesOf(
   hits: readonly TehaiPatternHit[],
 ): readonly TehaiPatternNote[] {
+  // 片和了りの手では、ロンできない待ちをロンの役の比較から外す。判定はロンに役が
+  // 無い待ちも「その役が付かない待ち」に数えるが、ロンそのものができない牌に
+  // 「一盃口が付かない」と添えると、ロンはできるように読める。ロンできないことは
+  // 片和了りの注意書きが言う
+  const cannotRon = new Set(
+    hits.flatMap(({ evidence }) =>
+      evidence.kind === "ron-availability" ? evidence.cannotRon : [],
+    ),
+  );
   return hits.map(({ key, evidence }): TehaiPatternNote => {
     switch (evidence.kind) {
       case "waits": {
-        const comparisons = comparisonsOf(evidence.comparisons);
+        const comparisons = comparisonsOf(
+          evidence.comparisons.flatMap((comparison) => {
+            if (comparison.isTsumo) return [comparison];
+            const absent = comparison.absent.filter(
+              (hai) => !cannotRon.has(hai),
+            );
+            return absent.length > 0 ? [{ ...comparison, absent }] : [];
+          }),
+        );
         const yakus = new Set(comparisons.map(({ yaku }) => yaku));
         const [only] = yakus;
         return {
