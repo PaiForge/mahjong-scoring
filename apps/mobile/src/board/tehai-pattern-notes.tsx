@@ -38,6 +38,9 @@ function TehaiPatternNotes({
   const [openedFor, setOpenedFor] = useState<object>();
   if (notes.length === 0) return undefined;
   const isOpen = openedFor === question;
+  // 形が 1 つなら入口の行が名前を言っているので、面の中では繰り返さない。
+  // 複数のときは、どの説明がどの形のものかを分ける小見出しとして要る
+  const showsNames = notes.length > 1;
 
   return (
     <View>
@@ -71,7 +74,7 @@ function TehaiPatternNotes({
               // 例: tehai-pattern-note-kata-agari / tehai-pattern-note-ron-minkou
               testID={`tehai-pattern-note-${note.key}`}
             >
-              <Text style={styles.name}>{note.name}</Text>
+              {showsNames && <Text style={styles.name}>{note.name}</Text>}
               <Text style={styles.summary}>{note.summary}</Text>
               {note.rows.map((row) => (
                 <View key={row.id} style={styles.row}>

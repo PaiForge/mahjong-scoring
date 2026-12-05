@@ -73,6 +73,8 @@ describe("AgariTehaiPatternNotes", () => {
     fireEvent.click(entry());
     expect(entry().getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("patterns.ron-minkou.summary")).toBeDefined();
+    // 形が 1 つなら名前は入口の行だけに出し、面の中では繰り返さない
+    expect(screen.getAllByText("patterns.ron-minkou.name")).toHaveLength(1);
     // 和了形のパターンは待ちの比較の行を持たない
     expect(screen.queryAllByTestId("hai")).toHaveLength(0);
 

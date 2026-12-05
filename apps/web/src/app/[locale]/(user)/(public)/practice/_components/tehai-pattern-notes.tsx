@@ -46,6 +46,9 @@ function TehaiPatternNotes({
   const isOpen = openedFor === question;
   const panelId = useId();
   if (notes.length === 0) return undefined;
+  // 形が 1 つなら入口の行が名前を言っているので、面の中では繰り返さない。
+  // 複数のときは、どの説明がどの形のものかを分ける小見出しとして要る
+  const showsNames = notes.length > 1;
 
   return (
     <div>
@@ -82,9 +85,11 @@ function TehaiPatternNotes({
           <ul className="space-y-4 rounded-panel bg-surface-50 p-3">
             {notes.map((note) => (
               <li key={note.key} className="space-y-1">
-                <p className="text-sm font-bold text-surface-900">
-                  {note.name}
-                </p>
+                {showsNames && (
+                  <p className="text-sm font-bold text-surface-900">
+                    {note.name}
+                  </p>
+                )}
                 <p className="text-sm leading-relaxed text-surface-700">
                   {note.summary}
                 </p>
