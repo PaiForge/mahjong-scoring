@@ -1,9 +1,12 @@
-import type { ScoreQuestion } from "../problem/score/types";
 import type { TenpaiScoreQuestion } from "../problem/tenpai-score/types";
 import { resolveMentsuBreakdowns } from "../score/mentsu-structure";
 import { AGARI_TEHAI_PATTERNS } from "./agari";
 import { TENPAI_TEHAI_PATTERNS } from "./tenpai";
-import type { TehaiPattern, TehaiPatternHit } from "./types";
+import type {
+  AgariTehaiPatternQuestion,
+  TehaiPattern,
+  TehaiPatternHit,
+} from "./types";
 
 /**
  * 採点上の注意を要する手牌パターンのレジストリ
@@ -25,12 +28,12 @@ export const TEHAI_PATTERNS: readonly TehaiPattern[] = [
  * 和了形から手牌パターンと根拠を取り出す純粋関数
  * 和了形手牌パターン検出
  *
- * buildScoreQuestion 等が組み立てた問題を渡す。候補はその問題のルール・立直・ドラで
+ * buildScoreQuestion 等が組み立てた問題か、保存された出題から復元した同じ項目を渡す。候補はその問題のルール・立直・ドラで
  * 一度だけ解決する。役なしの解釈は候補に入らず、形だけの全解釈を網羅する関数ではない。
  * 判定結果の順序はレジストリ順。候補の配列や問題は変更しない。
  */
 export function detectAgariTehaiPatterns(
-  question: Readonly<ScoreQuestion>,
+  question: Readonly<AgariTehaiPatternQuestion>,
 ): readonly TehaiPatternHit[] {
   const candidates = resolveMentsuBreakdowns(question.tehai, question);
   return TEHAI_PATTERNS.flatMap((pattern) => {

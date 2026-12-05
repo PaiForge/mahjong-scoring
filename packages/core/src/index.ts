@@ -330,6 +330,7 @@ export {
 } from "./tehai-patterns/registry";
 export { TEHAI_PATTERN_KEYS } from "./tehai-patterns/types";
 export type {
+  AgariTehaiPatternQuestion,
   TehaiPattern,
   TehaiPatternKey,
   TehaiPatternHit,

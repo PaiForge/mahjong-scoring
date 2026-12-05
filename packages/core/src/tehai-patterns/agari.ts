@@ -1,4 +1,8 @@
-import { isMenzen, MentsuType } from "@pai-forge/riichi-mahjong";
+import {
+  isMenzen,
+  MentsuType,
+  validateTehai14,
+} from "@pai-forge/riichi-mahjong";
 import type { TehaiPattern } from "./types";
 
 /**
@@ -21,9 +25,12 @@ export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
     key: "pinfu-kuzure",
     detectAgari: (question, candidates) => {
       const candidate = candidates.find((entry) => entry.isSelected);
+      // 候補があれば 14 枚の検証は通っている（面子分解が同じ検証を通す）
+      const tehai14 = validateTehai14(question.tehai);
       if (
         !candidate ||
-        !isMenzen(question.tehai) ||
+        tehai14.isErr() ||
+        !isMenzen(tehai14.value) ||
         question.answer.yakumanMultiplier > 0 ||
         candidate.yakuResult.some(([yaku]) => yaku === "Pinfu") ||
         !candidate.breakdown.fourMentsu.every(

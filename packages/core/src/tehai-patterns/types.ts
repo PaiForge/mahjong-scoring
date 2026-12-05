@@ -3,7 +3,11 @@ import type { ScoreYakuId } from "../core/yaku-names";
 import type { ScoreQuestion } from "../problem/score/types";
 import type { TenpaiScoreQuestion } from "../problem/tenpai-score/types";
 import type { FuDetail } from "../score/fu-calculator";
-import type { MentsuBreakdownCandidate } from "../score/mentsu-structure";
+import type {
+  MentsuBreakdownCandidate,
+  MentsuBreakdownContext,
+} from "../score/mentsu-structure";
+import type { Tehai } from "@pai-forge/riichi-mahjong";
 
 /** 手牌パターンの識別子。将来の辞書・URL にも同じ文字列を使う */
 export const TEHAI_PATTERN_KEYS = [
@@ -77,6 +81,21 @@ export interface TehaiPatternHit {
 }
 
 /**
+ * 和了形の判定が問題から読む項目
+ * 和了形パターン判定入力
+ *
+ * {@link ScoreQuestion} はそのまま渡せる。結果ページの振り返りのように、保存された
+ * 出題（手牌・和了の文脈・符の内訳・役満の倍数）しか残っていない場面でも同じ判定を
+ * 通せるよう、判定が実際に読む項目だけに絞っている。
+ */
+export interface AgariTehaiPatternQuestion extends MentsuBreakdownContext {
+  readonly tehai: Readonly<Tehai>;
+  /** 符の内訳。持たない問題（5 翻以上を保存した出題）では食い平和形を判定できない */
+  readonly fuDetails?: ScoreQuestion["fuDetails"];
+  readonly answer: Pick<ScoreQuestion["answer"], "yakumanMultiplier">;
+}
+
+/**
  * 手牌パターン定義
  *
  * detectAgari に渡す候補は resolveMentsuBreakdowns(question.tehai, question) の結果。
@@ -86,7 +105,7 @@ export interface TehaiPatternHit {
 export interface TehaiPattern {
   readonly key: TehaiPatternKey;
   readonly detectAgari?: (
-    question: Readonly<ScoreQuestion>,
+    question: Readonly<AgariTehaiPatternQuestion>,
     candidates: readonly MentsuBreakdownCandidate[],
   ) => TehaiPatternEvidence | undefined;
   readonly detectTenpai?: (
