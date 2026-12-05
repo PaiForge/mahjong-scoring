@@ -16,6 +16,7 @@ import { TehaiHand } from "./tehai-hand";
 import { ReferenceLinkButton } from "../practice/components/reference-link-button";
 import { useMentsuBreakdown } from "@mahjong-scoring/features/board/use-mentsu-breakdown";
 import type { TehaiMentsuBreakdownProps } from "@mahjong-scoring/features/board/tehai-mentsu-breakdown-props";
+import { useTehaiPatternEmphasis } from "@mahjong-scoring/features/board/use-tehai-pattern-notes";
 import { LocaleHai } from "../components/locale-hai";
 
 function ClosedTiles({
@@ -53,6 +54,10 @@ function ClosedTiles({
  * バッジを付ける（絵文字ではなく文字。OS で絵が変わらず、凡例も要らない）。
  * 解釈が 1 つの手では切り替えを出さない。
  *
+ * 出題（`patternQuestion`）を渡した面では、間違えやすい形の根拠を表に添える（web と同じ）。
+ * 解釈の間で割れる形は表示中の解釈の待ちと待ち符（または刻子の数）を表の上に一言で出し、
+ * 採用解釈の性質の形は根拠の行を琥珀色にする。ヒントでは出さない。
+ *
  * 分解の上には分ける前の手牌を理牌した並び・正規の向き（{@link TehaiHand}）で置き、
  * 盤面へ戻らなくても何を分けたのかが読めるようにする（web と同じ）。練習の
  * 盤面が手牌の上下をランダムにしていても、ここは見せ方を当てない。主役は
@@ -62,6 +67,7 @@ export function TehaiMentsuBreakdown({
   tehai,
   context,
   hint = false,
+  patternQuestion,
 }: TehaiMentsuBreakdownProps) {
   const t = useTranslations("common");
   const {
@@ -76,6 +82,11 @@ export function TehaiMentsuBreakdown({
   } = useMentsuBreakdown(tehai, context, useFuHanOrder());
   // ヒントは高点法の先頭の解釈だけを見せる（候補を選ぶ切り替えを出さない）
   const shown = hint ? candidates[0] : selected;
+  // ヒントでは強調しない（待ち符や明暗の読み方は答えそのもの）
+  const emphasis = useTehaiPatternEmphasis(
+    hint ? undefined : patternQuestion,
+    shown,
+  );
   if (shown === undefined) return undefined;
 
   const candidateLabel = (candidate: MentsuBreakdownCandidate) => {
@@ -140,7 +151,29 @@ export function TehaiMentsuBreakdown({
               accessibilityLabel={t("mentsuBreakdown")}
             />
           )}
+          {emphasis.lines.length > 0 && (
+            <View style={styles.emphasis} testID="mentsu-breakdown-emphasis">
+              {emphasis.lines.map((line) => (
+                <View key={line.key} style={styles.emphasisLine}>
+                  <Text style={styles.emphasisName}>{line.name}</Text>
+                  <View style={styles.emphasisDetail}>
+                    {line.pointsAtRows && (
+                      // 表の行と同じ色の見本（文字だけだとどの色の話かが分からない）
+                      <View style={styles.swatch} />
+                    )}
+                    <Text style={styles.emphasisText}>{line.detail}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
           <DataTable
+            // 手牌パターンの根拠の行は琥珀色の地にする
+            cellStyle={(row) =>
+              emphasis.rowIndexes.includes(row)
+                ? styles.emphasizedCell
+                : undefined
+            }
             columns={[
               { label: t("mentsuBreakdownColHai"), flex: 3 },
               { label: t("mentsuBreakdownColType"), align: "right", flex: 2 },
@@ -194,6 +227,40 @@ const styles = StyleSheet.create({
   tiles: {
     flexDirection: "row",
     alignItems: "flex-end",
+  },
+  emphasis: {
+    gap: 4,
+  },
+  emphasisLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 8,
+  },
+  emphasisName: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: colors.surface900,
+  },
+  emphasisDetail: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  emphasisText: {
+    fontSize: 15,
+    color: colors.surface700,
+  },
+  swatch: {
+    width: 12,
+    height: 12,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.amber300,
+    backgroundColor: colors.amber50,
+  },
+  emphasizedCell: {
+    backgroundColor: colors.amber50,
   },
   segmentLabel: {
     flexDirection: "row",
