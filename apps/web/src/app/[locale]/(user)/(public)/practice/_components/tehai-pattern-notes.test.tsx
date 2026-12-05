@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import {
   HaiKind,
   buildScoreQuestion,
@@ -51,16 +51,44 @@ function kataAgariQuestion(): TenpaiScoreQuestion {
   throw new Error("片和了りの問題を生成できなかった");
 }
 
+/** 入口の行（見出しと形の名前を持つボタン） */
+function entry() {
+  return screen.getByRole("button", { name: /^title/ });
+}
+
 describe("AgariTehaiPatternNotes", () => {
-  it("パターンに当たる問題では、形の名前と説明を囲みに出す", () => {
+  it("パターンに当たる問題では、閉じた入口の行に形の名前だけを出す", () => {
     render(
       <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
     );
-    expect(screen.getByRole("heading", { name: "title" })).toBeDefined();
-    expect(screen.getByText("patterns.ron-minkou.name")).toBeDefined();
+    expect(entry().getAttribute("aria-expanded")).toBe("false");
+    expect(entry().textContent).toContain("patterns.ron-minkou.name");
+    expect(screen.queryByText("patterns.ron-minkou.summary")).toBeNull();
+  });
+
+  it("入口を押すと説明が開き、もう一度押すと閉じる", () => {
+    render(
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+    );
+    fireEvent.click(entry());
+    expect(entry().getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("patterns.ron-minkou.summary")).toBeDefined();
     // 和了形のパターンは待ちの比較の行を持たない
     expect(screen.queryAllByTestId("hai")).toHaveLength(0);
+
+    fireEvent.click(entry());
+    expect(screen.queryByText("patterns.ron-minkou.summary")).toBeNull();
+  });
+
+  it("問題が変わると閉じた状態に戻る", () => {
+    const { rerender } = render(
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+    );
+    fireEvent.click(entry());
+    rerender(
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+    );
+    expect(entry().getAttribute("aria-expanded")).toBe("false");
   });
 
   it("どのパターンにも当たらない問題では何も描かない", () => {
@@ -73,10 +101,12 @@ describe("AgariTehaiPatternNotes", () => {
 });
 
 describe("TenpaiTehaiPatternNotes", () => {
-  it("片和了りは、ロンできる待ちとできない待ちを牌で並べる", () => {
+  it("片和了りは、開くとロンできる待ちとできない待ちを牌で並べる", () => {
     const question = kataAgariQuestion();
     render(<TenpaiTehaiPatternNotes question={question} />);
-    expect(screen.getByText("patterns.kata-agari.name")).toBeDefined();
+    expect(entry().textContent).toContain("patterns.kata-agari.name");
+    expect(screen.queryAllByTestId("hai")).toHaveLength(0);
+    fireEvent.click(entry());
     const present = screen.getByText("patterns.kata-agari.present");
     const absent = screen.getByText("patterns.kata-agari.absent");
     const haisOf = (label: HTMLElement) =>

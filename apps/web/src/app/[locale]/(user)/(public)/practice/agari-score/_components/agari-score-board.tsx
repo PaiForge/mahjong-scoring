@@ -298,8 +298,6 @@ function AgariScoreBoardInner() {
                 context={currentQuestion}
                 patternQuestion={currentQuestion}
               />
-              {/* 間違えやすい形に当たる問題だけ、形の名前と説明を表の上に添える */}
-              <AgariTehaiPatternNotes question={currentQuestion} />
               <ResultDisplay
                 question={currentQuestion}
                 userAnswer={userAnswer}
@@ -309,6 +307,9 @@ function AgariScoreBoardInner() {
                 exactHan={exactHan}
                 requireFuForMangan={requireFuForMangan}
               />
+              {/* 間違えやすい形に当たる問題だけ、注意書きの入口を表の下に添える
+                  （既定では閉じている） */}
+              <AgariTehaiPatternNotes question={currentQuestion} />
             </div>
             <Button
               size="lg"
