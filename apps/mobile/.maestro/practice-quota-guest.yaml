@@ -8,6 +8,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 - extendedWaitUntil:
     visible: "次にやること"
     timeout: 20000
@@ -65,10 +66,9 @@ appId: help.mahjong.score
     direction: DOWN
 - tapOn:
     id: "practice-quota-paywall-back"
-# 練習の設定へ戻る。「開始する」は設定の項目の下にあり、画面に収まらない
+# 練習の設定へ戻る。「開始する」は画面の下端に固定した帯にある
 - extendedWaitUntil:
     visible: "設定"
     timeout: 10000
-- scrollUntilVisible:
-    element: "開始する"
-    direction: DOWN
+- assertVisible:
+    id: "score-setup-start"

@@ -36,6 +36,9 @@ const SCORE_TABLE_TAB_PATH = "/score-table";
  * 下に画面を持たないので、`Screen` の戻る / ×（モーダルなら `useCloseModal`）は
  * これまでどおりここで決めた行き先へ置き換える。
  *
+ * 解答中の画面の × だけは、ここではなく呼び出し側（`useCloseSession`）が
+ * その練習・試験の説明画面へ置き換える（入口のタブではなく、始める前の画面へ戻す）。
+ *
  * @param pathname 今の画面のパス（`usePathname()`）
  */
 export function backFallbackHref(pathname: string): string {

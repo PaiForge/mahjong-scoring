@@ -69,6 +69,19 @@ function mobileStaleDay(): NextResponse {
   );
 }
 
+/** 詳細を保存できないときの 422（理由は features の契約 `daily-problem/mobile-api.ts`） */
+function mobileDetailRejected(
+  error: Extract<
+    MobileDailyProblemErrorCode,
+    "unsupportedDetail" | "invalidDetail"
+  >,
+): NextResponse {
+  return mobileJson<{ error: MobileDailyProblemErrorCode }>(
+    { error },
+    { status: 422 },
+  );
+}
+
 /**
  * 今日（JST）の問題と自分の解答を読む（アプリ向け）
  * 本日の問題取得API（アプリ向け）
@@ -144,17 +157,24 @@ export async function handleRecordDailyProblemAnswer(
   if (isDailyProblemDisabled()) return mobileStaleDay();
   const { day, isCorrect } = body.data;
   const detail = parseDailyAnswerDetail(body.data.detail);
-  if (detail.kind === "unsupportedDetail" || detail.kind === "invalidDetail") {
-    if (detail.kind === "invalidDetail")
+  // 種類を足したら型エラーで気付けるよう、保存に進める種類（`legacy` / `valid`）も列挙する
+  switch (detail.kind) {
+    case "invalidDetail":
       logExternalError(
         "POST /api/mobile/v1/daily-problem/answer",
         "本日の問題の解答の詳細の形が不正",
         day,
       );
-    return mobileJson<{ error: MobileDailyProblemErrorCode }>(
-      { error: detail.kind },
-      { status: 422 },
-    );
+      return mobileDetailRejected(detail.kind);
+    case "unsupportedDetail":
+      return mobileDetailRejected(detail.kind);
+    case "legacy":
+    case "valid":
+      break;
+    default: {
+      const exhaustive: never = detail;
+      return exhaustive;
+    }
   }
   try {
     const result = await recordDailyProblemAnswer(
@@ -167,11 +187,20 @@ export async function handleRecordDailyProblemAnswer(
           { detail: detail.detail, source: mobilePlatformOf(request) }
         : undefined,
     );
-    if (result.kind === "deleted") return mobileDeleted();
-    if (result.kind === "staleDay") return mobileStaleDay();
-    return mobileJson<MobileDailyProblemAnswerResponse>({
-      answer: result.answer,
-    });
+    switch (result.kind) {
+      case "deleted":
+        return mobileDeleted();
+      case "staleDay":
+        return mobileStaleDay();
+      case "recorded":
+        return mobileJson<MobileDailyProblemAnswerResponse>({
+          answer: result.answer,
+        });
+      default: {
+        const exhaustive: never = result;
+        return exhaustive;
+      }
+    }
   } catch (error) {
     return mobileServerError(
       "POST /api/mobile/v1/daily-problem/answer",

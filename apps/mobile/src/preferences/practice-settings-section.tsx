@@ -27,6 +27,10 @@ import {
   useTileOrientationSetting,
 } from "../hooks/use-display-settings-store";
 import {
+  useHapticsEnabled,
+  useHapticsSettingsStore,
+} from "../hooks/use-haptics-settings-store";
+import {
   useAutoAdvanceOnCorrect,
   useTrainingSettingsStore,
 } from "../hooks/use-training-settings-store";
@@ -52,7 +56,7 @@ import {
  * 指す語だから。点数の入力方式はチャレンジ（昇級試験を含む）にも効くので、両方を
  * 含む「練習」と呼ぶ。
  *
- * 行の順は 進め方 → 答え方 → 盤面 → 別画面へのリンク。
+ * 行の順は 進め方 → 答え方 → 手触り → 盤面 → 別画面へのリンク。
  */
 export function PracticeSettingsSection() {
   const t = useTranslations("settings");
@@ -65,6 +69,8 @@ export function PracticeSettingsSection() {
   const setScoreInput = useDisplaySettingsStore((s) => s.setScoreInput);
   const koTsumoInput = useKoTsumoInput();
   const setKoTsumoInput = useDisplaySettingsStore((s) => s.setKoTsumoInput);
+  const hapticsEnabled = useHapticsEnabled();
+  const setHapticsEnabled = useHapticsSettingsStore((s) => s.setHapticsEnabled);
 
   return (
     <SettingsCard>
@@ -97,6 +103,17 @@ export function PracticeSettingsSection() {
         checked={koTsumoInput === "split"}
         onChange={(checked) => setKoTsumoInput(checked ? "split" : "combined")}
         anchor={PREFERENCE_ANCHORS.koTsumoInput}
+      />
+      {/* 手触り。振動が出るのは問題を解く画面だけなので、この節に置く。
+          保存値（hapticsEnabled）は「振動を出す」で既定 true のまま、スイッチだけ
+          反転して「振動をオフにする」として見せる（設定のスイッチは既定 OFF に揃えている）。
+          アプリのすべての振動を止める 1 つのスイッチで、出来事ごとには分けない */}
+      <SettingToggleRow
+        title={t("hapticsOffTitle")}
+        description={t("hapticsOffDescription")}
+        checked={!hapticsEnabled}
+        onChange={(checked) => setHapticsEnabled(!checked)}
+        testID="preferences-haptics-off"
       />
       {/* 盤面の見せ方。Pro の 2 行は隣り合わせ、鍵の行をまとめる。
           Pro は iOS だけで扱う（Android は行を出さず、盤面も常に正規の向き・理牌した順） */}

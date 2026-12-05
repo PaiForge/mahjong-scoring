@@ -8,6 +8,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 - extendedWaitUntil:
     visible: "次にやること"
     timeout: 20000
@@ -31,10 +32,8 @@ appId: help.mahjong.score
 - tapOn:
     id: "setup-measure-time"
 - takeScreenshot: practice-quota-pro-setup
-- scrollUntilVisible:
-    element: "開始する"
-    direction: DOWN
-- tapOn: "開始する"
+- tapOn:
+    id: "score-setup-start"
 - extendedWaitUntil:
     visible:
       id: "score-tiles"
@@ -49,7 +48,7 @@ appId: help.mahjong.score
 - tapOn:
     id: "screen-close"
     optional: true
-# 戻った設定は「開始する」まで送った位置のまま。上の計測のスイッチまで戻す
+# 設定へ戻ったら計測のスイッチを探す（見えていれば送らない）
 - scrollUntilVisible:
     element:
       id: "setup-measure-time"

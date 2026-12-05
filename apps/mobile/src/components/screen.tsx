@@ -48,6 +48,7 @@ import {
 } from "./header-action";
 import {
   ScreenRefreshContext,
+  useRefreshControlReady,
   type ScreenRefreshRegistry,
 } from "./screen-refresh";
 import { ScrollIntoViewProvider, type ScrollInsets } from "./scroll-into-view";
@@ -119,6 +120,9 @@ interface ScreenProps {
    * 行は帯の上までスクロールできる。本文の `ScrollView` の枠は画面いっぱいのまま
    * 変えない — 枠を縮めて帯を下に並べると、OS が `ScrollView` に付ける上下の
    * inset（透けるヘッダー・下端の safe area）の前提が崩れる。
+   *
+   * 本文の途中に主ボタンを置いて「または」の線で区切る web の形は写さない
+   * （スマホアプリでは主操作を下端に固定するのが定石）。
    *
    * 帯は白地 + 上端の 1px の線（フラット）。下端の safe area は帯が自分で空ける。
    * トーストは帯の上に出す（`setToastFooterClearance`）。タブの入口では使わない
@@ -415,6 +419,8 @@ export function Screen({
     [],
   );
   const [refreshing, setRefreshing] = useState(false);
+  // 出終わるまで印を付けない（iOS 26.5 のシートが固まる。理由は `useRefreshControlReady`）
+  const refreshControlReady = useRefreshControlReady();
   const onRefresh = () => {
     setRefreshing(true);
     void Promise.all([...refreshers.values()].map((refresh) => refresh()))
@@ -522,7 +528,7 @@ export function Screen({
               ]}
               keyboardShouldPersistTaps="handled"
               refreshControl={
-                refreshers.size > 0 ? (
+                refreshControlReady && refreshers.size > 0 ? (
                   <RefreshControl
                     refreshing={refreshing}
                     onRefresh={onRefresh}

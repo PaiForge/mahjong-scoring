@@ -51,7 +51,7 @@ export function ReportDialog({
     setError(undefined);
   };
 
-  const submit = (event: React.FormEvent) => {
+  const submit = (event: React.SubmitEvent) => {
     event.preventDefault();
     const input = validateReportInput(reason, detail);
     if (!input.ok) {

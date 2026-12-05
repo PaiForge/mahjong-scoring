@@ -27,13 +27,9 @@ import { SmallCheckbox } from "./small-checkbox";
 interface ScoreSetupFormProps {
   /** 設定の保存先（和了形の点数計算と聴牌形の点数計算で保存名が違う） */
   readonly settingsStore: ScoreSettingsStoreHook;
-  /** 「開始する」で開く play 画面のパス */
-  readonly playPath: string;
-  /** 「開始する」で開く直前に呼ぶ処理（前回の問題をストアから消す） */
-  readonly onStart: () => void;
   /** 出題する役の絞り込みカードを出すか（既定 true） */
   readonly showYakuFilter?: boolean;
-  /** 開始ボタンの下に添える注記（出題範囲の但し書きなど） */
+  /** 設定の下に添える注記（出題範囲の但し書きなど） */
   readonly children?: ReactNode;
 }
 
@@ -43,7 +39,8 @@ interface ScoreSetupFormProps {
  *
  * 和了形の点数計算と聴牌形の点数計算で共有する。設定項目（役の回答・5翻以上の
  * 翻数回答・符の入力・自動で次へ・親子・点数帯）は同じで、保存先と遷移先だけが
- * 練習ごとに違う。
+ * 練習ごとに違う。「開始する」は本文に置かず、画面の下端に固定する帯
+ * （`Screen` の `footer`）に {@link ScoreSetupStartButton} で出す。
  *
  * 「回答時間を計測する」（Pro の拡張機能）は iOS だけに出す（Android は Pro を
  * 扱わない）。中身は {@link MeasureTimeRow}。web は設定をクエリに書いて play へ
@@ -52,8 +49,6 @@ interface ScoreSetupFormProps {
  */
 export function ScoreSetupForm({
   settingsStore: useSettingsStore,
-  playPath,
-  onStart,
   showYakuFilter = true,
   children,
 }: ScoreSetupFormProps) {
@@ -68,7 +63,6 @@ export function ScoreSetupForm({
   const setAutoAdvanceOnCorrect = useTrainingSettingsStore(
     (s) => s.setAutoAdvanceOnCorrect,
   );
-  const router = useRouter();
   const [showExactHanInfo, setShowExactHanInfo] = useState(false);
   const settings = useSettingsStore();
   const {
@@ -83,14 +77,6 @@ export function ScoreSetupForm({
     measureTime,
     setMeasureTime,
   } = settings;
-
-  const isDisabled =
-    targetScoreRanges.length === 0 || (!includeParent && !includeChild);
-
-  const handleStart = () => {
-    onStart();
-    router.push(playPath);
-  };
 
   return (
     <View style={styles.form}>
@@ -146,21 +132,6 @@ export function ScoreSetupForm({
         <TargetYakuCard targetYaku={targetYaku} onChange={setTargetYaku} />
       )}
 
-      <Button
-        onPress={handleStart}
-        disabled={isDisabled}
-        size="lg"
-        fullWidth
-        icon={
-          <PlayIcon
-            size={16}
-            color={isDisabled ? colors.surface400 : colors.white}
-          />
-        }
-      >
-        {t("setup.start")}
-      </Button>
-
       {children}
 
       <InfoModal
@@ -172,6 +143,59 @@ export function ScoreSetupForm({
         {t("setup.exactHanInfo")}
       </InfoModal>
     </View>
+  );
+}
+
+interface ScoreSetupStartButtonProps {
+  /** 設定の保存先（開始できるかを読む。{@link ScoreSetupForm} と同じものを渡す） */
+  readonly settingsStore: ScoreSettingsStoreHook;
+  /** 「開始する」で開く play 画面のパス */
+  readonly playPath: string;
+  /** 「開始する」で開く直前に呼ぶ処理（前回の問題をストアから消す） */
+  readonly onStart: () => void;
+}
+
+/**
+ * 点数計算練習の「開始する」
+ * 練習開始ボタン
+ *
+ * 設定画面の下端に固定する帯（`Screen` の `footer`）の中身。設定の項目は画面に
+ * 収まらず、本文の末尾に置くと選び終えてから下まで送らないと始められない。帯に
+ * 置けば、どこまでスクロールしていても押せる（練習の説明画面の
+ * `PracticeStartCta` と同じ形）。出題の条件が空（点数帯が無い・親も子も外した）
+ * のときは押せない。
+ */
+export function ScoreSetupStartButton({
+  settingsStore: useSettingsStore,
+  playPath,
+  onStart,
+}: ScoreSetupStartButtonProps) {
+  const t = useTranslations("agariScore");
+  const router = useRouter();
+  const isDisabled = useSettingsStore(
+    (s) =>
+      s.targetScoreRanges.length === 0 || (!s.includeParent && !s.includeChild),
+  );
+
+  return (
+    <Button
+      onPress={() => {
+        onStart();
+        router.push(playPath);
+      }}
+      disabled={isDisabled}
+      size="lg"
+      fullWidth
+      icon={
+        <PlayIcon
+          size={16}
+          color={isDisabled ? colors.surface400 : colors.white}
+        />
+      }
+      testID="score-setup-start"
+    >
+      {t("setup.start")}
+    </Button>
   );
 }
 

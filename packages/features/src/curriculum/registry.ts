@@ -12,6 +12,11 @@ import type {
  * 章の追加・削除・並び替えはこのファイル内で完結し、DB マイグレーションを
  * 必要としない（`learn_chapter_reads` は `chapter_slug` を文字列として保持）。
  *
+ * 以前は章が `/learn/<slug>`、確認問題が別の `/lessons/<slug>` にあり、章には「読了」の
+ * 印もあった。同じ章に 2 つの URL と 2 つの印が並んだため 1 つに畳み、URL は画面の呼び名
+ * （レッスン）に合わせて `/lessons` にした。`/learn` からのリダイレクトは無い（クロール
+ * される前に移したため）。
+ *
  * @design i18nKey — 章タイトル等の翻訳キーの名前空間
  * 実際の文言は `packages/messages/src/ja/learn-curriculum.json` の
  * `chapters.*` に置く。

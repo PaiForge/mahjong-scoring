@@ -43,7 +43,7 @@ export function ContactForm() {
   const [error, setError] = useState<string | undefined>(undefined);
   const [isNavigating, setIsNavigating] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     const parsed = parseContactForm({ name, email, subject, message });
     if (!parsed.ok) {

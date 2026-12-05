@@ -18,6 +18,8 @@
   "practiceSectionTitle": "Practice",
   "autoAdvanceOnCorrectTitle": "Go to the next question automatically when correct",
   "autoAdvanceOnCorrectDescription": "In Training and in the scoring drills (Winning Hand and Tenpai Hand Scoring Practice), a correct answer\ntakes you straight to the next question without the review.\nWhen off, the correct answer stays on screen until you press Next question.\nWhen you are wrong, it always stops, whatever this setting is.",
+  "hapticsOffTitle": "Turn off vibration",
+  "hapticsOffDescription": "Stops the device from vibrating when your answer is wrong.\nThe screen still shows right and wrong with color and a mark.",
   "displaySectionTitle": "Display",
   "doraDisplayTitle": "Show the dora itself",
   "doraDisplayDescription": "Questions show the dora tile itself instead of the dora indicator.\nWhen off, the dora indicator is shown, as in a real game.",

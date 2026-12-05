@@ -154,7 +154,7 @@ export function ProblemReportDialog({
     setError(t(`errors.${code}`, { max: PROBLEM_REPORT_DETAIL_MAX_LENGTH }));
   };
 
-  const submit = (event: React.FormEvent) => {
+  const submit = (event: React.SubmitEvent) => {
     event.preventDefault();
     const input = validateProblemReportInput(reason, detail);
     if (!input.ok) {

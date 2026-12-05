@@ -53,7 +53,7 @@ async function flush(): Promise<void> {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  // 送り直しの待ちを下限の 200ms に固定する
+  // 送り直しの待ちを下限の 200ms に固定する（`random` を渡さないキューは `Math.random` を読む）
   vi.spyOn(Math, "random").mockReturnValue(0);
 });
 
@@ -192,9 +192,8 @@ describe("問題蓄積の送信キュー", () => {
   });
 
   it("retry は 200〜1000ms 待ってから 1 回だけ送り直し、2 回目も失敗なら捨てる", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
     const { send, calls, sentItems } = createControlledSend();
-    const queue = createProblemArchiveQueue({ send });
+    const queue = createProblemArchiveQueue({ send, random: () => 0.5 });
 
     queue.enqueue("a");
     queue.enqueue("b");
@@ -213,9 +212,8 @@ describe("問題蓄積の送信キュー", () => {
   });
 
   it("送り直しの待ちは乱数が最大でも 1000ms を超えない", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.999999);
     const { send, calls, sentItems } = createControlledSend();
-    const queue = createProblemArchiveQueue({ send });
+    const queue = createProblemArchiveQueue({ send, random: () => 0.999999 });
 
     queue.enqueue("a");
     await flush();

@@ -77,6 +77,12 @@ export const colors = {
   red500: "#ef4444",
   white: "#ffffff",
 
+  /**
+   * VIP（運営から付与された Pro）の地。web の VIP のラベル・帯
+   * （`plan-badges.tsx`。`from-violet-900 via-purple-700 to-violet-900`）の端の色
+   */
+  vip: "#4c1d95",
+
   /** ランキングの上位3位の行の左端の縁（`--color-podium-*`） */
   podiumGold: "#e6b422",
   podiumSilver: "#b0b3b8",

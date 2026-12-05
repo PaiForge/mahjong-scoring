@@ -61,8 +61,8 @@ cd apps/mobile && scripts/testflight-status.sh <ビルド ID>
 
 ## 4. タグを確かめる
 
-`submission=FINISHED` を報告したら、続けてこの版のタグを確かめる（方針はルートの `CLAUDE.md`
-「リリースとバージョン（タグ）」、手順は `apps/mobile/README.md`「バージョンとタグ」）。
+`submission=FINISHED` を報告したら、続けてこの版のタグを確かめる（方針は `apps/mobile/CLAUDE.md`
+「リリースとタグ」、手順は `apps/mobile/README.md`「バージョンとタグ」）。
 
 ```bash
 cd apps/mobile && npx eas-cli build:view <ビルド ID> --json   # appVersion・appBuildVersion・gitCommitHash
@@ -77,5 +77,5 @@ git tag -l "mobile@<appVersion>"
 
 ## やらないこと
 
-- 出来たビルドで本番の登録・ログイン・記録を試すこと（`apps/mobile/CLAUDE.md` の「確かめ方」）
+- 出来たビルドで本番の登録・ログイン・記録を試すこと（`apps/mobile/CLAUDE.md` の冒頭。確かめ方の手順はスキル `mobile-verification`）
 - App Store の審査への提出。TestFlight までで止める

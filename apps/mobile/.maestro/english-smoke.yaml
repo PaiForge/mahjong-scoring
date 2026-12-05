@@ -4,8 +4,8 @@
 #   MAESTRO_LOCALE=en pnpm --filter @mahjong-scoring/mobile maestro english-smoke
 #
 # ゲストでホーム → 練習一覧 → 雀頭の符の説明 → トレーニングの盤面で 1 問 → レッスン 1 章、
-# 起動し直して bob@ でマイページ → Pro プラン → 設定、の順に開いて各画面を撮る
-# （名前は 01〜08 の順）。文言は英語の辞書（packages/messages/src/en/*.json）の実際の文字列で、
+# 起動し直して bob@ でマイページ → Pro プラン → 設定 → 通知、の順に開いて各画面を撮る
+# （名前は 01〜09 の順）。文言は英語の辞書（packages/messages/src/en/*.json）の実際の文字列で、
 # 辞書の英語を変えたらこのファイルをその文言で grep する。
 # プラン画面と設定は広告も他の利用者の入力も出ない画面なので、日本語の文字（かな・カナ・
 # 漢字・和文の句読点と括弧）が 1 つも見えないことまで確かめる。広告の行（配信される題名・説明）と牌の読み上げは辞書の外なので、
@@ -16,6 +16,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 # 01 ホーム（dashboard.nextStep.title）
 - extendedWaitUntil:
     visible: "What to do next"
@@ -93,6 +94,7 @@ appId: help.mahjong.score
 - clearKeychain
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 - extendedWaitUntil:
     visible: "What to do next"
     timeout: 20000
@@ -155,3 +157,22 @@ appId: help.mahjong.score
     id: "preferences-members-gate"
 - assertNotVisible: ".*[、-ヿ一-鿿（）].*"
 - takeScreenshot: 08-settings
+# 09 通知（notifications.messages.*）。英語では日時と期限に「JST」を添える（日本の外の利用者が
+# 自分の地域の時刻と読まないよう。features の formatJstDateTimeWithZone / formatJstDeadline）。
+# 行は題名と日時で 1 要素なので正規表現で引く。時刻と AM / PM の間は ICU の版で狭い空白
+# （U+202F）になるので「.」で受ける。既読にしないので dev seed の状態は変えない
+- runFlow:
+    file: _back.yaml
+- scrollUntilVisible:
+    element:
+      id: "mypage-menu-notifications"
+    direction: DOWN
+- tapOn:
+    id: "mypage-menu-notifications"
+- extendedWaitUntil:
+    visible: ".*[0-9]{1,2}:[0-9]{2}.[AP]M JST"
+    timeout: 10000
+# パスの購入完了の期限（"until October 21, 2026 at 12:00 AM JST."）
+- assertVisible: ".*until [A-Z][a-z]+ [0-9]{1,2}, [0-9]{4} at [0-9]{1,2}:[0-9]{2}.[AP]M JST.*"
+# 日本語の文字の有無は見ない — 運営が付与の通知に書くタイトルは 1 言語で、英語の画面にも出る
+- takeScreenshot: 09-notifications

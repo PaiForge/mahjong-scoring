@@ -1,0 +1,16 @@
+# 部品: 初回の紹介をスキップする（`launchApp` の `clearState` の直後に置く）
+#
+#   - launchApp:
+#       clearState: true
+#   - runFlow: _skip-onboarding.yaml
+#
+# `clearState` は端末の「紹介を見終えた」記録も消すので、ゲストで起動するとタブの代わりに
+# 紹介（/onboarding）が出る。スキップしてホームへ出す。紹介の上にリンクで画面を積むと、
+# 閉じた先が紹介になる。
+# ログインが Keychain に残っているとき（`clearState` は Keychain を消さない）は紹介が出ないので、
+# 出たときだけ押す（`optional`）。紹介そのものを確かめるのは onboarding.yaml
+appId: help.mahjong.score
+---
+- tapOn:
+    id: "onboarding-skip"
+    optional: true

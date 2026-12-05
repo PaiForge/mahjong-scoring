@@ -93,7 +93,7 @@ export function ScoreAnswerForm({
   // 「子から / 親から」を合わせた1つの回答に対して下るため
   const feedback = { showFeedback, lastAnswerCorrect };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     submit();
   };

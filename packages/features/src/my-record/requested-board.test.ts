@@ -16,16 +16,19 @@ describe("resolveRequestedBoard", () => {
     });
   });
 
-  it("バリアントを持つ練習で variant を省くと指定なし扱い", () => {
-    expect(resolveRequestedBoard({ menu: "yaku_han" })).toBeUndefined();
-  });
-
-  it("未知の種別・昇級試験・他の練習のバリアントは指定なし扱い", () => {
-    expect(resolveRequestedBoard({ menu: "nope" })).toBeUndefined();
-    expect(resolveRequestedBoard({ menu: "mangan_exam" })).toBeUndefined();
+  it("その練習に無いバリアントも練習の指定として残す（土俵は selectRecordBoard が選ぶ）", () => {
+    expect(resolveRequestedBoard({ menu: "yaku_han" })).toEqual({
+      menuType: "yaku_han",
+      variant: "default",
+    });
     expect(
       resolveRequestedBoard({ menu: "jantou_fu", variant: "all" }),
-    ).toBeUndefined();
+    ).toEqual({ menuType: "jantou_fu", variant: "all" });
+  });
+
+  it("未知の種別・昇級試験は指定なし扱い", () => {
+    expect(resolveRequestedBoard({ menu: "nope" })).toBeUndefined();
+    expect(resolveRequestedBoard({ menu: "mangan_exam" })).toBeUndefined();
     expect(resolveRequestedBoard({})).toBeUndefined();
   });
 });
@@ -41,10 +44,19 @@ describe("selectRecordBoard", () => {
     ).toBe(yakuHan);
   });
 
-  it("要求なし・記録の無い土俵は先頭に落とす", () => {
-    expect(selectRecordBoard(boards, undefined)).toBe(jantouFu);
+  it("記録の無いバリアントは同じ練習の記録のある土俵に落とす", () => {
     expect(
       selectRecordBoard(boards, { menuType: "yaku_han", variant: "all" }),
+    ).toBe(yakuHan);
+    expect(
+      selectRecordBoard(boards, { menuType: "yaku_han", variant: "default" }),
+    ).toBe(yakuHan);
+  });
+
+  it("要求なし・記録の無い練習は先頭に落とす", () => {
+    expect(selectRecordBoard(boards, undefined)).toBe(jantouFu);
+    expect(
+      selectRecordBoard(boards, { menuType: "machi_fu", variant: "default" }),
     ).toBe(jantouFu);
   });
 

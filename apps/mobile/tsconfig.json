@@ -2,10 +2,7 @@
   "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
-    "customConditions": ["react-native"],
-    // app.config.ts は Expo の CLI が Node で読み、拡張子の無い相対 import を解決しない。
-    // そこから src/ の TS を読むために拡張子付きの import を許す（noEmit なので出力には影響しない）
-    "allowImportingTsExtensions": true
+    "customConditions": ["react-native"]
   },
   "include": ["**/*.ts", "**/*.tsx"]
 }

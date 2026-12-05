@@ -140,9 +140,9 @@ function AllLessonsIndex() {
               />
               {/* 広告はセクションの切れ目に 1 行ずつ。セクションの中（章の並び）には
                   入れない — レッスンの順序は学習の順序で、間に挟まると順路が途切れる。
-                  目次は枠を持たないので、広告の行も枠を描かない（web と同じ） */}
+                  目次のセクションと同じ枠の 1 行にする（枠なしだと枠の並びの間で浮く） */}
               {ad !== undefined && (
-                <LinkRowList inset>
+                <LinkRowList>
                   <NativeAdRow creative={ad} />
                 </LinkRowList>
               )}

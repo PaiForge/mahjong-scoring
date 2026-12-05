@@ -53,8 +53,48 @@ const BADGE_LOOKS: Readonly<Record<PlanBadgeKind, BadgeLook>> = {
   },
 };
 
-/** 金の地（Pro の帯）の上に置くときの外観。地に溶けないよう白の地にする */
-const ON_GOLD_SURFACE = "bg-white text-surface-900 ring-transparent";
+/**
+ * 帯（{@link PLAN_BAND_LOOKS}）の上に置くときの外観。帯の地はラベルと同じ色なので、
+ * 地に溶けないよう面を変える
+ *
+ * - `pro` — 金の帯に白の地。印だけ金で描く
+ * - `vip` — 紫の帯に地を持たない金の縁取り。王冠と文字は金のまま
+ */
+const ON_BAND_LOOKS: Readonly<Record<PlanBadgeKind, BadgeLook>> = {
+  pro: {
+    ...BADGE_LOOKS.pro,
+    surface: "bg-white text-surface-900 ring-transparent",
+    mark: "text-podium-gold",
+  },
+  vip: {
+    ...BADGE_LOOKS.vip,
+    surface: "bg-transparent text-amber-100 ring-amber-300/70",
+  },
+};
+
+/** 帯の外観 */
+interface BandLook {
+  /** 帯の地 */
+  readonly surface: string;
+  /** 帯の文字・記号の色 */
+  readonly text: string;
+}
+
+/**
+ * Pro の特典を使えていることを示す帯（練習の入口の「回数無制限」）の外観
+ * プランの帯
+ *
+ * ラベル（{@link PlanBadge} の `onBand`）を左に置き、特典の説明を並べる横長の面。
+ * 色はラベルの種類と同じ — Pro は金、VIP は紫の地に金の差し色。帯もラベルと同じく
+ * 本人にだけ見える場所に置く。
+ */
+export const PLAN_BAND_LOOKS: Readonly<Record<PlanBadgeKind, BandLook>> = {
+  pro: { surface: "bg-podium-gold", text: "text-surface-900" },
+  vip: {
+    surface: "bg-linear-to-r from-violet-900 via-purple-700 to-violet-900",
+    text: "text-amber-100",
+  },
+};
 
 interface PlanBadgeProps {
   /** ラベルの種類（`planBadgeOf` の戻り値。Pro の機能の印なら `"pro"`） */
@@ -63,9 +103,9 @@ interface PlanBadgeProps {
   readonly label: string;
   readonly size?: PlanBadgeSize;
   /**
-   * 金の地（Pro の帯）の上に置く。白の地に、印だけ種類の色で描く
+   * 同じ種類の帯（{@link PLAN_BAND_LOOKS}）の上に置く。地に溶けないよう面を変える
    */
-  readonly onGold?: boolean;
+  readonly onBand?: boolean;
 }
 
 /**
@@ -80,9 +120,10 @@ interface PlanBadgeProps {
  * 運営が見るラベルと利用者が見るラベルの外観をそろえる。そのため
  * `app/_components/` に置く。呼び出し側は種類で部品を書き分けず、`badge` を渡す。
  *
- * VIP を出してよいのは本人のプラン画面（マイページのプラン状況）と管理画面だけ。
- * 公開プロフィール・ランキングなど他の利用者に見える場所には置かない — 他の
- * 利用者に見せる情報を増やさないため（アプリも他の利用者の情報を出さない方針）。
+ * VIP を出してよいのは本人にだけ見える場所（マイページのプラン状況・練習の入口の
+ * 回数無制限の帯）と管理画面だけ。公開プロフィール・ランキングなど他の利用者に
+ * 見える場所には置かない — 他の利用者に見せる情報を増やさないため（アプリも
+ * 他の利用者の情報を出さない方針）。
  *
  * 文言は呼び出し側が渡す（クライアントからもサーバーからも同じ部品を使えるようにするため）。
  */
@@ -90,15 +131,13 @@ export function PlanBadge({
   badge,
   label,
   size = "sm",
-  onGold = false,
+  onBand = false,
 }: PlanBadgeProps) {
-  const look = BADGE_LOOKS[badge];
+  const look = (onBand ? ON_BAND_LOOKS : BADGE_LOOKS)[badge];
   return (
-    <span
-      className={`${BASE_CLASSES} ${SIZE_CLASSES[size]} ${onGold ? ON_GOLD_SURFACE : look.surface}`}
-    >
+    <span className={`${BASE_CLASSES} ${SIZE_CLASSES[size]} ${look.surface}`}>
       <svg
-        className={`${MARK_SIZE_CLASSES[size]} ${onGold ? "text-podium-gold" : look.mark}`}
+        className={`${MARK_SIZE_CLASSES[size]} ${look.mark}`}
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"

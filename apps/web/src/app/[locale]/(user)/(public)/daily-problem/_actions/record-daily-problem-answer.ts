@@ -113,15 +113,24 @@ export async function recordDailyProblemAnswerAction(
   // 読めない詳細を旧記録に落として保存しない（理由は features の契約
   // `daily-problem/mobile-api.ts` の失敗の理由）
   const detail = parseDailyAnswerDetail(parsed.data.detail);
-  if (detail.kind === "unsupportedDetail")
-    return { error: "unsupportedDetail" };
-  if (detail.kind === "invalidDetail") {
-    logExternalError(
-      "recordDailyProblemAnswer",
-      "本日の問題の解答の詳細の形が不正",
-      day,
-    );
-    return { error: "invalidDetail" };
+  // 種類を足したら型エラーで気付けるよう、保存に進める種類（`legacy` / `valid`）も列挙する
+  switch (detail.kind) {
+    case "unsupportedDetail":
+      return { error: "unsupportedDetail" };
+    case "invalidDetail":
+      logExternalError(
+        "recordDailyProblemAnswer",
+        "本日の問題の解答の詳細の形が不正",
+        day,
+      );
+      return { error: "invalidDetail" };
+    case "legacy":
+    case "valid":
+      break;
+    default: {
+      const exhaustive: never = detail;
+      return exhaustive;
+    }
   }
 
   const recorder = await resolveRecorder();
@@ -144,10 +153,19 @@ export async function recordDailyProblemAnswerAction(
         ? { detail: detail.detail, source: "web" }
         : undefined,
     );
-    if (result.kind === "deleted")
-      return { success: true, skipped: "anonymous" };
-    if (result.kind === "staleDay") return { error: "staleDay" };
-    if (result.kind === "recorded") revalidateAnswerReaders();
+    switch (result.kind) {
+      case "deleted":
+        return { success: true, skipped: "anonymous" };
+      case "staleDay":
+        return { error: "staleDay" };
+      case "recorded":
+        revalidateAnswerReaders();
+        return { success: true };
+      default: {
+        const exhaustive: never = result;
+        return exhaustive;
+      }
+    }
   } catch (error: unknown) {
     logExternalError(
       "recordDailyProblemAnswer",
@@ -156,5 +174,4 @@ export async function recordDailyProblemAnswerAction(
     );
     return { error: "recordFailed" };
   }
-  return { success: true };
 }

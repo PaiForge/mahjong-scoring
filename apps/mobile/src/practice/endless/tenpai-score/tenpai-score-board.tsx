@@ -8,6 +8,7 @@ import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
 import { Screen } from "../../../components/screen";
+import { EndlessNextButton } from "../endless-next-button";
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
 import { useTenpaiScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { ScoreCounter } from "../../components/score-counter";
@@ -193,7 +194,6 @@ function TenpaiScoreBoardInner() {
             cellResults={cellResults}
             formatAnswerLines={formatAnswerLines}
             {...modeFlags}
-            onNext={handleNext}
           />
         )}
       </View>
@@ -218,6 +218,12 @@ function TenpaiScoreBoardInner() {
           )
         }
         contentStyle={styles.content}
+        // 答え合わせの「次の問題へ」は下端の帯に固定する（結果は長く、末尾まで送らずに進める）
+        footer={
+          phase === "result" && currentQuestion !== undefined ? (
+            <EndlessNextButton onPress={handleNext} />
+          ) : undefined
+        }
       >
         <BoardBleedProvider flushTop>{renderBoard()}</BoardBleedProvider>
 
@@ -244,7 +250,8 @@ function TenpaiScoreBoardInner() {
 
         <EndlessFooterActions
           onReveal={handleReveal}
-          revealDisabled={phase === "result" || currentQuestion === undefined}
+          answered={phase === "result"}
+          revealDisabled={currentQuestion === undefined}
           onExit={handleBackToSetup}
         />
       </Screen>

@@ -6,8 +6,8 @@ import { DESKTOP_WEEKS } from "../_lib/heatmap-utils";
  * モバイルのバーチャート用プレースホルダの高さ。
  *
  * 実描画は当日までの EXP に応じて毎回変わるが、スケルトンは SSR/CSR で
- * 一致する必要があるため乱数を使わず固定値を並べる。ラベル（上下 16px）と
- * gap（4px × 2）を足しても `HeatmapBarChart` と同じ 140px の枠に収まる。
+ * 一致する必要があるため乱数を使わず固定値を並べる。日付のラベル（16px）と
+ * gap（4px）を足しても `HeatmapBarChart` と同じ 140px の枠に収まる。
  * Tailwind はリテラルなクラス名しか検出しないため、数値からクラスを組み立てない。
  */
 const BAR_HEIGHT_CLASSES = [
@@ -27,19 +27,25 @@ const LEGEND_LEVELS = [0, 1, 2, 3, 4] as const;
  * EXP アクティビティヒートマップのスケルトン
  * ヒートマップスケルトン
  *
- * `ExpActivityHeatmap` と同じ構造（デスクトップのマス目グリッド / モバイルの
- * 7 日バーチャート / 凡例 / 詳細パネル）を同じ寸法で描画し、データ到着時に
- * レイアウトが動かないようにする。マス目のトーンは活動なし（レベル 0）の
- * `bg-surface-200` と同じで、実描画の「まだ塗られていない状態」に一致する。
- *
- * 詳細パネルの枠は実物の色を写さず灰色にする。スケルトンは
- * 灰色の矩形だけで面を示す（`ProblemListSkeleton` と同じ理由 — 読み込み中の
- * 画面が実物より賑やかに見えるため）。枠は border-box なので、色だけ替えても
- * 高さは実物と一致したまま。
+ * `ExpActivityHeatmap` と同じ構造（見出しの合計 / デスクトップのマス目グリッド /
+ * モバイルの 7 日バーチャート / 凡例 / 区切り線 / 内訳）を同じ寸法で描画し、
+ * データ到着時にレイアウトが動かないようにする。マス目のトーンは活動なし
+ * （レベル 0）の `bg-surface-200` と同じで、実描画の「まだ塗られていない状態」に
+ * 一致する。内訳は 1 行分（内訳の無い週の案内と同じ 44px の行）を置く。
  */
 export function HeatmapSkeleton() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      {/* 見出しの期間（text-sm = 20px 行）と合計（text-3xl = 36px 行） */}
+      <div>
+        <div className="flex h-5 items-center">
+          <SkeletonBar className="h-3.5 w-20" />
+        </div>
+        <div className="flex h-9 items-center">
+          <SkeletonBar className="h-7 w-36" />
+        </div>
+      </div>
+
       {/* デスクトップ: 46 週グリッド */}
       <div className="hidden overflow-x-auto md:flex md:justify-center">
         <div
@@ -76,8 +82,6 @@ export function HeatmapSkeleton() {
               key={index}
               className="flex flex-1 flex-col items-center gap-1"
             >
-              {/* EXP 値（text-xs = 16px 行） */}
-              <SkeletonBar className="h-4 w-5" />
               <SkeletonBar radius="sm" className={`w-full ${heightClass}`} />
               {/* 日付ラベル（text-xs = 16px 行） */}
               <SkeletonBar className="h-4 w-8" />
@@ -95,15 +99,12 @@ export function HeatmapSkeleton() {
         <SkeletonBar className="h-3 w-4" />
       </div>
 
-      {/* 詳細パネル。実描画は未選択時もプレースホルダ文を出すため枠ごと再現する */}
-      <div className="rounded-panel border border-panel bg-surface-50 p-4">
-        <div className="flex h-5 items-center">
-          <SkeletonBar className="h-3.5 w-full max-w-[264px]" />
-        </div>
-        {/* プレースホルダ文はモバイル幅で 2 行に折り返す */}
-        <div className="flex h-5 items-center sm:hidden">
-          <SkeletonBar className="h-3.5 w-10" />
-        </div>
+      <hr className="border-panel" />
+
+      {/* 内訳の 1 行（アイコンの地 28px・練習名） */}
+      <div className="flex min-h-11 items-center gap-2.5">
+        <SkeletonBar radius="lg" className="size-7 shrink-0" />
+        <SkeletonBar className="h-3.5 w-32" />
       </div>
     </div>
   );

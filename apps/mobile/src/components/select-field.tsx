@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  View,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -16,6 +17,12 @@ import { ChevronDownIcon } from "./icons/icons";
 interface SelectOption<TValue extends string | number> {
   readonly value: TValue;
   readonly label: string;
+  /**
+   * 表示名の前に置く絵（マイレコードの練習アイコン）。欄では選んだ選択肢のものを、
+   * 一覧では選択肢ごとのものを出す（blindfold-chess の `SelectRow` と同じ）。
+   * 1 つでも持つと一覧の表示名を左寄せにする — 絵の列と文字の頭をそろえるため
+   */
+  readonly leading?: ReactNode;
 }
 
 interface SelectFieldProps<TValue extends string | number> {
@@ -46,7 +53,8 @@ interface SelectFieldProps<TValue extends string | number> {
  * `onChange` を呼ぶ。
  * React Native には `<select>` が無く、OS ごとのピッカーは見た目も操作も
  * 揃わないため、アプリの部品で組む。欄の見た目は web の select と同じ
- * 1px の一段濃い灰の枠の白地。
+ * 1px の一段濃い灰の枠の白地。選択肢が絵（`leading`）を持つと、欄と一覧の
+ * 表示名の前に出す。
  */
 export function SelectField<TValue extends string | number>({
   options,
@@ -60,6 +68,7 @@ export function SelectField<TValue extends string | number>({
 }: SelectFieldProps<TValue>) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
+  const hasLeading = options.some((option) => option.leading !== undefined);
 
   const close = useCallback(() => setIsOpen(false), []);
   const handleSelect = useCallback(
@@ -87,12 +96,15 @@ export function SelectField<TValue extends string | number>({
           frameStyle,
         ]}
       >
-        <Text
-          style={[styles.value, selected === undefined && styles.placeholder]}
-          numberOfLines={1}
-        >
-          {selected?.label ?? placeholder}
-        </Text>
+        <View style={styles.valueRow}>
+          {selected?.leading}
+          <Text
+            style={[styles.value, selected === undefined && styles.placeholder]}
+            numberOfLines={1}
+          >
+            {selected?.label ?? placeholder}
+          </Text>
+        </View>
         <ChevronDownIcon size={16} color={colors.surface500} />
       </Pressable>
 
@@ -120,13 +132,16 @@ export function SelectField<TValue extends string | number>({
                 }
                 style={({ pressed }) => [
                   styles.option,
+                  hasLeading && styles.optionWithLeading,
                   isSelected && styles.optionSelected,
                   pressed && styles.optionPressed,
                 ]}
               >
+                {option.leading}
                 <Text
                   style={[
                     styles.optionText,
+                    hasLeading && styles.optionTextWithLeading,
                     isSelected && styles.optionTextSelected,
                   ]}
                 >
@@ -157,6 +172,13 @@ const styles = StyleSheet.create({
   fieldDisabled: {
     backgroundColor: colors.surface100,
   },
+  valueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 1,
+    minWidth: 0,
+  },
   value: {
     flexShrink: 1,
     fontSize: 14,
@@ -177,6 +199,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.md,
   },
+  optionWithLeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+  },
   optionSelected: {
     backgroundColor: colors.selectedSubtle,
   },
@@ -187,6 +215,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.surface900,
     textAlign: "center",
+  },
+  optionTextWithLeading: {
+    flex: 1,
+    textAlign: "left",
   },
   optionTextSelected: {
     fontWeight: "700",

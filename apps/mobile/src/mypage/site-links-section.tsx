@@ -7,6 +7,7 @@ import {
 
 import { LinkRow, LinkRowList } from "../components/link-row";
 import { SectionTitle } from "../components/section-title";
+import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { SITE_URL } from "../lib/app-site-url";
 import { useAppLocale } from "../lib/use-app-locale";
 
@@ -46,14 +47,27 @@ const SITE_PAGES: readonly {
  * 規約やお問い合わせはそこに属さないため外した。マイページは web のフッターと
  * アカウントのメニューを兼ねる場所なので、web のフッターの「その他」に当たる
  * これもここに置く。
+ *
+ * 先頭の「アプリの紹介」だけはアプリの中の画面（初回の紹介 `/onboarding`）を開く。
+ * 紹介は初めての起動で 1 度出るだけなので、見返す入口をここに残す（スキップした人・
+ * 読み飛ばした人が二度と見られなくならないように）。設定に置かないのは、設定が
+ * ログイン中だけの画面で、紹介を見返したいのは主にゲストだから。マイページは
+ * モーダルの中なので、閉じてから積む（`useOpenFromModal`）。
  */
 export function SiteLinksSection() {
   const t = useTranslations("footer");
+  const tOnboarding = useTranslations("mobileApp.onboarding");
   const locale = useAppLocale();
+  const openFromModal = useOpenFromModal();
   return (
     <View style={styles.section}>
       <SectionTitle>{t("other")}</SectionTitle>
       <LinkRowList>
+        <LinkRow
+          title={tOnboarding("replay")}
+          onPress={() => openFromModal("/onboarding")}
+          testID="mypage-onboarding-replay"
+        />
         {SITE_PAGES.map(({ key, path }) => (
           <LinkRow
             key={key}

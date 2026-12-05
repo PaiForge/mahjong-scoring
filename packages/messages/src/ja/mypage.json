@@ -42,18 +42,18 @@
     }
   },
   "heatmap": {
+    "lastDays": "直近 {days} 日",
+    "noActivityLastDays": "直近 {days} 日の活動はありません",
+    "openRecordsHint": "この練習のマイレコードを開きます",
     "less": "少",
     "more": "多",
-    "total": "合計",
     "noActivity": "この日の活動はありません",
     "otherMenuTypes": "その他",
-    "empty": "まだ活動がありません。練習を始めよう！",
     "expSuffix": "経験値",
     "gridAriaLabel": "EXP アクティビティヒートマップ",
     "barChartAriaLabel": "直近 7 日間の EXP 推移",
     "legendAriaLabel": "経験値強度の凡例（少から多へ）",
     "cellAriaLabel": "{date}: {amount} 経験値",
-    "detailPanelPlaceholder": "日付を選択すると、その日の内訳が表示されます",
     "monthNames": [
       "1月",
       "2月",

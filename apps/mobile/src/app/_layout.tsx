@@ -15,7 +15,16 @@ import { useAccountSync } from "../records/use-account-sync";
 import { stackScreenOptions } from "../lib/stack-options";
 import { TermSheetProvider } from "../reference/term-sheet";
 
-/** 詳細のシート（用語・お知らせ・級の詳細）の出し方 */
+/**
+ * 詳細のシート（用語・お知らせ・級の詳細）の出し方
+ *
+ * `formSheet`（半分と全画面の 2 段・取っ手あり・OS のヘッダーなし）。枠は
+ * `SheetScreen`（`components/sheet-screen.tsx`）が見出しと × を自前で描く。
+ * シートにする基準は「読んで閉じる。開いた場所を失わせない。多くの場所から開く」。
+ * 役一覧・用語集の一覧・レッスン・練習の説明は行き来の起点なのでシートにしない。
+ * Android の formSheet はヘッダーも中のスタックも持てない。画面の中で開くシート
+ * （説明・選択肢の一覧・選択欄）は別物で `BottomSheet`。
+ */
 const SHEET_OPTIONS: NativeStackNavigationOptions = {
   presentation: "formSheet",
   sheetAllowedDetents: [0.5, 1],
@@ -38,10 +47,20 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
  * タブの入口で得られれば足りる。タブの入口へ戻る決まり（`useGoToTab`・
  * `isTabHref`・`backFallbackHref`）もこの形を前提にしている。
  *
- * モーダルとして出すのは次の 5 つ（`lib/modal-routes.ts` の `MODAL_ROUTE_NAMES`）:
- * - `(session)` — 解答中の画面と結果。全画面のモーダル
- * - `(account)` — マイページ・設定・認証。中にスタックを持つモーダル
- * - 用語・お知らせ・級の詳細 — 半分の高さから出るシート
+ * スタックは 3 つの組と 3 つのシートを持つ（URL はグループ名を含まないので、
+ * 組に入れても web と同じパスのまま）。モーダルとして出すのは次の 5 つ
+ * （`lib/modal-routes.ts` の `MODAL_ROUTE_NAMES`。ここの `presentation` と同じ集合で、
+ * 足すときは両方に足す）:
+ * - `(session)` — 解答中の画面と結果。`fullScreenModal`。全画面のモーダルには戻る
+ *   スワイプが無く、× の行き先とスワイプの行き先が食い違わない。解答 → 結果・
+ *   「もう一度」・トレーニング → チャレンジはモーダルの中の `replace` にする —
+ *   モーダルを別のモーダルで置き換えると、間に下の画面が見える
+ * - `(account)` — マイページ・設定・ログイン・登録・パスワードの再設定・ランキング。
+ *   `modal` で、中にスタックを持つ。iOS ではモーダルの後に積んだ通常の画面は
+ *   モーダルの下に入って見えない。解答中から開く画面（設定・ペイウォールの
+ *   ログイン / 登録 / プラン・マイレコード等）がすべてこの集まりなので、モーダルに
+ *   して解答中の上に重ねる
+ * - 用語・お知らせ・級の詳細 — 半分の高さから出るシート（{@link SHEET_OPTIONS}）
  *
  * iOS ではモーダルの後に積んだ通常の画面はモーダルの下に入って見えないので、
  * モーダルの中から詳細を開くときは `useOpenFromModal` で先に閉じる。
@@ -87,6 +106,22 @@ export default function RootLayout() {
                 options={SHEET_OPTIONS}
               />
               <Stack.Screen name="dojo/ranks/[slug]" options={SHEET_OPTIONS} />
+              {/* 初回の紹介。自前の枠で全画面に出す。スライドを横に送るので、
+                  端からの戻るスワイプは切る（マイページから見返すときに下の画面がある） */}
+              <Stack.Screen
+                name="onboarding"
+                options={{
+                  headerShown: false,
+                  animation: "fade",
+                  gestureEnabled: false,
+                }}
+              />
+              {/* Google のログインの戻り先（Android だけが通る）。何も描かずにすぐ戻るので、
+                  ヘッダーも動きも出さない */}
+              <Stack.Screen
+                name="auth-callback"
+                options={{ headerShown: false, animation: "none" }}
+              />
             </Stack>
           </TermSheetProvider>
         </TileImageProvider>

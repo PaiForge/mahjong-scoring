@@ -37,7 +37,7 @@ export function EmailSignUpForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const { error, isLoading, submit } = useAuthFormSubmit();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
     void submit({
       validate: () => validatePair(password, confirmPassword),

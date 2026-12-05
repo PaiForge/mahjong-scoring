@@ -1,5 +1,12 @@
 {
   "badgeAlt": "App Store からダウンロード",
   "qrLabel": "App Store のアプリのページを開く QR コード",
-  "androidComingSoon": "Android 版は準備中です"
+  "androidComingSoon": "Android 版は準備中です",
+  "banner": {
+    "label": "アプリの案内",
+    "title": "麻雀点数計算教室",
+    "subtitle": "アプリでいつでも練習できます",
+    "get": "入手",
+    "close": "閉じる"
+  }
 }

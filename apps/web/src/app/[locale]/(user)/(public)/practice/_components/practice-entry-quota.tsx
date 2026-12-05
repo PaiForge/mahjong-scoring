@@ -7,6 +7,7 @@ import {
   hasUnlimitedPractice,
   PLAN_PAGE_HREF,
 } from "@mahjong-scoring/features/billing/plans";
+import type { PlanBadge as PlanBadgeKind } from "@mahjong-scoring/features/billing/plan-badge";
 import {
   PRACTICE_QUOTA_LIMITS,
   type QuotaMenu,
@@ -16,7 +17,7 @@ import {
   ROW_LINK_TITLE_CLASSES,
   TEXT_LINK_CLASSES,
 } from "@/app/_components/_lib/link-classes";
-import { PlanBadge } from "@/app/_components/plan-badges";
+import { PLAN_BAND_LOOKS, PlanBadge } from "@/app/_components/plan-badges";
 import { ChevronRightIcon } from "@/app/[locale]/(user)/_components/icons/chevron-right-icon";
 import { InfinityIcon } from "@/app/[locale]/(user)/_components/icons/infinity-icon";
 import { clientNavTarget } from "@/i18n/translated-publications";
@@ -50,7 +51,7 @@ export function PracticeEntryQuota({
    * 回数を使わない 1 問で、解き終えた人に「続けて練習できる」ことを残り回数ごと
    * 見せたいが、常に料金のリンクが並ぶと販売の色が強すぎる。使い切ったときは
    * 続ける手段が料金しか無いので出す。回数無制限（Pro・付与）の利用者には
-   * どちらの指定でも金色の帯（回数無制限）がそのまま出て、料金のリンクは出ない。
+   * どちらの指定でも回数無制限の帯（Pro は金・VIP は紫）がそのまま出て、料金のリンクは出ない。
    */
   readonly planLink?: "always" | "whenExhausted";
 }) {
@@ -104,13 +105,15 @@ export function PracticeEntryQuota({
         <p>{t("unavailable")}</p>
       ) : quota.remaining === "unlimited" ? (
         hasUnlimitedPractice(quota.benefits) ? (
-          <div className="flex items-center gap-2 rounded-lg bg-podium-gold px-3 py-2">
-            <PlanBadge badge="pro" label={tQuota("proBadge")} onGold />
-            <p className="flex items-center gap-1 text-sm font-bold text-surface-900">
-              <InfinityIcon className="size-4" />
-              {t("proUnlimited")}
-            </p>
-          </div>
+          <UnlimitedBand
+            badge={quota.planBadge ?? "pro"}
+            label={
+              quota.planBadge === "vip"
+                ? tQuota("vipBadge")
+                : tQuota("proBadge")
+            }
+            text={t("proUnlimited")}
+          />
         ) : (
           <p className="font-bold text-foreground">{t("unlimited")}</p>
         )
@@ -154,6 +157,33 @@ export function PracticeEntryQuota({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * 回数無制限の帯。Pro の出どころ（購入 = Pro の金 / 運営からの付与 = VIP の紫）で
+ * 色とラベルを変える。ラベルが判定できなかった答えは Pro に倒す（特典の中身は同じ）
+ */
+function UnlimitedBand({
+  badge,
+  label,
+  text,
+}: {
+  readonly badge: PlanBadgeKind;
+  readonly label: string;
+  readonly text: string;
+}) {
+  const band = PLAN_BAND_LOOKS[badge];
+  return (
+    <div
+      className={`flex items-center gap-2 rounded-lg px-3 py-2 ${band.surface}`}
+    >
+      <PlanBadge badge={badge} label={label} onBand />
+      <p className={`flex items-center gap-1 text-sm font-bold ${band.text}`}>
+        <InfinityIcon className="size-4" />
+        {text}
+      </p>
     </div>
   );
 }

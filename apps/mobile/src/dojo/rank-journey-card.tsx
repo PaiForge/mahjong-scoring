@@ -131,7 +131,7 @@ export function RankJourneyCard({
             </View>
           )}
 
-          <View style={styles.stage}>
+          <View style={[styles.stage, styles.examStage]}>
             <Text accessibilityRole="header" style={styles.stageTitle}>
               {tRanks("stages.exam")}
             </Text>
@@ -169,12 +169,19 @@ const styles = StyleSheet.create({
     marginTop: 20,
     gap: 24,
   },
+  // 段の見出しは一覧の行の上に添える淡い小見出し（iOS のグループ化された一覧の
+  // 見出しの形）。行の題名（15pt の太字）と同じ濃さにすると、見出しと行の区別が
+  // 付かない。下の行は上下に余白を持つので、見出しとの間は詰める
   stage: {
-    gap: 12,
+    gap: 4,
+  },
+  // ボタンは行と違って上下の余白を持たないので、見出しとの間を行の段より空ける
+  examStage: {
+    gap: 8,
   },
   stageTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "700",
-    color: colors.surface900,
+    color: colors.surface500,
   },
 });

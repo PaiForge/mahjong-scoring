@@ -8,17 +8,16 @@ import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
-import { Button } from "../../../components/button";
 import { Screen } from "../../../components/screen";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { QuestionDisplay } from "../../components/question-display";
-import { QuestionPrompt } from "../../components/question-prompt";
 import { ScoreCounter } from "../../components/score-counter";
 import { AnswerTimeBadge } from "../../quota/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../quota/practice-quota-paywall";
 import { PracticeQuotaRemaining } from "../../quota/practice-quota-remaining";
 import { CorrectFlash } from "../correct-flash";
 import { EndlessFooterActions } from "../endless-footer-actions";
+import { EndlessNextButton } from "../endless-next-button";
 import { GenerationFailedNotice } from "../generation-failed-notice";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
 import { readGeneratorOptions, readModeFlags } from "./practice-conditions";
@@ -36,8 +35,9 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  *
  * 時計もミス上限も無く、手牌を見て役・翻・符・点数を答え、答え合わせを
  * 読んで次へ進むことを繰り返す。並びは web と同じ: 見出し → 盤面 →
- * 回答欄（回答後は面子分解・結果表・「次の問題へ」）→ 正誤カウンタ →
- * わからない / 終了する。
+ * 回答欄（回答後は面子分解・結果表）→ 正誤カウンタ → わからない / 終了する。
+ * web と違い、答え合わせの「次の問題へ」は画面の下端の帯に固定し、答え合わせ
+ * では押せない「わからない」を出さない。
  *
  * 出題条件は開いたときの設定から組む（web はクエリから読む）。レッスンの
  * 「関連する練習」から開いたときは章の絞り込み（`pick`）で出題する。問題は
@@ -154,6 +154,14 @@ function AgariScoreBoardInner({
           )
         }
         contentStyle={styles.content}
+        // 答え合わせの「次の問題へ」は下端の帯に固定する（内訳まで読んだ後に、
+        // 末尾まで送らずに進める）。回答中は帯を出さない — 回答は回答欄で送り、
+        // 「わからない / 終了する」は頻繁に押すものではないので本文の末尾に置く
+        footer={
+          isAnswered && currentQuestion !== undefined ? (
+            <EndlessNextButton onPress={handleNext} disabled={isChecking} />
+          ) : undefined
+        }
       >
         {currentQuestion !== undefined && (
           <BoardBleedProvider flushTop>
@@ -178,14 +186,6 @@ function AgariScoreBoardInner({
                       requireFuForMangan={requireFuForMangan}
                     />
                   </View>
-                  <Button
-                    size="lg"
-                    fullWidth
-                    onPress={handleNext}
-                    disabled={isChecking}
-                  >
-                    {t("result.next")}
-                  </Button>
                 </View>
               ) : (
                 <View style={styles.answering}>
@@ -196,7 +196,6 @@ function AgariScoreBoardInner({
                     context={currentQuestion}
                     hint
                   />
-                  <QuestionPrompt>{t("board.questionPrompt")}</QuestionPrompt>
                   <ScorePracticeAnswerForm
                     key={questionSeq}
                     onSubmit={handleSubmit}
@@ -236,7 +235,8 @@ function AgariScoreBoardInner({
 
         <EndlessFooterActions
           onReveal={handleReveal}
-          revealDisabled={isAnswered || currentQuestion === undefined}
+          answered={isAnswered}
+          revealDisabled={currentQuestion === undefined}
           onExit={handleBackToSetup}
         />
       </Screen>

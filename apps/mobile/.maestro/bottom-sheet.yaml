@@ -4,6 +4,7 @@ appId: help.mahjong.score
 # 中身を掴んで閉じられること（OS 標準のシートの振る舞い）を確かめる
 - launchApp:
     clearState: true
+- runFlow: _skip-onboarding.yaml
 # 起動しきる前に開いたリンクは Android で捨てられる
 - extendedWaitUntil:
     visible: "次にやること"
@@ -19,10 +20,8 @@ appId: help.mahjong.score
     visible: "翻数と符も回答する"
     timeout: 10000
 - tapOn: "翻数と符も回答する"
-- scrollUntilVisible:
-    element: "開始する"
-    direction: DOWN
-- tapOn: "開始する"
+- tapOn:
+    id: "score-setup-start"
 - extendedWaitUntil:
     visible:
       id: "han-select"

@@ -27,6 +27,16 @@ interface LinkRowProps {
    * 通知だけを太字にする等）に、残りの行に渡す
    */
   readonly plainTitle?: boolean;
+  /**
+   * 並んだ行の中で「次に開く 1 行」を琥珀の地で示す（レッスンの目次の
+   * 「次はここから」）。読み上げには選択中として伝える
+   */
+  readonly highlighted?: boolean;
+  /**
+   * 並びには残すが開けない行（アプリに本文が無いレッスン）。題名を淡くし、
+   * 右端の矢印を出さず、押しても何も起きない
+   */
+  readonly disabled?: boolean;
   /** Maestro のフローで引く印 */
   readonly testID?: string;
 }
@@ -37,6 +47,10 @@ interface LinkRowProps {
  * 太枠 + ハードシャドウは「押して始める面」の記号なので、見に行くだけの導線は
  * カードにせずこれを使う。押せることは行の形（右端の矢印と押したときの地の色）
  * で示し、題名は地の文と同じ濃さにする（`linkStyles.rowTitle`）。
+ *
+ * 左右の部品（アイコン・済みの印・矢印）は行の高さの中央に置く。web は題名の
+ * 1 行目にそろえるが、説明が付いて行が高くなると矢印が上に浮いて見えるため、
+ * iOS の一覧（設定アプリ等）と同じ中央揃えにする。
  */
 export function LinkRow({
   onPress,
@@ -46,18 +60,23 @@ export function LinkRow({
   trailing,
   accessibilityLabel,
   plainTitle = false,
+  highlighted = false,
+  disabled = false,
   testID,
 }: LinkRowProps) {
   const framed = useContext(LinkRowFramedContext);
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="link"
+      disabled={disabled}
+      accessibilityRole={disabled ? undefined : "link"}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled, selected: highlighted }}
       testID={testID}
       style={({ pressed }) => [
         styles.row,
         framed && styles.rowFramed,
+        highlighted && styles.highlighted,
         pressed && styles.pressed,
       ]}
     >
@@ -68,6 +87,7 @@ export function LinkRow({
             styles.title,
             linkStyles.rowTitle,
             plainTitle && styles.plainTitle,
+            disabled && styles.disabledTitle,
           ]}
         >
           {title}
@@ -79,9 +99,11 @@ export function LinkRow({
       {trailing !== undefined && <View style={styles.side}>{trailing}</View>}
       {/* 右端の印（完了など）があっても矢印は残す。行全体が押せることを示すのは
           矢印で、印は状態を言うだけ（web と同じ） */}
-      <View style={styles.side}>
-        <ChevronRightIcon size={18} color={colors.surface400} />
-      </View>
+      {!disabled && (
+        <View style={styles.side}>
+          <ChevronRightIcon size={18} color={colors.surface400} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -124,7 +146,7 @@ export function LinkRowList({
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 8,
@@ -136,6 +158,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginHorizontal: 0,
     borderRadius: 0,
+  },
+  highlighted: {
+    backgroundColor: colors.amber50,
   },
   pressed: {
     backgroundColor: colors.surface50,
@@ -153,6 +178,9 @@ const styles = StyleSheet.create({
   },
   plainTitle: {
     fontWeight: "400",
+  },
+  disabledTitle: {
+    color: colors.surface400,
   },
   description: {
     marginTop: 2,

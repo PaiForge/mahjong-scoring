@@ -62,24 +62,26 @@ const RETRY_DELAY_MAX_MS = 1000;
  * 問題蓄積の送信キューを作る
  * 送信キュー生成
  *
- * 待ちの時間は `setTimeout`、送り直しの待ちの乱数は `Math.random` で決める
- * （テストでは fake timers と `Math.random` の差し替えで制御する）。
+ * 待ちの時間は `setTimeout` で決める（テストでは fake timers で制御する）。
  *
  * @param options.send 1 件送る。`"done"` は成功、`"retry"` は通信失敗・5xx、
  *   `"drop"` は 4xx・429・未ログイン。渡された `signal` が中断されたら
  *   送信をやめること。応じなくてもキューは進むが、未完了の間は新しい送信を捨てる
  * @param options.maxPending 待ちの上限（既定 8。送信中の 1 件を含まない）
  * @param options.timeoutMs 1 試行の制限時間（既定 5000ms）
+ * @param options.random 送り直しの待ちを決める乱数（0 以上 1 未満。既定は `Math.random`）
  */
 export function createProblemArchiveQueue<T>(options: {
   /** 1 件送る。"done" は成功、"retry" は通信失敗・5xx、"drop" は 4xx・429・未ログイン */
   send: (item: T, signal: AbortSignal) => Promise<ArchiveSendOutcome>;
   maxPending?: number;
   timeoutMs?: number;
+  random?: () => number;
 }): ProblemArchiveQueue<T> {
   const { send } = options;
   const maxPending = options.maxPending ?? DEFAULT_MAX_PENDING;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const random = options.random ?? (() => Math.random());
   // 項目を包んで持つ。T が undefined を含んでも「待ちが空」と区別できるようにする
   const pending: { readonly item: T }[] = [];
   let isSending = false;
@@ -112,8 +114,7 @@ export function createProblemArchiveQueue<T>(options: {
   /** 送り直しの前の待ち（200〜1000ms の乱数） */
   function waitBeforeRetry(): Promise<void> {
     const delay =
-      RETRY_DELAY_MIN_MS +
-      Math.random() * (RETRY_DELAY_MAX_MS - RETRY_DELAY_MIN_MS);
+      RETRY_DELAY_MIN_MS + random() * (RETRY_DELAY_MAX_MS - RETRY_DELAY_MIN_MS);
     return new Promise((resolve) => {
       setTimeout(resolve, delay);
     });

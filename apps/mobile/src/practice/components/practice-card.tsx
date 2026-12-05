@@ -7,6 +7,7 @@ import {
 } from "@mahjong-scoring/features/practice/catalog";
 import { practiceDisplayTitle } from "@mahjong-scoring/features/practice/practice-variant-label";
 import { practiceCardVisual } from "@mahjong-scoring/features/practice/card-visual";
+import { practiceMenuBySlug } from "@mahjong-scoring/features/practice-menu-types";
 import type { PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
 import {
   chapterHref,
@@ -20,6 +21,7 @@ import {
   BookIcon,
   CheckIcon,
   ChevronRightIcon,
+  PracticeIcon,
 } from "../../components/icons/icons";
 import { colors } from "../../lib/theme";
 import { linkCard } from "../../lib/link-card-styles";
@@ -28,7 +30,7 @@ import { PracticeCardVisual } from "./practice-card-visual";
 /**
  * 練習一覧のカード（web の `CatalogPracticeCard`）
  *
- * 練習名・レッスンへのアイコン・身につく段級位・例示の帯・「くわしく見る」。カードは
+ * 練習のアイコンと練習名・レッスンへのアイコン・身につく段級位・例示の帯・「くわしく見る」。カードは
  * 説明画面へ移動するだけで練習は始まらないので、影を持たせない（web と同じ細枠）。
  *
  * レッスンのアイコンと段級位のピルはカードの中の別の行き先（その練習を最初に扱う
@@ -69,9 +71,17 @@ export function PracticeCard({
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>
-          {practiceDisplayTitle(tAll, slug, variant)}
-        </Text>
+        {/* 練習名の前に練習のアイコン（web と同じ。補助面の濃い緑で名前より一段控える） */}
+        <View style={styles.titleRow}>
+          <PracticeIcon
+            menuType={practiceMenuBySlug(slug).menuType}
+            size={20}
+            color={colors.brandSubtleForeground}
+          />
+          <Text style={styles.title}>
+            {practiceDisplayTitle(tAll, slug, variant)}
+          </Text>
+        </View>
         {/* アイコンとピルはどちらも押せるので、押し間違えない間隔（12px）を取る（web と同じ） */}
         <View style={styles.headerLinks}>
           {firstChapter !== undefined && (
@@ -139,6 +149,12 @@ const styles = StyleSheet.create({
   },
   learnPressed: {
     backgroundColor: colors.surface100,
+  },
+  titleRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
   title: linkCard.title,
   footer: linkCard.footer,

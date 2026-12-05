@@ -183,6 +183,38 @@ describe("parseMobilePracticeQuotaResponse", () => {
       benefits: ["practice_tools"],
     });
   });
+
+  it("Pro の出どころのラベルを読む", () => {
+    expect(
+      parseMobilePracticeQuotaResponse({
+        allowed: true,
+        remaining: "unlimited",
+        limit: "unlimited",
+        benefits: ["unlimited_practice"],
+        planBadge: "vip",
+      }),
+    ).toStrictEqual({
+      allowed: true,
+      remaining: "unlimited",
+      limit: "unlimited",
+      benefits: ["unlimited_practice"],
+      planBadge: "vip",
+    });
+  });
+
+  it("ラベルの無い応答（古いサーバー）と知らないラベルはラベル無しで読む", () => {
+    const base = {
+      allowed: true,
+      remaining: "unlimited",
+      limit: "unlimited",
+      benefits: ["unlimited_practice"],
+    } as const;
+    const expected = { ...base, benefits: ["unlimited_practice"] };
+    expect(parseMobilePracticeQuotaResponse(base)).toStrictEqual(expected);
+    expect(
+      parseMobilePracticeQuotaResponse({ ...base, planBadge: "platinum" }),
+    ).toStrictEqual(expected);
+  });
 });
 
 describe("isMobilePlanErrorCode", () => {

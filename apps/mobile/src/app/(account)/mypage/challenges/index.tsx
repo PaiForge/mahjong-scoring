@@ -19,6 +19,7 @@ import {
 } from "@mahjong-scoring/features/my-record/stats";
 import {
   DATE_PERIOD_VALUES,
+  isDatePeriod,
   type DatePeriod,
 } from "@mahjong-scoring/features/my-record/types";
 import {
@@ -33,6 +34,8 @@ import { Screen } from "../../../../components/screen";
 import { SectionTitle } from "../../../../components/section-title";
 import { SelectField } from "../../../../components/select-field";
 import { TextLink } from "../../../../components/text-link";
+import { IconTile, iconTileForeground } from "../../../../components/icon-tile";
+import { PracticeIcon } from "../../../../components/icons/icons";
 import { colors } from "../../../../lib/theme";
 import { useAppLocale } from "../../../../lib/use-app-locale";
 import { AttemptTable } from "../../../../mypage/attempt-table";
@@ -56,7 +59,9 @@ const RESULTS_PATH = "/mypage/challenges/results";
  * web のマイレコード（`/mypage/challenges`）。チャレンジの成績を土俵
  * （練習 × 出題設定）と期間ごとに見る: ベスト・平均スコアと前の期間との差、
  * スコアの推移、直近の履歴。`?menu=&variant=` で開くとその土俵を選んだ
- * 状態で開く（結果画面の「マイレコードで推移を見る」）。
+ * 状態で開く（結果画面の「マイレコードで推移を見る」）。マイページの
+ * アクティビティの内訳の行は `?menu=&period=` で練習と期間を選んで開く
+ * （`variant` が無ければその練習の記録のある最初の土俵）。
  *
  * web と違うもの:
  * - 期間・土俵を選び直すたびにアプリ向け API を読む（web は初期表示を
@@ -73,10 +78,19 @@ export default function MyRecordScreen() {
   const t = useTranslations("mypage.challenges");
   const params = useLocalSearchParams();
   const requested = resolveRequestedBoard(params);
+  const requestedPeriod = isDatePeriod(params.period)
+    ? params.period
+    : "thisWeek";
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
       <MypageGate>
-        {(userId) => <Dashboard userId={userId} requested={requested} />}
+        {(userId) => (
+          <Dashboard
+            userId={userId}
+            requested={requested}
+            initialPeriod={requestedPeriod}
+          />
+        )}
       </MypageGate>
     </Screen>
   );
@@ -85,13 +99,15 @@ export default function MyRecordScreen() {
 function Dashboard({
   userId,
   requested,
+  initialPeriod,
 }: {
   readonly userId: string;
   readonly requested: PracticeBoard | undefined;
+  readonly initialPeriod: DatePeriod;
 }) {
   const t = useTranslations("mypage.challenges");
   const [board, setBoard] = useState(requested);
-  const [period, setPeriod] = useState<DatePeriod>("thisWeek");
+  const [period, setPeriod] = useState<DatePeriod>(initialPeriod);
   const { state, reload } = useMypageRead(
     useCallback(
       () => fetchRecords(userId, board, period),
@@ -183,11 +199,24 @@ function Records({
           placeholder={t(`periods.${period}`)}
           accessibilityLabel={t("periodLabel")}
         />
+        {/* 練習ごとのアイコンを欄と一覧の表示名の前に置き、下の数字がどの練習の
+            ものかを絵でも示す（blindfold-chess のマイレコードと同じ）。淡緑の補助面に
+            濃い緑の絵 — 緑の塗りは押して始めるボタンの記号なので、選択の部品には
+            使わない */}
         <SelectField
           testID="my-record-board"
           options={boards.map((candidate) => ({
             value: practiceBoardKey(candidate),
             label: labelOf(candidate),
+            leading: (
+              <IconTile tone="brand" size={28}>
+                <PracticeIcon
+                  menuType={candidate.menuType}
+                  size={18}
+                  color={iconTileForeground.brand}
+                />
+              </IconTile>
+            ),
           }))}
           value={board === undefined ? undefined : practiceBoardKey(board)}
           onChange={(key) => {

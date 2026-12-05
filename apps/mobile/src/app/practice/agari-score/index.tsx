@@ -11,7 +11,10 @@ import { AgariScoreHelpTour } from "../../../practice/endless/agari-score/agari-
 import { SectionTitle } from "../../../components/section-title";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { RelatedLessonsSection } from "../../../practice/endless/related-lessons-section";
-import { ScoreSetupForm } from "../../../practice/endless/agari-score/score-setup-form";
+import {
+  ScoreSetupForm,
+  ScoreSetupStartButton,
+} from "../../../practice/endless/agari-score/score-setup-form";
 import { useAgariScoreStore } from "../../../practice/endless/agari-score/use-agari-score-store";
 
 /**
@@ -25,7 +28,7 @@ import { useAgariScoreStore } from "../../../practice/endless/agari-score/use-ag
  * @flow
  * 1. 練習一覧のバナーから遷移
  * 2. 設定を選ぶ（端末に保存され、次回も同じ設定で始まる）
- * 3. 「開始する」で play 画面へ
+ * 3. 画面の下端に固定した「開始する」で play 画面へ
  */
 export default function ScoreSetupPage() {
   const t = useTranslations("agariScore");
@@ -38,14 +41,17 @@ export default function ScoreSetupPage() {
       back
       titleAction={<AgariScoreHelpTour />}
       contentStyle={styles.content}
-    >
-      <View style={styles.section}>
-        <SectionTitle>{tp("settingsTitle")}</SectionTitle>
-        <ScoreSetupForm
+      footer={
+        <ScoreSetupStartButton
           settingsStore={useAgariScoreSettingsStore}
           playPath={`${AGARI_SCORE_PRACTICE_HREF}/play`}
           onStart={() => useAgariScoreStore.getState().setQuestion(undefined)}
         />
+      }
+    >
+      <View style={styles.section}>
+        <SectionTitle>{tp("settingsTitle")}</SectionTitle>
+        <ScoreSetupForm settingsStore={useAgariScoreSettingsStore} />
       </View>
 
       {/* 点数の計算セクションの章はどれも本文の導線でこの練習へ送る。戻る先を

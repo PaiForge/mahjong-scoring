@@ -1,5 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import Svg, { Line } from "react-native-svg";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
@@ -12,9 +11,10 @@ import { roundedPercent } from "@mahjong-scoring/features/percent";
 import { chapterHref } from "@mahjong-scoring/features/routes";
 
 import { Chip } from "../../components/chip";
+import { LinkRow, LinkRowList } from "../../components/link-row";
 import { colors, radius } from "../../lib/theme";
 import { isLessonPorted } from "../ported-lessons";
-import { lessonColors, SECTION_COLORS } from "../lesson-colors";
+import { SECTION_COLORS } from "../lesson-colors";
 import { DoneMark } from "./done-mark";
 import {
   SkeletonBlock,
@@ -25,82 +25,52 @@ import {
 /** 途中の進み具合のバー（web の `bg-success/70`） */
 const SUCCESS_70 = "rgba(0, 122, 61, 0.7)";
 
-/** セクションの bullet の大きさ（web の `size-4`） */
-const BULLET_SIZE = 16;
+/** セクションの丸の大きさ */
+const BULLET_SIZE = 12;
 
-/** 破線のガイド線の x（bullet の中心） */
-const GUIDE_LINE_LEFT = BULLET_SIZE / 2 - 1;
-
-/** 章の行の左の字下げ（web の `pl-7`） */
-const CHAPTER_INDENT = 28;
-
-/** セクションの破線のガイド線（iOS は片側の dashed 枠を描けないため svg で引く） */
-function GuideLine() {
+/**
+ * 目次のセクションの見出し（色の丸 + セクション名）
+ * 目次セクション見出し
+ *
+ * 直下の行の枠（`LinkRowList`）と左端をそろえて置く。丸の色はセクションの色
+ * （web の目次と同じ）で、どのセクションかを枠の外で示す。
+ */
+export function TocSectionHeading({
+  section,
+}: {
+  readonly section: CurriculumSection;
+}) {
+  const t = useTranslations("learnCurriculum");
   return (
-    <View pointerEvents="none" style={styles.guideLine}>
-      <Svg width={2} height="100%">
-        <Line
-          x1={1}
-          y1={0}
-          x2={1}
-          y2="100%"
-          stroke={colors.surface400}
-          strokeWidth={2}
-          strokeDasharray="4 3"
-        />
-      </Svg>
+    <View style={styles.sectionHeader}>
+      <View
+        style={[styles.bullet, { backgroundColor: SECTION_COLORS[section] }]}
+      />
+      <Text accessibilityRole="header" style={styles.sectionLabel}>
+        {t(`sections.${section}`)}
+      </Text>
     </View>
   );
 }
 
 /**
- * 目次のコラム 1 行（web の `CurriculumToc` のコラムの行）
+ * 目次のコラム 1 行
  *
- * 「コラム」の札と小さな題名だけの 1 段。説明文・完了の印・「次はここから」を
+ * 「コラム」の札と細い題名だけの 1 段。説明文・完了の印・「次はここから」を
  * 持たない — 順路のレッスンの間に差し込んだ寄り道だと、行の重さで分かるように
  */
 function ColumnRow({ chapter }: { readonly chapter: CurriculumChapter }) {
   const t = useTranslations("learnCurriculum");
   const router = useRouter();
-  const title = t(`${getChapterI18nPath(chapter)}.title`);
-  const ported = isLessonPorted(chapter.slug);
-  const badge = <Chip tone="neutral">{t("index.columnBadge")}</Chip>;
-
-  if (!ported) {
-    return (
-      <View
-        style={[styles.row, styles.columnRow]}
-        accessibilityState={{ disabled: true }}
-        testID={`chapter-${chapter.slug}`}
-      >
-        {badge}
-        <Text style={[styles.columnTitle, styles.titleDisabled]}>{title}</Text>
-      </View>
-    );
-  }
-
   return (
-    <Pressable
+    <LinkRow
       onPress={() => router.push(chapterHref(chapter.slug))}
-      accessibilityRole="link"
+      title={t(`${getChapterI18nPath(chapter)}.title`)}
+      plainTitle
+      trailing={<Chip tone="neutral">{t("index.columnBadge")}</Chip>}
+      disabled={!isLessonPorted(chapter.slug)}
       testID={`chapter-${chapter.slug}`}
-      style={[styles.row, styles.columnRow]}
-    >
-      {({ pressed }) => (
-        <>
-          {badge}
-          <Text
-            style={[
-              styles.columnTitle,
-              styles.titleLink,
-              pressed && styles.titlePressed,
-            ]}
-          >
-            {title}
-          </Text>
-        </>
-      )}
-    </Pressable>
+    />
   );
 }
 
@@ -118,73 +88,46 @@ function ChapterRow({
   const router = useRouter();
   const path = getChapterI18nPath(chapter);
   const ported = isLessonPorted(chapter.slug);
-
-  const body = (pressed: boolean) => (
-    <>
-      {isNext && <View pointerEvents="none" style={styles.nextLine} />}
-      <View style={styles.rowBody}>
-        <Text
-          style={[
-            styles.title,
-            ported ? styles.titleLink : styles.titleDisabled,
-            pressed && styles.titlePressed,
-          ]}
-        >
-          {t(`${path}.title`)}
-        </Text>
-        <Text style={styles.description}>{t(`${path}.description`)}</Text>
-      </View>
-      {isNext && (
-        <View style={styles.badge}>
-          <Chip tone="amber">{t("index.nextChapterBadge")}</Chip>
-        </View>
-      )}
-      {isDone && <DoneMark label={t("chapter.completedMark")} />}
-      {!ported && (
-        <View style={styles.badge}>
-          <Chip tone="neutral">{t("index.unavailableBadge")}</Chip>
-        </View>
-      )}
-    </>
-  );
-
-  if (!ported) {
-    return (
-      <View
-        style={styles.row}
-        accessibilityState={{ disabled: true }}
-        testID={`chapter-${chapter.slug}`}
-      >
-        {body(false)}
-      </View>
-    );
-  }
+  // 右端の印は 1 つだけ（開けない > 完了 > 次はここから）
+  const trailing = !ported ? (
+    <Chip tone="neutral">{t("index.unavailableBadge")}</Chip>
+  ) : isDone ? (
+    <DoneMark label={t("chapter.completedMark")} />
+  ) : isNext ? (
+    <Chip tone="amber">{t("index.nextChapterBadge")}</Chip>
+  ) : undefined;
 
   return (
-    <Pressable
+    <LinkRow
       onPress={() => router.push(chapterHref(chapter.slug))}
-      accessibilityRole="link"
-      accessibilityState={{ selected: isNext }}
+      title={t(`${path}.title`)}
+      description={t(`${path}.description`)}
+      trailing={trailing}
+      highlighted={ported && isNext}
+      disabled={!ported}
       testID={`chapter-${chapter.slug}`}
-      style={[styles.row, isNext && styles.rowNext]}
-    >
-      {({ pressed }) => body(pressed)}
-    </Pressable>
+    />
   );
 }
 
 /**
- * Zenn 書籍目次風の章リスト（セクション階層版）（web の `CurriculumToc`）
+ * レッスンの目次の 1 セクション
  * 目次
  *
- * bullet 1 つがセクションを表し、章はその右下に字下げしてぶら下がる。
- * 破線のガイド線がセクションの bullet から最後の章までを縦に束ねる。
- * 「次はここから」のバッジと完了の印は行の右端に出す（排他）。
+ * セクションの見出し（色の丸 + 名前）の下に、章を枠付きの行の一覧
+ * （`LinkRowList`。iOS の「グループ化された一覧」の形）で並べる。行は枠の
+ * 幅いっぱいが押せ、題名・説明・右端の印（完了 / 「次はここから」）・矢印を持つ。
+ * 「次はここから」の行は琥珀の地で示す。
  *
- * コラム（`ChapterKind`）は札と小さな題名だけの 1 段で、レッスンより一段弱く描く。
+ * コラム（`ChapterKind`）は札と細い題名だけの 1 段で、レッスンより一段弱く描く。
  *
  * モバイルに本文を移植していない章は、目次の並びを崩さないよう行は残し、
- * 押せない形（淡い題名）に「アプリ版は準備中」を添える。
+ * 押せない形（淡い題名・矢印なし）に「アプリ版は準備中」を添える。
+ *
+ * 却下: web の目次の形（丸から最後の章までを縦の破線で束ね、章を字下げして
+ * 枠なしで並べる）— 以前はこれを写していた。本の目次の飾りで、押せる範囲が
+ * 行の形から読めず、文字も web の大きさ（14px / 12px）のままだった。枠の行に
+ * すると区切り線が縦の線を横切るので、線は持たない。
  */
 export function CurriculumToc({
   section,
@@ -198,20 +141,12 @@ export function CurriculumToc({
   readonly completedSlugs: ReadonlySet<string>;
   readonly nextSlug: string | undefined;
 }) {
-  const t = useTranslations("learnCurriculum");
   if (chapters.length === 0) return undefined;
-  const sectionLabel = t(`sections.${section}`);
 
   return (
-    <View accessibilityLabel={sectionLabel}>
-      <GuideLine />
-      <View style={styles.sectionHeader}>
-        <View
-          style={[styles.bullet, { backgroundColor: SECTION_COLORS[section] }]}
-        />
-        <Text style={styles.sectionLabel}>{sectionLabel}</Text>
-      </View>
-      <View>
+    <View style={styles.section}>
+      <TocSectionHeading section={section} />
+      <LinkRowList>
         {chapters.map((chapter) =>
           isColumnChapter(chapter) ? (
             <ColumnRow key={chapter.slug} chapter={chapter} />
@@ -224,7 +159,7 @@ export function CurriculumToc({
             />
           ),
         )}
-      </View>
+      </LinkRowList>
     </View>
   );
 }
@@ -300,82 +235,25 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: radius.full,
   },
-  guideLine: {
-    position: "absolute",
-    left: GUIDE_LINE_LEFT,
-    top: BULLET_SIZE / 2,
-    bottom: BULLET_SIZE / 2,
-    width: 2,
+  section: {
+    gap: 8,
   },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    minHeight: 28,
   },
   bullet: {
     width: BULLET_SIZE,
     height: BULLET_SIZE,
     borderRadius: BULLET_SIZE / 2,
-    borderWidth: 2,
-    borderColor: colors.panel,
   },
   sectionLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-    color: colors.surface900,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    paddingVertical: 12,
-    paddingLeft: CHAPTER_INDENT,
-    paddingRight: 8,
-  },
-  columnRow: {
-    alignItems: "center",
-    gap: 8,
-  },
-  columnTitle: {
-    flexShrink: 1,
-    fontSize: 13,
-  },
-  rowNext: {
-    backgroundColor: lessonColors.amber50Solid,
-  },
-  nextLine: {
-    position: "absolute",
-    left: GUIDE_LINE_LEFT,
-    top: 0,
-    bottom: 0,
-    width: 2,
-    backgroundColor: lessonColors.amber500,
-  },
-  rowBody: {
     flex: 1,
-    minWidth: 0,
-    gap: 8,
-  },
-  title: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "700",
-  },
-  titleLink: {
     color: colors.foreground,
-  },
-  titleDisabled: {
-    color: colors.surface400,
-  },
-  titlePressed: {
-    color: colors.action,
-  },
-  description: {
-    fontSize: 12,
-    color: colors.surface400,
-  },
-  badge: {
-    marginTop: 2,
   },
   progress: {
     gap: 8,

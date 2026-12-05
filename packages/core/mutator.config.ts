@@ -49,7 +49,7 @@
 // `hand-skeleton.test.ts`・`mentsu-structure.test.ts`）になり、`.mutator/` を消して
 // `--only` で単独に回すと Survived になった。core で前の回の読み込み失敗を引き起こした
 // ミュータントは特定していない。ファイルを絞っても残るので、真偽は `--only <key>` で
-// 1 件ずつ確かめる（手順はルートの CLAUDE.md「ミューテーションテスト」）
+// 1 件ずつ確かめる（手順はスキル `.claude/skills/mutation-testing`）
 import { defineConfig } from "@mizchi/mutator";
 
 export default defineConfig({

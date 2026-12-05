@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { jstDayKey } from "@mahjong-scoring/features/jst";
 import type { MobileMypageResponse } from "@mahjong-scoring/features/mypage/mobile-api";
 import {
   LEADERBOARD_PATH,
@@ -22,11 +21,11 @@ import {
   TrophyIcon,
   UserIcon,
 } from "../../../components/icons/icons";
+import { IconTile, iconTileForeground } from "../../../components/icon-tile";
 import { LinkRow, LinkRowList } from "../../../components/link-row";
 import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { useAuth } from "../../../auth/use-auth";
-import { colors } from "../../../lib/theme";
 import { DeletionNoticePanel } from "../../../mypage/account-section";
 import { ActivityChart } from "../../../mypage/activity-chart";
 import { ProfileHeading } from "../../../mypage/profile-heading";
@@ -36,6 +35,7 @@ import {
   AccountEntriesSkeleton,
   MypageSkeleton,
 } from "../../../mypage/mypage-skeleton";
+import { useMypagePreviewSample } from "../../../mypage/use-mypage-preview-sample";
 import { useMypageRead } from "../../../mypage/use-mypage-read";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
@@ -148,6 +148,10 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
  *
  * 未読の通知があるときは、通知の行を各機能の行から外して見出しの直下に出す。
  * 各機能の行はアクティビティの下にあり、スクロールしないと未読に気づけない。
+ *
+ * 通知（`/mypage/notifications`）とプランの行は、ストアを使えるビルド（`IAP_AVAILABLE`）
+ * だけに出す。通知の種別はすべて Pro の出来事で、Pro を扱わないビルド（ストアに出す
+ * Android）では読む中身が無いため。
  */
 function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
   const t = useTranslations("mypage");
@@ -170,34 +174,17 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
   );
 }
 
-/** 見本の直近 7 日の経験値（古い順）。棒の高さに起伏が出る値 */
-const PREVIEW_EXP = [40, 0, 120, 80, 0, 160, 60] as const;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /**
  * 登録すると並ぶマイページの見本
  * マイページ見本
  *
  * 記録が残らない人に、記録の案内の下へ本物の部品を淡く描いて見せる。
  * 言葉で項目を並べるより、自分の画面に何が並ぶかが一目で伝わる。値は
- * 架空なので、押せず（`pointerEvents`）、読み上げにも載せない。日付だけは
- * 開いた日までの 7 日にして、本物と同じ見え方にする。
+ * 架空（`useMypagePreviewSample`）なので、押せず（`pointerEvents`）、読み上げにも
+ * 載せない。
  */
 function MypagePreview() {
-  const t = useTranslations("mypage.preview");
-  const [now] = useState(() => Date.now());
-  const mypage: MobileMypageResponse = {
-    profile: { username: t("username"), displayName: t("name") },
-    rankSlug: "kyu-3",
-    recentActivity: PREVIEW_EXP.map((exp, index) => ({
-      date: jstDayKey(
-        new Date(now - (PREVIEW_EXP.length - 1 - index) * DAY_MS),
-      ),
-      exp,
-      expByMenuType: {},
-    })),
-  };
+  const mypage = useMypagePreviewSample();
   return (
     <View
       testID="mypage-preview"
@@ -230,14 +217,22 @@ function MypageMenu({
         testID="mypage-menu-challenges"
         title={t("cards.challenges.title")}
         description={t("cards.challenges.summary")}
-        leading={<ChartIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="brand">
+            <ChartIcon size={20} color={iconTileForeground.brand} />
+          </IconTile>
+        }
         onPress={() => router.push(MY_RECORD_PATH)}
       />
       <LinkRow
         testID="mypage-menu-ranks"
         title={t("cards.ranks.title")}
         description={t("cards.ranks.summary")}
-        leading={<TrophyIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <TrophyIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(LEADERBOARD_PATH)}
       />
       {IAP_AVAILABLE && (
@@ -245,7 +240,11 @@ function MypageMenu({
           testID="mypage-menu-plan"
           title={t("cards.plan.title")}
           description={t("cards.plan.summary")}
-          leading={<StarIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <StarIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
         />
       )}
@@ -272,7 +271,11 @@ function NotificationsRow({
       testID="mypage-menu-notifications"
       title={t("cards.notifications.title")}
       description={t("cards.notifications.summary")}
-      leading={<BellIcon size={22} color={colors.surface600} />}
+      leading={
+        <IconTile tone="neutral">
+          <BellIcon size={20} color={iconTileForeground.neutral} />
+        </IconTile>
+      }
       trailing={
         unreadCount > 0 ? <UnreadCountBadge count={unreadCount} /> : undefined
       }
@@ -305,14 +308,22 @@ function AccountEntries() {
         <LinkRow
           testID="mypage-menu-account"
           title={tMypage("cards.account.title")}
-          leading={<UserIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <UserIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_ACCOUNT_PATH)}
         />
       )}
       <LinkRow
         testID="mypage-menu-settings"
         title={t("settings")}
-        leading={<SettingsIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <SettingsIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(PREFERENCES_PATH)}
       />
     </LinkRowList>

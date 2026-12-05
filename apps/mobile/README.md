@@ -48,7 +48,7 @@ expo-router が `apps/mobile/app` を探し、アプリのコードが 1 行も�
 ### iOS シミュレーターと Maestro を入れる
 
 アプリの見た目と動きは iOS シミュレーターの Release ビルド（`pnpm --filter @mahjong-scoring/mobile sim:release`）
-で確かめ、操作と撮影は Maestro（`.maestro/` のフロー）で流す（[CLAUDE.md](./CLAUDE.md)「確かめ方」）。
+で確かめ、操作と撮影は Maestro（`.maestro/` のフロー）で流す（手順はスキル [mobile-verification](../../.claude/skills/mobile-verification/SKILL.md)）。
 どちらも Mac に一度入れれば済むが、Xcode を入れただけでは使えない。
 
 なぜ要るか:
@@ -144,11 +144,9 @@ EAS の枠を使い切った月に TestFlight へ出すなら、手元でビル�
 | `EXPO_PUBLIC_SUPABASE_URL`             | 本番の Supabase の URL（`https://<ref>.supabase.co`。Supabase の Project Settings > API） |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 本番の Supabase の公開キー（`sb_publishable_…`。同じ画面）                                |
 | `EXPO_PUBLIC_SITE_URL`                 | web の URL。省略すると本番（`https://score.mahjong.help`）                                |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`     | Google の Web のクライアント ID（Android の Google ログイン）。無いと Android に出さない  |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`     | Google の iOS のクライアント ID（iOS の Google ログイン）。無いと iOS に出さない          |
+| `EXPO_PUBLIC_OAUTH_PROVIDERS`          | `google`。Google のログインを出す印（下の「Google でログイン」）。無いと出さない          |
 
-`EXPO_PUBLIC_` の値はアプリの中に埋め込まれる。公開キー以外の秘密を入れないこと
-（Google のクライアント ID も秘密ではない。クライアントシークレットは入れない）。
+`EXPO_PUBLIC_` の値はアプリの中に埋め込まれる。公開キー以外の秘密を入れないこと。
 
 EAS の `production` 環境に入れる（`eas.json` の `production` プロファイルがこの環境を読む）:
 
@@ -206,12 +204,23 @@ uv run scripts/asc.py audit
   ロケールが無いと `description` / `keywords` / `supportUrl` と `localization` の `[en-US]` が
   `MISSING` になる。英語の素材は `store/en-US/` にあり、欄と貼る画面は
   `store/README.md`。ASC へ貼るのは別の承認で行う（`audit` は読むだけ）
+- アプリ内課金のローカライズは承認済みの商品も見る
+- 日本の外へ配信するための行:
+  - 配信地域の国コードの一覧と、中国本土（`CHN`）を外しているか
+  - 各アプリ内課金の配信地域がアプリ本体の配信地域を覆っているか（商品の配信地域は
+    アプリと別の設定。商品の無い国ではプラン画面の購入が失敗し、回数制限だけが残る）
+  - 英国・フランス・ドイツ・ブラジル・韓国などのストアで英語の製品ページが出るか。
+    これらの国が対応する英語は English (U.K.) で、English (U.S.) は表に無く、主言語が
+    日本語のままだと日本語のページが出るおそれがある。English (U.K.) を足す
+    （素材は `store/en-US/` と同じ）か、主言語を English (U.S.) にすると `ok` になる
+- EU のデジタルサービス法（DSA）のトレーダー申告は Web の画面（Business）でしか
+  見えない。申告と確認が済んでいないアプリは EU のストアから外れる
 
 ## バージョンとタグ
 
 ストアに出した版は、Git の注記付きタグ `mobile@<version>` で記録する。`<version>` は `app.json` の
 `expo.version`（ストアに出る番号）。タグを付けるのはこのアプリだけ（方針の要点とエージェントが
-タグを確かめる場面はルートの `CLAUDE.md`「リリースとバージョン（タグ）」）。
+タグを確かめる場面は `CLAUDE.md`「リリースとタグ」）。
 
 ### 番号の決め方
 
@@ -402,71 +411,60 @@ npx expo run:ios --device   # 繋いだ iPhone を選ぶ。初回は数分かか
 
 ## Google でログイン
 
-iOS と Android のネイティブの Google ログイン（`src/auth/google-sign-in.ts`。部品は
-`@react-native-google-signin/google-signin`）。web の「Google でログイン」と同じ Supabase の
-Google プロバイダに ID トークンを渡す（`signInWithIdToken`）ので、web で Google を使ってきた人は
-同じアカウントに入る。Apple と違い、退会で Google 側の連携を取り消す決まりは無く、サーバーに
-預けるトークンも無い。
+iOS と Android で、Supabase の OAuth のページをアプリ内のブラウザ（iOS は
+ASWebAuthenticationSession、Android は Custom Tabs）で開く（`src/auth/google-sign-in.ts`。
+部品は `expo-web-browser`）。PKCE で受け取った `code` をアプリがセッションに交換する。使うのは
+web の「Google でログイン」と同じ Supabase の Google プロバイダなので、web で Google を使ってきた人は
+同じアカウントに入る。アプリは Google のクライアント ID を持たず、Google Cloud にアプリ用の
+クライアントも作らない（ネイティブの SDK を使わない理由は `signInWithGoogle` の TSDoc）。
+Apple と違い、退会で Google 側の連携を取り消す決まりは無く、サーバーに預けるトークンも無い。
 
-ネイティブのモジュールなので、足した版から先のビルド（開発ビルド・TestFlight）でだけ動く。
-Expo Go と画面確認用の web 版では出ない。
+画面確認用の web 版では出ない。
 
 ### 出す条件
 
-クライアント ID を EAS の環境変数（上の「ビルドの環境変数（EAS）」）に入れたビルドだけが
-ボタンを出す。無いビルドは出さず、ログインの画面に「web で Google を使っている方は
-パスワードを設定すると…」の案内を出す（Google のログインを入れる前の形）。
-
-- iOS は `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`。`app.config.ts` が同じ値から URL スキーム
-  （`com.googleusercontent.apps.…`）を Info.plist に足す。値を入れた・替えたらネイティブの
-  ビルドを作り直す（JS の差し替えだけではスキームが変わらない）
-- Android は `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`（Android の ID トークンはこの ID 宛てに出る）。
-  加えて、署名鍵の SHA-1 を登録した Android のクライアントが同じ Google Cloud のプロジェクトに
-  要る（無いと `DEVELOPER_ERROR` で失敗する）
+ビルドの変数 `EXPO_PUBLIC_OAUTH_PROVIDERS` に `google` があるビルドだけがボタンを出す
+（`src/auth/oauth-providers.ts`）。無いビルドは出さず、ログインの画面に「web で Google を
+使っている方はパスワードを設定すると…」の案内を出す。印を既定で立てないのは、下の Supabase の
+設定が済む前のビルドが、押しても失敗するだけのボタンを出さないため。
 
 ```bash
 cd apps/mobile
 npx eas-cli env:set --environment production --visibility plaintext \
-  --name EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID --value <番号>-<文字列>.apps.googleusercontent.com
-npx eas-cli env:set --environment production --visibility plaintext \
-  --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value <番号>-<文字列>.apps.googleusercontent.com
+  --name EXPO_PUBLIC_OAUTH_PROVIDERS --value google
 ```
 
-### Google Cloud の設定
-
-web の Google ログインと同じプロジェクトの「認証情報」に、種類の違う OAuth クライアントを足す
-（web の手順は `apps/web/docs/authentication-setup.md`「Google サインインの設定」）。
-
-| 種類                    | 値                                                                                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ウェブ アプリケーション | web で使っているもの。作り足さない。その Client ID を `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` に入れる                                                              |
-| iOS                     | バンドル ID `help.mahjong.score`。Client ID を `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` と Supabase の Client IDs に入れる                                           |
-| Android                 | パッケージ名 `help.mahjong.score` と SHA-1。ストアのビルドは Play Console の「アプリの署名」のアプリ署名鍵、開発ビルドは手元の debug の鍵の SHA-1 で別々に作る |
-
-OAuth の同意画面は web と共有する（アプリ名・ロゴ・プライバシーポリシーの URL は web の設定のまま）。
+値は JS に埋め込まれるので、入れた・替えた後はビルドを作り直す。手元で試すときは
+`EXPO_PUBLIC_OAUTH_PROVIDERS=google` を付けて Metro / `sim:release` を起動する。
 
 ### Supabase の設定
 
-本番はダッシュボードの Authentication > Sign In / Providers > **Google**（ローカルは
-`apps/web/supabase/config.toml` の `[auth.external.google]` と `apps/web/supabase/.env`）。
+本番はダッシュボード、ローカルは `apps/web/supabase/config.toml`。
 
-1. **Client IDs** を `<Web の Client ID>,<iOS の Client ID>` にする（カンマ区切り。先頭は web の
-   OAuth に使うので、web の Client ID のまま先頭に置く）。Supabase は ID トークンの `aud` が
-   この中のどれかであることを確かめる。Android の ID トークンの `aud` は Web の Client ID なので、
-   Android のクライアントは並べなくてよい
-2. **Skip nonce checks** を ON。iOS の Google の SDK は自分で作った nonce を ID トークンに入れ、
-   アプリ（部品の無料版）はその値を知れないので、照合を切らないと iOS のログインが
-   「nonce が合わない」で失敗する。web の OAuth は nonce の照合に依らないので影響しない
-3. Client Secret はそのまま（web の OAuth の値）
+1. Authentication > URL Configuration > **Redirect URLs** に `mahjong-scoring://auth-callback` を足す
+   （`config.toml` は `additional_redirect_urls`）。Supabase は許可リストにある URL にしか戻さず、
+   無いと Site URL（web）へ戻してアプリのブラウザが閉じない。スキームは `app.json` の `scheme`
+2. Authentication > Sign In / Providers > **Google** は web の設定のまま（Client IDs は web の
+   Client ID だけ、Skip nonce checks は OFF）。以前のネイティブの SDK のために iOS の
+   Client ID を並べて Skip nonce checks を ON にしていたら、元に戻す
+
+Google Cloud の設定は web のものだけで足りる（`apps/web/docs/authentication-setup.md`
+「Google サインインの設定」。Google からの戻り先は Supabase のコールバックで、アプリではない）。
 
 ### 確かめること
 
+本物の Google アカウントが要るので、本番（TestFlight）で確かめる。
+
 1. ログインと登録の画面で、メールのフォームの上に「Google でログイン」（登録は「Google で登録」）が
    出る。iOS では「Apple でサインイン」の下
-2. 押すと Google のアカウントの選択が出て、続けると初めての人はユーザー名の設定へ進む
+2. 押すとアプリ内のブラウザに Google のアカウントの選択が出て、続けるとブラウザが閉じ、
+   初めての人はユーザー名の設定へ進む
 3. web で Google を使ってきたアカウントで入ると、web と同じユーザー名・記録が出る
 4. ログアウトしてもう一度押すと、アカウントの選択がまた出る（別のアカウントに切り替えられる）
-5. マイページのアカウントの「ログイン方法」が「Google アカウント」になる（Google で登録した人）
+5. ブラウザを「キャンセル」で閉じると、何も出ずにログインの画面のまま
+6. マイページのアカウントの「ログイン方法」が「Google アカウント」になる（Google で登録した人）
+7. Android: ログインの後に「ページが見つかりません」が出ない（戻り先の URL がディープリンクと
+   しても届く。`src/app/auth-callback.tsx` が受けて元の画面へ戻す）
 
 ## アプリ内課金（iOS）
 

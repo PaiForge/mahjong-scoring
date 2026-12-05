@@ -293,3 +293,96 @@ describe("grantChallengeExp", () => {
     expect(tx.select).not.toHaveBeenCalled();
   });
 });
+
+// ---------------------------------------------------------------------------
+// reverseChallengeExp
+// ---------------------------------------------------------------------------
+
+/** 付与の行の読み取りと、取り消しの行の insert の結果を決めた tx のモック */
+function createReversalTx(opts: {
+  readonly grant?: {
+    readonly amount: number;
+    readonly menuType: string;
+    readonly createdAt: Date;
+  };
+  /** 取り消しの行の `.returning()`。空なら取り消し済み（一意インデックスで弾かれた） */
+  readonly insertedReversal: ReadonlyArray<{ id: string }>;
+}) {
+  const values = vi.fn().mockReturnValue({
+    onConflictDoNothing: vi.fn().mockReturnValue({
+      returning: vi.fn().mockResolvedValue(opts.insertedReversal),
+    }),
+  });
+  const set = vi.fn().mockReturnValue({
+    where: vi.fn().mockResolvedValue(undefined),
+  });
+  const tx = {
+    select: vi.fn().mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue(opts.grant ? [opts.grant] : []),
+        }),
+      }),
+    }),
+    insert: vi.fn().mockReturnValue({ values }),
+    update: vi.fn().mockReturnValue({ set }),
+  };
+  return { tx, values, set };
+}
+
+describe("reverseChallengeExp", () => {
+  const grantedAt = new Date("2026-11-01T03:00:00.000Z");
+  const removedAt = new Date("2026-12-03T10:20:30.456Z");
+  const params = {
+    userId: "user-001",
+    challengeResultId: "result-001",
+    removedAt,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("付与と同じ時刻・同じ練習で金額を負にした行を積み、取り除いた時刻は metadata に残す", async () => {
+    const { tx, values, set } = createReversalTx({
+      grant: { amount: 24, menuType: "jantou_fu", createdAt: grantedAt },
+      insertedReversal: [{ id: "event-2" }],
+    });
+    const { reverseChallengeExp, CHALLENGE_RESULT_REVERSAL_SOURCE } =
+      await import("./save-exp");
+
+    const reversed = await reverseChallengeExp(tx as never, params);
+
+    expect(reversed).toBe(24);
+    expect(values).toHaveBeenCalledWith({
+      userId: "user-001",
+      source: CHALLENGE_RESULT_REVERSAL_SOURCE,
+      sourceId: "result-001",
+      menuType: "jantou_fu",
+      amount: -24,
+      metadata: { reversedAt: "2026-12-03T10:20:30.456Z" },
+      createdAt: grantedAt,
+    });
+    expect(set).toHaveBeenCalledTimes(1);
+  });
+
+  it("付与が無い記録は何も積まず 0 を返す", async () => {
+    const { tx, set } = createReversalTx({ insertedReversal: [] });
+    const { reverseChallengeExp } = await import("./save-exp");
+
+    expect(await reverseChallengeExp(tx as never, params)).toBe(0);
+    expect(tx.insert).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it("取り消し済みなら累計に触れず 0 を返す", async () => {
+    const { tx, set } = createReversalTx({
+      grant: { amount: 24, menuType: "jantou_fu", createdAt: grantedAt },
+      insertedReversal: [],
+    });
+    const { reverseChallengeExp } = await import("./save-exp");
+
+    expect(await reverseChallengeExp(tx as never, params)).toBe(0);
+    expect(set).not.toHaveBeenCalled();
+  });
+});
