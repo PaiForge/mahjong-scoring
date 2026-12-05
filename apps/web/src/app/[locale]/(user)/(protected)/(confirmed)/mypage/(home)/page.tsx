@@ -92,9 +92,10 @@ export default async function MyPage({
     : [];
 
   // SSR 時点で JST 基準のレイアウトを確定させ、クライアントの `new Date()` による
-  // ハイドレーションミスマッチを防ぐ。
+  // ハイドレーションミスマッチを防ぐ。内訳の行が開くマイレコードの期間も同じ時刻で切る
+  const now = new Date();
   const heatmapLayout = buildHeatmapLayout({
-    now: new Date(),
+    now,
     daily: heatmapData.daily,
     monthNames,
     recentDaysCount: 7,
@@ -160,7 +161,12 @@ export default async function MyPage({
             <span className="mr-1">🔥</span>
             {t("activityTitle")}
           </h2>
-          <ExpActivityHeatmap data={heatmapData} layout={heatmapLayout} />
+          <ExpActivityHeatmap
+            data={heatmapData}
+            layout={heatmapLayout}
+            now={now.toISOString()}
+            locale={locale}
+          />
         </section>
 
         <MyPageMenu locale={locale} />

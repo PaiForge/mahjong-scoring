@@ -40,8 +40,9 @@ export interface ActivitySummary {
  * あるかも分からない。
  *
  * @param days - 並べた日々
- * @param selectedDate - 選んだ日（無ければ undefined）。並べた日々に無い日
- *   （web の PC 幅の格子で選んだ古い日）でもその日だけを数える
+ * @param selectedDate - 選んだ日（無ければ undefined）。`days` の中の日に限る
+ *   （web の PC 幅の格子で直近 7 日より前の日を選んだときは、呼び出し側が
+ *   その日を `days` に入れて渡す）
  */
 export function summarizeActivity(
   days: readonly ActivityDayEntry[],

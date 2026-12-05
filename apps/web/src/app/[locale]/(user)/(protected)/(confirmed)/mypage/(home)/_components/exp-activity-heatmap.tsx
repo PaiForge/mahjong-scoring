@@ -1,30 +1,47 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
 import type { ExpHeatmapData } from "@/lib/db/get-exp-heatmap-data";
+import { formatJstDayKeyLong } from "@mahjong-scoring/features/jst";
+import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
+import {
+  summarizeActivity,
+  type ActivityDayEntry,
+} from "@mahjong-scoring/features/mypage/activity-summary";
 
 import type { HeatmapLayout } from "../_lib/heatmap-utils";
 import { LEVEL_CLASSES } from "../_lib/heatmap-level-classes";
+import { ActivityBreakdown } from "./activity-breakdown";
 import { HeatmapGrid } from "./heatmap-grid";
 import { HeatmapBarChart } from "./heatmap-bar-chart";
-import { HeatmapDetailPanel } from "./heatmap-detail-panel";
 
 interface Props {
   readonly data: ExpHeatmapData;
   readonly layout: HeatmapLayout;
+  /** 「今」（ISO 8601）。レイアウトを組んだサーバーの時刻 */
+  readonly now: string;
+  readonly locale: SupportedLocale;
 }
 
 /**
  * EXP アクティビティヒートマップのコンテナ
  * EXPヒートマップ
  *
- * 選択日の状態を持ち、デスクトップのグリッド・モバイルのバーチャート・
- * 凡例・詳細パネルを組み合わせる。
+ * アプリのマイページ（blindfold-chess のマイページと同じ形）とそろえ、
+ * 見出しに常に数字を置き、内訳を常に出す:
+ *
+ * - 日を選んでいなければ直近 7 日の合計と内訳、選べばその日のもの。
+ *   同じ日をもう一度押すと 7 日に戻る
+ * - PC 幅の 46 週の格子で 7 日より前の日を選んでも、その日の分を出す
+ * - 内訳の行からその練習のマイレコードへ（`ActivityBreakdown`）
+ *
+ * 以前は内訳が日を選ぶまで「日付を選択すると…」の空の欄で、開いた直後に
+ * 読める数字が無かった。
  */
-export function ExpActivityHeatmap({ data, layout }: Props) {
+export function ExpActivityHeatmap({ data, layout, now, locale }: Props) {
   const t = useTranslations("mypage.heatmap");
   const [selectedDate, setSelectedDate] = useState<string | undefined>(
     undefined,
@@ -34,16 +51,32 @@ export function ExpActivityHeatmap({ data, layout }: Props) {
     setSelectedDate((prev) => (prev === dateStr ? undefined : dateStr));
   }, []);
 
-  // 空状態判定: 0 のエントリしか無いケースも空として扱う。
-  const hasAnyActivity = Object.values(data.daily).some((v) => v > 0);
-
-  const moduleBreakdown = selectedDate
-    ? data.dailyByModule[selectedDate]
-    : undefined;
-  const selectedTotal = selectedDate ? (data.daily[selectedDate] ?? 0) : 0;
+  const shownDays = useMemo<readonly ActivityDayEntry[]>(
+    () =>
+      (selectedDate === undefined ? layout.recentDays : [selectedDate]).map(
+        (date) => ({
+          date,
+          exp: data.daily[date] ?? 0,
+          expByMenuType: data.dailyByModule[date] ?? {},
+        }),
+      ),
+    [data, layout.recentDays, selectedDate],
+  );
+  const { total } = summarizeActivity(shownDays, undefined);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <div role="status" aria-live="polite">
+        <p className="text-sm text-surface-500">
+          {selectedDate === undefined
+            ? t("lastDays", { days: layout.recentDays.length })
+            : formatJstDayKeyLong(selectedDate, locale)}
+        </p>
+        <p className="text-3xl font-bold tabular-nums text-foreground">
+          {total} {t("expSuffix")}
+        </p>
+      </div>
+
       {/* デスクトップ: 46 週ヒートマップ */}
       <div className="hidden overflow-x-auto md:flex md:justify-center">
         <HeatmapGrid
@@ -63,11 +96,6 @@ export function ExpActivityHeatmap({ data, layout }: Props) {
         />
       </div>
 
-      {/* 空状態メッセージ */}
-      {!hasAnyActivity && (
-        <p className="text-sm text-surface-500">{t("empty")}</p>
-      )}
-
       {/* レジェンド — デスクトップのみ */}
       <div
         className="hidden items-center justify-end text-xs text-surface-500 md:flex"
@@ -85,11 +113,14 @@ export function ExpActivityHeatmap({ data, layout }: Props) {
         </div>
       </div>
 
-      {/* 選択日の詳細パネル（常にマウントし aria-live で読み上げ） */}
-      <HeatmapDetailPanel
-        selectedDate={selectedDate}
-        selectedTotal={selectedTotal}
-        moduleBreakdown={moduleBreakdown}
+      <hr className="border-panel" />
+
+      <ActivityBreakdown
+        days={shownDays}
+        isDaySelected={selectedDate !== undefined}
+        recentDaysCount={layout.recentDays.length}
+        now={now}
+        locale={locale}
       />
     </div>
   );

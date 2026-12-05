@@ -1,27 +1,54 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
   formatJstDayKeyLong,
   formatJstDayKeyMonthDay,
 } from "@mahjong-scoring/features/jst";
-import { buildExpBreakdown } from "@mahjong-scoring/features/mypage/exp-breakdown";
+import { isMyRecordMenuType } from "@mahjong-scoring/features/my-record/menu-scope";
+import {
+  activityRecordsPeriod,
+  summarizeActivity,
+} from "@mahjong-scoring/features/mypage/activity-summary";
 import type { MobileMypageActivityDay } from "@mahjong-scoring/features/mypage/mobile-api";
-import { menuTypeToMessageKey } from "@mahjong-scoring/features/practice-menu-types";
+import {
+  menuTypeToMessageKey,
+  type PracticeMenuType,
+} from "@mahjong-scoring/features/practice-menu-types";
+import { myRecordPracticeHref } from "@mahjong-scoring/features/routes";
 
+import { Divider } from "../components/divider";
+import { IconTile, iconTileForeground } from "../components/icon-tile";
+import { ChevronRightIcon, PracticeIcon } from "../components/icons/icons";
 import { panelFrame } from "../lib/panel-styles";
 import { colors, radius } from "../lib/theme";
 import { useAppLocale } from "../lib/use-app-locale";
 
 const BAR_AREA_HEIGHT = 116;
 const BAR_MIN_HEIGHT = 4;
+/** 内訳の行の頭のアイコンの地の一辺 */
+const ROW_TILE_SIZE = 28;
+/** 内訳の行の右端の矢印の幅（押せない行も同じ幅を空けて経験値の列をそろえる） */
+const CHEVRON_SIZE = 16;
 
 /**
- * 経験値のアクティビティ（web のマイページのスマホ幅の棒グラフと詳細）
+ * 経験値のアクティビティ（web のマイページのスマホ幅の棒グラフと内訳）
  * アクティビティ棒グラフ
  *
- * 直近の日ごとの経験値を棒で並べ、棒を押すとその日の練習ごとの内訳を
- * 下に出す（もう一度押すと閉じる）。高さは表示している日の最大値に対する比。
+ * blindfold-chess のマイページのアクティビティと同じ形にする（OS の
+ * ヘルスケア・フィットネスの要約の読み方）:
+ *
+ * - 見出しに常に数字を置く。棒を選んでいなければ直近 7 日の合計、選べば
+ *   その日の合計。棒の上の日ごとの数字は持たない（棒の読み上げが持つ）
+ * - 内訳を常に出す。棒を選んでいなければ 7 日分、選べばその日の分。
+ *   以前は棒を押すまで「日付を選択すると…」の空の欄だった
+ * - 同じ棒をもう一度押すと 7 日に戻る。選んだ日以外の棒は淡くする
+ * - 内訳の行は頭に練習アイコンを置き、マイレコードが扱う練習（昇級試験以外）
+ *   なら押すとその練習のマイレコードを開く。期間はその練習の経験値がある
+ *   いちばん新しい日を含む期間（`activityRecordsPeriod`。7 日は先週に
+ *   またがる）。押せない行（昇級試験・「その他」）も矢印の幅を空け、
+ *   経験値の列をそろえる
  */
 export function ActivityChart({
   days,
@@ -33,12 +60,32 @@ export function ActivityChart({
   // （日本語「10/2」「2026年10月2日」・英語「Oct 2」「October 2, 2026」）
   const locale = useAppLocale();
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
-  const maxExp = Math.max(0, ...days.map((day) => day.exp));
-  const hasAnyActivity = maxExp > 0;
+  // 読み直しで選んだ日が並びから外れたら（日付が変わった）7 日に戻す
   const selected = days.find((day) => day.date === selectedDate);
+  const shownDays = useMemo(
+    () => (selected === undefined ? days : [selected]),
+    [days, selected],
+  );
+  const { total, breakdown } = useMemo(
+    () => summarizeActivity(days, selected?.date),
+    [days, selected],
+  );
+  const maxExp = Math.max(0, ...days.map((day) => day.exp));
+  const expSuffix = t("expSuffix");
 
   return (
-    <View style={styles.container}>
+    <View style={[panelFrame, styles.card]} testID="mypage-activity">
+      <View accessibilityLiveRegion="polite">
+        <Text style={styles.caption}>
+          {selected === undefined
+            ? t("lastDays", { days: days.length })
+            : formatJstDayKeyLong(selected.date, locale)}
+        </Text>
+        <Text style={styles.total} testID="mypage-activity-total">
+          {total} {expSuffix}
+        </Text>
+      </View>
+
       <View
         style={styles.bars}
         accessibilityRole="list"
@@ -52,7 +99,8 @@ export function ActivityChart({
                   Math.round((day.exp / maxExp) * BAR_AREA_HEIGHT),
                 )
               : BAR_MIN_HEIGHT;
-          const isSelected = day.date === selectedDate;
+          const isSelected = day.date === selected?.date;
+          const dimmed = selected !== undefined && !isSelected;
           return (
             <Pressable
               key={day.date}
@@ -70,19 +118,18 @@ export function ActivityChart({
               })}
               style={styles.column}
             >
-              <Text style={styles.amount}>{day.exp}</Text>
               <View style={styles.barArea}>
                 <View
                   style={[
                     styles.bar,
                     { height },
-                    day.exp === 0 && styles.barEmpty,
-                    isSelected && styles.barSelected,
+                    (day.exp === 0 || dimmed) && styles.barMuted,
                   ]}
                 />
               </View>
               <Text
                 style={[styles.dateLabel, isSelected && styles.dateSelected]}
+                numberOfLines={1}
               >
                 {formatJstDayKeyMonthDay(day.date, locale)}
               </Text>
@@ -91,75 +138,132 @@ export function ActivityChart({
         })}
       </View>
 
-      {!hasAnyActivity && <Text style={styles.empty}>{t("empty")}</Text>}
+      <Divider tone="panel" />
 
-      <View
-        style={[panelFrame, styles.detail]}
-        accessibilityLiveRegion="polite"
-      >
-        {selected === undefined ? (
-          <Text style={styles.muted}>{t("detailPanelPlaceholder")}</Text>
-        ) : (
-          <DayDetail day={selected} />
-        )}
-      </View>
+      {breakdown.rows.length === 0 && breakdown.otherExp === 0 ? (
+        <View style={styles.emptyRow}>
+          <Text style={styles.muted}>
+            {selected === undefined
+              ? t("noActivityLastDays", { days: days.length })
+              : t("noActivity")}
+          </Text>
+        </View>
+      ) : (
+        <View>
+          {breakdown.rows.map(({ menuType, exp }) => (
+            <BreakdownRow
+              key={menuType}
+              menuType={menuType}
+              exp={exp}
+              shownDays={shownDays}
+            />
+          ))}
+          {breakdown.otherExp > 0 && (
+            <View style={styles.row}>
+              <View style={styles.tileSlot} />
+              <Text style={styles.rowName} numberOfLines={1}>
+                {t("otherMenuTypes")}
+              </Text>
+              <Text style={styles.rowExp}>
+                {breakdown.otherExp} {expSuffix}
+              </Text>
+              <View style={styles.chevronSlot} />
+            </View>
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
 /**
- * 選んだ日の合計と練習ごとの内訳（経験値の多い順）
+ * 内訳の 1 行（練習アイコン・練習名・経験値）。マイレコードが扱う練習なら
+ * 押すとその練習のマイレコードを開く
  *
- * アプリが知らない練習種別（サーバーの方が新しい版で増えたもの）は名前を
- * 出せないので、末尾の「その他」1 行にまとめる。落とすと内訳の和が合計と
- * 合わなくなる
+ * @param shownDays - 内訳に数えた日々（開く期間を選ぶのに使う）
  */
-function DayDetail({ day }: { readonly day: MobileMypageActivityDay }) {
+function BreakdownRow({
+  menuType,
+  exp,
+  shownDays,
+}: {
+  readonly menuType: PracticeMenuType;
+  readonly exp: number;
+  readonly shownDays: readonly MobileMypageActivityDay[];
+}) {
   const t = useTranslations("mypage.heatmap");
   const tMenu = useTranslations("practice.practices");
-  const locale = useAppLocale();
-  const expSuffix = t("expSuffix");
-  const { rows, otherExp } = buildExpBreakdown(day.expByMenuType);
-  const lines = [
-    ...rows.map(({ menuType, exp }) => ({
-      key: menuType,
-      label: tMenu(`${menuTypeToMessageKey(menuType)}.shortTitle`),
-      exp,
-    })),
-    ...(otherExp > 0
-      ? [{ key: "other", label: t("otherMenuTypes"), exp: otherExp }]
-      : []),
-  ];
-
-  return (
+  const router = useRouter();
+  // 例: practice.practices.machiFu.shortTitle
+  const name = tMenu(`${menuTypeToMessageKey(menuType)}.shortTitle`);
+  const amount = `${exp} ${t("expSuffix")}`;
+  const content = (
     <>
-      <Text style={styles.detailDate}>
-        {formatJstDayKeyLong(day.date, locale)}
+      <IconTile tone="brand" size={ROW_TILE_SIZE}>
+        <PracticeIcon
+          menuType={menuType}
+          size={18}
+          color={iconTileForeground.brand}
+        />
+      </IconTile>
+      <Text style={styles.rowName} numberOfLines={1}>
+        {name}
       </Text>
-      <Text style={styles.detailTotal}>
-        {t("total")}: {day.exp} {expSuffix}
-      </Text>
-      {lines.length === 0 ? (
-        <Text style={styles.muted}>{t("noActivity")}</Text>
-      ) : (
-        <View style={styles.breakdown}>
-          {lines.map(({ key, label, exp }) => (
-            <View key={key} style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabel}>{label}</Text>
-              <Text style={styles.breakdownValue}>
-                {exp} {expSuffix}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
+      <Text style={styles.rowExp}>{amount}</Text>
     </>
+  );
+
+  if (!isMyRecordMenuType(menuType)) {
+    return (
+      <View style={styles.row}>
+        {content}
+        <View style={styles.chevronSlot} />
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      testID={`mypage-activity-row-${menuType}`}
+      accessibilityRole="link"
+      accessibilityLabel={`${name} ${amount}`}
+      accessibilityHint={t("openRecordsHint")}
+      // 期間は押した時点で選ぶ（日付をまたいで開いたままの画面でも正しい週にする）
+      onPress={() =>
+        router.push(
+          myRecordPracticeHref(
+            menuType,
+            activityRecordsPeriod(shownDays, menuType, new Date()),
+          ),
+        )
+      }
+      style={({ pressed }) => [
+        styles.row,
+        styles.rowPressable,
+        pressed && styles.rowPressed,
+      ]}
+    >
+      {content}
+      <ChevronRightIcon size={CHEVRON_SIZE} color={colors.surface400} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
+  card: {
+    padding: 16,
+    gap: 16,
+  },
+  caption: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.surface500,
+  },
+  total: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: "700",
+    color: colors.foreground,
+    fontVariant: ["tabular-nums"],
   },
   bars: {
     flexDirection: "row",
@@ -169,10 +273,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     gap: 4,
-  },
-  amount: {
-    fontSize: 12,
-    color: colors.surface500,
+    // 棒は細いので、列全体で押せるようにする
+    minHeight: 44,
   },
   barArea: {
     height: BAR_AREA_HEIGHT,
@@ -185,65 +287,59 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 4,
     backgroundColor: colors.primary600,
   },
-  barEmpty: {
+  barMuted: {
     backgroundColor: colors.surface200,
-  },
-  barSelected: {
-    backgroundColor: colors.primary800,
   },
   dateLabel: {
     fontSize: 12,
     color: colors.surface500,
+    fontVariant: ["tabular-nums"],
   },
   dateSelected: {
     fontWeight: "700",
     color: colors.foreground,
   },
-  empty: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-  detail: {
-    padding: 16,
-    gap: 4,
-    backgroundColor: colors.surface50,
-    borderRadius: radius.panel,
+  emptyRow: {
+    minHeight: 44,
+    justifyContent: "center",
   },
   muted: {
     fontSize: 15,
     lineHeight: 22,
     color: colors.surface500,
   },
-  detailDate: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  detailTotal: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface600,
-  },
-  breakdown: {
-    marginTop: 4,
-    gap: 4,
-  },
-  breakdownRow: {
+  row: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
+    alignItems: "center",
+    gap: 10,
+    minHeight: 44,
+    // 押したときの地が文字の少し外まで届くよう、行を左右に広げて内側で戻す。
+    // 押せない行も同じにして、両方の文字の位置をそろえる
+    marginHorizontal: -8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
   },
-  breakdownLabel: {
+  rowPressable: {
+    borderRadius: radius.md,
+  },
+  rowPressed: {
+    backgroundColor: colors.surface50,
+  },
+  tileSlot: {
+    width: ROW_TILE_SIZE,
+  },
+  chevronSlot: {
+    width: CHEVRON_SIZE,
+  },
+  rowName: {
     flex: 1,
     fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface600,
+    fontWeight: "600",
+    color: colors.foreground,
   },
-  breakdownValue: {
+  rowExp: {
     fontSize: 15,
-    lineHeight: 22,
     color: colors.surface600,
+    fontVariant: ["tabular-nums"],
   },
 });
