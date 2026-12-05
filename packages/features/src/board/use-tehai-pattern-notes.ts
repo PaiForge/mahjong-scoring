@@ -8,12 +8,14 @@ import {
 } from "@mahjong-scoring/core";
 import type {
   HaiKindId,
+  MentsuBreakdownCandidate,
   ScoreQuestion,
   TehaiPatternKey,
   TehaiPatternHit,
   TenpaiScoreQuestion,
 } from "@mahjong-scoring/core";
 
+import { tehaiPatternEmphasisOf } from "./tehai-pattern-emphasis";
 import { tehaiPatternNotesOf } from "./tehai-pattern-notes";
 
 /** 注意書きの中の、牌の並びと一言の 1 行 */
@@ -99,4 +101,57 @@ export function useTenpaiTehaiPatternNotes(
 ): TehaiPatternNotesModel {
   const hits = useMemo(() => detectTenpaiTehaiPatterns(question), [question]);
   return useTehaiPatternNotes(hits);
+}
+
+/** 面子分解の表に添える行（文言まで解決したもの） */
+export interface TehaiPatternEmphasisLineView {
+  readonly key: TehaiPatternKey;
+  readonly name: string;
+  readonly detail: string;
+  /** 一言が「色の付いた行」を指すか（置く側が色見本を添える） */
+  readonly pointsAtRows: boolean;
+}
+
+/** {@link useTehaiPatternEmphasis} の戻り値 */
+export interface TehaiPatternEmphasisModel {
+  readonly lines: readonly TehaiPatternEmphasisLineView[];
+  /** 色を付ける行（表示中の解釈の `breakdown.blocks` の添字） */
+  readonly rowIndexes: readonly number[];
+}
+
+/**
+ * 面子分解の表での手牌パターンの強調
+ * 面子分解の強調モデル
+ *
+ * 出題を渡した面子分解だけが強調を持つ。渡さない面（符や待ちを問う練習の開示など、
+ * 面子分解を共有する他の盤面）は従来どおり何も足さない。判定は出題ごとに一度だけ行う。
+ *
+ * @param question - 強調の根拠にする出題。無ければ強調しない
+ * @param shown - 表示中の解釈（解釈の切り替えで変わる）
+ */
+export function useTehaiPatternEmphasis(
+  question: Readonly<ScoreQuestion> | undefined,
+  shown: MentsuBreakdownCandidate | undefined,
+): TehaiPatternEmphasisModel {
+  const t = useTranslations("tehaiPatterns");
+  const hits = useMemo(
+    () => (question === undefined ? [] : detectAgariTehaiPatterns(question)),
+    [question],
+  );
+  const { lines, rowIndexes } = tehaiPatternEmphasisOf(hits, shown);
+  return {
+    rowIndexes,
+    lines: lines.map(({ key, detail }) => ({
+      key,
+      // 例: tehaiPatterns.patterns.machi-nijuu-kaishaku.name
+      name: t(`patterns.${key}.name`, { yaku: "both" }),
+      detail:
+        detail.kind === "wait"
+          ? t("breakdown.wait", { wait: detail.wait, fu: detail.fu })
+          : detail.kind === "koutsu"
+            ? t("breakdown.koutsu", { count: detail.count })
+            : t("breakdown.rows"),
+      pointsAtRows: detail.kind === "rows",
+    })),
+  };
 }

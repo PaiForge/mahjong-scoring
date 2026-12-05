@@ -2,6 +2,11 @@
   "title": "この形の注意点",
   "tsumo": "ツモ",
   "ron": "ロン",
+  "breakdown": {
+    "wait": "この取り方は{wait, select, ryanmen {両面待ち} kanchan {嵌張待ち} penchan {辺張待ち} shanpon {双碰待ち} tanki {単騎待ち} other {待ち}}で、待ち符は {fu} 符",
+    "koutsu": "{count, select, 0 {この取り方は刻子なし} 1 {この取り方は刻子 1 つ} other {この取り方は刻子 {count} つ}}",
+    "rows": "色の付いた行"
+  },
   "patterns": {
     "machi-nijuu-kaishaku": {
       "name": "待ちの取り方で符が変わる形",

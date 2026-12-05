@@ -2,6 +2,11 @@
   "title": "Watch out for this shape",
   "tsumo": "Tsumo",
   "ron": "Ron",
+  "breakdown": {
+    "wait": "This reading is {wait, select, ryanmen {a two-sided wait} kanchan {a closed wait} penchan {an edge wait} shanpon {a pair wait} tanki {a single-tile wait} other {a wait}}: {fu} fu for the wait",
+    "koutsu": "{count, select, 0 {This reading has no triplets} 1 {This reading has 1 triplet} other {This reading has {count} triplets}}",
+    "rows": "Highlighted rows"
+  },
   "patterns": {
     "machi-nijuu-kaishaku": {
       "name": "The wait can be read more than one way",

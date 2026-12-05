@@ -1,4 +1,8 @@
-import type { MentsuBreakdownContext, Tehai } from "@mahjong-scoring/core";
+import type {
+  MentsuBreakdownContext,
+  ScoreQuestion,
+  Tehai,
+} from "@mahjong-scoring/core";
 
 /**
  * 面子分解の表（`TehaiMentsuBreakdown`）の props（web とアプリで共有）
@@ -28,4 +32,12 @@ export interface TehaiMentsuBreakdownProps {
    * — 面子の取り方と待ちの読み方こそが初心者のつまずく所で、ヒントの中身だから
    */
   readonly hint?: boolean;
+  /**
+   * 手牌パターンの強調の根拠にする出題
+   *
+   * 渡すと、間違えやすい形の根拠（ロンで明刻になる刻子の行、解釈ごとの待ちと待ち符など）を
+   * 表に添える。渡すのは点数を問う答え合わせ（和了形・聴牌形の点数計算）だけ。ヒント
+   * （{@link hint}）では渡しても出さない — 待ち符や明暗の読み方は答えそのもの。
+   */
+  readonly patternQuestion?: Readonly<ScoreQuestion>;
 }
