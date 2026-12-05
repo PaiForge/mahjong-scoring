@@ -30,11 +30,10 @@ import {
   suuankouTankiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 
-import { practiceProblems, type PracticeProblem } from "@/lib/db/schema";
 import { fillMissingProblemFacets } from "@/lib/practice-problems/facets";
 import {
   closePracticeProblemsTestDb,
-  practiceProblemsTestDb,
+  insertPracticeProblem,
   setupPracticeProblemsTestDb,
 } from "@/lib/practice-problems/test-database";
 
@@ -55,65 +54,56 @@ function category(id: string): ProblemCategory {
 }
 
 describe.skipIf(!url)("問題の分類の集計と一覧（PostgreSQL）", () => {
-  let sequence = 0;
-
-  /** 盤面を 1 行入れる（保存の日時は入れた順に 1 秒ずつ新しくする） */
-  async function insertProblem(
-    kind: "agari-score" | "tenpai-score",
-    payload: PracticeProblem["payload"],
-  ): Promise<string> {
-    sequence += 1;
-    const [row] = await practiceProblemsTestDb()
-      .insert(practiceProblems)
-      .values({
-        kind,
-        schemaVersion: 1,
-        identityVersion: 1,
-        contentHash: sequence.toString(16).padStart(64, "0"),
-        payload,
-        source: "web",
-        createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, sequence)),
-      })
-      .returning({ id: practiceProblems.id });
-    if (!row) throw new Error("Missing fixture");
-    return row.id;
-  }
-
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
     await setupPracticeProblemsTestDb();
     // リーチ・ツモ 2 翻 30 符（嵌張）
-    ids.eligible = await insertProblem("agari-score", eligibleAgariPayload());
+    ids.eligible = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
     // 白・ツモ 3 翻 30 符（両面）
-    ids.other = await insertProblem("agari-score", otherEligibleAgariPayload());
+    ids.other = await insertPracticeProblem(
+      "agari-score",
+      otherEligibleAgariPayload(),
+    );
     // リーチ・ツモ 4 翻 30 符（切り上げ満貫で変わる）
-    ids.kiriage = await insertProblem(
+    ids.kiriage = await insertPracticeProblem(
       "agari-score",
       kiriageBoundaryAgariPayload(),
     );
     // 白・リーチのロン 3 翻 50 符（連風牌と切り上げ満貫で変わる）
-    ids.both = await insertProblem(
+    ids.both = await insertPracticeProblem(
       "agari-score",
       kiriageOnlyWithRenfonpaiAgariPayload(),
     );
     // 四暗刻単騎（役満のルールで変わる）
-    ids.tanki = await insertProblem("agari-score", suuankouTankiAgariPayload());
+    ids.tanki = await insertPracticeProblem(
+      "agari-score",
+      suuankouTankiAgariPayload(),
+    );
     // 役なしの和了形（計算に失敗する）
-    ids.failed = await insertProblem("agari-score", noYakuAgariPayload());
+    ids.failed = await insertPracticeProblem(
+      "agari-score",
+      noYakuAgariPayload(),
+    );
     // 聴牌形: リーチ・タンヤオ・平和の三面待ち（和了 6 つ）
-    ids.riichiTenpai = await insertProblem(
+    ids.riichiTenpai = await insertPracticeProblem(
       "tenpai-score",
       riichiTenpaiPayload(),
     );
     // 聴牌形: 役なしのロンを持つ双碰待ち（和了 4 つ）
-    ids.noYakuRon = await insertProblem(
+    ids.noYakuRon = await insertPracticeProblem(
       "tenpai-score",
       noYakuRonTenpaiPayload(),
     );
     await fillMissingProblemFacets();
     // 未計算のまま残す問題（どの分類にも数えない）
-    ids.missing = await insertProblem("agari-score", eligibleAgariPayload());
+    ids.missing = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
   });
   afterAll(closePracticeProblemsTestDb);
 
