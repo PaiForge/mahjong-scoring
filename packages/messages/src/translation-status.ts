@@ -372,6 +372,19 @@ const EN_ALL_PRACTICE_NAMESPACES: readonly EnTranslatedNamespace[] =
   EN_PRACTICE_MENUS.map((menu) => menu.namespace);
 
 /**
+ * 練習・昇級試験・本日の問題の配下のページがどれも読む、用語のモーダルの名前空間
+ * 英語の注意書き用語名前空間
+ *
+ * 答え合わせの手牌の形の注意書きは説明文の語を用語集へリンクし、その場で意味を開く
+ * モーダルを `/practice`・`/exam`・`/daily-problem` の入口のレイアウト
+ * （`TehaiPatternTermsLayout`）が持つ。レイアウトは配下のどのページでも評価されるので、
+ * 注意書きを出さないページ（一覧・説明）も用語の文言（`glossary`）を読む。
+ */
+const EN_TEHAI_PATTERN_TERM_NAMESPACES = [
+  "glossary",
+] as const satisfies readonly EnTranslatedNamespace[];
+
+/**
  * 練習・昇級試験の説明ページが読む名前空間（練習の名前空間を除く）
  * 英語の練習説明名前空間
  *
@@ -388,6 +401,7 @@ const EN_PRACTICE_INTRO_NAMESPACES = [
   "ranks",
   "learnCurriculum",
   "nativeAd",
+  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -411,6 +425,7 @@ const EN_PRACTICE_PLAY_NAMESPACES = [
   "agariScore",
   "yakuNames",
   "tehaiPatterns",
+  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -444,6 +459,7 @@ const EN_PRACTICE_RESULT_NAMESPACES = [
   "agariScore",
   "yakuNames",
   "tehaiPatterns",
+  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
   "nativeAd",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
@@ -517,6 +533,7 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
   "practiceQuota",
   "yakuNames",
   "tehaiPatterns",
+  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -711,6 +728,7 @@ export const EN_ROUTE_NAMESPACES = {
     "learnCurriculum",
     "practiceQuota",
     "nativeAd",
+    ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
     ...EN_ALL_PRACTICE_NAMESPACES,
   ],
   ...practiceMenuRoutes(),
@@ -759,6 +777,7 @@ export const EN_ROUTE_NAMESPACES = {
     ...EN_SHELL_NAMESPACES,
     "dailyProblem",
     "tehaiPatterns",
+    ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
     "problemReport",
     "agariScore",
     "training",

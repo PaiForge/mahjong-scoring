@@ -9,6 +9,7 @@ import {
   restoreAgariTehaiPatternQuestion,
   type ScoreQuestionResult,
 } from "@mahjong-scoring/features/results/score-question-result";
+import { TermText } from "@/app/[locale]/(user)/_components/glossary/term-text";
 import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import {
   useAgariTehaiPatternNotes,
@@ -41,6 +42,10 @@ import {
  * 待ちの間で割れるパターン（聴牌形）は、役が付く待ちと付かない待ちを牌で並べる。
  * 文に牌を埋めず行に分けるのは、牌の枚数で文の長さが変わっても行の頭（牌）と
  * 一言の位置が揃うようにするため。
+ *
+ * 説明文の語（明刻・平和・待ち等）は用語集へリンクする（辞書の `[[slug|表示語]]`）。
+ * 置く画面の入口のレイアウト（`TehaiPatternTermsLayout`）が用語のモーダルを持つので、
+ * 押しても盤面を離れずに意味を確かめられる。用語集に無い語（片和了り・高め）は張らない。
  *
  * @param question - 開閉を結び付ける出題。別の出題に変わると閉じる
  * @param flush - 左右の余白を持たない（枠の無い並びに置くとき）
@@ -105,7 +110,7 @@ function TehaiPatternNotes({
                   </p>
                 )}
                 <p className="text-sm leading-relaxed text-surface-700">
-                  {note.summary}
+                  <TermText>{note.summary}</TermText>
                 </p>
                 {note.rows.length > 0 && (
                   <ul className="space-y-1 pt-1">
