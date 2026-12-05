@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { HaiKind, validateTehai13 } from "@pai-forge/riichi-mahjong";
+import {
+  HaiKind,
+  getPaymentTotal,
+  validateTehai13,
+} from "@pai-forge/riichi-mahjong";
+import { mulberry32 } from "../core/random";
 import { agariTehai } from "../test/tehai";
 import { parseTehai, parseHais } from "../problem/score/mpsz-serializer";
 import {
   buildScoreQuestion,
   type ScoreQuestionBuildInput,
 } from "../problem/score/build-question";
-import { buildTenpaiScoreQuestion } from "../problem/tenpai-score/generator";
+import {
+  buildTenpaiScoreQuestion,
+  generateValidTenpaiScoreQuestion,
+} from "../problem/tenpai-score/generator";
 import {
   detectAgariTehaiPatterns,
   detectTenpaiTehaiPatterns,
@@ -423,6 +431,31 @@ describe("聴牌形のパターン", () => {
       });
     },
   );
+
+  it("高めは、役が付く待ちのどれもが付かない待ちのどれよりも高い比較だけに付ける", () => {
+    const rng = mulberry32(7);
+    let hits = 0;
+    for (let i = 0; i < 1500; i++) {
+      const question = generateValidTenpaiScoreQuestion({ rng });
+      if (!question) continue;
+      const hit = detectTenpaiTehaiPatterns(question).find(
+        ({ key }) => key === "takame-sanshoku-ittsu",
+      );
+      if (hit?.evidence.kind !== "waits") continue;
+      hits++;
+      for (const { isTsumo, present, absent } of hit.evidence.comparisons) {
+        const totalOf = (hai: number) => {
+          const wait = question.waits.find((entry) => entry.agariHai === hai);
+          const scored = isTsumo ? wait?.tsumo : wait?.ron;
+          return scored ? getPaymentTotal(scored.answer.payment) : 0;
+        };
+        expect(Math.min(...present.map(totalOf))).toBeGreaterThan(
+          Math.max(...absent.map(totalOf)),
+        );
+      }
+    }
+    expect(hits).toBeGreaterThan(0);
+  });
 
   it("三色も一通もない待ちには高めを付けない", () => {
     expect(
