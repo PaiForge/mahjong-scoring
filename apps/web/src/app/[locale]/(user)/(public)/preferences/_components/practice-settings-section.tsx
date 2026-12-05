@@ -11,6 +11,7 @@ import {
   SettingToggleRow,
 } from "@/app/[locale]/(user)/_components/setting-toggle-row";
 import { useAuth } from "@/app/_contexts/auth-context";
+import { isViewerProfilePending } from "@/app/_contexts/viewer-profile-pending";
 import {
   useDisplaySettingsStore,
   useKoTsumoInput,
@@ -86,7 +87,11 @@ export function PracticeSettingsSection({
   // 出すか」の見た目だけを決める（練習の盤面は開始時に特典を読み直して決める）。
   // 特典が無い間も保存値は書き換えない
   const { user, isLoading, profile, isProfileLoading } = useAuth();
-  const isBenefitPending = isLoading || (user !== null && isProfileLoading);
+  const isBenefitPending = isViewerProfilePending({
+    user,
+    isLoading,
+    isProfileLoading,
+  });
   const practiceToolsAccess: PracticeToolsAccess = isBenefitPending
     ? "pending"
     : profile && hasPracticeTools(profile.benefits)
