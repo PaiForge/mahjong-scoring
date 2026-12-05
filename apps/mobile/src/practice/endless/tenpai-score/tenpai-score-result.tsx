@@ -185,8 +185,6 @@ export function TenpaiScoreResult({
                 <TehaiMentsuBreakdown
                   tehai={focusedQuestion.tehai}
                   context={focusedQuestion}
-                  // 待ちごとの和了形に付く手牌パターンは、そのマスの分解の中で根拠を見せる
-                  patternQuestion={focusedQuestion}
                 />
               </View>
             ) : (
