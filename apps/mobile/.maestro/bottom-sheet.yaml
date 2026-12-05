@@ -76,17 +76,21 @@ appId: help.mahjong.score
     element: "わからない"
     direction: DOWN
 - tapOn: "わからない"
+# 答え合わせの点数の行を押すと点数表が開く
 - extendedWaitUntil:
-    visible: "点数表を確認"
+    visible:
+      id: "result-correct-score"
     timeout: 5000
-- tapOn: "点数表を確認"
+- tapOn:
+    id: "result-correct-score"
 - waitForAnimationToEnd
 - takeScreenshot: sheet-reference-open
 - swipe:
     start: 50%, 40%
     end: 50%, 95%
 - waitForAnimationToEnd
-- assertVisible: "点数表を確認"
+- assertVisible:
+    id: "result-correct-score"
 - takeScreenshot: sheet-reference-closed
 # 固定の高さ・中身がスクロールする: 役の選択（MultiSelect）
 - runFlow:

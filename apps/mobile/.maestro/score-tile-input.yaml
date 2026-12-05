@@ -52,7 +52,7 @@ appId: help.mahjong.score
     id: "score-tiles-[0-9].*"
     index: 0
 - extendedWaitUntil:
-    visible: "あなたの回答"
+    visible: ".*あなたの回答.*"
     timeout: 10000
 - takeScreenshot: score-tile-input-answered
 # 2. 翻数と符も答える設定: ボタンで送る。隠れた側の選択を切り替えに添える
@@ -81,7 +81,7 @@ appId: help.mahjong.score
     id: "score-tiles-[0-9].*"
     index: 0
 - waitForAnimationToEnd
-- assertNotVisible: "あなたの回答"
+- assertNotVisible: ".*あなたの回答.*"
 - takeScreenshot: score-tile-input-mangan-selected
 - tapOn:
     id: "score-tiles-band-nonMangan"

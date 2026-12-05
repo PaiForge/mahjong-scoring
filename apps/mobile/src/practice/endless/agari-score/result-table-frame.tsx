@@ -1,31 +1,33 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { linkStyles } from "../../../lib/link-styles";
+import { Divider } from "../../../components/divider";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+} from "../../../components/icons/icons";
 import { panelFrame } from "../../../lib/panel-styles";
-import { colors, radius } from "../../../lib/theme";
+import { colors } from "../../../lib/theme";
 import { JudgementMark } from "../../components/judgement-mark";
 
-/** 項目名の列の幅（web の `w-16`） */
-const LABEL_COLUMN_WIDTH = 64;
+/** 行が自前の枠を持たない面（聴牌形のタブパネル）の中にあるか */
+const EmbeddedContext = createContext(false);
 
 /**
- * 答え合わせの表の外枠（web の `ResultTableFrame`）
+ * 答え合わせの一覧の外枠（web の `ResultTableFrame`）
  * 結果表の枠
  *
- * 「あなたの回答」と「正解」を並べる表の箱・見出し行・列幅。点数計算の
- * 結果表と、役なしのマスの表（聴牌形の点数計算）で同じ枠を使い、タブを
- * 切り替えても表の形が変わらないようにする。行は呼び出し側が項目
- * （役・翻数・符・点数）ごとに {@link ResultSection} で渡す。
+ * web は「項目 / あなたの回答 / 正解」の 3 列の表だが、アプリでは列見出しを
+ * 持つ表にせず、iOS の「グループ化された一覧」（設定アプリ・{@link import("../../../components/link-row").LinkRowList}）
+ * と同じ形で項目（役・翻数・符・点数）を 1 行ずつ並べる。列見出しと正解の列の
+ * 帯は、狭い画面で 3 列に割ると値が詰まり、スマホの一覧として見慣れない形に
+ * なるため持たない。代わりに各行が「正解」「あなたの回答」の小さな見出しを
+ * 値の前に添える（{@link ResultRow}）。
  *
- * 項目名の列だけ固定幅にし、比べさせたい 2 列（あなたの回答 / 正解）は
- * 等分する。中身なりの幅だと問題ごとに列幅が変わり、回答の値が横に動く。
- *
- * 面は白地に淡い枠（`panelFrame`）で、正解の列にだけ中性の灰の薄い帯を
- * 見出しから点数まで通す（web と同じ）。緑にしないのは回答側の正誤の
- * 「正解」の緑と役割が重なるため。帯が行の間で途切れないよう、行の上下の
- * 余白は行ではなく各セルが持つ。内訳の入口は `footer` として表の下に置く。
+ * 点数計算の結果と役なしのマス（聴牌形の点数計算）で同じ枠を使い、タブを
+ * 切り替えても一覧の形が変わらないようにする。行は呼び出し側が項目ごとに
+ * {@link ResultSection} で渡す。内訳の入口は `footer` として一覧の最後の行に置く。
  */
 export function ResultTableFrame({
   children,
@@ -33,118 +35,142 @@ export function ResultTableFrame({
   embedded = false,
 }: {
   readonly children: ReactNode;
-  /** 表の下、同じ面の中に続けるもの（翻数・符の内訳の入口） */
+  /** 一覧の最後、同じ面の中に続けるもの（翻数・符の内訳の入口） */
   readonly footer?: ReactNode;
   /**
    * 既に白い枠を持つ面の中に置くか（聴牌形の点数計算のタブパネル）。
-   * 真なら表自身の枠と内側の余白を外す（白い枠の入れ子にしない）
+   * 真なら一覧自身の枠と行の左右の余白を外す（白い枠の入れ子にしない）
    */
   readonly embedded?: boolean;
 }) {
-  const t = useTranslations("agariScore");
   return (
-    <View style={embedded ? undefined : styles.frame}>
-      <View style={styles.headerRow}>
-        <View style={[styles.labelCell, styles.headerCell]} />
-        <Text
-          style={[styles.valueCell, styles.headerCell, styles.headerText]}
-          numberOfLines={1}
-        >
-          {t("result.headers.answer")}
-        </Text>
-        <Text
-          style={[
-            styles.valueCell,
-            styles.headerCell,
-            styles.headerText,
-            styles.correctBand,
-            styles.correctBandTop,
-          ]}
-          numberOfLines={1}
-        >
-          {t("result.headers.correct")}
-        </Text>
+    <EmbeddedContext value={embedded}>
+      <View style={embedded ? undefined : styles.frame}>
+        {children}
+        {footer !== undefined && (
+          <>
+            <Divider tone={embedded ? "panel" : "row"} />
+            <View style={[styles.footer, embedded && styles.footerEmbedded]}>
+              {footer}
+            </View>
+          </>
+        )}
       </View>
-      {children}
-      {footer !== undefined && <View style={styles.footer}>{footer}</View>}
-    </View>
+    </EmbeddedContext>
   );
 }
 
 /**
- * 結果表の項目 1 つ（web の項目ごとの `<tbody>`）
+ * 一覧の項目 1 つ（web の項目ごとの `<tbody>`）
  * 結果表の項目
  *
- * 項目の境目にだけ罫線を引く。値の行とその内訳の行を同じ項目に入れ、
- * 開いた内訳がどの行に付く注釈かを線が言う。
+ * 項目の境目に一覧の行と同じ淡い線を引く。
  */
 export function ResultSection({
   first = false,
-  final = false,
   children,
 }: {
-  /** 先頭の項目（見出しの太線の直下なので罫線を引かない） */
+  /** 先頭の項目（上に線を引かない） */
   readonly first?: boolean;
-  /**
-   * 最後の項目（点数）。翻・符から出る最終的な答えなので、上の区切りを
-   * 一段濃くして途中の値と分ける
-   */
-  readonly final?: boolean;
   readonly children: ReactNode;
 }) {
+  const embedded = useContext(EmbeddedContext);
   return (
-    <View
-      style={[
-        !first && styles.sectionDivider,
-        final && styles.finalSectionDivider,
-      ]}
-    >
+    <View>
+      {!first && <Divider tone={embedded ? "panel" : "row"} />}
       {children}
     </View>
   );
 }
 
+/** 行を押したときの処理と、右端の矢印の向き */
+interface ResultRowAction {
+  readonly onPress: () => void;
+  /**
+   * `open` はシート（点数表・役一覧）を開く行で右向きの矢印、`expand` は
+   * 一覧の下の内訳を開閉する行で下向きの矢印（開いている間は上向き）
+   */
+  readonly kind: "open" | "expand";
+  /** `expand` の行の内訳が開いているか */
+  readonly expanded?: boolean;
+  /** 押すと何が起きるかの読み上げ */
+  readonly accessibilityHint: string;
+  /** Maestro のフローで引く印 */
+  readonly testID?: string;
+}
+
 /**
- * 結果表の 1 行（項目名 / あなたの回答 / 正解）
+ * 一覧の 1 行（項目名 / 正解 / あなたの回答）
  * 結果表の行
+ *
+ * 左に項目名、右に正解の値とその下にあなたの回答を右端でそろえて重ねる。
+ * 2 つの値の右端が縦にそろうので、横に並べた列と同じく桁を見比べられる。
+ * 正解を上に置くのは、答え合わせで覚えて帰るのが正解のほうだから。
+ *
+ * `action` を渡すと行全体が押せる面になり、右端に矢印を出す（iOS の一覧の
+ * 定石）。web は値そのものに点線の下線を敷いて押せることを示すが、アプリでは
+ * 行の矢印と押している間の地の色で示す。
  */
 export function ResultRow({
   label,
   answer,
   correct,
   final = false,
+  action,
 }: {
   readonly label: string;
   readonly answer: ReactNode;
   readonly correct: ReactNode;
   /**
-   * 表の最後の行（点数）。上下の余白を広げて最終結果として分け、正解の
-   * 列の帯の下端を丸める。数字をさらに大きくしないのは、ツモの支払い
-   * （「1300・2600」等）が列に収まらなくなるため
+   * 最後の行（点数）。翻・符から出る最終的な答えなので、項目名を濃くして
+   * 途中の値と分ける（値の大きさは {@link CorrectValue} の `emphasis`）
    */
   readonly final?: boolean;
+  readonly action?: ResultRowAction;
 }) {
-  const cell = final ? styles.finalCell : styles.cell;
-  return (
-    <View style={styles.row}>
-      <Text style={[styles.labelCell, cell, styles.labelText]}>{label}</Text>
-      <View style={[styles.valueBox, cell]}>{answer}</View>
-      <View
-        style={[
-          styles.valueBox,
-          cell,
-          styles.correctBand,
-          final && styles.correctBandBottom,
-        ]}
-      >
-        {correct}
+  const t = useTranslations("agariScore");
+  const embedded = useContext(EmbeddedContext);
+  const body = (
+    <>
+      <Text style={[styles.label, final && styles.labelFinal]}>{label}</Text>
+      <View style={styles.values}>
+        <View style={styles.valueLine}>
+          <Text style={styles.caption}>{t("result.headers.correct")}</Text>
+          <View style={styles.valueSlot}>{correct}</View>
+        </View>
+        <View style={styles.valueLine}>
+          <Text style={styles.caption}>{t("result.headers.answer")}</Text>
+          <View style={styles.valueSlot}>{answer}</View>
+        </View>
       </View>
-    </View>
+    </>
+  );
+  const rowStyle = [styles.row, embedded && styles.rowEmbedded];
+  if (action === undefined) return <View style={rowStyle}>{body}</View>;
+  const Chevron = action.kind === "open" ? ChevronRightIcon : ChevronDownIcon;
+  return (
+    <Pressable
+      onPress={action.onPress}
+      accessibilityRole="button"
+      accessibilityHint={action.accessibilityHint}
+      accessibilityState={
+        action.kind === "expand"
+          ? { expanded: action.expanded ?? false }
+          : undefined
+      }
+      testID={action.testID}
+      style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
+    >
+      {body}
+      <View style={action.expanded === true && styles.chevronOpen}>
+        <Chevron size={18} color={colors.surface400} />
+      </View>
+    </Pressable>
   );
 }
 
 /**
- * 「あなたの回答」の未回答セル（web の `ResultUnansweredCell`）
+ * 「あなたの回答」の未回答の値（web の `ResultUnansweredCell`）
  * 未回答セル
  */
 export function ResultUnansweredValue() {
@@ -166,150 +192,117 @@ export function JudgedValue({
   const tCommon = useTranslations("common");
   return (
     <View style={styles.judged}>
+      {/* 印は値の前に置く。後ろに置くと正解の値と右端がそろわない */}
+      <JudgementMark
+        verdict={isCorrect ? "correct" : "incorrect"}
+        size={14}
+        accessibilityLabel={tCommon(isCorrect ? "correct" : "incorrect")}
+      />
       <Text
         style={[
-          styles.valueText,
+          styles.answerText,
           { color: isCorrect ? colors.success : colors.destructive },
         ]}
       >
         {value}
       </Text>
-      <JudgementMark
-        verdict={isCorrect ? "correct" : "incorrect"}
-        accessibilityLabel={tCommon(isCorrect ? "correct" : "incorrect")}
-      />
     </View>
   );
 }
 
-/** 正解の値（太字） */
+/**
+ * 正解の値（太字）
+ *
+ * 押して何かを開くのは行（{@link ResultRow} の `action`）で、値そのものは
+ * 文字のまま。
+ */
 export function CorrectValue({
   value,
-  onPress,
-  accessibilityHint,
-  testID,
+  emphasis = false,
 }: {
   readonly value: string;
   /**
-   * 押したときの処理（正解の翻数・符から内訳を開く）。渡すと値が押せる文字に
-   * なり、正解の点数と同じ点線の下線で示す。省略時は文字のまま
+   * 最終的な答え（点数）として一段大きくする。それ以上大きくしないのは、
+   * ツモの支払い（「1300・2600点」等）が行に収まらなくなるため
    */
-  readonly onPress?: () => void;
-  /** 押せるときの読み上げの補足 */
-  readonly accessibilityHint?: string;
-  readonly testID?: string;
+  readonly emphasis?: boolean;
 }) {
-  const text = (
-    <Text
-      style={[
-        styles.valueText,
-        styles.correctText,
-        onPress !== undefined && linkStyles.scoreTableValue,
-      ]}
-    >
+  return (
+    <Text style={[styles.correctText, emphasis && styles.correctEmphasis]}>
       {value}
     </Text>
-  );
-  if (onPress === undefined) return text;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityHint={accessibilityHint}
-      hitSlop={6}
-      testID={testID}
-    >
-      {text}
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  frame: {
-    ...panelFrame,
-    padding: 16,
-  },
-  headerRow: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surface300,
-  },
-  headerCell: {
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-  correctBand: {
-    backgroundColor: colors.surface50,
-    paddingHorizontal: 12,
-  },
-  correctBandTop: {
-    borderTopLeftRadius: radius.md,
-    borderTopRightRadius: radius.md,
-    overflow: "hidden",
-  },
-  correctBandBottom: {
-    borderBottomLeftRadius: radius.md,
-    borderBottomRightRadius: radius.md,
-  },
+  frame: panelFrame,
   footer: {
-    marginTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.surface200,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
   },
-  finalSectionDivider: {
-    borderTopColor: colors.surface300,
-  },
-  cell: {
-    paddingVertical: 8,
-  },
-  finalCell: {
-    paddingTop: 16,
-    paddingBottom: 12,
-  },
-  headerText: {
-    textAlign: "right",
-    fontSize: 14,
-    fontWeight: "700",
-    // 表の中でいちばん濃くする。直下の正解の値（surface800 の太字）より
-    // 淡いと、見出しが値に負けて項目として読めない（web と同じ）
-    color: colors.surface900,
-  },
-  sectionDivider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.surface200,
+  footerEmbedded: {
+    paddingHorizontal: 0,
   },
   row: {
     flexDirection: "row",
-    // 正解の列の帯を行の高さいっぱいに伸ばす（値は各セルの中で上に寄る）
-    alignItems: "stretch",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 44,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
-  labelCell: {
-    width: LABEL_COLUMN_WIDTH,
-    paddingRight: 16,
+  rowEmbedded: {
+    // 枠の中の本文と左端をそろえつつ、押したときの地は少し外へ広げる
+    paddingHorizontal: 8,
+    marginHorizontal: -8,
   },
-  labelText: {
-    fontSize: 14,
-    color: colors.surface600,
+  pressed: {
+    backgroundColor: colors.surface50,
   },
-  valueCell: {
+  chevronOpen: {
+    transform: [{ rotate: "180deg" }],
+  },
+  label: {
+    fontSize: 15,
+    color: colors.surface700,
+  },
+  labelFinal: {
+    fontWeight: "700",
+    color: colors.surface900,
+  },
+  values: {
     flex: 1,
     minWidth: 0,
-    paddingLeft: 8,
-  },
-  valueBox: {
-    flex: 1,
-    minWidth: 0,
-    paddingLeft: 8,
     alignItems: "flex-end",
-    gap: 6,
+    gap: 4,
   },
-  valueText: {
-    textAlign: "right",
-    fontSize: 14,
+  valueLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 8,
+    maxWidth: "100%",
+  },
+  valueSlot: {
+    flexShrink: 1,
+    alignItems: "flex-end",
+  },
+  caption: {
+    fontSize: 12,
+    color: colors.surface500,
   },
   correctText: {
+    textAlign: "right",
+    fontSize: 16,
     fontWeight: "700",
-    color: colors.surface800,
+    color: colors.surface900,
+  },
+  correctEmphasis: {
+    fontSize: 18,
+  },
+  answerText: {
+    textAlign: "right",
+    fontSize: 15,
   },
   judged: {
     flexDirection: "row",
@@ -320,7 +313,7 @@ const styles = StyleSheet.create({
   },
   unanswered: {
     textAlign: "right",
-    fontSize: 14,
+    fontSize: 15,
     color: colors.surface400,
   },
 });

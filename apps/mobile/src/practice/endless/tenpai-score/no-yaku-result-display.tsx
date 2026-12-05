@@ -19,9 +19,9 @@ import type { NoYakuResultDisplayProps } from "@mahjong-scoring/features/practic
  * 役なしの結果表示
  *
  * 正解が「役なし」のマスは点数の出題を持たないので結果表示に渡せない。それでも
- * 同じ枠・同じ行（役・翻数・符・点数）の表で出し、タブを切り替えても形を
+ * 同じ枠・同じ行（役・翻数・符・点数）の一覧で出し、タブを切り替えても形を
  * 変えない。どの行に何を置くかは web と共有の {@link buildNoYakuResultRows} が
- * 決め、ここは行を描くだけ。表の下に、なぜ和了れないかの一文を添える。
+ * 決め、ここは行を描くだけ。一覧の下に、なぜ和了れないかの一文を添える。
  */
 export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
   const t = useTranslations("tenpaiScore");
@@ -41,11 +41,7 @@ export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
     <View style={styles.root}>
       <ResultTableFrame embedded>
         {rows.map((row, index) => (
-          <ResultSection
-            key={row.key}
-            first={index === 0}
-            final={row.key === "score"}
-          >
+          <ResultSection key={row.key} first={index === 0}>
             <ResultRow
               final={row.key === "score"}
               label={row.label}
@@ -59,7 +55,12 @@ export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
                   <ResultUnansweredValue />
                 )
               }
-              correct={<CorrectValue value={row.correct} />}
+              correct={
+                <CorrectValue
+                  value={row.correct}
+                  emphasis={row.key === "score"}
+                />
+              }
             />
           </ResultSection>
         ))}
