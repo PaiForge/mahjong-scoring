@@ -2,6 +2,7 @@
 # （末尾に広告の行）、行を押すと詳細（シート）。dev seed の「書式の見本」で本文の描き方を撮る
 appId: help.mahjong.score
 ---
+- clearKeychain
 - launchApp:
     clearState: true
 - runFlow: _skip-onboarding.yaml
