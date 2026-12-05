@@ -571,8 +571,8 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
  * - `/daily-problem` — 本日の問題の本文（`dailyProblem`）と、借りている和了形の点数計算の
  *   盤面・答え合わせの部品（`/try/agari-score` と同じ `agariScore`・`training`・`scoreTable`・
  *   `challenge`・`reference`・`practice`・`ranks`・`scoreCalculationChallenge`・
- *   `manganScoreCalculationChallenge`・役名の `yakuNames`）、解答後の残り回数（`practiceQuota`）、
- *   問題の誤りの報告（`problemReport`）
+ *   `manganScoreCalculationChallenge`・役名の `yakuNames`・手牌の形の注意書き `tehaiPatterns`）、
+ *   解答後の残り回数（`practiceQuota`）、問題の誤りの報告（`problemReport`）
  * - `/getting-started` — はじめ方（`gettingStarted`）
  * - `/lessons/about-this-app` — 章の共通と本文（`aboutThisApp`）、本文に借りている
  *   練習・チャレンジの見本（`practice`（章の共通に含む）・`challenge`・`tenpaiScore`・
@@ -754,6 +754,7 @@ export const EN_ROUTE_NAMESPACES = {
   "/daily-problem": [
     ...EN_SHELL_NAMESPACES,
     "dailyProblem",
+    "tehaiPatterns",
     "problemReport",
     "agariScore",
     "training",
