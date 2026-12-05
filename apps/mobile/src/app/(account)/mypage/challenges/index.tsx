@@ -33,7 +33,8 @@ import { Screen } from "../../../../components/screen";
 import { SectionTitle } from "../../../../components/section-title";
 import { SelectField } from "../../../../components/select-field";
 import { TextLink } from "../../../../components/text-link";
-import { colors } from "../../../../lib/theme";
+import { PracticeIcon } from "../../../../components/icons/icons";
+import { colors, radius } from "../../../../lib/theme";
 import { useAppLocale } from "../../../../lib/use-app-locale";
 import { AttemptTable } from "../../../../mypage/attempt-table";
 import { fetchRecords } from "../../../../mypage/mypage-api";
@@ -183,22 +184,38 @@ function Records({
           placeholder={t(`periods.${period}`)}
           accessibilityLabel={t("periodLabel")}
         />
-        <SelectField
-          testID="my-record-board"
-          options={boards.map((candidate) => ({
-            value: practiceBoardKey(candidate),
-            label: labelOf(candidate),
-          }))}
-          value={board === undefined ? undefined : practiceBoardKey(board)}
-          onChange={(key) => {
-            const next = boards.find(
-              (candidate) => practiceBoardKey(candidate) === key,
-            );
-            if (next !== undefined) onBoardChange(next);
-          }}
-          placeholder={t("boardLabel")}
-          accessibilityLabel={t("boardLabel")}
-        />
+        {/* 選んだ練習のアイコンを欄の頭に置き、下の数字がどの練習のものかを絵でも
+            示す（web と同じ）。淡緑の補助面に濃い緑の絵 — 緑の塗りは押して始める
+            ボタンの記号なので、選択の部品には使わない */}
+        <View style={styles.boardRow}>
+          {board !== undefined && (
+            <View style={styles.boardIcon} testID="my-record-board-icon">
+              <PracticeIcon
+                menuType={board.menuType}
+                size={22}
+                color={colors.brandSubtleForeground}
+              />
+            </View>
+          )}
+          <View style={styles.boardField}>
+            <SelectField
+              testID="my-record-board"
+              options={boards.map((candidate) => ({
+                value: practiceBoardKey(candidate),
+                label: labelOf(candidate),
+              }))}
+              value={board === undefined ? undefined : practiceBoardKey(board)}
+              onChange={(key) => {
+                const next = boards.find(
+                  (candidate) => practiceBoardKey(candidate) === key,
+                );
+                if (next !== undefined) onBoardChange(next);
+              }}
+              placeholder={t("boardLabel")}
+              accessibilityLabel={t("boardLabel")}
+            />
+          </View>
+        </View>
       </View>
 
       <View style={[styles.section, pending && styles.pending]}>
@@ -302,6 +319,23 @@ const styles = StyleSheet.create({
   },
   pending: {
     opacity: 0.5,
+  },
+  boardRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  boardIcon: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.lg,
+    backgroundColor: colors.brandSubtle,
+  },
+  boardField: {
+    flex: 1,
+    minWidth: 0,
   },
   stats: {
     flexDirection: "row",
