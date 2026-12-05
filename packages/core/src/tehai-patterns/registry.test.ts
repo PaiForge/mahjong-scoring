@@ -94,7 +94,7 @@ describe("和了形のパターン", () => {
         ruleConfig: { doubleWindJantouFu: doubleWindJantouFu as 2 | 4 },
       });
       const hit = detectAgariTehaiPatterns(question).find(
-        ({ key }) => key === "ron-minko",
+        ({ key }) => key === "ron-minkou",
       );
       expect(hit?.evidence.kind).toBe("agari");
       if (hit?.evidence.kind !== "agari") throw new Error("ロンの明刻がない");
@@ -231,7 +231,7 @@ describe("和了形のパターン", () => {
 
   it.each([
     ["pinfu-kuzure", "123234m456p678s55z", "4p", true],
-    ["ron-minko", "222m456p678s555z99m", "2m", false],
+    ["ron-minkou", "222m456p678s555z99m", "2m", false],
   ] as const)(
     "符内訳がなくても面子から読める根拠を保持する: %s",
     (key, mpsz, hai, isTsumo) => {
@@ -248,7 +248,7 @@ describe("和了形のパターン", () => {
   );
 
   it("ロンで完成した手の内の刻子だけを強調する", () => {
-    const hit = findAgari("ron-minko", "222m456p678s555z99m", "2m");
+    const hit = findAgari("ron-minkou", "222m456p678s555z99m", "2m");
     expect(hit?.evidence.kind).toBe("agari");
     if (hit?.evidence.kind !== "agari") return;
     expect(hit.evidence.blockIndexes).toHaveLength(1);
@@ -264,7 +264,7 @@ describe("和了形のパターン", () => {
       },
     });
     expect(
-      findAgari("ron-minko", "222m456p678s555z99m", "2m", { isTsumo: true }),
+      findAgari("ron-minkou", "222m456p678s555z99m", "2m", { isTsumo: true }),
     ).toBeUndefined();
   });
 
@@ -273,7 +273,7 @@ describe("和了形のパターン", () => {
     ["456p678s555z99m(2222m)", "6p"],
     ["222234m555p777s66z", "2m"],
   ])("副露・暗槓・非採用の明刻をロン明刻化としない: %s", (mpsz, hai) => {
-    expect(findAgari("ron-minko", mpsz, hai)).toBeUndefined();
+    expect(findAgari("ron-minkou", mpsz, hai)).toBeUndefined();
   });
 
   it.each([

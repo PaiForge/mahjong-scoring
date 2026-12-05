@@ -10,7 +10,7 @@ export const TEHAI_PATTERN_KEYS = [
   "machi-nijuu-kaishaku",
   "pinfu-kuzure",
   "kui-pinfu",
-  "ron-minko",
+  "ron-minkou",
   "shuntsu-koutsu-yomikae",
   "chiitoitsu-ryanpeikou",
   "kata-iipeikou",

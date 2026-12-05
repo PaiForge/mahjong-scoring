@@ -63,7 +63,7 @@ export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
     },
   },
   {
-    key: "ron-minko",
+    key: "ron-minkou",
     detectAgari: (question, candidates) => {
       const candidate = candidates.find((entry) => entry.isSelected);
       if (!candidate) return undefined;
