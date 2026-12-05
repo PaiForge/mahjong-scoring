@@ -1,0 +1,12 @@
+# 英語の端末（MAESTRO_LOCALE=en）で、和了形の点数計算の注意書きの入口を開く（手順は _tehai-pattern-notes.yaml）。文言は英語の辞書の実際の文字列
+appId: help.mahjong.score
+---
+- runFlow:
+    file: _tehai-pattern-notes.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+      HOME: "What to do next"
+      REVEAL: "I don't know"
+      NEXT: "Next question"
+      TITLE: "Watch out for this shape"
+      SHOT: "tehai-pattern-notes-en"
