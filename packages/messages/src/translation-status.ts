@@ -399,6 +399,8 @@ const EN_PRACTICE_INTRO_NAMESPACES = [
  * の `yaku`）。答え合わせの役の内訳（共有の `YakuBreakdown`）・翻数の練習の出題と一覧・
  * 満貫の点数計算の成立役の表と、そこから開く役の早見表は、core の役名を `yakuNames`
  * で描く（点数系の練習と昇級試験の play が読む。符だけの練習は読まないが、束は和で持つ）。
+ * 点数を答える練習と昇級試験のトレーニングの答え合わせは、手牌の形の注意書き
+ * （`tehaiPatterns`）も読む。
  */
 const EN_PRACTICE_PLAY_NAMESPACES = [
   ...EN_SHELL_NAMESPACES,
@@ -408,6 +410,7 @@ const EN_PRACTICE_PLAY_NAMESPACES = [
   "practiceQuota",
   "agariScore",
   "yakuNames",
+  "tehaiPatterns",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
