@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import { SITE_URL } from "@/config";
-import { localizedHref, splitHref } from "@/i18n/public-path";
+import { absoluteUrlOf, localizedHref, splitHref } from "@/i18n/public-path";
 import { getTranslatedPublication } from "@/i18n/translated-publications";
 
 import {
@@ -71,16 +71,6 @@ function resolveCrumb(
 }
 
 /**
- * 言語のパスを絶対 URL にする
- *
- * 日本語トップは末尾スラッシュ無しの `SITE_URL`（既存の出力のまま）。
- * 英語トップは `${SITE_URL}/en`。
- */
-function absoluteUrl(localized: string): string {
-  return localized === "/" ? SITE_URL : `${SITE_URL}${localized}`;
-}
-
-/**
  * パンくずリスト（blindfold-chess の Breadcrumb 準拠）。
  *
  * 先頭はホーム（チェスではロゴ画像だが、ここでは 🏠 絵文字）。
@@ -115,7 +105,10 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
       "@type": "ListItem",
       position: index + 1,
       name: crumb.label,
-      item: crumb.href === undefined ? undefined : absoluteUrl(crumb.href),
+      item:
+        crumb.href === undefined
+          ? undefined
+          : absoluteUrlOf(SITE_URL, crumb.href),
     })),
   };
 

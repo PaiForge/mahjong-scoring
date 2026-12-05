@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  absoluteUrlOf,
   internalLocalePath,
   isNonLocalizedPath,
   localizedHref,
@@ -169,5 +170,22 @@ describe("internalLocalePath", () => {
       "https://example.com/",
     );
     expect(internalLocalePath("//host/x", "en")).toBe("//host/x");
+  });
+});
+
+describe("absoluteUrlOf", () => {
+  it("日本語トップは末尾スラッシュ無しの origin", () => {
+    expect(absoluteUrlOf("https://example.com", "/")).toBe(
+      "https://example.com",
+    );
+  });
+
+  it("ほかのパスは origin に続ける", () => {
+    expect(absoluteUrlOf("https://example.com", "/en")).toBe(
+      "https://example.com/en",
+    );
+    expect(absoluteUrlOf("https://example.com", "/practice/jantou-fu")).toBe(
+      "https://example.com/practice/jantou-fu",
+    );
   });
 });
