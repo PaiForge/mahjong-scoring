@@ -7,6 +7,7 @@ import {
   practiceMenuFromCatalog,
   relatedChaptersForPractice,
 } from "@mahjong-scoring/features/practice/catalog";
+import { practiceMenuBySlug } from "@mahjong-scoring/features/practice-menu-types";
 import type { PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
 import { chapterHref, practiceHref } from "@mahjong-scoring/features/routes";
 
@@ -62,6 +63,7 @@ export async function CatalogPracticeCard({
       visual={practiceCardVisual(slug, t)}
       href={hrefFor(practiceHref(slug, variant))}
       title={title}
+      menuType={practiceMenuBySlug(slug).menuType}
       rank={rank && { ...rank, href: hrefFor(rank.href) }}
       detailLabel={t("detail")}
       learnHref={firstChapter ? hrefFor(chapterHref(firstChapter)) : undefined}
