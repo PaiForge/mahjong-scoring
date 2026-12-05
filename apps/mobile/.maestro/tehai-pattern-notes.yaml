@@ -1,0 +1,41 @@
+# ゲストで和了形の点数計算の答え合わせに、手牌パターンの注意書き（琥珀色の囲み）が
+# 出るのを撮る。注意書きは間違えやすい形に当たる問題（およそ 4 問に 1 問）にだけ
+# 出るので、「わからない」で正解を開いては次へ送り、囲みが出た問題で止める。
+# 回答中の盤面には囲みが出ないことも、最初の問題で見る
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertNotVisible:
+    id: "tehai-pattern-notes"
+- repeat:
+    times: 25
+    while:
+      notVisible:
+        id: "tehai-pattern-notes"
+    commands:
+      - tapOn:
+          text: "次の問題へ"
+          optional: true
+      - scrollUntilVisible:
+          element: "わからない"
+          direction: DOWN
+      - tapOn: "わからない"
+      - waitForAnimationToEnd
+- assertVisible:
+    id: "tehai-pattern-notes"
+- assertVisible: "この形の注意点"
+- takeScreenshot: tehai-pattern-notes-agari
