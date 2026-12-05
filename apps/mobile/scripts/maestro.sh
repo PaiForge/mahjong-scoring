@@ -57,7 +57,7 @@ mkdir -p "$OUT"
 # Maestro が端末に入れる XCUITest のドライバーの起動を待つ上限（ミリ秒）。Maestro 2.11.0 の
 # 既定は 120 秒で、越えると「iOS driver not ready in time」でフローの前に落ちる。
 # 2026-12-05 に Xcode 27.2 の iOS 27.0 の iPhone 18 Pro で測ると、起動は続けて流すと 6〜35 秒、
-# 端末を起動した直後（言語を替えたとき）は 31〜107 秒で、Mac の負荷が高いと 120 秒を越えて
+# 端末を起動した直後（言語を替えたとき）は 31〜109 秒で、Mac の負荷が高いと 120 秒を越えて
 # 2 回落ちた。待つのは起動が遅い回だけなので、上限を 300 秒に延ばす。渡された値はそのまま使う
 export MAESTRO_DRIVER_STARTUP_TIMEOUT="${MAESTRO_DRIVER_STARTUP_TIMEOUT:-300000}"
 
