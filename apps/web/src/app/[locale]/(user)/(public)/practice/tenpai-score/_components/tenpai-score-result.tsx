@@ -7,6 +7,7 @@ import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { ResultDisplay } from "../../agari-score/_components/result-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
+import { TenpaiTehaiPatternNotes } from "../../_components/tehai-pattern-notes";
 import { JudgementMark } from "../../_components/judgement-mark";
 import { correctCellAnswerOf } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
 import {
@@ -70,6 +71,10 @@ function MarkedHai({ hai, mark }: MarkedHaiProps) {
  * 置く — タブと表の間に挟むと、つながって見せたいタブと表が 1 行ぶん
  * 離れる。分解は「点数を読んでから確かめたいときに開く」導線なので、
  * 表の後ろでも読む順に沿う。
+ *
+ * 待ち牌とマスのタブの間には、待ちの間で割れる手牌パターンの注意書き
+ * （{@link TenpaiTehaiPatternNotes}。片和了り・高めなど）を挟む。当たらない
+ * 問題では何も出ない。
  */
 export function TenpaiScoreResult({
   question,
@@ -182,6 +187,10 @@ export function TenpaiScoreResult({
           </table>
         </div>
       </div>
+
+      {/* 待ちによって役の有無・ロンの可否が割れる形だけ、どの待ちで割れるかを
+          添える。待ち牌の答え合わせを読んだ直後、マスのタブを見比べる前に置く */}
+      <TenpaiTehaiPatternNotes question={question} />
 
       {/* 待ちごとの点数計算の答え合わせ。マスは表に並べず、出題盤面と同じ
           姿（和了牌 + ツモ / ロン + 正解の点数）のタブで 1 つずつ切り替える。
