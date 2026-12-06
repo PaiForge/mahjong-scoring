@@ -41,6 +41,7 @@ import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
 import { SiteLinksSection } from "../../../mypage/site-links-section";
 import { LanguageSettingsRow } from "../../../mypage/language-settings-row";
+import { AppVersionFooter } from "../../../mypage/app-version-footer";
 import { usePullToRefresh } from "../../../components/screen-refresh";
 
 /**
@@ -80,6 +81,8 @@ import { usePullToRefresh } from "../../../components/screen-refresh";
  * - 末尾に「その他」（利用規約・プライバシーポリシー等の web のページ）を、
  *   ゲストにもログイン中の人にも出す。web のフッターに当たる場所がアプリには
  *   無く、マイページがその役を兼ねる（設定には置かない。理由は `SiteLinksSection`）
+ * - 最後にアプリの版とビルド番号（iOS）を小さく出す。TestFlight のビルドと
+ *   ストアのビルドのどちらを入れているかを利用者が確かめるため（`AppVersionFooter`）
  * - ゲストとユーザー名を決めていない人にも開く。web はこの段階でマイページを
  *   開かせないが、アプリはホームのヘッダーから誰でも押せる入口を置くので、
  *   記録の案内（ホームと同じ `RecordCtaCard`）を出してログイン・登録・
@@ -119,6 +122,7 @@ export default function MypageScreen() {
       <AccountEntries />
       <LanguageSettingsRow />
       <SiteLinksSection />
+      <AppVersionFooter />
     </Screen>
   );
 }
