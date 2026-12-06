@@ -122,6 +122,20 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      // 牌画像（`public/tiles/*.webp`）をブラウザに 1 日持たせる。Vercel の既定
+      // （`max-age=0, must-revalidate`）だと開くたびに再検証の往復を待ち、その間
+      // 牌が枠だけ（白と同じ見た目）で出る。ファイル名に版を含まないため
+      // `immutable` にはしない。パッケージの更新で絵が変わっても、古い絵は
+      // 最長 1 日 + 再検証中の 1 週間で入れ替わる
+      {
+        source: "/tiles/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
   async redirects() {
