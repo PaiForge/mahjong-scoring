@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type { ScoreTableAnswer } from "@mahjong-scoring/core";
 import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
@@ -17,7 +17,6 @@ import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-c
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
 import { ScoreResultTehaiPatternNotes } from "../../board/tehai-pattern-notes";
 import { useFuHanOrder } from "../../hooks/use-display-settings-store";
-import { linkStyles } from "../../lib/link-styles";
 import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
@@ -29,8 +28,8 @@ interface ScoreProblemListProps {
   /** i18n の翻訳ネームスペース（例: "scoreTableChallenge"） */
   readonly translationNamespace: string;
   /**
-   * 正解を表示する際のレンダリング関数（省略時は回答と同じ書式で、押すと
-   * その和了の点数早見表を開く文字）
+   * 正解を表示する際のレンダリング関数（省略時は回答と同じ書式で、正解の
+   * 行を押すとその和了の点数早見表を開く）
    */
   readonly renderCorrectAnswer?: (
     answer: ScoreTableAnswer,
@@ -57,8 +56,8 @@ interface ScoreProblemListProps {
  * 届いた手も含む。5 翻以上は符が点数に効かない）。2 つは 1 つの入口から切り替え（{@link ScoreBreakdownPanel}）、
  * 既定で閉じる。
  *
- * 正解の点数は押すとそのセルをハイライトした点数早見表を開く（web の
- * `ScoreProblemListWithLinks`）。
+ * 正解の行は押すとそのセルをハイライトした点数早見表を開く（web の
+ * `ScoreProblemListWithLinks`。web は正解の値、アプリは行全体）。
  */
 export function ScoreProblemList({
   results,
@@ -67,6 +66,7 @@ export function ScoreProblemList({
   formatAnswer = formatScoreAnswer,
 }: ScoreProblemListProps) {
   const t = useTranslations(translationNamespace);
+  const tChallenge = useTranslations("challenge");
   // 役満止まりの注記は内訳表（challenge.yakuBreakdown）と同じ語彙で組む
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
   const fuHanOrder = useFuHanOrder();
@@ -99,24 +99,24 @@ export function ScoreProblemList({
                 translationNamespace={translationNamespace}
                 outcome={result.outcome}
                 correct={
-                  renderCorrectAnswer?.(result.correctAnswer, result) ?? (
-                    <Text
-                      onPress={() =>
-                        setScoreTableFocus(
-                          scoreTableFocusOf({
-                            isOya: result.isOya,
-                            isTsumo: result.isTsumo,
-                            han: result.han,
-                            fu: result.fu,
-                          }),
-                        )
+                  renderCorrectAnswer?.(result.correctAnswer, result) ??
+                  formatAnswer(result.correctAnswer, translate)
+                }
+                correctLink={
+                  renderCorrectAnswer === undefined
+                    ? {
+                        onPress: () =>
+                          setScoreTableFocus(
+                            scoreTableFocusOf({
+                              isOya: result.isOya,
+                              isTsumo: result.isTsumo,
+                              han: result.han,
+                              fu: result.fu,
+                            }),
+                          ),
+                        accessibilityHint: tChallenge("openInScoreTable"),
                       }
-                      accessibilityRole="link"
-                      style={[styles.correctLink, linkStyles.scoreTableValue]}
-                    >
-                      {formatAnswer(result.correctAnswer, translate)}
-                    </Text>
-                  )
+                    : undefined
                 }
                 user={
                   result.userAnswer === undefined
@@ -168,8 +168,5 @@ export function ScoreProblemList({
 const styles = StyleSheet.create({
   detail: {
     gap: 12,
-  },
-  correctLink: {
-    fontSize: 14,
   },
 });

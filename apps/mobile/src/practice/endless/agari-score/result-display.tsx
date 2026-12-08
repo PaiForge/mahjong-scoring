@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 import { useTranslations } from "use-intl";
 import { getScoreLevelName } from "@mahjong-scoring/core";
 import {
@@ -9,10 +9,9 @@ import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-scor
 import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
 
-import { BookIcon, TableIcon } from "../../../components/icons/icons";
+import { TableIcon } from "../../../components/icons/icons";
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
 import { useYakuOrder } from "../../../hooks/use-yaku-order-store";
-import { linkStyles } from "../../../lib/link-styles";
 import { colors } from "../../../lib/theme";
 import { ReferenceLinkButton } from "../../components/reference-link-button";
 import { useYakuCheatsheetModal } from "../../use-yaku-cheatsheet-modal";
@@ -39,18 +38,19 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * 回答結果表示（web の `ResultDisplay`）
  * 結果表示
  *
- * 「あなたの回答」と「正解」を項目（役・翻数・符・点数）ごとに並べ、翻数と
- * 符の内訳は表の下の 1 つの展開エリア（{@link BreakdownPanel}）にまとめる。
+ * 「正解」と「あなたの回答」を項目（役・翻数・符・点数）ごとに 1 行ずつ並べ
+ * （{@link ResultTableFrame}。web の 3 列の表ではなく iOS の一覧の形）、翻数と
+ * 符の内訳は一覧の最後の 1 つの展開エリア（{@link BreakdownPanel}）にまとめる。
  * 開いたときは間違えたほうの内訳を選ぶ。`userAnswer` / `result` が無い場合は無回答の
- * 正解開示として描き、「あなたの回答」列は落とさず各行に未回答の印を出す
- * （列数を変えると正解の列が動くため）。
+ * 正解開示として描き、「あなたの回答」は落とさず各行に未回答の印を出す
+ * （行の形を問題ごとに変えないため）。
  *
- * 正解の点数と内訳の答えの値（翻数の合計・符）を押すと点数早見表をその和了の
- * セルで開き、役のチップを押すと役一覧をその役で開く（web と同じ。どちらも
- * 表への補助リンクも置き、点数表の補助リンクは内訳の下にも添える）。
- *
- * 正解の列の翻数・符の値は、押すと内訳をその内訳で開く（もう一度押すと畳む。
- * web と同じ）。そのため内訳の開閉の状態はこの部品が持ち、パネルへ渡す。
+ * 行を押すと、点数の行は点数早見表をその和了のセルで、役の行は役一覧を開き
+ * （役のチップを押すとその役で開く）、翻数・符の行は内訳をその内訳で開く
+ * （もう一度押すと畳む。web では正解の値そのものを押す）。そのため内訳の
+ * 開閉の状態はこの部品が持ち、パネルへ渡す。行が押せることは右端の矢印で
+ * 示すので、web にある点数表・役一覧への補助リンクは行には置かず、点数表の
+ * 補助リンクだけを内訳の下に添える。
  */
 export function ResultDisplay({
   question,
@@ -130,14 +130,17 @@ export function ResultDisplay({
   });
 
   const breakdownPanel = useBreakdownPanelState();
-  // 正解の値から開く入口。その内訳が無い（満貫以上の符など）ときは文字のまま
-  const revealBreakdown = (kind: BreakdownKind) =>
+  // 翻数・符の行から開く入口。その内訳が無い（満貫以上の符など）ときは押せない行
+  const shownKind = breakdownPanel.chosenKind ?? initialBreakdown;
+  const breakdownAction = (kind: BreakdownKind, testID: string) =>
     breakdownSections.some((section) => section.kind === kind)
-      ? () =>
-          breakdownPanel.reveal(
-            kind,
-            breakdownPanel.chosenKind ?? initialBreakdown,
-          )
+      ? {
+          kind: "expand" as const,
+          onPress: () => breakdownPanel.reveal(kind, shownKind),
+          expanded: breakdownPanel.isOpen && shownKind === kind,
+          accessibilityHint: t("result.openBreakdown"),
+          testID,
+        }
       : undefined;
 
   return (
@@ -170,6 +173,12 @@ export function ResultDisplay({
           <ResultSection first>
             <ResultRow
               label={t("form.labels.yaku")}
+              action={{
+                kind: "open",
+                onPress: () => openYakuCheatsheet(),
+                accessibilityHint: t("result.viewYakuList"),
+                testID: "result-correct-yaku",
+              }}
               answer={
                 judged ? (
                   <YakuJudgementChips
@@ -182,19 +191,11 @@ export function ResultDisplay({
                 )
               }
               correct={
-                <>
-                  <YakuJudgementChips
-                    judgements={correctYakuJudgements}
-                    emptyLabel={t("result.details.none")}
-                    onSelect={openYakuCheatsheet}
-                  />
-                  {/* 役を押しても開けるが、それが分かるように一覧への導線も置く */}
-                  <ReferenceLinkButton
-                    icon={<BookIcon size={14} color={colors.mutedForeground} />}
-                    label={t("result.viewYakuList")}
-                    onPress={() => openYakuCheatsheet()}
-                  />
-                </>
+                <YakuJudgementChips
+                  judgements={correctYakuJudgements}
+                  emptyLabel={t("result.details.none")}
+                  onSelect={openYakuCheatsheet}
+                />
               }
             />
           </ResultSection>
@@ -203,15 +204,13 @@ export function ResultDisplay({
         <ResultSection first={!requireYaku}>
           <ResultRow
             label={t("form.labels.han")}
+            action={breakdownAction("han", "result-correct-han")}
             answer={hanAnswer}
             correct={
               <CorrectValue
                 value={`${hanDisplay(answer.han)}${
                   exactHan && scoreLevelName ? ` (${scoreLevelName})` : ""
                 }`}
-                onPress={revealBreakdown("han")}
-                accessibilityHint={t("result.openBreakdown")}
-                testID="result-correct-han"
               />
             }
           />
@@ -221,6 +220,7 @@ export function ResultDisplay({
           <ResultSection>
             <ResultRow
               label={t("form.labels.fu")}
+              action={breakdownAction("fu", "result-correct-fu")}
               answer={
                 judgedHanFu ? (
                   <JudgedValue
@@ -234,19 +234,24 @@ export function ResultDisplay({
               correct={
                 <CorrectValue
                   value={`${answer.fu ?? "-"}${t("form.options.fuSuffix")}`}
-                  onPress={revealBreakdown("fu")}
-                  accessibilityHint={t("result.openBreakdown")}
-                  testID="result-correct-fu"
                 />
               }
             />
           </ResultSection>
         )}
 
-        <ResultSection final>
+        <ResultSection>
+          {/* 点数は最終的な答えなので、正解の値の中でここだけ一段大きくする。
+              行を押すと点数表を正解のセルで開く */}
           <ResultRow
             final
             label={t("form.labels.score")}
+            action={{
+              kind: "open",
+              onPress: () => scoreTable.open(true),
+              accessibilityHint: t("result.openInScoreTable"),
+              testID: "result-correct-score",
+            }}
             answer={
               judged ? (
                 <JudgedValue
@@ -257,28 +262,7 @@ export function ResultDisplay({
                 <ResultUnansweredValue />
               )
             }
-            correct={
-              <>
-                {/* 押せることが見て分かるよう、常時点線の下線を敷く。点数は
-                    最終的な答えなので、正解の値の中でここだけ一段大きくする */}
-                <Pressable
-                  onPress={() => scoreTable.open(true)}
-                  accessibilityRole="button"
-                  accessibilityHint={t("result.openInScoreTable")}
-                  hitSlop={6}
-                >
-                  <Text style={[styles.payment, linkStyles.scoreTableValue]}>
-                    {paymentDescription}
-                  </Text>
-                </Pressable>
-                {/* 点数を押しても開けるが、それが分かるように表への導線も置く */}
-                <ReferenceLinkButton
-                  icon={<TableIcon size={14} color={colors.mutedForeground} />}
-                  label={tScoreTable("viewScoreTable")}
-                  onPress={() => scoreTable.open(false)}
-                />
-              </>
-            }
+            correct={<CorrectValue value={paymentDescription} emphasis />}
           />
         </ResultSection>
       </ResultTableFrame>
@@ -293,12 +277,3 @@ export function ResultDisplay({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  payment: {
-    textAlign: "right",
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-});
