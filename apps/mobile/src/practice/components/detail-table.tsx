@@ -1,6 +1,13 @@
 import type { JudgementVerdict } from "@mahjong-scoring/features/results/result-schemas";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+} from "react-native";
 
 import { ChevronRightIcon } from "../../components/icons/icons";
 import { borderWidth, colors, radius } from "../../lib/theme";
@@ -78,8 +85,8 @@ function Row({
 }: {
   readonly label: string;
   readonly value: ReactNode;
-  readonly labelStyle: object;
-  readonly valueStyle: object;
+  readonly labelStyle: StyleProp<TextStyle>;
+  readonly valueStyle: StyleProp<TextStyle>;
   readonly link?: DetailTableRowLink;
   /** 行の上の線（`row` は行の間の淡い線、`total` は合計の上の一段濃い線） */
   readonly divider?: "row" | "total";
