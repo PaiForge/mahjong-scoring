@@ -1,8 +1,8 @@
--- avatars バケットと Storage RLS ポリシー。
+-- Storage のバケット（avatars / ad-creatives）。storage.objects にポリシーは置かない。
 -- migrate.ts が Supabase 環境でのみ適用する（冪等：再実行可能）。
 --
 -- パス構成は `${auth.uid()}/avatar.webp`。
--- 書き込みはサーバ（サービスロール）のみ、読み取りは公開（public バケット）。
+-- 書き込みはサーバ（サービスロール）のみ、読み取りは公開バケットの公開 URL のみ。
 
 -- バケット作成（既存なら設定を更新）
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -31,11 +31,13 @@ DROP POLICY IF EXISTS "avatars_insert_own" ON storage.objects;
 DROP POLICY IF EXISTS "avatars_update_own" ON storage.objects;
 DROP POLICY IF EXISTS "avatars_delete_own" ON storage.objects;
 
--- SELECT: 公開バケットなので誰でも読み取り可
+-- 読み取りのポリシーも置かない。画像は公開バケットの公開 URL
+-- （/storage/v1/object/public/...）で配り、公開 URL は storage.objects の RLS を
+-- 通らない。SELECT のポリシーが要るのは一覧・署名付き URL・認証付きの取得で、
+-- アプリはどれも使わない。置くと、フォルダ名（= 利用者の id）の一覧を
+-- publishable key だけで取れるようになる（profiles で閉じた id の列挙が戻る）。
+-- 下の DROP は既存環境から旧ポリシーを取り除くために残す（冪等）。
 DROP POLICY IF EXISTS "avatars_select_public" ON storage.objects;
-CREATE POLICY "avatars_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'avatars');
 
 -- =============================================================================
 -- ad-creatives バケット（ネイティブ広告の画像）
@@ -56,7 +58,6 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
+-- 読み取りも avatars と同じく公開 URL だけで、ポリシーは置かない（置くと、
+-- 管理画面で掲載していない下書きの画像までファイル名を一覧できる）。
 DROP POLICY IF EXISTS "ad_creatives_select_public" ON storage.objects;
-CREATE POLICY "ad_creatives_select_public" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'ad-creatives');

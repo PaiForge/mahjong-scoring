@@ -14,7 +14,11 @@
 -- 実際に効かせるには、先に全部剥がしてから必要な分だけ付け直す必要がある。
 --
 -- 新しい表が増えても閉じたままになるよう、表を列挙せず public スキーマ全体を
--- 走査する。クライアントに見せたい表は、以下の GRANT に明示的に足すこと。
+-- 走査する。いまクライアントロールに権限を付けている表は 1 つも無い。web も
+-- アプリも表を直接読み書きせず（supabase-js は認証と Storage だけ）、読み書きは
+-- すべてサーバーの直 DB 接続が行う。本番の Data API（PostgREST）も無効にしてある
+-- が、設定は戻せるので権限の側でも閉じておく。クライアントに読ませる表を作るなら、
+-- ここに GRANT を足し、rls-coverage.test.ts の許可リストにも足す。
 DO $$
 DECLARE
   target regclass;
@@ -29,6 +33,26 @@ BEGIN
   END LOOP;
 END;
 $$;
+
+-- 上の一括 REVOKE は、いま在る表にしか効かない。新しい表はマイグレーションで
+-- 作られてからこのファイルが流れるまでの間、既定の権限を持ったまま公開される。
+-- 既定の権限そのものからクライアントロールを外し、これから作るものも閉じて生まれる
+-- ようにする（どこまで付くかはプロジェクトの作成時期で違い、2026-12 の本番は
+-- 表・シーケンスに全権限、関数に EXECUTE が付く状態だった）。
+--
+-- 関数は表と違い、スキーマ単位の既定に加えて全スキーマ共通の既定で PUBLIC に
+-- EXECUTE が付く。スキーマ単位の REVOKE は全スキーマ共通の分を打ち消せないので、
+-- PUBLIC からは全スキーマ共通の既定で外す（このアプリのマイグレーションが関数を
+-- 作るのは public だけ）。トリガー関数は発火時に EXECUTE を確かめないので影響しない。
+-- クライアントから呼ばせたい関数を作るときは、その関数に明示的に GRANT する。
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON TABLES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 -- profiles.id → auth.users(id)
 DO $$
@@ -75,10 +99,10 @@ BEGIN
 END;
 $$;
 
--- 書き込みは savePracticeResult（サーバーの直 DB 接続）のみ。クライアントに
+-- 読み書きともサーバー（savePracticeResult ほか、直 DB 接続）だけが行う。
+-- クライアントロールには何も付与しない（冒頭の一括 REVOKE のまま閉じる）。
 -- INSERT を許すと、リーダーボードと昇級判定の入力を publishable key だけで
 -- 捏造できてしまう。
-GRANT SELECT ON TABLE public.challenge_results TO authenticated;
 
 -- =============================================================================
 -- challenge_best_scores
@@ -99,7 +123,6 @@ $$;
 
 -- 同上。この表はリーダーボードの表示元（leaderboard-queries.ts）であり、
 -- 昇級判定（rank-evaluation.ts）が参照するスコアの正典でもある。
-GRANT SELECT ON TABLE public.challenge_best_scores TO authenticated;
 
 -- =============================================================================
 -- moderation_actions
@@ -172,9 +195,7 @@ $$;
 -- and created by the generated Drizzle migration. Keeping it there (rather
 -- than here) prevents schema/DB drift across regenerations.
 
--- exp_events writes go through the service-role client only. Grant SELECT only
--- so RLS + own-rows policy controls client reads.
-GRANT SELECT ON TABLE public.exp_events TO authenticated;
+-- 読み書きともサーバーだけが行う。クライアントロールには何も付与しない。
 
 -- =============================================================================
 -- user_exp
@@ -193,8 +214,7 @@ BEGIN
 END;
 $$;
 
--- Writes are service-role only. Reads are gated by RLS policy (own rows).
-GRANT SELECT ON TABLE public.user_exp TO authenticated;
+-- 読み書きともサーバーだけが行う。クライアントロールには何も付与しない。
 
 -- =============================================================================
 -- lesson_completions
@@ -213,15 +233,15 @@ BEGIN
 END;
 $$;
 
--- 書き込みは Server Action の直 DB 接続だけ（rls_policies.sql 参照）
-GRANT SELECT ON TABLE public.lesson_completions TO authenticated;
+-- 読み書きとも Server Action の直 DB 接続だけ（rls_policies.sql 参照）。
+-- クライアントロールには何も付与しない。
 
 -- =============================================================================
 -- announcements
 -- =============================================================================
--- 公開コンテンツ。auth.users への FK は無し。読み取りのみ anon / authenticated に
--- 付与し、RLS の published ポリシーで draft を隠す。書き込みは直 DB 接続のみ。
-GRANT SELECT ON TABLE public.announcements TO anon, authenticated;
+-- 公開コンテンツだが、読むのもサーバー（お知らせの画面・sitemap・アプリ向け API）
+-- だけで、クライアントは表を直接読まない。クライアントロールには何も付与しない。
+-- auth.users への FK は無し。書き込みは管理画面の直 DB 接続のみ。
 
 -- =============================================================================
 -- user_ranks
@@ -240,8 +260,8 @@ BEGIN
 END;
 $$;
 
--- Writes are service-role only (rank evaluation runs server-side).
-GRANT SELECT ON TABLE public.user_ranks TO authenticated;
+-- 読み書きともサーバーだけ（昇級判定と各画面の表示）。クライアントロールには
+-- 何も付与しない。
 
 -- =============================================================================
 -- user_roles
