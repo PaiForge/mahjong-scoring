@@ -96,5 +96,41 @@ describe.skipIf(!url)(
         expect(visible).toBe(0);
       },
     );
+
+    /**
+     * 既定の権限が残っていると、新しい表・関数はマイグレーションで作られた瞬間から
+     * クライアントロールに開く（関数は一括 REVOKE の対象外なので、その後も開いた
+     * まま）。マイグレーションと同じ postgres ロールで作って確かめる。
+     */
+    it.each(["anon", "authenticated"])(
+      "これから public に作る表・関数は %s に閉じて生まれる",
+      async (role) => {
+        const access = await inRollback(async (tx) => {
+          await tx`CREATE TABLE public.client_role_access_probe (id int)`;
+          await tx`
+          CREATE FUNCTION public.client_role_access_probe_fn() RETURNS int
+          LANGUAGE sql AS 'SELECT 1'
+        `;
+          const [row] = await tx<
+            { table: boolean; truncate: boolean; execute: boolean }[]
+          >`
+          SELECT
+            has_table_privilege(${role}, 'public.client_role_access_probe',
+              'SELECT, INSERT, UPDATE, DELETE') AS table,
+            has_table_privilege(${role}, 'public.client_role_access_probe',
+              'TRUNCATE') AS truncate,
+            has_function_privilege(${role},
+              'public.client_role_access_probe_fn()', 'EXECUTE') AS execute
+        `;
+          return row!;
+        });
+
+        expect(access).toEqual({
+          table: false,
+          truncate: false,
+          execute: false,
+        });
+      },
+    );
   },
 );

@@ -147,6 +147,21 @@ describe("RLS coverage", () => {
     expect(GRANTS_SQL).toMatch(/REVOKE ALL ON %s FROM anon, authenticated/);
   });
 
+  /**
+   * 一括 REVOKE はいま在る表にしか効かない。既定の権限が残っていると、新しい表・
+   * 関数はこのファイルが流れるまで（関数は REVOKE の対象外なのでその後も）
+   * クライアントロールに開いたまま生まれる。関数の PUBLIC への EXECUTE は
+   * 全スキーマ共通の既定から外さないと消えない（2026-12 の監査）。
+   */
+  it.each([
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public\s+REVOKE ALL ON TABLES FROM anon, authenticated;/,
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public\s+REVOKE ALL ON SEQUENCES FROM anon, authenticated;/,
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public\s+REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;/,
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres\s+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;/,
+  ])("既定の権限からクライアントロールを外している: %s", (statement) => {
+    expect(GRANTS_SQL).toMatch(statement);
+  });
+
   it.each(WRITE_PRIVILEGES)(
     "%s を許可しているのは許可リストの表だけ",
     (privilege) => {

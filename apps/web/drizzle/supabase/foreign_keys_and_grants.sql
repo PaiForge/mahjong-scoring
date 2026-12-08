@@ -30,6 +30,26 @@ BEGIN
 END;
 $$;
 
+-- 上の一括 REVOKE は、いま在る表にしか効かない。新しい表はマイグレーションで
+-- 作られてからこのファイルが流れるまでの間、既定の権限を持ったまま公開される。
+-- 既定の権限そのものからクライアントロールを外し、これから作るものも閉じて生まれる
+-- ようにする（どこまで付くかはプロジェクトの作成時期で違い、2026-12 の本番は
+-- 表・シーケンスに全権限、関数に EXECUTE が付く状態だった）。
+--
+-- 関数は表と違い、スキーマ単位の既定に加えて全スキーマ共通の既定で PUBLIC に
+-- EXECUTE が付く。スキーマ単位の REVOKE は全スキーマ共通の分を打ち消せないので、
+-- PUBLIC からは全スキーマ共通の既定で外す（このアプリのマイグレーションが関数を
+-- 作るのは public だけ）。トリガー関数は発火時に EXECUTE を確かめないので影響しない。
+-- クライアントから呼ばせたい関数を作るときは、その関数に明示的に GRANT する。
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON TABLES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
 -- profiles.id → auth.users(id)
 DO $$
 BEGIN
