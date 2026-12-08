@@ -64,20 +64,27 @@ const CLIENT_WRITABLE_TABLES: readonly string[] = [
 const WRITE_PRIVILEGES = ["INSERT", "UPDATE", "DELETE"] as const;
 
 /**
- * 他人の行まで読める（own-row ではない SELECT ポリシーを持つ）ことを許す表。
+ * クライアントロールに読み取りを許してよい表。
  *
- * RLS は行を絞れても列を絞れない。全行を読めるポリシーに SELECT の GRANT を
- * 合わせると、publishable key だけで表の全列が全員分読める。ここには、どの列を
- * 誰に見せても構わない公開コンテンツだけを置く。
+ * web もアプリも表を直接読まない（supabase-js は認証と Storage だけ）。読み取りは
+ * すべてサーバーの直 DB 接続が行い、他の利用者に見せる列もサーバーのクエリが
+ * 選んで返す。本番の Data API も無効にしてある。以前は本人の行を読む権限と
+ * ポリシーを 6 表に、公開済みのお知らせを読む権限を anon に付けていたが、どの
+ * クライアントも使っていなかったので外した（2026-12 の監査）。
  *
- * profiles を足してはいけない。以前は全行を読めるポリシーと anon への SELECT が
- * あり、全利用者の id・SNS・banned_at・hidden_from_leaderboard が列挙でき、
- * 公開プロフィールが隠す BAN 中の利用者まで見えた（2026-11 の監査）。他の利用者に
- * 見せる列はサーバのクエリ（getPublicProfileByUsername）が選んで返す。
+ * RLS は行を絞れても列を絞れない。足すなら、その表のどの列を誰に見せてよいかを
+ * 決めてからにする。profiles を足してはいけない。以前は全行を読めるポリシーと
+ * anon への SELECT があり、全利用者の id・SNS・banned_at・hidden_from_leaderboard
+ * が列挙でき、公開プロフィールが隠す BAN 中の利用者まで見えた（2026-11 の監査）。
  */
-const PUBLIC_READ_TABLES: readonly string[] = ["announcements"];
+const CLIENT_READABLE_TABLES: readonly string[] = [];
 
-const OWN_ROW_CONDITION = /^\(?\s*auth\.uid\(\)\s*=\s*user_id\s*\)?$/;
+/** クライアントロール（PUBLIC を含む）を相手にした GRANT 文。書式の揺れを拾うため緩く見る */
+const ANY_CLIENT_GRANT =
+  /^\s*GRANT\b[^;]*\bTO\b[^;]*\b(anon|authenticated|public)\b[^;]*;/gim;
+
+/** 拒否だけのポリシー（`USING (false)`、WITH CHECK 無し）の本体 */
+const DENY_ALL_BODY = /^\s*USING\s*\(\s*false\s*\)\s*$/i;
 
 /** `GRANT ... ON TABLE public.<name> TO ...` のうち、クライアントロールへ SELECT を付けた表 */
 function clientReadableTables(sql: string): string[] {
@@ -94,16 +101,15 @@ function clientReadableTables(sql: string): string[] {
     .map((match) => match[2]!);
 }
 
-/** `CREATE POLICY ... ON <name> FOR SELECT USING (<条件>)` を表ごとに集める */
-function selectPolicyConditions(sql: string): Map<string, string[]> {
-  const conditions = new Map<string, string[]>();
-  for (const match of sql.matchAll(
-    /CREATE POLICY\s+"[^"]+"\s+ON\s+"?([a-z0-9_]+)"?\s+FOR\s+SELECT\s+USING\s*\(([\s\S]*?)\);/gi,
-  )) {
-    const table = match[1]!;
-    conditions.set(table, [...(conditions.get(table) ?? []), match[2]!.trim()]);
-  }
-  return conditions;
+/** `CREATE POLICY "<名前>" ON <表> <本体>;` を集める */
+function policies(
+  sql: string,
+): { readonly name: string; readonly table: string; readonly body: string }[] {
+  return [
+    ...sql.matchAll(
+      /CREATE POLICY\s+"([^"]+)"\s+ON\s+"?([a-z0-9_]+)"?([\s\S]*?);/gi,
+    ),
+  ].map((match) => ({ name: match[1]!, table: match[2]!, body: match[3]! }));
 }
 
 /** `pgTable("name", ...)` の第 1 引数を集める */
@@ -183,48 +189,48 @@ describe("RLS coverage", () => {
     },
   );
 
-  /**
-   * GRANT を外していても、書き込みのポリシーが残っていると「GRANT を戻した
-   * 瞬間に開く」状態になる。許可リスト外の表は書き込みポリシーごと持たない。
-   * いまは許可リストが空（章の読了がレッスンの完了へ畳まれ、クライアントが
-   * 直接書く表は無くなった）なので、書き込みのポリシーは 1 つも無いのが正。
-   */
-  it("SELECT を付けた表は、公開コンテンツ以外は自分の行しか読めない", () => {
-    const readable = clientReadableTables(GRANTS_SQL);
-    const policies = selectPolicyConditions(RLS_SQL);
-
-    // 正規表現が壊れて 0 件になると、以下の検査が素通りしてしまう
-    expect(readable).toContain("announcements");
-
-    const exposed = readable.filter(
-      (table) =>
-        !PUBLIC_READ_TABLES.includes(table) &&
-        (policies.get(table) ?? []).some(
-          (condition) => !OWN_ROW_CONDITION.test(condition),
-        ),
-    );
-    expect(exposed).toEqual([]);
-  });
-
-  it("anon に SELECT を付けているのは公開コンテンツの表だけ", () => {
-    const anonReadable = [
-      ...GRANTS_SQL.matchAll(
-        /^GRANT\s+([A-Z, ]+?)\s+ON TABLE public\.([a-z0-9_]+)\s+TO\s+([a-z, ]+);/gm,
-      ),
-    ]
-      .filter(
-        (match) => match[1]!.includes("SELECT") && /\banon\b/.test(match[3]!),
-      )
-      .map((match) => match[2]!);
-
+  it("SELECT を許可しているのは許可リストの表だけ", () => {
     expect(
-      anonReadable.filter((table) => !PUBLIC_READ_TABLES.includes(table)),
+      clientReadableTables(GRANTS_SQL).filter(
+        (table) => !CLIENT_READABLE_TABLES.includes(table),
+      ),
     ).toEqual([]);
   });
 
-  it("profiles はクライアントロールに読ませない", () => {
-    expect(clientReadableTables(GRANTS_SQL)).not.toContain("profiles");
-    expect(selectPolicyConditions(RLS_SQL).has("profiles")).toBe(false);
+  /**
+   * 上の検査は `GRANT ... ON TABLE public.<表> TO ...;` の書式だけを見る。
+   * 書式の違う GRANT（複数行・`ON ALL TABLES`・PUBLIC 宛て）で素通りしないよう、
+   * クライアントロール宛ての GRANT 文を緩く数え、許可リストの分を超えないことを見る。
+   */
+  it("クライアントロール宛ての GRANT は許可リストの分だけ", () => {
+    const allowed = new Set([
+      ...CLIENT_READABLE_TABLES,
+      ...CLIENT_WRITABLE_TABLES,
+    ]);
+    expect(
+      [...GRANTS_SQL.matchAll(ANY_CLIENT_GRANT)].length,
+    ).toBeLessThanOrEqual(allowed.size);
+  });
+
+  /**
+   * GRANT を外していても、許すポリシーが残っていると「GRANT を戻した瞬間に開く」
+   * 状態になる。許可リストが空のいま、置いてよいのは拒否だけのポリシーだけ。
+   */
+  it("許可リスト外の表に、拒否以外のポリシーを作っていない", () => {
+    const all = policies(RLS_SQL);
+    // 正規表現が壊れて 0 件になると、以下の検査が素通りしてしまう
+    expect(all.map((policy) => policy.name)).toContain("user_roles_deny_all");
+
+    expect(
+      all
+        .filter(
+          (policy) =>
+            !CLIENT_READABLE_TABLES.includes(policy.table) &&
+            !CLIENT_WRITABLE_TABLES.includes(policy.table),
+        )
+        .filter((policy) => !DENY_ALL_BODY.test(policy.body))
+        .map((policy) => policy.name),
+    ).toEqual([]);
   });
 
   /**

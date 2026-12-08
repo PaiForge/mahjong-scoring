@@ -31,9 +31,12 @@ CREATE TRIGGER profiles_updated_at
 -- =============================================================================
 ALTER TABLE "challenge_results" ENABLE ROW LEVEL SECURITY;
 
+-- 読み取りのポリシーも持たない。読み書きはサーバー（直 DB 接続）だけで、
+-- クライアントロールには GRANT も無い（foreign_keys_and_grants.sql 冒頭）。
+-- ポリシーを残すと、GRANT を戻した瞬間に開く状態になる。以前は本人の行を読む
+-- ポリシーがあったが、どのクライアントも使っていなかった。下の DROP は既存環境から
+-- 旧ポリシーを取り除くために残す（冪等）。以下の own-row の読み取りも同じ。
 DROP POLICY IF EXISTS "challenge_results_select" ON "challenge_results";
-CREATE POLICY "challenge_results_select" ON "challenge_results"
-  FOR SELECT USING (auth.uid() = user_id);
 
 -- INSERT ポリシーは意図的に持たない。書き込みは savePracticeResult
 -- （サーバーの直 DB 接続、RLS バイパス）のみ。own-row の WITH CHECK は
@@ -48,10 +51,8 @@ DROP POLICY IF EXISTS "challenge_results_insert" ON "challenge_results";
 ALTER TABLE "challenge_best_scores" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "challenge_best_scores_select" ON "challenge_best_scores";
-CREATE POLICY "challenge_best_scores_select" ON "challenge_best_scores"
-  FOR SELECT USING (auth.uid() = user_id);
 
--- INSERT / UPDATE ポリシーは意図的に持たない（challenge_results と同じ理由）。
+-- 読み取りも含め、ポリシーは意図的に持たない（challenge_results と同じ理由）。
 -- この表はリーダーボードの表示元であり昇級判定が読むスコアの正典なので、
 -- 値を書けるのはサーバーだけにする。
 DROP POLICY IF EXISTS "challenge_best_scores_insert" ON "challenge_best_scores";
@@ -78,51 +79,39 @@ CREATE POLICY "user_activity_log_deny_all" ON "user_activity_log"
 -- =============================================================================
 -- exp_events
 -- =============================================================================
--- Own-rows SELECT only. Writes are performed by the service-role client and
--- bypass RLS, so no INSERT/UPDATE policy is defined.
+-- 読み書きともサーバーだけ。ポリシーは持たない（challenge_results と同じ理由）。
 ALTER TABLE "exp_events" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "exp_events_select" ON "exp_events";
-CREATE POLICY "exp_events_select" ON "exp_events"
-  FOR SELECT USING (auth.uid() = user_id);
 
 -- =============================================================================
 -- user_exp
 -- =============================================================================
--- Intentionally own-row only: `auth.uid() = user_id`.
--- An EXP leaderboard is currently OUT OF SCOPE. Do NOT relax this policy to
--- `USING (true)` without a product decision — it is not a bug. If/when a
--- leaderboard ships, add rate limiting and revisit this policy explicitly.
+-- 読み書きともサーバーだけ。ポリシーは持たない（challenge_results と同じ理由）。
+-- EXP のランキングを作るときも、他の利用者に見せる値はサーバーのクエリが選んで
+-- 返す（全行を読むポリシーは、列を絞れないので全員分の全列を見せてしまう）。
 ALTER TABLE "user_exp" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "user_exp_select" ON "user_exp";
-CREATE POLICY "user_exp_select" ON "user_exp"
-  FOR SELECT USING (auth.uid() = user_id);
 
 -- =============================================================================
 -- lesson_completions
 -- =============================================================================
--- レッスン完了は本人のみ SELECT 可。書き込みは Server Action（サーバーの直 DB
--- 接続）だけが行うので、クライアントロールには INSERT / UPDATE / DELETE の
--- どれも許可しない（完了を取り消す操作も無い。退会時の削除もサーバー）。
+-- 読み書きとも Server Action（サーバーの直 DB 接続）だけが行うので、ポリシーは
+-- 持たない（完了を取り消す操作も無い。退会時の削除もサーバー）。
 ALTER TABLE "lesson_completions" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "lesson_completions_select" ON "lesson_completions";
-CREATE POLICY "lesson_completions_select" ON "lesson_completions"
-  FOR SELECT USING (auth.uid() = user_id);
 
 -- =============================================================================
 -- announcements
 -- =============================================================================
--- 公開コンテンツ。誰でも published の行のみ SELECT 可。
--- 作成・更新・削除は管理画面のサーバーアクションが直 DB 接続（RLS バイパス）で
--- 行うため、INSERT/UPDATE/DELETE ポリシーは定義しない。draft は REST API 経由では
--- 参照できない。
+-- 公開コンテンツだが、読むのもサーバー（published の行だけを選ぶ）で、
+-- 作成・更新・削除も管理画面のサーバーアクションが直 DB 接続で行う。
+-- クライアントは表を直接読まないので、ポリシーは持たない。
 ALTER TABLE "announcements" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "announcements_select_published" ON "announcements";
-CREATE POLICY "announcements_select_published" ON "announcements"
-  FOR SELECT USING (status = 'published');
 
 DROP TRIGGER IF EXISTS announcements_updated_at ON "announcements";
 CREATE TRIGGER announcements_updated_at
@@ -133,12 +122,10 @@ CREATE TRIGGER announcements_updated_at
 -- =============================================================================
 -- user_ranks
 -- =============================================================================
--- 付与記録は本人のみ SELECT 可。書き込みは昇級判定（サーバー側の直 DB 接続）のみ。
+-- 読み書きともサーバー（昇級判定と各画面の表示、直 DB 接続）だけ。ポリシーは持たない。
 ALTER TABLE "user_ranks" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "user_ranks_select" ON "user_ranks";
-CREATE POLICY "user_ranks_select" ON "user_ranks"
-  FOR SELECT USING (auth.uid() = user_id);
 
 -- =============================================================================
 -- user_roles

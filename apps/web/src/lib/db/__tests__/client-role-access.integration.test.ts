@@ -98,6 +98,29 @@ describe.skipIf(!url)(
     );
 
     /**
+     * クライアントは表を直接読み書きしない（読み書きはサーバーの直 DB 接続）。
+     * GRANT は足し算で、SQL から GRANT 文を消しても付いた権限は残るので、
+     * 文面ではなくカタログで見る。
+     */
+    it.each(["anon", "authenticated"])(
+      "%s は public のどの表・ビューにも権限を持たない",
+      async (role) => {
+        const relations = await sql<{ relation: string }[]>`
+          SELECT c.relname AS relation
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname = 'public'
+            AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+            AND has_table_privilege(${role}, c.oid,
+              'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+          ORDER BY 1
+        `;
+
+        expect(relations.map((row) => row.relation)).toEqual([]);
+      },
+    );
+
+    /**
      * 既定の権限が残っていると、新しい表・関数はマイグレーションで作られた瞬間から
      * クライアントロールに開く（関数は一括 REVOKE の対象外なので、その後も開いた
      * まま）。マイグレーションと同じ postgres ロールで作って確かめる。
