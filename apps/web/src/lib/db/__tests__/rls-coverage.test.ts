@@ -37,6 +37,10 @@ const GRANTS_SQL = readFileSync(
   join(WEB_ROOT, "drizzle", "supabase", "foreign_keys_and_grants.sql"),
   "utf8",
 );
+const STORAGE_SQL = readFileSync(
+  join(WEB_ROOT, "drizzle", "supabase", "storage_setup.sql"),
+  "utf8",
+);
 
 /**
  * クライアントロールに書き込みを許してよい表。
@@ -206,6 +210,21 @@ describe("RLS coverage", () => {
   it("profiles はクライアントロールに読ませない", () => {
     expect(clientReadableTables(GRANTS_SQL)).not.toContain("profiles");
     expect(selectPolicyConditions(RLS_SQL).has("profiles")).toBe(false);
+  });
+
+  /**
+   * Storage の書き込みはサーバー（サービスロール）だけが行い、読み取りは
+   * 公開バケットの公開 URL で配る。公開 URL は RLS を通らないので、
+   * storage.objects にクライアント向けのポリシーは 1 つも要らない。
+   * 読み取りのポリシーを置くと、アバターのフォルダ名（= 利用者の id）や
+   * 未掲載の広告画像を publishable key だけで一覧できる（2026-12 の監査）。
+   */
+  it("storage.objects にポリシーを作っていない", () => {
+    // 正規表現の対象を取り違えて素通りしないよう、旧ポリシーの DROP があることも見る
+    expect(STORAGE_SQL).toMatch(
+      /DROP POLICY IF EXISTS "avatars_select_public"/,
+    );
+    expect(STORAGE_SQL).not.toMatch(/CREATE POLICY/i);
   });
 
   it("許可リスト外の表に書き込みのポリシーを作っていない", () => {
