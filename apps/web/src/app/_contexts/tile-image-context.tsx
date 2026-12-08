@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import {
   createTileImageResolver,
+  TILE_IMAGE_FILE_NAMES,
   TileImageProvider,
 } from "@pai-forge/mahjong-react-ui";
 
@@ -13,6 +14,17 @@ const resolveTileImage = createTileImageResolver({
   baseUrl: "/tiles",
   extension: ".webp",
 });
+
+/**
+ * 全種類の牌（34 種 + 裏面）の画像 URL。先読み（`TileImageWarmup`）が使う
+ *
+ * 種類の表（`TILE_IMAGE_FILE_NAMES`）のキーは牌の ID（数値）と `"back"` が混ざり、
+ * `Object.keys` では文字列になって `resolveTileImage` に渡せない。値（ファイル名）から
+ * `createTileImageResolver` と同じ規則（`.png` を `.webp` に替えて `/tiles/` の下）で組む。
+ */
+export const TILE_IMAGE_URLS: readonly string[] = Object.values(
+  TILE_IMAGE_FILE_NAMES,
+).map((name) => `/tiles/${name.replace(/\.png$/, ".webp")}`);
 
 /**
  * アプリ全体の牌画像を静的ファイルに向ける Provider

@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { TILE_IMAGE_FILE_NAMES } from "@pai-forge/mahjong-react-ui";
 import { describe, expect, it } from "vitest";
 
+import { TILE_IMAGE_URLS } from "./_contexts/tile-image-context";
+
 /**
  * 牌画像の不変条件: `public/tiles/` には、パッケージが定義する牌の種類
  * （34 種 + 裏面）ぶんの WebP がちょうどある。
@@ -35,5 +37,11 @@ describe("public/tiles", () => {
       name.endsWith(".webp"),
     );
     expect(actual.sort()).toEqual([...expected].sort());
+  });
+
+  it("先読みする URL が全種類の牌の WebP を 1 枚ずつ指す", () => {
+    expect(
+      TILE_IMAGE_URLS.map((url) => url.replace(/^\/tiles\//, "")).sort(),
+    ).toEqual([...expected].sort());
   });
 });
