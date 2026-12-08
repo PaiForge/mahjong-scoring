@@ -7,6 +7,7 @@ import { DeferredPrefetchLink } from "./deferred-prefetch-link";
 import { UserIcon } from "./icons/user-icon";
 import { UserAvatar } from "./user-avatar";
 import { useAuth } from "@/app/_contexts/auth-context";
+import { isViewerProfilePending } from "@/app/_contexts/viewer-profile-pending";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 import {
   FOCUS_RING_CLASSES,
@@ -92,7 +93,7 @@ export function AuthNavItem({
   // アバターの差し替わりが見えてしまう。
   // スケルトンは灰色の円だけで示す（ProblemListSkeleton と同じ理由）。
   // 実物の枠は border-box なので直径は変わらない。
-  if (isLoading || (user && isProfileLoading)) {
+  if (isViewerProfilePending({ user, isLoading, isProfileLoading })) {
     return <SkeletonBar radius="full" className="h-8 w-8" />;
   }
 

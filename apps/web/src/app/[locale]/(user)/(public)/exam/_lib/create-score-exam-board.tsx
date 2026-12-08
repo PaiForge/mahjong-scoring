@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { QuestionGeneratingPlaceholder } from "@/app/[locale]/(user)/(public)/practice/_components/question-generating-placeholder";
 import { QuestionPrompt } from "@/app/[locale]/(user)/(public)/practice/_components/question-prompt";
 import { TehaiMentsuBreakdown } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-pattern-notes";
 import { AnswerReviewPanel } from "@/app/[locale]/(user)/(public)/practice/_components/answer-review-panel";
 import { ScoreBreakdownPanel } from "@/app/[locale]/(user)/(public)/practice/_components/score-breakdown-panel";
 import { RevealedScoreAnswer } from "@/app/[locale]/(user)/(public)/practice/_components/revealed-score-answer";
@@ -166,6 +167,8 @@ export function createScoreExamBoard(
               scoreTableFocus={scoreTableFocus}
               surface="sunken"
             />
+            {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+            <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}
       </div>

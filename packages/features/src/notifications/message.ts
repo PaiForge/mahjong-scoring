@@ -1,5 +1,5 @@
 import type { SupportedLocale } from "../i18n/locales";
-import { formatJstDateLong } from "../jst";
+import { formatJstDeadline } from "../jst";
 import { NotificationType, isNotificationType } from "./types";
 
 /**
@@ -58,8 +58,8 @@ export interface NotificationMessage {
 }
 
 /**
- * 期限を「2026年10月31日」（JST。英語は「October 31, 2026」）にする。
- * 日時として読めなければ undefined
+ * 期限を「2026年10月31日」（JST。英語は「October 31, 2026 at 1:00 PM JST」。
+ * `formatJstDeadline`）にする。日時として読めなければ undefined
  */
 function formatUntil(
   expiresAt: string | undefined,
@@ -69,7 +69,7 @@ function formatUntil(
   const date = new Date(expiresAt);
   return Number.isNaN(date.getTime())
     ? undefined
-    : formatJstDateLong(date, locale);
+    : formatJstDeadline(date, locale);
 }
 
 /**

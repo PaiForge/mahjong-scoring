@@ -44,6 +44,7 @@ import {
 } from "@/app/[locale]/(user)/(public)/practice/_components/practice-footer-actions";
 import { QuestionPrompt } from "@/app/[locale]/(user)/(public)/practice/_components/question-prompt";
 import { TehaiMentsuBreakdown } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-pattern-notes";
 import { useScrollToElement } from "@/app/[locale]/(user)/(public)/practice/_hooks/use-scroll-to-element";
 import {
   PRACTICE_SCROLL_ANCHOR_ID,
@@ -89,7 +90,8 @@ interface DailyProblemBoardProps {
  * 本日の問題盤面
  *
  * 全員に同じ和了形の点数計算 1 問を、体験ページの盤面（`TryBoard`）と同じ部品で
- * 解かせる（盤面 → 出題文 → 回答フォーム、答え合わせでは面子分解 → 結果表）。
+ * 解かせる（盤面 → 出題文 → 回答フォーム、答え合わせでは面子分解 → 結果表 →
+ * 当たる問題だけ手牌パターンの注意書き）。
  *
  * @design 回数制限を通さず、保存 API にも送らず、盤面はローカルの state で持つ
  * 出題の許可（`beginPracticeQuestion` / `usePracticeQuota`）を取らず、出した問題を
@@ -322,6 +324,9 @@ export function DailyProblemBoard({
               exactHan={exactHan}
               requireFuForMangan={requireFuForMangan}
             />
+            {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を添える
+                （和了形の点数計算と同じ） */}
+            <AgariTehaiPatternNotes question={question} />
           </div>
         ) : (
           <div className="space-y-4">

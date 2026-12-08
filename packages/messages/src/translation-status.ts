@@ -104,6 +104,9 @@ export type MessagesShape = DictionaryShape<typeof jaMessages>;
  *
  * 出題した問題の誤りの報告（和了形・聴牌形の点数計算の play と本日の問題のボタンと
  * フォーム）は `problemReport` を最初から完訳で足した。
+ *
+ * 点数に効く手牌の形の注意書き（和了形・聴牌形の点数計算の答え合わせ）は
+ * `tehaiPatterns` を最初から完訳で足した。
  */
 export const EN_TRANSLATED_NAMESPACES = [
   "metadata",
@@ -200,6 +203,7 @@ export const EN_TRANSLATED_NAMESPACES = [
   "appDownload",
   "dailyProblem",
   "problemReport",
+  "tehaiPatterns",
 ] as const satisfies readonly MessageNamespace[];
 
 /** 英語で完訳した名前空間の型（完訳の名前空間だけを受け付ける依存の宣言に使う） */
@@ -302,7 +306,10 @@ const EN_LESSON_CHAPTER_NAMESPACES = [
  * アプリ側の `publication-gate.test.ts` が検査する。`exam` は昇級試験（`basePath` が
  * `/exam/<級>`）。`introNamespaces` は説明ページだけが追加で読む名前空間 — 役の練習・
  * 翻数の練習・満貫の点数計算は、遊び方のヘルプ（`*-how-to-play.tsx`）が出題の見本の
- * 役名を `yakuNames` で描く（役の練習は役の早見表のモーダルも開く）。
+ * 役名を `yakuNames` で描く（役の練習は役の早見表のモーダルも開く）。`termModal` は
+ * 答え合わせに手牌の形の注意書きを出す練習（点数を答えるもの）で、入口のレイアウトが
+ * 用語のモーダルを持つので、配下のどのページも用語の文言を読む
+ * （{@link EN_TEHAI_PATTERN_TERM_NAMESPACES}）。
  */
 const EN_PRACTICE_MENUS = [
   { path: "/practice/jantou-fu", namespace: "jantouFu", exam: false },
@@ -329,6 +336,7 @@ const EN_PRACTICE_MENUS = [
     path: "/practice/score-calculation",
     namespace: "scoreCalculationChallenge",
     exam: false,
+    termModal: true,
   },
   { path: "/practice/han-count", namespace: "hanCountChallenge", exam: false },
   {
@@ -341,23 +349,46 @@ const EN_PRACTICE_MENUS = [
     path: "/practice/mangan-score-calculation",
     namespace: "manganScoreCalculationChallenge",
     exam: false,
+    termModal: true,
     introNamespaces: ["yakuNames"],
   },
-  { path: "/exam/mangan", namespace: "manganExamChallenge", exam: true },
+  {
+    path: "/exam/mangan",
+    namespace: "manganExamChallenge",
+    exam: true,
+    termModal: true,
+  },
   { path: "/exam/fu", namespace: "fuExamChallenge", exam: true },
   {
     path: "/exam/chiitoitsu",
     namespace: "chiitoitsuExamChallenge",
     exam: true,
+    termModal: true,
   },
-  { path: "/exam/pinfu", namespace: "pinfuExamChallenge", exam: true },
-  { path: "/exam/fu-score", namespace: "fuScoreExamChallenge", exam: true },
-  { path: "/exam/score", namespace: "scoreExamChallenge", exam: true },
+  {
+    path: "/exam/pinfu",
+    namespace: "pinfuExamChallenge",
+    exam: true,
+    termModal: true,
+  },
+  {
+    path: "/exam/fu-score",
+    namespace: "fuScoreExamChallenge",
+    exam: true,
+    termModal: true,
+  },
+  {
+    path: "/exam/score",
+    namespace: "scoreExamChallenge",
+    exam: true,
+    termModal: true,
+  },
 ] as const satisfies readonly {
   readonly path: string;
   readonly namespace: EnTranslatedNamespace;
   readonly exam: boolean;
   readonly introNamespaces?: readonly EnTranslatedNamespace[];
+  readonly termModal?: true;
 }[];
 
 /**
@@ -366,6 +397,19 @@ const EN_PRACTICE_MENUS = [
  */
 const EN_ALL_PRACTICE_NAMESPACES: readonly EnTranslatedNamespace[] =
   EN_PRACTICE_MENUS.map((menu) => menu.namespace);
+
+/**
+ * 手牌の形の注意書きを出す練習と本日の問題の配下のページが読む、用語のモーダルの名前空間
+ * 英語の注意書き用語名前空間
+ *
+ * 答え合わせの手牌の形の注意書きは説明文の語を用語集へリンクし、その場で意味を開く
+ * モーダルを、注意書きを出す練習・昇級試験・本日の問題の入口のレイアウト
+ * （`TehaiPatternTermsLayout`）が持つ。レイアウトは配下のどのページでも評価されるので、
+ * 注意書きを出さない説明ページも用語の文言（`glossary`）を読む。
+ */
+const EN_TEHAI_PATTERN_TERM_NAMESPACES = [
+  "glossary",
+] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
  * 練習・昇級試験の説明ページが読む名前空間（練習の名前空間を除く）
@@ -395,6 +439,8 @@ const EN_PRACTICE_INTRO_NAMESPACES = [
  * の `yaku`）。答え合わせの役の内訳（共有の `YakuBreakdown`）・翻数の練習の出題と一覧・
  * 満貫の点数計算の成立役の表と、そこから開く役の早見表は、core の役名を `yakuNames`
  * で描く（点数系の練習と昇級試験の play が読む。符だけの練習は読まないが、束は和で持つ）。
+ * 点数を答える練習と昇級試験のトレーニングの答え合わせは、手牌の形の注意書き
+ * （`tehaiPatterns`）も読む。
  */
 const EN_PRACTICE_PLAY_NAMESPACES = [
   ...EN_SHELL_NAMESPACES,
@@ -404,6 +450,7 @@ const EN_PRACTICE_PLAY_NAMESPACES = [
   "practiceQuota",
   "agariScore",
   "yakuNames",
+  "tehaiPatterns",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -424,7 +471,7 @@ const EN_PRACTICE_TRAINING_NAMESPACES = [
  *
  * 結果の見出しと記録（`challenge`・`practice`）、獲得 EXP（`exp`）、昇級の案内
  * （`ranks`）、答え合わせ（`scoreTable`・`agariScore`。役の内訳と役の早見表の役名は
- * `yakuNames`）、広告。昇級試験は合否（`examResult`）も読む。ランキングのプレビュー
+ * `yakuNames`。問題別一覧の手牌の形の注意書きは `tehaiPatterns`）、広告。昇級試験は合否（`examResult`）も読む。ランキングのプレビュー
  * （`leaderboard`）は英語では出さない。
  */
 const EN_PRACTICE_RESULT_NAMESPACES = [
@@ -436,6 +483,7 @@ const EN_PRACTICE_RESULT_NAMESPACES = [
   "scoreTable",
   "agariScore",
   "yakuNames",
+  "tehaiPatterns",
   "nativeAd",
 ] as const satisfies readonly EnTranslatedNamespace[];
 
@@ -461,25 +509,31 @@ function practiceMenuRoutes(): Readonly<
     const examResult: readonly EnTranslatedNamespace[] = exam
       ? ["examResult"]
       : [];
+    const terms: readonly EnTranslatedNamespace[] =
+      "termModal" in menu ? EN_TEHAI_PATTERN_TERM_NAMESPACES : [];
     routes[path] = [
       ...EN_PRACTICE_INTRO_NAMESPACES,
       namespace,
       ...examTraining,
       ...introNamespaces,
+      ...terms,
     ];
     routes[`${path}/play`] = [
       ...EN_PRACTICE_PLAY_NAMESPACES,
       namespace,
       ...examTraining,
+      ...terms,
     ];
     routes[`${path}/training`] = [
       ...EN_PRACTICE_TRAINING_NAMESPACES,
       namespace,
+      ...terms,
     ];
     routes[`${path}/result`] = [
       ...EN_PRACTICE_RESULT_NAMESPACES,
       namespace,
       ...examResult,
+      ...terms,
     ];
   }
   return routes;
@@ -495,6 +549,7 @@ function practiceMenuRoutes(): Readonly<
  * （`tenpaiScore`）を足し、設定フォームは和了形のものを共有する。設定ページは
  * 広告（`nativeAd`）も読む。答え合わせの役の内訳・役チップ・役なしの表と役の早見表は
  * core の役名を `yakuNames` で描く（設定ページも遊び方のヘルプで同じ部品を描く）。
+ * 答え合わせは点数に効く手牌の形の注意書き（`tehaiPatterns`）も読む。
  */
 const EN_ENDLESS_PRACTICE_NAMESPACES = [
   ...EN_SHELL_NAMESPACES,
@@ -507,6 +562,8 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
   "training",
   "practiceQuota",
   "yakuNames",
+  "tehaiPatterns",
+  ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
 ] as const satisfies readonly EnTranslatedNamespace[];
 
 /**
@@ -565,8 +622,8 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
  * - `/daily-problem` — 本日の問題の本文（`dailyProblem`）と、借りている和了形の点数計算の
  *   盤面・答え合わせの部品（`/try/agari-score` と同じ `agariScore`・`training`・`scoreTable`・
  *   `challenge`・`reference`・`practice`・`ranks`・`scoreCalculationChallenge`・
- *   `manganScoreCalculationChallenge`・役名の `yakuNames`）、解答後の残り回数（`practiceQuota`）、
- *   問題の誤りの報告（`problemReport`）
+ *   `manganScoreCalculationChallenge`・役名の `yakuNames`・手牌の形の注意書き `tehaiPatterns`）、
+ *   解答後の残り回数（`practiceQuota`）、問題の誤りの報告（`problemReport`）
  * - `/getting-started` — はじめ方（`gettingStarted`）
  * - `/lessons/about-this-app` — 章の共通と本文（`aboutThisApp`）、本文に借りている
  *   練習・チャレンジの見本（`practice`（章の共通に含む）・`challenge`・`tenpaiScore`・
@@ -748,6 +805,8 @@ export const EN_ROUTE_NAMESPACES = {
   "/daily-problem": [
     ...EN_SHELL_NAMESPACES,
     "dailyProblem",
+    "tehaiPatterns",
+    ...EN_TEHAI_PATTERN_TERM_NAMESPACES,
     "problemReport",
     "agariScore",
     "training",

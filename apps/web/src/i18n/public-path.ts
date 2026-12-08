@@ -267,3 +267,19 @@ export function internalLocalePath(
 ): string {
   return withLocalePrefix(path, locale);
 }
+
+/**
+ * 公開 URL のパスを origin からの絶対 URL にする
+ * 絶対URL化
+ *
+ * 日本語トップ（`/`）だけは末尾スラッシュ無しの origin にする。Next の canonical
+ * （`/` を origin に解決する）と同じ形で、sitemap・hreflang・パンくずの構造化
+ * データがどれも同じ URL を指すように、組み立てをここに閉じる。英語トップは
+ * `${origin}/en`。
+ *
+ * @param origin - 末尾スラッシュ無しの origin（`SITE_URL`・`PRODUCTION_SITE_URL`）
+ * @param localizedPath - 公開 URL のパス（{@link localizedHref} の出力）
+ */
+export function absoluteUrlOf(origin: string, localizedPath: string): string {
+  return localizedPath === "/" ? origin : `${origin}${localizedPath}`;
+}

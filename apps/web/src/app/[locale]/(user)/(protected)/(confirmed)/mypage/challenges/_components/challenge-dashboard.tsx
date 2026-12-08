@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
+import { PracticeIcon } from "@/app/[locale]/(user)/_components/icons/practice-icon";
 import { localizedHref } from "@/i18n/public-path";
 import { MY_RECORD_RESULTS_PATH } from "../_lib/paths";
 
@@ -19,7 +20,10 @@ import {
   AVG_SCORE_FRACTION_DIGITS,
   formatAvgScore,
 } from "@mahjong-scoring/features/my-record/stats";
-import type { ChallengeAttempt } from "@mahjong-scoring/features/my-record/types";
+import type {
+  ChallengeAttempt,
+  DatePeriod,
+} from "@mahjong-scoring/features/my-record/types";
 import {
   DATE_PERIOD_VALUES,
   isDatePeriod,
@@ -57,7 +61,9 @@ interface ChallengeDashboardProps {
   readonly initialBoards: readonly PracticeBoard[];
   /** 初期選択の土俵（`?menu=&variant=` の指定、無ければ先頭） */
   readonly initialBoard: PracticeBoard | undefined;
-  /** サーバーサイドでプリフェッチした初期チャレンジデータ（デフォルト期間・初期選択の土俵） */
+  /** 初期選択の期間（`?period=` の指定、無ければ今週） */
+  readonly initialPeriod: DatePeriod;
+  /** サーバーサイドでプリフェッチした初期チャレンジデータ（初期選択の期間・土俵） */
   readonly initialAttempts: {
     readonly current: readonly ChallengeAttempt[];
     readonly previous: readonly ChallengeAttempt[];
@@ -79,6 +85,7 @@ interface ChallengeDashboardProps {
 export function ChallengeDashboard({
   initialBoards,
   initialBoard,
+  initialPeriod,
   initialAttempts,
 }: ChallengeDashboardProps) {
   const locale = useLocale();
@@ -101,6 +108,7 @@ export function ChallengeDashboard({
   } = useDashboardData({
     initialBoards,
     initialBoard,
+    initialPeriod,
     initialAttempts,
     locale,
   });
@@ -188,17 +196,36 @@ export function ChallengeDashboard({
         ))}
       </select>
 
-      <select
-        value={selectedBoard ? practiceBoardKey(selectedBoard) : ""}
-        onChange={handleBoardChange}
-        className={`block w-full sm:w-64 ${selectClassName}`}
-      >
-        {boardOptions.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      {/* 選んだ練習のアイコンを select の頭に置き、下の数字がどの練習の
+          ものかを絵でも示す。<option> は絵を持てないので、選択に合わせて
+          タイルの絵を替える。タイルは select の行に収まる 36px で、
+          スケルトンが取っている行の高さを変えない。淡緑の補助面に濃い緑の
+          絵 — 緑の塗りは押して始めるボタンの記号なので、選択の部品には
+          使わない */}
+      <div className="flex w-full items-center gap-2 sm:w-64">
+        {selectedBoard && (
+          <span
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-brand-subtle-foreground"
+            data-testid="my-record-board-icon"
+          >
+            <PracticeIcon
+              menuType={selectedBoard.menuType}
+              className="size-[22px]"
+            />
+          </span>
+        )}
+        <select
+          value={selectedBoard ? practiceBoardKey(selectedBoard) : ""}
+          onChange={handleBoardChange}
+          className={`block min-w-0 flex-1 ${selectClassName}`}
+        >
+          {boardOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {isLoading ? (
         <DashboardContentSkeleton />

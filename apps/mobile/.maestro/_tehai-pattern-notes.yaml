@@ -1,0 +1,75 @@
+# 手牌パターンの注意書きを、答え合わせの末尾の入口から開くところまで見る部品。
+# Pro（bob。回数制限なし）でログインして LINK の盤面を開き、REVEAL（「わからない」）で
+# 正解を開いては NEXT（「次の問題へ」）で送り、入口（TITLE と形の名前の 1 行。既定で閉じる）が
+# 出た問題で止めて、押して説明の面を開く。ゲストは 1 日 1 問で止まり、当たる問題まで送れない。
+# 注意書きは間違えやすい形に当たる問題（およそ 4〜6 問に 1 問）にだけ出る。
+# 回答中の盤面には入口が出ないことも、最初の問題で見る。
+# 撮る画面は <SHOT>-closed と <SHOT>。文言（HOME・REVEAL・NEXT・TITLE）は端末の言語のものを渡す
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: ${HOME}
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: ${HOME}
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: ${LINK}
+# パスワードの保存を尋ねるシートは、ログインの部品が一度閉じたあと、盤面を開いてから
+# もう一度出ることがある（2026-12 に iOS 27 で確かめた）。出たら閉じる
+- tapOn:
+    text: "Not Now|今はしない"
+    optional: true
+- scrollUntilVisible:
+    element: ${REVEAL}
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible:
+    id: "tehai-pattern-notes"
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "tehai-pattern-notes"
+    commands:
+      - tapOn:
+          text: ${NEXT}
+          optional: true
+      - scrollUntilVisible:
+          element: ${REVEAL}
+          direction: DOWN
+      - tapOn: ${REVEAL}
+      - waitForAnimationToEnd
+      # 入口は答え合わせの末尾にあるので、画面の外にあれば下へ送って探す
+      - scrollUntilVisible:
+          element:
+            id: "tehai-pattern-notes"
+          direction: DOWN
+          timeout: 3000
+          optional: true
+- assertVisible:
+    id: "tehai-pattern-notes"
+# 入口は押せる 1 行なので、見出しと形の名前が 1 つの文言にまとまって読まれる
+- assertVisible: ${TITLE + ".*"}
+# 既定では閉じている
+- assertNotVisible:
+    id: "tehai-pattern-notes-panel"
+- takeScreenshot: ${SHOT + "-closed"}
+- tapOn:
+    id: "tehai-pattern-notes"
+- scrollUntilVisible:
+    element:
+      id: "tehai-pattern-notes-panel"
+    direction: DOWN
+- takeScreenshot: ${SHOT}

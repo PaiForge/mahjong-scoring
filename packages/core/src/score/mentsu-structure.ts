@@ -7,6 +7,7 @@ import {
   type CompletedMentsu,
   type Fu,
   type HaiKindId,
+  type MachiType,
   type MentsuHouraStructure,
   type Payment,
   type RankedScoreResult,
@@ -105,6 +106,12 @@ export interface MentsuBreakdownCandidate {
   /** 総翻数（役 + ドラ） */
   readonly han: number;
   readonly fu: Fu;
+  /** この解釈の待ちの形。総符から逆算しない */
+  readonly machiType: MachiType | undefined;
+  /** この解釈の待ち符（丸め前）。総符が同じ候補でも異なりうる */
+  readonly machiFu: number;
+  /** 採点に採用された解釈か。同点の isBest と違い、高々 1 つ */
+  readonly isSelected: boolean;
   readonly payment: Payment;
   /** 成立した役と翻数（ドラを含まない） */
   readonly yakuResult: YakuResult;
@@ -324,6 +331,9 @@ export function resolveMentsuBreakdowns(
         breakdown: toBreakdown(structure, context.isTsumo),
         han: score.han,
         fu: score.fu,
+        machiType: result.detail.machiType,
+        machiFu: result.detail.fuResult.details.machi,
+        isSelected: result === best,
         payment: score.payment,
         yakuResult: result.detail.yakuResult,
         isBest: isSamePayment(score, bestScore),

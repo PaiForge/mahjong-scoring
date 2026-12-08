@@ -8,6 +8,7 @@ import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "../../../board/tehai-pattern-notes";
 import { Screen } from "../../../components/screen";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { QuestionDisplay } from "../../components/question-display";
@@ -185,6 +186,9 @@ function AgariScoreBoardInner({
                       exactHan={exactHan}
                       requireFuForMangan={requireFuForMangan}
                     />
+                    {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を
+                        添える（web と同じ） */}
+                    <AgariTehaiPatternNotes question={currentQuestion} />
                   </View>
                 </View>
               ) : (

@@ -19,6 +19,7 @@ import { NoYakuResultDisplay } from "./no-yaku-result-display";
 import { PANEL_BORDER, WaitCellTabs } from "./wait-cell-tabs";
 import type { TenpaiScoreResultProps } from "@mahjong-scoring/features/practice/tenpai-score/result-props";
 import { LocaleHai } from "../../../components/locale-hai";
+import { TenpaiTehaiPatternNotes } from "../../../board/tehai-pattern-notes";
 
 /**
  * 判定の印を付けた牌 1 枚
@@ -198,6 +199,9 @@ export function TenpaiScoreResult({
           </View>
         </View>
       </View>
+
+      {/* 待ちの間で役の有無・ロンの可否が割れる形だけ、末尾に閉じた入口を添える（web と同じ） */}
+      <TenpaiTehaiPatternNotes question={question} />
     </View>
   );
 }

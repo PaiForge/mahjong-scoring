@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { formatJstDateTime } from "@mahjong-scoring/features/jst";
+import { formatJstDateTimeWithZone } from "@mahjong-scoring/features/jst";
 import { notificationHref } from "@mahjong-scoring/features/notifications/link";
 import {
   buildNotificationDetail,
@@ -73,7 +73,10 @@ export function NotificationRow({
   );
   const text = t(`messages.${message.key}`, message.values);
   // 日時は JST のまま、表記だけアプリの言語に合わせる
-  const date = formatJstDateTime(new Date(notification.createdAt), locale);
+  const date = formatJstDateTimeWithZone(
+    new Date(notification.createdAt),
+    locale,
+  );
   // 読み上げの区切りは言語に依る（日本語「、」・英語「, 」）
   const separator = tCommon("listSeparator");
   const href = notificationHref(notification.type);

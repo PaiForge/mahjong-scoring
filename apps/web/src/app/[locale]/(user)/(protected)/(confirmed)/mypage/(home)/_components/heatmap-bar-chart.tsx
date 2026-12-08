@@ -19,6 +19,9 @@ interface HeatmapBarChartProps {
 /**
  * モバイル向けの直近7日間 EXP バーチャート
  * ヒートマップバーチャート
+ *
+ * アプリのマイページと同じ形: 日ごとの数字は棒の上に出さず（見出しの合計と
+ * 棒の読み上げが持つ）、日を選ぶと他の棒を淡くする。
  */
 export function HeatmapBarChart({
   layout,
@@ -41,14 +44,17 @@ export function HeatmapBarChart({
       {layout.recentDays.map((dateStr) => {
         const amount = daily[dateStr] ?? 0;
         const ratio = maxAmount > 0 ? amount / maxAmount : 0;
+        // 日付の行（text-xs = 16px）と gap（4px）を除いた高さが棒の面
         const barHeight =
           amount > 0
             ? Math.max(
                 BAR_CHART_MIN_HEIGHT_PX,
-                Math.round(ratio * (BAR_CHART_HEIGHT_PX - 24)),
+                Math.round(ratio * (BAR_CHART_HEIGHT_PX - 20)),
               )
             : BAR_CHART_MIN_HEIGHT_PX;
         const isSelected = dateStr === selectedDate;
+        const muted =
+          amount === 0 || (selectedDate !== undefined && !isSelected);
         const dateLabel = formatJstDayKeyMonthDay(dateStr, locale);
 
         return (
@@ -56,18 +62,23 @@ export function HeatmapBarChart({
             key={dateStr}
             className="flex flex-1 flex-col items-center gap-1"
           >
-            <span className="text-xs text-surface-500">{amount}</span>
             <button
               type="button"
               aria-label={t("cellAriaLabel", { date: dateStr, amount })}
               aria-selected={isSelected}
-              className={`w-full rounded-t bg-primary-600 cursor-pointer ${
-                isSelected ? "ring-2 ring-surface-900" : ""
+              className={`w-full cursor-pointer rounded-t-md ${
+                muted ? "bg-surface-200" : "bg-primary-600"
               }`}
               style={{ height: `${barHeight}px` }}
               onClick={() => onCellClick(dateStr)}
             />
-            <span className="text-xs text-surface-500">{dateLabel}</span>
+            <span
+              className={`text-xs tabular-nums ${
+                isSelected ? "font-bold text-foreground" : "text-surface-500"
+              }`}
+            >
+              {dateLabel}
+            </span>
           </div>
         );
       })}

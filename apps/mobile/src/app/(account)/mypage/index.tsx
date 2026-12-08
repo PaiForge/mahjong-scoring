@@ -21,11 +21,11 @@ import {
   TrophyIcon,
   UserIcon,
 } from "../../../components/icons/icons";
+import { IconTile, iconTileForeground } from "../../../components/icon-tile";
 import { LinkRow, LinkRowList } from "../../../components/link-row";
 import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { useAuth } from "../../../auth/use-auth";
-import { colors } from "../../../lib/theme";
 import { DeletionNoticePanel } from "../../../mypage/account-section";
 import { ActivityChart } from "../../../mypage/activity-chart";
 import { ProfileHeading } from "../../../mypage/profile-heading";
@@ -41,6 +41,7 @@ import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
 import { SiteLinksSection } from "../../../mypage/site-links-section";
 import { LanguageSettingsRow } from "../../../mypage/language-settings-row";
+import { AppVersionFooter } from "../../../mypage/app-version-footer";
 import { usePullToRefresh } from "../../../components/screen-refresh";
 
 /**
@@ -80,6 +81,8 @@ import { usePullToRefresh } from "../../../components/screen-refresh";
  * - 末尾に「その他」（利用規約・プライバシーポリシー等の web のページ）を、
  *   ゲストにもログイン中の人にも出す。web のフッターに当たる場所がアプリには
  *   無く、マイページがその役を兼ねる（設定には置かない。理由は `SiteLinksSection`）
+ * - 最後にアプリの版とビルド番号（iOS）を小さく出す。TestFlight のビルドと
+ *   ストアのビルドのどちらを入れているかを利用者が確かめるため（`AppVersionFooter`）
  * - ゲストとユーザー名を決めていない人にも開く。web はこの段階でマイページを
  *   開かせないが、アプリはホームのヘッダーから誰でも押せる入口を置くので、
  *   記録の案内（ホームと同じ `RecordCtaCard`）を出してログイン・登録・
@@ -119,6 +122,7 @@ export default function MypageScreen() {
       <AccountEntries />
       <LanguageSettingsRow />
       <SiteLinksSection />
+      <AppVersionFooter />
     </Screen>
   );
 }
@@ -217,14 +221,22 @@ function MypageMenu({
         testID="mypage-menu-challenges"
         title={t("cards.challenges.title")}
         description={t("cards.challenges.summary")}
-        leading={<ChartIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="brand">
+            <ChartIcon size={20} color={iconTileForeground.brand} />
+          </IconTile>
+        }
         onPress={() => router.push(MY_RECORD_PATH)}
       />
       <LinkRow
         testID="mypage-menu-ranks"
         title={t("cards.ranks.title")}
         description={t("cards.ranks.summary")}
-        leading={<TrophyIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <TrophyIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(LEADERBOARD_PATH)}
       />
       {IAP_AVAILABLE && (
@@ -232,7 +244,11 @@ function MypageMenu({
           testID="mypage-menu-plan"
           title={t("cards.plan.title")}
           description={t("cards.plan.summary")}
-          leading={<StarIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <StarIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
         />
       )}
@@ -259,7 +275,11 @@ function NotificationsRow({
       testID="mypage-menu-notifications"
       title={t("cards.notifications.title")}
       description={t("cards.notifications.summary")}
-      leading={<BellIcon size={22} color={colors.surface600} />}
+      leading={
+        <IconTile tone="neutral">
+          <BellIcon size={20} color={iconTileForeground.neutral} />
+        </IconTile>
+      }
       trailing={
         unreadCount > 0 ? <UnreadCountBadge count={unreadCount} /> : undefined
       }
@@ -292,14 +312,22 @@ function AccountEntries() {
         <LinkRow
           testID="mypage-menu-account"
           title={tMypage("cards.account.title")}
-          leading={<UserIcon size={22} color={colors.surface600} />}
+          leading={
+            <IconTile tone="neutral">
+              <UserIcon size={20} color={iconTileForeground.neutral} />
+            </IconTile>
+          }
           onPress={() => router.push(MYPAGE_ACCOUNT_PATH)}
         />
       )}
       <LinkRow
         testID="mypage-menu-settings"
         title={t("settings")}
-        leading={<SettingsIcon size={22} color={colors.surface600} />}
+        leading={
+          <IconTile tone="neutral">
+            <SettingsIcon size={20} color={iconTileForeground.neutral} />
+          </IconTile>
+        }
         onPress={() => router.push(PREFERENCES_PATH)}
       />
     </LinkRowList>

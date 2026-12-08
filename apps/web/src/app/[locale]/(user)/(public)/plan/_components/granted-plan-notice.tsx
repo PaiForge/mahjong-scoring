@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { formatJstDateLong } from "@mahjong-scoring/features/jst";
+import { formatJstDeadline } from "@mahjong-scoring/features/jst";
 
 import { useViewerPlan } from "./viewer-plan-provider";
 
@@ -37,7 +37,7 @@ export function GrantedPlanNotice({
     <p className="rounded-panel bg-brand-subtle px-4 py-3 text-sm leading-relaxed">
       {until
         ? t("offers.grantedNotice", {
-            until: formatJstDateLong(new Date(until), locale),
+            until: formatJstDeadline(new Date(until), locale),
           })
         : t("offers.grantedNoticeIndefinite")}
     </p>

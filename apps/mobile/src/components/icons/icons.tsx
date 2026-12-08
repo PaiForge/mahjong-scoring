@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import type { ColorValue } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+import {
+  PRACTICE_ICON_DASH,
+  PRACTICE_ICONS,
+} from "@mahjong-scoring/features/practice/practice-icon";
+import type { PracticeIconShape } from "@mahjong-scoring/features/practice/practice-icon";
+import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
 
 import { colors } from "../../lib/theme";
 import { SymbolIcon } from "./symbol-icon";
@@ -556,6 +562,66 @@ export function ClockIcon(props: IconProps) {
   return (
     <Outline {...props}>
       <Path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2" />
+    </Outline>
+  );
+}
+
+function PracticeIconShapeView({
+  shape,
+  color,
+}: {
+  readonly shape: PracticeIconShape;
+  readonly color: ColorValue;
+}) {
+  switch (shape.type) {
+    case "rect":
+      return (
+        <Rect
+          x={shape.x}
+          y={shape.y}
+          width={shape.width}
+          height={shape.height}
+          rx={shape.rx}
+          strokeDasharray={shape.dashed ? PRACTICE_ICON_DASH : undefined}
+          fill={shape.filled ? color : "none"}
+          stroke={shape.filled ? "none" : color}
+        />
+      );
+    case "dot":
+      return (
+        <Circle
+          cx={shape.cx}
+          cy={shape.cy}
+          r={shape.r}
+          fill={color}
+          stroke="none"
+        />
+      );
+    case "path":
+      return <Path d={shape.d} />;
+  }
+}
+
+/**
+ * 練習アイコン（web の `icons/PracticeIcon` と同じ図形）
+ *
+ * 図形は web と共有する `PRACTICE_ICONS`（`@mahjong-scoring/features`）。OS の記号
+ * （SF Symbols）には寄せない — 練習ごとの絵は OS に無く、web と同じ絵で練習を
+ * 見分けさせるため。昇級試験は帯（`BeltIcon`）。
+ */
+export function PracticeIcon({
+  menuType,
+  ...props
+}: IconProps & { readonly menuType: PracticeMenuType }) {
+  const icon = PRACTICE_ICONS[menuType];
+  if (icon.kind === "belt") return <BeltIcon {...props} />;
+  const color = props.color ?? colors.surface700;
+  return (
+    <Outline {...props}>
+      {icon.shapes.map((shape, index) => (
+        // 図形の並びは固定のデータなので添字をキーにしてよい
+        <PracticeIconShapeView key={index} shape={shape} color={color} />
+      ))}
     </Outline>
   );
 }

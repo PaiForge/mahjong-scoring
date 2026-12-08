@@ -19,6 +19,10 @@ import {
   getPeriodRange,
   getPreviousPeriodRange,
 } from "@mahjong-scoring/features/my-record/period";
+import {
+  isDatePeriod,
+  type DatePeriod,
+} from "@mahjong-scoring/features/my-record/types";
 import { fetchAvailableBoards, fetchChallengeAttempts } from "../_lib/queries";
 import {
   resolveRequestedBoard,
@@ -36,8 +40,6 @@ export async function generateMetadata({
   const locale = await prepareRouteLocale(params, "/mypage/challenges");
   return createPrivateMetadata("mypage.challenges", "pageTitle", { locale });
 }
-
-const DEFAULT_PERIOD = "thisWeek" as const;
 
 interface ChallengesPageProps {
   readonly searchParams: Promise<
@@ -59,6 +61,11 @@ export default async function ChallengesPage({
 
   // サーバーサイドで初期データをプリフェッチし、クライアントの初回 useEffect を省略する
   const availableBoards = await fetchAvailableBoards(user.id);
+  const query = await searchParams;
+  // `?period=` の指定（マイページのアクティビティの内訳の行）。無い・不正なら今週
+  const initialPeriod: DatePeriod = isDatePeriod(query.period)
+    ? query.period
+    : "thisWeek";
 
   // `?menu=&variant=` の指定を初期選択にする。記録の無い土俵・未知の値は
   // 既定に落とす（空のダッシュボードを開かせない）
@@ -66,7 +73,7 @@ export default async function ChallengesPage({
   // 食い違うと、初回描画だけ別の土俵のデータが出るため同じ値を両方に渡す
   const initialBoard = selectRecordBoard(
     availableBoards,
-    resolveRequestedBoard(await searchParams),
+    resolveRequestedBoard(query),
   );
 
   let initialAttempts: {
@@ -76,8 +83,8 @@ export default async function ChallengesPage({
 
   if (initialBoard) {
     const now = new Date();
-    const currentRange = getPeriodRange(DEFAULT_PERIOD, now);
-    const previousRange = getPreviousPeriodRange(DEFAULT_PERIOD, now);
+    const currentRange = getPeriodRange(initialPeriod, now);
+    const previousRange = getPreviousPeriodRange(initialPeriod, now);
     initialAttempts = await fetchChallengeAttempts(
       user.id,
       initialBoard,
@@ -93,6 +100,7 @@ export default async function ChallengesPage({
       <ChallengeDashboard
         initialBoards={availableBoards}
         initialBoard={initialBoard}
+        initialPeriod={initialPeriod}
         initialAttempts={initialAttempts}
       />
     </MypageSubpageLayout>

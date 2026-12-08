@@ -54,7 +54,7 @@ describe("NotificationItem", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("/mypage/plan");
   });
 
-  it("英語のページでは日時を英語の書式（時刻は JST）にし、英語のプラン状況へ張る", () => {
+  it("英語のページでは日時を英語の書式（時刻は JST で「JST」を添える）にし、英語のプラン状況へ張る", () => {
     locale.current = "en";
     render(
       <ul>
@@ -63,7 +63,7 @@ describe("NotificationItem", () => {
     );
 
     // ICU の版によって PM の前が狭い空白（U+202F）になるので \s で受ける
-    expect(screen.getByText(/^Oct 1, 2026, 12:00\sPM$/)).toBeDefined();
+    expect(screen.getByText(/^Oct 1, 2026, 12:00\sPM JST$/)).toBeDefined();
     expect(screen.getByRole("link").getAttribute("href")).toBe(
       "/en/mypage/plan",
     );

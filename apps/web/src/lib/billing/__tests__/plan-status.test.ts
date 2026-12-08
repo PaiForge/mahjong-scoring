@@ -467,10 +467,13 @@ describe("formatPlanDate", () => {
     expect(formatPlanDate(date)).toBe(formatPlanDate(date, "ja"));
   });
 
-  it("英語は en-US の長い日付で、日付は JST で切る", () => {
-    expect(formatPlanDate(new Date("2026-10-20T15:00:00Z"), "en")).toBe(
-      "October 21, 2026",
-    );
+  it("英語は en-US の長い日付に JST の時刻と「JST」を添える（日付は JST で切る）", () => {
+    expect(
+      formatPlanDate(new Date("2026-10-20T15:00:00Z"), "en").replace(
+        /\s/gu,
+        " ",
+      ),
+    ).toBe("October 21, 2026 at 12:00 AM JST");
   });
 });
 

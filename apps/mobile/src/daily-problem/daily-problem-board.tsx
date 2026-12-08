@@ -29,6 +29,7 @@ import { APP_VERSION } from "../app-version/app-version";
 import { useAuth } from "../auth/use-auth";
 import { BoardBleedProvider } from "../board/board-bleed";
 import { TehaiMentsuBreakdown } from "../board/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "../board/tehai-pattern-notes";
 import { LoadFailed, LoadingIndicator } from "../components/load-state";
 import { Screen, type ScreenHandle } from "../components/screen";
 import { usePullToRefresh } from "../components/screen-refresh";
@@ -357,6 +358,9 @@ function DailyProblemBoard({
                 result={attempt.result}
                 {...mode}
               />
+              {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を添える
+                  （和了形の点数計算と同じ） */}
+              <AgariTehaiPatternNotes question={question} />
             </View>
           ) : !ready ? (
             <LoadingIndicator />

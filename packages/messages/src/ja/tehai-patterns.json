@@ -1,0 +1,55 @@
+{
+  "title": "この形の注意点",
+  "tsumo": "ツモ",
+  "ron": "ロン",
+  "patterns": {
+    "machi-nijuu-kaishaku": {
+      "name": "待ちの取り方で符が変わる形",
+      "summary": "和了牌をどの[[mentsu|面子]]・[[jantou|雀頭]]に入れるかで[[machi|待ち]]の形が変わり、待ち符も変わります。点数が高くなる取り方で数えます。"
+    },
+    "pinfu-kuzure": {
+      "name": "平和にならない順子手",
+      "summary": "4 面子がすべて[[shuntsu|順子]]でも、雀頭が[[yakuhai|役牌]]のときと、待ちが[[ryanmen|両面]]でないときは[[pinfu|平和]]が付きません。雀頭と待ちの[[fu|符]]を数えます。"
+    },
+    "kui-pinfu": {
+      "name": "食い平和形",
+      "summary": "[[furo|鳴いた]]手で、面子・雀頭・待ちのどれにも[[fu|符]]が付かない形のロンです。20 符のままにせず、30 符で数えます。"
+    },
+    "ron-minkou": {
+      "name": "ロンで明刻になる形",
+      "summary": "ロンで 3 枚目がそろった[[koutsu|刻子]]は、手の内にあっても[[minkou|明刻]]として数えます。符は[[ankou|暗刻]]の半分で、三暗刻・四暗刻の暗刻にも数えません。"
+    },
+    "shuntsu-koutsu-yomikae": {
+      "name": "順子にも刻子にも取れる形",
+      "summary": "同じ牌を[[koutsu|刻子]]に使う取り方と、[[shuntsu|順子]]や[[jantou|雀頭]]に使う取り方があります。取り方で役と符が変わるので、点数が高くなる取り方で数えます。"
+    },
+    "chiitoitsu-ryanpeikou": {
+      "name": "七対子にも取れる二盃口",
+      "summary": "[[toitsu|対子]] 7 組の形ですが、順子 4 つと雀頭にも取れます。[[chiitoitsu|七対子]]ではなく、点数が高くなる二盃口で数えます。"
+    },
+    "kata-iipeikou": {
+      "name": "片方だけ一盃口",
+      "summary": "[[machi|待ち]]によって一盃口が付くかどうかが変わります。",
+      "present": "一盃口が付く",
+      "absent": "一盃口が付かない"
+    },
+    "kata-tanyao": {
+      "name": "片方だけ断么九",
+      "summary": "[[machi|待ち]]によって断么九が付くかどうかが変わります。",
+      "present": "断么九が付く",
+      "absent": "断么九が付かない"
+    },
+    "takame-sanshoku-ittsu": {
+      "name": "{yaku, select, sanshoku {高め三色} ittsu {高め一通} other {高め三色・高め一通}}",
+      "summary": "[[machi|待ち]]によって{yaku, select, sanshoku {三色同順} ittsu {一気通貫} other {三色同順・一気通貫}}が付くかどうかが変わります。点数が高くなる待ちを高め、低くなる待ちを安めと呼びます。",
+      "present": "{yaku, select, sanshoku {三色同順} other {一気通貫}}が付く",
+      "absent": "{yaku, select, sanshoku {三色同順} other {一気通貫}}が付かない"
+    },
+    "kata-agari": {
+      "name": "片和了り",
+      "summary": "[[yaku|役]]が付かない[[machi|待ち]]があり、その牌では[[ron|ロン]]できません。[[tsumo|ツモ]]なら和了れます。",
+      "present": "ロンできる",
+      "absent": "ロンできない"
+    }
+  }
+}

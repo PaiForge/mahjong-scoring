@@ -52,7 +52,6 @@ import {
   practiceProblemFacetSets,
   practiceProblemFacets,
   practiceProblems,
-  type PracticeProblem,
 } from "../db/schema";
 
 import { archivePracticeProblem, ensurePracticeProblem } from "./archive";
@@ -60,37 +59,13 @@ import { countProblemFacetCoverage, fillMissingProblemFacets } from "./facets";
 import {
   clearPracticeProblemsTestDb,
   closePracticeProblemsTestDb,
+  insertPracticeProblem,
   practiceProblemsTestDb,
   setupPracticeProblemsTestDb,
 } from "./test-database";
 import { meldedAgariRequest, riichiTenpaiRequest } from "./test-requests";
 
 const url = process.env.BILLING_TEST_DATABASE_URL;
-
-let sequence = 0;
-
-/** 保存の入口を通さずに盤面を 1 行入れる（属性の行は無い） */
-async function insertProblem(
-  kind: "agari-score" | "tenpai-score",
-  payload: PracticeProblem["payload"],
-): Promise<string> {
-  sequence += 1;
-  const [row] = await practiceProblemsTestDb()
-    .insert(practiceProblems)
-    .values({
-      kind,
-      schemaVersion: 1,
-      identityVersion: 1,
-      contentHash: sequence.toString(16).padStart(64, "0"),
-      payload,
-      source: "web",
-      // 古い順に読むことを確かめるため、入れた順に 1 秒ずつずらす
-      createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, sequence)),
-    })
-    .returning({ id: practiceProblems.id });
-  if (!row) throw new Error("Missing fixture");
-  return row.id;
-}
 
 function facetSets() {
   return practiceProblemsTestDb()
@@ -120,8 +95,11 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("和了形は親 1 行と子 1 行、聴牌形は待ち × ツモ/ロンの子の行を、この版で書く", async () => {
-    const agari = await insertProblem("agari-score", eligibleAgariPayload());
-    const tenpai = await insertProblem(
+    const agari = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
+    const tenpai = await insertPracticeProblem(
       "tenpai-score",
       noYakuRonTenpaiPayload(),
     );
@@ -190,7 +168,10 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("何度呼んでも行は増えず、2 回目は何も計算しない", async () => {
-    const id = await insertProblem("tenpai-score", riichiTenpaiPayload());
+    const id = await insertPracticeProblem(
+      "tenpai-score",
+      riichiTenpaiPayload(),
+    );
     await fillMissingProblemFacets();
     const before = [await facetSets(), await facetRows(id)];
 
@@ -205,7 +186,7 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("標準ルールで組み立てられない盤面は、理由を持つ failed の親だけを書き、埋め直さない", async () => {
-    const id = await insertProblem("agari-score", noYakuAgariPayload());
+    const id = await insertPracticeProblem("agari-score", noYakuAgariPayload());
 
     expect(await fillMissingProblemFacets()).toMatchObject({
       computed: 0,
@@ -225,12 +206,15 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("上限までを古い順に計算し、残りを未計算として数える。次の実行が続きを埋める", async () => {
-    const first = await insertProblem("agari-score", eligibleAgariPayload());
-    const second = await insertProblem(
+    const first = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
+    const second = await insertPracticeProblem(
       "agari-score",
       otherEligibleAgariPayload(),
     );
-    const third = await insertProblem(
+    const third = await insertPracticeProblem(
       "agari-score",
       kiriageBoundaryAgariPayload(),
     );
@@ -255,7 +239,7 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("時間の上限を過ぎたら、読んだ問題が残っていても計算せずに終える", async () => {
-    await insertProblem("agari-score", eligibleAgariPayload());
+    await insertPracticeProblem("agari-score", eligibleAgariPayload());
 
     expect(await fillMissingProblemFacets({ budgetMs: 0 })).toMatchObject({
       computed: 0,
@@ -266,8 +250,11 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("問題を指定すると、その問題だけを計算する（空の指定は何もしない）", async () => {
-    const target = await insertProblem("agari-score", eligibleAgariPayload());
-    await insertProblem("agari-score", otherEligibleAgariPayload());
+    const target = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
+    await insertPracticeProblem("agari-score", otherEligibleAgariPayload());
 
     expect(await fillMissingProblemFacets({ problemIds: [] })).toMatchObject({
       computed: 0,
@@ -281,7 +268,10 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("別の版の行は計算済みに数えず、この版の行を別に書く", async () => {
-    const id = await insertProblem("agari-score", eligibleAgariPayload());
+    const id = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
     const otherVersion = SCORING_VERSION + 1;
     await practiceProblemsTestDb().insert(practiceProblemFacetSets).values({
       problemId: id,
@@ -308,8 +298,11 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
   });
 
   it("子の行を書けなければ親の行も残さず、ほかの問題は計算を続ける", async () => {
-    const broken = await insertProblem("agari-score", eligibleAgariPayload());
-    const healthy = await insertProblem(
+    const broken = await insertPracticeProblem(
+      "agari-score",
+      eligibleAgariPayload(),
+    );
+    const healthy = await insertPracticeProblem(
       "agari-score",
       otherEligibleAgariPayload(),
     );
@@ -345,9 +338,9 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
 
   it("並行して呼んでも、同じ問題の行は 1 組だけになる", async () => {
     const ids = [
-      await insertProblem("agari-score", eligibleAgariPayload()),
-      await insertProblem("tenpai-score", riichiTenpaiPayload()),
-      await insertProblem("tenpai-score", noYakuRonTenpaiPayload()),
+      await insertPracticeProblem("agari-score", eligibleAgariPayload()),
+      await insertPracticeProblem("tenpai-score", riichiTenpaiPayload()),
+      await insertPracticeProblem("tenpai-score", noYakuRonTenpaiPayload()),
     ];
 
     const results = await Promise.all([

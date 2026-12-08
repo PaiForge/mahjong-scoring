@@ -13,6 +13,64 @@ import {
   resolveMentsuBreakdowns,
 } from "./mentsu-structure";
 import { tehaiOf } from "../test-utils/tehai";
+import { agariTehai } from "../test/tehai";
+
+describe("採点候補の待ちと採用位置", () => {
+  it("総符と支払いが同じでも待ち符の差と採用解釈を保持する", () => {
+    const candidates = resolveMentsuBreakdowns(
+      agariTehai("23444m567p678s222z"),
+      {
+        isTsumo: false,
+        bakaze: HaiKind.Ton,
+        jikaze: HaiKind.Nan,
+        agariHai: HaiKind.ManZu4,
+      },
+    );
+    expect(
+      candidates.map(({ fu, machiType, machiFu, isSelected, isBest }) => ({
+        fu,
+        machiType,
+        machiFu,
+        isSelected,
+        isBest,
+      })),
+    ).toEqual([
+      {
+        fu: 40,
+        machiType: "Tanki",
+        machiFu: 2,
+        isSelected: true,
+        isBest: true,
+      },
+      {
+        fu: 40,
+        machiType: "Ryanmen",
+        machiFu: 0,
+        isSelected: false,
+        isBest: true,
+      },
+    ]);
+  });
+
+  it("役なしの辺張解釈を候補に含めない", () => {
+    const candidates = resolveMentsuBreakdowns(
+      agariTehai("123345m456p678s88p"),
+      {
+        isTsumo: false,
+        bakaze: HaiKind.Ton,
+        jikaze: HaiKind.Nan,
+        agariHai: HaiKind.ManZu3,
+      },
+    );
+    expect(
+      candidates.map(({ machiType, machiFu, isSelected }) => ({
+        machiType,
+        machiFu,
+        isSelected,
+      })),
+    ).toEqual([{ machiType: "Ryanmen", machiFu: 0, isSelected: true }]);
+  });
+});
 
 /** 副露なしの手牌を作る（面子ごとに書いた牌を、出題と同じく理牌する） */
 function makeTehai(closed: readonly HaiKindId[]): Tehai {

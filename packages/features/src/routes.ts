@@ -1,3 +1,4 @@
+import type { DatePeriod } from "./my-record/types";
 import type { RankSlug } from "./ranks/registry";
 import type { CurriculumChapterSlug } from "./curriculum/registry";
 import type { RankJourney } from "./journey/journey";
@@ -8,6 +9,7 @@ import {
   resolvePracticeVariant,
   type PracticeBoard,
   type PracticeMenuSlug,
+  type PracticeMenuType,
 } from "./practice-menu-types";
 
 /**
@@ -252,6 +254,23 @@ export function myRecordHref(board: PracticeBoard): string {
     menu: board.menuType,
     variant: board.variant,
   });
+  return `${MY_RECORD_PATH}?${params.toString()}`;
+}
+
+/**
+ * マイレコードを、ある練習と期間を選んだ状態で開くパス
+ * マイレコード練習パス
+ *
+ * マイページのアクティビティの内訳の行が使う。経験値は練習ごとにしか集計しない
+ * のでバリアントを持たず、土俵は練習の記録のある最初のものになる
+ * （`selectRecordBoard`）。`period` を省くとマイレコードの既定（今週）で開く。
+ */
+export function myRecordPracticeHref(
+  menuType: PracticeMenuType,
+  period?: DatePeriod,
+): string {
+  const params = new URLSearchParams({ menu: menuType });
+  if (period !== undefined) params.set("period", period);
   return `${MY_RECORD_PATH}?${params.toString()}`;
 }
 

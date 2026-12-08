@@ -10,7 +10,7 @@ import {
   SkeletonText,
 } from "../components/skeleton";
 import { panelFrame } from "../lib/panel-styles";
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
 
 /** `ProfileHeading` のアバターの直径 */
 const AVATAR_SIZE = 64;
@@ -44,9 +44,7 @@ export function MypageSkeleton() {
       <ProfileHeadingSkeleton />
       <View style={styles.section}>
         <SectionTitle>{t("activityTitle")}</SectionTitle>
-        <ActivityChartSkeleton
-          placeholder={t("heatmap.detailPanelPlaceholder")}
-        />
+        <ActivityChartSkeleton />
       </View>
       <LinkRowsSkeleton
         rows={[
@@ -101,27 +99,33 @@ function ProfileHeadingSkeleton() {
 }
 
 /**
- * `ActivityChart`（7 日の棒・内訳の枠）。内訳の枠は選ぶ前の案内の文を見えない
- * 色で置き、折り返したときの高さを本物とそろえる
+ * `ActivityChart`（見出しの合計・7 日の棒・内訳）。内訳は 1 行分（内訳の無い
+ * 週の案内の行と同じ高さ）を置く
  */
-function ActivityChartSkeleton({
-  placeholder,
-}: {
-  readonly placeholder: string;
-}) {
+function ActivityChartSkeleton() {
   return (
-    <View style={styles.chart}>
+    <View style={[panelFrame, styles.chart]}>
+      <View>
+        <SkeletonText fontSize={13} lineHeight={18} width="30%" />
+        <SkeletonText
+          fontSize={28}
+          lineHeight={34}
+          fontWeight="700"
+          width="40%"
+        />
+      </View>
       <View style={styles.bars}>
         {Array.from({ length: ACTIVITY_DAYS }, (_, index) => (
           <View key={index} style={styles.column}>
-            <SkeletonText fontSize={12} width="40%" />
             <SkeletonBlock style={styles.bar} />
             <SkeletonText fontSize={12} width="70%" />
           </View>
         ))}
       </View>
-      <View style={[panelFrame, styles.detail]}>
-        <Text style={[styles.detailText, styles.hidden]}>{placeholder}</Text>
+      <Divider tone="panel" />
+      <View style={styles.breakdownRow}>
+        <SkeletonBlock style={styles.breakdownTile} />
+        <SkeletonText fontSize={15} fontWeight="600" width="50%" />
       </View>
     </View>
   );
@@ -206,9 +210,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 9999,
   },
-  // ActivityChart の container / bars / column / barArea / detail
+  // ActivityChart の card / bars / column / barArea / row
   chart: {
-    gap: 12,
+    padding: 16,
+    gap: 16,
   },
   bars: {
     flexDirection: "row",
@@ -218,20 +223,24 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     gap: 4,
+    minHeight: 44,
   },
   bar: {
     width: "100%",
     height: BAR_AREA_HEIGHT,
     borderRadius: 4,
   },
-  detail: {
-    padding: 16,
-    backgroundColor: colors.surface50,
-    borderRadius: radius.panel,
+  breakdownRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 44,
+    paddingVertical: 6,
   },
-  detailText: {
-    fontSize: 15,
-    lineHeight: 22,
+  breakdownTile: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
   },
   // LinkRow の row + rowFramed / side / body / description
   row: {
@@ -245,10 +254,10 @@ const styles = StyleSheet.create({
     minHeight: 20,
     justifyContent: "center",
   },
-  // 行の左の記号（22pt）と右の矢印（18pt）
+  // 行の左の記号の地（IconTile の 32pt）と右の矢印（18pt）
   icon: {
-    width: 22,
-    height: 22,
+    width: 32,
+    height: 32,
     borderRadius: radius.sm,
   },
   chevron: {

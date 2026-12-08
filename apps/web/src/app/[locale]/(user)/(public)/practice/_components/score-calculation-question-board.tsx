@@ -7,6 +7,7 @@ import { QuestionGeneratingPlaceholder } from "./question-generating-placeholder
 import { QuestionPrompt } from "./question-prompt";
 import { RevealedScoreQuestionAnswer } from "./revealed-score-answer";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "./tehai-pattern-notes";
 import { AnswerReviewPanel } from "./answer-review-panel";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
@@ -161,6 +162,8 @@ export function ScoreCalculationQuestionBoard({
               scoreTableFocus={scoreTableFocusOfQuestion(question)}
               surface="sunken"
             />
+            {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+            <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}
     </div>

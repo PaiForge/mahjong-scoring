@@ -12,6 +12,20 @@ import type { MobileAppPlatform } from "@mahjong-scoring/features/app-version/mo
 export const APP_VERSION: string | undefined = Constants.expoConfig?.version;
 
 /**
+ * iOS のビルド番号（バイナリの Info.plist の `CFBundleVersion`）
+ * アプリビルド番号
+ *
+ * `appVersionSource: "remote"` で EAS がビルドごとに上げる番号で、`app.json` には
+ * 無い。同じ版の TestFlight のビルドとストアのビルドを見分けるのに使う
+ * （App Store Connect のビルドの番号と同じ）。`Constants.expoConfig` ではなく
+ * ネイティブの値を読む — 埋め込まれた設定には EAS が上げた番号が載らない。
+ * Android と web 版では undefined（Android の `versionCode` は expo-constants では
+ * 非推奨で、扱うなら `expo-application` を足す）。
+ */
+export const APP_BUILD_NUMBER: string | undefined =
+  Constants.platform?.ios?.buildNumber ?? undefined;
+
+/**
  * このアプリの OS。画面確認用の web 版では undefined（最低バージョンを読まない）
  * アプリプラットフォーム
  */
