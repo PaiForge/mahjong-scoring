@@ -195,6 +195,7 @@ web3 = 30
 # 7. Site URL を本番 URL に設定 (Authentication > URL Configuration)
 # 8. Redirect URLs に本番 URL を追加
 # 9. "Allow manual linking" を有効化 (上の [auth] enable_manual_linking に相当。Sign In / Providers の User Signups)
+# 10. Email OTP Expiration を 900 秒に設定 (下の otp_expiry に相当。Email OTP Length は 6 のまま)
 #
 # Allow/disallow new user signups via email to your project.
 enable_signup = true
@@ -213,7 +214,8 @@ otp_length = 6
 # アプリの登録は確認コード（6 桁）を入力させるので、総当たりに対する守りが認証サーバーの
 # IP 単位の確認の回数（token_verifications）とこの期限だけになる。1 時間より短く 15 分に
 # する。メールのリンク（再設定・メールアドレスの変更）の期限にも効く。確認メールの文言
-# （scripts/email-templates/contents.ts の EMAIL_OTP_EXPIRY_MINUTES）と本番の Dashboard の
+# と確認コードの画面（packages/features/src/account/email-otp.ts の EMAIL_OTP_EXPIRY_MINUTES。
+# 食い違いは generate-email-templates.test.ts が落とす）と本番の Dashboard の
 # Email OTP Expiration も同じ値にする。
 otp_expiry = 900
 

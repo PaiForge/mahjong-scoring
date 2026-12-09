@@ -33,6 +33,9 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 - IP ベースのインメモリレートリミット（`src/lib/rate-limit-ip.ts`）+ Supabase サーバーサイド
   レートリミットの二重防御
 - アカウント列挙防止: サインインは汎用エラー、パスワードリセットは常に成功を返す
+- メールでの登録は web もアプリも `registerEmailAccount`（`src/lib/users/email-sign-up.ts`）だけが行う
+  （アドレス単位の上限・未確認の登録の作り直し。`auth.signUp` の直接呼び出しは lint が弾く）。
+  アプリはアプリ向け登録 API を通し、確認メールの 6 桁のコードを入力して終える
 - パスワードバリデーション: Zod スキーマ（`packages/features/src/account/password.ts`）で
   client/server・web/モバイルの両方で検証
 
@@ -42,7 +45,8 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 
 1. **Authentication > Providers > Email**: Email provider を有効化
 2. **Authentication > Settings**: "Confirm email" / "Secure password change" / "Double confirm email changes"
-   を有効化。Minimum password length: `6`。Password requirements: `letters_digits`
+   を有効化。Minimum password length: `6`。Password requirements: `letters_digits`。Email OTP Expiration: `900`
+   （確認コードの期限。`packages/features/src/account/email-otp.ts` と同じ値）
 3. **Authentication > URL Configuration**: Site URL を本番 URL に、Redirect URLs に本番 URL を追加
 
 ### 管理者ロールと開発用シード
