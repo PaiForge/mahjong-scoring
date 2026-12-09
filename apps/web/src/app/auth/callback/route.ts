@@ -1,5 +1,7 @@
 import { SETUP_USERNAME_PATH } from "@mahjong-scoring/features/routes";
-import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+
+import { NextRequest, NextResponse } from "next/server";
 
 import { resolvePublishedHref } from "@/i18n/navigation";
 import {
@@ -15,6 +17,12 @@ import { getProfileByUserId } from "@/lib/db/queries";
 import { buildSignInHref, sanitizeInternalRedirect } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
 import {
+  AFTER_SIGN_UP_MODE,
+  RESET_PASSWORD_MODE_PARAM,
+  SIGN_UP_REGISTRATION_COOKIE,
+  SIGN_UP_REGISTRATION_COOKIE_OPTIONS,
+} from "@/lib/users/sign-up-registration";
+import {
   LINK_RETURN_GOOGLE,
   LINK_RETURN_PARAM,
   accountPageHref,
@@ -26,7 +34,9 @@ import {
  * 6種類のコールバックを処理する:
  * 1. OAuth `code` — 認可コードをセッションに交換する（既存フロー）
  * 2. `code` + `type=recovery` — PKCE リカバリフロー、コード交換後パスワードリセットへ
- * 3. `token_hash` + `type=signup` — メール確認 OTP の検証（PKCE フロー）
+ * 3. `token_hash` + `type=signup` — メール確認 OTP の検証（PKCE フロー）。
+ *    確認したのが登録したブラウザでなければ、パスワードを置き換えて
+ *    パスワードを決める画面へ送る（{@link handleSignupOtp}）
  * 4. `token_hash` + `type=recovery` — パスワードリカバリ OTP の検証
  * 5. `token_hash` + `type=email_change` — メールアドレス変更の確認。変更前・変更後の
  *    2 通のリンクが両方ここへ来る。1 通目は認証サーバーがセッションを出さずに
@@ -244,24 +254,84 @@ async function handleLinkReturn(
   return redirectTo(ctx, accountPageHref("linkedGoogle"));
 }
 
-/** メール確認 OTP の検証（サインアップフロー） */
+/**
+ * 登録のパスワードの代わりに入れる、誰にも推測できないパスワード
+ *
+ * パスワードの規則（`letters_digits`）を必ず満たすよう、乱数の後ろに英字と
+ * 数字を足す（base64url の 43 文字が数字を含まない確率は 0 ではない）。
+ */
+function unguessablePassword(): string {
+  return `${randomBytes(32).toString("base64url")}aA1`;
+}
+
+/**
+ * メール確認 OTP の検証（サインアップフロー）
+ *
+ * 確認したのが登録したブラウザか（{@link SIGN_UP_REGISTRATION_COOKIE} の id と、
+ * 確認されたユーザーの id が一致するか）で行き先を分ける。
+ *
+ * - 一致する — 登録のパスワードのまま、ふつうのログインの着地へ
+ * - 一致しない・cookie が無い — 確認で得た **ユーザー自身のセッションで**
+ *   パスワードを推測できない値に置き換え、パスワードを決める画面へ送る。
+ *   同じアドレスに他人が後から登録し直していたとき、他人が入れたパスワードで
+ *   入れるアカウントにしないため（`sign-up-registration.ts`）。ユーザーの
+ *   セッションで変えると、そのセッションは残り、他のセッションは失効する。
+ *   Admin API で変えるとこのセッションまで失効する
+ * - 置き換えに失敗した — ログイン状態を残さずに認証の失敗へ。確認だけは済んで
+ *   いるので、本人はパスワードの再設定から入り直せる
+ *
+ * @param registeredUserId - このブラウザが登録したユーザーの id（cookie の値）
+ */
 async function handleSignupOtp(
   supabase: Awaited<ReturnType<typeof createClient>>,
   tokenHash: string,
   ctx: CallbackContext,
   safeNext: string,
+  registeredUserId: string | undefined,
 ): Promise<NextResponse> {
   const { error, data } = await supabase.auth.verifyOtp({
     token_hash: tokenHash,
     type: "signup",
   });
   if (!error && data.session) {
-    return handleSuccessfulAuth(data.session.user.id, ctx, safeNext);
+    const userId = data.session.user.id;
+    if (registeredUserId === userId) {
+      return handleSuccessfulAuth(userId, ctx, safeNext);
+    }
+    const replaced = await supabase.auth.updateUser({
+      password: unguessablePassword(),
+    });
+    if (replaced.error) {
+      logExternalError(
+        "auth/callback",
+        "failed to replace the password of a sign-up confirmed elsewhere",
+        replaced.error,
+      );
+      await supabase.auth.signOut();
+      return redirectToAuthError(ctx);
+    }
+    logActivityEvent({ userId, action: "login" });
+    return redirectTo(
+      ctx,
+      `/reset-password?${RESET_PASSWORD_MODE_PARAM}=${AFTER_SIGN_UP_MODE}`,
+    );
   }
   if (error && isUnavailable("verifyOtp(signup)", error)) {
     return redirectToAuthUnavailable(ctx);
   }
   return redirectToAuthError(ctx);
+}
+
+/**
+ * 登録したブラウザの印（{@link SIGN_UP_REGISTRATION_COOKIE}）を消す。確認の
+ * 成否に関わらず、確認のリンクを 1 度処理したら要らない
+ */
+function clearSignUpRegistration(response: NextResponse): NextResponse {
+  response.cookies.set(SIGN_UP_REGISTRATION_COOKIE, "", {
+    ...SIGN_UP_REGISTRATION_COOKIE_OPTIONS,
+    maxAge: 0,
+  });
+  return response;
 }
 
 /** パスワードリカバリ OTP の検証 */
@@ -329,7 +399,18 @@ export async function GET(request: Request) {
     return handleEmailChangeOtp(supabase, tokenHash, ctx);
   }
   if (tokenHash && type === "signup") {
-    return handleSignupOtp(supabase, tokenHash, ctx, safeNext);
+    const registeredUserId = new NextRequest(request).cookies.get(
+      SIGN_UP_REGISTRATION_COOKIE,
+    )?.value;
+    return clearSignUpRegistration(
+      await handleSignupOtp(
+        supabase,
+        tokenHash,
+        ctx,
+        safeNext,
+        registeredUserId,
+      ),
+    );
   }
   if (tokenHash && type === "recovery") {
     return handleRecoveryOtp(supabase, tokenHash, ctx);

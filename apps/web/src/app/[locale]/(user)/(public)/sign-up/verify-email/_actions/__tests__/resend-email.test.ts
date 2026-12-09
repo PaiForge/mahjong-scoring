@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockResend, mockSignUp } = vi.hoisted(() => ({
+const { mockResend, mockRegisterEmailAccount } = vi.hoisted(() => ({
   mockResend: vi.fn(),
-  mockSignUp: vi.fn(),
+  mockRegisterEmailAccount: vi.fn(),
 }));
 
 vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
-    auth: { resend: mockResend, signUp: mockSignUp },
+    auth: { resend: mockResend },
   }),
+}));
+// 登録の本体（DB を読む）は、渡されたリダイレクト先だけを見る
+vi.mock("@/lib/users/email-sign-up", () => ({
+  registerEmailAccount: mockRegisterEmailAccount,
 }));
 
 import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
@@ -21,7 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockEnforceIpRateLimit.mockResolvedValue(null);
   mockResend.mockResolvedValue({ error: null });
-  mockSignUp.mockResolvedValue({ error: null });
+  mockRegisterEmailAccount.mockResolvedValue({ ok: true, userId: undefined });
 });
 
 describe("resendEmail", () => {
@@ -31,7 +35,7 @@ describe("resendEmail", () => {
     await resendEmail("a@example.com");
 
     const signUpRedirect =
-      mockSignUp.mock.calls[0]?.[0]?.options?.emailRedirectTo;
+      mockRegisterEmailAccount.mock.calls[0]?.[1]?.emailRedirectTo;
     const resendRedirect =
       mockResend.mock.calls[0]?.[0]?.options?.emailRedirectTo;
     expect(signUpRedirect).toMatch(/\/auth\/callback$/);

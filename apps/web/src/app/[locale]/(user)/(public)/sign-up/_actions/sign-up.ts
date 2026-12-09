@@ -1,9 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
+
 import type { ActionResult } from "@/lib/action-types";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { createClient } from "@/lib/supabase/server";
+import { registerEmailAccount } from "@/lib/users/email-sign-up";
+import {
+  SIGN_UP_REGISTRATION_COOKIE,
+  SIGN_UP_REGISTRATION_COOKIE_OPTIONS,
+} from "@/lib/users/sign-up-registration";
 import { getPasswordValidationError } from "@mahjong-scoring/features/account/password";
 import type { PasswordValidationErrorKey } from "@mahjong-scoring/features/account/password";
 
@@ -25,6 +32,11 @@ export type SignUpResult = ActionResult<SignUpError>;
 /**
  * メールアドレス/パスワードによるサインアップ Server Action。
  * メールサインアップ
+ *
+ * 登録の本体（未確認の登録の作り直し・アドレス単位の回数）は
+ * `registerEmailAccount` で、アプリ向けの登録 API と共有する。通ったら、作った
+ * ユーザーの id をこのブラウザの cookie に入れる。確認のリンクを開いたのが
+ * このブラウザかを `/auth/callback` が照合する（`sign-up-registration.ts`）。
  */
 export async function signUp(
   email: string,
@@ -40,21 +52,19 @@ export async function signUp(
     return { error: `password:${passwordError}` };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const result = await registerEmailAccount(await createClient(), {
     email,
     password,
-    options: {
-      emailRedirectTo: SIGN_UP_EMAIL_REDIRECT_TO,
-    },
+    emailRedirectTo: SIGN_UP_EMAIL_REDIRECT_TO,
   });
+  if (!result.ok) return { error: result.error };
 
-  if (error) {
-    if (error.code === "weak_password") {
-      return { error: "password:weak" };
-    }
-    return { error: "signUpFailed" };
+  if (result.userId !== undefined) {
+    (await cookies()).set(
+      SIGN_UP_REGISTRATION_COOKIE,
+      result.userId,
+      SIGN_UP_REGISTRATION_COOKIE_OPTIONS,
+    );
   }
-
   return { success: true };
 }

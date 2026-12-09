@@ -26,9 +26,13 @@ const {
   mockGetUser,
   mockGetOptionalUser,
   mockGetProfileByUserId,
+  mockUpdateUser,
+  mockSignOut,
 } = vi.hoisted(() => ({
   mockExchangeCodeForSession: vi.fn(),
   mockVerifyOtp: vi.fn(),
+  mockUpdateUser: vi.fn(),
+  mockSignOut: vi.fn(),
   mockGetUser: vi.fn(),
   mockGetOptionalUser: vi.fn(),
   mockGetProfileByUserId: vi.fn(),
@@ -40,6 +44,8 @@ vi.mock("@/lib/supabase/server", () => ({
       exchangeCodeForSession: mockExchangeCodeForSession,
       verifyOtp: mockVerifyOtp,
       getUser: mockGetUser,
+      updateUser: mockUpdateUser,
+      signOut: mockSignOut,
     },
   }),
 }));
@@ -63,8 +69,15 @@ const ORIGIN = "http://localhost:3000";
 const USER_ID = "user-1";
 const SESSION = { user: { id: USER_ID } };
 
-function callback(query: string) {
-  return GET(new Request(`${ORIGIN}/auth/callback?${query}`));
+/** 登録したブラウザの印（このブラウザが USER_ID を登録した） */
+const REGISTERED = `ms_sign_up_registration=${USER_ID}`;
+
+function callback(query: string, cookie?: string) {
+  return GET(
+    new Request(`${ORIGIN}/auth/callback?${query}`, {
+      headers: cookie === undefined ? {} : { cookie },
+    }),
+  );
 }
 
 /** `NextResponse.redirect` に渡った着地 URL（1 回だけ呼ばれる前提） */
@@ -80,6 +93,8 @@ beforeEach(() => {
   vi.spyOn(NextResponse, "redirect");
   mockGetOptionalUser.mockResolvedValue({ id: USER_ID });
   mockGetProfileByUserId.mockResolvedValue({ userId: USER_ID });
+  mockUpdateUser.mockResolvedValue({ data: {}, error: null });
+  mockSignOut.mockResolvedValue({ error: null });
 });
 
 // ---------------------------------------------------------------------------
@@ -242,6 +257,95 @@ describe("GET /auth/callback — メールアドレス変更の確認", () => {
   });
 });
 
+describe("GET /auth/callback — 登録の確認と、登録したブラウザの照合", () => {
+  const CONFIRMED = { data: { session: SESSION }, error: null };
+
+  /** 応答が登録したブラウザの印を消しているか */
+  function clearsRegistration(response: Response): boolean {
+    const header = response.headers.get("set-cookie") ?? "";
+    return (
+      header.includes("ms_sign_up_registration=;") &&
+      header.includes("Path=/auth/callback") &&
+      header.includes("Max-Age=0")
+    );
+  }
+
+  it("登録したブラウザなら、パスワードを変えずにログインの着地へ送る", async () => {
+    mockVerifyOtp.mockResolvedValue(CONFIRMED);
+
+    const response = await callback("token_hash=th&type=signup", REGISTERED);
+
+    expect(redirectedTo()).toBe(`${ORIGIN}/mypage`);
+    expect(mockUpdateUser).not.toHaveBeenCalled();
+    expect(clearsRegistration(response)).toBe(true);
+  });
+
+  it.each([
+    ["cookie が無い", undefined],
+    ["別のユーザーの id を持つ", "ms_sign_up_registration=someone-else"],
+  ])(
+    "%s ブラウザなら、パスワードを置き換えてパスワードを決める画面へ送る",
+    async (_label, cookie) => {
+      mockVerifyOtp.mockResolvedValue(CONFIRMED);
+
+      const response = await callback("token_hash=th&type=signup", cookie);
+
+      expect(redirectedTo()).toBe(
+        `${ORIGIN}/reset-password?mode=after-sign-up`,
+      );
+      expect(mockUpdateUser).toHaveBeenCalledTimes(1);
+      const [{ password }] = mockUpdateUser.mock.calls[0] as [
+        { password: string },
+      ];
+      // パスワードの規則（英字と数字）を満たす、推測できない長さの値
+      expect(password).toMatch(/[A-Za-z]/);
+      expect(password).toMatch(/[0-9]/);
+      expect(password.length).toBeGreaterThanOrEqual(40);
+      expect(mockSignOut).not.toHaveBeenCalled();
+      expect(mockGetProfileByUserId).not.toHaveBeenCalled();
+      expect(clearsRegistration(response)).toBe(true);
+    },
+  );
+
+  it("英語の入口からは英語のパスワードを決める画面へ", async () => {
+    mockVerifyOtp.mockResolvedValue(CONFIRMED);
+
+    await callback("token_hash=th&type=signup&locale=en");
+
+    expect(redirectedTo()).toBe(
+      `${ORIGIN}/en/reset-password?mode=after-sign-up`,
+    );
+  });
+
+  it("置き換えに失敗したら、ログイン状態を残さずに認証の失敗へ送る", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mockVerifyOtp.mockResolvedValue(CONFIRMED);
+    mockUpdateUser.mockResolvedValue({
+      data: {},
+      error: { message: "boom", status: 500 },
+    });
+
+    const response = await callback("token_hash=th&type=signup");
+
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+    expect(redirectedTo()).toBe(`${ORIGIN}/sign-in?error=auth_callback_error`);
+    expect(clearsRegistration(response)).toBe(true);
+  });
+
+  it("確認に失敗しても印は消し、パスワードには触れない", async () => {
+    mockVerifyOtp.mockResolvedValue({
+      data: { session: null },
+      error: { message: "invalid", status: 403 },
+    });
+
+    const response = await callback("token_hash=th&type=signup", REGISTERED);
+
+    expect(mockUpdateUser).not.toHaveBeenCalled();
+    expect(redirectedTo()).toBe(`${ORIGIN}/sign-in?error=auth_callback_error`);
+    expect(clearsRegistration(response)).toBe(true);
+  });
+});
+
 describe("GET /auth/callback — 着地の言語（locale）", () => {
   const SIGNED_IN = { data: { session: SESSION }, error: null };
 
@@ -265,7 +369,7 @@ describe("GET /auth/callback — 着地の言語（locale）", () => {
   it("locale=en で next が無ければ英語のマイページへ", async () => {
     mockVerifyOtp.mockResolvedValue(SIGNED_IN);
 
-    await callback("token_hash=th&type=signup&locale=en");
+    await callback("token_hash=th&type=signup&locale=en", REGISTERED);
 
     expect(redirectedTo()).toBe(`${ORIGIN}/en/mypage`);
   });
