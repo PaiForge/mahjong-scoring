@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
+import type { ResultAnswerCell } from "@mahjong-scoring/features/results/score-result-rows";
 
 import { Divider } from "../../../components/divider";
 import {
@@ -8,7 +9,7 @@ import {
   ChevronRightIcon,
 } from "../../../components/icons/icons";
 import { panelFrame } from "../../../lib/panel-styles";
-import { colors } from "../../../lib/theme";
+import { colors, radius } from "../../../lib/theme";
 import { JudgementMark } from "../../components/judgement-mark";
 
 /** 行が自前の枠を持たない面（聴牌形のタブパネル）の中にあるか */
@@ -27,16 +28,14 @@ const EmbeddedContext = createContext(false);
  *
  * 点数計算の結果と役なしのマス（聴牌形の点数計算）で同じ枠を使い、タブを
  * 切り替えても一覧の形が変わらないようにする。行は呼び出し側が項目ごとに
- * {@link ResultSection} で渡す。内訳の入口は `footer` として一覧の最後の行に置く。
+ * {@link ResultSection} で渡す。翻数・符の内訳は、その行を押したときに行の
+ * すぐ下に開く（{@link ResultRow} の `expandedContent`）。
  */
 export function ResultTableFrame({
   children,
-  footer,
   embedded = false,
 }: {
   readonly children: ReactNode;
-  /** 一覧の最後、同じ面の中に続けるもの（翻数・符の内訳の入口） */
-  readonly footer?: ReactNode;
   /**
    * 既に白い枠を持つ面の中に置くか（聴牌形の点数計算のタブパネル）。
    * 真なら一覧自身の枠と行の左右の余白を外す（白い枠の入れ子にしない）
@@ -45,17 +44,7 @@ export function ResultTableFrame({
 }) {
   return (
     <EmbeddedContext value={embedded}>
-      <View style={embedded ? undefined : styles.frame}>
-        {children}
-        {footer !== undefined && (
-          <>
-            <Divider tone={embedded ? "panel" : "row"} />
-            <View style={[styles.footer, embedded && styles.footerEmbedded]}>
-              {footer}
-            </View>
-          </>
-        )}
-      </View>
+      <View style={embedded ? undefined : styles.frame}>{children}</View>
     </EmbeddedContext>
   );
 }
@@ -88,7 +77,7 @@ interface ResultRowAction {
   readonly onPress: () => void;
   /**
    * `open` はシート（点数表・役一覧）を開く行で右向きの矢印、`expand` は
-   * 一覧の下の内訳を開閉する行で下向きの矢印（開いている間は上向き）
+   * 行のすぐ下の内訳を開閉する行で下向きの矢印（開いている間は上向き）
    */
   readonly kind: "open" | "expand";
   /** `expand` の行の内訳が開いているか */
@@ -110,6 +99,12 @@ interface ResultRowAction {
  * `action` を渡すと行全体が押せる面になり、右端に矢印を出す（iOS の一覧の
  * 定石）。web は値そのものに点線の下線を敷いて押せることを示すが、アプリでは
  * 行の矢印と押している間の地の色で示す。
+ *
+ * `expand` の行は、開いている間だけ `expandedContent`（その項目の内訳）を
+ * 行のすぐ下に出す（iOS の開閉する一覧の定石）。web のように翻数・符の内訳を
+ * 一覧の下の 1 つの入口にまとめると、押した行と開いた内訳が離れ、どちらの
+ * 内訳かを切り替えで選び直させることになる。内訳は一段字下げした淡い地に
+ * 載せ、行そのものの続きではなく行に付く注釈であることを示す。
  */
 export function ResultRow({
   label,
@@ -117,6 +112,7 @@ export function ResultRow({
   correct,
   final = false,
   action,
+  expandedContent,
 }: {
   readonly label: string;
   readonly answer: ReactNode;
@@ -127,6 +123,8 @@ export function ResultRow({
    */
   readonly final?: boolean;
   readonly action?: ResultRowAction;
+  /** `expand` の行が開いている間、行のすぐ下に出すもの（その項目の内訳） */
+  readonly expandedContent?: ReactNode;
 }) {
   const t = useTranslations("agariScore");
   const embedded = useContext(EmbeddedContext);
@@ -148,24 +146,35 @@ export function ResultRow({
   const rowStyle = [styles.row, embedded && styles.rowEmbedded];
   if (action === undefined) return <View style={rowStyle}>{body}</View>;
   const Chevron = action.kind === "open" ? ChevronRightIcon : ChevronDownIcon;
+  const expanded =
+    action.kind === "expand" &&
+    action.expanded === true &&
+    expandedContent !== undefined;
   return (
-    <Pressable
-      onPress={action.onPress}
-      accessibilityRole="button"
-      accessibilityHint={action.accessibilityHint}
-      accessibilityState={
-        action.kind === "expand"
-          ? { expanded: action.expanded ?? false }
-          : undefined
-      }
-      testID={action.testID}
-      style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
-    >
-      {body}
-      <View style={action.expanded === true && styles.chevronOpen}>
-        <Chevron size={18} color={colors.surface400} />
-      </View>
-    </Pressable>
+    <>
+      <Pressable
+        onPress={action.onPress}
+        accessibilityRole="button"
+        accessibilityHint={action.accessibilityHint}
+        accessibilityState={
+          action.kind === "expand"
+            ? { expanded: action.expanded ?? false }
+            : undefined
+        }
+        testID={action.testID}
+        style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
+      >
+        {body}
+        <View style={action.expanded === true && styles.chevronOpen}>
+          <Chevron size={18} color={colors.surface400} />
+        </View>
+      </Pressable>
+      {expanded && (
+        <View style={[styles.expanded, embedded && styles.expandedEmbedded]}>
+          {expandedContent}
+        </View>
+      )}
+    </>
   );
 }
 
@@ -179,10 +188,29 @@ export function ResultUnansweredValue() {
 }
 
 /**
+ * 「あなたの回答」の値（features の {@link ResultAnswerCell} を描く）
+ * 回答の値
+ *
+ * 和了形の結果と役なしのマスの結果が同じ形の回答を渡し、判定付きの値と
+ * 未回答の印の描き分けをここ 1 か所に置く。
+ */
+export function ResultAnswerValue({
+  cell,
+}: {
+  readonly cell: ResultAnswerCell;
+}) {
+  return cell.kind === "judged" ? (
+    <JudgedValue value={cell.value} isCorrect={cell.isCorrect} />
+  ) : (
+    <ResultUnansweredValue />
+  );
+}
+
+/**
  * 正誤の色と記号を付けた「あなたの回答」の値
  * 判定付きの値
  */
-export function JudgedValue({
+function JudgedValue({
   value,
   isCorrect,
 }: {
@@ -236,13 +264,6 @@ export function CorrectValue({
 
 const styles = StyleSheet.create({
   frame: panelFrame,
-  footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-  },
-  footerEmbedded: {
-    paddingHorizontal: 0,
-  },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -258,6 +279,19 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.surface50,
+  },
+  expanded: {
+    // 項目名より一段字下げし、内訳の行の値の右端は行の値とほぼそろえる
+    paddingLeft: 32,
+    paddingRight: 16,
+    paddingBottom: 4,
+    backgroundColor: colors.surface50,
+  },
+  expandedEmbedded: {
+    paddingLeft: 16,
+    paddingRight: 8,
+    marginBottom: 8,
+    borderRadius: radius.md,
   },
   chevronOpen: {
     transform: [{ rotate: "180deg" }],

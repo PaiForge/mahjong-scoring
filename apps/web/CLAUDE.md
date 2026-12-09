@@ -102,6 +102,24 @@ pnpm supabase stop           # 停止
   古いグローバル版にフォールバックしている。`config.toml` を書き換えず `pnpm install` を実行し、
   `pnpm supabase --version` が `package.json` の devDependency と一致することを確かめる
 
+## クライアントは表を直接読み書きしない
+
+web もアプリも、supabase-js を使うのは認証と Storage（サーバーのサービスロール）だけ。表の読み書きは
+すべてサーバーの Drizzle の直 DB 接続が行う。そのため `anon` / `authenticated` には public の
+どの表・関数にも権限を付けず、ポリシーは拒否だけのものしか置かない（`drizzle/supabase/*.sql`。
+`rls-coverage.test.ts` と、ローカルの実 DB で確かめる `client-role-access.integration.test.ts` が固定する）。
+画像は公開バケットの公開 URL で配り、`storage.objects` にポリシーは置かない。
+
+本番の Supabase Dashboard の **Data API（PostgREST）は無効**にしてある（Integrations > Data API の
+"Enable Data API"）。ローカルの `supabase start` では有効なので、権限の検査はローカルで成り立つ。
+クライアントから表を直接読ませる機能を作るなら、Data API を有効に戻すだけでは足りない。表ごとに
+GRANT・ポリシー・テストの許可リスト（`CLIENT_READABLE_TABLES`）を足し、どの列を誰に見せてよいかを
+先に決める（RLS は行を絞れても列を絞れない）。
+
+`client-role-access.integration.test.ts` は `SUPABASE_ACCESS_TEST_DATABASE_URL` を指定したときだけ走る
+（CI には DB が無い）。`drizzle/supabase/` を変えたら、`pnpm db:run-migrate` でローカルに流してから
+`SUPABASE_ACCESS_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:56322/postgres` を付けて流す。
+
 ## Preview デプロイの DB は Supabase Branching から来る
 
 `next build` は Postgres に繋がらないと完走しない（`src/app/sitemap.ts` が `announcements` を

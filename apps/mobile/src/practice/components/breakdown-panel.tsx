@@ -2,10 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
 import type { BreakdownSurface } from "@mahjong-scoring/features/results/breakdown-props";
-import {
-  useBreakdownPanelState,
-  type BreakdownPanelState,
-} from "@mahjong-scoring/features/results/use-breakdown-panel-state";
+import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 
 import { ChevronDownIcon } from "../../components/icons/icons";
 import { ToggleGroup } from "../../components/toggle-group";
@@ -39,8 +36,9 @@ export interface BreakdownPanelSection {
  * 開くと矢印が上を向く。開いても入口は同じ位置に残り、その下に切り替えと
  * 内訳が続く。
  *
- * 答え合わせの表（`ResultDisplay`）では、正解の列の翻数・符の値もこのパネルを
- * その内訳で開く入口になる（`state` を持ち上げて渡す。web と同じ）。
+ * 和了形・聴牌形の点数計算の答え合わせ（`ResultDisplay`）はこれを使わず、
+ * 翻数・符の行のすぐ下にそれぞれの内訳を開く（web は表の値からこのパネルを
+ * 開くので、開閉の状態を持ち上げる `state` を持つが、アプリには要らない）。
  */
 export function BreakdownPanel({
   title,
@@ -49,7 +47,6 @@ export function BreakdownPanel({
   surface = "raised",
   action,
   testID,
-  state,
 }: {
   /** 開閉の入口の文言（「内訳を確認」） */
   readonly title: string;
@@ -59,8 +56,8 @@ export function BreakdownPanel({
   readonly initialKind?: BreakdownKind;
   /**
    * 内訳の表を載せる面（既定 `raised`）。`raised` は白地に淡い枠（灰の地に
-   * 置くとき）、`sunken` は枠なしの淡い灰（白い面 = 答え合わせの表の枠や
-   * トレーニングの答え合わせの資料の面 {@link import("./answer-review-panel").AnswerReviewPanel}
+   * 置くとき）、`sunken` は枠なしの淡い灰（白い面 = トレーニングの答え合わせの
+   * 資料の面 {@link import("./answer-review-panel").AnswerReviewPanel}
    * の中に置くとき。白い枠を入れ子にしない）
    */
   readonly surface?: BreakdownSurface;
@@ -72,15 +69,8 @@ export function BreakdownPanel({
   readonly action?: ReactNode;
   /** Maestro のフローで引く印。入口に付け、切り替えには `<testID>-tab-<種類>` を付ける */
   readonly testID?: string;
-  /**
-   * 開閉と選択の状態（{@link useBreakdownPanelState}）。パネルの外（答え合わせの
-   * 表の正解の翻数・符）から開く置き場所だけが持ち上げて渡す。省略時はパネルが
-   * 自分で持つ
-   */
-  readonly state?: BreakdownPanelState;
 }) {
-  const ownState = useBreakdownPanelState();
-  const { isOpen, chosenKind, toggle, choose } = state ?? ownState;
+  const { isOpen, chosenKind, toggle, choose } = useBreakdownPanelState();
 
   const selected =
     sections.find((section) => section.kind === chosenKind) ??

@@ -1,22 +1,11 @@
 import { formatHan, formatPayment } from "../score/format-answer";
 import { yakuLabel } from "../../yaku/yaku-labels";
+import {
+  UNANSWERED_CELL,
+  type ResultAnswerCell,
+} from "../../results/score-result-rows";
 
 import type { NoYakuResultDisplayProps } from "./result-props";
-
-/**
- * 役なしの結果表の「あなたの回答」のセル
- * 役なし結果の回答セル
- *
- * - `judged` — 値と正誤（色と記号を付けて出す）
- * - `unanswered` — その行には答えていない（未回答の印を出す）
- */
-export type NoYakuAnswerCell =
-  | {
-      readonly kind: "judged";
-      readonly value: string;
-      readonly isCorrect: boolean;
-    }
-  | { readonly kind: "unanswered" };
 
 /**
  * 役なしの結果表の 1 行
@@ -27,8 +16,8 @@ export interface NoYakuResultRow {
   readonly key: "fu" | "han" | "score" | "yaku";
   /** 行の見出し（役・翻数・符・点数） */
   readonly label: string;
-  /** あなたの回答 */
-  readonly answer: NoYakuAnswerCell;
+  /** あなたの回答（和了形の結果と同じ形） */
+  readonly answer: ResultAnswerCell;
   /** 正解の値 */
   readonly correct: string;
 }
@@ -48,8 +37,6 @@ export interface NoYakuResultRowsOptions {
   readonly tCommon: (key: string) => string;
   readonly allowDoubleYakuman: boolean;
 }
-
-const UNANSWERED: NoYakuAnswerCell = { kind: "unanswered" };
 
 /**
  * 役が無くロンできないマスの答え合わせの行（役・翻数・符・点数）を組む
@@ -119,11 +106,11 @@ export function buildNoYakuResultRows(
               : tScore("result.details.none"),
           isCorrect: scoreAnswer.result.isYakuCorrect,
         }
-      : UNANSWERED,
+      : UNANSWERED_CELL,
     correct: tScore("result.details.none"),
   };
 
-  const hanAnswer = (): NoYakuAnswerCell => {
+  const hanAnswer = (): ResultAnswerCell => {
     if (scoreAnswerHanFu) {
       return {
         kind: "judged",
@@ -145,7 +132,7 @@ export function buildNoYakuResultRows(
         isCorrect: noYakuResult.isCorrect,
       };
     }
-    return UNANSWERED;
+    return UNANSWERED_CELL;
   };
 
   return [
@@ -165,7 +152,7 @@ export function buildNoYakuResultRows(
             value: `${scoreAnswerHanFu.answer.fu ?? "-"}${tScore("form.options.fuSuffix")}`,
             isCorrect: scoreAnswerHanFu.result.isFuCorrect,
           }
-        : UNANSWERED,
+        : UNANSWERED_CELL,
       correct: notApplicable,
     },
     {
@@ -177,7 +164,7 @@ export function buildNoYakuResultRows(
             value: formatPayment(scoreAnswer.answer, false, { t: tScore }),
             isCorrect: scoreAnswer.result.isScoreCorrect,
           }
-        : UNANSWERED,
+        : UNANSWERED_CELL,
       correct: notApplicable,
     },
   ];

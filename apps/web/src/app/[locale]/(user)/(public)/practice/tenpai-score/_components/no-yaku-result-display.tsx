@@ -2,36 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
-import { JudgementMark } from "../../_components/judgement-mark";
 import { buildNoYakuResultRows } from "@mahjong-scoring/features/practice/tenpai-score/no-yaku-result-rows";
 import {
+  ResultAnswerTableCell,
   ResultTableFrame,
-  ResultUnansweredCell,
 } from "../../agari-score/_components/result-table-frame";
 import type { NoYakuResultDisplayProps } from "@mahjong-scoring/features/practice/tenpai-score/result-props";
-
-interface JudgedCellProps {
-  readonly value: string;
-  readonly isCorrect: boolean;
-}
-
-/** 正誤の色と記号を付けた「あなたの回答」の値のセル（`ResultDisplay` と同じ姿） */
-function JudgedCell({ value, isCorrect }: JudgedCellProps) {
-  const tCommon = useTranslations("common");
-  return (
-    <td
-      className={`py-2 pr-4 text-right align-top ${
-        isCorrect ? "text-success" : "text-destructive"
-      }`}
-    >
-      {value}{" "}
-      <JudgementMark
-        verdict={isCorrect ? "correct" : "incorrect"}
-        label={tCommon(isCorrect ? "correct" : "incorrect")}
-      />
-    </td>
-  );
-}
 
 /**
  * 役が無くロンできないマスの答え合わせ
@@ -72,14 +48,7 @@ export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
               <td className="whitespace-nowrap py-2 pr-4 align-top text-surface-600">
                 {row.label}
               </td>
-              {row.answer.kind === "judged" ? (
-                <JudgedCell
-                  value={row.answer.value}
-                  isCorrect={row.answer.isCorrect}
-                />
-              ) : (
-                <ResultUnansweredCell />
-              )}
+              <ResultAnswerTableCell cell={row.answer} alignTop />
               <td className="py-2 text-right align-top font-bold text-surface-800">
                 {row.correct}
               </td>
