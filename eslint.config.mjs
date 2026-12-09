@@ -236,6 +236,45 @@ const noDirectStackElement = {
   },
 };
 
+/**
+ * 認証サーバーの `auth.signUp` を、登録の本体の外から呼ばせない
+ *
+ * メールでの登録は web の `registerEmailAccount`（`apps/web/src/lib/users/email-sign-up.ts`）
+ * だけが行う。アドレス単位の回数の上限と、確認されないまま残った登録の作り直しはそこにあり、
+ * `signUp` を別の場所から呼ぶとどちらも素通りする（アプリは web のアプリ向け登録 API を通す）。
+ * 本体のファイルは、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noDirectAuthSignUp = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      signUp:
+        "auth.signUp を直接呼ばない。web は registerEmailAccount（lib/users/email-sign-up.ts）、アプリは登録 API（auth/email-sign-up.ts の requestEmailSignUp）を通す",
+    },
+  },
+  create(context) {
+    return {
+      MemberExpression(node) {
+        const { object, property } = node;
+        if (
+          !node.computed &&
+          property.type === "Identifier" &&
+          property.name === "signUp" &&
+          object.type === "MemberExpression" &&
+          !object.computed &&
+          object.property.type === "Identifier" &&
+          object.property.name === "auth"
+        ) {
+          context.report({ node, messageId: "signUp" });
+        }
+      },
+    };
+  },
+};
+
 /** CLAUDE.md の規約のうち、機械で確かめられるものを規則にしたもの */
 const localPlugin = {
   rules: {
@@ -243,6 +282,7 @@ const localPlugin = {
     "no-hand-written-locale-prefix": noHandWrittenLocalePrefix,
     "no-japanese-in-jsx": noJapaneseInJsx,
     "no-direct-stack-element": noDirectStackElement,
+    "no-direct-auth-sign-up": noDirectAuthSignUp,
   },
 };
 
@@ -282,6 +322,15 @@ export default [
       "**/*.test.tsx",
     ],
     rules: { "local/no-direct-stack-element": "error" },
+  },
+  {
+    files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+    ignores: [
+      "apps/web/src/lib/users/email-sign-up.ts",
+      "**/*.test.{ts,tsx}",
+      "**/__tests__/**",
+    ],
+    rules: { "local/no-direct-auth-sign-up": "error" },
   },
   ...baseConfig,
   ...nextJsConfig.map(scopeTo("apps/web")),

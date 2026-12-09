@@ -1,7 +1,9 @@
 import {
   SITE_NAME,
+  appCodeCondition,
   callbackHref,
   emailSubject,
+  type EmailCodeCopy,
   type EmailCopy,
   type EmailTemplateContent,
 } from "./contents";
@@ -47,6 +49,56 @@ function renderSection(
 }
 
 /**
+ * アプリで入力する確認コードの段（見出し・本文・コード・注記）
+ *
+ * コードは Supabase が送信時に差し込む `{{ .Token }}`。選んで写しやすいよう
+ * 等幅の大きな字で、字間を空けて出す。リンクは置かない — アプリから登録した
+ * 人がリンクをブラウザで開くと、登録したブラウザでないのでパスワードの
+ * 設定し直しを求められる（`src/lib/users/sign-up-registration.ts`）。
+ *
+ * @param copy - その言語の文言
+ * @param lang - 段の言語（`lang` 属性）
+ * @param divider - 前の段との区切りの線を引く（2 段目以降）
+ */
+function renderCodeSection(
+  copy: EmailCodeCopy,
+  lang: string,
+  divider: boolean,
+): string {
+  const border = divider ? " border-top: 1px solid #e5e5e5;" : "";
+  return `            <tr>
+              <td lang="${lang}" style="padding: 32px;${border}">
+                <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #1a1a1a;">${copy.heading}</h2>
+                <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #444444;">
+                  ${copy.body}
+                </p>
+                <p style="margin: 0; padding: 16px 0; text-align: center; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 32px; font-weight: 600; letter-spacing: 8px; color: #1a1a1a; background-color: #f5f5f5; border-radius: 6px;">{{ .Token }}</p>
+                <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #888888;">
+                  ${copy.note}
+                </p>
+              </td>
+            </tr>`;
+}
+
+/**
+ * 言語の段の並び（日本語 → 英語）
+ *
+ * 確認コードの文言を持つテンプレート（登録の確認）は、登録元で
+ * コードの段とリンクの段を切り替える（{@link appCodeCondition}）。
+ */
+function renderSections(content: EmailTemplateContent): string {
+  const links = `${renderSection(content.ja, callbackHref(content.type), "ja", false)}
+${renderSection(content.en, callbackHref(content.type, "en"), "en", true)}`;
+  if (content.appCode === undefined) return links;
+  return `            ${appCodeCondition()}
+${renderCodeSection(content.appCode.ja, "ja", false)}
+${renderCodeSection(content.appCode.en, "en", true)}
+            {{ else }}
+${links}
+            {{ end }}`;
+}
+
+/**
  * 認証メールの共通レイアウト
  * 認証メールレイアウト
  *
@@ -85,8 +137,7 @@ export function renderEmailTemplate(content: EmailTemplateContent): string {
                 <h1 style="margin: 0; font-size: 20px; font-weight: 600; color: #1a1a1a;">${SITE_NAME}</h1>
               </td>
             </tr>
-${renderSection(content.ja, callbackHref(content.type), "ja", false)}
-${renderSection(content.en, callbackHref(content.type, "en"), "en", true)}
+${renderSections(content)}
             <tr>
               <td style="padding: 24px 32px; border-top: 1px solid #e5e5e5; text-align: center;">
                 <p style="margin: 0; font-size: 12px; color: #aaaaaa;">${SITE_NAME}</p>

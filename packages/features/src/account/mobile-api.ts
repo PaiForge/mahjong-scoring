@@ -210,3 +210,44 @@ export type MobileDeleteAccountErrorCode =
 export const isMobileDeleteAccountErrorCode = createCodeGuard(
   MOBILE_DELETE_ACCOUNT_ERROR_CODES,
 );
+
+/**
+ * メールアドレスとパスワードで登録する API のパス（POST。ログイン不要）
+ * メール登録APIパス
+ *
+ * 登録の本体は web の登録と同じ（同じアドレスの未確認の登録を作り直す）。
+ * 確認メールには、アプリで入力する確認コードが載る。コードの確認はアプリが
+ * 認証サーバーへ直接行う。
+ */
+export const MOBILE_SIGN_UP_API_PATH = `${MOBILE_API_PREFIX}/sign-up`;
+
+/** メール登録の要求 */
+export interface MobileSignUpRequest {
+  readonly email: string;
+  readonly password: string;
+}
+
+/**
+ * メール登録の API 固有の失敗の理由（422）
+ *
+ * - `password:<キー>` — パスワードの規則に合わない（キーは
+ *   `PASSWORD_VALIDATION_ERROR_KEYS`。辞書の `validation.password` を引く）
+ * - `signUpFailed` — 登録できなかった。登録済みのアドレスもこれになる
+ *
+ * 回数の上限（IP 単位・アドレス単位）は共通の `rateLimited`（429）。
+ */
+export const MOBILE_SIGN_UP_ERROR_CODES = [
+  "password:tooShort",
+  "password:missingLetter",
+  "password:missingDigit",
+  "password:weak",
+  "signUpFailed",
+] as const;
+
+/** メール登録の API 固有の失敗の理由（{@link MOBILE_SIGN_UP_ERROR_CODES}） */
+export type MobileSignUpErrorCode = (typeof MOBILE_SIGN_UP_ERROR_CODES)[number];
+
+/** 値がメール登録の API 固有の失敗の理由かを判定する型ガード */
+export const isMobileSignUpErrorCode = createCodeGuard(
+  MOBILE_SIGN_UP_ERROR_CODES,
+);

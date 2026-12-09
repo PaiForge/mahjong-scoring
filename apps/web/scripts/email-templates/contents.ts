@@ -29,7 +29,9 @@
  * - 日本語のボタンに `locale=ja` を付けないのは、`locale` 無しを日本語として扱う
  *   コールバックの規則のままで足り、旧い形のリンクと同じ着地になるため
  */
+import { EMAIL_OTP_EXPIRY_MINUTES } from "@mahjong-scoring/features/account/email-otp";
 import { messages } from "@mahjong-scoring/messages/ja";
+import { SIGN_UP_CLIENT_METADATA_KEY } from "../../src/lib/users/sign-up-client";
 import {
   DEFAULT_LOCALE,
   type SupportedLocale,
@@ -53,6 +55,21 @@ export interface EmailCopy {
   readonly note: string;
 }
 
+/**
+ * アプリで入力する確認コードの 1 言語ぶんの文言（ボタンの代わりにコードを出す）
+ */
+export interface EmailCodeCopy {
+  /** 見出し。件名はリンクの形（{@link EmailCopy}）の見出しから作る */
+  readonly heading: string;
+  /** 本文。HTML 断片として埋める */
+  readonly body: string;
+  /** コードの下に小さく出す注記 */
+  readonly note: string;
+}
+
+/** 確認コードの有効期限（分）。正典は features（認証サーバーの設定と揃える） */
+export { EMAIL_OTP_EXPIRY_MINUTES };
+
 /** 1通ぶんの可変部分 */
 export interface EmailTemplateContent {
   /** `supabase/templates/` に書き出すファイル名 */
@@ -63,6 +80,26 @@ export interface EmailTemplateContent {
   readonly ja: EmailCopy;
   /** 英語の文言（日本語の後に出す） */
   readonly en: EmailCopy;
+  /**
+   * アプリから登録した人に、リンクの代わりに出す確認コードの文言
+   * （{@link appCodeCondition}）。登録の確認メールだけが持つ
+   */
+  readonly appCode?: {
+    readonly ja: EmailCodeCopy;
+    readonly en: EmailCodeCopy;
+  };
+}
+
+/**
+ * 確認メールを、アプリからの登録ならコードの形に切り替える条件（Go の text/template）
+ *
+ * 登録のときにユーザーのメタデータへ入れた登録元
+ * （`src/lib/users/sign-up-client.ts`）を読む。印の無い登録（web・アプリの
+ * 旧版）では空になり、リンクの形になる。`eq` で比べないのは、印の無い
+ * メタデータで `eq` が型の違いで失敗し、テンプレートごと描けなくなるため。
+ */
+export function appCodeCondition(): string {
+  return `{{ if .Data.${SIGN_UP_CLIENT_METADATA_KEY} }}`;
 }
 
 /**
@@ -125,6 +162,18 @@ export const EMAIL_TEMPLATES: readonly EmailTemplateContent[] = [
       body: "Thank you for signing up. Click the button below to confirm your email address.",
       button: "Confirm email address",
       note: "If you didn't create an account, you can ignore this email.",
+    },
+    appCode: {
+      ja: {
+        heading: "メールアドレスの確認",
+        body: `${SITE_NAME}へのご登録ありがとうございます。アプリの画面に、次の確認コードを入力してください。`,
+        note: `コードの有効期限は ${EMAIL_OTP_EXPIRY_MINUTES} 分です。アカウントを作成した覚えがない場合は、このメールを無視してください。`,
+      },
+      en: {
+        heading: "Confirm your email address",
+        body: "Thank you for signing up. Enter the following confirmation code in the app.",
+        note: `The code expires in ${EMAIL_OTP_EXPIRY_MINUTES} minutes. If you didn't create an account, you can ignore this email.`,
+      },
     },
   },
   {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { MIN_PASSWORD_LENGTH } from "@mahjong-scoring/features/account/password";
+import { SETUP_USERNAME_PATH } from "@mahjong-scoring/features/routes";
 
 import { localizedHref } from "@/i18n/public-path";
 
@@ -27,8 +28,16 @@ import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
  * `localizedHref`。`@/i18n/navigation` は公開状態の表ごとクライアントの JS に
  * 載るので読まない）。トーストの預かりはロケール非依存のパスで渡す
  * （`toastOnArrival` が接頭辞を外して比べる）。
+ *
+ * 登録したのとは別のブラウザで確認メールを開いた人（`afterSignUp`）は、まだ
+ * ユーザー名を決めていないので、マイページではなくユーザー名の設定へ送る
+ * （`/auth/callback` がパスワードを置き換えてここへ送る）。
  */
-export function ResetPasswordForm() {
+export function ResetPasswordForm({
+  afterSignUp = false,
+}: {
+  readonly afterSignUp?: boolean;
+}) {
   const t = useTranslations("resetPassword");
   const { validatePair, mapPasswordError } =
     usePasswordFormMessages("resetPassword");
@@ -48,8 +57,13 @@ export function ResetPasswordForm() {
         return mapPasswordError(code) ?? t("error");
       },
       onSuccess: () => {
-        toastOnArrival("/mypage", t("successToast"), "success");
-        router.push(localizedHref("/mypage", locale));
+        const destination = afterSignUp ? SETUP_USERNAME_PATH : "/mypage";
+        toastOnArrival(
+          destination,
+          t(afterSignUp ? "afterSignUpSuccessToast" : "successToast"),
+          "success",
+        );
+        router.push(localizedHref(destination, locale));
       },
     });
   };

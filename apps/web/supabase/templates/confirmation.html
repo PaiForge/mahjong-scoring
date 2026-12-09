@@ -16,6 +16,32 @@
                 <h1 style="margin: 0; font-size: 20px; font-weight: 600; color: #1a1a1a;">麻雀点数計算教室</h1>
               </td>
             </tr>
+            {{ if .Data.sign_up_client }}
+            <tr>
+              <td lang="ja" style="padding: 32px;">
+                <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #1a1a1a;">メールアドレスの確認</h2>
+                <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #444444;">
+                  麻雀点数計算教室へのご登録ありがとうございます。アプリの画面に、次の確認コードを入力してください。
+                </p>
+                <p style="margin: 0; padding: 16px 0; text-align: center; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 32px; font-weight: 600; letter-spacing: 8px; color: #1a1a1a; background-color: #f5f5f5; border-radius: 6px;">{{ .Token }}</p>
+                <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #888888;">
+                  コードの有効期限は 15 分です。アカウントを作成した覚えがない場合は、このメールを無視してください。
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td lang="en" style="padding: 32px; border-top: 1px solid #e5e5e5;">
+                <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #1a1a1a;">Confirm your email address</h2>
+                <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #444444;">
+                  Thank you for signing up. Enter the following confirmation code in the app.
+                </p>
+                <p style="margin: 0; padding: 16px 0; text-align: center; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 32px; font-weight: 600; letter-spacing: 8px; color: #1a1a1a; background-color: #f5f5f5; border-radius: 6px;">{{ .Token }}</p>
+                <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #888888;">
+                  The code expires in 15 minutes. If you didn't create an account, you can ignore this email.
+                </p>
+              </td>
+            </tr>
+            {{ else }}
             <tr>
               <td lang="ja" style="padding: 32px;">
                 <h2 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: #1a1a1a;">メールアドレスの確認</h2>
@@ -56,6 +82,7 @@
                 </p>
               </td>
             </tr>
+            {{ end }}
             <tr>
               <td style="padding: 24px 32px; border-top: 1px solid #e5e5e5; text-align: center;">
                 <p style="margin: 0; font-size: 12px; color: #aaaaaa;">麻雀点数計算教室</p>

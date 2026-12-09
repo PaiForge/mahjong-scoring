@@ -4,12 +4,15 @@ import { MOBILE_APPLE_TOKEN_API_PATH } from "./apple";
 import {
   isMobileApiErrorCode,
   isMobileDeleteAccountErrorCode,
+  isMobileSignUpErrorCode,
   isMobileUsernameErrorCode,
   MOBILE_API_ERROR_CODES,
   MOBILE_BAN_API_PATH,
   MOBILE_DELETE_ACCOUNT_API_PATH,
   MOBILE_DELETE_ACCOUNT_ERROR_CODES,
   MOBILE_ME_API_PATH,
+  MOBILE_SIGN_UP_API_PATH,
+  MOBILE_SIGN_UP_ERROR_CODES,
   MOBILE_USERNAME_API_PATH,
   MOBILE_USERNAME_ERROR_CODES,
   parseMobileBanResponse,
@@ -23,6 +26,7 @@ describe("アカウントのアプリ向け API のパス", () => {
     MOBILE_USERNAME_API_PATH,
     MOBILE_DELETE_ACCOUNT_API_PATH,
     MOBILE_APPLE_TOKEN_API_PATH,
+    MOBILE_SIGN_UP_API_PATH,
   ];
 
   // 配布済みのアプリは強制的に更新できないので、どのパスも版付きの接頭辞の下に置く
@@ -130,5 +134,19 @@ describe.each([
     expect(isCode(undefined)).toBe(false);
     expect(isCode(null)).toBe(false);
     expect(isCode(0)).toBe(false);
+  });
+});
+
+describe("メール登録の失敗の理由", () => {
+  it("パスワードの理由は、パスワードの検証の全キーを password: 付きで持つ", async () => {
+    const { PASSWORD_VALIDATION_ERROR_KEYS } = await import("./password");
+    for (const key of PASSWORD_VALIDATION_ERROR_KEYS) {
+      expect(isMobileSignUpErrorCode(`password:${key}`)).toBe(true);
+    }
+    expect(MOBILE_SIGN_UP_ERROR_CODES).toContain("signUpFailed");
+  });
+
+  it("共通の理由（rateLimited）とは重ならない", () => {
+    expect(isMobileSignUpErrorCode("rateLimited")).toBe(false);
   });
 });

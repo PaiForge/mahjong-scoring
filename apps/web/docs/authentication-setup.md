@@ -39,14 +39,16 @@ Dashboard の両方を更新してください。
 
 **Email**
 
-| 項目（Dashboard）       | 値                 | `config.toml`                         | 用途                                                                                                              |
-| ----------------------- | ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Enable Email provider   | ON                 | `[auth.email] enable_signup`          | メールアドレスとパスワードでの登録・ログイン                                                                      |
-| Confirm email           | ON                 | `[auth.email] enable_confirmations`   | 登録時にメールアドレスを確認してからログインさせる                                                                |
-| Secure email change     | ON                 | `[auth.email] double_confirm_changes` | メールアドレスの変更を、変更前・変更後の両方のアドレスで確認する（古い画面では "Double confirm email changes"）   |
-| Secure password change  | ON                 | `[auth.email] secure_password_change` | 24 時間より古いセッションからのパスワード変更に再認証を求める。アプリは再設定メールで変えるので画面に再認証は無い |
-| Minimum password length | `6`                | `[auth] minimum_password_length`      | `packages/features/src/account/password.ts` の `MIN_PASSWORD_LENGTH` と同じ値                                     |
-| Password Requirements   | Letters and digits | `[auth] password_requirements`        | 同上（`letters_digits`）                                                                                          |
+| 項目（Dashboard）       | 値                 | `config.toml`                         | 用途                                                                                                                |
+| ----------------------- | ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Enable Email provider   | ON                 | `[auth.email] enable_signup`          | メールアドレスとパスワードでの登録・ログイン                                                                        |
+| Confirm email           | ON                 | `[auth.email] enable_confirmations`   | 登録時にメールアドレスを確認してからログインさせる                                                                  |
+| Secure email change     | ON                 | `[auth.email] double_confirm_changes` | メールアドレスの変更を、変更前・変更後の両方のアドレスで確認する（古い画面では "Double confirm email changes"）     |
+| Secure password change  | ON                 | `[auth.email] secure_password_change` | 24 時間より古いセッションからのパスワード変更に再認証を求める。アプリは再設定メールで変えるので画面に再認証は無い   |
+| Minimum password length | `6`                | `[auth] minimum_password_length`      | `packages/features/src/account/password.ts` の `MIN_PASSWORD_LENGTH` と同じ値                                       |
+| Password Requirements   | Letters and digits | `[auth] password_requirements`        | 同上（`letters_digits`）                                                                                            |
+| Email OTP Expiration    | `900`（秒）        | `[auth.email] otp_expiry`             | 確認コードとメールのリンクの期限。`packages/features/src/account/email-otp.ts` の `EMAIL_OTP_EXPIRY_MINUTES` と同じ |
+| Email OTP Length        | `6`                | `[auth.email] otp_length`             | アプリの確認コードの画面が 6 桁を受け付ける                                                                         |
 
 **Google** — web は [Google サインインの設定](#google-サインインの設定)、アプリは [apps/mobile/README.md](../../mobile/README.md) の「Google でログイン」を参照。
 
@@ -73,6 +75,12 @@ Dashboard の両方を更新してください。
 手で貼り替えます**（`config.toml` は本番に同期されません）。手順と件名は
 [resend-smtp-setup.md](resend-smtp-setup.md) の「3. Email Templates」を参照してください。
 本番で独自ドメインから送るには、同じ文書の Resend の設定が先に要ります。
+
+登録の確認メールは、登録を始めた場所で中身が変わります。web で始めた登録にはリンクが、
+アプリで始めた登録（web のアプリ向け登録 API がユーザーのメタデータに `sign_up_client` を
+入れる）には 6 桁の確認コード（`{{ .Token }}`）が載ります。テンプレートの中の
+`{{ if .Data.sign_up_client }}` で分けているので、貼り替えるときにこの分岐ごと貼ります。
+貼り替える前の本番では、アプリの登録にもリンクの形が届き、アプリでコードを入力できません。
 
 認証の入口（Google のボタン・メールの英語のボタン・パスワードの再設定）は、英語の
 ページからのときだけ `/auth/callback` に `locale=en` の query を付け、コールバックが

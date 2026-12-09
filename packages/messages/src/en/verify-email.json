@@ -17,6 +17,19 @@
   "resendSuccess": "We've resent the verification email.",
   "resendError": "We couldn't resend it. Please wait a while and try again.",
   "rateLimited": "Too many requests. Please wait a while and try again.",
-  "returnToApp": "Once you have opened the link and confirmed your address, go back to the app and log in.",
-  "goToSignIn": "Go to log in"
+  "codeSectionTitle": "We've sent a confirmation code",
+  "codeSentTo": "We've sent a confirmation code to the following address.",
+  "codeInstructions": "Open the email with the subject \"{subject}\" and enter the 6-digit confirmation code. The code expires in {minutes} minutes.",
+  "codeLabel": "Confirmation code",
+  "codePlaceholder": "6 digits",
+  "codeSubmit": "Confirm and finish signing up",
+  "codeSubmitLoading": "Confirming...",
+  "codeInvalid": "The confirmation code is incorrect or has expired. Enter it again or resend the code.",
+  "codeConfirmed": "Your email address is confirmed",
+  "codePasswordSetFailed": "We couldn't set your password. If you can't log in next time, reset your password.",
+  "codeTroubleResend": "If you can't find it, you can resend the confirmation code with the button below. The code you received earlier will stop working.",
+  "codeResendButton": "Resend confirmation code",
+  "codeResendSuccess": "We've resent the confirmation code.",
+  "codeSignUpMissing": "The app was closed, so you can't continue from this screen. Please start again from sign-up.",
+  "codeSignUpMissingButton": "Go to sign-up"
 }
