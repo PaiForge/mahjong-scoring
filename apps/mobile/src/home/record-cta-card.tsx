@@ -19,7 +19,7 @@ export type RecordCtaPlacement = "home" | "mypage" | "result" | "lesson";
  *
  * アプリはログインが任意で、ゲストに見える常設のログイン・登録の入口は無い。
  * 記録が残る道があることをホームで知らせる。マイページも、記録が残らない
- * 人には中身の代わりにこれを出す。
+ * 人には中身の見本の上にこれを重ねる。
  *
  * - ゲスト — 「無料登録」と「ログイン」
  * - ログイン中でユーザー名を決めていない — 「ユーザー名を決める」。記録は
@@ -34,8 +34,10 @@ export type RecordCtaPlacement = "home" | "mypage" | "result" | "lesson";
  * 言うが、ホームで見るのはこれから学ぶ人なので、学習の進み具合が
  * アカウントに残る（機種変更しても消えず web でも続きから学べる）ことを言う。
  * ゲストでもレッスンの完了は端末に残り行程にも出るので、「記録できる」とは
- * 言わない。マイページは自分の記録を見に来た人なので、ここに何が並ぶかを言い、
- * 画面がその見本（`MypagePreview`）を添える。
+ * 言わない。マイページは自分の記録を見に来た人なので、ここに記録が並ぶと言う。
+ * カードは見本（見出しとアクティビティ）の上に重なり、何が並ぶかは見本が
+ * 見せるので、説明の行を持たず一文とボタンだけにする（見本の上の小さなカードに
+ * 留め、見本より重くしない）。
  * チャレンジの結果画面は末尾（web ではランキングの上位の下）に置き、成績が
  * 記録されることを言う。web の同じ位置の CTA は「ランキングに載る」と言うが、
  * アプリはランキングの上位を見せないので触れない。
@@ -71,7 +73,11 @@ function SignUpCta({ placement }: CtaProps) {
   return (
     <CtaFrame
       message={t(`${placement}.signUp.message`)}
-      description={t(`${placement}.signUp.description`)}
+      description={
+        placement === "mypage"
+          ? undefined
+          : t(`${placement}.signUp.description`)
+      }
     >
       <Button
         size="lg"
@@ -92,7 +98,11 @@ function UsernameCta({ placement }: CtaProps) {
   return (
     <CtaFrame
       message={t(`${placement}.username.message`)}
-      description={t(`${placement}.username.description`)}
+      description={
+        placement === "mypage"
+          ? undefined
+          : t(`${placement}.username.description`)
+      }
     >
       <Button
         size="lg"
@@ -112,14 +122,17 @@ function CtaFrame({
   children,
 }: {
   readonly message: string;
-  readonly description: string;
+  /** 一文の後に添える説明。置き場所によっては持たない */
+  readonly description?: string;
   readonly children: ReactNode;
 }) {
   return (
     <View style={[panelFrame, styles.card]}>
       <View style={styles.texts}>
         <Text style={styles.message}>{message}</Text>
-        <Text style={styles.description}>{description}</Text>
+        {description !== undefined && (
+          <Text style={styles.description}>{description}</Text>
+        )}
       </View>
       <View style={styles.actions}>{children}</View>
     </View>

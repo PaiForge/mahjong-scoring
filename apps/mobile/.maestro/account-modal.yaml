@@ -1,9 +1,9 @@
-# マイページ以下（マイページ・設定・ログイン・登録・ランキング）は下から出るモーダル
+# マイページはホームの上に積む通常の画面で、ログイン・登録は下から出るモーダル
 # （`(account)`）。ゲストで撮る:
-# - ホームのヘッダー右のアバター（`home-mypage`）→ マイページが下から出る。組の先頭なので
-#   ヘッダー左は ×（`screen-close`）で、タブバーは隠れる
-# - 記録の案内から登録へ進むと、モーダルの中に積まれる（ヘッダー左は OS の戻る）
-# - OS の戻るでマイページへ、× でモーダルごと閉じてホームへ戻る
+# - ホームのヘッダー右のアバター（`home-mypage`）→ マイページが右から積まれる。ヘッダー左は
+#   OS の戻る（× ではない）で、タブバーは隠れる
+# - 記録の案内から登録へ進むと、マイページの上に下からモーダルが出る（組の先頭なので ×）
+# - × でモーダルを閉じてマイページへ、OS の戻るでホームへ戻る
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -20,37 +20,36 @@ appId: help.mahjong.score
     visible:
       id: "mypage-sign-up-cta"
     timeout: 10000
-- assertVisible:
+- assertNotVisible:
     id: "screen-close"
 - assertNotVisible:
     id: "tab-home"
 - takeScreenshot: account-mypage-guest
-# ゲストの登録はモーダルの中に積む
+# 登録はマイページの上にモーダルで出る
 - tapOn:
     id: "mypage-sign-up-cta"
 - extendedWaitUntil:
     visible:
       id: "sign-up-submit"
     timeout: 10000
-- assertNotVisible:
+- assertVisible:
     id: "screen-close"
 - takeScreenshot: account-sign-up
-- runFlow:
-    file: _back.yaml
-    env:
-      BACK_TO: "mypage-sign-up-cta"
+# × でモーダルを閉じ、下にあったマイページへ戻る
+- tapOn:
+    id: "screen-close"
 - extendedWaitUntil:
     visible:
       id: "mypage-sign-up-cta"
     timeout: 5000
-# × でモーダルごと閉じ、下にあったホームへ戻る
-- tapOn:
-    id: "screen-close"
+# OS の戻るでホームへ
+- runFlow:
+    file: _back.yaml
+    env:
+      BACK_TO: "home-mypage"
 - extendedWaitUntil:
     visible: "次にやること"
     timeout: 5000
-- assertVisible:
-    id: "home-mypage"
 - assertNotVisible:
     id: "mypage-sign-up-cta"
 - takeScreenshot: account-closed-home

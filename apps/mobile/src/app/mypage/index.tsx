@@ -12,7 +12,7 @@ import {
   PREFERENCES_PATH,
 } from "@mahjong-scoring/features/routes";
 
-import { IAP_AVAILABLE } from "../../../billing/iap-availability";
+import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import {
   BellIcon,
   ChartIcon,
@@ -20,29 +20,29 @@ import {
   StarIcon,
   TrophyIcon,
   UserIcon,
-} from "../../../components/icons/icons";
-import { IconTile, iconTileForeground } from "../../../components/icon-tile";
-import { LinkRow, LinkRowList } from "../../../components/link-row";
-import { Screen, type ScreenHandle } from "../../../components/screen";
-import { SectionTitle } from "../../../components/section-title";
-import { useAuth } from "../../../auth/use-auth";
-import { DeletionNoticePanel } from "../../../mypage/account-section";
-import { ActivityChart } from "../../../mypage/activity-chart";
-import { ProfileHeading } from "../../../mypage/profile-heading";
-import { fetchMypage } from "../../../mypage/mypage-api";
-import { MypageGate, MypageLoadFailed } from "../../../mypage/mypage-gate";
+} from "../../components/icons/icons";
+import { IconTile, iconTileForeground } from "../../components/icon-tile";
+import { LinkRow, LinkRowList } from "../../components/link-row";
+import { Screen, type ScreenHandle } from "../../components/screen";
+import { SectionTitle } from "../../components/section-title";
+import { useAuth } from "../../auth/use-auth";
+import { DeletionNoticePanel } from "../../mypage/account-section";
+import { ActivityChart } from "../../mypage/activity-chart";
+import { ProfileHeading } from "../../mypage/profile-heading";
+import { fetchMypage } from "../../mypage/mypage-api";
+import { MypageGate, MypageLoadFailed } from "../../mypage/mypage-gate";
 import {
   AccountEntriesSkeleton,
   MypageSkeleton,
-} from "../../../mypage/mypage-skeleton";
-import { useMypagePreviewSample } from "../../../mypage/use-mypage-preview-sample";
-import { useMypageRead } from "../../../mypage/use-mypage-read";
-import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
-import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
-import { SiteLinksSection } from "../../../mypage/site-links-section";
-import { LanguageSettingsRow } from "../../../mypage/language-settings-row";
-import { AppVersionFooter } from "../../../mypage/app-version-footer";
-import { usePullToRefresh } from "../../../components/screen-refresh";
+} from "../../mypage/mypage-skeleton";
+import { useMypagePreviewSample } from "../../mypage/use-mypage-preview-sample";
+import { useMypageRead } from "../../mypage/use-mypage-read";
+import { UnreadCountBadge } from "../../notifications/unread-count-badge";
+import { publishUnreadNotificationCount } from "../../notifications/unread-notifications";
+import { SiteLinksSection } from "../../mypage/site-links-section";
+import { LanguageSettingsRow } from "../../mypage/language-settings-row";
+import { AppVersionFooter } from "../../mypage/app-version-footer";
+import { usePullToRefresh } from "../../components/screen-refresh";
 
 /**
  * マイページ
@@ -85,9 +85,15 @@ import { usePullToRefresh } from "../../../components/screen-refresh";
  *   ストアのビルドのどちらを入れているかを利用者が確かめるため（`AppVersionFooter`）
  * - ゲストとユーザー名を決めていない人にも開く。web はこの段階でマイページを
  *   開かせないが、アプリはホームのヘッダーから誰でも押せる入口を置くので、
- *   記録の案内（ホームと同じ `RecordCtaCard`）を出してログイン・登録・
- *   ユーザー名の設定へ送る。案内の下には、登録すると並ぶ中身の見本
- *   （`MypagePreview`）を淡く添える
+ *   登録すると並ぶ中身の見本（`MypagePreview`）を淡く描き、その上に記録の案内
+ *   （ホームと同じ `RecordCtaCard`）を重ねてログイン・登録・ユーザー名の設定へ
+ *   送る（重ね方は `MypageGate`）
+ *
+ * ホームの上に積む通常の画面（右から入り、OS の戻るでホームへ）。下から出る
+ * モーダルにしない — 奥の画面（マイレコード・ランキング・アカウント等）と行き来する
+ * ハブで、閉じて元の場所へ戻る画面ではない。ログイン・登録・プラン・ユーザー名の
+ * 設定・設定は解答中の画面からも開くのでモーダル（`(account)`）のままで、ここからも
+ * モーダルで出る（理由は `app/(account)/_layout.tsx`）。
  *
  * @flow
  * 1. ホームのヘッダー右の人型のアイコンから開く
@@ -158,7 +164,6 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
  * Android）では読む中身が無いため。
  */
 function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
-  const t = useTranslations("mypage");
   const unreadCount = mypage.unreadNotificationCount ?? 0;
   const notificationsFirst = IAP_AVAILABLE && unreadCount > 0;
   return (
@@ -169,10 +174,7 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
           <NotificationsRow unreadCount={unreadCount} />
         </LinkRowList>
       )}
-      <View style={styles.section}>
-        <SectionTitle>{t("activityTitle")}</SectionTitle>
-        <ActivityChart days={mypage.recentActivity} />
-      </View>
+      <ActivitySection mypage={mypage} />
       <MypageMenu showNotifications={!notificationsFirst} />
     </>
   );
@@ -182,22 +184,33 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
  * 登録すると並ぶマイページの見本
  * マイページ見本
  *
- * 記録が残らない人に、記録の案内の下へ本物の部品を淡く描いて見せる。
- * 言葉で項目を並べるより、自分の画面に何が並ぶかが一目で伝わる。値は
- * 架空（`useMypagePreviewSample`）なので、押せず（`pointerEvents`）、読み上げにも
- * 載せない。
+ * 記録が残らない人に、本物の部品で見出しとアクティビティを描いて見せる
+ * （淡くして記録の案内を重ねるのは `MypageGate`）。言葉で項目を並べるより、
+ * 自分の画面に何が並ぶかが一目で伝わる。値は架空（`useMypagePreviewSample`）。
+ * 各機能の行（マイレコード・ランキング等）は入れない — 淡い行は押せないボタンに
+ * 見え、絵としても何も伝えない。
  */
 function MypagePreview() {
   const mypage = useMypagePreviewSample();
   return (
-    <View
-      testID="mypage-preview"
-      style={styles.preview}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <MypageBody mypage={mypage} />
+    <>
+      <ProfileHeading mypage={mypage} />
+      <ActivitySection mypage={mypage} />
+    </>
+  );
+}
+
+/** 直近のアクティビティの節（見出しと棒グラフ） */
+function ActivitySection({
+  mypage,
+}: {
+  readonly mypage: MobileMypageResponse;
+}) {
+  const t = useTranslations("mypage");
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t("activityTitle")}</SectionTitle>
+      <ActivityChart days={mypage.recentActivity} />
     </View>
   );
 }
@@ -340,10 +353,5 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 16,
-  },
-  // 本物の中身と同じ間隔で並べ、淡くして見本だと分かるようにする
-  preview: {
-    gap: 32,
-    opacity: 0.4,
   },
 });

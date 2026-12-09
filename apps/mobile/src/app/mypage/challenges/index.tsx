@@ -29,25 +29,24 @@ import {
 } from "@mahjong-scoring/features/practice-menu-types";
 import { PRACTICE_PATH, practiceHref } from "@mahjong-scoring/features/routes";
 
-import { Button } from "../../../../components/button";
-import { Screen } from "../../../../components/screen";
-import { SectionTitle } from "../../../../components/section-title";
-import { SelectField } from "../../../../components/select-field";
-import { TextLink } from "../../../../components/text-link";
-import { IconTile, iconTileForeground } from "../../../../components/icon-tile";
-import { PracticeIcon } from "../../../../components/icons/icons";
-import { colors } from "../../../../lib/theme";
-import { useAppLocale } from "../../../../lib/use-app-locale";
-import { AttemptTable } from "../../../../mypage/attempt-table";
-import { fetchRecords } from "../../../../mypage/mypage-api";
-import { MypageGate, MypageLoadFailed } from "../../../../mypage/mypage-gate";
-import { LoadingIndicator } from "../../../../components/load-state";
-import { ScoreChart } from "../../../../mypage/score-chart";
-import { StatsCard } from "../../../../mypage/stats-card";
-import { useMypageRead } from "../../../../mypage/use-mypage-read";
-import { useGoToTab } from "../../../../hooks/use-go-to-tab";
-import { useOpenFromModal } from "../../../../hooks/use-open-from-modal";
-import { usePullToRefresh } from "../../../../components/screen-refresh";
+import { Button } from "../../../components/button";
+import { Screen } from "../../../components/screen";
+import { SectionTitle } from "../../../components/section-title";
+import { SelectField } from "../../../components/select-field";
+import { TextLink } from "../../../components/text-link";
+import { IconTile, iconTileForeground } from "../../../components/icon-tile";
+import { PracticeIcon } from "../../../components/icons/icons";
+import { colors } from "../../../lib/theme";
+import { useAppLocale } from "../../../lib/use-app-locale";
+import { AttemptTable } from "../../../mypage/attempt-table";
+import { fetchRecords } from "../../../mypage/mypage-api";
+import { MypageGate, MypageLoadFailed } from "../../../mypage/mypage-gate";
+import { LoadingIndicator } from "../../../components/load-state";
+import { ScoreChart } from "../../../mypage/score-chart";
+import { StatsCard } from "../../../mypage/stats-card";
+import { useMypageRead } from "../../../mypage/use-mypage-read";
+import { useGoToTab } from "../../../hooks/use-go-to-tab";
+import { usePullToRefresh } from "../../../components/screen-refresh";
 
 /** 全履歴のパス */
 const RESULTS_PATH = "/mypage/challenges/results";
@@ -167,7 +166,6 @@ function Records({
   const tRoot = useTranslations();
   const router = useRouter();
   const goToTab = useGoToTab();
-  const openFromModal = useOpenFromModal();
   const { boards, board, current, previous } = records;
   const locale = useAppLocale();
 
@@ -296,9 +294,7 @@ function Records({
 
       {/* 見ている土俵をそのまま解き直す導線。行き先は練習の説明（web と同じ —
           記録を眺めていた人が押した瞬間にカウントダウンが始まるのは重い）。
-          バリアントを運ぶので、説明はその設定を選んだ状態で開く。説明はマイページの
-          モーダルの外の画面なので、モーダルを閉じてから積む（閉じずに積むと
-          モーダルの下に入って見えない） */}
+          バリアントを運ぶので、説明はその設定を選んだ状態で開く */}
       {board !== undefined && (
         <View style={styles.actions}>
           <Button
@@ -306,7 +302,7 @@ function Records({
             fullWidth
             testID="my-record-try"
             onPress={() =>
-              openFromModal(
+              router.push(
                 practiceHref(menuTypeToSlug(board.menuType), board.variant),
               )
             }

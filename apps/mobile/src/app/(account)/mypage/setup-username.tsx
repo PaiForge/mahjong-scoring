@@ -15,7 +15,6 @@
 import { MYPAGE_ACCOUNT_DELETE_PATH } from "@mahjong-scoring/features/routes";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import { getRandomBytes } from "expo-crypto";
 import { useTranslations } from "use-intl";
 import type { MobileUsernameErrorCode } from "@mahjong-scoring/features/account/mobile-api";
@@ -36,6 +35,7 @@ import { Screen } from "../../../components/screen";
 import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { showToast } from "../../../components/toast";
+import { useOpenFromModal } from "../../../hooks/use-open-from-modal";
 import { colors } from "../../../lib/theme";
 
 /**
@@ -66,7 +66,7 @@ export default function SetupUsernameScreen() {
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
   const tAccount = useTranslations("mypageAccount");
-  const router = useRouter();
+  const openFromModal = useOpenFromModal();
   const leaveAuthFlow = useLeaveAuthFlow();
   const [username, setUsername] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -147,7 +147,8 @@ export default function SetupUsernameScreen() {
         >
           {tNav("signOut")}
         </TextLink>
-        <TextLink onPress={() => router.push(MYPAGE_ACCOUNT_DELETE_PATH)}>
+        {/* 退会はモーダルの外の通常の画面。上のモーダル（解答中の画面を含む）を閉じてから積む */}
+        <TextLink onPress={() => openFromModal(MYPAGE_ACCOUNT_DELETE_PATH)}>
           {tAccount("deleteAccountLink")}
         </TextLink>
       </View>

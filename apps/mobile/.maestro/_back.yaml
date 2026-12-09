@@ -12,7 +12,7 @@
 #
 # 使い分け（ヘッダー左に何が出るかは `src/components/screen.tsx` の Screen の TSDoc の表）:
 # - 同じスタックに下の画面がある（OS の `<`）→ この部品
-# - 解答中・結果・モーダルの組（マイページ以下）の先頭の × → `tapOn: { id: "screen-close" }`
+# - 解答中・結果・モーダルの組（認証・プラン・設定）の先頭の × → `tapOn: { id: "screen-close" }`
 # - 用語・お知らせ・級の詳細のシートの × → `tapOn: { id: "sheet-close" }`
 # - ディープリンクで直接開き、下に画面が無いときの `<` → `tapOn: { id: "screen-back" }`
 appId: help.mahjong.score

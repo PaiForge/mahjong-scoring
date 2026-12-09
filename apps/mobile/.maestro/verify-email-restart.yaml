@@ -46,10 +46,9 @@ appId: help.mahjong.score
     visible:
       id: "sign-up-submit"
     timeout: 10000
-- runFlow:
-    file: _back.yaml
-    env:
-      BACK_TO: "mypage-sign-up-cta"
+# 登録のフォームはマイページの上に出たモーダルの先頭なので × で閉じる
+- tapOn:
+    id: "screen-close"
 - extendedWaitUntil:
     visible:
       id: "mypage-sign-up-cta"
