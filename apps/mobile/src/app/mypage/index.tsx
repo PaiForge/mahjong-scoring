@@ -12,7 +12,7 @@ import {
   PREFERENCES_PATH,
 } from "@mahjong-scoring/features/routes";
 
-import { IAP_AVAILABLE } from "../../../billing/iap-availability";
+import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import {
   BellIcon,
   ChartIcon,
@@ -20,29 +20,29 @@ import {
   StarIcon,
   TrophyIcon,
   UserIcon,
-} from "../../../components/icons/icons";
-import { IconTile, iconTileForeground } from "../../../components/icon-tile";
-import { LinkRow, LinkRowList } from "../../../components/link-row";
-import { Screen, type ScreenHandle } from "../../../components/screen";
-import { SectionTitle } from "../../../components/section-title";
-import { useAuth } from "../../../auth/use-auth";
-import { DeletionNoticePanel } from "../../../mypage/account-section";
-import { ActivityChart } from "../../../mypage/activity-chart";
-import { ProfileHeading } from "../../../mypage/profile-heading";
-import { fetchMypage } from "../../../mypage/mypage-api";
-import { MypageGate, MypageLoadFailed } from "../../../mypage/mypage-gate";
+} from "../../components/icons/icons";
+import { IconTile, iconTileForeground } from "../../components/icon-tile";
+import { LinkRow, LinkRowList } from "../../components/link-row";
+import { Screen, type ScreenHandle } from "../../components/screen";
+import { SectionTitle } from "../../components/section-title";
+import { useAuth } from "../../auth/use-auth";
+import { DeletionNoticePanel } from "../../mypage/account-section";
+import { ActivityChart } from "../../mypage/activity-chart";
+import { ProfileHeading } from "../../mypage/profile-heading";
+import { fetchMypage } from "../../mypage/mypage-api";
+import { MypageGate, MypageLoadFailed } from "../../mypage/mypage-gate";
 import {
   AccountEntriesSkeleton,
   MypageSkeleton,
-} from "../../../mypage/mypage-skeleton";
-import { useMypagePreviewSample } from "../../../mypage/use-mypage-preview-sample";
-import { useMypageRead } from "../../../mypage/use-mypage-read";
-import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
-import { publishUnreadNotificationCount } from "../../../notifications/unread-notifications";
-import { SiteLinksSection } from "../../../mypage/site-links-section";
-import { LanguageSettingsRow } from "../../../mypage/language-settings-row";
-import { AppVersionFooter } from "../../../mypage/app-version-footer";
-import { usePullToRefresh } from "../../../components/screen-refresh";
+} from "../../mypage/mypage-skeleton";
+import { useMypagePreviewSample } from "../../mypage/use-mypage-preview-sample";
+import { useMypageRead } from "../../mypage/use-mypage-read";
+import { UnreadCountBadge } from "../../notifications/unread-count-badge";
+import { publishUnreadNotificationCount } from "../../notifications/unread-notifications";
+import { SiteLinksSection } from "../../mypage/site-links-section";
+import { LanguageSettingsRow } from "../../mypage/language-settings-row";
+import { AppVersionFooter } from "../../mypage/app-version-footer";
+import { usePullToRefresh } from "../../components/screen-refresh";
 
 /**
  * マイページ
@@ -88,6 +88,12 @@ import { usePullToRefresh } from "../../../components/screen-refresh";
  *   記録の案内（ホームと同じ `RecordCtaCard`）を出してログイン・登録・
  *   ユーザー名の設定へ送る。案内の下には、登録すると並ぶ中身の見本
  *   （`MypagePreview`）を淡く添える
+ *
+ * ホームの上に積む通常の画面（右から入り、OS の戻るでホームへ）。下から出る
+ * モーダルにしない — 奥の画面（マイレコード・ランキング・アカウント等）と行き来する
+ * ハブで、閉じて元の場所へ戻る画面ではない。ログイン・登録・プラン・ユーザー名の
+ * 設定・設定は解答中の画面からも開くのでモーダル（`(account)`）のままで、ここからも
+ * モーダルで出る（理由は `app/(account)/_layout.tsx`）。
  *
  * @flow
  * 1. ホームのヘッダー右の人型のアイコンから開く

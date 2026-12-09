@@ -42,20 +42,29 @@ describe("trailingModalCount", () => {
 });
 
 describe("isAccountHref", () => {
-  it("アカウントの画面とその下のパスは真", () => {
-    expect(isAccountHref("/mypage")).toBe(true);
-    expect(isAccountHref("/mypage/account/delete")).toBe(true);
-    expect(isAccountHref("/preferences/yaku-order")).toBe(true);
+  it("認証・ユーザー名の設定・プラン・設定とその下のパスは真", () => {
     expect(isAccountHref("/sign-in?redirect=%2Fdojo")).toBe(true);
+    expect(isAccountHref("/sign-up")).toBe(true);
     expect(isAccountHref("/sign-up/verify-email")).toBe(true);
     expect(isAccountHref("/forgot-password")).toBe(true);
-    expect(isAccountHref("/leaderboard/jantou-fu#top")).toBe(true);
+    expect(isAccountHref("/mypage/setup-username")).toBe(true);
+    expect(isAccountHref("/mypage/plan#top")).toBe(true);
+    expect(isAccountHref("/preferences?item=dora")).toBe(true);
+    expect(isAccountHref("/preferences/yaku-order")).toBe(true);
+  });
+
+  it("マイページとその奥の画面は通常の画面なので偽", () => {
+    expect(isAccountHref("/mypage")).toBe(false);
+    expect(isAccountHref("/mypage/challenges?board=x")).toBe(false);
+    expect(isAccountHref("/mypage/account/delete")).toBe(false);
+    expect(isAccountHref("/leaderboard")).toBe(false);
   });
 
   it("それ以外と、名前の先頭だけが同じパスは偽", () => {
     expect(isAccountHref("/")).toBe(false);
     expect(isAccountHref("/practice/jantou-fu")).toBe(false);
-    expect(isAccountHref("/mypage-x")).toBe(false);
+    expect(isAccountHref("/sign-in-x")).toBe(false);
+    expect(isAccountHref("/mypage/plans")).toBe(false);
     expect(isAccountHref("/dojo/ranks/kyu-5")).toBe(false);
   });
 });

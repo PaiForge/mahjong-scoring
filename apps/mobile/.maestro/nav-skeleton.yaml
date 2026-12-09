@@ -58,9 +58,11 @@ appId: help.mahjong.score
     id: "home-mypage"
 - waitForAnimationToEnd
 - takeScreenshot: home-mypage-opened
-# マイページはモーダルの組の先頭なので × で閉じる
-- tapOn:
-    id: "screen-close"
+# マイページはホームの上に積んだ通常の画面なので、OS の戻るで戻る
+- runFlow:
+    file: _back.yaml
+    env:
+      BACK_TO: "tab-dojo"
 - extendedWaitUntil:
     visible:
       id: "tab-dojo"

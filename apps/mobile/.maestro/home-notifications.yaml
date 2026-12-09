@@ -31,8 +31,10 @@ appId: help.mahjong.score
 - assertVisible:
     id: "mypage-menu-notifications"
 - takeScreenshot: home-notifications-mypage-unread
-- tapOn:
-    id: "screen-close"
+- runFlow:
+    file: _back.yaml
+    env:
+      BACK_TO: "home-benefit-grant-dismiss"
 - tapOn:
     id: "home-benefit-grant-dismiss"
 - extendedWaitUntil:

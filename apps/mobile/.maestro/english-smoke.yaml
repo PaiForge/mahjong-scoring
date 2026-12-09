@@ -140,9 +140,9 @@ appId: help.mahjong.score
 - assertNotVisible: ".*[、-ヿ一-鿿（）].*"
 - takeScreenshot: 07-plan-restore
 # 08 設定（settings.pageTitle / rulesSectionTitle）。マイページの「Settings」の行から開く
-# プランはマイページの上に積んだ画面なので OS の戻るで戻る
-- runFlow:
-    file: _back.yaml
+# プランはマイページの上に出たモーダルなので × で閉じる
+- tapOn:
+    id: "screen-close"
 - scrollUntilVisible:
     element:
       id: "mypage-menu-settings"
@@ -161,8 +161,9 @@ appId: help.mahjong.score
 # 自分の地域の時刻と読まないよう。features の formatJstDateTimeWithZone / formatJstDeadline）。
 # 行は題名と日時で 1 要素なので正規表現で引く。時刻と AM / PM の間は ICU の版で狭い空白
 # （U+202F）になるので「.」で受ける。既読にしないので dev seed の状態は変えない
-- runFlow:
-    file: _back.yaml
+# 設定もマイページの上に出たモーダルなので × で閉じる
+- tapOn:
+    id: "screen-close"
 - scrollUntilVisible:
     element:
       id: "mypage-menu-notifications"

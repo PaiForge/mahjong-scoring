@@ -77,7 +77,7 @@ appId: help.mahjong.score
 - extendedWaitUntil:
     visible: "現在の段級位"
     timeout: 15000
-# マイページのモーダルは閉じている（タブの入口なのでヘッダー左に戻るも × も無い）
+# マイページは下に残っていない（タブの入口なのでヘッダー左に戻るも × も無い）
 - assertNotVisible:
     id: "screen-close"
 - assertNotVisible: "戻る|Back"
