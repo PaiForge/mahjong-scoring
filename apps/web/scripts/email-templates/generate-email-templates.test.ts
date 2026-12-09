@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 import { messages as enMessages } from "@mahjong-scoring/messages/en";
 import { messages } from "@mahjong-scoring/messages/ja";
 
-import { EMAIL_TEMPLATES, SITE_NAME, emailSubject } from "./contents";
+import {
+  EMAIL_OTP_EXPIRY_MINUTES,
+  EMAIL_TEMPLATES,
+  SITE_NAME,
+  emailSubject,
+} from "./contents";
 import { emailTemplatePath } from "./paths";
 import { renderEmailTemplate } from "./render";
 
@@ -85,10 +90,52 @@ describe("認証メールテンプレート", () => {
   it("英語の文言に日本語（かな・漢字）を混ぜない", () => {
     for (const content of EMAIL_TEMPLATES) {
       const { heading, body, button, note } = content.en;
-      for (const text of [heading, body, button, note]) {
+      const code = content.appCode?.en;
+      for (const text of [
+        heading,
+        body,
+        button,
+        note,
+        ...(code ? [code.heading, code.body, code.note] : []),
+      ]) {
         expect(text, content.file).not.toMatch(/[぀-ヿ一-鿿]/);
       }
     }
+  });
+
+  it("登録の確認メールだけが、アプリからの登録で確認コードの段に切り替わる", () => {
+    for (const content of EMAIL_TEMPLATES) {
+      const html = renderEmailTemplate(content);
+      if (content.file !== "confirmation.html") {
+        expect(html, content.file).not.toContain("{{ .Token }}");
+        expect(html, content.file).not.toContain("{{ if ");
+        continue;
+      }
+      // 印のある登録はコードの段、無い登録（web・アプリの旧版）はリンクの段
+      const condition = html.indexOf("{{ if .Data.sign_up_client }}");
+      const otherwise = html.indexOf("{{ else }}");
+      const end = html.indexOf("{{ end }}");
+      expect(condition).toBeGreaterThan(-1);
+      expect(otherwise).toBeGreaterThan(condition);
+      expect(end).toBeGreaterThan(otherwise);
+      const codeBranch = html.slice(condition, otherwise);
+      const linkBranch = html.slice(otherwise, end);
+      // コードは日英の段に 1 つずつ。コードの段にリンクを置かない
+      expect(codeBranch.split("{{ .Token }}").length - 1).toBe(2);
+      expect(codeBranch).not.toContain("<a href");
+      expect(linkBranch).not.toContain("{{ .Token }}");
+      expect(hrefs(linkBranch)).toHaveLength(2);
+      for (const copy of [content.appCode?.ja, content.appCode?.en]) {
+        expect(copy).toBeDefined();
+        expect(codeBranch).toContain(copy?.body);
+        expect(codeBranch).toContain(copy?.note);
+      }
+    }
+  });
+
+  it("確認コードの有効期限の文言は config.toml の otp_expiry と一致する", () => {
+    const seconds = readConfigToml().match(/^otp_expiry = (\d+)$/m)?.[1];
+    expect(Number(seconds)).toBe(EMAIL_OTP_EXPIRY_MINUTES * 60);
   });
 
   it("ボタンは 2 つ。日本語は locale 無し、英語は &amp;locale=en で、Supabase のプレースホルダを残す", () => {

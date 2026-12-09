@@ -48,25 +48,10 @@ import {
 } from "@/lib/rate-limit-ip";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-/**
- * 登録をどこから始めたか。確認メールのテンプレートが読む
- * 登録元
- *
- * - `mobile` — アプリ。確認メールにアプリへ入力するコード（`{{ .Token }}`）を載せる
- * - `undefined`（web）— 確認メールに web の確認処理へのリンクを載せる
- */
-export type SignUpClient = "mobile";
-
-/**
- * 登録元をユーザーのメタデータに残すキー
- * 登録元メタデータキー
- *
- * 確認メールのテンプレート（`scripts/email-templates/contents.ts`）が
- * `{{ .Data.sign_up_client }}` で読み、コードとリンクを切り替える。メタデータは
- * ユーザーに残るので、確認メールの再送も同じ形になる。名前を変えると、変える前に
- * 登録したユーザーへの再送がリンクの形に戻る。
- */
-export const SIGN_UP_CLIENT_METADATA_KEY = "sign_up_client";
+import {
+  SIGN_UP_CLIENT_METADATA_KEY,
+  type SignUpClient,
+} from "./sign-up-client";
 
 /** 登録の失敗理由 */
 export type EmailSignUpError =
