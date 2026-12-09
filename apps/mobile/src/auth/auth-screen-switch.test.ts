@@ -34,4 +34,14 @@ describe("planAuthScreenSwitch", () => {
   it("アカウントのモーダルの中のマイページの上では、流れの外として置き換える", () => {
     expect(planAuthScreenSwitch("mypage/index", "signIn")).toBe("replace");
   });
+
+  it("確認コードで登録を終えたら、下の登録・ログインごとユーザー名の設定に置き換える", () => {
+    expect(planAuthScreenSwitch("sign-up/index", "setupUsername")).toBe(
+      "replaceBelow",
+    );
+    expect(planAuthScreenSwitch("sign-in", "setupUsername")).toBe(
+      "replaceBelow",
+    );
+    expect(planAuthScreenSwitch(undefined, "setupUsername")).toBe("replace");
+  });
 });

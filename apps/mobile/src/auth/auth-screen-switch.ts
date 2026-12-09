@@ -1,5 +1,7 @@
+import { SETUP_USERNAME_PATH } from "@mahjong-scoring/features/routes";
+
 /**
- * 認証の流れの画面（ログイン・登録）
+ * 認証の流れの画面（ログイン・登録・ユーザー名の設定）
  *
  * `route` は `(account)` のグループのスタック（`app/(account)/_layout.tsx`）での
  * 画面の名前、`pathname` は開くときのパス。expo-router は名前をレイアウトからの
@@ -9,6 +11,11 @@
 export const AUTH_SCREENS = {
   signIn: { route: "sign-in", pathname: "/sign-in" },
   signUp: { route: "sign-up/index", pathname: "/sign-up" },
+  // 確認コードの画面で登録を終えたら、登録のフォームごとこれに置き換える
+  setupUsername: {
+    route: "mypage/setup-username",
+    pathname: SETUP_USERNAME_PATH,
+  },
 } as const;
 
 export type AuthScreen = keyof typeof AUTH_SCREENS;

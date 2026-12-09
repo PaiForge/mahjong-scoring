@@ -17,6 +17,19 @@
   "resendSuccess": "確認メールを再送しました。",
   "resendError": "再送に失敗しました。しばらくしてからもう一度お試しください。",
   "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
-  "returnToApp": "リンクを開いて確認が済んだら、アプリに戻ってログインしてください。",
-  "goToSignIn": "ログイン画面へ"
+  "codeSectionTitle": "確認コードを送信しました",
+  "codeSentTo": "次のメールアドレスに確認コードを送信しました。",
+  "codeInstructions": "件名「{subject}」のメールに記載された 6 桁の確認コードを入力してください。コードの有効期限は {minutes} 分です。",
+  "codeLabel": "確認コード",
+  "codePlaceholder": "6 桁の数字",
+  "codeSubmit": "確認して登録を完了",
+  "codeSubmitLoading": "確認中...",
+  "codeInvalid": "確認コードが正しくないか、有効期限が切れています。入力し直すか、確認コードを再送してください。",
+  "codeConfirmed": "メールアドレスを確認しました",
+  "codePasswordSetFailed": "パスワードを設定できませんでした。次回ログインできないときは、パスワードの再設定を行ってください。",
+  "codeTroubleResend": "見つからない場合は、下のボタンから確認コードを再送できます。前に届いたコードは使えなくなります。",
+  "codeResendButton": "確認コードを再送",
+  "codeResendSuccess": "確認コードを再送しました。",
+  "codeSignUpMissing": "アプリが一度終了したため、この画面から確認を続けられません。お手数ですが、アカウント登録からやり直してください。",
+  "codeSignUpMissingButton": "アカウント登録へ"
 }

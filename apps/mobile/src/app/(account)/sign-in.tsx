@@ -6,8 +6,10 @@
  * 決めていなければ、続けてユーザー名の設定へ進む。
  * パスワードを忘れた人は再設定のリンクを送る画面へ（新しいパスワードはメールの
  * リンクから web で決める。`forgot-password.tsx`）。メールの確認が済んでいない
- * 人には、エラーの下に確認メールを再送する画面（`sign-up/verify-email.tsx`）への
- * 導線を出す。
+ * 人には、エラーの下に「確認コードを送る」を出す。押すと、入力したアドレスと
+ * パスワードで登録の API を呼び直して確認コードのメールを送り
+ * （`auth/email-sign-up.ts`。web で始めた登録も、アプリで入力できるコードの形に
+ * なる）、確認コードの画面（`sign-up/verify-email.tsx`）を積む。
  * 確認メールの画面（登録の後）から来たときは、登録に使ったメールアドレスを入れて開く。
  * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート /
  * 確認メールの案内（登録の後）→ ログイン →
@@ -22,6 +24,10 @@ import { useTranslations } from "use-intl";
 import { ExternalSignInSection } from "../../auth/external-sign-in-section";
 import { FormMessage } from "../../auth/form-message";
 import { GOOGLE_SIGN_IN_AVAILABLE } from "../../auth/google-sign-in";
+import {
+  rememberPendingSignUp,
+  requestEmailSignUp,
+} from "../../auth/email-sign-up";
 import { supabase } from "../../auth/supabase-client";
 import { refreshAccount } from "../../auth/use-auth";
 import {
@@ -60,24 +66,25 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
-  // 確認が済んでいなかったメールアドレス（再送の画面へ渡す）
-  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | undefined>(
-    undefined,
-  );
+  // 確認が済んでいなかったログイン（確認コードを送るのに使う）
+  const [unconfirmed, setUnconfirmed] = useState<
+    { readonly email: string; readonly password: string } | undefined
+  >(undefined);
+  const [sendingCode, setSendingCode] = useState(false);
 
   // 誤りは前に送った入力についてのもの。打ち直したら消す（再送の導線も同じ）
   const changeInput =
     (setValue: (value: string) => void) => (value: string) => {
       setValue(value);
       setError(undefined);
-      setUnconfirmedEmail(undefined);
+      setUnconfirmed(undefined);
     };
 
   const submit = async () => {
     if (!supabase || submitting) return;
     setSubmitting(true);
     setError(undefined);
-    setUnconfirmedEmail(undefined);
+    setUnconfirmed(undefined);
     const trimmedEmail = email.trim();
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: trimmedEmail,
@@ -87,7 +94,8 @@ export default function SignInScreen() {
       setSubmitting(false);
       const key = signInErrorKey(signInError.code, signInError.status);
       setError(t(key));
-      if (key === "emailNotConfirmed") setUnconfirmedEmail(trimmedEmail);
+      if (key === "emailNotConfirmed")
+        setUnconfirmed({ email: trimmedEmail, password });
       return;
     }
     const account = await refreshAccount();
@@ -98,6 +106,30 @@ export default function SignInScreen() {
     }
     leaveAuthFlow();
     showToast(t("signInSuccess"), "success");
+  };
+
+  // 認証サーバーはパスワードが合ったときだけ「確認が済んでいない」と答えるので、
+  // 入力したパスワードは登録した人のもの。それで登録し直してコードを送る
+  const sendCode = async () => {
+    if (!unconfirmed || sendingCode) return;
+    setSendingCode(true);
+    const failure = await requestEmailSignUp(unconfirmed);
+    setSendingCode(false);
+    if (failure !== undefined) {
+      setError(
+        failure === "rateLimited"
+          ? t("rateLimited")
+          : failure === "network"
+            ? t("networkError")
+            : t("emailSignInError"),
+      );
+      return;
+    }
+    rememberPendingSignUp(unconfirmed);
+    router.push({
+      pathname: "/sign-up/verify-email",
+      params: { email: unconfirmed.email },
+    });
   };
 
   return (
@@ -123,14 +155,9 @@ export default function SignInScreen() {
           testID="sign-in-password"
         />
         {error !== undefined && <FormMessage tone="error">{error}</FormMessage>}
-        {unconfirmedEmail !== undefined && (
+        {unconfirmed !== undefined && (
           <TextLink
-            onPress={() =>
-              router.push({
-                pathname: "/sign-up/verify-email",
-                params: { email: unconfirmedEmail },
-              })
-            }
+            onPress={() => void sendCode()}
             testID="sign-in-resend-confirmation"
           >
             {t("emailNotConfirmedResend")}

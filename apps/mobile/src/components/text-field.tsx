@@ -25,7 +25,13 @@ interface TextFieldProps {
   readonly multiline?: boolean;
   /** 何を入れる欄かを OS に伝える（自動入力・キーボードの種類） */
   readonly kind?:
-    "email" | "password" | "newPassword" | "username" | "handle" | "text";
+    | "email"
+    | "password"
+    | "newPassword"
+    | "username"
+    | "handle"
+    | "oneTimeCode"
+    | "text";
   readonly editable?: boolean;
   readonly onSubmitEditing?: () => void;
   /** UI テスト（Maestro）が欄を引く印。文字（ラベル・プレースホルダ）は辞書で変わるので使わない */
@@ -65,6 +71,14 @@ const KIND_PROPS: Record<
   // 他のサービスのアカウント名（SNS）。自分のユーザー名として自動入力させない
   handle: {
     autoComplete: "off",
+    autoCapitalize: "none",
+    autoCorrect: false,
+  },
+  // メールで届いた確認コード。iOS はキーボードの上にメールのコードを候補として出す
+  oneTimeCode: {
+    keyboardType: "number-pad",
+    autoComplete: "one-time-code",
+    textContentType: "oneTimeCode",
     autoCapitalize: "none",
     autoCorrect: false,
   },

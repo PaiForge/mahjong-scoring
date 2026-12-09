@@ -3,24 +3,23 @@
  *
  * @description Apple（iOS だけ）・Google か、メールアドレスとパスワードで登録する。
  * Apple・Google はその場で登録とログインが済み、ユーザー名の設定へ進む。メールの
- * 確認メールのリンクは web に着地する（どの端末で開いても確認が済むよう
- * `token_hash` で検証する）ので、確認が済んだらアプリに戻ってログインしてもらう。メールを開いた
- * ブラウザでも web にログインした状態になるが、同じアカウントなので
- * どちらでユーザー名を決めてもよい。
- * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート → 登録 → 確認メールの案内
- * （`/sign-up/verify-email`）→（メールのリンク）→ ログイン
+ * 登録は web のアプリ向け API を通し（`auth/email-sign-up.ts`）、確認メールに
+ * 載った 6 桁の確認コードを次の画面で入力すると、アプリを離れずに登録と
+ * ログインが済む。入力したパスワードは確認が済むまでメモリにだけ持つ。
+ * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート → 登録 → 確認コードの入力
+ * （`/sign-up/verify-email`）→ ユーザー名の設定
  * （Apple・Google: 記録の案内 → 登録 → Apple・Google の画面 → ユーザー名の設定）
  *
  * 利用規約への同意は、登録の手段（Apple・Google・メール）より上に置いた一文で取る
  * （web の登録画面と同じ）。規約とプライバシーポリシーはマイページの「その他」と
  * 同じく web のページをブラウザで開く（英語の端末では `/en/terms`・`/en/privacy`）。
  */
-import { SETUP_USERNAME_PATH } from "@mahjong-scoring/features/routes";
 import { useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
+  isPasswordValidationErrorKey,
   MIN_PASSWORD_LENGTH,
   validatePasswordPair,
 } from "@mahjong-scoring/features/account/password";
@@ -29,11 +28,10 @@ import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 import { ExternalSignInSection } from "../../../auth/external-sign-in-section";
 import { FormMessage } from "../../../auth/form-message";
 import {
-  isAuthNetworkError,
-  isAuthRateLimited,
-} from "../../../auth/auth-error-status";
-import { supabase } from "../../../auth/supabase-client";
-import { refreshAccount } from "../../../auth/use-auth";
+  rememberPendingSignUp,
+  requestEmailSignUp,
+  type SignUpRequestFailure,
+} from "../../../auth/email-sign-up";
 import { Button } from "../../../components/button";
 import { Screen } from "../../../components/screen";
 import { TextField } from "../../../components/text-field";
@@ -43,18 +41,8 @@ import { InlineTextLink } from "../../../lessons/components/chapter-link";
 import { colors } from "../../../lib/theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 
-/** 登録の失敗を辞書の文言に写すための分類 */
-type SignUpFailure = "weak" | "rateLimited" | "networkError" | "failed";
-
-function signUpFailure(
-  code: string | undefined,
-  status: number | undefined,
-): SignUpFailure {
-  if (code === "weak_password") return "weak";
-  if (isAuthRateLimited(status)) return "rateLimited";
-  if (isAuthNetworkError(status)) return "networkError";
-  return "failed";
-}
+/** 登録 API がパスワードの規則の失敗に付ける接頭辞（`password:<キー>`） */
+const PASSWORD_FAILURE_PREFIX = "password:";
 
 export default function SignUpScreen() {
   const t = useTranslations("signUp");
@@ -75,21 +63,22 @@ export default function SignUpScreen() {
       setError(undefined);
     };
 
-  const failureMessage = (failure: SignUpFailure): string => {
-    switch (failure) {
-      case "weak":
-        return tPassword("weak");
-      case "rateLimited":
-        return t("rateLimited");
-      case "networkError":
-        return tAuth("networkError");
-      case "failed":
-        return t("emailSignUpError");
+  const failureMessage = (failure: SignUpRequestFailure): string => {
+    // `password:tooShort` → validation.password.tooShort 等
+    const passwordKey = failure.slice(PASSWORD_FAILURE_PREFIX.length);
+    if (
+      failure.startsWith(PASSWORD_FAILURE_PREFIX) &&
+      isPasswordValidationErrorKey(passwordKey)
+    ) {
+      return tPassword(passwordKey, { minLength: MIN_PASSWORD_LENGTH });
     }
+    if (failure === "rateLimited") return t("rateLimited");
+    if (failure === "network") return tAuth("networkError");
+    return t("emailSignUpError");
   };
 
   const submit = async () => {
-    if (!supabase || submitting) return;
+    if (submitting) return;
     const invalid = validatePasswordPair(password, confirmPassword);
     if (invalid) {
       setError(
@@ -102,24 +91,18 @@ export default function SignUpScreen() {
     setSubmitting(true);
     setError(undefined);
     const trimmedEmail = email.trim();
-    const { data, error: signUpError } = await supabase.auth.signUp({
+    const failure = await requestEmailSignUp({
       email: trimmedEmail,
       password,
     });
     setSubmitting(false);
-    if (signUpError) {
-      setError(
-        failureMessage(signUpFailure(signUpError.code, signUpError.status)),
-      );
+    if (failure !== undefined) {
+      setError(failureMessage(failure));
       return;
     }
-    // メールの確認を求めない設定ならその場でログインしている
-    if (data.session) {
-      await refreshAccount();
-      router.replace(SETUP_USERNAME_PATH);
-      return;
-    }
-    // 確認待ちの画面は登録のフォームの上に積む。打ち間違いを直すときは
+    // 確認コードの画面がコードの確認の後にこのパスワードを設定し直す
+    rememberPendingSignUp({ email: trimmedEmail, password });
+    // 確認コードの画面は登録のフォームの上に積む。打ち間違いを直すときは
     // 入力した値の残るこの画面へ戻る（`verify-email.tsx`）
     router.push({
       pathname: "/sign-up/verify-email",

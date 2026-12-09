@@ -29,6 +29,7 @@
  * - 日本語のボタンに `locale=ja` を付けないのは、`locale` 無しを日本語として扱う
  *   コールバックの規則のままで足り、旧い形のリンクと同じ着地になるため
  */
+import { EMAIL_OTP_EXPIRY_MINUTES } from "@mahjong-scoring/features/account/email-otp";
 import { messages } from "@mahjong-scoring/messages/ja";
 import { SIGN_UP_CLIENT_METADATA_KEY } from "../../src/lib/users/sign-up-client";
 import {
@@ -66,15 +67,8 @@ export interface EmailCodeCopy {
   readonly note: string;
 }
 
-/**
- * 確認コードの有効期限（分）
- *
- * `supabase/config.toml` の `[auth.email] otp_expiry`（秒）と、本番の Dashboard の
- * Email OTP Expiration と同じ値にする（`generate-email-templates.test.ts` が
- * config.toml との食い違いを落とす）。この値はメールのリンク（再設定・
- * メールアドレスの変更）の期限にも効く。
- */
-export const EMAIL_OTP_EXPIRY_MINUTES = 15;
+/** 確認コードの有効期限（分）。正典は features（認証サーバーの設定と揃える） */
+export { EMAIL_OTP_EXPIRY_MINUTES };
 
 /** 1通ぶんの可変部分 */
 export interface EmailTemplateContent {
