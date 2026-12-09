@@ -36,8 +36,8 @@ export interface ScoreResultValueRow {
   /** 正解の値（「3翻」「40符」「3900点」） */
   readonly correct: string;
   /**
-   * 正解の値に括弧で添える補足（区分で答える設定の翻数の「満貫」）。web は
-   * 正解の値だけを押せる文字にして補足はその外に置くため、値と分けて持つ
+   * 正解の値に括弧で添える補足（翻数を数で答える設定の、満貫以上の区分名「満貫」等）。
+   * web は正解の値だけを押せる文字にして補足はその外に置くため、値と分けて持つ
    */
   readonly correctNote?: string;
 }
@@ -76,7 +76,7 @@ export interface ScoreResultValueRowsOptions {
  *
  * - 翻数の回答は、翻数を答えさせる設定（`judgedHanFu`）なら値と正誤、
  *   `answerSummary` があればそれを不正解として、どちらも無ければ未回答の印
- * - 区分で答える設定（`exactHan` が真）で満貫以上なら、正解の翻数に区分名を
+ * - 翻数を数で答える設定（`exactHan` が真）で満貫以上なら、正解の翻数に区分名を
  *   `correctNote` として添える（今の言語の辞書で引く）
  * - 点数の回答は、答えていれば（`judged`）支払いの書式で値と正誤
  *
