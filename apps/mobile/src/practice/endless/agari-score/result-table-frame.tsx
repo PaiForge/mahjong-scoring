@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
+import type { ResultAnswerCell } from "@mahjong-scoring/features/results/score-result-rows";
 
 import { Divider } from "../../../components/divider";
 import {
@@ -187,10 +188,29 @@ export function ResultUnansweredValue() {
 }
 
 /**
+ * 「あなたの回答」の値（features の {@link ResultAnswerCell} を描く）
+ * 回答の値
+ *
+ * 和了形の結果と役なしのマスの結果が同じ形の回答を渡し、判定付きの値と
+ * 未回答の印の描き分けをここ 1 か所に置く。
+ */
+export function ResultAnswerValue({
+  cell,
+}: {
+  readonly cell: ResultAnswerCell;
+}) {
+  return cell.kind === "judged" ? (
+    <JudgedValue value={cell.value} isCorrect={cell.isCorrect} />
+  ) : (
+    <ResultUnansweredValue />
+  );
+}
+
+/**
  * 正誤の色と記号を付けた「あなたの回答」の値
  * 判定付きの値
  */
-export function JudgedValue({
+function JudgedValue({
   value,
   isCorrect,
 }: {

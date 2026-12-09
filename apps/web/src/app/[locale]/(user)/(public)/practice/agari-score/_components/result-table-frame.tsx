@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import type { ResultAnswerCell } from "@mahjong-scoring/features/results/score-result-rows";
 import { JudgementMark } from "../../_components/judgement-mark";
 
 /**
@@ -165,5 +166,29 @@ export function ResultJudgedCell({
         label={tCommon(isCorrect ? "correct" : "incorrect")}
       />
     </td>
+  );
+}
+
+/**
+ * 結果表の「あなたの回答」のセル（features の {@link ResultAnswerCell} を描く）
+ * 回答セル
+ *
+ * 和了形の結果と役なしのマスの結果が同じ形の回答を渡し、判定付きのセルと
+ * 未回答のセルの描き分けをここ 1 か所に置く（アプリの `ResultAnswerValue` と同じ）。
+ */
+export function ResultAnswerTableCell({
+  cell,
+  alignTop = false,
+}: {
+  readonly cell: ResultAnswerCell;
+  /** 複数行になりうる値（点数）で上揃えにする */
+  readonly alignTop?: boolean;
+}) {
+  return cell.kind === "judged" ? (
+    <ResultJudgedCell isCorrect={cell.isCorrect} alignTop={alignTop}>
+      {cell.value}
+    </ResultJudgedCell>
+  ) : (
+    <ResultUnansweredCell />
   );
 }

@@ -4,13 +4,16 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { YakuSelectionJudgement } from "@mahjong-scoring/core";
 import type { JudgedScoreAnswer } from "@mahjong-scoring/features/results/score-result-view";
-import { formatPayment } from "@mahjong-scoring/features/practice/score/format-answer";
+import type { ScoreResultValueRow } from "@mahjong-scoring/features/results/score-result-rows";
 import { ReferenceLinkButton } from "@/app/[locale]/(user)/_components/reference-link-button";
 import { BookIcon } from "@/app/[locale]/(user)/_components/icons/book-icon";
 import { TableIcon } from "@/app/[locale]/(user)/_components/icons/table-icon";
 import { AGARI_SCORE_RESULT_TOUR_ID } from "../_lib/tour-ids";
 import { SCORE_TABLE_LINK_CLASSES } from "../../_lib/score-table-link-classes";
-import { ResultJudgedCell, ResultUnansweredCell } from "./result-table-frame";
+import {
+  ResultAnswerTableCell,
+  ResultUnansweredCell,
+} from "./result-table-frame";
 import { YakuJudgementChips } from "./yaku-judgement-chips";
 
 /**
@@ -108,19 +111,11 @@ export function YakuRow({
  * `answerSummary` としてこの行に ✗ 付きで出す（役なしは翻数が無いという主張なので）
  */
 export function HanRow({
-  judgedHanFu,
-  answerSummary,
-  correctHan,
-  scoreLevelName,
-  hanDisplay,
+  row,
   onRevealBreakdown,
 }: {
-  readonly judgedHanFu: JudgedScoreAnswer | undefined;
-  readonly answerSummary: string | undefined;
-  readonly correctHan: number;
-  /** 区分で答える設定のときに添える区分名。無ければ添えない */
-  readonly scoreLevelName: string | undefined;
-  readonly hanDisplay: (han: number) => string;
+  /** 翻数の行の値（features の `buildScoreResultValueRows`） */
+  readonly row: ScoreResultValueRow;
   /** 正解の値を押したときに翻数の内訳を開く。内訳が無ければ渡さない */
   readonly onRevealBreakdown?: () => void;
 }) {
@@ -131,22 +126,12 @@ export function HanRow({
         <td className="whitespace-nowrap py-2 pr-4 text-surface-600">
           {t("form.labels.han")}
         </td>
-        {judgedHanFu ? (
-          <ResultJudgedCell isCorrect={judgedHanFu.result.isHanCorrect}>
-            {judgedHanFu.answer.han === undefined
-              ? "-"
-              : hanDisplay(judgedHanFu.answer.han)}
-          </ResultJudgedCell>
-        ) : answerSummary !== undefined ? (
-          <ResultJudgedCell isCorrect={false}>{answerSummary}</ResultJudgedCell>
-        ) : (
-          <ResultUnansweredCell />
-        )}
+        <ResultAnswerTableCell cell={row.answer} />
         <td className="py-2 text-right font-bold text-surface-800">
           <CorrectHanFuValue onRevealBreakdown={onRevealBreakdown}>
-            {hanDisplay(correctHan)}
+            {row.correct}
           </CorrectHanFuValue>
-          {scoreLevelName !== undefined && ` (${scoreLevelName})`}
+          {row.correctNote !== undefined && ` (${row.correctNote})`}
         </td>
       </tr>
     </tbody>
@@ -155,35 +140,25 @@ export function HanRow({
 
 /** 符の行（満貫以上では出さない。出すかは呼び出し側） */
 export function FuRow({
-  judgedHanFu,
-  correctFu,
+  row,
   onRevealBreakdown,
 }: {
-  readonly judgedHanFu: JudgedScoreAnswer | undefined;
-  readonly correctFu: number;
+  /** 符の行の値（features の `buildScoreResultValueRows`） */
+  readonly row: ScoreResultValueRow;
   /** 正解の値を押したときに符の内訳を開く。内訳が無ければ渡さない */
   readonly onRevealBreakdown?: () => void;
 }) {
   const t = useTranslations("agariScore");
-  const suffix = t("form.options.fuSuffix");
   return (
     <tbody>
       <tr>
         <td className="whitespace-nowrap py-2 pr-4 text-surface-600">
           {t("form.labels.fu")}
         </td>
-        {judgedHanFu ? (
-          <ResultJudgedCell isCorrect={judgedHanFu.result.isFuCorrect}>
-            {judgedHanFu.answer.fu ?? "-"}
-            {suffix}
-          </ResultJudgedCell>
-        ) : (
-          <ResultUnansweredCell />
-        )}
+        <ResultAnswerTableCell cell={row.answer} />
         <td className="py-2 text-right font-bold text-surface-800">
           <CorrectHanFuValue onRevealBreakdown={onRevealBreakdown}>
-            {correctFu}
-            {suffix}
+            {row.correct}
           </CorrectHanFuValue>
         </td>
       </tr>
@@ -197,13 +172,11 @@ export function FuRow({
  * ツモの支払い（「1300・2600」等）が列に収まらなくなるため
  */
 export function ScoreRow({
-  judged,
-  paymentDescription,
+  row,
   onOpenScoreTable,
 }: {
-  readonly judged: JudgedScoreAnswer | undefined;
-  /** 正解の支払い（「オール」等の表記を整形済み） */
-  readonly paymentDescription: string;
+  /** 点数の行の値（正解は「オール」等の支払いの表記に整形済み） */
+  readonly row: ScoreResultValueRow;
   /** 点数表を開く。正解の値を押したときだけセルをハイライトする */
   readonly onOpenScoreTable: (highlight: boolean) => void;
 }) {
@@ -215,13 +188,7 @@ export function ScoreRow({
         <td className="whitespace-nowrap py-2 pr-4 align-top text-surface-600">
           {t("form.labels.score")}
         </td>
-        {judged ? (
-          <ResultJudgedCell isCorrect={judged.result.isScoreCorrect} alignTop>
-            {formatPayment(judged.answer, false, { t })}
-          </ResultJudgedCell>
-        ) : (
-          <ResultUnansweredCell />
-        )}
+        <ResultAnswerTableCell cell={row.answer} alignTop />
         <td
           className="space-y-1.5 py-2 text-right align-top"
           data-tour-id={AGARI_SCORE_RESULT_TOUR_ID.score}
@@ -235,7 +202,7 @@ export function ScoreRow({
             title={t("result.openInScoreTable")}
             className={`ml-auto block text-right text-base font-bold text-surface-900 ${SCORE_TABLE_LINK_CLASSES}`}
           >
-            {paymentDescription}
+            {row.correct}
           </button>
           {/* 点数をタップしても開けるが、それが分かるように表への導線も置く */}
           <ReferenceLinkButton

@@ -1,13 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
-import { getScoreLevelName } from "@mahjong-scoring/core";
-import {
-  formatHan,
-  formatPayment,
-} from "@mahjong-scoring/features/practice/score/format-answer";
-import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
-import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
+import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
+import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
 
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
@@ -18,7 +13,7 @@ import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-
 import { useResultBreakdownSections } from "./use-result-breakdown-sections";
 import {
   CorrectValue,
-  JudgedValue,
+  ResultAnswerValue,
   ResultRow,
   ResultSection,
   ResultTableFrame,
@@ -58,23 +53,15 @@ export function ResultDisplay({
   embedded = false,
 }: ResultDisplayProps) {
   const t = useTranslations("agariScore");
+  const tScoreTable = useTranslations("scoreTable");
   const { answer } = question;
   // ダブル役満採用時は 26 翻を役満へ丸めず「ダブル役満」と表示する
   const allowDoubleYakuman = useAllowDoubleYakuman();
-  const scoreLevelName = getScoreLevelName(answer.scoreLevel);
   // 点数表。点数の行から正解のセルをハイライトして開く
   const scoreTable = useScoreTableModal();
 
   // 役の振り分け・内訳の並び・符の行の有無・判定の見せ方は web と共有する
-  const {
-    judged,
-    judgedHanFu,
-    answeredYakuJudgements,
-    correctYakuJudgements,
-    correctYakuNames,
-    showsFu,
-    breakdownTabs,
-  } = resolveScoreResultView({
+  const view = resolveScoreResultView({
     question,
     userAnswer,
     result,
@@ -83,33 +70,28 @@ export function ResultDisplay({
     yakuOrder: useYakuOrder(),
     fuHanOrder: useFuHanOrder(),
   });
+  const {
+    judged,
+    answeredYakuJudgements,
+    correctYakuJudgements,
+    correctYakuNames,
+    breakdownTabs,
+  } = view;
   // 役一覧は成立していた役に印を付け、押した役まで送って開く
   const { openYakuCheatsheet, yakuCheatsheetModal } =
     useYakuCheatsheetModal(correctYakuNames);
 
-  const paymentDescription = formatScoreAnswer(
-    paymentToScoreTableAnswer(answer.payment),
-    (key) => t(`form.options.${key}`),
-    { ronSuffix: t("result.pointSuffix") },
-  );
+  // 翻数・符・点数の行の値（回答・正解・区分名）は web と共有する
+  const rows = buildScoreResultValueRows(view, answer, {
+    t,
+    tScoreTable,
+    exactHan,
+    allowDoubleYakuman,
+    answerSummary,
+  });
 
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
-
-  const hanAnswer = judgedHanFu ? (
-    <JudgedValue
-      value={
-        judgedHanFu.answer.han === undefined
-          ? "-"
-          : hanDisplay(judgedHanFu.answer.han)
-      }
-      isCorrect={judgedHanFu.result.isHanCorrect}
-    />
-  ) : answerSummary !== undefined ? (
-    <JudgedValue value={answerSummary} isCorrect={false} />
-  ) : (
-    <ResultUnansweredValue />
-  );
 
   const breakdownSections = useResultBreakdownSections({
     tabs: breakdownTabs,
@@ -187,37 +169,26 @@ export function ResultDisplay({
           <ResultRow
             label={t("form.labels.han")}
             {...breakdownOf("han", "result-correct-han")}
-            answer={hanAnswer}
+            answer={<ResultAnswerValue cell={rows.han.answer} />}
             correct={
               <CorrectValue
-                value={`${hanDisplay(answer.han)}${
-                  exactHan && scoreLevelName ? ` (${scoreLevelName})` : ""
-                }`}
+                value={
+                  rows.han.correctNote === undefined
+                    ? rows.han.correct
+                    : `${rows.han.correct} (${rows.han.correctNote})`
+                }
               />
             }
           />
         </ResultSection>
 
-        {showsFu && (
+        {rows.fu !== undefined && (
           <ResultSection>
             <ResultRow
               label={t("form.labels.fu")}
               {...breakdownOf("fu", "result-correct-fu")}
-              answer={
-                judgedHanFu ? (
-                  <JudgedValue
-                    value={`${judgedHanFu.answer.fu ?? "-"}${t("form.options.fuSuffix")}`}
-                    isCorrect={judgedHanFu.result.isFuCorrect}
-                  />
-                ) : (
-                  <ResultUnansweredValue />
-                )
-              }
-              correct={
-                <CorrectValue
-                  value={`${answer.fu ?? "-"}${t("form.options.fuSuffix")}`}
-                />
-              }
+              answer={<ResultAnswerValue cell={rows.fu.answer} />}
+              correct={<CorrectValue value={rows.fu.correct} />}
             />
           </ResultSection>
         )}
@@ -234,17 +205,8 @@ export function ResultDisplay({
               accessibilityHint: t("result.openInScoreTable"),
               testID: "result-correct-score",
             }}
-            answer={
-              judged ? (
-                <JudgedValue
-                  value={formatPayment(judged.answer, false, { t })}
-                  isCorrect={judged.result.isScoreCorrect}
-                />
-              ) : (
-                <ResultUnansweredValue />
-              )
-            }
-            correct={<CorrectValue value={paymentDescription} emphasis />}
+            answer={<ResultAnswerValue cell={rows.score.answer} />}
+            correct={<CorrectValue value={rows.score.correct} emphasis />}
           />
         </ResultSection>
       </ResultTableFrame>

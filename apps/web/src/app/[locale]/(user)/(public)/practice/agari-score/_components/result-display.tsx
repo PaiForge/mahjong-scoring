@@ -1,13 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { scoreLevelNameKey } from "@mahjong-scoring/core";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
 import { useYakuOrder } from "@/app/_hooks/use-yaku-order-store";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
-import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
-import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
+import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
 import { useYakuCheatsheetState } from "@mahjong-scoring/features/yaku/use-yaku-cheatsheet-state";
 import { BreakdownPanel } from "../../_components/breakdown-panel";
@@ -64,16 +62,7 @@ export function ResultDisplay({
   const scoreTable = useScoreTableModal();
 
   // 役の振り分け・内訳の並び・符の行の有無・判定の見せ方はモバイルと共有する
-  const {
-    judged,
-    judgedHanFu,
-    answeredYakuJudgements,
-    correctYakuJudgements,
-    correctYakuNames,
-    showsFu,
-    breakdownTabs,
-    initialBreakdown,
-  } = resolveScoreResultView({
+  const view = resolveScoreResultView({
     question,
     userAnswer,
     result,
@@ -82,6 +71,14 @@ export function ResultDisplay({
     yakuOrder: useYakuOrder(),
     fuHanOrder: useFuHanOrder(),
   });
+  const {
+    judged,
+    answeredYakuJudgements,
+    correctYakuJudgements,
+    correctYakuNames,
+    breakdownTabs,
+    initialBreakdown,
+  } = view;
 
   // 役一覧モーダル。成立役の印は早見表の項目名に解決してから付ける（「役牌 白」は
   // 「役牌」のカードに印が付く）。役をタップしたときはその役へ着地させ、一覧全体を
@@ -92,27 +89,20 @@ export function ResultDisplay({
       yakuName === undefined ? undefined : resolveYakuCheatsheetName(yakuName),
     );
 
-  // 正解の支払いは共通の整形関数に寄せる（"オール" 等の表記を1箇所で管理）。
-  // ロンにはユーザー回答セルと同じ「点」を付ける。
-  const paymentDescription = formatScoreAnswer(
-    paymentToScoreTableAnswer(answer.payment),
-    (key) => t(`form.options.${key}`),
-    { ronSuffix: t("result.pointSuffix") },
-  );
-
   // 点数表モーダルに渡す「正解の位置」。満貫以上（5翻〜）では符は
   // 使われず、区分行のハイライトに解決される（resolveScoreTableFocus）。
   const scoreTableFocus = scoreTableFocusOfQuestion(question);
 
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
-  // 区分名（満貫・跳満…）は今の言語の辞書から引く（満貫未満は区分名を持たない）
-  const scoreLevelKey = exactHan
-    ? scoreLevelNameKey(answer.scoreLevel)
-    : undefined;
-  // 例: scoreTable.mangan / scoreTable.doubleYakuman
-  const scoreLevelName =
-    scoreLevelKey === undefined ? undefined : tScoreTable(scoreLevelKey);
+  // 翻数・符・点数の行の値（回答・正解の支払いの表記・区分名）はモバイルと共有する
+  const rows = buildScoreResultValueRows(view, answer, {
+    t,
+    tScoreTable,
+    exactHan,
+    allowDoubleYakuman,
+    answerSummary,
+  });
 
   const breakdownSections = useResultBreakdownSections({
     tabs: breakdownTabs,
@@ -169,26 +159,11 @@ export function ResultDisplay({
             onOpenYakuList={openYakuList}
           />
         )}
-        <HanRow
-          judgedHanFu={judgedHanFu}
-          answerSummary={answerSummary}
-          correctHan={answer.han}
-          scoreLevelName={scoreLevelName || undefined}
-          hanDisplay={hanDisplay}
-          onRevealBreakdown={revealBreakdown("han")}
-        />
-        {showsFu && (
-          <FuRow
-            judgedHanFu={judgedHanFu}
-            correctFu={answer.fu}
-            onRevealBreakdown={revealBreakdown("fu")}
-          />
+        <HanRow row={rows.han} onRevealBreakdown={revealBreakdown("han")} />
+        {rows.fu !== undefined && (
+          <FuRow row={rows.fu} onRevealBreakdown={revealBreakdown("fu")} />
         )}
-        <ScoreRow
-          judged={judged}
-          paymentDescription={paymentDescription}
-          onOpenScoreTable={scoreTable.open}
-        />
+        <ScoreRow row={rows.score} onOpenScoreTable={scoreTable.open} />
       </ResultTableFrame>
 
       <ScoreTableModal

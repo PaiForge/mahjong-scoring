@@ -6,11 +6,10 @@ import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
 import { colors } from "../../../lib/theme";
 import {
   CorrectValue,
-  JudgedValue,
+  ResultAnswerValue,
   ResultRow,
   ResultSection,
   ResultTableFrame,
-  ResultUnansweredValue,
 } from "../agari-score/result-table-frame";
 import type { NoYakuResultDisplayProps } from "@mahjong-scoring/features/practice/tenpai-score/result-props";
 
@@ -45,16 +44,7 @@ export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
             <ResultRow
               final={row.key === "score"}
               label={row.label}
-              answer={
-                row.answer.kind === "judged" ? (
-                  <JudgedValue
-                    value={row.answer.value}
-                    isCorrect={row.answer.isCorrect}
-                  />
-                ) : (
-                  <ResultUnansweredValue />
-                )
-              }
+              answer={<ResultAnswerValue cell={row.answer} />}
               correct={
                 <CorrectValue
                   value={row.correct}
