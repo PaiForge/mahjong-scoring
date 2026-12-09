@@ -20,20 +20,24 @@ export interface DetailItem {
  * 答え合わせの内訳の表（web の `ResultBreakdownTable`）
  * 符詳細・役詳細の表
  *
- * 翻数・符の内訳の行と合計を {@link DetailTable} で並べる。開閉と切り替えは
- * 置く側の `BreakdownPanel` が持つ。符の切り上げは合計の下に「切り上げ後 40符」
- * として据える（理由は {@link DetailTable} の `conclusion`）。
+ * 翻数・符の内訳の行を {@link DetailTable} で並べる。答え合わせの一覧で押した
+ * 行（翻数・符）のすぐ下に開くので、出すのは行の値に要る最小限だけにする:
  *
- * 翻数の内訳の役名は、ほかの練習の翻数の内訳（`YakuBreakdown`）と同じく
- * 行を押すと役一覧がその役で開く。表の「役」の行の役チップは役も答える設定の
- * ときにしか出ないため、既定の設定ではここが役一覧を役の位置で開く導線になる。
+ * - 合計は、行の正解の値と同じになるので出さない
+ * - 符の切り上げがあるときだけ、合計と「切り上げ後 40符」を据える。合計が
+ *   そのまま答えにならない理由がそこにある（理由は {@link DetailTable} の
+ *   `conclusion`）
+ * - 点数表への導線は持たない（点数の行が開く）
+ *
+ * 翻数の内訳の役の行は、ほかの練習の翻数の内訳（`YakuBreakdown`）と同じく
+ * 押すと役一覧がその役で開く。一覧の「役」の行は役も答える設定のときにしか
+ * 出ないため、既定の設定ではここが役一覧を役の位置で開く導線になる。
  */
 export function ResultBreakdownTable({
   items,
   total,
   suffix,
   roundedTotal,
-  onOpenScoreTable,
   onOpenYakuList,
 }: {
   readonly items: readonly DetailItem[];
@@ -41,13 +45,8 @@ export function ResultBreakdownTable({
   readonly total: number;
   /** 値の単位（「翻」「符」） */
   readonly suffix: string;
-  /** 切り上げた後の値（符の正解）。合計と同じなら切り上げの行を出さない */
+  /** 切り上げた後の値（符の正解）。合計と同じなら合計も切り上げも出さない */
   readonly roundedTotal?: number;
-  /**
-   * 答えの値（切り上げ後、切り上げが無ければ合計）を押したときの処理。
-   * 渡すとその値の行が点数表を開く（{@link DetailTable} の `answerLink`）
-   */
-  readonly onOpenScoreTable?: () => void;
   /**
    * 役の行を押したときの処理（翻数の内訳だけで渡す）。渡すと早見表に載る役の
    * 行が押せる行になる。状況役・ドラは一覧に無いため文字のまま
@@ -57,6 +56,7 @@ export function ResultBreakdownTable({
   const t = useTranslations("agariScore");
   const tChallenge = useTranslations("challenge");
   const withSuffix = (value: number) => `${value}${suffix}`;
+  const roundsUp = roundedTotal !== undefined && roundedTotal !== total;
   return (
     <DetailTable
       rows={items.map((detail) => ({
@@ -71,26 +71,21 @@ export function ResultBreakdownTable({
               }
             : undefined,
       }))}
-      total={{
-        label: t("result.details.total"),
-        value: withSuffix(total),
-      }}
+      total={
+        roundsUp
+          ? { label: t("result.details.total"), value: withSuffix(total) }
+          : undefined
+      }
       conclusion={
-        roundedTotal !== undefined && total !== roundedTotal
+        roundsUp
           ? {
               label: t("result.details.roundedUp"),
               value: withSuffix(roundedTotal),
             }
           : undefined
       }
-      answerLink={
-        onOpenScoreTable === undefined
-          ? undefined
-          : {
-              onPress: onOpenScoreTable,
-              accessibilityHint: t("result.openInScoreTable"),
-            }
-      }
+      // 開いた行の値（右端に矢印）と内訳の値の右端をそろえる
+      alignWithChevron
     />
   );
 }

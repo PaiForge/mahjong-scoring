@@ -1,9 +1,8 @@
 # ゲストで和了形の点数計算の答え合わせを撮る。「わからない」で正解を開くと、
-# 白い面の一覧（翻数・符・点数の行。各行に正解とあなたの回答、右端に矢印）の
-# 最後に「内訳を確認」の行が 1 つだけ出る。開くと符 / 翻数の切り替えと内訳が続き、
-# 切り替えで内訳を行き来できる。内訳の答えの値の行（切り上げ後の符・合計の翻数）は
-# 右端に矢印が出て、押すと点数早見表のシートが開く。内訳の下には「点数表を確認」が
-# 出る。符の内訳を持つ問題（満貫未満）が出るまで次へ送る
+# 白い面の一覧（翻数・符・点数の行。各行に正解とあなたの回答、右端に矢印）が出る。
+# 符の行を押すとその行のすぐ下に符の内訳だけが開き、翻数の行を押すと翻数の内訳も
+# 別に開く（まとめた「内訳を確認」の入口は無い）。もう一度押すと畳む。点数の行を
+# 押すと点数早見表のシートが開く。符の内訳を持つ問題（満貫未満）が出るまで次へ送る
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -25,7 +24,7 @@ appId: help.mahjong.score
     times: 10
     while:
       notVisible:
-        id: "result-breakdown-tab-fu"
+        id: "result-correct-fu"
     commands:
       - tapOn:
           text: "次の問題へ"
@@ -34,28 +33,31 @@ appId: help.mahjong.score
           element: "わからない"
           direction: DOWN
       - tapOn: "わからない"
-      - scrollUntilVisible:
-          element:
-            id: "result-breakdown"
-          direction: DOWN
-      - tapOn:
-          id: "result-breakdown"
       - waitForAnimationToEnd
-      - tapOn:
-          id: "result-breakdown-tab-fu"
-          optional: true
 # 押せる行は 1 つのアクセシビリティ要素にまとまるので、行の中の文字は正規表現で引く
 - scrollUntilVisible:
     element: ".*あなたの回答.*"
     direction: UP
+- takeScreenshot: result-breakdown-closed
+- tapOn:
+    id: "result-correct-fu"
+- waitForAnimationToEnd
 - takeScreenshot: result-breakdown-fu
+- tapOn:
+    id: "result-correct-han"
+- waitForAnimationToEnd
+- takeScreenshot: result-breakdown-han-and-fu
+# 符の行をもう一度押すと符の内訳だけが畳まれ、翻数の内訳は開いたまま
+- tapOn:
+    id: "result-correct-fu"
+- waitForAnimationToEnd
+- takeScreenshot: result-breakdown-han
 - scrollUntilVisible:
     element:
-      id: "detail-table-answer-link"
+      id: "result-correct-score"
     direction: DOWN
-- takeScreenshot: result-breakdown-fu-actions
 - tapOn:
-    id: "detail-table-answer-link"
+    id: "result-correct-score"
 - extendedWaitUntil:
     visible: "点数早見表"
     timeout: 5000
@@ -67,14 +69,3 @@ appId: help.mahjong.score
     duration: 300
 - waitForAnimationToEnd
 - assertNotVisible: "点数早見表"
-- tapOn:
-    id: "result-breakdown-tab-han"
-- waitForAnimationToEnd
-- takeScreenshot: result-breakdown-han
-# 閉じると入口の 1 行だけに戻る
-- tapOn:
-    id: "result-breakdown"
-- waitForAnimationToEnd
-- assertNotVisible:
-    id: "result-breakdown-tab-fu"
-- takeScreenshot: result-breakdown-closed

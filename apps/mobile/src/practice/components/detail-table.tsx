@@ -56,6 +56,12 @@ interface DetailTableProps {
    * 前の合計は点数表の行に無いので、結論があるときは合計を押せるようにしない
    */
   readonly answerLink?: DetailTableRowLink;
+  /**
+   * 押せる行が無くても、どの行にも矢印のぶんの幅を空ける。右端に矢印を持つ
+   * 一覧の行の下に開いて置くとき（答え合わせの一覧の内訳）、表の値の右端を
+   * 上の行の値とそろえる
+   */
+  readonly alignWithChevron?: boolean;
 }
 
 /** Maestro のフローで引く、押すと点数表が開く答えの値の行の印 */
@@ -165,9 +171,12 @@ export function DetailTable({
   conclusion,
   note,
   answerLink,
+  alignWithChevron = false,
 }: DetailTableProps) {
   const chevronSlot =
-    answerLink !== undefined || rows.some((row) => row.link !== undefined);
+    alignWithChevron ||
+    answerLink !== undefined ||
+    rows.some((row) => row.link !== undefined);
   return (
     <View style={styles.root}>
       {title !== undefined && <Text style={styles.title}>{title}</Text>}
