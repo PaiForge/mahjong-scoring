@@ -11,12 +11,10 @@
   },
   "mypage": {
     "signUp": {
-      "message": "Sign up for free to see your records here",
-      "description": "See your rank, daily EXP and challenge results together on My Page."
+      "message": "Sign up for free to see your records here"
     },
     "username": {
-      "message": "Set a username to see your records here",
-      "description": "See your rank, daily EXP and challenge results together on My Page."
+      "message": "Set a username to see your records here"
     }
   },
   "result": {

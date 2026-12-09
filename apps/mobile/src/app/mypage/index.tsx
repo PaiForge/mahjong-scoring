@@ -85,9 +85,9 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  *   ストアのビルドのどちらを入れているかを利用者が確かめるため（`AppVersionFooter`）
  * - ゲストとユーザー名を決めていない人にも開く。web はこの段階でマイページを
  *   開かせないが、アプリはホームのヘッダーから誰でも押せる入口を置くので、
- *   記録の案内（ホームと同じ `RecordCtaCard`）を出してログイン・登録・
- *   ユーザー名の設定へ送る。案内の下には、登録すると並ぶ中身の見本
- *   （`MypagePreview`）を淡く添える
+ *   登録すると並ぶ中身の見本（`MypagePreview`）を淡く描き、その上に記録の案内
+ *   （ホームと同じ `RecordCtaCard`）を重ねてログイン・登録・ユーザー名の設定へ
+ *   送る（重ね方は `MypageGate`）
  *
  * ホームの上に積む通常の画面（右から入り、OS の戻るでホームへ）。下から出る
  * モーダルにしない — 奥の画面（マイレコード・ランキング・アカウント等）と行き来する
@@ -164,7 +164,6 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
  * Android）では読む中身が無いため。
  */
 function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
-  const t = useTranslations("mypage");
   const unreadCount = mypage.unreadNotificationCount ?? 0;
   const notificationsFirst = IAP_AVAILABLE && unreadCount > 0;
   return (
@@ -175,10 +174,7 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
           <NotificationsRow unreadCount={unreadCount} />
         </LinkRowList>
       )}
-      <View style={styles.section}>
-        <SectionTitle>{t("activityTitle")}</SectionTitle>
-        <ActivityChart days={mypage.recentActivity} />
-      </View>
+      <ActivitySection mypage={mypage} />
       <MypageMenu showNotifications={!notificationsFirst} />
     </>
   );
@@ -188,22 +184,33 @@ function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
  * 登録すると並ぶマイページの見本
  * マイページ見本
  *
- * 記録が残らない人に、記録の案内の下へ本物の部品を淡く描いて見せる。
- * 言葉で項目を並べるより、自分の画面に何が並ぶかが一目で伝わる。値は
- * 架空（`useMypagePreviewSample`）なので、押せず（`pointerEvents`）、読み上げにも
- * 載せない。
+ * 記録が残らない人に、本物の部品で見出しとアクティビティを描いて見せる
+ * （淡くして記録の案内を重ねるのは `MypageGate`）。言葉で項目を並べるより、
+ * 自分の画面に何が並ぶかが一目で伝わる。値は架空（`useMypagePreviewSample`）。
+ * 各機能の行（マイレコード・ランキング等）は入れない — 淡い行は押せないボタンに
+ * 見え、絵としても何も伝えない。
  */
 function MypagePreview() {
   const mypage = useMypagePreviewSample();
   return (
-    <View
-      testID="mypage-preview"
-      style={styles.preview}
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <MypageBody mypage={mypage} />
+    <>
+      <ProfileHeading mypage={mypage} />
+      <ActivitySection mypage={mypage} />
+    </>
+  );
+}
+
+/** 直近のアクティビティの節（見出しと棒グラフ） */
+function ActivitySection({
+  mypage,
+}: {
+  readonly mypage: MobileMypageResponse;
+}) {
+  const t = useTranslations("mypage");
+  return (
+    <View style={styles.section}>
+      <SectionTitle>{t("activityTitle")}</SectionTitle>
+      <ActivityChart days={mypage.recentActivity} />
     </View>
   );
 }
@@ -346,10 +353,5 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 16,
-  },
-  // 本物の中身と同じ間隔で並べ、淡くして見本だと分かるようにする
-  preview: {
-    gap: 32,
-    opacity: 0.4,
   },
 });
