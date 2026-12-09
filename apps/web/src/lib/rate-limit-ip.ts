@@ -90,6 +90,11 @@ export function checkIpRateLimit(
 export const IP_RATE_LIMITS = {
   signIn: { maxRequests: 10, windowMs: 300_000 },
   signUp: { maxRequests: 5, windowMs: 300_000 },
+  // メールでの登録の、アドレス単位の回数（`enforceEmailRateLimit`）。登録のたびに
+  // 未確認の古い登録を作り直すので、認証サーバーの「同じユーザーへの確認メールは
+  // 60 秒に 1 回」が効かない。その代わりの上限（lib/users/email-sign-up.ts）。
+  // 打ち間違いの直しと再送を合わせても 1 時間に 5 回は届かない
+  signUpPerAddress: { maxRequests: 5, windowMs: 3_600_000 },
   forgotPassword: { maxRequests: 3, windowMs: 300_000 },
   resendEmail: { maxRequests: 3, windowMs: 300_000 },
   resetPassword: { maxRequests: 5, windowMs: 300_000 },
@@ -291,4 +296,30 @@ export function enforceUserRateLimit(
   config: Readonly<IpRateLimitConfig> = IP_RATE_LIMITS[key],
 ): { error: RateLimitErrorCode } | undefined {
   return checkIpRateLimitGuard(`user:${userId}`, key, config);
+}
+
+/**
+ * メールアドレス単位のレートリミット。
+ * 制限超過時は `{ error: 'rateLimited' }` を返し、許可時は undefined を返す。
+ * アドレスレートリミット
+ *
+ * IP の枠と同じストアで数え、キーに `email:` を付けて混ざらないようにする。
+ * アドレスは小文字にし前後の空白を落として数える（認証サーバーも同じアドレスと
+ * みなす表記の違いで枠を分けない）。登録済みかどうかに関係なく数えるので、
+ * 超えたことを返してもアドレスの有無は漏れない。
+ *
+ * @param email - 利用者が入力したメールアドレス
+ * @param key - アクションキー（`IP_RATE_LIMITS` のキー）
+ * @param config - レートリミット設定（省略時は `IP_RATE_LIMITS[key]`）
+ */
+export function enforceEmailRateLimit(
+  email: string,
+  key: keyof typeof IP_RATE_LIMITS,
+  config: Readonly<IpRateLimitConfig> = IP_RATE_LIMITS[key],
+): { error: RateLimitErrorCode } | undefined {
+  return checkIpRateLimitGuard(
+    `email:${email.trim().toLowerCase()}`,
+    key,
+    config,
+  );
 }
