@@ -7,10 +7,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { NextIntlClientProvider } from "next-intl";
-
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 
 const { localeRef } = vi.hoisted(() => ({ localeRef: { current: "ja" } }));
 
@@ -23,6 +19,7 @@ vi.mock("next/link", async () => await import("@/test/next-link-mock"));
 vi.mock("next/image", async () => await import("@/test/next-image-mock"));
 
 import { setPathname, setSearchParams } from "@/test/navigation-mock";
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 import { Footer } from "./footer";
 
@@ -35,12 +32,7 @@ async function renderHtml(
   setSearchParams("");
   const footer = await Footer();
   return renderToString(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === "ja" ? jaMessages : enMessages}
-    >
-      {footer}
-    </NextIntlClientProvider>,
+    <LocaleIntlProvider locale={locale}>{footer}</LocaleIntlProvider>,
   );
 }
 

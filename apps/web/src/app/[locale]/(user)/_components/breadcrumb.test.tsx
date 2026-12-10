@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 
 import { SITE_URL } from "@/config";
 
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 import { Breadcrumb, type BreadcrumbItem } from "./breadcrumb";
 
@@ -20,12 +18,9 @@ function renderIn(
   items: readonly BreadcrumbItem[] = ITEMS,
 ) {
   return render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === "en" ? enMessages : jaMessages}
-    >
+    <LocaleIntlProvider locale={locale}>
       <Breadcrumb items={items} />
-    </NextIntlClientProvider>,
+    </LocaleIntlProvider>,
   );
 }
 

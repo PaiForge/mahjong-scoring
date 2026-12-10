@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 import MypageError from "./error";
 
 function renderIn(locale: SupportedLocale) {
   render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === "en" ? enMessages : jaMessages}
-    >
+    <LocaleIntlProvider locale={locale}>
       <MypageError error={new Error("boom")} retry={() => {}} />
-    </NextIntlClientProvider>,
+    </LocaleIntlProvider>,
   );
 }
 

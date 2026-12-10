@@ -1,19 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
+import { LocaleIntlProvider, messagesIn } from "@/test/intl-render";
 
 import UserError from "./error";
 
 function renderIn(locale: SupportedLocale, retry: () => void = () => {}) {
-  const messages = locale === "en" ? enMessages : jaMessages;
+  const messages = messagesIn(locale);
   render(
-    <NextIntlClientProvider locale={locale} messages={messages}>
+    <LocaleIntlProvider locale={locale}>
       <UserError error={new Error("boom")} retry={retry} />
-    </NextIntlClientProvider>,
+    </LocaleIntlProvider>,
   );
   return messages.errorPage;
 }
