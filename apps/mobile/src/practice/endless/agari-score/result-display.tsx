@@ -215,6 +215,7 @@ export function ResultDisplay({
               accessibilityHint: t("result.openInScoreTable"),
               testID: "result-correct-score",
             }}
+            expandedLayout="flush"
             expandedContent={
               <ScoreTableExcerpt
                 focus={scoreTableFocus}
