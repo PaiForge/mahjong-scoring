@@ -76,7 +76,7 @@ export function ResultSection({
 interface ResultRowAction {
   readonly onPress: () => void;
   /**
-   * `open` はシート（点数表・役一覧）を開く行で右向きの矢印、`expand` は
+   * `open` はシート（役一覧）を開く行で右向きの矢印、`expand` は
    * 行のすぐ下の内訳を開閉する行で下向きの矢印（開いている間は上向き）
    */
   readonly kind: "open" | "expand";
@@ -84,6 +84,13 @@ interface ResultRowAction {
   readonly expanded?: boolean;
   /** 押すと何が起きるかの読み上げ */
   readonly accessibilityHint: string;
+  /**
+   * `expand` の行の内訳を載せる面。`note`（既定）は一段字下げした淡い地で、
+   * 行に付く注釈（翻数・符の内訳）に使う。`plain` は行と同じ白い地に一覧の
+   * 左右の余白だけを取り、幅の要る表（点数早見表）に使う — 字下げすると
+   * 翻の 4 列が詰まり、表の中の切り替えの帯（白い地）が淡い地から浮く
+   */
+  readonly frame?: "note" | "plain";
   /** Maestro のフローで引く印 */
   readonly testID?: string;
 }
@@ -100,8 +107,8 @@ interface ResultRowAction {
  * 定石）。web は値そのものに点線の下線を敷いて押せることを示すが、アプリでは
  * 行の矢印と押している間の地の色で示す。
  *
- * `expand` の行は、開いている間だけ `expandedContent`（その項目の内訳）を
- * 行のすぐ下に出す（iOS の開閉する一覧の定石）。web のように翻数・符の内訳を
+ * `expand` の行は、開いている間だけ `expandedContent`（その項目の内訳・
+ * 点数の行なら点数早見表）を行のすぐ下に出す（iOS の開閉する一覧の定石）。web のように翻数・符の内訳を
  * 一覧の下の 1 つの入口にまとめると、押した行と開いた内訳が離れ、どちらの
  * 内訳かを切り替えで選び直させることになる。内訳は一段字下げした淡い地に
  * 載せ、行そのものの続きではなく行に付く注釈であることを示す。
@@ -170,7 +177,13 @@ export function ResultRow({
         </View>
       </Pressable>
       {expanded && (
-        <View style={[styles.expanded, embedded && styles.expandedEmbedded]}>
+        <View
+          style={
+            action.frame === "plain"
+              ? [styles.expandedPlain, embedded && styles.expandedPlainEmbedded]
+              : [styles.expanded, embedded && styles.expandedEmbedded]
+          }
+        >
           {expandedContent}
         </View>
       )}
@@ -292,6 +305,13 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     marginBottom: 8,
     borderRadius: radius.md,
+  },
+  expandedPlain: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+  expandedPlainEmbedded: {
+    paddingHorizontal: 0,
   },
   chevronOpen: {
     transform: [{ rotate: "180deg" }],

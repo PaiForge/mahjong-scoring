@@ -70,28 +70,6 @@ appId: help.mahjong.score
 - assertNotVisible:
     id: "han-select-option-.*"
 - takeScreenshot: sheet-select-chosen
-# 固定の高さ・注目セルへ寄せるスクロール枠: 点数表（ReferenceModal）
-# 翻数・符の欄とタイルのぶん「わからない」は画面の外にある
-- scrollUntilVisible:
-    element: "わからない"
-    direction: DOWN
-- tapOn: "わからない"
-# 答え合わせの点数の行を押すと点数表が開く
-- extendedWaitUntil:
-    visible:
-      id: "result-correct-score"
-    timeout: 5000
-- tapOn:
-    id: "result-correct-score"
-- waitForAnimationToEnd
-- takeScreenshot: sheet-reference-open
-- swipe:
-    start: 50%, 40%
-    end: 50%, 95%
-- waitForAnimationToEnd
-- assertVisible:
-    id: "result-correct-score"
-- takeScreenshot: sheet-reference-closed
 # 固定の高さ・中身がスクロールする: 役の選択（MultiSelect）
 - runFlow:
     file: _open-link.yaml

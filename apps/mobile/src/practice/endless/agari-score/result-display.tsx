@@ -19,9 +19,8 @@ import {
   ResultTableFrame,
   ResultUnansweredValue,
 } from "./result-table-frame";
-import { ScoreTableModal } from "./score-table-modal";
+import { ScoreTable } from "../../../score-table/score-table";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
-import { useScoreTableModal } from "@mahjong-scoring/features/score-table/use-score-table-modal";
 import { YakuJudgementChips } from "./yaku-judgement-chips";
 import type { ResultDisplayProps } from "@mahjong-scoring/features/results/result-display-props";
 
@@ -34,12 +33,16 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * `userAnswer` / `result` が無い場合は無回答の正解開示として描き、「あなたの
  * 回答」は落とさず各行に未回答の印を出す（行の形を問題ごとに変えないため）。
  *
- * 行を押すと、点数の行は点数早見表をその和了のセルで、役の行は役一覧を開き
- * （役のチップを押すとその役で開く）、翻数・符の行はその行のすぐ下にその
- * 内訳だけを開く（もう一度押すと畳む）。web は翻数・符の内訳を表の下の 1 つの
- * 展開エリアにまとめて切り替えで選ばせるが、スマホでは押した行と開いた内訳が
- * 離れ、選び直しの手間も増えるので、内訳は行ごとに開閉する。行が押せることは
- * 右端の矢印で示すので、web にある点数表・役一覧への補助リンクは置かない。
+ * 行を押すと、翻数・符の行はその行のすぐ下にその内訳だけを、点数の行は
+ * 正解のセルをハイライトした点数早見表を開く（もう一度押すと畳む）。役の行は
+ * 役一覧のシートを開く（役のチップを押すとその役で開く）。web は翻数・符の
+ * 内訳を表の下の 1 つの展開エリアにまとめて切り替えで選ばせ、点数表は
+ * モーダルで開くが、スマホでは押した行と開いた中身が離れ、選び直しの手間も
+ * 増えるので、行ごとに開閉する。点数表だけをシートにすると、翻数・符・点数と
+ * 並ぶ行のうち 1 つだけ開き方が違って見えるため、点数表も行の下に開く。
+ * 役一覧は全役の長い一覧で、行の下に開くと答え合わせが埋もれるのでシートに
+ * 残す。行が押せることは右端の矢印で示すので、web にある点数表・役一覧への
+ * 補助リンクは置かない。
  */
 export function ResultDisplay({
   question,
@@ -57,8 +60,6 @@ export function ResultDisplay({
   const { answer } = question;
   // ダブル役満採用時は 26 翻を役満へ丸めず「ダブル役満」と表示する
   const allowDoubleYakuman = useAllowDoubleYakuman();
-  // 点数表。点数の行から正解のセルをハイライトして開く
-  const scoreTable = useScoreTableModal();
 
   // 役の振り分け・内訳の並び・符の行の有無・判定の見せ方は web と共有する
   const view = resolveScoreResultView({
@@ -90,6 +91,8 @@ export function ResultDisplay({
     answerSummary,
   });
 
+  const scoreTableFocus = scoreTableFocusOfQuestion(question);
+
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
 
@@ -101,13 +104,13 @@ export function ResultDisplay({
     fuDetails: question.fuDetails,
   });
 
-  // 開いている内訳。翻数と符は別々に開閉する（両方を開いて見比べられる）。
-  // 既定で閉じ、不正解でも勝手に開かない。問題が変わったら置く側の作り直し
-  // （`key`）で閉じた状態に戻る
-  const [openKinds, setOpenKinds] = useState<ReadonlySet<BreakdownKind>>(
-    () => new Set(),
-  );
-  const toggleKind = (kind: BreakdownKind) =>
+  // 開いている行の中身（翻数・符の内訳と点数表）。行ごとに別々に開閉する
+  // （両方を開いて見比べられる）。既定で閉じ、不正解でも勝手に開かない。
+  // 問題が変わったら置く側の作り直し（`key`）で閉じた状態に戻る
+  const [openKinds, setOpenKinds] = useState<
+    ReadonlySet<BreakdownKind | "score">
+  >(() => new Set());
+  const toggleKind = (kind: BreakdownKind | "score") =>
     setOpenKinds((prev) => {
       const next = new Set(prev);
       if (next.has(kind)) next.delete(kind);
@@ -195,28 +198,35 @@ export function ResultDisplay({
 
         <ResultSection>
           {/* 点数は最終的な答えなので、正解の値の中でここだけ一段大きくする。
-              行を押すと点数表を正解のセルで開く */}
+              行を押すと点数表を正解のセルで行の下に開く */}
           <ResultRow
             final
             label={t("form.labels.score")}
             action={{
-              kind: "open",
-              onPress: () => scoreTable.open(true),
+              kind: "expand",
+              onPress: () => toggleKind("score"),
+              expanded: openKinds.has("score"),
               accessibilityHint: t("result.openInScoreTable"),
+              frame: "plain",
               testID: "result-correct-score",
             }}
+            expandedContent={
+              // 開くたびに作り直し、前回切り替えたタブではなくこの和了の
+              // タブと正解のセルから始める。暗記用の隠す切り替えは参照中の
+              // 誤タップを防ぐため無効にする
+              <ScoreTable
+                focus={scoreTableFocus}
+                initialRole={scoreTableFocus.role}
+                initialWinType={scoreTableFocus.winType}
+                blurToggleEnabled={false}
+              />
+            }
             answer={<ResultAnswerValue cell={rows.score.answer} />}
             correct={<CorrectValue value={rows.score.correct} emphasis />}
           />
         </ResultSection>
       </ResultTableFrame>
 
-      <ScoreTableModal
-        isOpen={scoreTable.isOpen}
-        onClose={scoreTable.close}
-        focus={scoreTableFocusOfQuestion(question)}
-        highlighted={scoreTable.highlighted}
-      />
       {yakuCheatsheetModal}
     </View>
   );
