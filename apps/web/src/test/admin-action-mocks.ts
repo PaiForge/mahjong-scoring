@@ -18,7 +18,7 @@ export {
  * どのアクションも `requireAdminActor`（管理者の確認と操作元の IP）→
  * `db.transaction` の順に通り、操作を記録して（利用者が対象なら `recordModerationAction`、
  * 広告・お知らせなら `recordContentAction`）画面を再検証する
- * （`revalidatePath`）。各テストが同じ `vi.fn()` 生成・`vi.mock` 登録・「管理者として
+ * （`revalidatePath`。広告は `revalidateAdCreatives`）。各テストが同じ `vi.fn()` 生成・`vi.mock` 登録・「管理者として
  * 通過した状態」の初期化を書いていたのでここへまとめる。
  *
  * export はモック対象の module 形にも揃えてあるため、`vi.mock` のファクトリに
@@ -60,6 +60,12 @@ export const mockRecordModerationAction = vi.fn();
 
 /** `admin/_lib/content-action` の `recordContentAction` の差し替え先 */
 export const mockRecordContentAction = vi.fn();
+
+/** `admin/ads/_lib/revalidate` の `revalidateAdCreatives`（広告の掲載面の再検証）の差し替え先 */
+export const mockRevalidateAdCreatives = vi.fn();
+
+/** `vi.mock("<admin/ads/_lib/revalidate>", ...)` 用のエイリアス */
+export const revalidateAdCreatives = mockRevalidateAdCreatives;
 
 /** `@/lib/notifications/create-notification` の `notifyQuietly` の差し替え先 */
 export const mockNotify = vi.fn();

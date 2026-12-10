@@ -3,6 +3,7 @@ import {
   ADMIN_ACTOR_ID,
   ADMIN_CLIENT_IP,
   mockRecordContentAction,
+  mockRevalidateAdCreatives,
   mockTransaction,
   setupAdminActor,
   setupNotAdmin,
@@ -20,8 +21,7 @@ import type { AdCreativeInput } from "../../_lib/validation";
  * 失敗理由で返ることを固定する。
  */
 
-const { mockRevalidateAdCreatives, mockSelect } = vi.hoisted(() => ({
-  mockRevalidateAdCreatives: vi.fn(),
+const { mockSelect } = vi.hoisted(() => ({
   mockSelect: vi.fn(),
 }));
 
@@ -40,9 +40,10 @@ vi.mock("@/app/admin/_lib/content-action", async (importOriginal) => ({
   recordContentAction: (await import("@/test/admin-action-mocks"))
     .mockRecordContentAction,
 }));
-vi.mock("../../_lib/revalidate", () => ({
-  revalidateAdCreatives: mockRevalidateAdCreatives,
-}));
+vi.mock(
+  "../../_lib/revalidate",
+  async () => await import("@/test/admin-action-mocks"),
+);
 vi.mock("../../_lib/image-url", () => ({
   adImageUrlPrefix: () => "https://storage.example/ad-creatives/",
 }));

@@ -3,6 +3,7 @@ import {
   ADMIN_ACTOR_ID,
   ADMIN_CLIENT_IP,
   mockRecordContentAction,
+  mockRevalidateAdCreatives,
   mockTransaction,
   setupAdminActor,
   setupNotAdmin,
@@ -20,10 +21,6 @@ import type { AdCreativeInput } from "../../_lib/validation";
  * 入力の検証そのものは `validation.test.ts` が持つ。
  */
 
-const { mockRevalidateAdCreatives } = vi.hoisted(() => ({
-  mockRevalidateAdCreatives: vi.fn(),
-}));
-
 vi.mock("next/cache", async () => await import("@/test/admin-action-mocks"));
 vi.mock("@/lib/db", () => import("@/test/admin-action-db-mock"));
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
@@ -36,9 +33,10 @@ vi.mock("@/app/admin/_lib/content-action", async (importOriginal) => ({
   recordContentAction: (await import("@/test/admin-action-mocks"))
     .mockRecordContentAction,
 }));
-vi.mock("../../_lib/revalidate", () => ({
-  revalidateAdCreatives: mockRevalidateAdCreatives,
-}));
+vi.mock(
+  "../../_lib/revalidate",
+  async () => await import("@/test/admin-action-mocks"),
+);
 vi.mock("../../_lib/image-url", () => ({
   adImageUrlPrefix: () => "https://storage.example/ad-creatives/",
 }));
