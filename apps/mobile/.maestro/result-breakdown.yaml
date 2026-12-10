@@ -1,8 +1,9 @@
 # ゲストで和了形の点数計算の答え合わせを撮る。「わからない」で正解を開くと、
 # 白い面の一覧（翻数・符・点数の行。各行に正解とあなたの回答、右端に矢印）が出る。
 # 符の行を押すとその行のすぐ下に符の内訳だけが開き、翻数の行を押すと翻数の内訳も
-# 別に開く（まとめた「内訳を確認」の入口は無い）。もう一度押すと畳む。点数の行を
-# 押すと点数早見表のシートが開く。符の内訳を持つ問題（満貫未満）が出るまで次へ送る
+# 別に開く（まとめた「内訳を確認」の入口は無い）。もう一度押すと畳む。点数の行も
+# 行のすぐ下に点数表の抜粋（正解の行と前後 1 行）を開き、抜粋の「点数表全体を見る」で
+# 点数早見表のシートが開く。符の内訳を持つ問題（満貫未満）が出るまで次へ送る
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -58,6 +59,12 @@ appId: help.mahjong.score
     direction: DOWN
 - tapOn:
     id: "result-correct-score"
+# 抜粋は切り替えを持たず、どの表かを見出しの 1 行（「子・ロン」等）で示す
+- extendedWaitUntil:
+    visible: "点数表全体を見る"
+    timeout: 5000
+- takeScreenshot: result-breakdown-score-excerpt
+- tapOn: "点数表全体を見る"
 - extendedWaitUntil:
     visible: "点数早見表"
     timeout: 5000

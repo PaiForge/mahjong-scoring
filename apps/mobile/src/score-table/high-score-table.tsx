@@ -19,8 +19,12 @@ interface HighScoreTableProps {
   readonly onToggleCell: ((id: string) => void) | undefined;
   /** 注目させる区分（`HIGH_SCORES` の nameKey）。無ければハイライトしない */
   readonly highlightKey: string | undefined;
-  /** 注目する行の中身に付ける印（スクロールの的） */
-  readonly focusAnchor: FocusAnchor;
+  /** 注目する行の中身に付ける印（スクロールの的）。省略時は付けない */
+  readonly focusAnchor?: FocusAnchor;
+  /**
+   * 出す区分（`HIGH_SCORES` の nameKey。答え合わせの抜粋）。省略時は全区分
+   */
+  readonly rowKeys?: readonly string[];
 }
 
 /**
@@ -37,6 +41,7 @@ export function HighScoreTable({
   onToggleCell,
   highlightKey,
   focusAnchor,
+  rowKeys,
 }: HighScoreTableProps) {
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
@@ -47,7 +52,12 @@ export function HighScoreTable({
     { label: t("score"), align: "right", flex: 1.2 },
   ];
 
-  const rows = HIGH_SCORES.map((item) => {
+  const items =
+    rowKeys === undefined
+      ? HIGH_SCORES
+      : HIGH_SCORES.filter((item) => rowKeys.includes(item.nameKey));
+
+  const rows = items.map((item) => {
     const cellId = highScoreCellId(activeTab, winType, item.nameKey);
     const name = (
       <Text key="name" style={styles.name}>
@@ -55,7 +65,7 @@ export function HighScoreTable({
       </Text>
     );
     return [
-      item.nameKey === highlightKey ? (
+      item.nameKey === highlightKey && focusAnchor !== undefined ? (
         <View
           key="name"
           ref={focusAnchor.ref}
@@ -95,9 +105,7 @@ export function HighScoreTable({
       columns={columns}
       rows={rows}
       cellStyle={(row) =>
-        HIGH_SCORES[row]?.nameKey === highlightKey
-          ? tableHighlight.cell
-          : undefined
+        items[row]?.nameKey === highlightKey ? tableHighlight.cell : undefined
       }
     />
   );

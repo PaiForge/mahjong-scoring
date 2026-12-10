@@ -76,13 +76,17 @@ appId: help.mahjong.score
     element: "わからない"
     direction: DOWN
 - tapOn: "わからない"
-# 答え合わせの点数の行を押すと点数表が開く
+# 答え合わせの点数の行を押すと行の下に抜粋が開き、その「点数表全体を見る」でシートが開く
 - extendedWaitUntil:
     visible:
       id: "result-correct-score"
     timeout: 5000
 - tapOn:
     id: "result-correct-score"
+- extendedWaitUntil:
+    visible: "点数表全体を見る"
+    timeout: 5000
+- tapOn: "点数表全体を見る"
 - waitForAnimationToEnd
 - takeScreenshot: sheet-reference-open
 - swipe:

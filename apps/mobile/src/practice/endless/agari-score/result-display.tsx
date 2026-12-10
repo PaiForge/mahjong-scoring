@@ -19,6 +19,7 @@ import {
   ResultTableFrame,
   ResultUnansweredValue,
 } from "./result-table-frame";
+import { ScoreTableExcerpt } from "../../../score-table/score-table-excerpt";
 import { ScoreTableModal } from "./score-table-modal";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreTableModal } from "@mahjong-scoring/features/score-table/use-score-table-modal";
@@ -34,12 +35,18 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * `userAnswer` / `result` が無い場合は無回答の正解開示として描き、「あなたの
  * 回答」は落とさず各行に未回答の印を出す（行の形を問題ごとに変えないため）。
  *
- * 行を押すと、点数の行は点数早見表をその和了のセルで、役の行は役一覧を開き
- * （役のチップを押すとその役で開く）、翻数・符の行はその行のすぐ下にその
- * 内訳だけを開く（もう一度押すと畳む）。web は翻数・符の内訳を表の下の 1 つの
- * 展開エリアにまとめて切り替えで選ばせるが、スマホでは押した行と開いた内訳が
- * 離れ、選び直しの手間も増えるので、内訳は行ごとに開閉する。行が押せることは
- * 右端の矢印で示すので、web にある点数表・役一覧への補助リンクは置かない。
+ * 行を押すと、翻数・符の行はその行のすぐ下にその内訳だけを、点数の行は
+ * 点数表の抜粋（この和了の表の正解の行と前後 1 行。正解のセルをハイライト）を
+ * 開く（もう一度押すと畳む）。役の行は役一覧のシートを開く（役のチップを
+ * 押すとその役で開く）。web は翻数・符の内訳を表の下の 1 つの展開エリアに
+ * まとめて切り替えで選ばせ、点数表はモーダルで開くが、スマホでは押した行と
+ * 開いた中身が離れ、選び直しの手間も増えるので、行ごとに開閉する。点数表だけを
+ * シートにすると、翻数・符・点数と並ぶ行のうち 1 つだけ開き方が違って見える
+ * ため、点数の行も行の下に開く。ただし切り替え付きの表の全体は行の下に置くには
+ * 大きいので抜粋に留め、全体は抜粋の末尾の「点数表全体を見る」からシートで開く
+ * （{@link ScoreTableExcerpt}）。役一覧は全役の長い一覧なのでシートに残す。
+ * 行が押せることは右端の矢印で示すので、web にある点数表・役一覧への補助
+ * リンクは置かない。
  */
 export function ResultDisplay({
   question,
@@ -57,7 +64,7 @@ export function ResultDisplay({
   const { answer } = question;
   // ダブル役満採用時は 26 翻を役満へ丸めず「ダブル役満」と表示する
   const allowDoubleYakuman = useAllowDoubleYakuman();
-  // 点数表。点数の行から正解のセルをハイライトして開く
+  // 点数表の全体（切り替え付き）。点数の行の抜粋から正解のセルで開く
   const scoreTable = useScoreTableModal();
 
   // 役の振り分け・内訳の並び・符の行の有無・判定の見せ方は web と共有する
@@ -90,6 +97,8 @@ export function ResultDisplay({
     answerSummary,
   });
 
+  const scoreTableFocus = scoreTableFocusOfQuestion(question);
+
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
 
@@ -101,13 +110,13 @@ export function ResultDisplay({
     fuDetails: question.fuDetails,
   });
 
-  // 開いている内訳。翻数と符は別々に開閉する（両方を開いて見比べられる）。
-  // 既定で閉じ、不正解でも勝手に開かない。問題が変わったら置く側の作り直し
-  // （`key`）で閉じた状態に戻る
-  const [openKinds, setOpenKinds] = useState<ReadonlySet<BreakdownKind>>(
-    () => new Set(),
-  );
-  const toggleKind = (kind: BreakdownKind) =>
+  // 開いている行の中身（翻数・符の内訳と点数表）。行ごとに別々に開閉する
+  // （両方を開いて見比べられる）。既定で閉じ、不正解でも勝手に開かない。
+  // 問題が変わったら置く側の作り直し（`key`）で閉じた状態に戻る
+  const [openKinds, setOpenKinds] = useState<
+    ReadonlySet<BreakdownKind | "score">
+  >(() => new Set());
+  const toggleKind = (kind: BreakdownKind | "score") =>
     setOpenKinds((prev) => {
       const next = new Set(prev);
       if (next.has(kind)) next.delete(kind);
@@ -195,16 +204,23 @@ export function ResultDisplay({
 
         <ResultSection>
           {/* 点数は最終的な答えなので、正解の値の中でここだけ一段大きくする。
-              行を押すと点数表を正解のセルで開く */}
+              行を押すと点数表の抜粋を行の下に開く */}
           <ResultRow
             final
             label={t("form.labels.score")}
             action={{
-              kind: "open",
-              onPress: () => scoreTable.open(true),
+              kind: "expand",
+              onPress: () => toggleKind("score"),
+              expanded: openKinds.has("score"),
               accessibilityHint: t("result.openInScoreTable"),
               testID: "result-correct-score",
             }}
+            expandedContent={
+              <ScoreTableExcerpt
+                focus={scoreTableFocus}
+                onOpenFull={() => scoreTable.open(true)}
+              />
+            }
             answer={<ResultAnswerValue cell={rows.score.answer} />}
             correct={<CorrectValue value={rows.score.correct} emphasis />}
           />
@@ -214,7 +230,7 @@ export function ResultDisplay({
       <ScoreTableModal
         isOpen={scoreTable.isOpen}
         onClose={scoreTable.close}
-        focus={scoreTableFocusOfQuestion(question)}
+        focus={scoreTableFocus}
         highlighted={scoreTable.highlighted}
       />
       {yakuCheatsheetModal}
