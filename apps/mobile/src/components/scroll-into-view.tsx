@@ -201,7 +201,7 @@ export function useScrollIntoView(): ScrollIntoView {
  * 注目アンカー
  *
  * 見せたい要素をこの ref と onLayout を持つ View で包む。置かれたことを
- * {@link useFocusAnchor} が受け取り、スクロール枠の中央へ寄せる。
+ * {@link useFocusAnchor} が受け取り、スクロール枠の見えるところへ寄せる。
  */
 export interface FocusAnchor {
   readonly ref: RefObject<ViewInstance | null>;
@@ -209,21 +209,24 @@ export interface FocusAnchor {
 }
 
 /**
- * 注目する要素が置かれたら一度だけ枠の中央へ寄せる
- * 一度だけ中央寄せ
+ * 注目する要素が置かれたら一度だけ見えるところへ寄せる
+ * 一度だけ寄せる
  *
  * 寄せるのは最初に置かれたときだけ。タブを行き来して同じ要素が置き直されても
  * 動かさない — 読んでいる位置を奪わないため。
+ *
+ * @param block 合わせ方。既定は枠の中央（表の中の 1 セルを指すとき）。押した行の
+ *   下に開いた中身のように、見えていれば動かしたくないものは `nearest`
  */
-export function useFocusAnchor(): FocusAnchor {
+export function useFocusAnchor(block: ScrollBlock = "center"): FocusAnchor {
   const scrollIntoView = useScrollIntoView();
   const ref = useRef<ViewInstance>(null);
   const hasScrolled = useRef(false);
   const onLayout = useCallback(() => {
     if (hasScrolled.current) return;
     hasScrolled.current = true;
-    scrollIntoView(ref.current);
-  }, [scrollIntoView]);
+    scrollIntoView(ref.current, { block });
+  }, [scrollIntoView, block]);
   return { ref, onLayout };
 }
 

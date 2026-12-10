@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef } from "react";
-import { StyleSheet, Text, View, type ViewInstance } from "react-native";
+import { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { scoreTableExcerpt } from "@mahjong-scoring/features/score-table/excerpt";
 import {
@@ -9,7 +9,7 @@ import {
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
 
 import { TableIcon } from "../components/icons/icons";
-import { useScrollIntoView } from "../components/scroll-into-view";
+import { useFocusAnchor } from "../components/scroll-into-view";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
 import { colors } from "../lib/theme";
 import { ReferenceLinkButton } from "../practice/components/reference-link-button";
@@ -53,14 +53,8 @@ export function ScoreTableExcerpt({
     [focus.role, focus.winType, kiriageMangan],
   );
 
-  const scrollIntoView = useScrollIntoView();
-  const ref = useRef<ViewInstance>(null);
-  const hasScrolled = useRef(false);
-  const onLayout = useCallback(() => {
-    if (hasScrolled.current) return;
-    hasScrolled.current = true;
-    scrollIntoView(ref.current, { block: "nearest" });
-  }, [scrollIntoView]);
+  // 開いたとき、画面の下に隠れていれば見えるところまで送る
+  const { ref, onLayout } = useFocusAnchor("nearest");
 
   return (
     <View
@@ -76,7 +70,7 @@ export function ScoreTableExcerpt({
         })}
       </Text>
       {/* ツモの 2 段表示（子は上下、親はオール）の読み方を表の直前で補う */}
-      {focus.winType === "tsumo" && (
+      {excerpt !== undefined && focus.winType === "tsumo" && (
         <Text style={styles.note}>
           {focus.role === "ko" ? t("tsumoNote.ko") : t("tsumoNote.oya")}
         </Text>

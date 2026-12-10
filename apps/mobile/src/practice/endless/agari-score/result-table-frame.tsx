@@ -102,9 +102,10 @@ interface ResultRowAction {
  *
  * `expand` の行は、開いている間だけ `expandedContent`（その項目の内訳・
  * 点数の行なら点数表の抜粋）を行のすぐ下に出す（iOS の開閉する一覧の定石）。
- * web のように翻数・符の内訳を一覧の下の 1 つの入口にまとめると、押した行と開いた内訳が離れ、どちらの
- * 内訳かを切り替えで選び直させることになる。内訳は一段字下げした淡い地に
- * 載せ、行そのものの続きではなく行に付く注釈であることを示す。
+ * web のように翻数・符の内訳を一覧の下の 1 つの入口にまとめると、押した行と
+ * 開いた内訳が離れ、どちらの内訳かを切り替えで選び直させることになる。内訳は
+ * 一段字下げした淡い地に載せ、行そのものの続きではなく行に付く注釈であることを
+ * 示す。
  */
 export function ResultRow({
   label,
@@ -123,7 +124,7 @@ export function ResultRow({
    */
   readonly final?: boolean;
   readonly action?: ResultRowAction;
-  /** `expand` の行が開いている間、行のすぐ下に出すもの（その項目の内訳） */
+  /** `expand` の行が開いている間、行のすぐ下に出すもの（その項目の内訳・点数表の抜粋） */
   readonly expandedContent?: ReactNode;
 }) {
   const t = useTranslations("agariScore");
