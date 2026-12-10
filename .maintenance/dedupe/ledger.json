@@ -1,13 +1,13 @@
 {
   "schema": 2,
   "kind": "dedupe",
-  "nextId": 7,
+  "nextId": 12,
   "nextFindingId": 1,
-  "nextKeptId": 17,
+  "nextKeptId": 24,
   "scan": {
-    "lastFullScanAt": "2026-12-05T21:05:25+09:00",
-    "lastFullScanCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
-    "lastScanCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5"
+    "lastFullScanAt": "2026-12-10T18:47:34+09:00",
+    "lastFullScanCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+    "lastScanCommit": "e0759300102c96f7de6e43569f44009c6b05f91a"
   },
   "reconciledPrs": [
     28
@@ -19,7 +19,7 @@
       "title": "自己ベストの「より上位なら更新」の upsert",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/db/save-challenge-result.ts:95",
         "apps/web/src/lib/db/remove-challenge-result.ts:168"
@@ -27,7 +27,7 @@
       "plan": "lib/db に upsertBestScoreIfBetter(tx, row) を抽出して両方から呼ぶ（2 → 1）",
       "impact": "3 ファイル。save / remove の単体テストあり",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "c85f4d453",
@@ -42,7 +42,7 @@
       "title": "アプリの購入の記録が withRetries を手書きしている",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/billing/use-purchase-sync.ts:218",
         "apps/mobile/src/billing/use-purchase-sync.ts:243",
@@ -51,7 +51,7 @@
       "plan": "features の withRetries に送信・判定・間隔を渡し、ローカルの wait とループを消す（再送ループ 2 → 1、wait 2 → 1）",
       "impact": "1 ファイル。use-purchase-sync.test.ts あり",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "14a81e2bb",
@@ -66,7 +66,7 @@
       "title": "日本語トップだけ末尾スラッシュ無しの origin にする絶対 URL の組み立て",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/_components/breadcrumb.tsx:79",
         "apps/web/src/app/sitemap.ts:88",
@@ -75,7 +75,7 @@
       "plan": "i18n に absoluteUrlOf(origin, localizedPath) を抽出して 3 箇所から呼ぶ（3 → 1）",
       "impact": "3〜4 ファイル。sitemap・seo-alternates・breadcrumb のテストあり",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "accc34dbd",
@@ -90,7 +90,7 @@
       "title": "特典（プロフィール）の判定が確定していないかの式",
       "lens": 2,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/_components/auth-nav-item.tsx:95",
         "apps/web/src/app/[locale]/(user)/(public)/preferences/_components/practice-settings-section.tsx:89",
@@ -99,7 +99,7 @@
       "plan": "auth-context に isViewerProfilePending(auth) を足して 3 箇所から呼ぶ（3 → 1）",
       "impact": "4 ファイル。各コンポーネントのテストあり",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "1135aa6e6",
@@ -114,7 +114,7 @@
       "title": "統合テストの practice_problems 1 行 INSERT の手書き",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/problem-categories/_lib/__tests__/queries.integration.test.ts:61",
         "apps/web/src/lib/practice-problems/facets.integration.test.ts:73"
@@ -122,7 +122,7 @@
       "plan": "lib/practice-problems/test-database.ts に insertPracticeProblem(kind, payload) を足す（2 → 1）",
       "impact": "3 ファイル。統合テスト（BILLING_TEST_DATABASE_URL が無いと skip）",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "a0b9ff4ce",
@@ -137,7 +137,7 @@
       "title": "next/cache の revalidatePath を手書きでモックしているテスト",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/problem-reports/_actions/__tests__/close-problem-report.test.ts:17",
         "apps/web/src/app/admin/practice-problems/_actions/set-daily-problem-visibility.test.ts:19",
@@ -147,7 +147,7 @@
       "plan": "test/next-cache-mock を渡し、assert を mockRevalidatePath に読み替える（手書き 4 → 0）",
       "impact": "4 テストファイルのみ",
       "createdRun": "2026-12-05",
-      "updatedRun": "2026-12-05",
+      "updatedRun": "2026-12-10",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-05",
       "commit": "e8a21b20e",
@@ -156,6 +156,136 @@
       "reason": null,
       "sitesBefore": 5,
       "sitesAfter": 1
+    },
+    {
+      "id": "D-0007",
+      "title": "運営宛てメールの Resend 送信（未設定のログ・送信・失敗のログ）",
+      "lens": 3,
+      "priority": "high",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/contact/_actions/send-contact-mail.ts:70",
+        "apps/web/src/lib/problem-reports/notify.ts:53",
+        "apps/web/src/lib/reports/notify.ts:43"
+      ],
+      "plan": "operator-mail.ts に sendOperatorMail を足し、3 箇所はそれを呼ぶ（3 → 1）",
+      "impact": "4 ファイル。各送信のテストあり",
+      "createdRun": "2026-12-10",
+      "updatedRun": "2026-12-10",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-10",
+      "commit": "7dab827f5",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0008",
+      "title": "保存問題の検索の単一選択の選択肢（フォームと schema の 2 重・種別のリテラル）",
+      "lens": 4,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/problem-categories/_components/problem-search-form.tsx:19",
+        "apps/web/src/app/admin/problem-categories/_lib/search.ts:93",
+        "apps/web/src/app/admin/problem-categories/_components/category-problem-card.tsx:47"
+      ],
+      "plan": "search.ts が選択肢の表を export しフォームと schema が引く。種別は ARCHIVE_KINDS（種別 3 → 1、他 2 → 1）",
+      "impact": "3 ファイル。search のテストあり",
+      "createdRun": "2026-12-10",
+      "updatedRun": "2026-12-10",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-10",
+      "commit": "af9f23abc",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 3,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0009",
+      "title": "言語を選んで辞書付きで描くテストの Provider と辞書の三項",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/error.test.tsx:14",
+        "apps/web/src/app/[locale]/(user)/(protected)/(confirmed)/mypage/error.test.tsx:13",
+        "apps/web/src/app/[locale]/(user)/_components/language-switcher.test.tsx:32",
+        "apps/web/src/app/[locale]/(user)/_components/breadcrumb.test.tsx:23",
+        "apps/web/src/app/[locale]/(user)/_components/footer.test.tsx:38",
+        "apps/web/src/app/[locale]/(user)/_components/locale-hai.test.tsx:16",
+        "apps/web/src/app/[locale]/(user)/(public)/lessons/_components/lesson-question-card.test.tsx:21",
+        "apps/web/src/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-from-query.test.tsx:23"
+      ],
+      "plan": "intl-render.tsx に言語を受ける Provider と辞書の取得を足す（8 → 1）",
+      "impact": "9 ファイル（テストのみ）",
+      "createdRun": "2026-12-10",
+      "updatedRun": "2026-12-10",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-10",
+      "commit": "d512fe39b",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 8,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0010",
+      "title": "広告の Action のテストの revalidateAdCreatives のモック",
+      "lens": 5,
+      "priority": "low",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/admin/ads/_actions/__tests__/create-ad-creative.test.ts:24",
+        "apps/web/src/app/admin/ads/_actions/__tests__/move-ad-creative.test.ts:22",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-active.test.ts:14",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-active-by-title.test.ts:22",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-href-by-title.test.ts:22",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-amazon-tracking-id.test.ts:22",
+        "apps/web/src/app/admin/ads/_actions/__tests__/update-ad-creative.test.ts:24"
+      ],
+      "plan": "admin-action-mocks.ts に mockRevalidateAdCreatives と revalidateAdCreatives を足す（7 → 1）",
+      "impact": "8 ファイル（テストのみ）",
+      "createdRun": "2026-12-10",
+      "updatedRun": "2026-12-10",
+      "attempts": 0,
+      "branch": "refactor/dedupe-2026-12-10",
+      "commit": "98c496ec6",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 7,
+      "sitesAfter": 1
+    },
+    {
+      "id": "D-0011",
+      "title": "アプリのテストの expo-localization の getLocales モック",
+      "lens": 5,
+      "priority": "low",
+      "status": "withdrawn",
+      "locations": [
+        "apps/mobile/src/ads/open-native-ad.test.ts:11",
+        "apps/mobile/src/lib/app-locale.test.ts:9",
+        "apps/mobile/src/billing/use-purchase-sync.test.ts:39"
+      ],
+      "plan": "apps/mobile/src/test に言語タグを差し替えられるモックを置く（3 → 1）",
+      "impact": "4 ファイル（テストのみ）",
+      "createdRun": "2026-12-10",
+      "updatedRun": "2026-12-10",
+      "attempts": 0,
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": "3 ファイルとも言語を差し替えてから vi.resetModules() で評価し直す。共通のモックモジュールに状態を置くと読み直しで既定値に戻るので、状態は各ファイルの vi.hoisted に残すしかなく、共有できるのは map の 1 式だけで行が減らない",
+      "sitesBefore": null,
+      "sitesAfter": null,
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a"
     }
   ],
   "findings": [],
@@ -422,6 +552,118 @@
       "status": "active",
       "decidedRun": "2026-12-05",
       "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0017",
+      "title": "登録確認メールの戻り先 ${SITE_URL}/auth/callback（web の登録とアプリ向け登録 API）",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/sign-up/_lib/email-redirect.ts:13",
+        "apps/web/src/lib/mobile-api/sign-up.ts:34"
+      ],
+      "reason": "2 箇所のみ。アプリ向けの値はアプリの確認メールがコードを載せるので使われない（同ファイルのコメント）。web の定数が 1 か所に置く理由は登録と再送の取り違えで、アプリの経路とは別",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0018",
+      "title": "アプリのクライアントの本文を返さない書き込み（callMobileApi → ok の確認 → 失敗の解釈）",
+      "lens": 3,
+      "locations": [
+        "apps/mobile/src/leaderboard/leaderboard-api.ts:82",
+        "apps/mobile/src/notifications/notifications-api.ts:49",
+        "apps/mobile/src/auth/account-api.ts:75"
+      ],
+      "reason": "失敗の解釈が箇所ごとに違い（apiFailureOf・mypageFailureOf・422 だけドメインのコードを読む registerUsername）、素直に寄るのは 2 箇所。K-0009 と同じく status の引数が生える",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0019",
+      "title": "広告の by-title の Action（掲載切替と href）とそのテスト",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/app/admin/ads/_actions/set-ad-creative-active-by-title.ts:45",
+        "apps/web/src/app/admin/ads/_actions/set-ad-creative-href-by-title.ts:47",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-active-by-title.test.ts:1",
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-href-by-title.test.ts:1"
+      ],
+      "reason": "2 箇所のみ。条件（href の有無・platform）・選ぶ列・更新値・操作の種類・metadata が違い、寄せると select と set をコールバックで渡す形になる",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0020",
+      "title": "管理画面の Action のテストのトランザクション失敗・管理者以外のケース",
+      "lens": 5,
+      "locations": [
+        "apps/web/src/app/admin/ads/_actions/__tests__/set-ad-creative-active.test.ts:78",
+        "apps/web/src/app/admin/ads/_actions/__tests__/create-ad-creative.test.ts:74"
+      ],
+      "reason": "返すエラーコード（K-0008）と「呼ばれないこと」を確かめるモック（再検証・操作の記録の種類）が Action ごとに違い、ヘルパーに寄せると確かめる対象の引数が生える。1 ケース 10 行程度で読みやすさも落ちる",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0021",
+      "title": "和了方法 tsumo / ron・アプリの端末 ios / android のリテラル",
+      "lens": 4,
+      "locations": [
+        "packages/features/src/practice/tenpai-score/cells-phase.ts:7",
+        "packages/features/src/lessons/pinfu-score.ts:83",
+        "apps/web/src/app/[locale]/(user)/_components/app-download/_lib/app-store-target.ts:5",
+        "packages/features/src/app-version/mobile-api.ts:19"
+      ],
+      "reason": "和了方法は箇所ごとに意味が違う 2 要素の並び（表の列・レッスンの順）で偶発的。端末の一覧の定数はアプリ向け API の契約（mobile-api.ts）にあり、内部の型をそこから引くと K-0001 と同じく契約の変更が内部へ黙って波及する",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0022",
+      "title": "1 手の牌の数 14（広告の牌の上限・保存問題の検証・形の判定）",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/app/admin/ads/_lib/validation.ts:108",
+        "packages/core/src/problem/archive/validate.ts:58",
+        "packages/core/src/tehai-patterns/agari.ts:108"
+      ],
+      "reason": "意味が別（広告に並べる牌の表示上の上限・保存問題の正しい枚数・形の生成の検査）。定数を共有すると無関係な規則が結びつく",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "id": "K-0023",
+      "title": "アプリのテストの AsyncStorage のメモリ版モック",
+      "lens": 5,
+      "locations": [
+        "apps/mobile/src/lib/haptics.test.ts:7",
+        "apps/mobile/src/hooks/use-haptics-settings-store.test.ts:8",
+        "apps/mobile/src/practice/quota/use-practice-quota.test.ts:43"
+      ],
+      "reason": "読み込みの失敗の切り替え（failReads）・removeItem の有無が箇所ごとに違い、寄せると選択の引数が生える",
+      "status": "active",
+      "decidedRun": "2026-12-10",
+      "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
       "expiredRun": null,
       "expiredReason": null
     }
