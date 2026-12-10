@@ -1,0 +1,219 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_RULE_SETTINGS,
+  HaiKind,
+  parseHais,
+  parseTehai,
+  rebuildAgariQuestion,
+  rebuildTenpaiQuestion,
+  toAgariProblemPayload,
+  type AgariProblemPayload,
+} from "@mahjong-scoring/core";
+import {
+  agariArchiveRequestOf,
+  tenpaiArchiveRequestOf,
+} from "./archive/archive-request";
+import {
+  relatedPracticeFromAgari,
+  relatedPracticeFromTenpai,
+  relatedPracticeHref,
+  readRelatedProblem,
+  rebuildRelatedProblem,
+} from "./related-practice";
+import { createAgariScoreStore } from "./score/use-agari-score-store";
+import { createTenpaiScoreStore } from "./tenpai-score/use-tenpai-score-store";
+
+function agari(mpsz = "23444m567p678s234s", winning = "4m", isTsumo = false) {
+  const hand = parseTehai(mpsz)!;
+  const payload: AgariProblemPayload = {
+    hand: { closed: [...hand.closed], exposed: [] },
+    agariHai: parseHais(winning)[0],
+    isTsumo,
+    jikaze: HaiKind.Nan,
+    bakaze: HaiKind.Ton,
+    doraMarkers: [HaiKind.PinZu9],
+    riichi: { uraDoraMarkers: [HaiKind.ManZu9] },
+  };
+  return rebuildAgariQuestion(payload, {})._unsafeUnwrap();
+}
+const linkedValue = (href: string) =>
+  new URL(href, "https://example.test").searchParams.get("problem")!;
+
+describe("解説から関連問題へ", () => {
+  it("同じ13枚・局面を保ち、元と異なる和了牌だけを同じ和了方法で出す", () => {
+    const source = agari();
+    const original = structuredClone(source);
+    const related = relatedPracticeFromAgari(source);
+    expect(related.agari.length).toBeGreaterThan(0);
+    expect(related.tenpaiHref).toBeDefined();
+    const tenpai = rebuildRelatedProblem(
+      linkedValue(related.tenpaiHref!),
+      "tenpai-score",
+      DEFAULT_RULE_SETTINGS,
+    )!;
+    expect(tenpai.tehai.closed).toHaveLength(13);
+    for (const entry of related.agari) {
+      expect(entry.question.agariHai).not.toBe(source.agariHai);
+      expect(entry.question.isTsumo).toBe(source.isTsumo);
+      expect(entry.question.doraMarkers).toEqual(source.doraMarkers);
+      expect(entry.question.uraDoraMarkers).toEqual(source.uraDoraMarkers);
+      expect(entry.question.isRiichi).toBe(true);
+      expect(entry.question.jikaze).toBe(source.jikaze);
+      expect(entry.question.bakaze).toBe(source.bakaze);
+      const closed = [...entry.question.tehai.closed];
+      closed.splice(closed.indexOf(entry.question.agariHai), 1);
+      expect(closed).toEqual(tenpai.tehai.closed);
+      expect(
+        rebuildRelatedProblem(
+          linkedValue(entry.href),
+          "agari-score",
+          DEFAULT_RULE_SETTINGS,
+        )?.answer,
+      ).toEqual(entry.question.answer);
+      expect(linkedValue(entry.href)).not.toContain('"answer"');
+    }
+    expect(source).toEqual(original);
+  });
+
+  it("単騎のみ・局面不足の問題から架空の関連問題を作らない", () => {
+    expect(
+      relatedPracticeFromAgari(agari("123m456p789s11122z", "2z", true)),
+    ).toEqual({ agari: [] });
+    expect(
+      relatedPracticeFromAgari({ ...agari(), doraMarkers: undefined }),
+    ).toEqual({ agari: [] });
+    expect(
+      relatedPracticeFromAgari({ ...agari(), uraDoraMarkers: undefined }),
+    ).toEqual({ agari: [] });
+  });
+
+  it("副露と役なしロンを保ち、片和了りのロンを和了形の選択肢にしない", () => {
+    const base = toAgariProblemPayload(agari());
+    const waiting = rebuildTenpaiQuestion(
+      {
+        ...base,
+        hand: {
+          closed: [...parseTehai("111m222p33s55z")!.closed],
+          exposed: [
+            {
+              type: "chi",
+              hais: [...parseHais("678s")],
+              nakiHai: parseHais("6s")[0],
+            },
+          ],
+        },
+        riichi: null,
+      },
+      {},
+    )._unsafeUnwrap();
+    const links = relatedPracticeFromTenpai(waiting).agari;
+    expect(links).toHaveLength(3);
+    expect(
+      links.some(
+        ({ question }) =>
+          question.agariHai === parseHais("3s")[0] && !question.isTsumo,
+      ),
+    ).toBe(false);
+    expect(
+      links.every(({ question }) => question.tehai.exposed.length === 1),
+    ).toBe(true);
+  });
+
+  it("壊れたJSON・過大入力・別種別・5枚の牌・未対応版を拒む", () => {
+    const request = agariArchiveRequestOf(agari());
+    for (const value of [
+      "",
+      "{",
+      "x".repeat(4097),
+      JSON.stringify({ ...request, schemaVersion: 99 }),
+      JSON.stringify({
+        ...request,
+        payload: {
+          ...request.payload,
+          hand: { closed: Array(14).fill(0), exposed: [] },
+        },
+      }),
+    ]) {
+      expect(readRelatedProblem(value, "agari-score")).toBeUndefined();
+    }
+    expect(
+      readRelatedProblem(JSON.stringify(request), "tenpai-score"),
+    ).toBeUndefined();
+  });
+});
+
+describe("関連問題の採用と保存通知", () => {
+  it("和了形は回数確認前には採用せず、最初の1問だけ復元して保存する", () => {
+    const source = agari();
+    const value = JSON.stringify(agariArchiveRequestOf(source));
+    const adopted = vi.fn();
+    const store = createAgariScoreStore(() => DEFAULT_RULE_SETTINGS, adopted);
+    store.getState().applyPracticeQuery(`problem=${value}`, {}, value);
+    expect(store.getState().currentQuestion).toBeUndefined();
+    expect(adopted).not.toHaveBeenCalled();
+    store.getState().generateNewQuestion();
+    expect(store.getState().currentQuestion?.answer).toEqual(source.answer);
+    expect(toAgariProblemPayload(store.getState().currentQuestion!)).toEqual(
+      toAgariProblemPayload(source),
+    );
+    expect(adopted).toHaveBeenCalledExactlyOnceWith(
+      store.getState().currentQuestion,
+    );
+    expect(store.getState().pendingRelatedProblem).toBeUndefined();
+    store.getState().revealAnswer();
+    store.getState().generateNewQuestion();
+    expect(store.getState().isAnswered).toBe(false);
+    expect(adopted).toHaveBeenCalledTimes(2);
+    expect(store.getState().currentQuestion).not.toEqual(source);
+  });
+
+  it("聴牌形も最初の1問を復元し、待ち・回答・統計を初期化して保存する", () => {
+    const href = relatedPracticeFromAgari(agari()).tenpaiHref!;
+    const value = linkedValue(href);
+    const expected = rebuildRelatedProblem(
+      value,
+      "tenpai-score",
+      DEFAULT_RULE_SETTINGS,
+    )!;
+    const adopted = vi.fn();
+    const store = createTenpaiScoreStore(() => DEFAULT_RULE_SETTINGS, adopted);
+    store.getState().applyPracticeQuery("related", {}, value);
+    expect(adopted).not.toHaveBeenCalled();
+    store.getState().generateNewQuestion();
+    expect(store.getState().currentQuestion).toEqual(expected);
+    expect(store.getState().phase).toBe("machi");
+    expect(store.getState().cellAnswers).toEqual({});
+    expect(adopted).toHaveBeenCalledExactlyOnceWith(expected);
+    expect(tenpaiArchiveRequestOf(expected)).toEqual(JSON.parse(value));
+    store.getState().revealAnswer();
+    store.getState().generateNewQuestion();
+    expect(store.getState().phase).toBe("machi");
+    expect(adopted).toHaveBeenCalledTimes(2);
+  });
+
+  it("不正な関連問題をランダム問題にすり替えず、保存もせず失敗を表示する", () => {
+    for (const store of [
+      createAgariScoreStore(() => DEFAULT_RULE_SETTINGS, vi.fn()),
+      createTenpaiScoreStore(() => DEFAULT_RULE_SETTINGS, vi.fn()),
+    ]) {
+      store.getState().applyPracticeQuery("invalid", {}, "{}");
+      store.getState().generateNewQuestion();
+      expect(store.getState().currentQuestion).toBeUndefined();
+      expect(store.getState().generationFailed).toBe(true);
+      expect(store.getState().pendingRelatedProblem).toBeUndefined();
+    }
+  });
+
+  it("設定を変えたら待機中の関連問題を破棄する", () => {
+    const store = createAgariScoreStore(() => DEFAULT_RULE_SETTINGS);
+    store
+      .getState()
+      .applyPracticeQuery(
+        "related",
+        {},
+        JSON.stringify(agariArchiveRequestOf(agari())),
+      );
+    store.getState().applyPracticeQuery("normal", {});
+    expect(store.getState().pendingRelatedProblem).toBeUndefined();
+  });
+});
