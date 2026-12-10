@@ -11,17 +11,10 @@ import {
   SEARCH_CATEGORY_GROUPS,
   SEARCH_SCALAR_FIELDS,
   SEARCH_ARRAY_FIELDS,
+  SEARCH_SELECT_OPTIONS,
   type ProblemSearchFields,
   type ProblemSearchState,
 } from "../_lib/search";
-
-/** 単一選択の表示順。空文字の指定なしは共通で先頭に出す。 */
-const SELECT_OPTIONS = {
-  kind: ["agari-score", "tenpai-score"],
-  agari: ["tsumo", "ron"],
-  menzen: ["true", "false"],
-  yakuMode: ["any", "all"],
-} as const;
 
 /**
  * 保存問題の検索フォーム
@@ -58,7 +51,7 @@ export async function ProblemSearchForm({
       </select>
     </label>
   );
-  const singleSelect = (name: keyof typeof SELECT_OPTIONS) => (
+  const singleSelect = (name: keyof typeof SEARCH_SELECT_OPTIONS) => (
     <label className="flex flex-col gap-1" key={name}>
       {/* 例: admin.problemCategories.search.fields.agari */}
       <span>{t(`search.fields.${name}`)}</span>
@@ -71,7 +64,7 @@ export async function ProblemSearchForm({
         {name !== "yakuMode" && (
           <option value="">{t("search.unspecified")}</option>
         )}
-        {SELECT_OPTIONS[name].map((value) => (
+        {SEARCH_SELECT_OPTIONS[name].map((value) => (
           // 例: admin.problemCategories.search.options.agari.tsumo
           <option key={value} value={value}>
             {t(`search.options.${name}.${value}`)}

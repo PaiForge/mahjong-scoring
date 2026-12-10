@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { TableHead } from "@/app/admin/_components/table-head";
 import { adminChipClasses } from "@/app/admin/_lib/chip-classes";
 import { formatAdminDateTime } from "@/app/admin/_lib/format-date";
-import { SCORE_YAKU_NAME_MAP } from "@mahjong-scoring/core";
+import { ARCHIVE_KINDS, SCORE_YAKU_NAME_MAP } from "@mahjong-scoring/core";
 
 import { ProblemBoard } from "../../problem-reports/_components/problem-board";
 import { TileList } from "../../problem-reports/_components/tile-list";
@@ -44,9 +44,7 @@ export async function CategoryProblemCard({
 }) {
   const t = await getTranslations("admin.problemCategories");
   const tKinds = await getTranslations("admin.practiceProblemStats.kinds");
-  const known = (["agari-score", "tenpai-score"] as const).find(
-    (kind) => kind === problem.kind,
-  );
+  const known = ARCHIVE_KINDS.find((kind) => kind === problem.kind);
 
   return (
     <section className="admin-panel space-y-3 p-5">

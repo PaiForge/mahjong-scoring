@@ -21,6 +21,17 @@ export const SEARCH_SCALAR_FIELDS = [
   "kind",
 ] as const;
 
+/**
+ * 検索フォームの単一選択の選択肢（表示順）。空文字の指定なしは含めない。
+ * フォームの選択肢と入力の検証の両方がこれを引く
+ */
+export const SEARCH_SELECT_OPTIONS = {
+  kind: ARCHIVE_KINDS,
+  agari: ["tsumo", "ron"],
+  menzen: ["true", "false"],
+  yakuMode: ["any", "all"],
+} as const;
+
 /** 検索フォームの複数入力。GET では同名のパラメータを繰り返す。 */
 export const SEARCH_ARRAY_FIELDS = ["fu", ...SEARCH_CATEGORY_GROUPS] as const;
 
@@ -90,12 +101,12 @@ const schema = z.object({
   hanMin: numberText,
   hanMax: numberText,
   yaku: multiple(categoryIds("yaku")),
-  yakuMode: selection(["any", "all"]),
+  yakuMode: selection(SEARCH_SELECT_OPTIONS.yakuMode),
   machi: multiple(categoryIds("machi")),
   level: multiple(categoryIds("level")),
-  agari: selection(["tsumo", "ron"]),
-  menzen: selection(["true", "false"]),
-  kind: z.enum(["", ...ARCHIVE_KINDS]).default(""),
+  agari: selection(SEARCH_SELECT_OPTIONS.agari),
+  menzen: selection(SEARCH_SELECT_OPTIONS.menzen),
+  kind: z.enum(["", ...SEARCH_SELECT_OPTIONS.kind]).default(""),
   search: z.literal("1").optional(),
 });
 
