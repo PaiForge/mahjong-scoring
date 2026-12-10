@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { borderWidth, colors } from "../lib/theme";
 
 /** 表の列 */
 export interface DataTableColumn {
@@ -54,7 +54,16 @@ interface DataTableProps {
     | undefined;
   /** 本体のセルに足す体裁（行と列の番号を受ける）。ハイライトに使う */
   readonly cellStyle?: (row: number, column: number) => StyleProp<ViewStyle>;
+  /**
+   * 外枠。`panel`（既定）は角丸の細枠。`none` は左右の線と角丸を持たず、上下の
+   * 線だけを引く — すでに枠を持つ面（答え合わせの一覧）の幅いっぱいに置くとき、
+   * 枠が二重にならないようにする
+   */
+  readonly frame?: DataTableFrame;
 }
+
+/** 表の外枠の種類 */
+export type DataTableFrame = "panel" | "none";
 
 /**
  * データテーブル（web の `DataTable` = 細枠・淡い緑の見出し行・淡い実線の行区切り）
@@ -67,6 +76,7 @@ export function DataTable({
   density = "regular",
   headerCellStyle,
   cellStyle: extraCellStyle,
+  frame = "panel",
 }: DataTableProps) {
   const sizeOf = (i: number) => {
     const col = columns[i];
@@ -83,7 +93,7 @@ export function DataTable({
         ? "center"
         : "flex-start";
   return (
-    <View style={styles.frame}>
+    <View style={frame === "panel" ? styles.frame : styles.frameless}>
       <View style={[styles.row, styles.header]}>
         {columns.map((col, i) => {
           const extra = headerCellStyle?.(i);
@@ -137,6 +147,12 @@ export function DataTable({
 
 const styles = StyleSheet.create({
   frame: panelFrame,
+  frameless: {
+    borderTopWidth: borderWidth.panel,
+    borderBottomWidth: borderWidth.panel,
+    borderColor: colors.panel,
+    backgroundColor: colors.white,
+  },
   row: {
     flexDirection: "row",
     // セルを行の高さいっぱいに伸ばす（中身はセルの justifyContent で縦中央）。

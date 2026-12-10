@@ -105,7 +105,8 @@ interface ResultRowAction {
  * web のように翻数・符の内訳を一覧の下の 1 つの入口にまとめると、押した行と
  * 開いた内訳が離れ、どちらの内訳かを切り替えで選び直させることになる。内訳は
  * 一段字下げした淡い地に載せ、行そのものの続きではなく行に付く注釈であることを
- * 示す。
+ * 示す。表（点数表の抜粋）は字下げすると左だけ余白が広い箱になるので、
+ * `expandedLayout="flush"` で余白なしの幅いっぱいに置く。
  */
 export function ResultRow({
   label,
@@ -114,6 +115,7 @@ export function ResultRow({
   final = false,
   action,
   expandedContent,
+  expandedLayout = "indented",
 }: {
   readonly label: string;
   readonly answer: ReactNode;
@@ -126,6 +128,11 @@ export function ResultRow({
   readonly action?: ResultRowAction;
   /** `expand` の行が開いている間、行のすぐ下に出すもの（その項目の内訳・点数表の抜粋） */
   readonly expandedContent?: ReactNode;
+  /**
+   * 開いた中身の置き方。`indented`（既定）は項目名より一段字下げする（内訳の
+   * 行）。`flush` は余白を持たず、幅いっぱいに置く（表）
+   */
+  readonly expandedLayout?: "indented" | "flush";
 }) {
   const t = useTranslations("agariScore");
   const embedded = useContext(EmbeddedContext);
@@ -171,7 +178,14 @@ export function ResultRow({
         </View>
       </Pressable>
       {expanded && (
-        <View style={[styles.expanded, embedded && styles.expandedEmbedded]}>
+        <View
+          style={[
+            styles.expanded,
+            embedded && styles.expandedEmbedded,
+            expandedLayout === "flush" &&
+              (embedded ? styles.expandedFlushEmbedded : styles.expandedFlush),
+          ]}
+        >
           {expandedContent}
         </View>
       )}
@@ -293,6 +307,16 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     marginBottom: 8,
     borderRadius: radius.md,
+  },
+  expandedFlush: {
+    // 余白を持たない。左右の余白は中身が決める
+    paddingLeft: 0,
+    paddingRight: 0,
+    paddingBottom: 0,
+  },
+  expandedFlushEmbedded: {
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   chevronOpen: {
     transform: [{ rotate: "180deg" }],

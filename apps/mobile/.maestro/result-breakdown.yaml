@@ -59,7 +59,6 @@ appId: help.mahjong.score
     direction: DOWN
 - tapOn:
     id: "result-correct-score"
-# 抜粋は切り替えを持たず、どの表かを見出しの 1 行（「子・ロン」等）で示す
 - extendedWaitUntil:
     visible: "点数表全体を見る"
     timeout: 5000

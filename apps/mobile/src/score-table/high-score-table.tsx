@@ -4,7 +4,11 @@ import { HIGH_SCORES } from "@mahjong-scoring/core";
 import type { Role, WinType } from "@mahjong-scoring/core";
 import { highScoreCellId } from "@mahjong-scoring/features/score-table/score-grid";
 
-import { DataTable, type DataTableColumn } from "../components/data-table";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableFrame,
+} from "../components/data-table";
 import { tableHighlight } from "../lib/table-highlight";
 import { colors } from "../lib/theme";
 import type { FocusAnchor } from "../components/scroll-into-view";
@@ -25,6 +29,8 @@ interface HighScoreTableProps {
    * 出す区分（`HIGH_SCORES` の nameKey。答え合わせの抜粋）。省略時は全区分
    */
   readonly rowKeys?: readonly string[];
+  /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
+  readonly frame?: DataTableFrame;
 }
 
 /**
@@ -42,6 +48,7 @@ export function HighScoreTable({
   highlightKey,
   focusAnchor,
   rowKeys,
+  frame,
 }: HighScoreTableProps) {
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
@@ -102,6 +109,7 @@ export function HighScoreTable({
 
   return (
     <DataTable
+      frame={frame}
       columns={columns}
       rows={rows}
       cellStyle={(row) =>

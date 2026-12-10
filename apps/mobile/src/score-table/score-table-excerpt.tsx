@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { scoreTableExcerpt } from "@mahjong-scoring/features/score-table/excerpt";
 import {
@@ -26,8 +26,10 @@ const NO_HIDDEN_CELLS: Readonly<Record<string, boolean>> = {};
  * 翻数・符の内訳と同じく行のすぐ下に開くので、点数早見表をそのまま
  * （親子・ロンツモ・表示モードの切り替えと全行）載せず、この和了の表の
  * 正解の行とその前後 1 行だけを出す（行は features の `scoreTableExcerpt`）。
- * 正解のセル（満貫以上は区分の行）はハイライトする。切り替えを持たない代わりに
- * どの表かを見出しの 1 行（「子・ロン」）で示し、ツモは段の読み方を添える。
+ * 正解のセル（満貫以上は区分の行）はハイライトする。どの表か（「子・ツモ」等）の
+ * 見出しも、ツモの段の読み方の注記も置かない — 親子・ロンツモは盤面が示して
+ * おり、開いた行の下に表以外の行を挟むと行の続きに見えなくなる。段の読み方は
+ * 全体のシートが持つ。
  *
  * 表の全体や別の親子・ロンツモを見たいときのために、末尾に「点数表全体を見る」
  * を置き、切り替え付きの点数早見表（シート）を `onOpenFull` で開かせる。
@@ -57,24 +59,7 @@ export function ScoreTableExcerpt({
   const { ref, onLayout } = useFocusAnchor("nearest");
 
   return (
-    <View
-      ref={ref}
-      onLayout={onLayout}
-      collapsable={false}
-      style={styles.container}
-    >
-      <Text style={styles.caption}>
-        {t("excerptCaption", {
-          role: t(focus.role),
-          winType: t(focus.winType),
-        })}
-      </Text>
-      {/* ツモの 2 段表示（子は上下、親はオール）の読み方を表の直前で補う */}
-      {excerpt !== undefined && focus.winType === "tsumo" && (
-        <Text style={styles.note}>
-          {focus.role === "ko" ? t("tsumoNote.ko") : t("tsumoNote.oya")}
-        </Text>
-      )}
+    <View ref={ref} onLayout={onLayout} collapsable={false}>
       {excerpt?.viewMode === "normal" && (
         <NormalScoreTable
           scoreGrid={scoreGrid}
@@ -84,6 +69,7 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           highlight={target.normalCell}
           fuRows={excerpt.fuRows}
+          frame="none"
         />
       )}
       {excerpt?.viewMode === "high_score" && (
@@ -94,29 +80,24 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           highlightKey={target.highScoreKey}
           rowKeys={excerpt.highScoreKeys}
+          frame="none"
         />
       )}
-      <ReferenceLinkButton
-        icon={<TableIcon size={14} color={colors.mutedForeground} />}
-        label={t("viewFullScoreTable")}
-        onPress={onOpenFull}
-      />
+      {/* 行の値・矢印と同じ右側に置く（行の右端の余白にそろえる） */}
+      <View style={styles.link}>
+        <ReferenceLinkButton
+          icon={<TableIcon size={14} color={colors.mutedForeground} />}
+          label={t("viewFullScoreTable")}
+          onPress={onOpenFull}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 6,
-    paddingTop: 4,
-  },
-  caption: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.surface700,
-  },
-  note: {
-    fontSize: 12,
-    color: colors.foreground,
+  link: {
+    alignItems: "flex-end",
+    paddingHorizontal: 16,
   },
 });

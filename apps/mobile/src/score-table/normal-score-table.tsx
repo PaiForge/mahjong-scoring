@@ -10,7 +10,11 @@ import {
 import type { Fu, Role, RoleScore, WinType } from "@mahjong-scoring/core";
 import type { NormalCellHighlight } from "@mahjong-scoring/features/score-table/focus";
 
-import { DataTable, type DataTableColumn } from "../components/data-table";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableFrame,
+} from "../components/data-table";
 import { tableHighlight } from "../lib/table-highlight";
 import { colors } from "../lib/theme";
 import type { FocusAnchor } from "../components/scroll-into-view";
@@ -36,6 +40,8 @@ interface NormalScoreTableProps {
    * 出す符の行（答え合わせの抜粋）。省略時は全行（{@link FU_ROWS}）
    */
   readonly fuRows?: readonly Fu[];
+  /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
+  readonly frame?: DataTableFrame;
 }
 
 /**
@@ -56,6 +62,7 @@ export function NormalScoreTable({
   highlight,
   focusAnchor,
   fuRows = FU_ROWS,
+  frame,
 }: NormalScoreTableProps) {
   const t = useTranslations("scoreTable");
 
@@ -133,6 +140,7 @@ export function NormalScoreTable({
 
   return (
     <DataTable
+      frame={frame}
       columns={columns}
       rows={rows}
       density="dense"
