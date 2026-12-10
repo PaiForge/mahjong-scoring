@@ -7,7 +7,7 @@ import {
   normalCellId,
   scoreGridKey,
 } from "@mahjong-scoring/features/score-table/score-grid";
-import type { Role, RoleScore, WinType } from "@mahjong-scoring/core";
+import type { Fu, Role, RoleScore, WinType } from "@mahjong-scoring/core";
 import type { NormalCellHighlight } from "@mahjong-scoring/features/score-table/focus";
 
 import { DataTable, type DataTableColumn } from "../components/data-table";
@@ -30,8 +30,12 @@ interface NormalScoreTableProps {
   readonly onToggleCell: ((id: string) => void) | undefined;
   /** 注目させるセル（翻の列 × 符の行）。無ければハイライトしない */
   readonly highlight: NormalCellHighlight | undefined;
-  /** 注目セルの中身に付ける印（スクロールの的） */
-  readonly focusAnchor: FocusAnchor;
+  /** 注目セルの中身に付ける印（スクロールの的）。省略時は付けない */
+  readonly focusAnchor?: FocusAnchor;
+  /**
+   * 出す符の行（答え合わせの抜粋）。省略時は全行（{@link FU_ROWS}）
+   */
+  readonly fuRows?: readonly Fu[];
 }
 
 /**
@@ -51,6 +55,7 @@ export function NormalScoreTable({
   onToggleCell,
   highlight,
   focusAnchor,
+  fuRows = FU_ROWS,
 }: NormalScoreTableProps) {
   const t = useTranslations("scoreTable");
 
@@ -66,7 +71,7 @@ export function NormalScoreTable({
     })),
   ];
 
-  const rows = FU_ROWS.map((fu) => {
+  const rows = fuRows.map((fu) => {
     const isFrequent = FREQUENT_FU.has(fu);
     const fuCell = (
       <Text
@@ -107,7 +112,7 @@ export function NormalScoreTable({
           )}
         </HideableScore>
       );
-      return isFocus ? (
+      return isFocus && focusAnchor !== undefined ? (
         <View
           key={han}
           ref={focusAnchor.ref}
@@ -137,7 +142,7 @@ export function NormalScoreTable({
           : undefined
       }
       cellStyle={(row, column) => {
-        if (highlight === undefined || FU_ROWS[row] !== highlight.fu) {
+        if (highlight === undefined || fuRows[row] !== highlight.fu) {
           return undefined;
         }
         if (column === 0) return tableHighlight.header;
