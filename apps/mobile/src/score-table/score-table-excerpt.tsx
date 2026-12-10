@@ -59,12 +59,7 @@ export function ScoreTableExcerpt({
   const { ref, onLayout } = useFocusAnchor("nearest");
 
   return (
-    <View
-      ref={ref}
-      onLayout={onLayout}
-      collapsable={false}
-      style={styles.container}
-    >
+    <View ref={ref} onLayout={onLayout} collapsable={false}>
       {excerpt?.viewMode === "normal" && (
         <NormalScoreTable
           scoreGrid={scoreGrid}
@@ -74,6 +69,7 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           highlight={target.normalCell}
           fuRows={excerpt.fuRows}
+          frame="none"
         />
       )}
       {excerpt?.viewMode === "high_score" && (
@@ -84,20 +80,24 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           highlightKey={target.highScoreKey}
           rowKeys={excerpt.highScoreKeys}
+          frame="none"
         />
       )}
-      <ReferenceLinkButton
-        icon={<TableIcon size={14} color={colors.mutedForeground} />}
-        label={t("viewFullScoreTable")}
-        onPress={onOpenFull}
-      />
+      {/* 行の値・矢印と同じ右側に置く（行の右端の余白にそろえる） */}
+      <View style={styles.link}>
+        <ReferenceLinkButton
+          icon={<TableIcon size={14} color={colors.mutedForeground} />}
+          label={t("viewFullScoreTable")}
+          onPress={onOpenFull}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 6,
-    paddingTop: 8,
+  link: {
+    alignItems: "flex-end",
+    paddingHorizontal: 16,
   },
 });

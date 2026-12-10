@@ -106,7 +106,7 @@ interface ResultRowAction {
  * 開いた内訳が離れ、どちらの内訳かを切り替えで選び直させることになる。内訳は
  * 一段字下げした淡い地に載せ、行そのものの続きではなく行に付く注釈であることを
  * 示す。表（点数表の抜粋）は字下げすると左だけ余白が広い箱になるので、
- * `expandedLayout="flush"` で行と同じ左右の余白に置く。
+ * `expandedLayout="flush"` で余白なしの幅いっぱいに置く。
  */
 export function ResultRow({
   label,
@@ -130,7 +130,7 @@ export function ResultRow({
   readonly expandedContent?: ReactNode;
   /**
    * 開いた中身の置き方。`indented`（既定）は項目名より一段字下げする（内訳の
-   * 行）。`flush` は字下げせず、行と同じ左右の余白に置く（表）
+   * 行）。`flush` は余白を持たず、幅いっぱいに置く（表）
    */
   readonly expandedLayout?: "indented" | "flush";
 }) {
@@ -309,11 +309,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   expandedFlush: {
-    // 行（`row`）の左右の余白にそろえる
-    paddingLeft: 16,
+    // 余白を持たない。左右の余白は中身が決める
+    paddingLeft: 0,
+    paddingRight: 0,
+    paddingBottom: 0,
   },
   expandedFlushEmbedded: {
-    paddingLeft: 8,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   chevronOpen: {
     transform: [{ rotate: "180deg" }],
