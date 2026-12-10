@@ -3,6 +3,7 @@ import {
   ADMIN_ACTOR_ID,
   ADMIN_CLIENT_IP,
   mockRecordContentAction,
+  mockRevalidateAdCreatives,
   mockTransaction,
   setupAdminActor,
   setupNotAdmin,
@@ -18,10 +19,6 @@ import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
  * ときは何も書かないこと、DB の失敗が例外ではなく失敗理由で返ることを固定する。
  */
 
-const { mockRevalidateAdCreatives } = vi.hoisted(() => ({
-  mockRevalidateAdCreatives: vi.fn(),
-}));
-
 vi.mock("next/cache", async () => await import("@/test/admin-action-mocks"));
 vi.mock("@/lib/db", () => import("@/test/admin-action-db-mock"));
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
@@ -34,9 +31,10 @@ vi.mock("@/app/admin/_lib/content-action", async (importOriginal) => ({
   recordContentAction: (await import("@/test/admin-action-mocks"))
     .mockRecordContentAction,
 }));
-vi.mock("../../_lib/revalidate", () => ({
-  revalidateAdCreatives: mockRevalidateAdCreatives,
-}));
+vi.mock(
+  "../../_lib/revalidate",
+  async () => await import("@/test/admin-action-mocks"),
+);
 
 import { moveAdCreative } from "../move-ad-creative";
 

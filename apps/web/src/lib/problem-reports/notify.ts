@@ -1,11 +1,8 @@
 import "server-only";
 
-import { Resend } from "resend";
-
 import { SITE_NAME } from "@/app/_lib/metadata";
 import { SITE_URL } from "@/config";
-import { logExternalError } from "@/lib/log-error";
-import { readOperatorMailConfig } from "@/lib/operator-mail";
+import { sendOperatorMail } from "@/lib/operator-mail";
 import type {
   ProblemReportContext,
   ProblemReportReason,
@@ -50,13 +47,6 @@ export interface ProblemReportNotification {
 export async function notifyOperatorOfProblemReport(
   report: ProblemReportNotification,
 ): Promise<void> {
-  const mail = readOperatorMailConfig();
-  if (!mail) {
-    console.error(
-      "[notifyOperatorOfProblemReport] RESEND_API_KEY / CONTACT_TO_EMAIL が未設定のため問題の報告を知らせられません",
-    );
-    return;
-  }
   const reason = REASON_LABELS[report.reason];
   const lines = [
     "出題した問題の誤りが報告されました。",
@@ -67,25 +57,12 @@ export async function notifyOperatorOfProblemReport(
     "",
     `${SITE_URL}/admin/problem-reports/${report.reportId}`,
   ];
-  try {
-    const { error } = await new Resend(mail.apiKey).emails.send({
-      from: mail.from,
-      to: mail.to,
+  await sendOperatorMail(
+    "notifyOperatorOfProblemReport",
+    {
       subject: `[${SITE_NAME}] 問題の報告: ${reason}`,
       text: lines.join("\n"),
-    });
-    if (error) {
-      logExternalError(
-        "notifyOperatorOfProblemReport",
-        "Resend API error",
-        error,
-      );
-    }
-  } catch (cause) {
-    logExternalError(
-      "notifyOperatorOfProblemReport",
-      "送信に失敗しました",
-      cause,
-    );
-  }
+    },
+    "問題の報告を知らせられません",
+  );
 }

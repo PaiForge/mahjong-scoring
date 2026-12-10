@@ -1,22 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 import { render } from "@/test/tile-image-render";
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 import { LocaleHai } from "./locale-hai";
 
 function renderIn(locale: SupportedLocale, ui: ReactElement) {
-  const messages = locale === "en" ? enMessages : jaMessages;
-  return render(
-    <NextIntlClientProvider locale={locale} messages={messages}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
+  return render(<LocaleIntlProvider locale={locale}>{ui}</LocaleIntlProvider>);
 }
 
 describe("LocaleHai", () => {

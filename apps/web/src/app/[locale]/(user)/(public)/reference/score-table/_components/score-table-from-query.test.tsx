@@ -7,25 +7,20 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { NextIntlClientProvider } from "next-intl";
 
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 import { ScoreTableFromQuery } from "./score-table-from-query";
 import { fuHanHeading } from "./normal-score-table";
 
 function renderHtml(locale: SupportedLocale): string {
   return renderToString(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === "ja" ? jaMessages : enMessages}
-    >
+    <LocaleIntlProvider locale={locale}>
       <ScoreTableFromQuery />
-    </NextIntlClientProvider>,
+    </LocaleIntlProvider>,
   );
 }
 

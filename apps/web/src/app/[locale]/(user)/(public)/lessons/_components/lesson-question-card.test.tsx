@@ -1,13 +1,11 @@
 import { cleanup, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // 牌を描くので TileImageProvider で包む render を使う
 import { render as renderWithTiles } from "@/test/tile-image-render";
 import { lessonQuiz } from "@mahjong-scoring/features/lessons/quizzes";
-import { messages as enMessages } from "@mahjong-scoring/messages/en";
-import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
+import { LocaleIntlProvider } from "@/test/intl-render";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 
@@ -18,12 +16,7 @@ const { LessonQuestionCard } = await import("./lesson-question-card");
 function renderIn(locale: "ja" | "en", ui: ReactElement) {
   setPathname(locale === "en" ? "/en/lessons/x" : "/lessons/x");
   return renderWithTiles(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === "en" ? enMessages : jaMessages}
-    >
-      {ui}
-    </NextIntlClientProvider>,
+    <LocaleIntlProvider locale={locale}>{ui}</LocaleIntlProvider>,
   );
 }
 
