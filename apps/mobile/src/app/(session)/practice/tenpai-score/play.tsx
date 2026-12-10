@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { TenpaiScoreBoard } from "../../../../practice/endless/tenpai-score/tenpai-score-board";
 
 /**
@@ -17,5 +18,9 @@ import { TenpaiScoreBoard } from "../../../../practice/endless/tenpai-score/tenp
  * 5. 「終了する」で設定画面へ戻る
  */
 export default function TenpaiScorePlayPage() {
-  return <TenpaiScoreBoard />;
+  const { problem, attempt } = useLocalSearchParams<{
+    problem?: string;
+    attempt?: string;
+  }>();
+  return <TenpaiScoreBoard key={attempt ?? problem} relatedProblem={problem} />;
 }

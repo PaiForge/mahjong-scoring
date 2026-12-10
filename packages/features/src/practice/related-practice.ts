@@ -14,10 +14,7 @@ import {
   type ScoreQuestion,
   type TenpaiScoreQuestion,
 } from "@mahjong-scoring/core";
-import {
-  agariArchiveRequestOf,
-  tenpaiArchiveRequestOf,
-} from "./archive/archive-request";
+import { agariArchiveRequestOf } from "./archive/archive-request";
 
 /** URL には正解を入れず、保存と同じ検証を通る盤面だけを渡す。 */
 export const RELATED_PROBLEM_PARAM = "problem";

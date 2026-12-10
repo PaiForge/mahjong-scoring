@@ -16,7 +16,6 @@ import {
 import {
   relatedPracticeFromAgari,
   relatedPracticeFromTenpai,
-  relatedPracticeHref,
   readRelatedProblem,
   rebuildRelatedProblem,
 } from "./related-practice";

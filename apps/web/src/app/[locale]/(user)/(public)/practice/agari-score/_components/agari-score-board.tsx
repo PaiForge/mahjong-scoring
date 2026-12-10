@@ -64,6 +64,7 @@ function AgariScoreBoardInner() {
     judgementResult,
     isAnswered,
     generationFailed,
+    isRelatedQuestion,
     questionSeq,
     stats,
     submitAnswer,
@@ -139,6 +140,7 @@ function AgariScoreBoardInner() {
     store.applyPracticeQuery(
       query,
       parseGeneratorOptionsFromParams(new URLSearchParams(query)),
+      searchParams.get("problem") ?? undefined,
     );
     void requestQuestion();
   }, [isClient, searchParams, requestQuestion, refreshGate]);
@@ -198,7 +200,10 @@ function AgariScoreBoardInner() {
         requireFuForMangan,
       });
 
-      if (autoAdvanceOnCorrect) {
+      if (
+        autoAdvanceOnCorrect &&
+        !useAgariScoreStore.getState().isRelatedQuestion
+      ) {
         const state = useAgariScoreStore.getState();
         if (state.judgementResult?.isCorrect) {
           // 連続で解く練習なので既定より短く消す（見た目は GlobalToaster が持つ）
@@ -222,6 +227,7 @@ function AgariScoreBoardInner() {
   if (isClient && generationFailed) {
     return (
       <GenerationFailedNotice
+        related={isRelatedQuestion}
         translationNamespace="agariScore"
         onBackToSetup={() => router.push(AGARI_SCORE_PRACTICE_HREF)}
       />

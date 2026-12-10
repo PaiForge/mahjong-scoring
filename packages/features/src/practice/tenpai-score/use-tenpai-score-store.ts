@@ -30,6 +30,8 @@ interface TenpaiScoreState {
   currentQuestion: TenpaiScoreQuestion | undefined;
   /** 回数確認後の最初の1問にだけ採用する盤面。空文字も不正入力として扱う */
   pendingRelatedProblem: string | undefined;
+  /** 今回の出題（失敗を含む）が関連問題か */
+  isRelatedQuestion: boolean;
   phase: TenpaiScorePhase;
   /**
    * 直近の生成が問題を作れずに終わったか（理由は和了形の点数計算のストアと同じ:
@@ -78,6 +80,8 @@ interface TenpaiScoreActions {
   /**
    * 出題条件を適用して練習を始め直す（条件・成績・問題・`appliedQuery` を
    * 1 つの操作で入れ替える。生成はしない）。和了形の点数計算のストアと同じ
+   *
+   * relatedProblem は最初の回数確認後に採用する盤面。指定時はランダム生成を置き換える。
    */
   applyPracticeQuery: (
     query: string,
@@ -178,6 +182,7 @@ export function createTenpaiScoreStore(
   return create<TenpaiScoreStore>((set, get) => ({
     currentQuestion: undefined,
     pendingRelatedProblem: undefined,
+    isRelatedQuestion: false,
     generationFailed: false,
     questionSeq: 0,
     draftSeq: { tsumo: 0, ron: 0 },
@@ -204,6 +209,7 @@ export function createTenpaiScoreStore(
       set((state) => ({
         currentQuestion: question,
         pendingRelatedProblem: undefined,
+        isRelatedQuestion: pendingRelatedProblem !== undefined,
         generationFailed: question === undefined,
         questionSeq: state.questionSeq + 1,
         ...INITIAL_ANSWERING,
@@ -221,6 +227,7 @@ export function createTenpaiScoreStore(
       set((state) => ({
         ...buildPracticeQueryReset(state, query, options, INITIAL_ANSWERING),
         pendingRelatedProblem: relatedProblem,
+        isRelatedQuestion: false,
       }));
     },
 
@@ -228,6 +235,7 @@ export function createTenpaiScoreStore(
       set((state) => ({
         currentQuestion: question,
         pendingRelatedProblem: undefined,
+        isRelatedQuestion: false,
         // 設定画面へ戻る前のクリア（setQuestion(undefined)）は失敗ではない
         generationFailed: false,
         // 直接入れた問題はどの条件のものでもない（「開始」の後は作り直す）

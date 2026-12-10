@@ -1,3 +1,5 @@
+import { relatedPracticeHref } from "@mahjong-scoring/features/practice/related-practice";
+import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { cleanup, act, fireEvent, screen } from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
@@ -500,5 +502,34 @@ describe("AgariScoreBoard", () => {
 
       expect(screen.queryByLabelText("label")).toBeNull();
     });
+  });
+});
+
+describe("関連問題URLからの出題", () => {
+  it("指定された盤面を回数確認後に出し、戻ってきても再消費しない", async () => {
+    cleanup();
+    _resetPracticeQuota();
+    beginPracticeQuestion.mockClear();
+    useAgariScoreStore.getState().generateNewQuestion();
+    const original = useAgariScoreStore.getState().currentQuestion!;
+    const request = agariArchiveRequestOf(original);
+    const query = relatedPracticeHref(request).split("?")[1];
+    useAgariScoreStore.getState().setQuestion(undefined);
+    setSearchParams(query);
+    await act(async () => {
+      render(<AgariScoreBoard />);
+    });
+    const restored = useAgariScoreStore.getState().currentQuestion!;
+    expect(agariArchiveRequestOf(restored)).toEqual(request);
+    expect(useAgariScoreStore.getState().isRelatedQuestion).toBe(true);
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    cleanup();
+    await act(async () => {
+      render(<AgariScoreBoard />);
+    });
+    expect(useAgariScoreStore.getState().currentQuestion).toBe(restored);
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    cleanup();
+    setSearchParams("");
   });
 });

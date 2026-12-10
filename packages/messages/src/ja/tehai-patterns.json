@@ -51,5 +51,13 @@
       "present": "ロンできる",
       "absent": "ロンできない"
     }
+  },
+  "related": {
+    "otherWaits": "別の和了牌でも考えてみる",
+    "eachWait": "待ちごとに1問ずつ解く",
+    "description": "同じ聴牌形・場の条件で、翻・符・点数を練習できます。",
+    "solveAgari": "{tile}の{method}で解く",
+    "allWaits": "この手の待ちをまとめて解く",
+    "unavailable": "この関連問題を読み込めませんでした。元の解説から選び直すか、練習の設定へ戻ってください。"
   }
 }

@@ -54,12 +54,16 @@ export function useTenpaiScoreQuery({
     const { allowedRanges, includeParent, includeChild, includeFuro } =
       parseGeneratorOptionsFromParams(new URLSearchParams(query));
     // 前回の問題もサーバーの返事を待つ前に消す（理由は和了形の点数計算の盤面と同じ）
-    store.applyPracticeQuery(query, {
-      allowedRanges,
-      includeParent,
-      includeChild,
-      includeFuro,
-    });
+    store.applyPracticeQuery(
+      query,
+      {
+        allowedRanges,
+        includeParent,
+        includeChild,
+        includeFuro,
+      },
+      searchParams.get("problem") ?? undefined,
+    );
     void requestQuestion();
   }, [isClient, searchParams, requestQuestion, refreshGate]);
 }

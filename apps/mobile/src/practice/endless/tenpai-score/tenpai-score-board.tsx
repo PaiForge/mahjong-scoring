@@ -48,16 +48,30 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  * （`AgariScoreBoard`）と同じ。web が要素を照らすツアーの代わりに、
  * 見出しの「?」からいまの段階の操作を 1 枚ずつ説明する。
  */
-function TenpaiScoreBoardInner() {
+function TenpaiScoreBoardInner({
+  relatedProblem,
+}: {
+  readonly relatedProblem?: string;
+}) {
   const t = useTranslations("tenpaiScore");
   const tScore = useTranslations("agariScore");
   const [settings] = useState(() => useTenpaiScoreSettingsStore.getState());
-  const modeFlags = readModeFlags(settings);
+  const modeFlags = readModeFlags(
+    relatedProblem === undefined
+      ? settings
+      : {
+          ...settings,
+          requireHanFu: true,
+          exactHan: true,
+          requireFuForMangan: true,
+        },
+  );
   const allowDoubleYakuman = useAllowDoubleYakuman();
   const {
     currentQuestion,
     phase,
     generationFailed,
+    isRelatedQuestion,
     questionSeq,
     draftSeq,
     selectedMachi,
@@ -78,11 +92,19 @@ function TenpaiScoreBoardInner() {
   // 待ちごとに役が変わる出題なので、役の絞り込みは持たない（web と同じ）
   const start = useCallback(() => {
     const { allowedRanges, includeParent, includeChild, includeFuro } =
-      readGeneratorOptions(settings, false);
+      readGeneratorOptions(
+        settings,
+        false,
+        relatedProblem === undefined ? undefined : {},
+      );
     const options = { allowedRanges, includeParent, includeChild, includeFuro };
     const store = useTenpaiScoreStore.getState();
-    store.applyPracticeQuery(JSON.stringify(options), options);
-  }, [settings]);
+    store.applyPracticeQuery(
+      JSON.stringify({ options, relatedProblem }),
+      options,
+      relatedProblem,
+    );
+  }, [settings, relatedProblem]);
   const {
     scrollRef,
     scrollToTop,
@@ -105,7 +127,11 @@ function TenpaiScoreBoardInner() {
 
   const handleSubmitCells = () => {
     submitCells({ ...modeFlags, allowDoubleYakuman });
-    if (autoAdvanceOnCorrect && useTenpaiScoreStore.getState().isAllCorrect) {
+    if (
+      autoAdvanceOnCorrect &&
+      !useTenpaiScoreStore.getState().isRelatedQuestion &&
+      useTenpaiScoreStore.getState().isAllCorrect
+    ) {
       celebrateAndAdvance();
     }
   };
@@ -113,6 +139,7 @@ function TenpaiScoreBoardInner() {
   if (generationFailed) {
     return (
       <GenerationFailedNotice
+        related={isRelatedQuestion}
         translationNamespace="tenpaiScore"
         onBackToSetup={handleBackToSetup}
       />
@@ -289,10 +316,14 @@ function TenpaiScoreBoardPreparing() {
  * スタックに残った画面へ戻るだけなら盤面も Provider もマウントされたままで、
  * 初期化も見せ方の判定もやり直さない。
  */
-export function TenpaiScoreBoard() {
+export function TenpaiScoreBoard({
+  relatedProblem,
+}: {
+  readonly relatedProblem?: string;
+}) {
   return (
     <HandPresentationProvider fallback={<TenpaiScoreBoardPreparing />}>
-      <TenpaiScoreBoardInner />
+      <TenpaiScoreBoardInner relatedProblem={relatedProblem} />
     </HandPresentationProvider>
   );
 }

@@ -21,6 +21,8 @@ interface AgariScoreState {
   currentQuestion: ScoreQuestion | undefined;
   /** 回数確認後の最初の1問にだけ採用する盤面。空文字も不正入力として扱う */
   pendingRelatedProblem: string | undefined;
+  /** 今回の出題（失敗を含む）が関連問題か */
+  isRelatedQuestion: boolean;
   /** ユーザーの回答 */
   userAnswer: UserAnswer | undefined;
   /** 判定結果 */
@@ -70,6 +72,8 @@ interface AgariScoreActions {
    * クエリを控える。生成はしない（サーバーの許可を待ってから呼び出し側が
    * `generateNewQuestion` を呼ぶ）。条件の更新と問題の無効化を 1 つの操作に
    * しているのは、クエリだけ新しく問題は古いという状態を作らないため。
+   *
+   * relatedProblem は最初の回数確認後に採用する盤面。指定時はランダム生成を置き換える。
    */
   applyPracticeQuery: (
     query: string,
@@ -128,6 +132,7 @@ export function createAgariScoreStore(
   return create<AgariScoreStore>((set, get) => ({
     currentQuestion: undefined,
     pendingRelatedProblem: undefined,
+    isRelatedQuestion: false,
     ...INITIAL_ANSWERING,
     generationFailed: false,
     questionSeq: 0,
@@ -164,6 +169,7 @@ export function createAgariScoreStore(
       set((state) => ({
         currentQuestion: question,
         pendingRelatedProblem: undefined,
+        isRelatedQuestion: pendingRelatedProblem !== undefined,
         ...INITIAL_ANSWERING,
         generationFailed: question === undefined,
         questionSeq: state.questionSeq + 1,
@@ -214,6 +220,7 @@ export function createAgariScoreStore(
       set((state) => ({
         ...buildPracticeQueryReset(state, query, options, INITIAL_ANSWERING),
         pendingRelatedProblem: relatedProblem,
+        isRelatedQuestion: false,
       }));
     },
 
@@ -221,6 +228,7 @@ export function createAgariScoreStore(
       set((state) => ({
         currentQuestion: question,
         pendingRelatedProblem: undefined,
+        isRelatedQuestion: false,
         ...INITIAL_ANSWERING,
         // 設定画面へ戻る前のクリア（setQuestion(undefined)）は失敗ではない
         generationFailed: false,
