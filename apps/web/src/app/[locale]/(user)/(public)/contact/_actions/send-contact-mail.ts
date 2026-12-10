@@ -1,12 +1,9 @@
 "use server";
 
-import { Resend } from "resend";
-
 import { SITE_NAME } from "@/app/_lib/metadata";
 import type { ActionResult } from "@/lib/action-types";
 import { escapeHtml } from "@/lib/escape-html";
-import { logExternalError } from "@/lib/log-error";
-import { readOperatorMailConfig } from "@/lib/operator-mail";
+import { sendOperatorMail } from "@/lib/operator-mail";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { parseContactForm } from "@/lib/validations/contact";
@@ -67,14 +64,6 @@ export async function sendContactMail(
   }
   const { name, email, subject, message } = parsed.value;
 
-  const mail = readOperatorMailConfig();
-  if (!mail) {
-    console.error(
-      "[sendContactMail] RESEND_API_KEY / CONTACT_TO_EMAIL が未設定のため送信できません",
-    );
-    return { error: "sendFailed" };
-  }
-
   // 運営向けのラベルなので日本語のまま（辞書に載せない）。値は対応言語のコードだけ
   const uiLanguage =
     // Server Action の引数は外から任意の値で叩けるので、型に頼らず確かめる
@@ -84,11 +73,9 @@ export async function sendContactMail(
       ? uiLocale
       : undefined;
 
-  const resend = new Resend(mail.apiKey);
-  try {
-    const { error } = await resend.emails.send({
-      from: mail.from,
-      to: mail.to,
+  const sent = await sendOperatorMail(
+    "sendContactMail",
+    {
       replyTo: email,
       subject: `[${SITE_NAME}] ${subject}`,
       text: [
@@ -108,14 +95,10 @@ export async function sendContactMail(
         `<p><strong>件名:</strong> ${escapeHtml(subject)}</p>`,
         `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
       ].join(""),
-    });
-    if (error) {
-      logExternalError("sendContactMail", "Resend API error", error);
-      return { error: "sendFailed" };
-    }
-  } catch (cause) {
-    // SDK は API のエラーを戻り値で返すが、ネットワーク断などは例外で来る
-    logExternalError("sendContactMail", "送信に失敗しました", cause);
+    },
+    "送信できません",
+  );
+  if (sent !== "sent") {
     return { error: "sendFailed" };
   }
 

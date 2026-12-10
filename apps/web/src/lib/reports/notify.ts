@@ -1,11 +1,8 @@
 import "server-only";
 
-import { Resend } from "resend";
-
 import { SITE_NAME } from "@/app/_lib/metadata";
 import { SITE_URL } from "@/config";
-import { logExternalError } from "@/lib/log-error";
-import { readOperatorMailConfig } from "@/lib/operator-mail";
+import { sendOperatorMail } from "@/lib/operator-mail";
 import type { ReportReason } from "@mahjong-scoring/features/reports/report";
 
 /** メールの本文に出す理由の名前（運営者だけが読むので辞書を通さない） */
@@ -40,13 +37,6 @@ export interface ReportNotification {
 export async function notifyOperatorOfReport(
   report: ReportNotification,
 ): Promise<void> {
-  const mail = readOperatorMailConfig();
-  if (!mail) {
-    console.error(
-      "[notifyOperatorOfReport] RESEND_API_KEY / CONTACT_TO_EMAIL が未設定のため通報を知らせられません",
-    );
-    return;
-  }
   const adminUrl = `${SITE_URL}/admin/reports/${report.reportId}`;
   const lines = [
     `@${report.targetUsername} が通報されました。24 時間以内に確認してください。`,
@@ -56,17 +46,12 @@ export async function notifyOperatorOfReport(
     "",
     adminUrl,
   ];
-  try {
-    const { error } = await new Resend(mail.apiKey).emails.send({
-      from: mail.from,
-      to: mail.to,
+  await sendOperatorMail(
+    "notifyOperatorOfReport",
+    {
       subject: `[${SITE_NAME}] 通報: @${report.targetUsername}`,
       text: lines.join("\n"),
-    });
-    if (error) {
-      logExternalError("notifyOperatorOfReport", "Resend API error", error);
-    }
-  } catch (cause) {
-    logExternalError("notifyOperatorOfReport", "送信に失敗しました", cause);
-  }
+    },
+    "通報を知らせられません",
+  );
 }
