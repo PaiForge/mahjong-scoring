@@ -19,6 +19,16 @@ import { AgariScoreBoard } from "../../../../practice/endless/agari-score/agari-
  * 4. 「終了する」で設定画面へ戻る
  */
 export default function ScorePlayPage() {
-  const { lesson } = useLocalSearchParams<{ lesson?: string }>();
-  return <AgariScoreBoard pick={lessonScorePractice(lesson)?.pick} />;
+  const { lesson, problem, attempt } = useLocalSearchParams<{
+    lesson?: string;
+    problem?: string;
+    attempt?: string;
+  }>();
+  return (
+    <AgariScoreBoard
+      key={attempt ?? problem ?? lesson}
+      relatedProblem={problem}
+      pick={lessonScorePractice(lesson)?.pick}
+    />
+  );
 }

@@ -11,6 +11,7 @@ interface GenerationFailedNoticeProps {
   readonly translationNamespace: "agariScore" | "tenpaiScore";
   /** 設定画面へ戻る */
   readonly onBackToSetup: () => void;
+  readonly related?: boolean;
 }
 
 /**
@@ -24,15 +25,17 @@ interface GenerationFailedNoticeProps {
 export function GenerationFailedNotice({
   translationNamespace,
   onBackToSetup,
+  related = false,
 }: GenerationFailedNoticeProps) {
   const t = useTranslations(translationNamespace);
+  const tr = useTranslations("tehaiPatterns");
 
   return (
     <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
       <PageTitle>{t("title")}</PageTitle>
       <div className="space-y-6 py-8 text-center">
         <p className="text-sm leading-relaxed text-surface-700">
-          {t("board.generationFailed")}
+          {related ? tr("related.unavailable") : t("board.generationFailed")}
         </p>
         <Button variant="secondary" onClick={onBackToSetup}>
           {t("board.backToSetup")}

@@ -1,3 +1,4 @@
+import { rebuildRelatedProblem } from "../related-practice";
 import { create } from "zustand";
 import type {
   ScoreQuestion,
@@ -18,6 +19,10 @@ import { buildPracticeQueryReset } from "../practice-query-reset";
 interface AgariScoreState {
   /** 現在の問題 */
   currentQuestion: ScoreQuestion | undefined;
+  /** 回数確認後の最初の1問にだけ採用する盤面。空文字も不正入力として扱う */
+  pendingRelatedProblem: string | undefined;
+  /** 今回の出題（失敗を含む）が関連問題か */
+  isRelatedQuestion: boolean;
   /** ユーザーの回答 */
   userAnswer: UserAnswer | undefined;
   /** 判定結果 */
@@ -67,10 +72,13 @@ interface AgariScoreActions {
    * クエリを控える。生成はしない（サーバーの許可を待ってから呼び出し側が
    * `generateNewQuestion` を呼ぶ）。条件の更新と問題の無効化を 1 つの操作に
    * しているのは、クエリだけ新しく問題は古いという状態を作らないため。
+   *
+   * relatedProblem は最初の回数確認後に採用する盤面。指定時はランダム生成を置き換える。
    */
   applyPracticeQuery: (
     query: string,
     options: Partial<QuestionGeneratorOptions>,
+    relatedProblem?: string,
   ) => void;
   /** 回答を送信 */
   submitAnswer: (answer: UserAnswer, mode: ScorePracticeModeFlags) => void;
@@ -111,7 +119,7 @@ const INITIAL_ANSWERING: Pick<
  * @param onQuestionAdopted 出題の採用通知。`generateNewQuestion` が問題を作れた
  *   ときだけ、ストアへ入れた直後に 1 回呼ぶ（問題の蓄積へ送る入口）。通知を
  *   描画の Effect で拾わずここ 1 箇所に置くのは、Effect だと再マウントや盤面の
- *   復元で同じ問題を重ねて拾うため。生成はこの操作だけが行い、復元・設定画面へ
+ *   復元で同じ問題を重ねて拾うため。関連問題もこの操作で採用し、復元・設定画面へ
  *   戻る前のクリア（`setQuestion(undefined)`）・`applyPracticeQuery`・生成失敗は
  *   ここを通らないので通知しない。盤面を離れた後に届いた回数確認の返事で生成
  *   された問題（利用者が見ないこともある）も通知されるが、盤面の蓄積が目的なので
@@ -123,6 +131,8 @@ export function createAgariScoreStore(
 ) {
   return create<AgariScoreStore>((set, get) => ({
     currentQuestion: undefined,
+    pendingRelatedProblem: undefined,
+    isRelatedQuestion: false,
     ...INITIAL_ANSWERING,
     generationFailed: false,
     questionSeq: 0,
@@ -138,23 +148,28 @@ export function createAgariScoreStore(
     },
 
     generateNewQuestion: () => {
-      const { options } = get();
+      const { options, pendingRelatedProblem } = get();
       const rules = getRuleSettings();
       const { renfonpaiAs4Fu, kiriageMangan } = rules;
-      const question = generateValidScoreQuestion(
-        {
-          ...options,
-          renfonpaiAs4Fu,
-          kiriageMangan,
-          yakumanRules: toYakumanRuleConfig(rules),
-        },
-        // 既定の100回では、役の絞り込み（requiredYaku）で出現率2%の役を
-        // 指定したとき約13%の確率で取り逃す。500回なら0.004%（1回0.08ms実測
-        // なので最悪でも40ms）。allowlist の根拠は core の filterable-yaku.ts
-        500,
-      );
+      const question =
+        pendingRelatedProblem !== undefined
+          ? rebuildRelatedProblem(pendingRelatedProblem, "agari-score", rules)
+          : generateValidScoreQuestion(
+              {
+                ...options,
+                renfonpaiAs4Fu,
+                kiriageMangan,
+                yakumanRules: toYakumanRuleConfig(rules),
+              },
+              // 既定の100回では、役の絞り込み（requiredYaku）で出現率2%の役を
+              // 指定したとき約13%の確率で取り逃す。500回なら0.004%（1回0.08ms実測
+              // なので最悪でも40ms）。allowlist の根拠は core の filterable-yaku.ts
+              500,
+            );
       set((state) => ({
         currentQuestion: question,
+        pendingRelatedProblem: undefined,
+        isRelatedQuestion: pendingRelatedProblem !== undefined,
         ...INITIAL_ANSWERING,
         generationFailed: question === undefined,
         questionSeq: state.questionSeq + 1,
@@ -201,15 +216,19 @@ export function createAgariScoreStore(
       });
     },
 
-    applyPracticeQuery: (query, options) => {
-      set((state) =>
-        buildPracticeQueryReset(state, query, options, INITIAL_ANSWERING),
-      );
+    applyPracticeQuery: (query, options, relatedProblem) => {
+      set((state) => ({
+        ...buildPracticeQueryReset(state, query, options, INITIAL_ANSWERING),
+        pendingRelatedProblem: relatedProblem,
+        isRelatedQuestion: false,
+      }));
     },
 
     setQuestion: (question: ScoreQuestion | undefined) => {
       set((state) => ({
         currentQuestion: question,
+        pendingRelatedProblem: undefined,
+        isRelatedQuestion: false,
         ...INITIAL_ANSWERING,
         // 設定画面へ戻る前のクリア（setQuestion(undefined)）は失敗ではない
         generationFailed: false,

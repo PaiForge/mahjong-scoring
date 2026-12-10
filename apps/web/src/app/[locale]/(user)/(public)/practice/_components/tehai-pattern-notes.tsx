@@ -1,5 +1,8 @@
 "use client";
 
+import { RelatedPracticeLinks } from "./related-practice-links";
+import type { ReactNode } from "react";
+
 import { useId, useMemo, useState } from "react";
 import type {
   AgariTehaiPatternQuestion,
@@ -55,8 +58,10 @@ function TehaiPatternNotes({
   notes,
   question,
   flush = false,
+  children,
 }: TehaiPatternNotesModel & {
   readonly question: object;
+  readonly children?: ReactNode;
   readonly flush?: boolean;
 }) {
   const [openedFor, setOpenedFor] = useState<object | undefined>(undefined);
@@ -101,8 +106,8 @@ function TehaiPatternNotes({
         </svg>
       </button>
       {isOpen && (
-        <div id={panelId} className="pb-1">
-          <ul className="space-y-4 rounded-panel bg-surface-50 p-3">
+        <div id={panelId} className="space-y-4 rounded-panel bg-surface-50 p-3">
+          <ul className="space-y-4">
             {notes.map((note) => (
               <li key={note.key} className="space-y-1">
                 {showsNames && (
@@ -138,6 +143,7 @@ function TehaiPatternNotes({
               </li>
             ))}
           </ul>
+          {children}
         </div>
       )}
     </div>
@@ -164,7 +170,9 @@ export function AgariTehaiPatternNotes({
       {...useAgariTehaiPatternNotes(question)}
       question={question}
       flush={flush}
-    />
+    >
+      <RelatedPracticeLinks source={{ kind: "agari", question }} />
+    </TehaiPatternNotes>
   );
 }
 
@@ -205,6 +213,8 @@ export function TenpaiTehaiPatternNotes({
     <TehaiPatternNotes
       {...useTenpaiTehaiPatternNotes(question)}
       question={question}
-    />
+    >
+      <RelatedPracticeLinks source={{ kind: "tenpai", question }} />
+    </TehaiPatternNotes>
   );
 }

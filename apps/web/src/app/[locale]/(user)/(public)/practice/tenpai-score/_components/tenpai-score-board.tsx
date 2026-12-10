@@ -54,6 +54,7 @@ function TenpaiScoreBoardInner() {
     currentQuestion,
     phase,
     generationFailed,
+    isRelatedQuestion,
     questionSeq,
     draftSeq,
     selectedMachi,
@@ -111,7 +112,11 @@ function TenpaiScoreBoardInner() {
 
   const handleSubmitCells = () => {
     submitCells({ ...modeFlags, allowDoubleYakuman });
-    if (autoAdvanceOnCorrect && useTenpaiScoreStore.getState().isAllCorrect) {
+    if (
+      autoAdvanceOnCorrect &&
+      !useTenpaiScoreStore.getState().isRelatedQuestion &&
+      useTenpaiScoreStore.getState().isAllCorrect
+    ) {
       toast.success(t("board.correct"), { duration: 1500 });
       void requestQuestion();
     }
@@ -120,6 +125,7 @@ function TenpaiScoreBoardInner() {
   if (isClient && generationFailed) {
     return (
       <GenerationFailedNotice
+        related={isRelatedQuestion}
         translationNamespace="tenpaiScore"
         onBackToSetup={handleBackToSetup}
       />

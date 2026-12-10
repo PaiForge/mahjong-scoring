@@ -51,14 +51,25 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  */
 function AgariScoreBoardInner({
   pick,
+  relatedProblem,
 }: {
   readonly pick: ScorePracticePick | undefined;
+  readonly relatedProblem?: string;
 }) {
   const t = useTranslations("agariScore");
   // 盤面を開いたときの設定で通す（途中で変わる経路は無いが、出題条件と
   // 判定モードを 1 問ごとに読み直さない）
   const [settings] = useState(() => useAgariScoreSettingsStore.getState());
-  const mode = readModeFlags(settings);
+  const mode = readModeFlags(
+    relatedProblem === undefined
+      ? settings
+      : {
+          ...settings,
+          requireHanFu: true,
+          exactHan: true,
+          requireFuForMangan: true,
+        },
+  );
   const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
   const {
     currentQuestion,
@@ -66,6 +77,7 @@ function AgariScoreBoardInner({
     judgementResult,
     isAnswered,
     generationFailed,
+    isRelatedQuestion,
     questionSeq,
     stats,
     submitAnswer,
@@ -73,10 +85,18 @@ function AgariScoreBoardInner({
   } = useAgariScoreStore();
   // 出題条件をストアへ移し、成績と前回の問題を消す（最初の問題の前に 1 度）
   const start = useCallback(() => {
-    const options = readGeneratorOptions(settings, true, pick);
+    const options = readGeneratorOptions(
+      settings,
+      true,
+      relatedProblem === undefined ? pick : {},
+    );
     const store = useAgariScoreStore.getState();
-    store.applyPracticeQuery(JSON.stringify(options), options);
-  }, [settings, pick]);
+    store.applyPracticeQuery(
+      JSON.stringify({ options, relatedProblem }),
+      options,
+      relatedProblem,
+    );
+  }, [settings, pick, relatedProblem]);
   const {
     scrollRef,
     scrollToTop,
@@ -103,6 +123,7 @@ function AgariScoreBoardInner({
     submitAnswer(answer, mode);
     if (
       autoAdvanceOnCorrect &&
+      !useAgariScoreStore.getState().isRelatedQuestion &&
       useAgariScoreStore.getState().judgementResult?.isCorrect
     ) {
       celebrateAndAdvance();
@@ -112,6 +133,7 @@ function AgariScoreBoardInner({
   if (generationFailed) {
     return (
       <GenerationFailedNotice
+        related={isRelatedQuestion}
         translationNamespace="agariScore"
         onBackToSetup={handleBackToSetup}
       />
@@ -289,13 +311,15 @@ function AgariScoreBoardPreparing() {
  */
 export function AgariScoreBoard({
   pick,
+  relatedProblem,
 }: {
   /** 章の絞り込み（レッスンの「関連する練習」から開いたとき）。無ければ設定どおり */
   readonly pick?: ScorePracticePick;
+  readonly relatedProblem?: string;
 }) {
   return (
     <HandPresentationProvider fallback={<AgariScoreBoardPreparing />}>
-      <AgariScoreBoardInner pick={pick} />
+      <AgariScoreBoardInner pick={pick} relatedProblem={relatedProblem} />
     </HandPresentationProvider>
   );
 }

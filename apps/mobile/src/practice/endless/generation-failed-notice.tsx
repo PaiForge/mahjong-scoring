@@ -15,16 +15,21 @@ import { colors } from "../../lib/theme";
 export function GenerationFailedNotice({
   translationNamespace,
   onBackToSetup,
+  related = false,
 }: {
   /** 見出し・案内文・ボタンの文言を引く辞書の namespace */
   readonly translationNamespace: "agariScore" | "tenpaiScore";
   readonly onBackToSetup: () => void;
+  readonly related?: boolean;
 }) {
   const t = useTranslations(translationNamespace);
+  const tr = useTranslations("tehaiPatterns");
   return (
     <Screen title={t("title")} back backIcon="close" onBack={onBackToSetup}>
       <View style={styles.body}>
-        <Text style={styles.text}>{t("board.generationFailed")}</Text>
+        <Text style={styles.text}>
+          {related ? tr("related.unavailable") : t("board.generationFailed")}
+        </Text>
         <Button variant="secondary" onPress={onBackToSetup}>
           {t("board.backToSetup")}
         </Button>

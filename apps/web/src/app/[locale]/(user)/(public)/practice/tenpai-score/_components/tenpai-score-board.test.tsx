@@ -1,3 +1,5 @@
+import { relatedPracticeHref } from "@mahjong-scoring/features/practice/related-practice";
+import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
@@ -426,5 +428,34 @@ describe("TenpaiScoreBoard に同じ条件で戻ってきたとき", () => {
 
     expect(beginPracticeQuestion).toHaveBeenCalledTimes(2);
     expect(useTenpaiScoreStore.getState().currentQuestion).toBeDefined();
+  });
+});
+
+describe("関連問題URLからの出題", () => {
+  it("指定された盤面を回数確認後に出し、戻ってきても再消費しない", async () => {
+    cleanup();
+    _resetPracticeQuota();
+    beginPracticeQuestion.mockClear();
+    useTenpaiScoreStore.getState().generateNewQuestion();
+    const original = useTenpaiScoreStore.getState().currentQuestion!;
+    const request = tenpaiArchiveRequestOf(original);
+    const query = relatedPracticeHref(request).split("?")[1];
+    useTenpaiScoreStore.getState().setQuestion(undefined);
+    setSearchParams(query);
+    await act(async () => {
+      render(<TenpaiScoreBoard />);
+    });
+    const restored = useTenpaiScoreStore.getState().currentQuestion!;
+    expect(tenpaiArchiveRequestOf(restored)).toEqual(request);
+    expect(useTenpaiScoreStore.getState().isRelatedQuestion).toBe(true);
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    cleanup();
+    await act(async () => {
+      render(<TenpaiScoreBoard />);
+    });
+    expect(useTenpaiScoreStore.getState().currentQuestion).toBe(restored);
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    cleanup();
+    setSearchParams("");
   });
 });

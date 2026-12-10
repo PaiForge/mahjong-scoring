@@ -1,3 +1,5 @@
+import { RelatedPracticeLinks } from "./related-practice-links";
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type {
@@ -46,9 +48,11 @@ function TehaiPatternNotes({
   notes,
   question,
   flush = false,
+  children,
 }: TehaiPatternNotesModel & {
   /** 開閉を結び付ける問題。別の問題に変わると閉じる */
   readonly question: object;
+  readonly children?: ReactNode;
   /** 左右の余白を持たない（枠の無い並び = 結果の問題別一覧に置くとき） */
   readonly flush?: boolean;
 }) {
@@ -111,6 +115,7 @@ function TehaiPatternNotes({
                 ))}
               </View>
             ))}
+            {children}
           </View>
         </TermSheetProvider>
       )}
@@ -135,7 +140,9 @@ export function AgariTehaiPatternNotes({
       {...useAgariTehaiPatternNotes(question)}
       question={question}
       flush={flush}
-    />
+    >
+      <RelatedPracticeLinks source={{ kind: "agari", question }} />
+    </TehaiPatternNotes>
   );
 }
 
@@ -173,7 +180,9 @@ export function TenpaiTehaiPatternNotes({
     <TehaiPatternNotes
       {...useTenpaiTehaiPatternNotes(question)}
       question={question}
-    />
+    >
+      <RelatedPracticeLinks source={{ kind: "tenpai", question }} />
+    </TehaiPatternNotes>
   );
 }
 
