@@ -6,6 +6,7 @@
  * 登録は web のアプリ向け API を通し（`auth/email-sign-up.ts`）、確認メールに
  * 載った確認コードを次の画面で入力すると、アプリを離れずに登録と
  * ログインが済む。入力したパスワードは確認が済むまでメモリにだけ持つ。
+ * ログインの画面との行き来では、入力したメールアドレスを互いに持っていく。
  * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート → 登録 → 確認コードの入力
  * （`/sign-up/verify-email`）→ ユーザー名の設定
  * （Apple・Google: 記録の案内 → 登録 → Apple・Google の画面 → ユーザー名の設定）
@@ -16,7 +17,7 @@
  */
 import { useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
   isPasswordValidationErrorKey,
@@ -50,7 +51,11 @@ export default function SignUpScreen() {
   const tPassword = useTranslations("validation.password");
   const locale = useAppLocale();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  // ログインの画面から来たときは、そこで入力したメールアドレスが渡る（初期値だけで、書き換えられる）
+  const { email: initialEmail = "" } = useLocalSearchParams<{
+    email?: string;
+  }>();
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -182,7 +187,13 @@ export default function SignUpScreen() {
       <View style={styles.signInRow}>
         <Text style={styles.lead}>{tAuth("alreadyHaveAccount")}</Text>
         <TextLink
-          onPress={() => router.replace("/sign-in")}
+          onPress={() =>
+            router.replace(
+              email.trim()
+                ? { pathname: "/sign-in", params: { email: email.trim() } }
+                : "/sign-in",
+            )
+          }
           testID="sign-up-sign-in"
         >
           {tAuth("signInLinkText")}

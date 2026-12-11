@@ -10,7 +10,9 @@
  * パスワードで登録の API を呼び直して確認コードのメールを送り
  * （`auth/email-sign-up.ts`。web で始めた登録も、アプリで入力できるコードの形に
  * なる）、確認コードの画面（`sign-up/verify-email.tsx`）を積む。
- * 確認メールの画面（登録の後）から来たときは、登録に使ったメールアドレスを入れて開く。
+ * 確認メールの画面（登録の後）・登録の画面から来たときは、そこで入力したメールアドレスを
+ * 入れて開く。登録へ移るときも、ここで入力したアドレスを持っていく（アカウントが無いと
+ * 気づいて登録へ移った人が、同じアドレスを打ち直さずに済むように）。
  * @flow 記録の案内（ホーム・マイページ）/ 設定の会員限定ゲート /
  * 確認メールの案内（登録の後）→ ログイン →
  * （ユーザー名の設定）→ 元の画面へ戻る
@@ -58,7 +60,7 @@ export default function SignInScreen() {
   const t = useTranslations("auth");
   const router = useRouter();
   const leaveAuthFlow = useLeaveAuthFlow();
-  // 確認メールの画面から開いたときは、登録に使ったメールアドレスが渡る
+  // 確認メールの画面・登録の画面から開いたときは、そこで入力したメールアドレスが渡る
   const { email: initialEmail = "" } = useLocalSearchParams<{
     email?: string;
   }>();
@@ -182,7 +184,16 @@ export default function SignInScreen() {
         </TextLink>
         <View style={styles.signUpRow}>
           <Text style={styles.signUpLead}>{t("noAccountYet")}</Text>
-          <TextLink onPress={() => router.replace("/sign-up")}>
+          <TextLink
+            onPress={() =>
+              router.replace(
+                email.trim()
+                  ? { pathname: "/sign-up", params: { email: email.trim() } }
+                  : "/sign-up",
+              )
+            }
+            testID="sign-in-sign-up"
+          >
             {t("signUpLinkText")}
           </TextLink>
         </View>
