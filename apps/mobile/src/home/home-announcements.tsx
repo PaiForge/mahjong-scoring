@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import { HOME_ANNOUNCEMENTS_LIMIT } from "@mahjong-scoring/features/announcements/listing";
@@ -10,7 +10,6 @@ import { fetchAnnouncements } from "../announcements/announcements-api";
 import { LinkRowList } from "../components/link-row";
 import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
-import { colors } from "../lib/theme";
 import { useAppLocale } from "../lib/use-app-locale";
 import { useFocusRead } from "../lib/use-focus-read";
 
@@ -19,9 +18,10 @@ import { useFocusRead } from "../lib/use-focus-read";
  * お知らせ（ホーム）
  *
  * 一覧の 1 ページ目の先頭を数件だけ出す（並びは一覧と同じでピン留めが先）。
- * 読み込み中と読めなかったときは節ごと出さない — ホームの主役は「次に
- * やること」で、お知らせの失敗をそこに並べて見せない。英語の端末では
- * 英訳して公開した記事だけを出す（英訳が無ければ空の案内）。
+ * 読み込み中・読めなかったとき・0 件のときは節ごと出さない — ホームの主役は
+ * 「次にやること」で、出せる情報の無い見出しと「ありません」の案内に場所を
+ * 取らせない（一覧の画面 `/announcements` は 0 件の案内を出す）。英語の端末では
+ * 英訳して公開した記事だけを出すので、英訳が無ければ節ごと消える。
  */
 export function HomeAnnouncements() {
   const t = useTranslations("announcements");
@@ -32,32 +32,27 @@ export function HomeAnnouncements() {
   );
   if (state.kind !== "loaded") return null;
   const items = state.value.items.slice(0, HOME_ANNOUNCEMENTS_LIMIT);
+  if (items.length === 0) return null;
 
   return (
     <View style={styles.section}>
       <SectionTitle>{t("pageTitle")}</SectionTitle>
-      {items.length === 0 ? (
-        <Text style={styles.empty}>{t("empty")}</Text>
-      ) : (
-        <>
-          <LinkRowList>
-            {items.map((announcement) => (
-              <AnnouncementRow
-                key={announcement.slug}
-                announcement={announcement}
-              />
-            ))}
-          </LinkRowList>
-          <View style={styles.viewAll}>
-            <TextLink
-              testID="home-announcements-all"
-              onPress={() => router.push(ANNOUNCEMENTS_PATH)}
-            >
-              {t("viewAll")}
-            </TextLink>
-          </View>
-        </>
-      )}
+      <LinkRowList>
+        {items.map((announcement) => (
+          <AnnouncementRow
+            key={announcement.slug}
+            announcement={announcement}
+          />
+        ))}
+      </LinkRowList>
+      <View style={styles.viewAll}>
+        <TextLink
+          testID="home-announcements-all"
+          onPress={() => router.push(ANNOUNCEMENTS_PATH)}
+        >
+          {t("viewAll")}
+        </TextLink>
+      </View>
     </View>
   );
 }
@@ -68,9 +63,5 @@ const styles = StyleSheet.create({
   },
   viewAll: {
     alignItems: "flex-end",
-  },
-  empty: {
-    fontSize: 15,
-    color: colors.mutedForeground,
   },
 });
