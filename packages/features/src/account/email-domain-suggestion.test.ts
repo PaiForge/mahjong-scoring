@@ -2,45 +2,31 @@ import { describe, expect, it } from "vitest";
 
 import { suggestEmailDomain } from "./email-domain-suggestion";
 
+// 打ち間違いの判定そのものはパッケージのテストが持つ。ここではこのアプリが選んだ
+// プリセット（世界の大手・日本のプロバイダ・携帯のキャリア）を固定する
 describe("suggestEmailDomain", () => {
   it.each([
-    ["someone+qa2@gnail.com", "someone+qa2@gmail.com"],
-    ["someone@gmail.con", "someone@gmail.com"],
-    ["someone@gmial.com", "someone@gmail.com"],
-    ["someone@gmai.com", "someone@gmail.com"],
-    ["someone@gmailcom", "someone@gmail.com"],
-    ["someone@hotmial.com", "someone@hotmail.com"],
+    ["someone@gnail.com", "someone@gmail.com"],
     ["someone@yahoo.co.pj", "someone@yahoo.co.jp"],
     ["someone@docomo.ne.pj", "someone@docomo.ne.jp"],
-    ["someone@icloud.co", "someone@icloud.com"],
+    ["someone@ezweb.ne.pj", "someone@ezweb.ne.jp"],
+    ["someone@sofbank.ne.jp", "someone@softbank.ne.jp"],
   ])("%s を直す", (typed, expected) => {
     expect(suggestEmailDomain(typed)).toBe(expected);
   });
 
-  it("ドメインは大文字小文字を区別せず、@ より前は入力のとおりに返す", () => {
-    expect(suggestEmailDomain("  Some.One@GNAIL.com ")).toBe(
-      "Some.One@gmail.com",
-    );
-  });
-
   it.each([
     "someone@gmail.com",
-    "someone@yahoo.co.jp",
+    "someone@docomo.ne.jp",
     "someone@ymail.com",
-    "someone@mail.com",
-    "someone@me.com",
-    "someone@mac.com",
     "someone@example.com",
-    "someone@company.co.jp",
-    "someone@gmail.co.uk.example",
-  ])("%s はそのまま（候補を出さない）", (typed) => {
+    // スペインのプリセットは選ばない
+    "someone@hotmial.es",
+  ])("%s には候補を出さない", (typed) => {
     expect(suggestEmailDomain(typed)).toBeUndefined();
   });
 
-  it.each(["", "someone", "someone@", "@gmail.com"])(
-    "書きかけの %j には候補を出さない",
-    (typed) => {
-      expect(suggestEmailDomain(typed)).toBeUndefined();
-    },
-  );
+  it("書きかけのアドレスには候補を出さない", () => {
+    expect(suggestEmailDomain("someone@")).toBeUndefined();
+  });
 });
