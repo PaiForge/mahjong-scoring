@@ -1,13 +1,15 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 import {
   StyleSheet,
   Text,
   TextInput,
   View,
+  type TextInputInstance,
   type TextInputProps,
 } from "react-native";
 
 import { borderWidth, colors, radius } from "../lib/theme";
+import { TextLink } from "./text-link";
 
 interface TextFieldProps {
   readonly label: string;
@@ -16,8 +18,16 @@ interface TextFieldProps {
   readonly value: string;
   readonly onChangeText: (value: string) => void;
   readonly placeholder?: string;
-  /** 欄の下に添える補足（入力の規則など） */
+  /** 欄の下に添える補足（入力の規則・この欄の誤り・入力の候補） */
   readonly hint?: string;
+  /** `hint` の下に置く操作（候補を入れるボタン等）。`hint` があるときだけ出る */
+  readonly hintAction?: {
+    readonly title: string;
+    readonly onPress: () => void;
+    readonly testID?: string;
+  };
+  /** この欄の誤り。枠と `hint` を誤りの色にする（文言は `hint` で渡す） */
+  readonly error?: boolean;
   /** パスワードとして伏せる */
   readonly secure?: boolean;
   readonly maxLength?: number;
@@ -33,7 +43,17 @@ interface TextFieldProps {
     | "oneTimeCode"
     | "text";
   readonly editable?: boolean;
+  /** 画面を開いたら入力を始められるようにする */
+  readonly autoFocus?: boolean;
+  /**
+   * キーボードの Return の役目。`next` は次の欄へ移るとき — `onSubmitEditing` で
+   * 次の欄にフォーカスを移し、キーボードを閉じずに済ませる
+   */
+  readonly returnKeyType?: "next" | "done";
   readonly onSubmitEditing?: () => void;
+  readonly onBlur?: () => void;
+  /** フォーカスを移す（Return で次の欄へ送る）ための入力欄の参照 */
+  readonly ref?: Ref<TextInputInstance>;
   /** UI テスト（Maestro）が欄を引く印。文字（ラベル・プレースホルダ）は辞書で変わるので使わない */
   readonly testID?: string;
 }
@@ -99,12 +119,18 @@ export function TextField({
   onChangeText,
   placeholder,
   hint,
+  hintAction,
+  error = false,
   secure = false,
   maxLength,
   multiline = false,
   kind = "text",
   editable = true,
+  autoFocus,
+  returnKeyType,
   onSubmitEditing,
+  onBlur,
+  ref,
   testID,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
@@ -119,6 +145,7 @@ export function TextField({
         </View>
       )}
       <TextInput
+        ref={ref}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -127,19 +154,40 @@ export function TextField({
         maxLength={maxLength}
         multiline={multiline}
         editable={editable}
+        autoFocus={autoFocus}
+        returnKeyType={returnKeyType}
+        submitBehavior={returnKeyType === "next" ? "submit" : undefined}
         onSubmitEditing={onSubmitEditing}
         testID={testID}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
         accessibilityLabel={label}
         style={[
           styles.input,
           multiline && styles.multiline,
+          error && styles.inputError,
           focused && styles.inputFocused,
         ]}
         {...KIND_PROPS[kind]}
       />
-      {hint !== undefined && <Text style={styles.hint}>{hint}</Text>}
+      {hint !== undefined && (
+        <Text
+          accessibilityLiveRegion={error ? "polite" : undefined}
+          style={[styles.hint, error && styles.hintError]}
+        >
+          {hint}
+        </Text>
+      )}
+      {hint !== undefined && hintAction !== undefined && (
+        <View style={styles.hintAction}>
+          <TextLink onPress={hintAction.onPress} testID={hintAction.testID}>
+            {hintAction.title}
+          </TextLink>
+        </View>
+      )}
     </View>
   );
 }
@@ -175,11 +223,24 @@ const styles = StyleSheet.create({
     paddingTop: 11,
     textAlignVertical: "top",
   },
+  inputError: {
+    borderColor: colors.destructive,
+  },
   inputFocused: {
     borderColor: colors.action,
   },
   hint: {
     fontSize: 13,
     color: colors.mutedForeground,
+  },
+  hintError: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.destructiveStrong,
+  },
+  // TextLink の左の余白ぶん戻し、文字の頭を欄と補足にそろえる
+  hintAction: {
+    alignItems: "flex-start",
+    marginLeft: -8,
   },
 });
