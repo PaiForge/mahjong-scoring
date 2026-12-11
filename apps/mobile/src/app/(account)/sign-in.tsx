@@ -18,8 +18,8 @@
  * （ユーザー名の設定）→ 元の画面へ戻る
  */
 import { SETUP_USERNAME_PATH } from "@mahjong-scoring/features/routes";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 
@@ -73,6 +73,7 @@ export default function SignInScreen() {
     { readonly email: string; readonly password: string } | undefined
   >(undefined);
   const [sendingCode, setSendingCode] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   // 誤りは前に送った入力についてのもの。打ち直したら消す（再送の導線も同じ）
   const changeInput =
@@ -144,15 +145,19 @@ export default function SignInScreen() {
           onChangeText={changeInput(setEmail)}
           placeholder={t("emailPlaceholder")}
           kind="email"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
           testID="sign-in-email"
         />
         <TextField
+          ref={passwordRef}
           label={t("passwordLabel")}
           value={password}
           onChangeText={changeInput(setPassword)}
           placeholder={t("passwordPlaceholder")}
           kind="password"
           secure
+          returnKeyType="done"
           onSubmitEditing={() => void submit()}
           testID="sign-in-password"
         />
