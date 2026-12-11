@@ -2,7 +2,7 @@
  * 確認コードの入力
  *
  * @description 登録（またはログインで確認が済んでいないと分かった）の後、確認メールに
- * 載った 6 桁の確認コードを入力して登録を終える。コードが通ったら、この端末で
+ * 載った確認コードを入力して登録を終える。コードが通ったら、この端末で
  * 入力したパスワードをアカウントのパスワードに設定し直し（他の人が同じアドレスで
  * 後から登録し直していても、その人のパスワードを残さないため。
  * `auth/email-sign-up.ts`）、登録のフォームごとユーザー名の設定へ置き換える。
@@ -47,8 +47,15 @@ import { InlineTextLink } from "../../../lessons/components/chapter-link";
 import { panelFrame } from "../../../lib/panel-styles";
 import { colors } from "../../../lib/theme";
 
-/** 確認コードの桁数（認証サーバーの `otp_length`） */
-const CODE_LENGTH = 6;
+/**
+ * 受け付ける確認コードの最長の桁数
+ *
+ * コードの桁数は認証サーバーの `otp_length`（本番は Dashboard の Email OTP Length。
+ * 6〜10）で、アプリからは読めない。桁数を決め打ちすると、Dashboard の値が
+ * `config.toml` とずれたときに届いたコードを入力しきれず登録を終えられなくなる
+ * ので、上限まで受け付けて合否は `verifyOtp` に任せる。
+ */
+const MAX_CODE_LENGTH = 10;
 
 export default function VerifyEmailScreen() {
   const t = useTranslations("verifyEmail");
@@ -68,12 +75,12 @@ export default function VerifyEmailScreen() {
 
   const changeCode = (value: string) => {
     // 貼り付けた空白・区切りは落とす
-    setCode(value.replace(/\D/g, "").slice(0, CODE_LENGTH));
+    setCode(value.replace(/\D/g, "").slice(0, MAX_CODE_LENGTH));
     setCodeError(undefined);
   };
 
   const confirm = async () => {
-    if (!supabase || !pending || confirming) return;
+    if (!supabase || !pending || confirming || code.length === 0) return;
     setConfirming(true);
     setCodeError(undefined);
     const result = await confirmSignUpCode(supabase.auth, {
@@ -161,7 +168,7 @@ export default function VerifyEmailScreen() {
           onChangeText={changeCode}
           placeholder={t("codePlaceholder")}
           kind="oneTimeCode"
-          maxLength={CODE_LENGTH}
+          maxLength={MAX_CODE_LENGTH}
           onSubmitEditing={() => void confirm()}
           testID="verify-email-code"
         />
@@ -170,7 +177,7 @@ export default function VerifyEmailScreen() {
         )}
         <Button
           onPress={() => void confirm()}
-          disabled={confirming || code.length !== CODE_LENGTH}
+          disabled={confirming || code.length === 0}
           fullWidth
           size="lg"
           testID="verify-email-confirm"
