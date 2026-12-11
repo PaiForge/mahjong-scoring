@@ -30,6 +30,8 @@
   "codeTroubleResend": "見つからない場合は、下のボタンから確認コードを再送できます。前に届いたコードは使えなくなります。",
   "codeResendButton": "確認コードを再送",
   "codeResendSuccess": "確認コードを再送しました。",
+  "codeChangeEmail": "メールアドレスを変更",
+  "codeLinkFallback": "メールのリンクで確認した方は",
   "codeSignUpMissing": "アプリが一度終了したため、この画面から確認を続けられません。お手数ですが、アカウント登録からやり直してください。",
   "codeSignUpMissingButton": "アカウント登録へ"
 }

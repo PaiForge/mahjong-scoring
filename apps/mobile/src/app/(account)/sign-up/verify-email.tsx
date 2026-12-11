@@ -10,11 +10,21 @@
  * 入力したパスワードは確認が済むまでメモリにだけ持つ（`rememberPendingSignUp`）。
  * アプリが終了して失ったときは、確認を続けず登録からやり直してもらう。
  *
- * 届かないときの案内は web の `/sign-up/verify-email` と同じ: 打ち間違いなら登録から
- * やり直す一文と、再送の後のクールダウン（`useResendCooldown`）。再送は登録の
+ * 送ったアドレスは前後の文より大きく、1 行に置く。コードが届かない理由で多いのは
+ * アドレスの打ち間違いで、送信は成功しメールは後で戻るだけなので、アプリには
+ * 分からない。文の中では @ より前の 1 文字の違いを読み飛ばしやすい。
+ *
+ * 届かないときのものは確認ボタンの下の 1 枚の枠にまとめる（遅延・迷惑メール・再送・
+ * 「メールアドレスを変更」の順）。ほとんどの人はコードを受け取り、どれも使わない。
+ * 変更はこの画面で直さず、入力した値の残る登録のフォームへ戻す
+ * （`useSwitchAuthScreen`）— アドレスが変われば登録し直しになるため。再送は登録の
  * API をもう一度呼ぶ — 前の登録は作り直され、前のコードは使えなくなる。認証
  * サーバーの再送を使わないのは、web で始めた登録にはリンクの形のメールが届くため。
- * やり直しは登録のフォームへ戻す（`useSwitchAuthScreen`）。
+ * 再送の後はクールダウンを置く（`useResendCooldown`）。
+ *
+ * 確認メールはブラウザで確認するリンクも載せる。リンクで確認するとコードは使い
+ * 切られ、ここへ戻ってもコードでは終えられないので、最後の行に「メールのリンクで
+ * 確認した方は ログイン」を置く（ログインの画面へ、このアドレスを入れて移る）。
  * @flow 登録 / ログイン（確認が済んでいない）→ 確認コードの入力 → ユーザー名の設定
  */
 import { useState } from "react";
@@ -43,7 +53,7 @@ import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { TextField } from "../../../components/text-field";
 import { showToast } from "../../../components/toast";
-import { InlineTextLink } from "../../../lessons/components/chapter-link";
+import { TextLink } from "../../../components/text-link";
 import { panelFrame } from "../../../lib/panel-styles";
 import { colors } from "../../../lib/theme";
 
@@ -169,6 +179,7 @@ export default function VerifyEmailScreen() {
           placeholder={t("codePlaceholder")}
           kind="oneTimeCode"
           maxLength={MAX_CODE_LENGTH}
+          autoFocus
           onSubmitEditing={() => void confirm()}
           testID="verify-email-code"
         />
@@ -189,15 +200,6 @@ export default function VerifyEmailScreen() {
         <Text style={styles.troubleTitle}>{t("troubleTitle")}</Text>
         <Text style={styles.body}>{t("troubleDelay")}</Text>
         <Text style={styles.body}>{t("troubleSpam")}</Text>
-        <Text style={styles.body} testID="sign-up-sent-typo">
-          {t.rich("troubleTypo", {
-            signUp: (chunks) => (
-              <InlineTextLink onPress={() => switchAuthScreen("signUp")}>
-                {chunks}
-              </InlineTextLink>
-            ),
-          })}
-        </Text>
         <Text style={styles.body}>{t("codeTroubleResend")}</Text>
         <Button
           onPress={() => void resend()}
@@ -217,6 +219,21 @@ export default function VerifyEmailScreen() {
             {resendResult.text}
           </FormMessage>
         )}
+        <TextLink
+          onPress={() => switchAuthScreen("signUp")}
+          testID="verify-email-change-email"
+        >
+          {t("codeChangeEmail")}
+        </TextLink>
+      </View>
+      <View style={styles.signInRow}>
+        <Text style={styles.lead}>{t("codeLinkFallback")}</Text>
+        <TextLink
+          onPress={() => switchAuthScreen("signIn", { email: pending.email })}
+          testID="verify-email-sign-in"
+        >
+          {tAuth("signInLinkText")}
+        </TextLink>
       </View>
     </Screen>
   );
@@ -245,6 +262,16 @@ const styles = StyleSheet.create({
   trouble: {
     padding: 16,
     gap: 8,
+  },
+  signInRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    justifyContent: "center",
+  },
+  lead: {
+    fontSize: 15,
+    color: colors.surface600,
   },
   troubleTitle: {
     fontSize: 15,

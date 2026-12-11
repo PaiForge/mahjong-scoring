@@ -30,6 +30,8 @@
   "codeTroubleResend": "If you can't find it, you can resend the confirmation code with the button below. The code you received earlier will stop working.",
   "codeResendButton": "Resend confirmation code",
   "codeResendSuccess": "We've resent the confirmation code.",
+  "codeChangeEmail": "Change email address",
+  "codeLinkFallback": "Confirmed with the link in the email?",
   "codeSignUpMissing": "The app was closed, so you can't continue from this screen. Please start again from sign-up.",
   "codeSignUpMissingButton": "Go to sign-up"
 }
