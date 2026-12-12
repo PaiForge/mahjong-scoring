@@ -8,7 +8,8 @@
 #    役の欄が消える
 # 4. 最後に「翻数と符も回答する」をオンにして撮るだけ。翻数と符ありの画面では Maestro が
 #    アクセシビリティツリーを取れずに落ちる既知の不具合があるので（`score-tile-input` の 2 と
-#    同じ）、オンにした後は要素を探さない（座標のスワイプとスクリーンショットだけ）
+#    同じ）、オンにした後は画面の要素を探さない（座標のスワイプ、シートが閉じたことの
+#    assertNotVisible、スクリーンショットだけ）
 # シートは本文を引き下げて閉じる（`bottom-sheet` と同じ値）
 appId: help.mahjong.score
 ---
@@ -103,7 +104,7 @@ appId: help.mahjong.score
 - assertNotVisible: "役を追加"
 - assertNotVisible:
     id: "score-answer-submit"
-# 4. 翻数と符: 撮るだけ（オンにした後は要素を探さない）
+# 4. 翻数と符: 撮るだけ（オンにした後はシートが閉じたことのほかは要素を探さない）
 - tapOn:
     id: "header-answer-settings"
 - extendedWaitUntil:
@@ -112,9 +113,12 @@ appId: help.mahjong.score
     timeout: 5000
 - tapOn:
     id: "answer-settings-require-han-fu"
+# 細目が 2 行増えた高いシートは、70% 始点がトグル行に当たり閉じないため取っ手側（50%）から引く
 - swipe:
-    start: 50%, 70%
+    start: 50%, 50%
     end: 50%, 95%
     duration: 300
 - waitForAnimationToEnd
+- assertNotVisible:
+    id: "answer-settings-require-han-fu"
 - takeScreenshot: answer-settings-han-fu-on
