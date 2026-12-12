@@ -3,7 +3,10 @@
 # 手元の web（:3200）とその DB に今日の問題があること（dev seed）。bob が今日もう
 # 解いていればカードは「もう一度解く」になる（どちらでも同じ流れで進む）。
 # 記録できたことは出題画面に出さない（実践練習と同じ盤面に保つ）ので、ホームへ
-# 戻ったときのカードで確かめる。最初にゲストのホームにカードが無いことも見る
+# 戻ったときのカードで確かめる。最初にゲストのホームにカードが無いことも見る。
+# 解答前にヘッダーの切り替えから「役も回答する」をオンにして、その問題の回答欄に
+# 役の欄が出ること、答え合わせではヘッダーから切り替えが消えることも見る
+# （シートの閉じ方は answer-settings.yaml と同じ）
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -37,6 +40,29 @@ appId: help.mahjong.score
     visible:
       id: "screen-close"
     timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 10000
+- assertNotVisible: "役を追加"
+- tapOn:
+    id: "header-answer-settings"
+- extendedWaitUntil:
+    visible:
+      id: "answer-settings-require-yaku"
+    timeout: 5000
+- tapOn:
+    id: "answer-settings-require-yaku"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 95%
+    duration: 300
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "answer-settings-require-yaku"
+- scrollUntilVisible:
+    element: "役を追加"
+    direction: DOWN
 - scrollUntilVisible:
     element:
       id: "daily-problem-reveal"
@@ -52,6 +78,8 @@ appId: help.mahjong.score
 - assertNotVisible: "解答を記録しました。"
 - assertVisible:
     id: "practical-practice-card-agari-score"
+- assertNotVisible:
+    id: "header-answer-settings"
 - takeScreenshot: daily-problem-answered
 - tapOn:
     id: "screen-close"

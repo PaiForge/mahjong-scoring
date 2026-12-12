@@ -29,6 +29,7 @@ import {
   JapaneseOnlyMark,
   LocaleNavLink,
 } from "@/app/[locale]/(user)/_components/locale-nav-link";
+import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { APP_BUILD_ID } from "@/app/_lib/app-version";
@@ -56,6 +57,9 @@ import { ScorePracticeAnswerForm } from "@/app/[locale]/(user)/(public)/practice
 import { ScoreAnswerFormSkeleton } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board-skeleton";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
 import { ProblemReportButton } from "@/app/[locale]/(user)/(public)/practice/_components/problem-report-button";
+import { AnswerSettingsButton } from "@/app/[locale]/(user)/(public)/practice/_components/answer-settings-button";
+import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 
 import { recordDailyProblemAnswerAction } from "../_actions/record-daily-problem-answer";
 
@@ -69,6 +73,8 @@ interface DailyProblemAttempt {
 }
 
 interface DailyProblemBoardProps {
+  /** ページの見出し。回答する項目の切り替えを右に添えるため、盤面が描く */
+  readonly title: string;
   readonly userId?: string;
   /** 今日（JST）の問題の盤面。閲覧者のルール設定で問題に組み立てる */
   readonly payload: AgariProblemPayload;
@@ -116,6 +122,17 @@ interface DailyProblemBoardProps {
  * 盤面はどの設定でも正解が変わらないものに絞ってある。組み立てに失敗したら
  * （保存形式と現行のルールの食い違い等）「出題できない」とだけ出す。
  *
+ * @design 回答する項目は解答前だけ見出しの右から切り替えられる
+ * 和了形の点数計算の play と同じ `AnswerSettingsButton` を見出しの右に置き、同じ
+ * 設定ストアへ書く（設定画面へ行って戻らずに済む）。切り替えはその問題から効き、
+ * 回答欄は `answerModeKey` を key にして作り直す（入力はやり直し）。記録されるのは
+ * 最初の解答とそのときの答え方なので、解答前の切り替えは設定画面で変えてから
+ * 開くのと同じで、記録の抜け道にならない。練習と違って答え合わせ中はボタンを
+ * 出さない — 次の問題が無く、切り替えても効くのは次の練習からで、この画面には
+ * 何も起きないため。表示中の答え合わせは `useQuestionAnswerMode` で判定したときの
+ * 答え方のまま描く（別のタブで設定を変えても、問われていなかった欄が不正解に
+ * 見えない）。
+ *
  * 回答フォームはハイドレーション後に出す（それまで同じ形のスケルトン）。体験
  * ページと同じく、フォームの選択肢が端末ローカルのルール設定で変わり、サーバーの
  * HTML と初回のクライアント描画がずれうるため。
@@ -126,6 +143,7 @@ interface DailyProblemBoardProps {
  * ので、練習の中身が見えるカードにする。
  */
 export function DailyProblemBoard({
+  title,
   payload,
   userId,
   day,
@@ -142,14 +160,32 @@ export function DailyProblemBoard({
   // ストアの状態は RuleSettings の全項目を持つ（setter を足した形）。参照は値が
   // 変わったときだけ変わるので、そのまま組み立ての依存にする
   const settings: RuleSettings = useRuleSettingsStore();
+  const [attempt, setAttempt] = useState<DailyProblemAttempt | undefined>(
+    undefined,
+  );
+
+  const isAnswered = attempt !== undefined;
+
   // 回答する項目は和了形の点数計算（実践練習）の設定に揃える。回答欄はハイドレーション
-  // 後に出すので、保存された設定を読んでから組まれる
-  const requireYaku = useAgariScoreSettingsStore((s) => s.requireYaku);
-  const requireHanFu = useAgariScoreSettingsStore((s) => s.requireHanFu);
-  const exactHan = useAgariScoreSettingsStore((s) => s.exactHan);
-  const requireFuForMangan = useAgariScoreSettingsStore(
+  // 後に出すので、保存された設定を読んでから組まれる。答え合わせ中は判定したときの
+  // 答え方を保つ（コンポーネントの TSDoc）
+  const savedRequireYaku = useAgariScoreSettingsStore((s) => s.requireYaku);
+  const savedRequireHanFu = useAgariScoreSettingsStore((s) => s.requireHanFu);
+  const savedExactHan = useAgariScoreSettingsStore((s) => s.exactHan);
+  const savedRequireFuForMangan = useAgariScoreSettingsStore(
     (s) => s.requireFuForMangan,
   );
+  const answerMode = useQuestionAnswerMode(
+    {
+      requireYaku: savedRequireYaku,
+      requireHanFu: savedRequireHanFu,
+      exactHan: savedExactHan,
+      requireFuForMangan: savedRequireFuForMangan,
+    },
+    isAnswered,
+  );
+  const { requireYaku, requireHanFu, exactHan, requireFuForMangan } =
+    answerMode;
 
   // 点数の入力方式。回答フォームが読むのと同じ表示設定で、詳細に解答時の値を残す
   const scoreInput = useScoreInput();
@@ -159,12 +195,6 @@ export function DailyProblemBoard({
     () => buildDailyProblemQuestion(payload, settings),
     [payload, settings],
   );
-
-  const [attempt, setAttempt] = useState<DailyProblemAttempt | undefined>(
-    undefined,
-  );
-
-  const isAnswered = attempt !== undefined;
 
   // 練習の play 画面・体験ページと同じく、開いた直後に盤面を画面最上部へ出す
   useScrollToElement(PRACTICE_SCROLL_ANCHOR_ID);
@@ -259,14 +289,29 @@ export function DailyProblemBoard({
 
   if (question === undefined) {
     return (
-      <p className="text-sm leading-relaxed text-surface-500">
-        {t("board.unsupported")}
-      </p>
+      <>
+        <PageTitle>{title}</PageTitle>
+        <p className="text-sm leading-relaxed text-surface-500">
+          {t("board.unsupported")}
+        </p>
+      </>
     );
   }
 
   return (
     <>
+      <PageTitle
+        action={
+          isAnswered ? undefined : (
+            <AnswerSettingsButton
+              settingsStore={useAgariScoreSettingsStore}
+              isLocked={false}
+            />
+          )
+        }
+      >
+        {title}
+      </PageTitle>
       <div className="space-y-4 sm:space-y-6 md:space-y-8">
         {userId === undefined && (
           <p className="text-sm text-surface-500">{t("board.anonymous")}</p>
@@ -333,6 +378,7 @@ export function DailyProblemBoard({
             <QuestionPrompt>{tScore("board.questionPrompt")}</QuestionPrompt>
             {isClient && ready ? (
               <ScorePracticeAnswerForm
+                key={answerModeKey(answerMode)}
                 onSubmit={handleSubmit}
                 isTsumo={question.isTsumo}
                 isOya={isOya(question.jikaze)}

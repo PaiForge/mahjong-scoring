@@ -133,9 +133,9 @@ export default async function DailyProblemPage({
       fillViewport
       breadcrumb={[{ label: t("title") }]}
     >
-      <PageTitle>{t("title")}</PageTitle>
       <DailyProblemBoard
         key={`${user?.id ?? "anonymous"}:${problem.day}`}
+        title={t("title")}
         userId={user?.id}
         payload={problem.payload}
         day={problem.day}
