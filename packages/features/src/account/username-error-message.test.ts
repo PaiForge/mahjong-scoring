@@ -25,6 +25,8 @@ describe("usernameErrorMessageKey", () => {
     ["rateLimited", "rateLimited"],
     ["unauthorized", "unauthorized"],
     ["banned", "banned"],
+    ["terms_not_accepted", "termsNotAccepted"],
+    ["terms_version_mismatch", "termsVersionMismatch"],
     ["unknown", "error"],
   ];
 
@@ -32,12 +34,14 @@ describe("usernameErrorMessageKey", () => {
     expect(usernameErrorMessageKey(error)).toBe(expected);
   });
 
-  it.each([...MOBILE_USERNAME_ERROR_CODES, "unknown" as const])(
-    "%s の写し先が辞書にある",
-    (error) => {
-      expect(
-        messages.setupUsername.validation[usernameErrorMessageKey(error)],
-      ).toEqual(expect.any(String));
-    },
-  );
+  it.each([
+    ...MOBILE_USERNAME_ERROR_CODES,
+    "terms_not_accepted" as const,
+    "terms_version_mismatch" as const,
+    "unknown" as const,
+  ])("%s の写し先が辞書にある", (error) => {
+    expect(
+      messages.setupUsername.validation[usernameErrorMessageKey(error)],
+    ).toEqual(expect.any(String));
+  });
 });

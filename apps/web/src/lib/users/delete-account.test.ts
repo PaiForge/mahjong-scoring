@@ -160,6 +160,7 @@ import {
   dailyProblemAnswers,
   notifications,
   purchases,
+  termsAcceptances,
   userBlocks,
 } from "../db/schema";
 
@@ -226,7 +227,7 @@ describe("requestAccountDeletion", () => {
     expect(state.row).toMatchObject({ appleRevokedAt: expect.any(Date) });
   });
 
-  it("途中のチャレンジ・通知・購入・ブロック・本日の問題の解答・アプリの利用の記録も消す（Auth のソフト削除では CASCADE しない）", async () => {
+  it("途中のチャレンジ・通知・購入・ブロック・本日の問題の解答・アプリの利用の記録・利用規約への同意の記録も消す（Auth のソフト削除では CASCADE しない）", async () => {
     await requestAccountDeletion(USER);
 
     for (const table of [
@@ -236,6 +237,7 @@ describe("requestAccountDeletion", () => {
       userBlocks,
       dailyProblemAnswers,
       appUsage,
+      termsAcceptances,
     ])
       expect(mocks.dataDeletes).toHaveBeenCalledWith(table);
   });

@@ -346,3 +346,13 @@ ALTER TABLE "practice_problem_facets" ENABLE ROW LEVEL SECURITY;
 -- 読み書きさせない。practice_problems と同じく、ポリシーを置かずに RLS だけ
 -- 有効にし、GRANT も足さない。作成マイグレーションでも有効化する。
 ALTER TABLE "app_usage" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- terms_acceptances
+-- =============================================================================
+-- 利用規約への同意の記録。書くのはユーザー名の登録、読むのは書き込み経路の
+-- 安全網、消すのは退会の工程で、どれもサーバー（直 DB 接続）だけ。同意の有無は
+-- 公開情報ではないので、クライアントには読み書きさせない。practice_problems と
+-- 同じく、ポリシーを置かずに RLS だけ有効にし、GRANT も足さない。作成
+-- マイグレーションでも有効化する。
+ALTER TABLE "terms_acceptances" ENABLE ROW LEVEL SECURITY;
