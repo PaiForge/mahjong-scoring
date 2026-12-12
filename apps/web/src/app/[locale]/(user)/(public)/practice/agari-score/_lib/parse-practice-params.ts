@@ -1,7 +1,6 @@
 import {
   buildScoreGeneratorOptions,
   type ScoreGeneratorOptions,
-  type ScorePracticeModeFlags as SharedScorePracticeModeFlags,
 } from "@mahjong-scoring/features/practice/score/generator-options";
 import {
   HAND_SHAPE_PARAM,
@@ -38,28 +37,28 @@ export function parseGeneratorOptionsFromParams(
   });
 }
 
-/** 無限練習（score）の判定モードフラグ（共通の判定モード + web だけの回答時間の計測） */
-export interface ScorePracticeModeFlags extends SharedScorePracticeModeFlags {
-  /**
-   * 回答時間を計測して表示する（Pro の拡張機能）。
-   * 設定画面は Pro のときだけこのフラグを付け、盤面は特典の有無を
-   * サーバーの返事（`beginPracticeQuestion`）で改めて確かめる
-   */
-  readonly measureTime: boolean;
-}
-
 /**
- * 無限練習（score）のクエリパラメータから判定モードフラグを読み取る
- * 判定モード解析
+ * 無限練習（score）のクエリパラメータから回答時間の計測（`measure`）を読み取る
+ * 回答時間計測の解析
+ *
+ * 回答時間の計測は Pro の拡張機能。設定画面は Pro のときだけ `measure=1` を
+ * 付け、盤面は特典の有無をサーバーの返事（`beginPracticeQuestion`）で改めて
+ * 確かめる。
+ *
+ * 答え方（役・翻数と符・5翻以上の答え方・満貫以上の符）は URL に載せず、
+ * 保存した設定ストア（`useAgariScoreSettingsStore` / `useTenpaiScoreSettingsStore`）
+ * から読む。URL に載せると、解答中に答え方を切り替えたとき URL が変わり、盤面は
+ * 「クエリが変わったら出題し直す」ので問題を作り直して成績を戻し、無料枠を
+ * 1 回消費してしまう（答え方だけを比較から外す分岐が要る）。URL を初期値にして
+ * 画面内だけ上書きする形も、URL・保存値・画面の 3 つが食い違うので採らない。
+ * 保存値を正本にすると、解答中の切り替えは保存値の書き換えだけで済み、設定画面・
+ * 次の問題・次回とも同じ値になる（アプリは元からこの形）。レッスンの「関連する
+ * 練習」から開いても保存した答え方に従う。以前の URL に残っている答え方の
+ * パラメータは黙って無視する。
+ *
+ * 出題条件（`ranges`・`roles`・`yaku`・`hand`）と `problem` は今までどおり
+ * クエリから読む（{@link parseGeneratorOptionsFromParams}）。
  */
-export function parseModeFlagsFromParams(
-  params: URLSearchParams,
-): ScorePracticeModeFlags {
-  return {
-    requireYaku: params.get("mode") === "with_yaku",
-    requireHanFu: params.get("han_fu") === "1",
-    exactHan: params.get("exact_han") === "1",
-    requireFuForMangan: params.get("fu_mangan") === "1",
-    measureTime: params.get("measure") === "1",
-  };
+export function parseMeasureTimeFromParams(params: URLSearchParams): boolean {
+  return params.get("measure") === "1";
 }

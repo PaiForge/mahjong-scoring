@@ -6,14 +6,10 @@ import {
 } from "../build-practice-query";
 import {
   parseGeneratorOptionsFromParams,
-  parseModeFlagsFromParams,
+  parseMeasureTimeFromParams,
 } from "../parse-practice-params";
 
 const BASE: ScorePracticeQueryInput = {
-  requireYaku: false,
-  requireHanFu: true,
-  exactHan: false,
-  requireFuForMangan: false,
   measureTime: false,
   targetScoreRanges: ["nonMangan", "manganPlus"],
   includeParent: true,
@@ -25,42 +21,32 @@ const PRO = { hasPracticeTools: true, includeYakuFilter: true };
 function roundTrip(input: ScorePracticeQueryInput, options = PRO) {
   const params = new URLSearchParams(buildScorePracticeQuery(input, options));
   return {
-    flags: parseModeFlagsFromParams(params),
+    measureTime: parseMeasureTimeFromParams(params),
     generator: parseGeneratorOptionsFromParams(params),
   };
 }
 
 describe("buildScorePracticeQuery", () => {
   it("既定の設定は読む側の既定に戻る", () => {
-    const { flags, generator } = roundTrip(BASE);
-    expect(flags).toMatchObject({
-      requireYaku: false,
-      requireHanFu: true,
-      exactHan: false,
-      requireFuForMangan: false,
-      measureTime: false,
-    });
+    const { measureTime, generator } = roundTrip(BASE);
+    expect(measureTime).toBe(false);
     expect(generator.allowedRanges).toEqual(["nonMangan", "manganPlus"]);
     expect(generator.includeParent).toBe(true);
     expect(generator.includeChild).toBe(true);
   });
 
-  it("翻数と符を答えないときは 5翻以上の答え方と満貫以上の符を落とす", () => {
-    const { flags } = roundTrip({
-      ...BASE,
-      requireHanFu: false,
-      exactHan: true,
-      requireFuForMangan: true,
-    });
-    expect(flags.exactHan).toBe(false);
-    expect(flags.requireFuForMangan).toBe(false);
+  // 答え方は保存した設定ストアから読む。URL に載せると、解答中の切り替えで
+  // URL が変わり、盤面が出題し直して成績と無料枠を失う
+  it("答え方は載せず、出題条件だけを載せる", () => {
+    const params = new URLSearchParams(buildScorePracticeQuery(BASE, PRO));
+    expect([...new Set(params.keys())]).toEqual(["roles"]);
   });
 
   it("回答時間の計測は Pro のときだけ載せる", () => {
     const input = { ...BASE, measureTime: true };
-    expect(roundTrip(input).flags.measureTime).toBe(true);
+    expect(roundTrip(input).measureTime).toBe(true);
     expect(
-      roundTrip(input, { ...PRO, hasPracticeTools: false }).flags.measureTime,
+      roundTrip(input, { ...PRO, hasPracticeTools: false }).measureTime,
     ).toBe(false);
   });
 

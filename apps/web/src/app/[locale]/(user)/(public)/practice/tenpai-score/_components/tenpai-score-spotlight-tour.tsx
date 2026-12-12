@@ -64,6 +64,11 @@ export function TenpaiScoreSpotlightTour({
       side: "top",
     },
     {
+      targetId: TENPAI_SCORE_TOUR_ID.answerSettings,
+      title: t("answerSettings.title"),
+      description: t("answerSettings.description"),
+    },
+    {
       targetId: TENPAI_SCORE_TOUR_ID.cellsSubmit,
       title: t("cellsSubmit.title"),
       description: t("cellsSubmit.description"),

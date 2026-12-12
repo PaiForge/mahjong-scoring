@@ -71,7 +71,11 @@ describe("関連問題の導線", () => {
         kind,
       );
       expect(problem?.kind).toBe(kind);
-      expect(url.searchParams.get("han_fu")).toBe("1");
+      // 答え方はリンクに載せない（開いた盤面は保存した答え方で始まる）
+      expect([...url.searchParams.keys()].sort()).toEqual([
+        "attempt",
+        "problem",
+      ]);
       expect(url.searchParams.get("attempt")).toBeTruthy();
       if (problem?.kind === "agari-score")
         expect(problem.payload.agariHai).not.toBe(question().agariHai);

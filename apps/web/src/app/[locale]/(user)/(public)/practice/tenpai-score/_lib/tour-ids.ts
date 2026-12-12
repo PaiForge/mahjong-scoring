@@ -18,6 +18,11 @@ export const TENPAI_SCORE_TOUR_ID = {
   cells: "tenpai-score-cells",
   /** 翻・符・点数の回答欄 */
   answerForm: "tenpai-score-answer-form",
+  /**
+   * 見出しの右の「回答する項目」の切り替えボタン。どの段階にもあるが、手順は
+   * 回答欄のある段階（マスへの当てはめ）の並びに置く
+   */
+  answerSettings: "tenpai-score-answer-settings",
   /** 全マスの回答ボタン */
   cellsSubmit: "tenpai-score-cells-submit",
 } as const;
