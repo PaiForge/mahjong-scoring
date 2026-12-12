@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
@@ -58,7 +59,14 @@ export function ResultDisplay({
   exactHan = false,
   requireFuForMangan = false,
   embedded = false,
-}: ResultDisplayProps) {
+  notes,
+}: ResultDisplayProps & {
+  /**
+   * 一覧の枠の中、最後の行（点数）の下に置くもの。手牌パターンの注意書き
+   * （`AgariTehaiPatternNotes` を `placement="divided"` で）を渡す（web と同じ）
+   */
+  readonly notes?: ReactNode;
+}) {
   const t = useTranslations("agariScore");
   const tScoreTable = useTranslations("scoreTable");
   const { answer } = question;
@@ -216,6 +224,7 @@ export function ResultDisplay({
             correct={<CorrectValue value={rows.score.correct} emphasis />}
           />
         </ResultSection>
+        {notes}
       </ResultTableFrame>
 
       <ScoreTableModal

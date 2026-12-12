@@ -201,8 +201,9 @@ export function TenpaiScoreResult({
         </View>
       </View>
 
-      {/* 待ちの間で役の有無・ロンの可否が割れる形だけ、末尾に閉じた入口を添える（web と同じ） */}
-      <TenpaiTehaiPatternNotes question={question} />
+      {/* 待ちの間で役の有無・ロンの可否が割れる形だけ、末尾に閉じた入口を添える（web と同じ）。
+          手全体の注意書きなので待ちごとの一覧には入れず、同じ枠を自分で持つ */}
+      <TenpaiTehaiPatternNotes question={question} placement="framed" />
     </View>
   );
 }

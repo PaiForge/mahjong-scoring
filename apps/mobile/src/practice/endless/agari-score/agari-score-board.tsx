@@ -207,10 +207,15 @@ function AgariScoreBoardInner({
                       requireHanFu={requireHanFu}
                       exactHan={exactHan}
                       requireFuForMangan={requireFuForMangan}
+                      // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた
+                      // 入口を添える（web と同じ）
+                      notes={
+                        <AgariTehaiPatternNotes
+                          question={currentQuestion}
+                          placement="divided"
+                        />
+                      }
                     />
-                    {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を
-                        添える（web と同じ） */}
-                    <AgariTehaiPatternNotes question={currentQuestion} />
                   </View>
                 </View>
               ) : (
