@@ -67,25 +67,19 @@ export function JudgementMark({
       <Path d={MARK_PATHS[verdict]} />
     </Svg>
   );
-  if (variant === "inline") {
-    return (
-      <View
-        accessible={accessibilityLabel !== undefined}
-        accessibilityLabel={accessibilityLabel}
-      >
-        {svg}
-      </View>
-    );
-  }
   return (
     <View
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      style={{
-        borderRadius: 9999,
-        padding: BADGE_PADDING[variant],
-        backgroundColor: BADGE[verdict].bg,
-      }}
+      style={
+        variant === "inline"
+          ? undefined
+          : {
+              borderRadius: 9999,
+              padding: BADGE_PADDING[variant],
+              backgroundColor: BADGE[verdict].bg,
+            }
+      }
     >
       {svg}
     </View>
