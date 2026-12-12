@@ -13,6 +13,11 @@
   "displayNameCanChange": "You can change your display name later",
   "displayNameMaxLength": "Up to 50 characters",
   "appPublicNotice": "Your username and Challenge results are shown on the web leaderboard. If you don't want to appear there, turn on \"Hide me from the leaderboard\" in Settings after signing up. Your public profile on the web (your username's page) stays even if you leave the leaderboard.",
+  "termsLabel": "Terms of Service",
+  "termsNotice": "Posting inappropriate content and harassing other users are prohibited. If you break these rules, we may remove the content or suspend your account.",
+  "termsAgreeRich": "I agree to the <terms>Terms of Service</terms>",
+  "termsAgree": "I agree to the Terms of Service",
+  "termsRead": "Read the Terms of Service",
   "submit": "Sign up",
   "submitting": "Signing up...",
   "registered": "You're all signed up",
@@ -29,6 +34,8 @@
     "error": "Something went wrong. Please try again",
     "rateLimited": "Too many requests. Please wait a while and try again.",
     "banned": "Your account has been suspended, so you can't do this.",
-    "unauthorized": "You have been logged out. Please log in again"
+    "unauthorized": "You have been logged out. Please log in again",
+    "termsNotAccepted": "You need to agree to the Terms of Service.",
+    "termsVersionMismatch": "The Terms of Service have been updated. Please review them and agree again."
   }
 }
