@@ -1,0 +1,62 @@
+# 練習の結果の「もう一度」は下端の帯に固定する（`Screen` の `footer`）。ゲストで撮る:
+# - 雀頭の符のチャレンジを最初の選択肢を押し続けて終わらせ、結果を開く
+# - 結果の先頭で帯の「もう一度」が見え、問題別の結果の末尾まで送っても見えたまま
+# - 押すと同じ練習のチャレンジが始まる
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- tapOn:
+    id: "tab-practice"
+- scrollUntilVisible:
+    element:
+      id: "practice-card-jantou-fu"
+    direction: DOWN
+- tapOn:
+    id: "practice-card-jantou-fu"
+- extendedWaitUntil:
+    visible:
+      id: "start-challenge"
+    timeout: 10000
+- tapOn:
+    id: "start-challenge"
+- extendedWaitUntil:
+    visible:
+      id: "choice-0"
+    timeout: 15000
+- repeat:
+    while:
+      notVisible:
+        id: "result-retry"
+    times: 60
+    commands:
+      - tapOn:
+          id: "choice-0"
+          optional: true
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "result-retry"
+    timeout: 70000
+- takeScreenshot: result-footer-top
+# 末尾（関連するレッスン）まで送っても帯は残る
+- scrollUntilVisible:
+    element: "関連するレッスン"
+    direction: DOWN
+    optional: true
+- scroll
+- assertVisible:
+    id: "result-retry"
+- takeScreenshot: result-footer-bottom
+- tapOn:
+    id: "result-retry"
+- extendedWaitUntil:
+    visible:
+      id: "choice-0"
+    timeout: 15000
+- takeScreenshot: result-footer-retry

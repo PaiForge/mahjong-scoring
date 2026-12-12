@@ -48,3 +48,10 @@ appId: help.mahjong.score
       id: "grading-status"
     timeout: 15000
 - takeScreenshot: exam-result
+# 主ボタン（不合格なら「もう一度」）は下端の帯に固定されていて、末尾まで送っても見える
+- assertVisible:
+    id: "exam-retry"
+- scroll
+- assertVisible:
+    id: "exam-retry"
+- takeScreenshot: exam-result-bottom

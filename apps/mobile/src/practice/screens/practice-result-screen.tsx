@@ -107,6 +107,7 @@ export function PracticeResultScreen({
       fullWidth
       icon={<RotateCcwIcon size={16} color={buttonForeground("primary")} />}
       onPress={() => router.replace(practicePlayHref(slug, variant))}
+      testID="result-retry"
     >
       {tc("retryButton")}
     </Button>
