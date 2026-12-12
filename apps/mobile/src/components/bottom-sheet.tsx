@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 import { colors } from "../lib/theme";
-import { SymbolIcon } from "./icons/symbol-icon";
+import { CloseIcon } from "./icons/icons";
 
 /**
  * 高い方のシートの高さ（画面の割合）
@@ -166,11 +166,7 @@ export function BottomSheet({
                     pressed && styles.closePressed,
                   ]}
                 >
-                  <SymbolIcon
-                    name="close"
-                    size={14}
-                    color={colors.surface500}
-                  />
+                  <CloseIcon size={14} color={colors.surface500} />
                 </Pressable>
               )}
             </View>
