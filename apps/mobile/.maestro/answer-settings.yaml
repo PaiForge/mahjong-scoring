@@ -1,0 +1,120 @@
+# 解答中の「回答する項目」の切り替え（ヘッダー右の調整の記号）。bob（Pro。回数制限に
+# 掛からない）で和了形の点数計算を開く。
+# 1. 既定（点数だけを答える）: 点数のタイルが出て、役の欄と「回答する」は無い
+# 2. ヘッダーの切り替えから「役も回答する」をオンにしてシートを閉じると、その問題の
+#    回答欄が作り直され、役の欄と「回答する」が出る
+# 3. 「わからない」で答え合わせへ進み、切り替えからオフに戻す。シートの注記は「次の問題から」
+#    に替わり、表示中の答え合わせ（役の行）は判定したときの答え方のまま。「次の問題へ」で
+#    役の欄が消える
+# 4. 最後に「翻数と符も回答する」をオンにして撮るだけ。翻数と符ありの画面では Maestro が
+#    アクセシビリティツリーを取れずに落ちる既知の不具合があるので（`score-tile-input` の 2 と
+#    同じ）、オンにした後は要素を探さない（座標のスワイプとスクリーンショットだけ）
+# シートは本文を引き下げて閉じる（`bottom-sheet` と同じ値）
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+# 1. 既定: 点数だけ
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertNotVisible: "役を追加"
+- assertNotVisible:
+    id: "score-answer-submit"
+- takeScreenshot: answer-settings-default
+# 2. 解答中に「役も回答する」をオンにする
+- tapOn:
+    id: "header-answer-settings"
+- extendedWaitUntil:
+    visible:
+      id: "answer-settings-require-yaku"
+    timeout: 5000
+- assertVisible: "切り替えると、この問題の入力は消えます.*"
+- tapOn:
+    id: "answer-settings-require-yaku"
+- takeScreenshot: answer-settings-sheet-yaku-on
+- swipe:
+    start: 50%, 70%
+    end: 50%, 95%
+    duration: 300
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "answer-settings-require-yaku"
+- scrollUntilVisible:
+    element: "役を追加"
+    direction: DOWN
+- assertVisible:
+    id: "score-answer-submit"
+- takeScreenshot: answer-settings-yaku-on
+# 3. 答え合わせ中に戻しても、表示中の答え合わせは変わらない
+- scrollUntilVisible:
+    element: "わからない"
+    direction: DOWN
+- tapOn: "わからない"
+- scrollUntilVisible:
+    element:
+      id: "result-correct-yaku"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "header-answer-settings"
+- extendedWaitUntil:
+    visible:
+      id: "answer-settings-require-yaku"
+    timeout: 5000
+- assertVisible: "次の問題から切り替わります.*"
+- tapOn:
+    id: "answer-settings-require-yaku"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 95%
+    duration: 300
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "answer-settings-require-yaku"
+- assertVisible:
+    id: "result-correct-yaku"
+- assertVisible: ".*あなたの回答.*"
+- takeScreenshot: answer-settings-answered-unchanged
+- tapOn:
+    id: "endless-next"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertNotVisible: "役を追加"
+- assertNotVisible:
+    id: "score-answer-submit"
+# 4. 翻数と符: 撮るだけ（オンにした後は要素を探さない）
+- tapOn:
+    id: "header-answer-settings"
+- extendedWaitUntil:
+    visible:
+      id: "answer-settings-require-han-fu"
+    timeout: 5000
+- tapOn:
+    id: "answer-settings-require-han-fu"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 95%
+    duration: 300
+- waitForAnimationToEnd
+- takeScreenshot: answer-settings-han-fu-on
