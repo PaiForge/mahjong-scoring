@@ -42,6 +42,7 @@
   "snsProhibited": "A social media account name contains words that are not allowed.",
   "rateLimited": "Too many requests. Please wait a while and try again.",
   "banned": "Your account is suspended, so you cannot perform this action.",
+  "termsAcceptanceRequired": "We could not confirm your agreement to the Terms of Service, so this cannot be saved. Please contact us.",
   "updateFailed": "Could not save. Please try again.",
   "error": "Could not save. Please try again."
 }
