@@ -87,6 +87,9 @@ const styles = StyleSheet.create({
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
+    // RN の alignContent の既定は flex-start（CSS は stretch）で、折り返しを
+    // 許すと 1 行でも最小の高さの上端に寄る。半数役の選択欄と同じく中央に置く
+    alignContent: "center",
     alignItems: "center",
     gap: 8,
     borderWidth: borderWidth.panel,
