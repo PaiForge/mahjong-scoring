@@ -19,14 +19,22 @@ import { agariArchiveRequestOf } from "./archive/archive-request";
 /** URL には正解を入れず、保存と同じ検証を通る盤面だけを渡す。 */
 export const RELATED_PROBLEM_PARAM = "problem";
 
+/**
+ * 関連問題を解く盤面への URL を作る（クエリは盤面の `problem` だけ）
+ *
+ * 答え方（役・翻数と符を問うか、5 翻以上を翻数で答えるか、満貫以上でも符を
+ * 問うか）は利用者が保存した設定に従うので、リンクに載せない。答え方を変えたい
+ * ときは解答中の画面で切り替えられる。以前は `han_fu`・`exact_han`・
+ * `fu_mangan` を載せて翻数と符の回答を強制していたが、強制する理由は残って
+ * おらず、アプリでは後続の通常の問題にまで掛かっていた。翻数・符の内訳は
+ * 答え合わせの表に常に出るので、関連問題の意図（待ちやツモ・ロンで符が
+ * 変わる）は強制しなくても読める。
+ */
 export function relatedPracticeHref(
   problem: PracticeProblemArchiveRequest,
 ): string {
   const params = new URLSearchParams({
     [RELATED_PROBLEM_PARAM]: JSON.stringify(problem),
-    han_fu: "1",
-    exact_han: "1",
-    fu_mangan: "1",
   });
   return `/practice/${problem.kind}/play?${params}`;
 }

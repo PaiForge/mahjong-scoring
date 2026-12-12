@@ -80,6 +80,11 @@ export function AgariScoreSpotlightTour({
       description: t("scoreInput.description"),
     },
     {
+      targetId: AGARI_SCORE_TOUR_ID.answerSettings,
+      title: t("answerSettings.title"),
+      description: t("answerSettings.description"),
+    },
+    {
       targetId: AGARI_SCORE_TOUR_ID.submit,
       title: t("submit.title"),
       description: t("submit.description"),

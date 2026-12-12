@@ -3,6 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { isOya, type UserAnswer } from "@mahjong-scoring/core";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
+import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import type { ScorePracticePick } from "@mahjong-scoring/features/practice/score/lesson-practices";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
@@ -24,8 +26,9 @@ import {
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { EndlessNextButton } from "../endless-next-button";
 import { GenerationFailedNotice } from "../generation-failed-notice";
+import { AnswerSettings, useSavedAnswerMode } from "../answer-settings";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
-import { readGeneratorOptions, readModeFlags } from "./practice-conditions";
+import { readGeneratorOptions } from "./practice-conditions";
 import { ResultDisplay } from "./result-display";
 import { AgariScoreOperationHelp } from "./agari-score-help";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
@@ -51,6 +54,19 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  * 設定のスイッチと、ゲートが返した特典の両方があるときだけ出す（web と同じ
  * 二重の判定）。正解で自動で次へ進むときの知らせはトーストの代わりに
  * {@link CorrectFlash} で出す。
+ *
+ * 答え方（役・翻数と符を問うか等の 4 値）は出題条件と分けて読む。出題条件と
+ * 回答時間の計測は開いたときの設定で固定するが、答え方は設定ストアを購読し、
+ * ヘッダーの切り替え（{@link AnswerSettings}）に追随する。切り替えは答え方だけの
+ * 変更で出題ではないので、出題の関数（`start`・`generateNewQuestion`）にも回数制限の
+ * ゲートにも答え方を渡さない — 切り替えても問題を作り直さず、成績を戻さず、
+ * 無料枠を消費せず、回答時間の計測を止めない。答え合わせ中は判定したときの答え方を
+ * 保ち（`useQuestionAnswerMode`）、切り替えは次の問題から効く。
+ *
+ * 関連問題（`relatedProblem`）でも答え方は保存した設定に従い、翻数と符を強制
+ * しない（利用者は保存した設定ですぐ解きたい。盤面で強制すると、関連問題の後に
+ * 続く通常の問題にも掛かる）。翻数・符の内訳は答え合わせの表に常に出るので、
+ * 関連問題の意図（待ち・ツモロンで符が変わる等）は強制しなくても読める。
  */
 function AgariScoreBoardInner({
   pick,
@@ -60,20 +76,8 @@ function AgariScoreBoardInner({
   readonly relatedProblem?: string;
 }) {
   const t = useTranslations("agariScore");
-  // 盤面を開いたときの設定で通す（途中で変わる経路は無いが、出題条件と
-  // 判定モードを 1 問ごとに読み直さない）
+  // 出題条件と回答時間の計測は盤面を開いたときの設定で通す（1 問ごとに読み直さない）
   const [settings] = useState(() => useAgariScoreSettingsStore.getState());
-  const mode = readModeFlags(
-    relatedProblem === undefined
-      ? settings
-      : {
-          ...settings,
-          requireHanFu: true,
-          exactHan: true,
-          requireFuForMangan: true,
-        },
-  );
-  const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
   const {
     currentQuestion,
     userAnswer,
@@ -86,7 +90,12 @@ function AgariScoreBoardInner({
     submitAnswer,
     revealAnswer,
   } = useAgariScoreStore();
-  // 出題条件をストアへ移し、成績と前回の問題を消す（最初の問題の前に 1 度）
+  // 答え方は購読して読み、解答中の切り替えに追随する（答え合わせ中は判定時の値を保つ）
+  const saved = useSavedAnswerMode(useAgariScoreSettingsStore);
+  const mode = useQuestionAnswerMode(saved, isAnswered);
+  const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
+  // 出題条件をストアへ移し、成績と前回の問題を消す（最初の問題の前に 1 度）。
+  // 答え方を依存に入れない（切り替えで成績と問題を消さない）
   const start = useCallback(() => {
     const options = readGeneratorOptions(
       settings,
@@ -168,16 +177,25 @@ function AgariScoreBoardInner({
         back
         backIcon="close"
         onBack={handleBackToSetup}
-        // 回答中だけ、回答欄の各項目の説明を開ける（答え合わせでは出さない。web と同じ）
+        // 回答する項目の切り替えは常に出し、回答中だけ回答欄の各項目の説明
+        // （「?」）を並べる（答え合わせでは「?」を出さない。web と同じ）。
+        // 切り替えを先に置く: ヘッダー右は登録順に並び、「?」は問題ごとに
+        // 外れて付け直されるので、後に置くと 2 問目から並びが入れ替わる
         titleAction={
-          isAnswered ? undefined : (
-            <AgariScoreOperationHelp
-              requireYaku={requireYaku}
-              requireHanFu={requireHanFu}
-              exactHan={exactHan}
-              requireFuForMangan={requireFuForMangan}
+          <>
+            <AnswerSettings
+              useSettingsStore={useAgariScoreSettingsStore}
+              isLocked={isAnswered}
             />
-          )
+            {!isAnswered && (
+              <AgariScoreOperationHelp
+                requireYaku={requireYaku}
+                requireHanFu={requireHanFu}
+                exactHan={exactHan}
+                requireFuForMangan={requireFuForMangan}
+              />
+            )}
+          </>
         }
         contentStyle={styles.content}
         // 答え合わせの「次の問題へ」は下端の帯に固定する（内訳まで読んだ後に、
@@ -234,8 +252,9 @@ function AgariScoreBoardInner({
                     context={currentQuestion}
                     hint
                   />
+                  {/* 答え方が変わったら欄を作り直し、入力をやり直させる */}
                   <ScorePracticeAnswerForm
-                    key={questionSeq}
+                    key={`${questionSeq}:${answerModeKey(mode)}`}
                     onSubmit={handleSubmit}
                     isTsumo={currentQuestion.isTsumo}
                     isOya={isOya(currentQuestion.jikaze)}

@@ -1,7 +1,11 @@
-import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
+import {
+  DEFAULT_RULE_SETTINGS,
+  DEFAULT_SCORE_JUDGEMENT_MODE,
+} from "@mahjong-scoring/core";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { listCellRefs } from "./cell-ref";
 import { createTenpaiScoreStore } from "./use-tenpai-score-store";
 
 /**
@@ -107,5 +111,68 @@ describe("聴牌形の点数計算のストアの採用通知", () => {
     store.getState().generateNewQuestion();
 
     expect(store.getState().currentQuestion).toBeDefined();
+  });
+});
+
+describe("聴牌形のマスの入力のやり直し（解答中に答え方を切り替えたとき）", () => {
+  /** 待ちを正しく答えてマスの段階へ進め、先頭のマスに 1 つ当てはめ、次のマスを選択中にした盤面 */
+  function cellsInProgress() {
+    const store = createTenpaiScoreStore(() => DEFAULT_RULE_SETTINGS);
+    store.getState().generateNewQuestion();
+    const question = store.getState().currentQuestion!;
+    for (const wait of question.waits) {
+      store.getState().toggleMachi(wait.agariHai);
+    }
+    store.getState().submitMachi();
+    store.getState().proceedToCells();
+    const [first] = listCellRefs(question);
+    store.getState().toggleCell(first);
+    store.getState().assignAnswer({ kind: "noYaku" });
+    return store;
+  }
+
+  it("当てはめたマスと選択中のマスを消し、ツモ・ロン両方の回答欄を作り直す", () => {
+    const store = cellsInProgress();
+    const before = store.getState();
+    expect(Object.keys(before.cellAnswers)).toHaveLength(1);
+
+    store.getState().resetCellAnswers();
+
+    const after = store.getState();
+    expect(after.phase).toBe("cells");
+    expect(after.cellAnswers).toEqual({});
+    expect(after.selectedCells).toEqual([]);
+    expect(after.draftSeq).toEqual({
+      tsumo: before.draftSeq.tsumo + 1,
+      ron: before.draftSeq.ron + 1,
+    });
+  });
+
+  it("成績・待ちの判定・問題には触らない", () => {
+    const store = cellsInProgress();
+    const before = store.getState();
+
+    store.getState().resetCellAnswers();
+
+    const after = store.getState();
+    expect(after.currentQuestion).toBe(before.currentQuestion);
+    expect(after.machiJudgement).toBe(before.machiJudgement);
+    expect(after.stats).toBe(before.stats);
+    expect(after.questionSeq).toBe(before.questionSeq);
+  });
+
+  it("マスの段階の外（待ちの段階・答え合わせ中）では何もしない", () => {
+    const store = createTenpaiScoreStore(() => DEFAULT_RULE_SETTINGS);
+    store.getState().generateNewQuestion();
+    const machi = store.getState();
+    store.getState().resetCellAnswers();
+    expect(store.getState()).toBe(machi);
+
+    const answered = cellsInProgress();
+    answered.getState().submitCells(DEFAULT_SCORE_JUDGEMENT_MODE);
+    const result = answered.getState();
+    expect(result.phase).toBe("result");
+    answered.getState().resetCellAnswers();
+    expect(answered.getState()).toBe(result);
   });
 });

@@ -27,12 +27,15 @@ import {
   PracticeFooterAction,
   PracticeFooterActions,
 } from "../../_components/practice-footer-actions";
-import { parseModeFlagsFromParams } from "../../agari-score/_lib/parse-practice-params";
+import { parseMeasureTimeFromParams } from "../../agari-score/_lib/parse-practice-params";
 import { GenerationFailedNotice } from "../../agari-score/_components/generation-failed-notice";
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { ProblemReportButton } from "../../_components/problem-report-button";
+import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 import { useTenpaiScoreStore } from "../_hooks/use-tenpai-score-store";
+import { useTenpaiScoreSettingsStore } from "../_hooks/use-tenpai-score-settings-store";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { useTenpaiScoreQuery } from "../_hooks/use-tenpai-score-query";
 import { cellAnswerFormatters } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
 import { TENPAI_SCORE_TOUR_ID } from "../_lib/tour-ids";
@@ -70,6 +73,7 @@ function TenpaiScoreBoardInner() {
     assignAnswer,
     submitCells,
     revealAnswer,
+    resetCellAnswers,
   } = useTenpaiScoreStore();
 
   const isClient = useIsClient();
@@ -88,7 +92,26 @@ function TenpaiScoreBoardInner() {
   useScrollToElement(PRACTICE_SCROLL_ANCHOR_ID);
   useTenpaiScoreQuery({ isClient, searchParams, requestQuestion, refreshGate });
 
-  const { measureTime, ...modeFlags } = parseModeFlagsFromParams(
+  // 答え方は出題条件と分けて、保存した設定ストアから読む（理由は
+  // agari-score-board と同じ。切り替えは出題ではないので、問題・成績・無料枠・
+  // 回答時間の計測に触れない）。マウント前は既定値（すべてオフ）で描く
+  const savedRequireYaku = useTenpaiScoreSettingsStore((s) => s.requireYaku);
+  const savedRequireHanFu = useTenpaiScoreSettingsStore((s) => s.requireHanFu);
+  const savedExactHan = useTenpaiScoreSettingsStore((s) => s.exactHan);
+  const savedRequireFuForMangan = useTenpaiScoreSettingsStore(
+    (s) => s.requireFuForMangan,
+  );
+  // 答え合わせ中は判定したときの答え方を保ち、切り替えは次の問題から効く
+  const modeFlags = useQuestionAnswerMode(
+    {
+      requireYaku: isClient && savedRequireYaku,
+      requireHanFu: isClient && savedRequireHanFu,
+      exactHan: isClient && savedExactHan,
+      requireFuForMangan: isClient && savedRequireFuForMangan,
+    },
+    phase === "result",
+  );
+  const measureTime = parseMeasureTimeFromParams(
     new URLSearchParams(searchParams.toString()),
   );
   const autoAdvanceOnCorrect = useAutoAdvanceOnCorrect();
@@ -160,7 +183,24 @@ function TenpaiScoreBoardInner() {
 
   return (
     <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
-      <PageTitle>{t("title")}</PageTitle>
+      {/* 見出しの右に回答する項目の切り替えを常に置く。マスの段階で切り替えると
+          当てはめたマスを全部消す（旧い答え方で当てはめたマスを新しい答え方で
+          判定すると不当に不正解になる）。待ちを選ぶ段階は消すものが無く、
+          答え合わせ中は次の問題から効く */}
+      <PageTitle
+        action={
+          <AnswerSettingsButton
+            settingsStore={useTenpaiScoreSettingsStore}
+            isLocked={phase === "result"}
+            onChange={() => {
+              if (phase === "cells") resetCellAnswers();
+            }}
+            tourId={TENPAI_SCORE_TOUR_ID.answerSettings}
+          />
+        }
+      >
+        {t("title")}
+      </PageTitle>
       <HandPresentationNotice />
 
       {/* モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、

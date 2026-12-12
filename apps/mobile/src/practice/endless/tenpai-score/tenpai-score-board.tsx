@@ -4,6 +4,7 @@ import { useTranslations } from "use-intl";
 import { isOya } from "@mahjong-scoring/core";
 import { cellAnswerFormatters } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
@@ -22,11 +23,9 @@ import {
 } from "../endless-board-skeleton";
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { GenerationFailedNotice } from "../generation-failed-notice";
+import { AnswerSettings, useSavedAnswerMode } from "../answer-settings";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
-import {
-  readGeneratorOptions,
-  readModeFlags,
-} from "../agari-score/practice-conditions";
+import { readGeneratorOptions } from "../agari-score/practice-conditions";
 import { CellsPhase } from "./cells-phase";
 import { MachiPhase } from "./machi-phase";
 import { TenpaiScoreOperationHelp } from "./tenpai-score-help";
@@ -50,6 +49,21 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  * ゲート・ペイウォール・回答時間の計測は和了形の点数計算の盤面
  * （`AgariScoreBoard`）と同じ。web が要素を照らすツアーの代わりに、
  * 見出しの「?」からいまの段階の操作を 1 枚ずつ説明する。
+ *
+ * 答え方（役・翻数と符を問うか等の 4 値）は出題条件と分けて読む。出題条件と
+ * 回答時間の計測は開いたときの設定で固定するが、答え方は設定ストアを購読し、
+ * ヘッダーの切り替え（{@link AnswerSettings}）に追随する。切り替えは答え方だけの
+ * 変更で出題ではないので、出題の関数（`start`・`generateNewQuestion`）にも回数制限の
+ * ゲートにも答え方を渡さない — 切り替えても問題を作り直さず、成績を戻さず、
+ * 無料枠を消費せず、回答時間の計測を止めない。マスの段階で切り替えたら、旧い
+ * 答え方で当てはめたマスを新しい答え方で判定しないよう、当てはめたマスを全部消す
+ * （`resetCellAnswers`）。答え合わせの段階では判定したときの答え方を保ち
+ * （`useQuestionAnswerMode`）、切り替えは次の問題から効く。
+ *
+ * 関連問題（`relatedProblem`）でも答え方は保存した設定に従い、翻数と符を強制
+ * しない（利用者は保存した設定ですぐ解きたい。盤面で強制すると、関連問題の後に
+ * 続く通常の問題にも掛かる）。翻数・符の内訳は答え合わせの表に常に出るので、
+ * 関連問題の意図（待ち・ツモロンで符が変わる等）は強制しなくても読める。
  */
 function TenpaiScoreBoardInner({
   relatedProblem,
@@ -58,17 +72,8 @@ function TenpaiScoreBoardInner({
 }) {
   const t = useTranslations("tenpaiScore");
   const tScore = useTranslations("agariScore");
+  // 出題条件と回答時間の計測は盤面を開いたときの設定で通す（1 問ごとに読み直さない）
   const [settings] = useState(() => useTenpaiScoreSettingsStore.getState());
-  const modeFlags = readModeFlags(
-    relatedProblem === undefined
-      ? settings
-      : {
-          ...settings,
-          requireHanFu: true,
-          exactHan: true,
-          requireFuForMangan: true,
-        },
-  );
   const allowDoubleYakuman = useAllowDoubleYakuman();
   const {
     currentQuestion,
@@ -90,9 +95,14 @@ function TenpaiScoreBoardInner({
     assignAnswer,
     submitCells,
     revealAnswer,
+    resetCellAnswers,
   } = useTenpaiScoreStore();
+  // 答え方は購読して読み、解答中の切り替えに追随する（答え合わせ中は判定時の値を保つ）
+  const saved = useSavedAnswerMode(useTenpaiScoreSettingsStore);
+  const modeFlags = useQuestionAnswerMode(saved, phase === "result");
   // 出題条件をストアへ移し、成績と前回の問題を消す（最初の問題の前に 1 度）。
-  // 待ちごとに役が変わる出題なので、役の絞り込みは持たない（web と同じ）
+  // 待ちごとに役が変わる出題なので、役の絞り込みは持たない（web と同じ）。
+  // 答え方を依存に入れない（切り替えで成績と問題を消さない）
   const start = useCallback(() => {
     const { allowedRanges, includeParent, includeChild, includeFuro } =
       readGeneratorOptions(
@@ -241,14 +251,27 @@ function TenpaiScoreBoardInner({
         back
         backIcon="close"
         onBack={handleBackToSetup}
-        // 段階ごとに、その画面にある要素の説明を開ける（答え合わせでは出さない）
+        // 回答する項目の切り替えは常に出し、段階ごとにその画面にある要素の説明
+        // （「?」）を並べる（答え合わせでは「?」を出さない）。切り替えを先に置く:
+        // ヘッダー右は登録順に並び、「?」は問題ごとに外れて付け直されるので、
+        // 後に置くと 2 問目から並びが入れ替わる
         titleAction={
-          phase === "result" ? undefined : (
-            <TenpaiScoreOperationHelp
-              phase={phase}
-              requireHanFu={modeFlags.requireHanFu}
+          <>
+            <AnswerSettings
+              useSettingsStore={useTenpaiScoreSettingsStore}
+              isLocked={phase === "result"}
+              // マスの段階なら当てはめたマスを消して入力をやり直させる
+              onChange={() => {
+                if (phase === "cells") resetCellAnswers();
+              }}
             />
-          )
+            {phase !== "result" && (
+              <TenpaiScoreOperationHelp
+                phase={phase}
+                requireHanFu={modeFlags.requireHanFu}
+              />
+            )}
+          </>
         }
         contentStyle={styles.content}
         // 答え合わせの「次の問題へ」は下端の帯に固定する（結果は長く、末尾まで送らずに進める）

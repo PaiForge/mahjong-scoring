@@ -1,6 +1,12 @@
 import { relatedPracticeHref } from "@mahjong-scoring/features/practice/related-practice";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +31,8 @@ const { beginPracticeQuestion } =
 const { TenpaiScoreBoard } = await import("./tenpai-score-board");
 const { useTenpaiScoreStore } =
   await import("../_hooks/use-tenpai-score-store");
+const { useTenpaiScoreSettingsStore } =
+  await import("../_hooks/use-tenpai-score-settings-store");
 const { cellKeyOf } =
   await import("@mahjong-scoring/features/practice/tenpai-score/cell-ref");
 const { _resetPracticeQuota } = await import("../../_hooks/use-practice-quota");
@@ -33,9 +41,16 @@ const { setSearchParams } = await import("@/test/navigation-mock");
 /**
  * 盤面を mount し、待ちを正解して点数の回答（cells）まで進める。
  * 回答欄の振る舞いを翻数・符の欄で確かめるため、翻数と符も答える設定で開く
+ * （答え方はクエリではなく保存した設定ストアから読む）
  */
 async function visitCells() {
-  setSearchParams("han_fu=1");
+  useTenpaiScoreSettingsStore.setState({
+    requireYaku: false,
+    requireHanFu: true,
+    exactHan: false,
+    requireFuForMangan: false,
+  });
+  setSearchParams("");
   await act(async () => {
     render(<TenpaiScoreBoard />);
   });
@@ -370,6 +385,55 @@ describe("TenpaiScoreBoard の回答欄", () => {
 
 // 盤面を離れて戻ってきた経路。判定は和了形の点数計算の盤面と同じ仕組みなので、
 // ここでは「3 段階の途中の入力ごと引き継ぐ」ことだけを見る
+describe("TenpaiScoreBoard の回答する項目の切り替え", () => {
+  beforeEach(() => {
+    cleanup();
+    beginPracticeQuestion.mockClear();
+    _resetPracticeQuota();
+    useTenpaiScoreStore.getState().setQuestion(undefined);
+  });
+
+  // 旧い答え方で当てはめたマスを新しい答え方で判定すると不当に不正解になる。
+  // 切り替えは出題ではないので、問題・成績・無料枠の消費には触れない
+  it("マスの段階で切り替えると当てはめたマスが消え、問題と成績はそのまま", async () => {
+    const question = await visitCells();
+    act(() => {
+      useTenpaiScoreStore.setState({ stats: { total: 4, correct: 3 } });
+    });
+    fireEvent.click(firstRowCells()[0]);
+    act(() => {
+      useTenpaiScoreStore.getState().assignAnswer({
+        kind: "score",
+        answer: {
+          han: 2,
+          fu: 30,
+          scoreFromKo: 500,
+          scoreFromOya: 1000,
+          yakus: [],
+        },
+      });
+    });
+    expect(
+      Object.keys(useTenpaiScoreStore.getState().cellAnswers),
+    ).toHaveLength(1);
+
+    fireEvent.click(screen.getByLabelText("answerSettings.label"));
+    const toggles = within(screen.getByRole("dialog")).getAllByRole("checkbox");
+    // 役の次の 2 つ目が「翻数と符も回答する」
+    fireEvent.click(toggles[1]);
+
+    expect(useTenpaiScoreSettingsStore.getState().requireHanFu).toBe(false);
+    expect(screen.getByText("answerSettings.noteAnswering")).toBeDefined();
+    const state = useTenpaiScoreStore.getState();
+    expect(state.cellAnswers).toEqual({});
+    expect(state.selectedCells).toEqual([]);
+    expect(state.phase).toBe("cells");
+    expect(state.currentQuestion).toBe(question);
+    expect(state.stats).toEqual({ total: 4, correct: 3 });
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("TenpaiScoreBoard に同じ条件で戻ってきたとき", () => {
   beforeEach(() => {
     cleanup();

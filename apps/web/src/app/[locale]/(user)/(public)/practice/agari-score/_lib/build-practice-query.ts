@@ -11,12 +11,11 @@ import {
 } from "../../_lib/role-params";
 import { YAKU_PARAM, yakuTokenOf } from "./yaku-filter-params";
 
-/** 設定画面の値のうち、play ページの URL に載せるもの */
+/**
+ * 設定画面の値のうち、play ページの URL に載せるもの。答え方（役・翻数と符・
+ * 5翻以上の答え方・満貫以上の符）は持たない（{@link buildScorePracticeQuery}）
+ */
 export interface ScorePracticeQueryInput {
-  readonly requireYaku: boolean;
-  readonly requireHanFu: boolean;
-  readonly exactHan: boolean;
-  readonly requireFuForMangan: boolean;
   readonly measureTime: boolean;
   readonly targetScoreRanges: readonly ScoreRange[];
   readonly includeParent: boolean;
@@ -28,9 +27,12 @@ export interface ScorePracticeQueryInput {
  * 点数計算練習の設定を play ページのクエリに組む
  * 練習設定のクエリ化
  *
- * 読む側は `parseGeneratorOptionsFromParams` / `parseModeFlagsFromParams`。
+ * 読む側は `parseGeneratorOptionsFromParams` / `parseMeasureTimeFromParams`。
  *
- * - 5翻以上の答え方と満貫以上の符は、翻数と符を答えるときだけ意味を持つ
+ * - 答え方（役・翻数と符・5翻以上の答え方・満貫以上の符）は載せない。盤面は
+ *   保存した設定ストアから読む。URL に載せると、解答中に答え方を切り替えたとき
+ *   URL が変わり、盤面が出題し直して成績を戻し無料枠を 1 回消費する（理由の全文は
+ *   `parseMeasureTimeFromParams`）。以前の URL に残る答え方のパラメータは読む側が無視する
  * - 回答時間の計測は Pro の特典。Pro でなければ付けない（保存された値は
  *   Pro になったときに生きる）
  * - 点数帯は両方選んだ（= 絞らない）ときは載せない
@@ -46,12 +48,6 @@ export function buildScorePracticeQuery(
   },
 ): string {
   const params = new URLSearchParams();
-  if (input.requireYaku) params.set("mode", "with_yaku");
-  if (input.requireHanFu) {
-    params.set("han_fu", "1");
-    if (input.exactHan) params.set("exact_han", "1");
-    if (input.requireFuForMangan) params.set("fu_mangan", "1");
-  }
   if (input.measureTime && options.hasPracticeTools) params.set("measure", "1");
   const { targetScoreRanges } = input;
   if (targetScoreRanges.length > 0 && targetScoreRanges.length < 2) {

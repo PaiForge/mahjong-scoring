@@ -24,9 +24,12 @@ export type ScoreSettingsValues = Pick<
  * 設定から判定モードを読む
  * 判定モード解析
  *
- * web は設定画面がクエリに書き、盤面がクエリから読む（`parseModeFlagsFromParams`）。
- * モバイルには共有・リンクされる URL が無いので、盤面は開いたときの設定を
- * そのまま読む。回答時間の計測は Pro の拡張機能で、モバイルには無い。
+ * 設定の値から答え方の 4 値だけを取り出す（本日の問題の盤面が使う）。練習の
+ * 盤面（和了形・聴牌形）は答え方を設定ストアから購読して読み
+ * （`useSavedAnswerMode`）、解答中の切り替えに追随する。出題条件
+ * （{@link readGeneratorOptions}）は開いたときの設定で固定するのと分けている —
+ * 答え方の切り替えは出題ではないので、問題を作り直さない。web も答え方は
+ * 保存した設定から読む。
  */
 export function readModeFlags(
   settings: Readonly<ScoreSettingsValues>,

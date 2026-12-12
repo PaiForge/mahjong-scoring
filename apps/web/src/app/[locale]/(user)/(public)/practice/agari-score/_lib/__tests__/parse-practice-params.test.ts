@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   parseGeneratorOptionsFromParams,
-  parseModeFlagsFromParams,
+  parseMeasureTimeFromParams,
 } from "../parse-practice-params";
 
 describe("parseGeneratorOptionsFromParams", () => {
@@ -54,46 +54,15 @@ describe("parseGeneratorOptionsFromParams", () => {
   });
 });
 
-describe("parseModeFlagsFromParams", () => {
-  it("未指定時は全フラグが false", () => {
-    const result = parseModeFlagsFromParams(new URLSearchParams());
-    expect(result).toEqual({
-      requireYaku: false,
-      requireHanFu: false,
-      exactHan: false,
-      requireFuForMangan: false,
-      measureTime: false,
-    });
-  });
-
-  it("各パラメータを個別に読み取る", () => {
-    const result = parseModeFlagsFromParams(
-      new URLSearchParams(
-        "mode=with_yaku&han_fu=1&exact_han=1&fu_mangan=1&measure=1",
-      ),
+describe("parseMeasureTimeFromParams", () => {
+  it("measure=1 のときだけ回答時間を計測する", () => {
+    expect(parseMeasureTimeFromParams(new URLSearchParams("measure=1"))).toBe(
+      true,
     );
-    expect(result).toEqual({
-      requireYaku: true,
-      requireHanFu: true,
-      exactHan: true,
-      requireFuForMangan: true,
-      measureTime: true,
-    });
-  });
-
-  it("値が異なる場合は false になる", () => {
-    const result = parseModeFlagsFromParams(
-      new URLSearchParams(
-        "mode=normal&han_fu=0&exact_han=0&fu_mangan=0&measure=0",
-      ),
+    expect(parseMeasureTimeFromParams(new URLSearchParams("measure=0"))).toBe(
+      false,
     );
-    expect(result).toEqual({
-      requireYaku: false,
-      requireHanFu: false,
-      exactHan: false,
-      requireFuForMangan: false,
-      measureTime: false,
-    });
+    expect(parseMeasureTimeFromParams(new URLSearchParams())).toBe(false);
   });
 });
 

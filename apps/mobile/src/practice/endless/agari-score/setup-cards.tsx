@@ -15,6 +15,94 @@ import {
 import { colors } from "../../../lib/theme";
 import { SettingCard } from "./setting-card";
 
+/** 「回答する項目」のトグルが読み書きする設定（設定ストアの値と setter） */
+export type AnswerItemsSettings = Pick<
+  ScoreSettingsState,
+  | "requireYaku"
+  | "setRequireYaku"
+  | "requireHanFu"
+  | "setRequireHanFu"
+  | "exactHan"
+  | "setExactHan"
+  | "requireFuForMangan"
+  | "setRequireFuForMangan"
+>;
+
+/**
+ * 「回答する項目」のトグル行（役・翻数と符・その細目）
+ * 回答項目のトグル
+ *
+ * 設定画面のカード（{@link AnswerItemsCard}）と、解答中の画面のシート
+ * （`AnswerSettings`）の両方がこれを描く。入口が 2 つでも同じ形・同じ値に
+ * なるよう、行の並びと細目の出し分けはここだけに置く。
+ *
+ * @param onShowExactHanInfo 「5翻以上も翻数で回答する」の「?」を押したとき。
+ *   省略すると「?」を出さない（シートの中では省く。シートの上に説明のシートを
+ *   重ねない）
+ * @param testIDPrefix 行の testID の接頭辞（`<接頭辞>-require-yaku` 等）。
+ *   省略すると testID を付けない
+ */
+export function AnswerItemsRows({
+  settings,
+  onShowExactHanInfo,
+  testIDPrefix,
+}: {
+  readonly settings: AnswerItemsSettings;
+  readonly onShowExactHanInfo?: () => void;
+  readonly testIDPrefix?: string;
+}) {
+  const t = useTranslations("agariScore");
+  const tCommon = useTranslations("common");
+  const testIDOf = (name: string) =>
+    testIDPrefix === undefined ? undefined : `${testIDPrefix}-${name}`;
+  return (
+    <SettingRows>
+      <SettingToggleRow
+        title={t("setup.requireYaku")}
+        checked={settings.requireYaku}
+        onChange={settings.setRequireYaku}
+        testID={testIDOf("require-yaku")}
+      />
+      {/* 細目を開いても親の行との間に線を引かない（親と細目を 1 行として数える） */}
+      <View>
+        <SettingToggleRow
+          title={t("setup.requireHanFu")}
+          checked={settings.requireHanFu}
+          onChange={settings.setRequireHanFu}
+          testID={testIDOf("require-han-fu")}
+        />
+        {/* 翻数と符の答え方の細目。翻数と符を答えないときは意味が無いので出さない */}
+        {settings.requireHanFu && (
+          <SettingToggleGroup>
+            <SettingToggleRow
+              title={t("setup.exactHan")}
+              checked={settings.exactHan}
+              onChange={settings.setExactHan}
+              nested={true}
+              testID={testIDOf("exact-han")}
+              titleAction={
+                onShowExactHanInfo === undefined ? undefined : (
+                  <HelpIconButton
+                    onPress={onShowExactHanInfo}
+                    label={tCommon("showDetailInfo")}
+                  />
+                )
+              }
+            />
+            <SettingToggleRow
+              title={t("setup.requireFu")}
+              checked={settings.requireFuForMangan}
+              onChange={settings.setRequireFuForMangan}
+              nested={true}
+              testID={testIDOf("require-fu")}
+            />
+          </SettingToggleGroup>
+        )}
+      </View>
+    </SettingRows>
+  );
+}
+
 /**
  * 「回答する項目」のカード（役・翻数と符・その細目）
  * 回答項目カード
@@ -23,61 +111,16 @@ export function AnswerItemsCard({
   settings,
   onShowExactHanInfo,
 }: {
-  readonly settings: Pick<
-    ScoreSettingsState,
-    | "requireYaku"
-    | "setRequireYaku"
-    | "requireHanFu"
-    | "setRequireHanFu"
-    | "exactHan"
-    | "setExactHan"
-    | "requireFuForMangan"
-    | "setRequireFuForMangan"
-  >;
+  readonly settings: AnswerItemsSettings;
   readonly onShowExactHanInfo: () => void;
 }) {
   const t = useTranslations("agariScore");
-  const tCommon = useTranslations("common");
   return (
     <SettingCard title={t("setup.answerItems")} flush>
-      <SettingRows>
-        <SettingToggleRow
-          title={t("setup.requireYaku")}
-          checked={settings.requireYaku}
-          onChange={settings.setRequireYaku}
-        />
-        {/* 細目を開いても親の行との間に線を引かない（親と細目を 1 行として数える） */}
-        <View>
-          <SettingToggleRow
-            title={t("setup.requireHanFu")}
-            checked={settings.requireHanFu}
-            onChange={settings.setRequireHanFu}
-          />
-          {/* 翻数と符の答え方の細目。翻数と符を答えないときは意味が無いので出さない */}
-          {settings.requireHanFu && (
-            <SettingToggleGroup>
-              <SettingToggleRow
-                title={t("setup.exactHan")}
-                checked={settings.exactHan}
-                onChange={settings.setExactHan}
-                nested={true}
-                titleAction={
-                  <HelpIconButton
-                    onPress={onShowExactHanInfo}
-                    label={tCommon("showDetailInfo")}
-                  />
-                }
-              />
-              <SettingToggleRow
-                title={t("setup.requireFu")}
-                checked={settings.requireFuForMangan}
-                onChange={settings.setRequireFuForMangan}
-                nested={true}
-              />
-            </SettingToggleGroup>
-          )}
-        </View>
-      </SettingRows>
+      <AnswerItemsRows
+        settings={settings}
+        onShowExactHanInfo={onShowExactHanInfo}
+      />
     </SettingCard>
   );
 }

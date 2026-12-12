@@ -121,6 +121,17 @@ interface TenpaiScoreActions {
    * だけで回答は動かない。
    */
   assignAnswer: (answer: MachiCellAnswer) => void;
+  /**
+   * マスの段階の入力をやり直す（解答中に答え方を切り替えたとき）
+   *
+   * 当てはめたマスと選択中のマスを消し、ツモ・ロン両方の `draftSeq` を進めて
+   * 回答欄も空に戻す。古い答え方で当てはめたマスを新しい答え方で判定すると、
+   * 問われていなかった項目のせいで不当に不正解になるため、残さずに全部消す。
+   * 成績・待ちの判定・問題は触らない。`phase === "cells"` のときだけ効く —
+   * 待ちの段階にはマスの入力が無く、答え合わせ中は判定したときの答え方で
+   * 表示を保ち、切り替えは次の問題から効く。
+   */
+  resetCellAnswers: () => void;
   /** 全マスの回答を判定して答え合わせへ進む */
   submitCells: (mode: MachiCellJudgementMode) => void;
   /**
@@ -303,6 +314,16 @@ export function createTenpaiScoreStore(
         cellAnswers: next,
         selectedCells: nextCell ? [nextCell] : [],
         draftSeq: { ...draftSeq, [column]: draftSeq[column] + 1 },
+      });
+    },
+
+    resetCellAnswers: () => {
+      const { phase, draftSeq } = get();
+      if (phase !== "cells") return;
+      set({
+        cellAnswers: {},
+        selectedCells: [],
+        draftSeq: { tsumo: draftSeq.tsumo + 1, ron: draftSeq.ron + 1 },
       });
     },
 
