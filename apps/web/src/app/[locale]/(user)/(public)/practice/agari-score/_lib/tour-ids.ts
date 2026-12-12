@@ -29,6 +29,8 @@ export const AGARI_SCORE_TOUR_ID = {
   score: "score-score",
   /** 点数の入力方式（タイル / 選択欄）の切り替えボタン */
   scoreInput: "score-input-mode",
+  /** 見出しの右の「回答する項目」の切り替えボタン */
+  answerSettings: "score-answer-settings",
   /** 回答ボタン */
   submit: "score-submit",
   /** 「わからない」（無回答のまま正解を開示する） */

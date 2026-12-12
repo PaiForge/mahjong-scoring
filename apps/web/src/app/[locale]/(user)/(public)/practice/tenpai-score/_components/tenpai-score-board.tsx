@@ -32,6 +32,7 @@ import { GenerationFailedNotice } from "../../agari-score/_components/generation
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { ProblemReportButton } from "../../_components/problem-report-button";
+import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 import { useTenpaiScoreStore } from "../_hooks/use-tenpai-score-store";
 import { useTenpaiScoreSettingsStore } from "../_hooks/use-tenpai-score-settings-store";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
@@ -72,6 +73,7 @@ function TenpaiScoreBoardInner() {
     assignAnswer,
     submitCells,
     revealAnswer,
+    resetCellAnswers,
   } = useTenpaiScoreStore();
 
   const isClient = useIsClient();
@@ -181,7 +183,24 @@ function TenpaiScoreBoardInner() {
 
   return (
     <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
-      <PageTitle>{t("title")}</PageTitle>
+      {/* 見出しの右に回答する項目の切り替えを常に置く。マスの段階で切り替えると
+          当てはめたマスを全部消す（旧い答え方で当てはめたマスを新しい答え方で
+          判定すると不当に不正解になる）。待ちを選ぶ段階は消すものが無く、
+          答え合わせ中は次の問題から効く */}
+      <PageTitle
+        action={
+          <AnswerSettingsButton
+            settingsStore={useTenpaiScoreSettingsStore}
+            isLocked={phase === "result"}
+            onChange={() => {
+              if (phase === "cells") resetCellAnswers();
+            }}
+            tourId={TENPAI_SCORE_TOUR_ID.answerSettings}
+          />
+        }
+      >
+        {t("title")}
+      </PageTitle>
       <HandPresentationNotice />
 
       {/* モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、

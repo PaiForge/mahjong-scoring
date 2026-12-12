@@ -55,6 +55,7 @@ import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archiv
 import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { ProblemReportButton } from "../../_components/problem-report-button";
+import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 
 function AgariScoreBoardInner() {
   const t = useTranslations("agariScore");
@@ -267,17 +268,25 @@ function AgariScoreBoardInner() {
     // 次へのたびに盤面が画面最上部へ来る（タイトルはスクロールで画面外へ送る）。
     <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
       {/* 回答中だけ、見出しの右にヘルプツアーの「?」を添える（答え合わせでは
-          説明する欄が無い）。出題文（「この和了の点数を回答してください」）は
-          盤面を見れば分かることで、回答欄の上を混ませるだけなので置かない */}
+          説明する欄が無い）。その右に回答する項目の切り替えを常に置く（答え合わせ
+          中に切り替えると次の問題から効く）。出題文（「この和了の点数を回答して
+          ください」）は盤面を見れば分かることで、回答欄の上を混ませるだけなので置かない */}
       <PageTitle
         action={
-          isAnswered ? undefined : (
-            <AgariScoreSpotlightTour
-              requireHanFu={requireHanFu}
-              exactHan={exactHan}
-              requireFuForMangan={requireFuForMangan}
+          <span className="flex items-center gap-2">
+            {!isAnswered && (
+              <AgariScoreSpotlightTour
+                requireHanFu={requireHanFu}
+                exactHan={exactHan}
+                requireFuForMangan={requireFuForMangan}
+              />
+            )}
+            <AnswerSettingsButton
+              settingsStore={useAgariScoreSettingsStore}
+              isLocked={isAnswered}
+              tourId={AGARI_SCORE_TOUR_ID.answerSettings}
             />
-          )
+          </span>
         }
       >
         {t("title")}
