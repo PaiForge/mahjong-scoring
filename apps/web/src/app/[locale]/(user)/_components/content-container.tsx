@@ -80,9 +80,12 @@ export function ContentContainer({
     </div>
   );
 
+  // (user) レイアウトの main は flex-col なので、mx-auto だけの子は中身の幅まで縮む
+  // （盤面のように中身が狭いページがデスクトップでもスマホ幅になる）。ラッパーは
+  // どれも w-full で max-w-4xl まで広げる。
   if (!title) {
     return (
-      <div id={id} className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+      <div id={id} className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
         {card}
       </div>
     );
@@ -96,7 +99,7 @@ export function ContentContainer({
   const titleBand = (
     <div
       id={fillViewport ? undefined : id}
-      className="mx-auto max-w-4xl px-4 py-5 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6 lg:px-8"
     >
       {title}
     </div>
