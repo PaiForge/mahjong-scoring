@@ -8,19 +8,14 @@ import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-
 import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
 import { useYakuCheatsheetState } from "@mahjong-scoring/features/yaku/use-yaku-cheatsheet-state";
-import { BreakdownPanel } from "../../_components/breakdown-panel";
-import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
-import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
-import { ReferenceLinkButton } from "@/app/[locale]/(user)/_components/reference-link-button";
-import { ResultTableFrame } from "./result-table-frame";
-import { FuRow, HanRow, ScoreRow, YakuRow } from "./result-display-rows";
-import { useResultBreakdownSections } from "./use-result-breakdown-sections";
+import { useIsCompactViewport } from "@/app/_hooks/use-is-compact-viewport";
+import { ResultListLayout } from "./result-list-layout";
+import { ResultTableLayout } from "./result-table-layout";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreTableModal } from "@mahjong-scoring/features/score-table/use-score-table-modal";
-import { TableIcon } from "@/app/[locale]/(user)/_components/icons/table-icon";
 import type { ResultDisplayProps } from "@mahjong-scoring/features/results/result-display-props";
 
 /**
@@ -32,14 +27,15 @@ import type { ResultDisplayProps } from "@mahjong-scoring/features/results/resul
  * 正解の列が中央へ動き、回答したときと開示したときで同じ値を別の場所に
  * 探すことになる。
  *
- * 翻数・符の内訳は表の行の間に挟まず、表の下の 1 つの展開エリア
- * （{@link BreakdownPanel}）にまとめる。開いたときは間違えたほうの内訳を選ぶ。
- * 内訳の答えの値（翻数の合計・符）は押すと正解のセルをハイライトした点数表を
- * 開き、内訳の下には点数の行と同じ「点数表を確認」を添える。
+ * 形は幅で 2 つある。デスクトップ幅は 3 列の表（{@link ResultTableLayout}。
+ * 内訳は表の下の 1 つの展開エリア）、スマホ幅（{@link useIsCompactViewport}）は
+ * アプリと同じく項目ごとに 1 行の一覧（{@link ResultListLayout}。押した行の
+ * すぐ下に内訳・点数表の抜粋を開く）。この部品は何を出すか（役の振り分け・
+ * 行の値・内訳の並び）とモーダル（役一覧・点数表）だけを持ち、並べ方と開閉の
+ * 状態は形の側が持つ。幅が境目をまたぐと形ごと作り直され、開閉は閉じた状態に戻る。
  *
- * 正解の列の翻数・符の値は、押すと内訳をその内訳で開く（もう一度押すと畳む）。
- * そのため内訳の開閉の状態はこの部品が持ち、パネルへ渡す。問題が変わったら
- * 閉じた状態に戻すのは、置く側がこの部品を問題ごとに作り直すことで保つ。
+ * 問題が変わったら閉じた状態に戻すのは、置く側がこの部品を問題ごとに
+ * 作り直すことで保つ。
  */
 export function ResultDisplay({
   question,
@@ -71,14 +67,7 @@ export function ResultDisplay({
     yakuOrder: useYakuOrder(),
     fuHanOrder: useFuHanOrder(),
   });
-  const {
-    judged,
-    answeredYakuJudgements,
-    correctYakuJudgements,
-    correctYakuNames,
-    breakdownTabs,
-    initialBreakdown,
-  } = view;
+  const { correctYakuNames } = view;
 
   // 役一覧モーダル。成立役の印は早見表の項目名に解決してから付ける（「役牌 白」は
   // 「役牌」のカードに印が付く）。役をタップしたときはその役へ着地させ、一覧全体を
@@ -104,67 +93,24 @@ export function ResultDisplay({
     answerSummary,
   });
 
-  const breakdownSections = useResultBreakdownSections({
-    tabs: breakdownTabs,
-    answer,
-    hanDisplay,
-    onOpenScoreTable: () => scoreTable.open(true),
-    onOpenYakuList: openYakuList,
-    fuDetails: question.fuDetails,
-  });
-
-  const breakdownPanel = useBreakdownPanelState();
-  // 正解の値から開く入口。その内訳が無い（満貫以上の符など）ときは文字のまま
-  const revealBreakdown = (kind: BreakdownKind) =>
-    breakdownSections.some((section) => section.kind === kind)
-      ? () =>
-          breakdownPanel.reveal(
-            kind,
-            breakdownPanel.chosenKind ?? initialBreakdown,
-          )
-      : undefined;
+  // 形はビューポートの幅で選ぶ。何を出すか・モーダルの開き方は上で 1 度だけ
+  // 決め、どちらの形にも同じものを渡す
+  const Layout = useIsCompactViewport() ? ResultListLayout : ResultTableLayout;
 
   return (
     <div className="space-y-4">
-      {/* 表の箱・見出し・列幅の約束は ResultTableFrame（役なしのマスの表と共有） */}
-      <ResultTableFrame
+      <Layout
         embedded={embedded}
-        footer={
-          breakdownSections.length > 0 ? (
-            <BreakdownPanel
-              title={t("result.details.toggle")}
-              sections={breakdownSections}
-              initialKind={initialBreakdown}
-              surface="sunken"
-              state={breakdownPanel}
-              action={
-                // 点数の行の「点数表を確認」と同じ導線。正解の位置へ着地
-                // させたいときは内訳の答えの値（翻数・符）を押す
-                <ReferenceLinkButton
-                  icon={<TableIcon className="size-3.5 shrink-0" />}
-                  label={tScoreTable("viewScoreTable")}
-                  hitArea="row"
-                  onClick={() => scoreTable.open(false)}
-                />
-              }
-            />
-          ) : undefined
-        }
-      >
-        {requireYaku && (
-          <YakuRow
-            judged={judged}
-            answeredYakuJudgements={answeredYakuJudgements}
-            correctYakuJudgements={correctYakuJudgements}
-            onOpenYakuList={openYakuList}
-          />
-        )}
-        <HanRow row={rows.han} onRevealBreakdown={revealBreakdown("han")} />
-        {rows.fu !== undefined && (
-          <FuRow row={rows.fu} onRevealBreakdown={revealBreakdown("fu")} />
-        )}
-        <ScoreRow row={rows.score} onOpenScoreTable={scoreTable.open} />
-      </ResultTableFrame>
+        requireYaku={requireYaku}
+        view={view}
+        rows={rows}
+        answer={answer}
+        fuDetails={question.fuDetails}
+        hanDisplay={hanDisplay}
+        scoreTableFocus={scoreTableFocus}
+        onOpenYakuList={openYakuList}
+        onOpenScoreTable={scoreTable.open}
+      />
 
       <ScoreTableModal
         isOpen={scoreTable.isOpen}

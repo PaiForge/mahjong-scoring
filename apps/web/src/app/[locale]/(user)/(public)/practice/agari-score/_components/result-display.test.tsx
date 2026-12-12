@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, fireEvent, within } from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
@@ -440,5 +440,128 @@ describe("ResultDisplay の内訳", () => {
         table.getByRole("button", { name: "4form.options.hanSuffix" }),
       ).toBeTruthy();
     });
+  });
+});
+
+describe("ResultDisplay のスマホ幅の形", () => {
+  // 符の行と符の切り上げ（合計 32符 → 40符）が出る 4 翻 40 符
+  const fuQuestion = {
+    ...question,
+    answer: { ...question.answer, han: 4 },
+    fuDetails: [
+      { reason: "副底", fu: 20 },
+      { reason: "門前ロン", fu: 10 },
+      { reason: "カンチャン待ち", fu: 2 },
+    ],
+  } as unknown as ScoreQuestion;
+
+  beforeEach(() => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderCompact(requireYaku = false) {
+    return render(
+      <ResultDisplay
+        question={fuQuestion}
+        userAnswer={userAnswer}
+        result={result}
+        requireYaku={requireYaku}
+      />,
+    );
+  }
+
+  /** 行を押せる面にしているボタン（アクセシブル名は項目名） */
+  const row = (label: string) => screen.getByRole("button", { name: label });
+
+  it("3 列の表ではなく、項目ごとの行で出す（内訳の入口も 1 つにまとめない）", () => {
+    renderCompact();
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText("result.details.toggle")).toBeNull();
+    expect(row("form.labels.han").getAttribute("aria-expanded")).toBe("false");
+    expect(row("form.labels.fu").getAttribute("aria-expanded")).toBe("false");
+    expect(row("form.labels.score").getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+  });
+
+  it("翻数の行を押すとその行の内訳だけを開き、もう一度押すと畳む", () => {
+    renderCompact();
+
+    fireEvent.click(row("form.labels.han"));
+
+    expect(row("form.labels.han").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("三暗刻")).toBeTruthy();
+    expect(screen.queryByText("副底")).toBeNull();
+
+    fireEvent.click(row("form.labels.han"));
+
+    expect(screen.queryByText("三暗刻")).toBeNull();
+  });
+
+  it("翻数と符の内訳は別々に開閉し、両方を開いて見比べられる", () => {
+    renderCompact();
+
+    fireEvent.click(row("form.labels.han"));
+    fireEvent.click(row("form.labels.fu"));
+
+    expect(screen.getByText("三暗刻")).toBeTruthy();
+    expect(screen.getByText("副底")).toBeTruthy();
+  });
+
+  it("行の値と同じになる合計は出さず、符の切り上げがあるときだけ合計と切り上げ後を出す", () => {
+    renderCompact();
+
+    fireEvent.click(row("form.labels.han"));
+    expect(screen.queryByText("result.details.total")).toBeNull();
+
+    fireEvent.click(row("form.labels.fu"));
+    expect(screen.getByText("result.details.total")).toBeTruthy();
+    expect(screen.getByText("result.details.roundedUp")).toBeTruthy();
+  });
+
+  it("点数の行を押すと点数表の抜粋を行の下に開き、モーダルは開かない", () => {
+    renderCompact();
+
+    fireEvent.click(row("form.labels.score"));
+
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(openedModalTitle()).toBeUndefined();
+
+    fireEvent.click(screen.getByText("viewFullScoreTable"));
+
+    expect(openedModalTitle()).toBe("pageTitle");
+  });
+
+  it("役の行は開閉せず、押すと役一覧を開く", () => {
+    renderCompact(true);
+
+    expect(row("form.labels.yaku").getAttribute("aria-expanded")).toBeNull();
+    fireEvent.click(row("form.labels.yaku"));
+    expect(openedModalTitle()).toBe("title");
+  });
+
+  it("内訳を持たない行は押せない", () => {
+    render(
+      <ResultDisplay
+        question={{ ...fuQuestion, fuDetails: undefined }}
+        userAnswer={userAnswer}
+        result={result}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "form.labels.fu" })).toBeNull();
+    expect(row("form.labels.han")).toBeTruthy();
   });
 });
