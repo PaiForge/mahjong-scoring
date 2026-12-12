@@ -24,6 +24,10 @@ interface ScoreBoardSkeletonFrameProps {
  * 本体と同じ ContentContainer・space-y 構成を保つことで、実コンテンツ表示時の
  * CLS を防ぐ。`fillViewport` も本体と揃える（スクロール先の id がカード領域に
  * 付く位置を変えないため）。PageTitle は静的なため実際のタイトルを表示する。
+ *
+ * 矩形の濃さは `SkeletonBar` の既定（200）にする。開始時に盤面までスクロール
+ * するので見出しは画面の外にあり、白いカードの上で 100 を明滅させると画面
+ * 全体が白く見える（問題が届くまで何も出ていないように見える）。
  */
 export function ScoreBoardSkeletonFrame({
   translationNamespace,
@@ -45,11 +49,7 @@ export function ScoreBoardSkeletonFrame({
             盤面は <sm で左右と上を詰めてカードの縁に付くため、同じ
             `-mx-4 -mt-4` で位置と幅を合わせる
             （角丸は radius が段階を持たないため <sm では実物より丸い） */}
-        <SkeletonBar
-          radius="xl"
-          className="-mx-4 -mt-4 h-36 sm:mx-0 sm:mt-4"
-          tone={100}
-        />
+        <SkeletonBar radius="xl" className="-mx-4 -mt-4 h-36 sm:mx-0 sm:mt-4" />
 
         {children}
 
@@ -57,16 +57,16 @@ export function ScoreBoardSkeletonFrame({
         <div className="flex items-center justify-center gap-12">
           {["correct", "incorrect"].map((k) => (
             <div key={k} className="flex items-center gap-3">
-              <SkeletonBar radius="full" className="h-8 w-8" tone={100} />
-              <SkeletonBar className="h-6 w-6" tone={100} />
+              <SkeletonBar radius="full" className="h-8 w-8" />
+              <SkeletonBar className="h-6 w-6" />
             </div>
           ))}
         </div>
 
         {/* Footer actions: わからない / 終了する（本体の gap-3 に合わせる） */}
         <div className="flex flex-col items-center gap-3">
-          <SkeletonBar className="h-5 w-20" tone={100} />
-          <SkeletonBar className="h-5 w-20" tone={100} />
+          <SkeletonBar className="h-5 w-20" />
+          <SkeletonBar className="h-5 w-20" />
         </div>
       </div>
     </ContentContainer>

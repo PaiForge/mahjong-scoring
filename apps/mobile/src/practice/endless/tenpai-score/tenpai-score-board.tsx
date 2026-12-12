@@ -16,6 +16,10 @@ import { AnswerTimeBadge } from "../../quota/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../quota/practice-quota-paywall";
 import { PracticeQuotaRemaining } from "../../quota/practice-quota-remaining";
 import { CorrectFlash } from "../correct-flash";
+import {
+  EndlessBoardPreparingScreen,
+  EndlessBoardSkeleton,
+} from "../endless-board-skeleton";
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { GenerationFailedNotice } from "../generation-failed-notice";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
@@ -30,7 +34,6 @@ import { TenpaiScoreResult } from "./tenpai-score-result";
 import { TenpaiDisplay } from "./tenpai-display";
 import { useTenpaiScoreStore } from "./use-tenpai-score-store";
 import { HandPresentationNotice } from "../../components/hand-presentation-notice";
-import { PreparingScreenFrame } from "../../components/preparing-screen";
 import { HandPresentationProvider } from "../../hand-presentation-provider";
 
 /** 回答欄を出し分ける列（ツモ / ロン） */
@@ -164,7 +167,10 @@ function TenpaiScoreBoardInner({
   const showAnswerTime = showsAnswerTime(settings.measureTime, gate);
 
   const renderBoard = () => {
-    if (currentQuestion === undefined) return undefined;
+    // 問題が届くまで（回数制限の返事待ち）は同じ位置に読み込み中の形を出す
+    if (currentQuestion === undefined) {
+      return <EndlessBoardSkeleton agariLabel={false} />;
+    }
 
     const isOyaQuestion = isOya(currentQuestion.jikaze);
     const { formatAnswer, formatAnswerLines } = cellAnswerFormatters({
@@ -302,10 +308,10 @@ const styles = StyleSheet.create({
   },
 });
 
-/** 手牌の見せ方が決まるまでの画面（見出しと閉じるだけ） */
+/** 手牌の見せ方が決まるまでの画面（見出し・閉じる・読み込み中の形） */
 function TenpaiScoreBoardPreparing() {
   const t = useTranslations("tenpaiScore");
-  return <PreparingScreenFrame title={t("title")} />;
+  return <EndlessBoardPreparingScreen title={t("title")} agariLabel={false} />;
 }
 
 /**
