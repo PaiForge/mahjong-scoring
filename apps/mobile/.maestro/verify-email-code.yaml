@@ -4,7 +4,9 @@
 # - 届かないときの枠の最後に「メールアドレスを変更」、その下に「メールのリンクで確認した方は
 #   ログイン」がある。ログインを押すと、下のログインの画面へアドレスを入れたまま戻る
 # - Mailpit に届いたコードを入れると登録が終わり、ユーザー名の設定へ進む
-# 手元の web（:3200）とその DB、Mailpit（:56324）が動いていること
+# 手元の web（:3200）とその DB、Mailpit（:56324）が動いていること。確認メールにコードが載るのは
+# 認証サーバーが今のテンプレート（`{{ .Data.sign_up_client }}` を読むもの）で起動しているときだけ
+# （古いまま動いていると、コードを読む部品が「no code in the email」で落ちる。Supabase を再起動する）
 appId: help.mahjong.score
 ---
 - runScript: _create-unconfirmed-sign-up.js
@@ -43,6 +45,14 @@ appId: help.mahjong.score
     timeout: 15000
 - takeScreenshot: verify-email-code-focused
 - hideKeyboard
+# キーボードを閉じると、iOS がパスワードの保存のダイアログ（「今はしない」/「保存」）を中央に
+# 出す。この画面では Maestro の階層にそのダイアログが現れず、文字では押せない（_sign-in.yaml は
+# 押せる。2026-12 に iOS 27.0 の iPhone 18 Pro で確かめた）。出終わるのを待ち、「今はしない」の
+# 位置を押す。出なかったときに押される位置は「メールが届かないときは」の枠の上端で、何も起きない
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    point: "32%,61%"
 - scrollUntilVisible:
     element:
       id: "verify-email-sign-in"
