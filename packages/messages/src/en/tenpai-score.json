@@ -51,6 +51,10 @@
     "cellsSubmit": {
       "title": "Answer",
       "description": "Becomes available once every cell is filled and none is still being answered. All cells are checked together."
+    },
+    "answerSettings": {
+      "title": "Switch what to answer",
+      "description": "The button to the right of the title switches whether you also answer the yaku and the han and fu. Your choice carries over to the next questions and to the settings."
     }
   },
   "notes": {

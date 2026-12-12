@@ -74,6 +74,22 @@ describe("解説から関連問題へ", () => {
     expect(source).toEqual(original);
   });
 
+  it("リンクは盤面だけを持ち、答え方を固定するクエリを載せない（保存した設定に従う）", () => {
+    const related = relatedPracticeFromAgari(agari());
+    const hrefs = [
+      related.tenpaiHref!,
+      ...related.agari.map(({ href }) => href),
+    ];
+    expect(hrefs.length).toBeGreaterThan(1);
+    for (const href of hrefs) {
+      const params = new URL(href, "https://example.test").searchParams;
+      expect([...params.keys()]).toEqual(["problem"]);
+      for (const key of ["han_fu", "exact_han", "fu_mangan"]) {
+        expect(params.has(key)).toBe(false);
+      }
+    }
+  });
+
   it("単騎のみ・局面不足の問題から架空の関連問題を作らない", () => {
     expect(
       relatedPracticeFromAgari(agari("123m456p789s11122z", "2z", true)),
