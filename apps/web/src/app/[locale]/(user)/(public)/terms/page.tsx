@@ -13,6 +13,19 @@
  * web の公開プロフィールとランキングのためのもので、iOS アプリは他の利用者を
  * 見せず、受け付ける自由入力もユーザー名だけ（`apps/mobile/CLAUDE.md`）。
  * 「サービスの説明」「公開される情報」の節はこの機能の差を書いている。
+ * 「退会」の節は同意の記録（`terms_acceptances`）を消すことにも対応しており、
+ * 「規約の承諾」の節の「登録の際に同意をあらためて確認する」は登録時の同意の
+ * 確認と記録（`lib/legal/`）に対応している。消すもの・記録するものを足したら
+ * この文面も直す。
+ *
+ * @design 改定日の表示は現行規約版をそのまま使う
+ * 規約の版（`CURRENT_TERMS_VERSION`）は改定日 `YYYY-MM-DD` そのもので、改定日を
+ * このファイルに別の定数で持たない。別に持つと片方だけ直し、表示した改定日と
+ * 記録した同意の版が食い違う。版を上げるのは条項の意味（義務・禁止・対応）が
+ * 変わるときだけで、誤字・言い換え・訳の手直し・実装の事実の追記では上げない
+ * （改定日の表示も動かない）。版を上げると全会員の同意を取り直すか告知のうえで
+ * みなす必要があるので、意味を変える改訂は `apps/web/docs/terms-revision.md` の
+ * 手順に従う。
  */
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -32,9 +45,7 @@ import {
 } from "../_components/legal-article";
 import { PREFERENCES_PATH } from "@mahjong-scoring/features/routes";
 import { prepareRouteLocale } from "@/i18n/route-locale";
-
-/** 改定日。文面を変えたら更新する */
-const LAST_UPDATED = "2026-11-22";
+import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
 
 export async function generateMetadata({
   params,
@@ -208,7 +219,7 @@ export default async function TermsPage({
           <LegalParagraph>{t("governingLaw.body")}</LegalParagraph>
         </LegalSection>
 
-        <LegalClosing page="terms" lastUpdated={LAST_UPDATED} locale={locale} />
+        <LegalClosing page="terms" lastUpdated={CURRENT_TERMS_VERSION} locale={locale} />
       </LegalArticle>
     </ContentContainer>
   );
