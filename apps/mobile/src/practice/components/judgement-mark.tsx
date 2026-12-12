@@ -15,14 +15,21 @@ const INLINE_COLOR: Readonly<Record<JudgementVerdict, string>> = {
 };
 
 const BADGE: Readonly<Record<JudgementVerdict, { bg: string; fg: string }>> = {
-  correct: { bg: colors.successSubtle, fg: "#034621" },
-  incorrect: { bg: colors.destructiveSubtle, fg: "#7f1d1d" },
+  correct: { bg: colors.successSubtle, fg: colors.successStrong },
+  incorrect: { bg: colors.destructiveSubtle, fg: colors.destructiveStrong },
 };
+
+/** 丸い枠の内側の余白（`badge` は正誤カウンタ、`compactBadge` は行の中） */
+const BADGE_PADDING = { badge: 8, compactBadge: 3 } as const;
 
 interface JudgementMarkProps {
   readonly verdict: JudgementVerdict;
-  /** `badge` は丸い枠付き（正誤カウンタ）、`inline` は文字の横に添える印 */
-  readonly variant?: "inline" | "badge";
+  /**
+   * `badge` は丸い枠付き（正誤カウンタ）、`compactBadge` はその縮小版で、
+   * 答え合わせの値や結果一覧の見出しのように文字の行に添える。`inline` は
+   * 枠の無い印
+   */
+  readonly variant?: "inline" | "badge" | "compactBadge";
   readonly size?: number;
   readonly accessibilityLabel?: string;
 }
@@ -32,6 +39,11 @@ interface JudgementMarkProps {
  * 正誤マーク
  *
  * web の `JudgementMark` と同じ path・同じ配色。
+ *
+ * 答え合わせの「あなたの回答」と結果一覧の見出しは、盤面の下の正誤カウンタと
+ * 同じ丸い枠の印（`compactBadge`）にする。同じ「正解 / 不正解」を画面の中で
+ * 2 通りの見た目で描かないため。行の文字に並べるので枠は縮め、色は枠が持つ
+ * （添える文字は枠の印と同じ濃い緑・赤にし、明るい色を二重に塗らない）。
  */
 export function JudgementMark({
   verdict,
@@ -39,7 +51,8 @@ export function JudgementMark({
   size = 16,
   accessibilityLabel,
 }: JudgementMarkProps) {
-  const color = variant === "badge" ? BADGE[verdict].fg : INLINE_COLOR[verdict];
+  const color =
+    variant === "inline" ? INLINE_COLOR[verdict] : BADGE[verdict].fg;
   const svg = (
     <Svg
       width={size}
@@ -54,25 +67,19 @@ export function JudgementMark({
       <Path d={MARK_PATHS[verdict]} />
     </Svg>
   );
-  if (variant === "inline") {
-    return (
-      <View
-        accessible={accessibilityLabel !== undefined}
-        accessibilityLabel={accessibilityLabel}
-      >
-        {svg}
-      </View>
-    );
-  }
   return (
     <View
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      style={{
-        borderRadius: 9999,
-        padding: 8,
-        backgroundColor: BADGE[verdict].bg,
-      }}
+      style={
+        variant === "inline"
+          ? undefined
+          : {
+              borderRadius: 9999,
+              padding: BADGE_PADDING[variant],
+              backgroundColor: BADGE[verdict].bg,
+            }
+      }
     >
       {svg}
     </View>

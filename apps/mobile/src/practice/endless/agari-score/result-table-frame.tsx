@@ -224,6 +224,8 @@ export function ResultAnswerValue({
 /**
  * 正誤の色と記号を付けた「あなたの回答」の値
  * 判定付きの値
+ *
+ * 印は盤面の下の正誤カウンタと同じ丸い枠の印の縮小版（`compactBadge`）。
  */
 function JudgedValue({
   value,
@@ -238,13 +240,16 @@ function JudgedValue({
       {/* 印は値の前に置く。後ろに置くと正解の値と右端がそろわない */}
       <JudgementMark
         verdict={isCorrect ? "correct" : "incorrect"}
-        size={14}
+        variant="compactBadge"
+        size={12}
         accessibilityLabel={tCommon(isCorrect ? "correct" : "incorrect")}
       />
       <Text
         style={[
           styles.answerText,
-          { color: isCorrect ? colors.success : colors.destructive },
+          {
+            color: isCorrect ? colors.successStrong : colors.destructiveStrong,
+          },
         ]}
       >
         {value}

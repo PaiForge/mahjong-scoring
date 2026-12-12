@@ -114,7 +114,8 @@ export function TenpaiScoreResult({
                   ))}
                   <JudgementMark
                     verdict={machiJudgement.isCorrect ? "correct" : "incorrect"}
-                    size={24}
+                    variant="compactBadge"
+                    size={16}
                     accessibilityLabel={tCommon(
                       machiJudgement.isCorrect ? "correct" : "incorrect",
                     )}

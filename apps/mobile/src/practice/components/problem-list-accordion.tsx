@@ -110,15 +110,19 @@ export function ProblemListAccordion<T>({
                     <Text style={styles.timeUp}>{tCommon("timeUp")}</Text>
                   ) : (
                     <>
-                      <JudgementMark verdict={outcome} size={14} />
+                      <JudgementMark
+                        verdict={outcome}
+                        variant="compactBadge"
+                        size={12}
+                      />
                       <Text
                         style={[
                           styles.verdict,
                           {
                             color:
                               outcome === AnswerOutcome.Correct
-                                ? colors.success
-                                : colors.destructive,
+                                ? colors.successStrong
+                                : colors.destructiveStrong,
                           },
                         ]}
                       >
