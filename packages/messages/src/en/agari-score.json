@@ -58,6 +58,10 @@
       "title": "Switch the input style",
       "description": "The button to the right of the Score heading switches between tiles and a dropdown. The style you pick carries over to the next questions and to the settings."
     },
+    "answerSettings": {
+      "title": "Switch what to answer",
+      "description": "The button to the right of the title switches whether you also answer the yaku and the han and fu. Your choice carries over to the next questions and to the settings."
+    },
     "submit": {
       "title": "Answer",
       "description": "Becomes available once every field is filled. In the review you can compare your answer with the correct one and check the fu breakdown."
@@ -92,6 +96,11 @@
       "note": "Available with the Pro plan",
       "link": "See plans →"
     }
+  },
+  "answerSettings": {
+    "label": "Change what to answer",
+    "noteAnswering": "Switching clears your input for this question. Your choice carries over to the next questions and to the settings.",
+    "noteAnswered": "The change applies from the next question. Your choice carries over to the settings."
   },
   "form": {
     "labels": {
