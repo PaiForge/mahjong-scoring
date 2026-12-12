@@ -18,6 +18,7 @@ import { kazeNameKey } from "@mahjong-scoring/core";
 
 import { TehaiDisplay } from "../../board/tehai-display";
 import { Button } from "../../components/button";
+import { useFooterAction } from "../../components/footer-action";
 import { Grid } from "../../components/grid";
 import { LightbulbIcon } from "../../components/icons/icons";
 import { useScrollIntoView } from "../../components/scroll-into-view";
@@ -84,12 +85,14 @@ function PromptBoard({ prompt }: { readonly prompt: LessonPrompt }) {
  * レッスンの確認問題の段階（`quiz`。web の `LessonQuizPhase`）
  * 確認問題の段階
  *
- * 答えると判定と解説が選択肢の上に入り、選択肢と「次へ」が下へ押し出される。
- * 小さな画面や文字を大きくした端末では、判定から「次へ」までが画面に
- * 収まらないことがある。判定の先頭から「次へ」までを 1 つとして見えるところへ
- * 送り（見えていれば動かさない）、収まらなければ判定の先頭に合わせる —
- * 「次へ」を優先すると、読む前の解説が画面の上へ追い出されるため。「次へ」は
- * 解説を読み進めた先の下にある。答えた問題へ本文から戻ったときも同じ。
+ * 答えると判定と解説が選択肢の上に入る。「次へ」は下端の帯に固定する
+ * （`useFooterAction`。トレーニングの「次の問題へ」と同じ）ので、答える前は
+ * 帯を出さない（選択肢を押せば答えになる）。
+ *
+ * 小さな画面や文字を大きくした端末では、判定と解説が画面に収まらないことが
+ * ある。判定の先頭から解説の末尾までを 1 つとして見えるところへ送り（見えて
+ * いれば動かさない）、収まらなければ判定の先頭に合わせる — 読む前の解説を
+ * 画面の上へ追い出さない。答えた問題へ本文から戻ったときも同じ。
  */
 export function LessonQuizPhase({
   messageKey,
@@ -124,7 +127,7 @@ export function LessonQuizPhase({
   const locale = useAppLocale();
   const scrollIntoView = useScrollIntoView();
   const judgementRef = useRef<ViewInstance>(null);
-  const nextButtonRef = useRef<ViewInstance>(null);
+  const explanationRef = useRef<ViewInstance>(null);
 
   const isAnswered = selected !== undefined;
   const isCorrect = isAnswered && isSameChoice(selected, question.answer);
@@ -135,11 +138,21 @@ export function LessonQuizPhase({
     const frame = requestAnimationFrame(() => {
       scrollIntoView(judgementRef.current, {
         block: "nearest",
-        until: nextButtonRef.current,
+        until: explanationRef.current,
       });
     });
     return () => cancelAnimationFrame(frame);
   }, [isAnswered, scrollIntoView]);
+
+  useFooterAction(
+    isAnswered
+      ? {
+          label: isLast ? t("finish") : t("next"),
+          onPress: onNext,
+          testID: "lesson-next",
+        }
+      : undefined,
+  );
 
   return (
     <View style={styles.quiz}>
@@ -217,9 +230,11 @@ export function LessonQuizPhase({
           </View>
         )}
         {isAnswered && (
-          <Text style={styles.explanation}>
-            {tLesson(`questions.${question.key}.explanation`)}
-          </Text>
+          <View ref={explanationRef} collapsable={false}>
+            <Text style={styles.explanation}>
+              {tLesson(`questions.${question.key}.explanation`)}
+            </Text>
+          </View>
         )}
       </View>
 
@@ -252,13 +267,7 @@ export function LessonQuizPhase({
         ))}
       </Grid>
 
-      {isAnswered ? (
-        <View ref={nextButtonRef} collapsable={false}>
-          <Button size="lg" fullWidth onPress={onNext} testID="lesson-next">
-            {isLast ? t("finish") : t("next")}
-          </Button>
-        </View>
-      ) : (
+      {!isAnswered && (
         <Button
           variant="secondary"
           fullWidth
