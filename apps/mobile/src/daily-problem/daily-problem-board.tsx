@@ -9,6 +9,8 @@ import { isDailyAnswerSaveProblem } from "@mahjong-scoring/features/daily-proble
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { isOya } from "@mahjong-scoring/core";
+import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import type {
   AgariProblemPayload,
   JudgementResult,
@@ -48,7 +50,10 @@ import { useFocusRead } from "../lib/use-focus-read";
 import { QuestionDisplay } from "../practice/components/question-display";
 import { QuestionPrompt } from "../practice/components/question-prompt";
 import { useAgariScoreSettingsStore } from "../hooks/use-score-settings-store";
-import { readModeFlags } from "../practice/endless/agari-score/practice-conditions";
+import {
+  AnswerSettings,
+  useSavedAnswerMode,
+} from "../practice/endless/answer-settings";
 import { ResultDisplay } from "../practice/endless/agari-score/result-display";
 import { ScorePracticeAnswerForm } from "../practice/endless/agari-score/score-practice-answer-form";
 import { PracticalPracticeCard } from "../practice/components/practical-practice-card";
@@ -197,6 +202,17 @@ function AccountDailyProblemScreen({
  * 正解が変わらないものに絞ってある。組み立てに失敗したら（保存形式と現行の
  * ルールの食い違い等）「出題できない」とだけ出す。
  *
+ * @design 回答する項目は解答前だけヘッダー右から切り替えられる
+ * 和了形の点数計算の play と同じ {@link AnswerSettings} を出し、同じ設定ストアへ
+ * 書く（設定画面へ行って戻らずに済む）。切り替えはその問題から効き、回答欄は
+ * `answerModeKey` を key にして作り直す（入力はやり直し）。記録されるのは最初の
+ * 解答とそのときの答え方なので、解答前の切り替えは設定画面で変えてから開くのと
+ * 同じで、記録の抜け道にならない。練習と違って答え合わせ中はボタンを出さない —
+ * 次の問題が無く、切り替えても効くのは次の練習からで、この画面には何も起きない
+ * ため。表示中の答え合わせは `useQuestionAnswerMode` で判定したときの答え方の
+ * まま描く。ボタンはヘッダーの登録口（`HeaderIconButton`）が `Screen` の子孫から
+ * 登録できるので、解答の状態を持つこの盤面に置く（画面へ状態を持ち上げない）。
+ *
  * 答え合わせのあとは「もっと解く」の節に、練習一覧と同じ和了形の点数計算のカード
  * （`PracticalPracticeCard`。手牌のプレビュー・説明・今日の残り回数。押すとモーダルを
  * 閉じてから説明画面を積む `useOpenFromModal`）と、ホームへ戻る操作を置く。ホームから来た導線なので
@@ -235,11 +251,6 @@ function DailyProblemBoard({
   // ストアの状態は RuleSettings の全項目を持つ（setter を足した形）。参照は値が
   // 変わったときだけ変わるので、そのまま組み立ての依存にする
   const settings: RuleSettings = useRuleSettingsStore();
-  // 回答する項目は和了形の点数計算の設定に揃え、開いたときの設定で固定する
-  // （解いている途中で欄が変わらない。練習の盤面と違い、解答中に切り替える入口は無い）
-  const [mode] = useState(() =>
-    readModeFlags(useAgariScoreSettingsStore.getState()),
-  );
   const built = useMemo(
     () => buildDailyProblemQuestion(payload, settings),
     [payload, settings],
@@ -251,6 +262,13 @@ function DailyProblemBoard({
   );
 
   const isAnswered = attempt !== undefined;
+
+  // 回答する項目は和了形の点数計算の設定に揃える。解答前の切り替え（ヘッダーの
+  // AnswerSettings）はその問題から効き、答え合わせ中は判定したときの答え方を保つ
+  const mode = useQuestionAnswerMode(
+    useSavedAnswerMode(useAgariScoreSettingsStore),
+    isAnswered,
+  );
 
   const send = useCallback(
     async (answer: DailyAnswerPending): Promise<DailyAnswerSaveResult> => {
@@ -318,6 +336,16 @@ function DailyProblemBoard({
 
   return (
     <>
+      {!isAnswered && (
+        // ボタンはヘッダーへ登録され、シートだけがここに残る。大きさ 0 の絶対配置で
+        // 本文の gap に入れない（`Screen` の `titleAction` の置き場と同じ）
+        <View style={styles.answerSettingsHost} collapsable={false}>
+          <AnswerSettings
+            useSettingsStore={useAgariScoreSettingsStore}
+            isLocked={false}
+          />
+        </View>
+      )}
       {isDailyAnswerSaveProblem(status) && (
         <View accessibilityLiveRegion="polite" style={styles.result}>
           <Text style={styles.notice}>
@@ -373,6 +401,7 @@ function DailyProblemBoard({
             <View style={styles.answering}>
               <QuestionPrompt>{tScore("board.questionPrompt")}</QuestionPrompt>
               <ScorePracticeAnswerForm
+                key={answerModeKey(mode)}
                 onSubmit={handleSubmit}
                 isTsumo={question.isTsumo}
                 isOya={isOya(question.jikaze)}
@@ -413,6 +442,11 @@ function DailyProblemBoard({
 const styles = StyleSheet.create({
   content: {
     gap: 32,
+  },
+  answerSettingsHost: {
+    position: "absolute",
+    width: 0,
+    height: 0,
   },
   board: {
     gap: 24,

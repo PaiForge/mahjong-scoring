@@ -2,7 +2,6 @@ import { SCORE_FILTERABLE_YAKU } from "@mahjong-scoring/core";
 import {
   buildScoreGeneratorOptions,
   type ScoreGeneratorOptions,
-  type ScorePracticeModeFlags,
 } from "@mahjong-scoring/features/practice/score/generator-options";
 import type { ScorePracticePick } from "@mahjong-scoring/features/practice/score/lesson-practices";
 import type { ScoreSettingsState } from "@mahjong-scoring/features/settings/use-score-settings-store";
@@ -19,28 +18,6 @@ export type ScoreSettingsValues = Pick<
   | "includeParent"
   | "includeChild"
 >;
-
-/**
- * 設定から判定モードを読む
- * 判定モード解析
- *
- * 設定の値から答え方の 4 値だけを取り出す（本日の問題の盤面が使う）。練習の
- * 盤面（和了形・聴牌形）は答え方を設定ストアから購読して読み
- * （`useSavedAnswerMode`）、解答中の切り替えに追随する。出題条件
- * （{@link readGeneratorOptions}）は開いたときの設定で固定するのと分けている —
- * 答え方の切り替えは出題ではないので、問題を作り直さない。web も答え方は
- * 保存した設定から読む。
- */
-export function readModeFlags(
-  settings: Readonly<ScoreSettingsValues>,
-): ScorePracticeModeFlags {
-  return {
-    requireYaku: settings.requireYaku,
-    requireHanFu: settings.requireHanFu,
-    exactHan: settings.exactHan,
-    requireFuForMangan: settings.requireFuForMangan,
-  };
-}
 
 /**
  * 設定から出題条件を組む
