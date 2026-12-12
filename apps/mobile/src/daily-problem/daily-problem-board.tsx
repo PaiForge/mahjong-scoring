@@ -235,8 +235,8 @@ function DailyProblemBoard({
   // ストアの状態は RuleSettings の全項目を持つ（setter を足した形）。参照は値が
   // 変わったときだけ変わるので、そのまま組み立ての依存にする
   const settings: RuleSettings = useRuleSettingsStore();
-  // 回答する項目は和了形の点数計算の設定に揃える。練習の盤面と同じく開いたときの
-  // 設定で固定する（解いている途中で欄が変わらない）
+  // 回答する項目は和了形の点数計算の設定に揃え、開いたときの設定で固定する
+  // （解いている途中で欄が変わらない。練習の盤面と違い、解答中に切り替える入口は無い）
   const [mode] = useState(() =>
     readModeFlags(useAgariScoreSettingsStore.getState()),
   );
