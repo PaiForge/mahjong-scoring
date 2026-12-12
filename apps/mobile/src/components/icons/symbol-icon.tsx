@@ -22,13 +22,19 @@ export type SymbolName =
   | "dojo"
   | "practice"
   | "lessons"
-  | "scoreTable";
+  | "scoreTable"
+  | "tune";
 
 /**
  * 呼び名と OS の記号の対応表（iOS は SF Symbols、Android は Material Symbols）
  *
  * タブの 5 つ（home〜scoreTable）は `app/(tabs)/_layout.tsx` のタブのアイコンと
  * 同じ記号にする（タブは選択中に塗りの記号へ替えるので、そちらは自分で持つ）。
+ *
+ * `tune`（調整。横向きのスライダー）は練習の解答中に「回答する項目」を切り替える
+ * ヘッダーのボタン。歯車（`settings`）はアプリの設定（マイページ）の記号で、押すと
+ * 設定画面へ移ると読めるので使わない。見た目は無彩色のまま（`HeaderButton` の色）で、
+ * 緑にしない（緑は「押して始める面」と「?」の記号に取ってある）。
  */
 const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
   chevronRight: { ios: "chevron.right", android: "chevron_right" },
@@ -48,6 +54,7 @@ const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
   practice: { ios: "dumbbell", android: "fitness_center" },
   lessons: { ios: "book", android: "menu_book" },
   scoreTable: { ios: "tablecells", android: "table_chart" },
+  tune: { ios: "slider.horizontal.3", android: "tune" },
 };
 
 /**
