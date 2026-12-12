@@ -145,10 +145,11 @@ export function TenpaiScoreOperationHelp({
   readonly requireHanFu: boolean;
 }) {
   const t = useTranslations("tenpaiScore.tour");
+  // 末尾はどちらの段階もヘッダーの「回答する項目」の切り替えボタン
   const keys =
     phase === "machi"
-      ? ["board", "picker", "machiSubmit"]
-      : ["board", "cells", "answerForm", "cellsSubmit"];
+      ? ["board", "picker", "machiSubmit", "answerSettings"]
+      : ["board", "cells", "answerForm", "cellsSubmit", "answerSettings"];
   return (
     <OperationHelp
       namespace="tenpaiScore.tour"

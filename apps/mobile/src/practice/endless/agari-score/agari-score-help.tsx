@@ -170,6 +170,12 @@ export function AgariScoreOperationHelp({
       title: t("scoreInput.title"),
       description: t("scoreInput.description"),
     },
+    // ヘッダーの「回答する項目」の切り替えボタン。これも地の文に置かず「?」で説明する
+    {
+      key: "answerSettings",
+      title: t("answerSettings.title"),
+      description: t("answerSettings.description"),
+    },
     {
       key: "submit",
       title: t("submit.title"),
