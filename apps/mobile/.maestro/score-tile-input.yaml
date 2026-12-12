@@ -56,6 +56,14 @@ appId: help.mahjong.score
     timeout: 10000
 - takeScreenshot: score-tile-input-answered
 # 2. 翻数と符も答える設定: ボタンで送る。隠れた側の選択を切り替えに添える
+# 盤面（全画面のモーダル）を × で閉じてから設定を開く。開いたまま設定のリンクを
+# 開くと、設定がモーダルの上にシートとして積まれ、そこから始めた盤面は iOS の
+# アクセシビリティの木が空になる（画面は描かれるが Maestro が要素を引けない）
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 10000
 - runFlow:
     file: _open-link.yaml
     env:
