@@ -18,6 +18,8 @@
  *    「消えた」と返さない）
  * 3. 上げた後に退会の受付が分かったら画像を消し、消せなければ退会の
  *    Storage の工程を未了に戻して再試行に回す（退会者の画像を公開のまま残さない）
+ * 4. 現行版の利用規約への同意の行が無ければ保存を 403 で断り、削除は通す
+ *    （取り下げる操作は同意が無くても通す）
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextResponse } from "next/server";
@@ -29,7 +31,9 @@ const {
   mockToBuffer,
   mockCreateAdminClient,
   mockWriteAsAccount,
+  mockRequireCurrentTermsAcceptance,
 } = vi.hoisted(() => ({
+  mockRequireCurrentTermsAcceptance: vi.fn(),
   mockCreateAdminClient: vi.fn(),
   mockWriteAsAccount: vi.fn(),
   mockAuthorizeApiRequest: vi.fn(),
@@ -66,6 +70,12 @@ vi.mock("@/lib/users/account-write-lock", () => ({
 
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: mockCreateAdminClient,
+}));
+
+// 同意の判定は DB を読むので差し替える。既定は同意あり（beforeEach）で、
+// 同意が無いときのテストだけ理由を返させる
+vi.mock("@/lib/legal/terms-acceptance", () => ({
+  requireCurrentTermsAcceptance: mockRequireCurrentTermsAcceptance,
 }));
 
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
@@ -161,6 +171,7 @@ beforeEach(() => {
   mockWriteAsAccount.mockImplementation(
     passThroughAccountWrite({ update: mockUpdate }).writeAsAccount,
   );
+  mockRequireCurrentTermsAcceptance.mockResolvedValue(null);
   mockToBuffer.mockResolvedValue(PROCESSED);
   mockSharp.mockReturnValue({
     rotate: () => ({
@@ -397,6 +408,29 @@ describe("POST", () => {
       expectPrivateCache(response);
     });
   });
+
+  describe("利用規約への同意の行が無いとき", () => {
+    beforeEach(() => {
+      mockRequireCurrentTermsAcceptance.mockResolvedValue({
+        error: "termsAcceptanceRequired",
+      });
+    });
+
+    it("変換も保存もせずに 403 termsAcceptanceRequired を返す", async () => {
+      const response = await POST(requestWithFile(pngFile()));
+
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({
+        error: "termsAcceptanceRequired",
+      });
+      expectPrivateCache(response);
+      expect(mockRequireCurrentTermsAcceptance).toHaveBeenCalledWith(USER_ID);
+      expect(mockSharp).not.toHaveBeenCalled();
+      expect(mockUpload).not.toHaveBeenCalled();
+      expect(mockUpdate).not.toHaveBeenCalled();
+      expect(mockRevalidateTag).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe("DELETE", () => {
@@ -492,5 +526,21 @@ describe("DELETE", () => {
 
     expect(response.status).toBe(200);
     expect(mockUpdate).toHaveBeenCalled();
+  });
+
+  it("利用規約への同意の行が無くても削除は通す", async () => {
+    // 取り下げる操作は同意が無くても通す。判定を通すと、同意の行を失った
+    // 会員が自分の画像を消せなくなる。
+    mockRequireCurrentTermsAcceptance.mockResolvedValue({
+      error: "termsAcceptanceRequired",
+    });
+
+    const response = await DELETE(request());
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ success: true });
+    expect(mockRemove).toHaveBeenCalledWith([`${USER_ID}/avatar.webp`]);
+    expect(mockUpdate).toHaveBeenCalled();
+    expect(mockRequireCurrentTermsAcceptance).not.toHaveBeenCalled();
   });
 });

@@ -6,11 +6,13 @@
  * 古い名前を出し続ける状態を作らないよう、成功時にタグを捨てることを固定する。
  * 逆に、書き込みが起きなかったとき（バリデーション失敗・DB 失敗）に捨てないことも
  * 押さえる（無関係な purge でランキングのキャッシュを空にしないため）。
+ * あわせて、現行版の利用規約への同意の行が無いアカウントには書かせないことを固定する。
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockUpdate } = vi.hoisted(() => ({
+const { mockUpdate, mockRequireCurrentTermsAcceptance } = vi.hoisted(() => ({
   mockUpdate: vi.fn(),
+  mockRequireCurrentTermsAcceptance: vi.fn(),
 }));
 
 vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
@@ -36,11 +38,16 @@ vi.mock("@/lib/users/account-write-lock", async () =>
   }),
 );
 
+// 同意の判定は DB を読むので差し替える。既定は同意あり（beforeEach）
+vi.mock("@/lib/legal/terms-acceptance", () => ({
+  requireCurrentTermsAcceptance: mockRequireCurrentTermsAcceptance,
+}));
+
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
 import { mockRevalidateTag } from "@/test/next-cache-mock";
 import { createQueryChain } from "@/test/drizzle-mock";
-import { setupAuthorized } from "@/test/auth-mocks";
+import { AUTHENTICATED_USER, setupAuthorized } from "@/test/auth-mocks";
 import { LEADERBOARD_CACHE_TAG } from "@/lib/cache-tags";
 
 import { updateProfile } from "../update-profile";
@@ -57,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   setupAuthorized();
   mockUpdate.mockReturnValue(createQueryChain(undefined));
+  mockRequireCurrentTermsAcceptance.mockResolvedValue(null);
 });
 
 describe("updateProfile", () => {
@@ -88,6 +96,21 @@ describe("updateProfile", () => {
     const result = await updateProfile(VALID_INPUT);
 
     expect(result).toEqual({ error: "updateFailed" });
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+
+  it("同意の行が無ければ書かずに termsAcceptanceRequired を返す", async () => {
+    mockRequireCurrentTermsAcceptance.mockResolvedValue({
+      error: "termsAcceptanceRequired",
+    });
+
+    const result = await updateProfile(VALID_INPUT);
+
+    expect(result).toEqual({ error: "termsAcceptanceRequired" });
+    expect(mockRequireCurrentTermsAcceptance).toHaveBeenCalledWith(
+      AUTHENTICATED_USER.id,
+    );
+    expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockRevalidateTag).not.toHaveBeenCalled();
   });
 });
