@@ -5,6 +5,7 @@ import { cleanup, act, fireEvent, screen } from "@testing-library/react";
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setSearchParams } from "@/test/navigation-mock";
+import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 
 // driver.js は実際には起動せず、「?」から渡った手順と drive() の呼び出しだけを見る
 const { driverMock, driveMock } = vi.hoisted(() => {
@@ -38,6 +39,8 @@ const { beginPracticeQuestion, peekPracticeQuota } =
   await import("@/test/begin-practice-question-mock");
 const { AgariScoreBoard } = await import("./agari-score-board");
 const { useAgariScoreStore } = await import("../_hooks/use-agari-score-store");
+const { useAgariScoreSettingsStore } =
+  await import("../_hooks/use-agari-score-settings-store");
 const { _resetPracticeQuota, usePracticeQuotaStore } =
   await import("../../_hooks/use-practice-quota");
 const { AGARI_SCORE_TOUR_ID } = await import("../_lib/tour-ids");
@@ -66,6 +69,19 @@ function reactOnClickOf(node: Element): () => void {
   return props.onClick;
 }
 
+/** 答え方（すべてオフが既定）。盤面はクエリではなく保存した設定ストアから読む */
+const ANSWER_MODE_OFF: ScorePracticeModeFlags = {
+  requireYaku: false,
+  requireHanFu: false,
+  exactHan: false,
+  requireFuForMangan: false,
+};
+
+/** 保存した答え方を設定する（指定しないものはオフ） */
+function setAnswerMode(mode: Partial<ScorePracticeModeFlags>) {
+  useAgariScoreSettingsStore.setState({ ...ANSWER_MODE_OFF, ...mode });
+}
+
 /** クエリを与えて盤面をマウントする（問題生成は effect 内なので act で包む） */
 async function visit(query: string) {
   setSearchParams(query);
@@ -83,6 +99,7 @@ describe("AgariScoreBoard", () => {
     peekPracticeQuota.mockClear();
     _resetPracticeQuota();
     useAgariScoreStore.getState().setQuestion(undefined);
+    setAnswerMode({});
   });
 
   it("無料枠を使い切っていれば問題を作らずペイウォールを出す", async () => {
@@ -437,7 +454,8 @@ describe("AgariScoreBoard", () => {
     });
 
     it("翻数と符も答える設定では盤面・各欄・回答・開示の順に照らす", async () => {
-      await visit("han_fu=1");
+      setAnswerMode({ requireHanFu: true });
+      await visit("");
 
       expect(tourIdsOf(startTour())).toEqual([
         AGARI_SCORE_TOUR_ID.board,
@@ -452,7 +470,8 @@ describe("AgariScoreBoard", () => {
     });
 
     it("役の回答を求める設定では役の欄も照らす", async () => {
-      await visit("mode=with_yaku&han_fu=1");
+      setAnswerMode({ requireYaku: true, requireHanFu: true });
+      await visit("");
 
       expect(tourIdsOf(startTour())).toEqual([
         AGARI_SCORE_TOUR_ID.board,
@@ -479,7 +498,8 @@ describe("AgariScoreBoard", () => {
     // 翻数と符の説明は出題設定で変わる。設定と違う操作を案内すると、
     // 従った人が回答できなくなる
     it("翻数と符を答える既定の設定では満貫以上を区分で答え、符が不要と案内する", async () => {
-      await visit("han_fu=1");
+      setAnswerMode({ requireHanFu: true });
+      await visit("");
 
       const descriptions = startTour().map((s) => s.popover.description);
       expect(descriptions).toContain("han.description");
@@ -487,7 +507,12 @@ describe("AgariScoreBoard", () => {
     });
 
     it("5翻以上も翻数で答え、満貫でも符を答える設定では、それに合わせて案内する", async () => {
-      await visit("han_fu=1&exact_han=1&fu_mangan=1");
+      setAnswerMode({
+        requireHanFu: true,
+        exactHan: true,
+        requireFuForMangan: true,
+      });
+      await visit("");
 
       const descriptions = startTour().map((s) => s.popover.description);
       expect(descriptions).toContain("han.descriptionExact");

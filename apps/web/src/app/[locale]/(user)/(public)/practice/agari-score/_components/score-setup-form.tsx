@@ -135,12 +135,9 @@ export function ScoreSetupForm({
 
   const handleStart = () => {
     onStart();
+    // 答え方（回答する項目）は URL に載せない。盤面は保存した設定から読む
     const queryString = buildScorePracticeQuery(
       {
-        requireYaku,
-        requireHanFu,
-        exactHan,
-        requireFuForMangan,
         measureTime,
         targetScoreRanges,
         includeParent,

@@ -22,8 +22,9 @@ import {
 } from "../../_lib/scroll-anchor";
 import {
   parseGeneratorOptionsFromParams,
-  parseModeFlagsFromParams,
+  parseMeasureTimeFromParams,
 } from "../_lib/parse-practice-params";
+import { useAgariScoreSettingsStore } from "../_hooks/use-agari-score-settings-store";
 import { QuestionDisplay } from "./question-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../../_components/tehai-pattern-notes";
@@ -51,6 +52,8 @@ import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
+import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { ProblemReportButton } from "../../_components/problem-report-button";
 
 function AgariScoreBoardInner() {
@@ -145,13 +148,32 @@ function AgariScoreBoardInner() {
     void requestQuestion();
   }, [isClient, searchParams, requestQuestion, refreshGate]);
 
-  const {
-    requireYaku,
-    requireHanFu,
-    exactHan,
-    requireFuForMangan,
-    measureTime,
-  } = parseModeFlagsFromParams(new URLSearchParams(searchParams.toString()));
+  // 答え方（役・翻数と符・その細目）は出題条件と分けて、保存した設定ストアから
+  // 読む。上のクエリの effect の依存に入れないのが要点 — 答え方の切り替えは
+  // 出題ではないので、問題を作り直さず、成績を戻さず、無料枠を消費せず、
+  // 回答時間の計測も止めない。答え方は回答欄と採点だけに効く。
+  // マウント前（SSR とハイドレーション）は既定値（すべてオフ）で描く。
+  // 保存値は localStorage から同期で載るが、サーバーの HTML と食い違わせないため
+  const savedRequireYaku = useAgariScoreSettingsStore((s) => s.requireYaku);
+  const savedRequireHanFu = useAgariScoreSettingsStore((s) => s.requireHanFu);
+  const savedExactHan = useAgariScoreSettingsStore((s) => s.exactHan);
+  const savedRequireFuForMangan = useAgariScoreSettingsStore(
+    (s) => s.requireFuForMangan,
+  );
+  // 答え合わせ中は判定したときの答え方を保ち、切り替えは次の問題から効く
+  const mode = useQuestionAnswerMode(
+    {
+      requireYaku: isClient && savedRequireYaku,
+      requireHanFu: isClient && savedRequireHanFu,
+      exactHan: isClient && savedExactHan,
+      requireFuForMangan: isClient && savedRequireFuForMangan,
+    },
+    isAnswered,
+  );
+  const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
+  const measureTime = parseMeasureTimeFromParams(
+    new URLSearchParams(searchParams.toString()),
+  );
   const autoAdvanceOnCorrect = useAutoAdvanceOnCorrect();
 
   // 回答時間の計測（Pro の拡張機能）。設定のフラグだけでなく、サーバーが
@@ -193,12 +215,7 @@ function AgariScoreBoardInner() {
   const handleSubmit = useCallback(
     (answer: UserAnswer) => {
       scrollToPracticeAnchor();
-      submitAnswer(answer, {
-        requireYaku,
-        requireHanFu,
-        exactHan,
-        requireFuForMangan,
-      });
+      submitAnswer(answer, mode);
 
       if (
         autoAdvanceOnCorrect &&
@@ -212,16 +229,7 @@ function AgariScoreBoardInner() {
         }
       }
     },
-    [
-      submitAnswer,
-      requestQuestion,
-      requireYaku,
-      requireHanFu,
-      exactHan,
-      requireFuForMangan,
-      autoAdvanceOnCorrect,
-      t,
-    ],
+    [submitAnswer, requestQuestion, mode, autoAdvanceOnCorrect, t],
   );
 
   if (isClient && generationFailed) {
@@ -341,8 +349,11 @@ function AgariScoreBoardInner() {
                 />
               </div>
             )}
+            {/* 答え方が変わったら回答欄を作り直し、入力をやり直させる。入力を
+                残すと、点数だけを問う設定（選んだ時点で送る）へ切り替えたとき、
+                選び済みの点数が送られず「回答する」も無い状態になる */}
             <ScorePracticeAnswerForm
-              key={questionSeq}
+              key={`${questionSeq}:${answerModeKey(mode)}`}
               onSubmit={handleSubmit}
               disabled={isAnswered}
               isTsumo={currentQuestion.isTsumo}
