@@ -178,7 +178,8 @@ function AgariScoreBoardInner({
         }
         contentStyle={styles.content}
         // 答え合わせの「次の問題へ」は下端の帯に固定する（内訳まで読んだ後に、
-        // 末尾まで送らずに進める）。回答中は帯を出さない — 回答は回答欄で送り、
+        // 末尾まで送らずに進める）。回答中の帯は回答欄の「回答する」が出す
+        // （`submitInFooter`。点数だけを問う設定は選べば送られるので帯を出さない）。
         // 「わからない / 終了する」は頻繁に押すものではないので本文の末尾に置く
         footer={
           isAnswered && currentQuestion !== undefined ? (
@@ -237,6 +238,7 @@ function AgariScoreBoardInner({
                     exactHan={exactHan}
                     requireFuForMangan={requireFuForMangan}
                     autoSubmit
+                    submitInFooter
                   />
                 </View>
               )}

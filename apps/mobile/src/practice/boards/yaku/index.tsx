@@ -29,7 +29,6 @@ export const yakuScreens: PracticeScreens = {
   }),
   Training: createTrainingView({
     slug: PRACTICE_SLUG.yaku,
-    hasSubmitButton: true,
     renderBoard: (args) => (
       <YakuBoard
         showFeedback={args.showFeedback}

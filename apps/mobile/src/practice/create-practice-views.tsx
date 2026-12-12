@@ -227,8 +227,6 @@ export function createChallengePlayView<TResult = never>(
 
 interface TrainingViewConfig {
   readonly slug: PracticeMenuSlug;
-  /** 盤面が自前の回答ボタンを持つか（{@link TrainingShell} の同名 prop） */
-  readonly hasSubmitButton?: boolean;
   /** 練習名の右隣に置くヘルプ（{@link TrainingShell} の同名 prop） */
   readonly help?: ReactNode;
   readonly renderBoard: (
@@ -266,7 +264,7 @@ function useNoQuotaHost(): QuotaQuestionHost | undefined {
 export function createTrainingView(
   config: TrainingViewConfig,
 ): (props: PracticeViewProps) => ReactNode {
-  const { slug, hasSubmitButton, help, renderBoard, generateQuestion } = config;
+  const { slug, help, renderBoard, generateQuestion } = config;
   const { namespace, mistakeLimit, timeLimit, kind } =
     challengeViewSettings(slug);
   // 回数制限の対象かはスラッグで決まる（生成時に固定。フックの呼び順が毎レンダー同じ）
@@ -353,7 +351,6 @@ export function createTrainingView(
         isRevealed={session.isRevealed}
         isHolding={session.isHolding}
         onProceed={session.proceed}
-        hasSubmitButton={hasSubmitButton}
         help={help}
         examStart={
           kind === "exam" && offersRealExam ? (
