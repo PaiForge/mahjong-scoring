@@ -35,6 +35,7 @@ export function ResultTableLayout({
   hanDisplay,
   onOpenYakuList,
   onOpenScoreTable,
+  notes,
 }: ResultLayoutProps) {
   const t = useTranslations("agariScore");
   const tScoreTable = useTranslations("scoreTable");
@@ -64,6 +65,7 @@ export function ResultTableLayout({
     // 表の箱・見出し・列幅の約束は ResultTableFrame（役なしのマスの表と共有）
     <ResultTableFrame
       embedded={embedded}
+      notes={notes}
       footer={
         breakdownSections.length > 0 ? (
           <BreakdownPanel

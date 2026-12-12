@@ -45,6 +45,7 @@ export function ResultListLayout({
   scoreTableFocus,
   onOpenYakuList,
   onOpenScoreTable,
+  notes,
 }: ResultLayoutProps) {
   const t = useTranslations("agariScore");
 
@@ -150,6 +151,13 @@ export function ResultListLayout({
         answer={<ResultListAnswerValue cell={rows.score.answer} />}
         correct={<ResultListCorrectValue value={rows.score.correct} emphasis />}
       />
+      {/* 手牌パターンの注意書き。行と同じ左右の余白で、行の間の線の下に置く。
+          何も描かない問題では線ごと消える */}
+      {notes !== undefined && (
+        <div className="px-4 empty:hidden has-[[aria-expanded=true]]:pb-4">
+          {notes}
+        </div>
+      )}
     </ResultList>
   );
 }

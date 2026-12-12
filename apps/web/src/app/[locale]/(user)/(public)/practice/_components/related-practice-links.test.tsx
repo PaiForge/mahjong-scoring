@@ -59,7 +59,7 @@ describe("関連問題の導線", () => {
     const links = practiceLinks(container);
     expect(links.length).toBeGreaterThan(1);
     expect(
-      screen.getByRole("link", { name: "この手の待ちをまとめて解く" }),
+      screen.getByRole("link", { name: /この手の待ちをまとめて解く/ }),
     ).toBeDefined();
     for (const link of links) {
       const url = new URL(link.href);
@@ -90,7 +90,7 @@ describe("関連問題の導線", () => {
       </NextIntlClientProvider>,
     );
     fireEvent.click(screen.getByRole("button"));
-    expect(screen.getByText("Try a different winning tile")).toBeDefined();
+    expect(screen.getByText("Solve next")).toBeDefined();
     expect(
       practiceLinks(container).every((link) =>
         new URL(link.href).pathname.startsWith("/en/practice/"),

@@ -28,6 +28,11 @@ interface ResultTableFrameProps {
    */
   readonly footer?: ReactNode;
   /**
+   * `footer` のさらに下、区切り線を挟んで同じ面に置くもの（手牌パターンの注意書き）。
+   * 何も描かない問題では区切り線ごと消える（`empty:hidden`）
+   */
+  readonly notes?: ReactNode;
+  /**
    * 既に白い枠を持つ面の中に置くか（聴牌形の点数計算のタブパネル）。
    * 真なら表自身の枠と内側の余白を外す（白い枠の入れ子にしない）
    */
@@ -99,6 +104,7 @@ const CORRECT_COLUMN_CLASSES = [
 export function ResultTableFrame({
   children,
   footer,
+  notes,
   embedded = false,
 }: ResultTableFrameProps) {
   const t = useTranslations("agariScore");
@@ -134,6 +140,9 @@ export function ResultTableFrame({
       </table>
       {footer !== undefined && (
         <div className="mt-3 border-t border-surface-200">{footer}</div>
+      )}
+      {notes !== undefined && (
+        <div className="border-t border-surface-200 empty:hidden">{notes}</div>
       )}
     </div>
   );

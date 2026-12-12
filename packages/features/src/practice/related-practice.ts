@@ -83,6 +83,8 @@ export interface RelatedAgariPractice {
 export interface RelatedPractice {
   readonly agari: readonly RelatedAgariPractice[];
   readonly tenpaiHref?: string;
+  /** `tenpaiHref` の出題（カードに聴牌形の手牌と待ちを描くため。正解は描かない） */
+  readonly tenpaiQuestion?: TenpaiScoreQuestion;
 }
 
 function agariLinks(
@@ -134,6 +136,7 @@ export function relatedPracticeFromAgari(
   return {
     agari: agariLinks(alternatives),
     tenpaiHref: relatedPracticeHref(request),
+    tenpaiQuestion: built.value,
   };
 }
 

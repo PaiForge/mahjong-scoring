@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
 import { useYakuOrder } from "@/app/_hooks/use-yaku-order-store";
@@ -47,7 +48,15 @@ export function ResultDisplay({
   exactHan = false,
   requireFuForMangan = false,
   embedded = false,
-}: ResultDisplayProps) {
+  notes,
+}: ResultDisplayProps & {
+  /**
+   * 答え合わせの面の末尾（内訳の入口の下）に区切り線を挟んで置くもの。手牌パターンの
+   * 注意書き（`AgariTehaiPatternNotes` を `flush` で）を渡す。面の外に置くと、表の
+   * 面から外れた地の文に見えて目に留まらない
+   */
+  readonly notes?: ReactNode;
+}) {
   const t = useTranslations("agariScore");
   const tScoreTable = useTranslations("scoreTable");
   const { answer } = question;
@@ -110,6 +119,7 @@ export function ResultDisplay({
         scoreTableFocus={scoreTableFocus}
         onOpenYakuList={openYakuList}
         onOpenScoreTable={scoreTable.open}
+        notes={notes}
       />
 
       <ScoreTableModal

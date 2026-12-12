@@ -268,8 +268,12 @@ export function TenpaiScoreResult({
       </div>
 
       {/* 待ちによって役の有無・ロンの可否が割れる形だけ、注意書きの入口を添える
-          （既定では閉じている。開くとどの待ちで割れるかが牌で出る） */}
-      <TenpaiTehaiPatternNotes question={question} />
+          （既定では閉じている。開くとどの待ちで割れるかが牌で出る）。注意書きは
+          手全体のものなので、待ちごとのタブのパネルには入れず、同じ枠の面に
+          入れて置く（和了形では答え合わせの面の末尾）。当たらない問題では面ごと消える */}
+      <div className="rounded-panel border border-panel bg-white px-4 empty:hidden has-[[aria-expanded=true]]:pb-4">
+        <TenpaiTehaiPatternNotes question={question} flush />
+      </div>
 
       <Button size="lg" fullWidth onClick={onNext}>
         {tScore("result.next")}

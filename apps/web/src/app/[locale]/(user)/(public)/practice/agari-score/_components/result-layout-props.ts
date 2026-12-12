@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { FuDetail, ScoreQuestion } from "@mahjong-scoring/core";
 import type { ScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import type { ScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
@@ -38,4 +39,6 @@ export interface ResultLayoutProps {
   readonly onOpenYakuList: (yakuName?: string) => void;
   /** 点数表の全体を開く。`highlight` が真なら正解のセルをハイライトする */
   readonly onOpenScoreTable: (highlight: boolean) => void;
+  /** 面の末尾、内訳の入口の下に区切って置くもの（`ResultDisplay` の `notes`） */
+  readonly notes?: ReactNode;
 }
