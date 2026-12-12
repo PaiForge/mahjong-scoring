@@ -61,13 +61,14 @@ describe("HomeAnnouncements", () => {
     expect(container.textContent).not.toContain("language.japaneseOnly");
   });
 
-  it("日本語で 0 件なら見出しと「ありません」を出す", async () => {
+  it("日本語で 0 件なら節ごと出さない", async () => {
     mockPaginated.mockResolvedValue([]);
 
-    const { getByText } = render(await HomeAnnouncements({ locale: "ja" }));
+    const { container } = render(
+      (await HomeAnnouncements({ locale: "ja" })) ?? <></>,
+    );
 
-    expect(getByText("pageTitle")).toBeTruthy();
-    expect(getByText("empty")).toBeTruthy();
+    expect(container.innerHTML).toBe("");
   });
 
   it("英語はその言語で公開した行だけを引き、日本語の行を混ぜない", async () => {

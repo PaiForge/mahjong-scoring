@@ -41,12 +41,15 @@ function fetchHomeAnnouncements(locale: SupportedLocale) {
  *
  * 細枠と淡い区切りで更新をまとめ、日付とタイトルを読みやすく並べる。
  *
+ * 0 件なら言語を問わず節ごと出さない — 出せる情報が無いのに見出しと
+ * 「ありません」の案内で場所だけを取る（0 件の案内は一覧の画面 `/announcements`
+ * が出す。アプリのホームも同じ）。
+ *
  * 言語ごとの出し方（{@link fetchHomeAnnouncements}）:
  *
- * - 日本語: 従来どおり。0 件なら見出しの下に「お知らせはありません」を出す
- * - 日本語以外: その言語の行だけを載せる。0 件なら節ごと出さない —
- *   英訳はまだ少なく、空の節と「ありません」が常に並ぶと、英語の利用者には
- *   出せる情報が無いのに場所だけを取る。「すべて見る」の行き先（`/announcements`）は
+ * - 日本語: fallback 付きのクエリで引き、同じ言語の一覧・詳細へ張る
+ * - 日本語以外: その言語の行だけを載せる（英訳はまだ少なく、英訳が無ければ
+ *   節ごと消える）。「すべて見る」の行き先（`/announcements`）は
  *   英語で未公開なので、日本語の一覧へ素の `<a hrefLang="ja">` で張り、
  *   「日本語のみ」の印を添える（英語の存在しない URL を作らず、クライアント遷移で
  *   英語の文書に日本語の本文を載せない）。各行の詳細（`/announcements/<slug>`）も
@@ -60,7 +63,7 @@ export async function HomeAnnouncements({ locale }: HomeAnnouncementsProps) {
     fetchHomeAnnouncements(locale),
   ]);
 
-  if (announcements.length === 0 && locale !== DEFAULT_LOCALE) {
+  if (announcements.length === 0) {
     return undefined;
   }
 
@@ -80,30 +83,24 @@ export async function HomeAnnouncements({ locale }: HomeAnnouncementsProps) {
     <div className="space-y-4">
       <SectionTitle>{t("pageTitle")}</SectionTitle>
 
-      {announcements.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
-        <div className="space-y-4">
-          <AnnouncementTextList
-            announcements={announcements}
-            locale={locale}
-            pinnedLabel={t("pinned")}
-            detailLink={detailLink}
-          />
-          <div className="text-right">
-            <LocaleNavLink
-              navTarget={viewAll}
-              linkKind="plain"
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-foreground ${FOCUS_RING_CLASSES}`}
-            >
-              {linkLabel(t("viewAll"), viewAll, japaneseOnlyLabel)}
-              <span aria-hidden="true">
-                <ChevronRightIcon />
-              </span>
-            </LocaleNavLink>
-          </div>
-        </div>
-      )}
+      <AnnouncementTextList
+        announcements={announcements}
+        locale={locale}
+        pinnedLabel={t("pinned")}
+        detailLink={detailLink}
+      />
+      <div className="text-right">
+        <LocaleNavLink
+          navTarget={viewAll}
+          linkKind="plain"
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-foreground ${FOCUS_RING_CLASSES}`}
+        >
+          {linkLabel(t("viewAll"), viewAll, japaneseOnlyLabel)}
+          <span aria-hidden="true">
+            <ChevronRightIcon />
+          </span>
+        </LocaleNavLink>
+      </div>
     </div>
   );
 }
