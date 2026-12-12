@@ -18,9 +18,16 @@ interface HighScoreTableProps {
   readonly hiddenCells: Readonly<Record<string, boolean>>;
   /** ハイライト対象の区分キー（HIGH_SCORES の nameKey）。未指定ならハイライトなし */
   readonly highlightKey: string | undefined;
-  readonly highlightRef: RefObject<HTMLTableCellElement | null>;
+  /** ハイライト対象の行に付ける ref（スクロールの的）。省略時は付けない */
+  readonly highlightRef?: RefObject<HTMLTableCellElement | null>;
   /** セルタップでのぼかし切り替え。省略時はセルを非インタラクティブにする */
   readonly onToggleCell: ((id: string) => void) | undefined;
+  /**
+   * 出す区分の行（HIGH_SCORES の nameKey。答え合わせの抜粋）。省略時は全行
+   */
+  readonly rowKeys?: readonly string[];
+  /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
+  readonly frame?: "panel" | "none";
 }
 
 /**
@@ -39,12 +46,19 @@ export function HighScoreTable({
   highlightKey,
   highlightRef,
   onToggleCell,
+  rowKeys,
+  frame,
 }: HighScoreTableProps) {
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
+  const items =
+    rowKeys === undefined
+      ? HIGH_SCORES
+      : HIGH_SCORES.filter((item) => rowKeys.includes(item.nameKey));
 
   return (
     <DataTable
+      frame={frame}
       header={
         <>
           <DataTableHeaderCell align="left">{t("name")}</DataTableHeaderCell>
@@ -56,7 +70,7 @@ export function HighScoreTable({
         </>
       }
     >
-      {HIGH_SCORES.map((item) => {
+      {items.map((item) => {
         const cellId = highScoreCellId(activeTab, winType, item.nameKey);
         const isHidden = !!hiddenCells[cellId];
         const isHighlighted = item.nameKey === highlightKey;

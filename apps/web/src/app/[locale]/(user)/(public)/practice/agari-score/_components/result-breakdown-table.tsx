@@ -42,6 +42,12 @@ interface ResultBreakdownTableProps {
    * 無いため文字のまま
    */
   readonly onOpenYakuList?: (cheatsheetYakuName: string) => void;
+  /**
+   * 合計の行を出す条件（既定 `always`）。`whenRounded` は符の切り上げが
+   * あるときだけ合計と「切り上げ後」を据える — 押した行のすぐ下に開く置き方
+   * （スマホ幅）では、合計は行の正解の値と同じになるので出さない
+   */
+  readonly totals?: "always" | "whenRounded";
 }
 
 /**
@@ -64,6 +70,7 @@ export function ResultBreakdownTable({
   roundedTotal,
   onOpenScoreTable,
   onOpenYakuList,
+  totals = "always",
 }: ResultBreakdownTableProps) {
   const t = useTranslations("agariScore");
   const tChallenge = useTranslations("challenge");
@@ -103,10 +110,14 @@ export function ResultBreakdownTable({
         label: itemLabel(detail.name, detail.label ?? detail.name),
         value: withSuffix(detail.value),
       }))}
-      total={{
-        label: t("result.details.total"),
-        value: isRounded ? withSuffix(total) : answerValue(total),
-      }}
+      total={
+        totals === "always" || isRounded
+          ? {
+              label: t("result.details.total"),
+              value: isRounded ? withSuffix(total) : answerValue(total),
+            }
+          : undefined
+      }
       conclusion={
         isRounded
           ? {

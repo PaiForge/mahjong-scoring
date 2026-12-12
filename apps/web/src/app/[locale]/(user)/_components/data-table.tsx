@@ -107,7 +107,20 @@ interface DataTableProps {
   readonly children: ReactNode;
   /** `<table>` に足すクラス（既定の text-align を変える場合など） */
   readonly tableClassName?: string;
+  /**
+   * 表の外枠（既定 `panel`）。`none` は枠と角丸を持たない — 既に枠を持つ面の
+   * 中に幅いっぱいで置くとき（答え合わせの点数の行の下に開く点数表の抜粋）
+   */
+  readonly frame?: DataTableFrame;
 }
+
+/** データテーブルの外枠 */
+type DataTableFrame = "panel" | "none";
+
+const DATA_TABLE_FRAME_CLASS: Readonly<Record<DataTableFrame, string>> = {
+  panel: "rounded-panel border border-panel",
+  none: "",
+};
 
 /**
  * データテーブルの外枠
@@ -134,13 +147,14 @@ export function DataTable({
   header,
   children,
   tableClassName,
+  frame = "panel",
 }: DataTableProps) {
   const className = ["w-full", tableClassName, "text-sm"]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className="overflow-x-auto rounded-panel border border-panel">
+    <div className={`overflow-x-auto ${DATA_TABLE_FRAME_CLASS[frame]}`}>
       <table className={className}>
         <thead>
           <tr className="border-b border-panel bg-surface-50">{header}</tr>

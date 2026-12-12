@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
-import type { Role, RoleScore, WinType } from "@mahjong-scoring/core";
+import type { Fu, Role, RoleScore, WinType } from "@mahjong-scoring/core";
 import {
   DataTable,
   DataTableHeaderCell,
@@ -31,9 +31,14 @@ interface NormalScoreTableProps {
   readonly hiddenCells: Readonly<Record<string, boolean>>;
   /** ハイライト対象セル（翻の列 × 符の行）。未指定ならハイライトなし */
   readonly highlight: NormalCellHighlight | undefined;
-  readonly highlightRef: RefObject<HTMLTableCellElement | null>;
+  /** ハイライト対象セルに付ける ref（スクロールの的）。省略時は付けない */
+  readonly highlightRef?: RefObject<HTMLTableCellElement | null>;
   /** セルタップでのぼかし切り替え。省略時はセルを非インタラクティブにする */
   readonly onToggleCell: ((id: string) => void) | undefined;
+  /** 出す符の行（答え合わせの抜粋）。省略時は全行（{@link FU_ROWS}） */
+  readonly fuRows?: readonly Fu[];
+  /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
+  readonly frame?: "panel" | "none";
 }
 
 /**
@@ -85,12 +90,15 @@ export function NormalScoreTable({
   highlight,
   highlightRef,
   onToggleCell,
+  fuRows = FU_ROWS,
+  frame,
 }: NormalScoreTableProps) {
   const t = useTranslations("scoreTable");
 
   return (
     <DataTable
       tableClassName="table-fixed text-center"
+      frame={frame}
       header={
         <>
           <DataTableHeaderCell
@@ -117,7 +125,7 @@ export function NormalScoreTable({
         </>
       }
     >
-      {FU_ROWS.map((fu) => {
+      {fuRows.map((fu) => {
         const isFrequent = FREQUENT_FU.has(fu);
         const isFuHighlighted = highlight?.fu === fu;
 
