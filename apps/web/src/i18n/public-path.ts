@@ -148,6 +148,14 @@ const METADATA_ROUTE_PATHS: ReadonlySet<string> = new Set([
 const PUBLIC_ASSET_PATHS: ReadonlySet<string> = new Set([
   // Google Search Console の所有権確認ファイル
   "/google9cbea86c89b56a83.html",
+  // アプリの広告枠を売ってよい事業者の一覧（IAB の app-ads.txt）。App Store の
+  // 掲載ページがこのサイトを開発元の URL にしているので、広告の買い手側の
+  // クローラー（Google の AdsBot 等）が毎日ここを取りに来る。アプリは広告を
+  // 出していないので、中身は「許可した事業者は居ない」を表す仕様の placeholder
+  // 1 行だけ。ファイルが無い（404）と「申告なし」になり、他人がこのアプリの
+  // 広告枠を名乗って売るのを買い手が見分けられない。アプリに広告を入れるときは、
+  // 広告事業者が指定する行に置き換える
+  "/app-ads.txt",
 ]);
 
 /** `public/` 配下のディレクトリ（中身ごと i18n の外） */

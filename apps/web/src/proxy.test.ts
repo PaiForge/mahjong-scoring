@@ -569,6 +569,7 @@ describe("ロケール化しないパスはセッション更新だけで通す"
     ["/robots.txt"],
     ["/sitemap.xml"],
     ["/google9cbea86c89b56a83.html"],
+    ["/app-ads.txt"],
   ])("%s", async (path) => {
     supabase.cookiesToSet = [
       { name: "sb-access-token", value: "new", options: { path: "/" } },
