@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type { HaiKindId, MachiSelectionJudgement } from "@mahjong-scoring/core";
 
-import { Button } from "../../../components/button";
+import { useFooterAction } from "../../../components/footer-action";
 import { colors } from "../../../lib/theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { MachiPicker } from "./machi-picker";
@@ -12,7 +12,9 @@ import { MachiPicker } from "./machi-picker";
  * 待ち牌の段階
  *
  * 回答すると正誤を見せたまま同じ段階に留まり、「点数計算へ進む」で次へ。
- * 判定も進むも盤面の先頭へ戻してから行う。
+ * 判定も進むも盤面の先頭へ戻してから行う。「待ちを回答する」「点数計算へ進む」は
+ * 画面の下端の帯に同じ位置で入れ替わる（`useFooterAction`）。選んだ数はボタンの
+ * 上に添え、判定後も行の高さを残す（帯の丈を変えない）。
  */
 export function MachiPhase({
   selectedMachi,
@@ -38,6 +40,22 @@ export function MachiPhase({
     scrollToTop();
     onProceed();
   };
+  useFooterAction(
+    machiJudgement
+      ? {
+          label: t("machi.proceed"),
+          onPress: handleProceed,
+          note: "",
+          testID: "machi-proceed",
+        }
+      : {
+          label: t("machi.submit"),
+          onPress: handleSubmit,
+          disabled: selectedMachi.length === 0,
+          note: t("machi.selectedCount", { count: selectedMachi.length }),
+          testID: "machi-submit",
+        },
+  );
   return (
     <View style={styles.stage}>
       <QuestionPrompt
@@ -68,29 +86,6 @@ export function MachiPhase({
         onToggle={onToggle}
         judgement={machiJudgement}
       />
-
-      {/* 選択数の行は判定後も高さを残す（消すとボタンが上へずれる） */}
-      <View style={styles.submitBlock}>
-        <Text style={styles.note}>
-          {machiJudgement
-            ? ""
-            : t("machi.selectedCount", { count: selectedMachi.length })}
-        </Text>
-        {machiJudgement ? (
-          <Button size="lg" fullWidth onPress={handleProceed}>
-            {t("machi.proceed")}
-          </Button>
-        ) : (
-          <Button
-            size="lg"
-            fullWidth
-            onPress={handleSubmit}
-            disabled={selectedMachi.length === 0}
-          >
-            {t("machi.submit")}
-          </Button>
-        )}
-      </View>
     </View>
   );
 }
@@ -103,15 +98,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 14,
     fontWeight: "700",
-  },
-  submitBlock: {
-    gap: 8,
-  },
-  note: {
-    minHeight: 16,
-    textAlign: "center",
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.surface500,
   },
 });

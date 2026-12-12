@@ -5,6 +5,7 @@ import { useScorePracticeAnswerForm } from "@mahjong-scoring/features/practice/s
 import { resolveKoTsumoInput } from "@mahjong-scoring/features/settings/ko-tsumo-input";
 
 import { Button } from "../../../components/button";
+import { useFooterAction } from "../../../components/footer-action";
 import {
   useRuleSettingsStore,
   useAllowDoubleYakuman,
@@ -24,6 +25,11 @@ import { YakuLabelRow, YakuSelect } from "./yaku-select";
  *
  * props の意味と振る舞い（判定モード・符の欄を残す理由・役なし・読み込んで
  * おく回答）は features の {@link ScorePracticeAnswerFormProps}。
+ *
+ * `submitInFooter` を渡すと、送信ボタンを欄の直下ではなく画面の下端の帯に出す
+ * （`useFooterAction`。その画面の回答を送るボタンのとき。帯の規則は
+ * `FooterAction` の TSDoc）。聴牌形のマスに「当てはめる」ような、欄 1 つに
+ * 添える操作は欄の直下のまま。
  */
 export function ScorePracticeAnswerForm({
   onSubmit,
@@ -39,7 +45,11 @@ export function ScorePracticeAnswerForm({
   reserveYakuRow = false,
   noYaku,
   prefill,
-}: ScorePracticeAnswerFormProps) {
+  submitInFooter = false,
+}: ScorePracticeAnswerFormProps & {
+  /** 送信ボタンを画面の下端の帯に出す（欄の直下に描かない） */
+  readonly submitInFooter?: boolean;
+}) {
   const t = useTranslations("agariScore");
   const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
   // ダブル役満を採用したルールでは、翻数・点数の選択肢にダブル役満を足す
@@ -63,6 +73,20 @@ export function ScorePracticeAnswerForm({
     autoSubmit: submitsOnSelect,
     prefill,
   });
+
+  const label = submitLabel ?? t("form.buttons.answer");
+  const submitDisabled = disabled || !form.isComplete;
+  // 選択即送信なら出さない（選んだ時点で送られる）
+  useFooterAction(
+    submitInFooter && form.showsSubmitButton
+      ? {
+          label,
+          onPress: form.submit,
+          disabled: submitDisabled,
+          testID: "score-answer-submit",
+        }
+      : undefined,
+  );
 
   // 「役なし」はロンにしか無い回答なので、渡されたときだけ「役」の行の右端に置く
   const noYakuButton = noYaku && (
@@ -113,14 +137,14 @@ export function ScorePracticeAnswerForm({
       />
 
       {/* 選択即送信なら出さない（選んだ時点で送られる） */}
-      {form.showsSubmitButton && (
+      {form.showsSubmitButton && !submitInFooter && (
         <Button
           onPress={form.submit}
           size="lg"
           fullWidth
-          disabled={disabled || !form.isComplete}
+          disabled={submitDisabled}
         >
-          {submitLabel ?? t("form.buttons.answer")}
+          {label}
         </Button>
       )}
     </View>

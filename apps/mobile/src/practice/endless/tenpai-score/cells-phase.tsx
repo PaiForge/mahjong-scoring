@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type {
   MachiCellAnswer,
@@ -13,7 +13,7 @@ import {
 } from "@mahjong-scoring/features/practice/tenpai-score/cells-phase";
 import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 
-import { Button } from "../../../components/button";
+import { useFooterAction } from "../../../components/footer-action";
 import { colors, radius } from "../../../lib/theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { ScorePracticeAnswerForm } from "../agari-score/score-practice-answer-form";
@@ -25,6 +25,9 @@ import { WaitCellGrid } from "./wait-cell-grid";
  *
  * 当てはめると表の塊が組み変わり、回答欄も入れ替わる。押した位置に
  * 留まると表もボタンも画面外になるので、盤面の先頭へ戻す。
+ *
+ * 1 問の答えを送る「回答する」は画面の下端の帯に出す（`useFooterAction`）。
+ * 選んだマスへの「当てはめる」は回答欄 1 つに添える操作なので、欄の直下のまま。
  */
 export function CellsPhase({
   question,
@@ -72,6 +75,22 @@ export function CellsPhase({
     scrollToTop();
     onSubmit();
   };
+
+  // 「回答する」はマスを選んでいる間も押させない（入力の途中で古い回答のまま
+  // 答え合わせに進まないため）。押せない理由をボタンの上に添える（押せるときも
+  // 行の高さを残し、帯の丈を変えない）
+  useFooterAction({
+    label: t("cells.submit"),
+    onPress: handleSubmit,
+    disabled: remaining > 0 || isSelecting,
+    note:
+      remaining > 0
+        ? t("cells.remaining", { count: remaining })
+        : isSelecting
+          ? t("cells.selecting")
+          : "",
+    testID: "cells-submit",
+  });
 
   return (
     <View style={styles.stage}>
@@ -123,26 +142,6 @@ export function CellsPhase({
           </View>
         );
       })}
-
-      {/* 「回答する」はマスを選んでいる間も押させない（入力の途中で古い
-          回答のまま答え合わせに進まないため）。押せない理由を注記で言う */}
-      <View style={styles.submitBlock}>
-        {(isSelecting || remaining > 0) && (
-          <Text style={styles.note}>
-            {remaining > 0
-              ? t("cells.remaining", { count: remaining })
-              : t("cells.selecting")}
-          </Text>
-        )}
-        <Button
-          size="lg"
-          fullWidth
-          onPress={handleSubmit}
-          disabled={remaining > 0 || isSelecting}
-        >
-          {t("cells.submit")}
-        </Button>
-      </View>
     </View>
   );
 }
@@ -150,16 +149,6 @@ export function CellsPhase({
 const styles = StyleSheet.create({
   stage: {
     gap: 16,
-  },
-  submitBlock: {
-    gap: 8,
-  },
-  note: {
-    minHeight: 16,
-    textAlign: "center",
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.surface500,
   },
   formPanel: {
     borderRadius: radius.lg,

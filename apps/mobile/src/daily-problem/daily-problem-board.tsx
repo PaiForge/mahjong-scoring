@@ -378,6 +378,7 @@ function DailyProblemBoard({
                 isOya={isOya(question.jikaze)}
                 {...mode}
                 autoSubmit
+                submitInFooter
               />
             </View>
           )}
