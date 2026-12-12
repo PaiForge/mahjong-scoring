@@ -541,3 +541,25 @@ END;
 $$;
 
 REVOKE ALL ON TABLE public.app_usage FROM anon, authenticated;
+
+-- =============================================================================
+-- terms_acceptances
+-- =============================================================================
+-- 利用規約への同意の記録（1 行 = 1 会員 × 1 つの版）。サーバーだけが読み書きする
+-- （rls_policies.sql 参照）。退会はソフトデリートで CASCADE しないので、退会の工程
+-- （delete-account.ts）が明示的に消す。auth.users を物理削除したときだけ CASCADE で消える。
+
+-- FK constraint: terms_acceptances.user_id → auth.users(id) ON DELETE CASCADE
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'terms_acceptances_user_id_fkey'
+  ) THEN
+    ALTER TABLE public.terms_acceptances
+      ADD CONSTRAINT terms_acceptances_user_id_fkey
+      FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON TABLE public.terms_acceptances FROM anon, authenticated;
