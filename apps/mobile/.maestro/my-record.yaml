@@ -37,10 +37,10 @@ appId: help.mahjong.score
     visible: "先月比.*"
     timeout: 15000
 - takeScreenshot: my-record-this-month
-- scrollUntilVisible:
-    element:
-      id: "my-record-try"
-    direction: DOWN
+# 「◯◯にチャレンジ」は下端の帯に固定されていて、送らずに見える
+- assertVisible:
+    id: "my-record-try"
+- scroll
 - takeScreenshot: my-record-bottom
 - runFlow:
     file: _open-link.yaml
