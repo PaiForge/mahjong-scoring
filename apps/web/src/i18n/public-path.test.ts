@@ -104,6 +104,7 @@ describe("localizedHref", () => {
       "/apple-icon.png",
       "/tiles/Man1.webp",
       "/google9cbea86c89b56a83.html",
+      "/app-ads.txt",
       "https://example.com/practice",
       "//example.com/practice",
       "mailto:info@example.com",

@@ -1,0 +1,3 @@
+# This app does not sell advertising inventory.
+# No seller or reseller is authorized to sell ads in it.
+placeholder.example.com, placeholder, DIRECT, placeholder
