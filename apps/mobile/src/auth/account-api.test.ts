@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MOBILE_USERNAME_API_PATH } from "@mahjong-scoring/features/account/mobile-api";
 
 import { jsonResponse } from "../test/api-client-mock";
 
@@ -44,6 +45,28 @@ describe("アカウントの API の失敗", () => {
     );
     expect(await registerUsername({ username: "alice" })).toEqual({
       error: "username_taken",
+    });
+  });
+});
+
+describe("registerUsername の本文", () => {
+  it("画面に出した利用規約の版を termsVersion として本文に載せて送る", async () => {
+    mocks.callMobileApi.mockResolvedValue(jsonResponse(200, {}));
+    expect(
+      await registerUsername({ username: "alice", termsVersion: "2026-12-12" }),
+    ).toEqual({ success: true });
+    expect(mocks.callMobileApi).toHaveBeenCalledWith(MOBILE_USERNAME_API_PATH, {
+      method: "POST",
+      body: { username: "alice", termsVersion: "2026-12-12" },
+    });
+  });
+
+  it("版を読めていないときは termsVersion を本文に載せない（サーバーが deemed として記録する）", async () => {
+    mocks.callMobileApi.mockResolvedValue(jsonResponse(200, {}));
+    await registerUsername({ username: "alice" });
+    expect(mocks.callMobileApi).toHaveBeenCalledWith(MOBILE_USERNAME_API_PATH, {
+      method: "POST",
+      body: { username: "alice" },
     });
   });
 });
