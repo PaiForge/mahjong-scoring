@@ -163,7 +163,7 @@ export default function SetupUsernameScreen() {
           {t("appPublicNotice")}
         </Text>
         <View style={styles.terms}>
-          <Text style={styles.notice}>{t("termsNotice")}</Text>
+          <Text style={styles.termsNotice}>{t("termsNotice")}</Text>
           <View style={styles.termsLink}>
             <TextLink
               onPress={() =>
@@ -235,6 +235,12 @@ const styles = StyleSheet.create({
   },
   terms: {
     gap: 4,
+  },
+  // 禁止事項と違反時の対応を伝える本文なので、補足（notice の 14pt）ではなく本文の大きさで出す
+  termsNotice: {
+    fontSize: 15,
+    lineHeight: 23,
+    color: colors.surface700,
   },
   // 文字リンクの左右の余白（当たり判定）を打ち消し、説明文と左端を揃える
   termsLink: {
