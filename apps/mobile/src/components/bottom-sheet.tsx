@@ -2,6 +2,7 @@ import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
 import type { ReactNode } from "react";
 import {
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -9,6 +10,7 @@ import {
 } from "react-native";
 
 import { colors } from "../lib/theme";
+import { SymbolIcon } from "./icons/symbol-icon";
 
 /**
  * 高い方のシートの高さ（画面の割合）
@@ -17,6 +19,9 @@ import { colors } from "../lib/theme";
  * 上に元の画面を少し残し、シート（一時的に重ねたもの）だと分かるようにする
  */
 const TALL_HEIGHT_RATIO = 0.85;
+
+/** 見出しの右の × の丸の径 */
+const CLOSE_SIZE = 30;
 
 /**
  * シートの高さ
@@ -35,6 +40,16 @@ interface BottomSheetProps {
   readonly onClose: () => void;
   /** 上端の見出し。省略すると出さない */
   readonly title?: string;
+  /**
+   * 見出しの右に × を出すときの読み上げ名。省略すると × を出さない
+   *
+   * 読んで閉じるだけのシート（説明）に渡す。閉じる操作を下端の全幅の
+   * ボタンにすると、本文より目立つ面が「閉じる」になる（シートは引き下げ・
+   * 背景のタップでも閉じるので、ボタンは押されることの少ない出口）。× は
+   * 用語・お知らせのシート（`SheetScreen`）と同じ、OS のシートで見慣れた位置。
+   * 選ばせるシート（選択欄）は選んだ時点で閉じるので渡さない
+   */
+  readonly closeLabel?: string;
   /** シートの高さ。既定は中身の高さ */
   readonly size?: BottomSheetSize;
   readonly children: ReactNode;
@@ -90,6 +105,7 @@ export function BottomSheet({
   isOpen,
   onClose,
   title,
+  closeLabel,
   size = "content",
   children,
 }: BottomSheetProps) {
@@ -125,7 +141,40 @@ export function BottomSheet({
                 : styles.fill,
           ]}
         >
-          {title !== undefined && <Text style={styles.title}>{title}</Text>}
+          {(title !== undefined || closeLabel !== undefined) && (
+            <View style={styles.heading}>
+              {title !== undefined && (
+                <Text
+                  accessibilityRole="header"
+                  style={[
+                    styles.title,
+                    closeLabel !== undefined && styles.titleBesideClose,
+                  ]}
+                >
+                  {title}
+                </Text>
+              )}
+              {closeLabel !== undefined && (
+                <Pressable
+                  testID="bottom-sheet-close"
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel={closeLabel}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.close,
+                    pressed && styles.closePressed,
+                  ]}
+                >
+                  <SymbolIcon
+                    name="close"
+                    size={14}
+                    color={colors.surface500}
+                  />
+                </Pressable>
+              )}
+            </View>
+          )}
           <View style={size === "content" ? styles.content : styles.fill}>
             {children}
           </View>
@@ -147,11 +196,34 @@ const styles = StyleSheet.create({
   content: {
     flexShrink: 1,
   },
+  /** 見出しの行。見出しは中央、× は右端に重ねる（見出しを中央からずらさない） */
+  heading: {
+    minHeight: CLOSE_SIZE,
+    justifyContent: "center",
+  },
   title: {
     fontSize: 17,
     fontWeight: "700",
     color: colors.foreground,
     textAlign: "center",
+  },
+  /** × と重ならないよう、左右を × の幅ぶん空ける（中央は保つ） */
+  titleBesideClose: {
+    paddingHorizontal: CLOSE_SIZE + 8,
+  },
+  /** 淡い丸に細い ×。本文より目立たせない（iOS の標準のシートの閉じると同じ形） */
+  close: {
+    position: "absolute",
+    right: 0,
+    width: CLOSE_SIZE,
+    height: CLOSE_SIZE,
+    borderRadius: CLOSE_SIZE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surface100,
+  },
+  closePressed: {
+    backgroundColor: colors.surface200,
   },
   fill: {
     flex: 1,
