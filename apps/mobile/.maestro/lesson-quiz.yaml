@@ -29,6 +29,9 @@ appId: help.mahjong.score
 - tapOn:
     id: "choice-0"
 # 「次へ」は下端の帯に固定されていて、送らずに押せる
+- assertVisible:
+    id: "lesson-next"
+- takeScreenshot: lesson-quiz-answered
 - tapOn:
     id: "lesson-next"
 - waitForAnimationToEnd
