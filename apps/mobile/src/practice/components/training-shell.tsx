@@ -40,19 +40,6 @@ interface TrainingShellProps {
   readonly isHolding: boolean;
   readonly onProceed: () => void;
   /**
-   * 盤面が自前の回答ボタンを持つか
-   *
-   * 持たない盤面（選択肢を押して答える）は「次の問題へ」の場所を常に取っておき、
-   * 現れた瞬間に下が動かないようにする（web の `TrainingShell` と同じ）。
-   *
-   * 盤面との間隔はどちらも 24px（web と同じ）。停止中はどの盤面も末尾が
-   * 答え合わせの資料の面（`AnswerReviewPanel`。面子分解・「内訳を確認」の
-   * 押せる行）になる — 持つ盤面も、引っ込んだ回答ボタンの場所に面子分解の
-   * 面が入る。面とボタンの間を一段広く取り、資料の行を狙って下に落ちた指が
-   * ボタンに届かないようにする。
-   */
-  readonly hasSubmitButton?: boolean;
-  /**
    * 練習名の右隣に置くヘルプ（「?」と説明のモーダル）
    *
    * 盤面を見ても読み取れない出題のルールを置く。チャレンジでは使わない
@@ -69,8 +56,14 @@ interface TrainingShellProps {
  * トレーニングの画面の枠
  * トレーニングシェル
  *
- * web の `TrainingShell` と同じ並び: 見出し → 盤面（回答後は「次の問題へ」で
- * 止まる）→ 正誤カウンタ → わからない / 終了する → チャレンジへの誘い。
+ * web の `TrainingShell` と同じ並び: 見出し → 盤面 → 正誤カウンタ →
+ * わからない / 終了する → チャレンジへの誘い。
+ *
+ * web と違い、答え合わせ（回答後・「わからない」の後）の「次の問題へ」は画面の
+ * 下端の帯に固定し、答え合わせでは押せない「わからない」を出さない（和了形・
+ * 聴牌形の点数計算と同じ。帯の規則は `FooterAction` の TSDoc）。盤面の資料の面を
+ * 読み進めても、末尾まで送らずに進める。回答中の帯は、送信ボタンを持つ盤面だけが
+ * 出す（`useFooterAction`）。
  * 時計もライフも無く、記録も残らない。ヘッダーの × は下端の「終了する」と
  * 同じく説明画面へ戻る（記録が無いので確認は挟まない）。
  *
@@ -90,7 +83,6 @@ export function TrainingShell({
   isRevealed,
   isHolding,
   onProceed,
-  hasSubmitButton = false,
   help,
   examStart,
   scrollRef,
@@ -102,6 +94,8 @@ export function TrainingShell({
   const router = useRouter();
   const closeSession = useCloseSession(exitHref);
   const isExam = variant === "exam";
+  // 答え合わせのために止まっている（回答後・「わからない」の後）
+  const isStopped = isHolding || isRevealed;
   useJudgementHaptics(correctCount, totalCount - correctCount);
 
   // 終えたことを知らせてから説明画面へ戻す（web と同じく、模試は模試の文言）
@@ -119,24 +113,20 @@ export function TrainingShell({
       backIcon="close"
       onBack={exit}
       contentStyle={styles.content}
-    >
-      <View>
-        <BoardBleedProvider flushTop>{children}</BoardBleedProvider>
-        {(isHolding || !hasSubmitButton) && (
-          <View
-            style={[styles.next, !isHolding && styles.hidden]}
-            pointerEvents={isHolding ? "auto" : "none"}
-            accessibilityElementsHidden={!isHolding}
-            importantForAccessibility={
-              isHolding ? "auto" : "no-hide-descendants"
-            }
+      footer={
+        isStopped ? (
+          <Button
+            size="lg"
+            fullWidth
+            onPress={onProceed}
+            testID="training-next"
           >
-            <Button size="lg" fullWidth onPress={onProceed}>
-              {tt("nextButton")}
-            </Button>
-          </View>
-        )}
-      </View>
+            {tt("nextButton")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <BoardBleedProvider flushTop>{children}</BoardBleedProvider>
 
       <HandPresentationNotice />
 
@@ -146,9 +136,7 @@ export function TrainingShell({
       />
 
       <View style={styles.actions}>
-        {isRevealed ? (
-          <TextLink onPress={onProceed}>{tt("nextButton")}</TextLink>
-        ) : (
+        {!isStopped && (
           <View style={revealDisabled && styles.disabled}>
             <TextLink onPress={revealDisabled ? () => undefined : onReveal}>
               {tt("revealButton")}
@@ -200,12 +188,6 @@ export function TrainingShell({
 const styles = StyleSheet.create({
   content: {
     gap: 32,
-  },
-  next: {
-    marginTop: 24,
-  },
-  hidden: {
-    opacity: 0,
   },
   actions: {
     alignItems: "center",
