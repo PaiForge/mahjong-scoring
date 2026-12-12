@@ -38,6 +38,8 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
   アプリはアプリ向け登録 API を通し、確認メールの 6 桁のコードを入力して終える
 - パスワードバリデーション: Zod スキーマ（`packages/features/src/account/password.ts`）で
   client/server・web/モバイルの両方で検証
+- 利用規約への同意の記録（版・判定・書き込み）は `src/lib/legal/`。規約の文面を直すとき（版を上げるか、
+  上げたら会員に聞き直すか告知のうえでみなすか）は `docs/terms-revision.md` の手順に従う
 
 ### 本番環境の Supabase Dashboard 設定（必須）
 
