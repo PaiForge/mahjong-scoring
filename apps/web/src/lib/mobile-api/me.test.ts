@@ -14,6 +14,7 @@ vi.mock("../db/queries", () => ({
 }));
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 
+import { CURRENT_TERMS_VERSION } from "../legal/terms";
 import { logExternalError } from "../log-error";
 import { handleReadAccount } from "./me";
 
@@ -39,6 +40,7 @@ describe("handleReadAccount", () => {
     expect(await response.json()).toEqual({
       userId: "user-1",
       profile: { username: "alice", avatarUrl: "https://example.test/a.webp" },
+      termsVersion: CURRENT_TERMS_VERSION,
     });
   });
 
@@ -55,6 +57,7 @@ describe("handleReadAccount", () => {
     expect(await response.json()).toEqual({
       userId: "user-1",
       profile: { username: "alice" },
+      termsVersion: CURRENT_TERMS_VERSION,
     });
   });
 
@@ -68,16 +71,21 @@ describe("handleReadAccount", () => {
     expect(await response.json()).toEqual({
       userId: "user-1",
       profile: { username: "alice" },
+      termsVersion: CURRENT_TERMS_VERSION,
     });
     expect(logExternalError).toHaveBeenCalled();
   });
 
-  it("ユーザー名を決める前はプロフィールを null で返す", async () => {
+  it("ユーザー名を決める前はプロフィールを null で返し、規約の現行版は返す", async () => {
     authorizeAs({ userId: "user-1" });
 
     const response = await handleReadAccount(get());
 
-    expect(await response.json()).toEqual({ userId: "user-1", profile: null });
+    expect(await response.json()).toEqual({
+      userId: "user-1",
+      profile: null,
+      termsVersion: CURRENT_TERMS_VERSION,
+    });
     expect(mockGetProfileCard).not.toHaveBeenCalled();
   });
 

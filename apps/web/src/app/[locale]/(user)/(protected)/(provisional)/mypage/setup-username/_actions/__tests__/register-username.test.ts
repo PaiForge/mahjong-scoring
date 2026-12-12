@@ -9,11 +9,15 @@ const {
   mockInsert,
   mockValues,
   mockLockAccountForWrite,
+  mockRecordTermsAcceptance,
+  mockRecordDeemedTermsAcceptance,
 } = vi.hoisted(() => ({
   mockProfileExistsByUserId: vi.fn(),
   mockInsert: vi.fn(),
   mockValues: vi.fn(),
   mockLockAccountForWrite: vi.fn(),
+  mockRecordTermsAcceptance: vi.fn(),
+  mockRecordDeemedTermsAcceptance: vi.fn(),
 }));
 
 vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
@@ -39,6 +43,13 @@ vi.mock("@/lib/users/account-write-lock", async () =>
   ),
 );
 
+// 同意の行の中身は terms-acceptance のテストが、取り方の判定は本体のテストが見る。
+// ここでは Server Action が web の申告（refuse・web）で本体を呼ぶ配線を見る
+vi.mock("@/lib/legal/terms-acceptance", () => ({
+  recordTermsAcceptance: mockRecordTermsAcceptance,
+  recordDeemedTermsAcceptance: mockRecordDeemedTermsAcceptance,
+}));
+
 // validateUsername / extractPgErrorCode は純粋関数なので実物を使い、
 // 配線（どのエラーコードがそのまま返るか）まで含めて検証する。
 import { profiles } from "@/test/schema-mock";
@@ -49,6 +60,7 @@ import {
   setupAuthorized,
 } from "@/test/auth-mocks";
 
+import { CURRENT_TERMS_VERSION } from "@/lib/legal/terms";
 import { PROFILE_LIMITS } from "@mahjong-scoring/features/profile/validation";
 
 import { registerUsername } from "../register-username";
@@ -69,6 +81,9 @@ function setupInsertChain() {
   mockInsert.mockReturnValue({ values: mockValues });
 }
 
+/** フォームが表示し、利用者がチェックした現行版 */
+const TERMS = CURRENT_TERMS_VERSION;
+
 /** postgres の SQLSTATE 付きエラーを作る */
 function pgError(code: string): Error {
   return Object.assign(new Error(`pg error ${code}`), { code });
@@ -83,13 +98,14 @@ describe("registerUsername", () => {
     vi.clearAllMocks();
     setupInsertChain();
     mockLockAccountForWrite.mockResolvedValue(true);
+    mockRecordTermsAcceptance.mockResolvedValue("recorded");
   });
 
   describe("rate limit", () => {
     it('returns { error: "rateLimited" } when the IP rate limit is exceeded', async () => {
       mockEnforceIpRateLimit.mockResolvedValue({ error: "rateLimited" });
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "rateLimited" });
     });
@@ -97,7 +113,7 @@ describe("registerUsername", () => {
     it("does not read auth or DB when rate limited", async () => {
       mockEnforceIpRateLimit.mockResolvedValue({ error: "rateLimited" });
 
-      await registerUsername("alice");
+      await registerUsername("alice", undefined, TERMS);
 
       expect(mockAuthenticateAndCheckBan).not.toHaveBeenCalled();
       expect(mockProfileExistsByUserId).not.toHaveBeenCalled();
@@ -107,7 +123,7 @@ describe("registerUsername", () => {
     it("uses the username rate limit key", async () => {
       authorized();
 
-      await registerUsername("alice");
+      await registerUsername("alice", undefined, TERMS);
 
       expect(mockEnforceIpRateLimit).toHaveBeenCalledWith("username");
     });
@@ -118,7 +134,7 @@ describe("registerUsername", () => {
       mockEnforceIpRateLimit.mockResolvedValue(undefined);
       mockAuthenticateAndCheckBan.mockResolvedValue({ error: "banned" });
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "banned" });
       expect(mockInsert).not.toHaveBeenCalled();
@@ -132,7 +148,7 @@ describe("registerUsername", () => {
         error: "unauthorized",
       });
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "unauthorized" });
       expect(mockInsert).not.toHaveBeenCalled();
@@ -143,7 +159,7 @@ describe("registerUsername", () => {
     it('returns { error: "username_required" } for a blank username', async () => {
       authorized();
 
-      const result = await registerUsername("   ");
+      const result = await registerUsername("   ", undefined, TERMS);
 
       expect(result).toEqual({ error: "username_required" });
       expect(mockProfileExistsByUserId).not.toHaveBeenCalled();
@@ -158,7 +174,7 @@ describe("registerUsername", () => {
     ])("returns validateUsername's %s error as-is", async (input, expected) => {
       authorized();
 
-      const result = await registerUsername(input);
+      const result = await registerUsername(input, undefined, TERMS);
 
       expect(result).toEqual({ error: expected });
       expect(mockInsert).not.toHaveBeenCalled();
@@ -174,6 +190,7 @@ describe("registerUsername", () => {
       const result = await registerUsername(
         "alice",
         "a".repeat(PROFILE_LIMITS.displayName + 1),
+        TERMS,
       );
 
       expect(result).toEqual({ error: "display_name_too_long" });
@@ -185,7 +202,7 @@ describe("registerUsername", () => {
       authorized();
       const displayName = "a".repeat(PROFILE_LIMITS.displayName);
 
-      const result = await registerUsername("alice", displayName);
+      const result = await registerUsername("alice", displayName, TERMS);
 
       expect(result).toEqual({ success: true });
       expect(mockValues).toHaveBeenCalledWith({
@@ -201,6 +218,7 @@ describe("registerUsername", () => {
       const result = await registerUsername(
         "alice",
         `  ${"a".repeat(PROFILE_LIMITS.displayName)}  `,
+        TERMS,
       );
 
       expect(result).toEqual({ success: true });
@@ -212,7 +230,7 @@ describe("registerUsername", () => {
       authorized();
       mockProfileExistsByUserId.mockResolvedValue(true);
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "username_already_set" });
       expect(mockInsert).not.toHaveBeenCalled();
@@ -221,7 +239,7 @@ describe("registerUsername", () => {
     it("checks existence for the authenticated user", async () => {
       authorized();
 
-      await registerUsername("alice");
+      await registerUsername("alice", undefined, TERMS);
 
       expect(mockProfileExistsByUserId).toHaveBeenCalledWith(USER.id);
     });
@@ -231,7 +249,7 @@ describe("registerUsername", () => {
     it("returns { success: true }", async () => {
       authorized();
 
-      const result = await registerUsername("alice", "Alice");
+      const result = await registerUsername("alice", "Alice", TERMS);
 
       expect(result).toEqual({ success: true });
     });
@@ -239,7 +257,7 @@ describe("registerUsername", () => {
     it("inserts into profiles with the authenticated user's id", async () => {
       authorized();
 
-      await registerUsername("alice", "Alice");
+      await registerUsername("alice", "Alice", TERMS);
 
       expect(mockInsert).toHaveBeenCalledWith(profiles);
       expect(mockValues).toHaveBeenCalledWith({
@@ -252,7 +270,7 @@ describe("registerUsername", () => {
     it("trims surrounding whitespace from username and displayName", async () => {
       authorized();
 
-      await registerUsername("  alice  ", "  Alice  ");
+      await registerUsername("  alice  ", "  Alice  ", TERMS);
 
       expect(mockValues).toHaveBeenCalledWith({
         id: USER.id,
@@ -264,7 +282,7 @@ describe("registerUsername", () => {
     it("falls back to the username when displayName is omitted", async () => {
       authorized();
 
-      await registerUsername("alice");
+      await registerUsername("alice", undefined, TERMS);
 
       expect(mockValues).toHaveBeenCalledWith({
         id: USER.id,
@@ -276,7 +294,7 @@ describe("registerUsername", () => {
     it("falls back to the username when displayName is blank", async () => {
       authorized();
 
-      await registerUsername("alice", "   ");
+      await registerUsername("alice", "   ", TERMS);
 
       expect(mockValues).toHaveBeenCalledWith({
         id: USER.id,
@@ -295,7 +313,7 @@ describe("registerUsername", () => {
       authorized();
       mockLockAccountForWrite.mockResolvedValue(false);
 
-      const result = await registerUsername("tsumo_master");
+      const result = await registerUsername("tsumo_master", undefined, TERMS);
 
       expect(result).toEqual({ error: "unauthorized" });
       expect(mockInsert).not.toHaveBeenCalled();
@@ -307,7 +325,7 @@ describe("registerUsername", () => {
       authorized();
       mockValues.mockRejectedValue(pgError("23505"));
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "username_taken" });
     });
@@ -318,7 +336,7 @@ describe("registerUsername", () => {
         new Error("Failed query", { cause: pgError("23505") }),
       );
 
-      const result = await registerUsername("alice");
+      const result = await registerUsername("alice", undefined, TERMS);
 
       expect(result).toEqual({ error: "username_taken" });
     });
@@ -327,7 +345,69 @@ describe("registerUsername", () => {
       authorized();
       mockValues.mockRejectedValue(pgError("42P01"));
 
-      await expect(registerUsername("alice")).rejects.toThrow("pg error 42P01");
+      await expect(registerUsername("alice", undefined, TERMS)).rejects.toThrow(
+        "pg error 42P01",
+      );
+    });
+  });
+
+  /**
+   * web のフォームは同意の表示を必ず持つので、同意の無い登録はみなさずに断る。
+   * Server Action は外から任意の引数で呼べるので、版の型も信じない。
+   */
+  describe("terms acceptance", () => {
+    it("records an explicit acceptance from the web for the version the form showed", async () => {
+      authorized();
+
+      const result = await registerUsername("alice", undefined, TERMS);
+
+      expect(result).toEqual({ success: true });
+      expect(mockRecordTermsAcceptance).toHaveBeenCalledWith(
+        { insert: mockInsert },
+        USER.id,
+        TERMS,
+        "web",
+      );
+      expect(mockRecordDeemedTermsAcceptance).not.toHaveBeenCalled();
+    });
+
+    it('refuses with { error: "terms_not_accepted" } when called without a version', async () => {
+      authorized();
+
+      // テストコードでの型アサーションは規約上許容されている（引数を省いた直接の呼び出しを模す）
+      const callWithoutTerms = registerUsername as (
+        username: string,
+        displayName?: string,
+      ) => ReturnType<typeof registerUsername>;
+      const result = await callWithoutTerms("alice");
+
+      expect(result).toEqual({ error: "terms_not_accepted" });
+      expect(mockInsert).not.toHaveBeenCalled();
+      expect(mockRecordDeemedTermsAcceptance).not.toHaveBeenCalled();
+    });
+
+    it('treats a non-string version as missing and refuses with "terms_not_accepted"', async () => {
+      authorized();
+
+      const result = await registerUsername(
+        "alice",
+        undefined,
+        // テストコードでの型アサーションは規約上許容されている（外から任意の値で呼ばれたときを模す）
+        20261212 as unknown as string,
+      );
+
+      expect(result).toEqual({ error: "terms_not_accepted" });
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    it('refuses with { error: "terms_version_mismatch" } when the form showed another version', async () => {
+      authorized();
+
+      const result = await registerUsername("alice", undefined, "2000-01-01");
+
+      expect(result).toEqual({ error: "terms_version_mismatch" });
+      expect(mockInsert).not.toHaveBeenCalled();
+      expect(mockRecordTermsAcceptance).not.toHaveBeenCalled();
     });
   });
 });
