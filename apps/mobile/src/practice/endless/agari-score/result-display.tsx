@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
@@ -10,6 +9,7 @@ import { useYakuOrder } from "../../../hooks/use-yaku-order-store";
 import { useYakuCheatsheetModal } from "../../use-yaku-cheatsheet-modal";
 import { useFuHanOrder } from "../../../hooks/use-display-settings-store";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
+import { useResultRowExpansion } from "@mahjong-scoring/features/results/use-result-row-expansion";
 import { useResultBreakdownSections } from "./use-result-breakdown-sections";
 import {
   CorrectValue,
@@ -111,18 +111,8 @@ export function ResultDisplay({
   });
 
   // 開いている行の中身（翻数・符の内訳と点数表）。行ごとに別々に開閉する
-  // （両方を開いて見比べられる）。既定で閉じ、不正解でも勝手に開かない。
-  // 問題が変わったら置く側の作り直し（`key`）で閉じた状態に戻る
-  const [openKinds, setOpenKinds] = useState<
-    ReadonlySet<BreakdownKind | "score">
-  >(() => new Set());
-  const toggleKind = (kind: BreakdownKind | "score") =>
-    setOpenKinds((prev) => {
-      const next = new Set(prev);
-      if (next.has(kind)) next.delete(kind);
-      else next.add(kind);
-      return next;
-    });
+  // （スマホ幅の web と共有。約束は `useResultRowExpansion`）
+  const expansion = useResultRowExpansion();
   // 翻数・符の行の開閉。その内訳が無い（満貫以上の符など）ときは押せない行
   const breakdownOf = (kind: BreakdownKind, testID: string) => {
     const section = breakdownSections.find((entry) => entry.kind === kind);
@@ -130,8 +120,8 @@ export function ResultDisplay({
     return {
       action: {
         kind: "expand" as const,
-        onPress: () => toggleKind(kind),
-        expanded: openKinds.has(kind),
+        onPress: () => expansion.toggle(kind),
+        expanded: expansion.isExpanded(kind),
         accessibilityHint: t("result.openBreakdown"),
         testID,
       },
@@ -210,8 +200,8 @@ export function ResultDisplay({
             label={t("form.labels.score")}
             action={{
               kind: "expand",
-              onPress: () => toggleKind("score"),
-              expanded: openKinds.has("score"),
+              onPress: () => expansion.toggle("score"),
+              expanded: expansion.isExpanded("score"),
               accessibilityHint: t("result.openInScoreTable"),
               testID: "result-correct-score",
             }}
