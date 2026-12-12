@@ -52,6 +52,12 @@ import {
   type ScreenRefreshRegistry,
 } from "./screen-refresh";
 import { ScrollIntoViewProvider, type ScrollInsets } from "./scroll-into-view";
+import {
+  FooterActionButton,
+  FooterActionContext,
+  type FooterAction,
+  type FooterActionRegistry,
+} from "./footer-action";
 import { setToastFooterClearance } from "./toast";
 
 /**
@@ -127,6 +133,10 @@ interface ScreenProps {
    * 帯は白地 + 上端の 1px の線（フラット）。下端の safe area は帯が自分で空ける。
    * トーストは帯の上に出す（`setToastFooterClearance`）。タブの入口では使わない
    * （タブバーと重なる）。
+   *
+   * 子孫が `useFooterAction` で登録した送信ボタンも帯に描く。こちらを渡して
+   * いる間はこちらが勝つ（答え合わせの「次の問題へ」）。帯に何を置くかの規則は
+   * `FooterAction` の TSDoc。
    */
   readonly footer?: ReactNode;
   /** 本文を先頭へ戻す操作（{@link ScreenHandle}） */
@@ -301,8 +311,37 @@ export function Screen({
         : hasHeader
           ? 0
           : insets.top;
+  // 下端の帯に子孫が登録した送信ボタン（`useFooterAction`。後から登録したものが勝つ）
+  const [footerActions, setFooterActions] = useState<
+    ReadonlyMap<string, FooterAction>
+  >(() => new Map());
+  const footerRegistry = useMemo<FooterActionRegistry>(
+    () => ({
+      set: (id, action) =>
+        setFooterActions((prev) => {
+          const next = new Map(prev);
+          // 登録し直したものを末尾に回さない（中身の更新で順番を変えない）
+          next.set(id, action);
+          return next;
+        }),
+      remove: (id) =>
+        setFooterActions((prev) => {
+          if (!prev.has(id)) return prev;
+          const next = new Map(prev);
+          next.delete(id);
+          return next;
+        }),
+    }),
+    [],
+  );
+  const registeredFooterAction = [...footerActions.values()].at(-1);
+  const footerContent =
+    footer ??
+    (registeredFooterAction === undefined ? undefined : (
+      <FooterActionButton action={registeredFooterAction} />
+    ));
   // 下端に固定した帯。高さは描いてから測り、本文の下の余白とトーストの位置に使う
-  const hasFooter = footer !== undefined;
+  const hasFooter = footerContent !== undefined;
   const [footerHeight, setFooterHeight] = useState(0);
   const footerSafeBottom = Math.max(insets.bottom, FOOTER_PADDING);
   // 帯のうち、下端の safe area より上に出ている高さ
@@ -482,89 +521,93 @@ export function Screen({
         <Stack.Header hidden />
       )}
       <HeaderActionContext value={registry}>
-        <ScreenRefreshContext value={refreshRegistry}>
-          <ScrollIntoViewProvider
-            scrollRef={scrollRef}
-            viewportHeight={viewportHeight}
-            contentHeight={contentHeight}
-            scrollY={scrollY}
-            insets={scrollInsets}
-          >
-            <ScrollView
-              ref={scrollRef}
-              onLayout={(e) => {
-                viewportHeight.current = e.nativeEvent.layout.height;
-              }}
-              onScroll={(e) => {
-                scrollY.current = e.nativeEvent.contentOffset.y;
-              }}
-              scrollEventThrottle={16}
-              onContentSizeChange={(_width, height) => {
-                contentHeight.current = height;
-              }}
-              style={styles.body}
-              contentInsetAdjustmentBehavior="automatic"
-              // iOS の `scrollTo` は、行き先を「手で渡した contentInset」の範囲に
-              // 丸める。OS が自動で足した inset（上の行）はその範囲に入らないので、
-              // 丸めたままだと先頭（`-上の inset`）へ送っても 0 で止まり、本文の頭が
-              // 透けるヘッダーの裏に潜る（RN 0.88 の `RCTScrollViewComponentView` の
-              // `scrollTo:y:animated:`）。丸めを切り、範囲は送る側で守る —
-              // 先頭は `scrollToTop`、下端は `ScrollIntoViewProvider` の `contentHeight`
-              scrollToOverflowEnabled
-              contentContainerStyle={[
-                styles.content,
-                {
-                  paddingTop:
-                    SCREEN_CONTENT_PADDING_TOP +
-                    (Platform.OS !== "ios" && !hasHeader ? insets.top : 0),
-                  // iOS は下端の safe area を OS が inset で足す。帯のある画面は
-                  // 帯が safe area を含むので、その上に出ている高さだけ足す
-                  paddingBottom:
-                    CONTENT_PADDING_BOTTOM +
-                    footerClearance +
-                    (Platform.OS !== "ios" && !isTabEntry ? insets.bottom : 0),
-                },
-                contentStyle,
-              ]}
-              keyboardShouldPersistTaps="handled"
-              refreshControl={
-                refreshControlReady && refreshers.size > 0 ? (
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={onRefresh}
-                    tintColor={colors.surface400}
-                    colors={[colors.action]}
-                  />
-                ) : undefined
-              }
-              // 入力欄（ログイン・登録等）がキーボードに隠れないよう、iOS で
-              // キーボードの高さぶん本文の下を空けてスクロールできるようにする
-              automaticallyAdjustKeyboardInsets
-              stickyHeaderIndices={
-                stickyHeaderIndices === undefined
-                  ? undefined
-                  : [...stickyHeaderIndices]
-              }
+        <FooterActionContext value={footerRegistry}>
+          <ScreenRefreshContext value={refreshRegistry}>
+            <ScrollIntoViewProvider
+              scrollRef={scrollRef}
+              viewportHeight={viewportHeight}
+              contentHeight={contentHeight}
+              scrollY={scrollY}
+              insets={scrollInsets}
             >
-              {children}
-              {titleAction !== undefined && (
-                // 右の操作の中身（シート等）。大きさ 0 で本文の最後に置く
-                // （絶対配置なので gap にも `stickyHeaderIndices` の数え方にも入らない）
-                <View style={styles.titleActionHost} collapsable={false}>
-                  {titleAction}
-                </View>
-              )}
-            </ScrollView>
-          </ScrollIntoViewProvider>
-          {hasFooter && (
-            <View
-              style={[styles.footer, { paddingBottom: footerSafeBottom }]}
-              onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-            >
-              {footer}
-            </View>
-          )}
-        </ScreenRefreshContext>
+              <ScrollView
+                ref={scrollRef}
+                onLayout={(e) => {
+                  viewportHeight.current = e.nativeEvent.layout.height;
+                }}
+                onScroll={(e) => {
+                  scrollY.current = e.nativeEvent.contentOffset.y;
+                }}
+                scrollEventThrottle={16}
+                onContentSizeChange={(_width, height) => {
+                  contentHeight.current = height;
+                }}
+                style={styles.body}
+                contentInsetAdjustmentBehavior="automatic"
+                // iOS の `scrollTo` は、行き先を「手で渡した contentInset」の範囲に
+                // 丸める。OS が自動で足した inset（上の行）はその範囲に入らないので、
+                // 丸めたままだと先頭（`-上の inset`）へ送っても 0 で止まり、本文の頭が
+                // 透けるヘッダーの裏に潜る（RN 0.88 の `RCTScrollViewComponentView` の
+                // `scrollTo:y:animated:`）。丸めを切り、範囲は送る側で守る —
+                // 先頭は `scrollToTop`、下端は `ScrollIntoViewProvider` の `contentHeight`
+                scrollToOverflowEnabled
+                contentContainerStyle={[
+                  styles.content,
+                  {
+                    paddingTop:
+                      SCREEN_CONTENT_PADDING_TOP +
+                      (Platform.OS !== "ios" && !hasHeader ? insets.top : 0),
+                    // iOS は下端の safe area を OS が inset で足す。帯のある画面は
+                    // 帯が safe area を含むので、その上に出ている高さだけ足す
+                    paddingBottom:
+                      CONTENT_PADDING_BOTTOM +
+                      footerClearance +
+                      (Platform.OS !== "ios" && !isTabEntry
+                        ? insets.bottom
+                        : 0),
+                  },
+                  contentStyle,
+                ]}
+                keyboardShouldPersistTaps="handled"
+                refreshControl={
+                  refreshControlReady && refreshers.size > 0 ? (
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={onRefresh}
+                      tintColor={colors.surface400}
+                      colors={[colors.action]}
+                    />
+                  ) : undefined
+                }
+                // 入力欄（ログイン・登録等）がキーボードに隠れないよう、iOS で
+                // キーボードの高さぶん本文の下を空けてスクロールできるようにする
+                automaticallyAdjustKeyboardInsets
+                stickyHeaderIndices={
+                  stickyHeaderIndices === undefined
+                    ? undefined
+                    : [...stickyHeaderIndices]
+                }
+              >
+                {children}
+                {titleAction !== undefined && (
+                  // 右の操作の中身（シート等）。大きさ 0 で本文の最後に置く
+                  // （絶対配置なので gap にも `stickyHeaderIndices` の数え方にも入らない）
+                  <View style={styles.titleActionHost} collapsable={false}>
+                    {titleAction}
+                  </View>
+                )}
+              </ScrollView>
+            </ScrollIntoViewProvider>
+            {hasFooter && (
+              <View
+                style={[styles.footer, { paddingBottom: footerSafeBottom }]}
+                onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+              >
+                {footerContent}
+              </View>
+            )}
+          </ScreenRefreshContext>
+        </FooterActionContext>
       </HeaderActionContext>
     </>
   );
