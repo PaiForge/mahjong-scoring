@@ -7,12 +7,10 @@
  * web の公開プロフィールとランキングで他の利用者に見せる自由入力なので、
  * アプリでは受け付けない。代わりに、ユーザー名と成績が web のランキングに
  * 載ることと、設定で外せることを伝える。この段階
- * からもログアウトと退会に進める — ユーザー名を決めないまま
- * アカウントを消したい人を、ここで行き止まりにしない。名前を考えるのが
+ * からもログアウトできる（退会はマイページのアカウントから進める）。名前を考えるのが
  * 手間な人には、web と同じくランダムなユーザー名の自動生成を添える。
  * @flow ログイン → ユーザー名の設定 → 元の画面へ戻り、登録の完了をトーストで知らせる
  */
-import { MYPAGE_ACCOUNT_DELETE_PATH } from "@mahjong-scoring/features/routes";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { getRandomBytes } from "expo-crypto";
@@ -35,7 +33,6 @@ import { Screen } from "../../../components/screen";
 import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { showToast } from "../../../components/toast";
-import { useOpenFromModal } from "../../../hooks/use-open-from-modal";
 import { colors } from "../../../lib/theme";
 
 /**
@@ -65,8 +62,6 @@ export default function SetupUsernameScreen() {
   const t = useTranslations("setupUsername");
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
-  const tAccount = useTranslations("mypageAccount");
-  const openFromModal = useOpenFromModal();
   const leaveAuthFlow = useLeaveAuthFlow();
   const [username, setUsername] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -146,10 +141,6 @@ export default function SetupUsernameScreen() {
           }}
         >
           {tNav("signOut")}
-        </TextLink>
-        {/* 退会はモーダルの外の通常の画面。上のモーダル（解答中の画面を含む）を閉じてから積む */}
-        <TextLink onPress={() => openFromModal(MYPAGE_ACCOUNT_DELETE_PATH)}>
-          {tAccount("deleteAccountLink")}
         </TextLink>
       </View>
     </Screen>

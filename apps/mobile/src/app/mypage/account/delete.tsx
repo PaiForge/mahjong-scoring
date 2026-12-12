@@ -9,7 +9,7 @@
  * 受け付けたことを知らせる。BAN 中・ユーザー名を決める前でも退会できる。
  * Apple でログインしたことがあり、サーバーが Apple の連携の取り消しに使う
  * トークンを持っていなければ、退会の前に Apple のシートで確認し直す。
- * @flow マイページ → アカウント（またはユーザー名の設定）→ 退会 → 確認 → マイページへ戻る
+ * @flow マイページ → アカウント → 退会 → 確認 → マイページへ戻る
  */
 import { MYPAGE_PATH } from "@mahjong-scoring/features/routes";
 import { useState } from "react";
