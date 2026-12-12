@@ -17,6 +17,10 @@ import { AnswerTimeBadge } from "../../quota/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../quota/practice-quota-paywall";
 import { PracticeQuotaRemaining } from "../../quota/practice-quota-remaining";
 import { CorrectFlash } from "../correct-flash";
+import {
+  EndlessBoardPreparingScreen,
+  EndlessBoardSkeleton,
+} from "../endless-board-skeleton";
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { EndlessNextButton } from "../endless-next-button";
 import { GenerationFailedNotice } from "../generation-failed-notice";
@@ -27,7 +31,6 @@ import { AgariScoreOperationHelp } from "./agari-score-help";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { useAgariScoreStore } from "./use-agari-score-store";
 import { HandPresentationNotice } from "../../components/hand-presentation-notice";
-import { PreparingScreenFrame } from "../../components/preparing-screen";
 import { HandPresentationProvider } from "../../hand-presentation-provider";
 
 /**
@@ -187,7 +190,10 @@ function AgariScoreBoardInner({
           ) : undefined
         }
       >
-        {currentQuestion !== undefined && (
+        {/* 問題が届くまで（回数制限の返事待ち）は同じ位置に読み込み中の形を出す */}
+        {currentQuestion === undefined ? (
+          <EndlessBoardSkeleton agariLabel />
+        ) : (
           <BoardBleedProvider flushTop>
             <View style={styles.board}>
               <QuestionDisplay question={currentQuestion} />
@@ -302,10 +308,10 @@ const styles = StyleSheet.create({
   },
 });
 
-/** 手牌の見せ方が決まるまでの画面（見出しと閉じるだけ） */
+/** 手牌の見せ方が決まるまでの画面（見出し・閉じる・読み込み中の形） */
 function AgariScoreBoardPreparing() {
   const t = useTranslations("agariScore");
-  return <PreparingScreenFrame title={t("title")} />;
+  return <EndlessBoardPreparingScreen title={t("title")} agariLabel />;
 }
 
 /**
