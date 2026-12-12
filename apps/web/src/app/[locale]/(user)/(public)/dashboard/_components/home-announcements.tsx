@@ -83,25 +83,23 @@ export async function HomeAnnouncements({ locale }: HomeAnnouncementsProps) {
     <div className="space-y-4">
       <SectionTitle>{t("pageTitle")}</SectionTitle>
 
-      <div className="space-y-4">
-        <AnnouncementTextList
-          announcements={announcements}
-          locale={locale}
-          pinnedLabel={t("pinned")}
-          detailLink={detailLink}
-        />
-        <div className="text-right">
-          <LocaleNavLink
-            navTarget={viewAll}
-            linkKind="plain"
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-foreground ${FOCUS_RING_CLASSES}`}
-          >
-            {linkLabel(t("viewAll"), viewAll, japaneseOnlyLabel)}
-            <span aria-hidden="true">
-              <ChevronRightIcon />
-            </span>
-          </LocaleNavLink>
-        </div>
+      <AnnouncementTextList
+        announcements={announcements}
+        locale={locale}
+        pinnedLabel={t("pinned")}
+        detailLink={detailLink}
+      />
+      <div className="text-right">
+        <LocaleNavLink
+          navTarget={viewAll}
+          linkKind="plain"
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-foreground ${FOCUS_RING_CLASSES}`}
+        >
+          {linkLabel(t("viewAll"), viewAll, japaneseOnlyLabel)}
+          <span aria-hidden="true">
+            <ChevronRightIcon />
+          </span>
+        </LocaleNavLink>
       </div>
     </div>
   );
