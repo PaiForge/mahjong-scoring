@@ -33,6 +33,7 @@ const KNOWN_ERROR_KEYS = new Set<string>([
   "rateLimited",
   "updateFailed",
   "banned",
+  "termsAcceptanceRequired",
 ]);
 
 /**

@@ -3,7 +3,9 @@
  * シードユーザー
  *
  * `auth.users` / `profiles` / `user_roles` の 3 つを揃えて 1 人分の
- * 「ログインしてすぐ使えるユーザー」を作る。プロフィール作成は
+ * 「ログインしてすぐ使えるユーザー」を作る。プロフィールを持つユーザーには
+ * 現行の利用規約への同意（`terms_acceptances` の `deemed`）も入れる。無いと
+ * プロフィールの編集とアバターの保存が同意の不足で断られる。プロフィール作成は
  * アプリ側と同じくアプリ層の責務（`registerUsername`）なので、
  * ここでもサインアップ経路と同じ順序（createUser → profiles INSERT）で作る。
  *
@@ -20,9 +22,11 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import {
   lessonCompletions,
   profiles,
+  termsAcceptances,
   userRanks,
   userRoles,
 } from "../../src/lib/db/schema";
+import { CURRENT_TERMS_VERSION } from "../../src/lib/legal/terms";
 import type { CurriculumChapterSlug } from "@mahjong-scoring/features/curriculum/registry";
 import {
   RANK_REGISTRY,
@@ -204,8 +208,13 @@ export async function ensureSeedUser(
   if (user.username === null) {
     // 登録の途中のまま保つ。シードユーザーで名前を決めて遊んだら、次の
     // 投入で未設定へ戻す（段級位・完了と同じく宣言された状態が正）。
-    // profiles を参照する外部キーは無い（他のテーブルは auth.users を指す）
+    // profiles を参照する外部キーは無い（他のテーブルは auth.users を指す）。
+    // 名前を決めたときに記録された利用規約への同意も消し、同意を聞かれる前の
+    // 状態へ戻す
     await db.delete(profiles).where(eq(profiles.id, userId));
+    await db
+      .delete(termsAcceptances)
+      .where(eq(termsAcceptances.userId, userId));
   } else {
     await db
       .insert(profiles)
@@ -213,6 +222,17 @@ export async function ensureSeedUser(
         id: userId,
         username: user.username,
         displayName: user.displayName,
+      })
+      .onConflictDoNothing();
+    // 画面で同意していないので explicit にはしない（記録を始める前からの会員と
+    // 同じ deemed）。現行版の行が既にあれば何もしない
+    await db
+      .insert(termsAcceptances)
+      .values({
+        userId,
+        termsVersion: CURRENT_TERMS_VERSION,
+        platform: null,
+        method: "deemed",
       })
       .onConflictDoNothing();
   }

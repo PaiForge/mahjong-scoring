@@ -4,6 +4,7 @@ import {
   AVATAR_MAX_FILE_SIZE,
   isAllowedImageMimeType,
 } from "@/lib/images/policy";
+import { TERMS_ACCEPTANCE_REQUIRED_ERROR } from "@/lib/legal/terms";
 import { logExternalError } from "@/lib/log-error";
 
 /** アバターの画面の辞書（profileEdit）のエラーの文言のキー */
@@ -14,7 +15,8 @@ export type AvatarErrorKey =
   | "avatarUploadFailed"
   | "avatarRemoveFailed"
   | "rateLimited"
-  | "banned";
+  | "banned"
+  | "termsAcceptanceRequired";
 
 /**
  * 選ばれたファイルをアップロードできる形に整え、送れない理由があればそれを返す
@@ -57,6 +59,8 @@ export function avatarUploadErrorKey(error: string): AvatarErrorKey {
   if (error === "tooLarge") return "avatarTooLarge";
   if (error === "invalidType" || error === "invalidImage")
     return "avatarInvalidType";
+  if (error === TERMS_ACCEPTANCE_REQUIRED_ERROR)
+    return "termsAcceptanceRequired";
   return avatarApiErrorKey(error, "avatarUploadFailed");
 }
 

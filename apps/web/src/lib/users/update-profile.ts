@@ -6,6 +6,8 @@ import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
 import { purgeLeaderboardCache } from "@/lib/cache-tags";
 import { profiles } from "@/lib/db";
+import type { TERMS_ACCEPTANCE_REQUIRED_ERROR } from "@/lib/legal/terms";
+import { requireCurrentTermsAcceptance } from "@/lib/legal/terms-acceptance";
 import { logExternalError } from "@/lib/log-error";
 import {
   type ProfileInput,
@@ -20,9 +22,13 @@ import { writeAsAccount } from "./account-write-lock";
  *
  * `unauthorized` は入口の確認を通った後に退会が受け付けられたとき
  * （退会を受け付けたユーザーは未認証として扱う）。
+ * `termsAcceptanceRequired` は現行版の利用規約への同意の行が無いとき。
  */
 export type ProfileUpdateError =
-  ProfileValidationError | "unauthorized" | "updateFailed";
+  | ProfileValidationError
+  | "unauthorized"
+  | "updateFailed"
+  | typeof TERMS_ACCEPTANCE_REQUIRED_ERROR;
 
 /**
  * プロフィール（表示名・自己紹介・SNS）を更新する
@@ -42,6 +48,10 @@ export async function updateProfileForUser(
   if (!validated.ok) {
     return { error: validated.error };
   }
+
+  // 表示名・自己紹介は他の利用者に見えるため、同意が無ければ書かない
+  const termsRefusal = await requireCurrentTermsAcceptance(userId);
+  if (termsRefusal) return termsRefusal;
 
   try {
     // 退会を受け付けた後には書かない（匿名化した名前を書き戻さない）

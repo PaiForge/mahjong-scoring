@@ -9,10 +9,27 @@
  * 載ることと、設定で外せることを伝える。この段階
  * からもログアウトできる（退会はマイページのアカウントから進める）。名前を考えるのが
  * 手間な人には、web と同じくランダムなユーザー名の自動生成を添える。
+ *
+ * 登録には利用規約への同意を求める。禁止事項と違反時の対応を説明し、
+ * 「利用規約を読む」で web の規約を外部ブラウザで開き、同意のスイッチを
+ * オンにするまで登録ボタンを押せない（キーボードの確定から送るときも同じ）。
+ * 送るときは画面に出した規約の版（`termsVersion`）を添える。
+ *
+ * 規約の版は `GET /api/mobile/v1/me` の応答（`useAuth().account`）から読む。
+ * アプリは規約を外部ブラウザで開くので版を自分では知らず、ビルドに定数で
+ * 埋めると規約を改訂するたびに出回っている古いビルドが食い違う。`/me` は
+ * この画面に来る直前に必ず読むので、版のための往復も増えない。
+ * 版を読めていなければ項目ごと送らない — サーバーは版が無い・現行と違う
+ * 登録を断らず、同意したものとみなして記録する（同意の表示を持たない
+ * ストアの古い版でも登録できるようにするため。強制更新はできない）。
+ * @design 同意の入力はスイッチ（設定画面と同じ `SettingToggleRow`）にする。
+ * web はチェックボックスだが、アプリには設定画面で見慣れた同じ形のスイッチが
+ * すでにあり、OS 標準の `Switch` は iOS と Android で形も色も違うので使わない。
+ * 版を返す専用の API は足さない（`/me` で足りる）。
  * @flow ログイン → ユーザー名の設定 → 元の画面へ戻り、登録の完了をトーストで知らせる
  */
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { getRandomBytes } from "expo-crypto";
 import { useTranslations } from "use-intl";
 import type { MobileUsernameErrorCode } from "@mahjong-scoring/features/account/mobile-api";
@@ -22,18 +39,25 @@ import {
   generateUsername,
   USERNAME_MAX_LENGTH,
 } from "@mahjong-scoring/features/account/username";
+import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 
 import type { ApiFailure } from "../../../auth/account-api";
 import { registerUsername } from "../../../auth/account-api";
 import { FormMessage } from "../../../auth/form-message";
-import { refreshAccount, signOut } from "../../../auth/use-auth";
+import { refreshAccount, signOut, useAuth } from "../../../auth/use-auth";
 import { useLeaveAuthFlow } from "../../../auth/use-leave-auth-flow";
 import { Button } from "../../../components/button";
 import { Screen } from "../../../components/screen";
+import {
+  SettingsCard,
+  SettingToggleRow,
+} from "../../../components/setting-toggle-row";
 import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { showToast } from "../../../components/toast";
+import { SITE_URL } from "../../../lib/app-site-url";
 import { colors } from "../../../lib/theme";
+import { useAppLocale } from "../../../lib/use-app-locale";
 
 /**
  * 登録の失敗を辞書のキーに写す（`setupUsername.validation.*`）
@@ -63,7 +87,11 @@ export default function SetupUsernameScreen() {
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
   const leaveAuthFlow = useLeaveAuthFlow();
+  const locale = useAppLocale();
+  // 画面に出した規約の版。`/me` から読めていなければ undefined（送らない）
+  const termsVersion = useAuth().account?.termsVersion;
   const [username, setUsername] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
 
@@ -72,11 +100,19 @@ export default function SetupUsernameScreen() {
     setError(undefined);
   };
 
+  // 登録ボタンとキーボードの確定で同じ条件を使う
+  const canSubmit = !submitting && username.trim() !== "" && agreedToTerms;
+
   const submit = async () => {
-    if (submitting) return;
+    if (!canSubmit) return;
     setSubmitting(true);
     setError(undefined);
-    const result = await registerUsername({ username: username.trim() });
+    const trimmed = username.trim();
+    const result = await registerUsername(
+      termsVersion === undefined
+        ? { username: trimmed }
+        : { username: trimmed, termsVersion },
+    );
     if ("error" in result) {
       setSubmitting(false);
       setError(
@@ -121,10 +157,34 @@ export default function SetupUsernameScreen() {
         <Text style={styles.notice} testID="setup-username-public-notice">
           {t("appPublicNotice")}
         </Text>
+        <View style={styles.terms}>
+          <Text style={styles.termsNotice}>{t("termsNotice")}</Text>
+          <View style={styles.termsLink}>
+            <TextLink
+              onPress={() =>
+                void Linking.openURL(
+                  `${SITE_URL}${webLocalePath("/terms", locale)}`,
+                )
+              }
+              testID="read-terms"
+            >
+              {t("termsRead")}
+            </TextLink>
+          </View>
+        </View>
+        <SettingsCard>
+          <SettingToggleRow
+            title={t("termsAgree")}
+            checked={agreedToTerms}
+            onChange={setAgreedToTerms}
+            testID="agree-to-terms"
+          />
+        </SettingsCard>
         {error !== undefined && <FormMessage tone="error">{error}</FormMessage>}
         <Button
           onPress={() => void submit()}
-          disabled={submitting || !username.trim()}
+          disabled={!canSubmit}
+          testID="setup-username-submit"
           fullWidth
           size="lg"
         >
@@ -163,6 +223,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     color: colors.surface600,
+  },
+  terms: {
+    gap: 4,
+  },
+  // 禁止事項と違反時の対応を伝える本文なので、補足（notice の 14pt）ではなく本文の大きさで出す
+  termsNotice: {
+    fontSize: 15,
+    lineHeight: 23,
+    color: colors.surface700,
+  },
+  // 文字リンクの左右の余白（当たり判定）を打ち消し、説明文と左端を揃える
+  termsLink: {
+    alignItems: "flex-start",
+    marginHorizontal: -8,
   },
   links: {
     alignItems: "center",

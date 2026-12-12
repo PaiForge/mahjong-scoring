@@ -49,6 +49,22 @@ describe("parseMobileMeResponse", () => {
     expect(parseMobileMeResponse(body)).toEqual(body);
   });
 
+  it("現行の利用規約の版を読む", () => {
+    const body = {
+      userId: "u1",
+      profile: null,
+      termsVersion: "2026-12-12",
+    };
+    expect(parseMobileMeResponse(body)).toEqual(body);
+  });
+
+  it("規約の版を返さない旧いサーバーの形も読む", () => {
+    expect(parseMobileMeResponse({ userId: "u1", profile: null })).toEqual({
+      userId: "u1",
+      profile: null,
+    });
+  });
+
   it("アバターの無い旧い形のプロフィールも読む", () => {
     expect(
       parseMobileMeResponse({ userId: "u1", profile: { username: "alice" } }),

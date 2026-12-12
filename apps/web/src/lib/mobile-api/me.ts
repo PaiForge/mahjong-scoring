@@ -6,6 +6,7 @@ import type { MobileMeResponse } from "@mahjong-scoring/features/account/mobile-
 
 import { logExternalError } from "../log-error";
 import { getProfileCardByUserId } from "../db/queries";
+import { CURRENT_TERMS_VERSION } from "../legal/terms";
 import { authorizeMobileRequest } from "./auth";
 import { mobileJson } from "./response";
 
@@ -19,6 +20,15 @@ import { mobileJson } from "./response";
  * アバターの URL はホームのヘッダーの飾りなので、読めなくても応答は失敗に
  * しない（ログインの生死とユーザー名の有無はアプリの導線を決めるため、
  * アバターの読み取りの失敗で巻き添えにしない）。
+ *
+ * 現行の利用規約の版（`termsVersion`）はプロフィールの有無に依らず常に返す。
+ * アプリはユーザー名の設定画面でこの版を表示に添え、同意と一緒に送り返す。
+ *
+ * @design 規約の版はこの応答で配り、専用の API を足さない
+ * アプリは規約を外部ブラウザで開くので、版を自分では知らない。ビルドに定数を
+ * 埋めると、改訂のたびに古いビルドが現行版と食い違う。この応答はユーザー名の
+ * 設定画面の直前に必ず読むので、往復も増えない。同意を聞き直す画面は今は
+ * 無いので、専用の API は要るときに足す。
  */
 export async function handleReadAccount(
   request: Request,
@@ -26,8 +36,13 @@ export async function handleReadAccount(
   const auth = await authorizeMobileRequest(request, "readMobileAccount");
   if (!auth.ok) return auth.response;
   const userId = auth.user.id;
+  const termsVersion = CURRENT_TERMS_VERSION;
   if (!auth.profile)
-    return mobileJson<MobileMeResponse>({ userId, profile: null });
+    return mobileJson<MobileMeResponse>({
+      userId,
+      profile: null,
+      termsVersion,
+    });
   const avatarUrl = await readAvatarUrl(userId);
   return mobileJson<MobileMeResponse>({
     userId,
@@ -35,6 +50,7 @@ export async function handleReadAccount(
       username: auth.profile.username,
       ...(avatarUrl !== undefined ? { avatarUrl } : {}),
     },
+    termsVersion,
   });
 }
 

@@ -7,6 +7,8 @@ import { logActivityEvent } from "@/lib/activity-log";
 import { purgeLeaderboardCache } from "@/lib/cache-tags";
 import { accountDeletions, db, profiles } from "@/lib/db";
 import { SHARP_DECODE_OPTIONS } from "@/lib/images/sharp-options";
+import type { TERMS_ACCEPTANCE_REQUIRED_ERROR } from "@/lib/legal/terms";
+import { requireCurrentTermsAcceptance } from "@/lib/legal/terms-acceptance";
 import { logExternalError } from "@/lib/log-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -40,8 +42,13 @@ function avatarFilePath(userId: string): string {
  * - `invalidImage` — デコードできない（送信側の誤り）
  * - `uploadFailed` — Storage への保存に失敗した
  * - `unauthorized` — 入口の確認を通った後に退会が受け付けられた
+ * - `termsAcceptanceRequired` — 現行版の利用規約への同意の行が無い
  */
-export type AvatarSaveError = "invalidImage" | "uploadFailed" | "unauthorized";
+export type AvatarSaveError =
+  | "invalidImage"
+  | "uploadFailed"
+  | "unauthorized"
+  | typeof TERMS_ACCEPTANCE_REQUIRED_ERROR;
 
 /**
  * アバター画像を正規化して保存し、プロフィールの URL を差し替える
@@ -62,6 +69,10 @@ export async function saveAvatarForUser(
 ): Promise<
   { readonly avatarUrl: string } | { readonly error: AvatarSaveError }
 > {
+  // アバターは他の利用者に見えるため、同意が無ければ変換も保存もしない
+  const termsRefusal = await requireCurrentTermsAcceptance(userId);
+  if (termsRefusal) return termsRefusal;
+
   // バイト数の上限を通っても、巨大寸法（圧縮爆弾）やアニメーションの多フレームは
   // デコード時に膨れ上がる。面積とフレーム数の上限は SHARP_DECODE_OPTIONS が持つ。
   let processed: Buffer;
@@ -185,6 +196,8 @@ async function discardAvatarUploadedAfterDeletion(
  * データ削除の後に書き込みが走り、消したはずのデータが残る」ことで、
  * ここは消すだけなので退会と前後しても残るものが無い（退会も同じ列を
  * NULL にし、同じ画像を消す）。
+ *
+ * 利用規約への同意も見ない（取り下げる操作は同意が無くても通す）。
  *
  * @returns Storage の削除に失敗したら `removeFailed`（プロフィールは触らない）
  */

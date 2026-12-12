@@ -16,6 +16,7 @@ const SAVE_ERROR_STATUS = {
   invalidImage: 400,
   uploadFailed: 500,
   unauthorized: 401,
+  termsAcceptanceRequired: 403,
 } as const;
 
 export async function POST(request: Request) {

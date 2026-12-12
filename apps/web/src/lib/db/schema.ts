@@ -45,6 +45,10 @@ import {
 import { AMAZON_NETWORK } from "../ads/amazon";
 import { AD_PLATFORMS } from "../ads/registry";
 import { AppleEnvironment, GoogleEnvironment } from "../billing/environment";
+import {
+  TERMS_ACCEPTANCE_METHODS,
+  TERMS_ACCEPTANCE_PLATFORMS,
+} from "../legal/terms";
 import { PRACTICE_PROBLEM_SOURCES } from "../practice-problems/source";
 import type { ProblemReportSnapshot } from "../problem-reports/snapshot";
 import {
@@ -2176,3 +2180,72 @@ export const appUsage = pgTable(
 ).enableRLS();
 
 export type AppUsage = typeof appUsage.$inferSelect;
+
+/**
+ * 利用規約への同意の記録（1 行 = 1 会員 × 1 つの版）
+ * 利用規約同意記録
+ *
+ * @description
+ * ユーザー名の登録（web とアプリ）が、表示した版への同意を `explicit` で書く。
+ * 現行版（`lib/legal/terms.ts` の `CURRENT_TERMS_VERSION`）の行が無い会員は、
+ * 他の利用者に見える文字や画像を書く経路で止まる（`lib/legal/terms-acceptance.ts`
+ * の `requireCurrentTermsAcceptance`）。判定と記録はそのファイルだけが行う。
+ *
+ * @design `profiles` の列にせず専用の表にする
+ * 列だと最新の版しか残らず、いつどの版に同意したかの履歴が消える。
+ *
+ * @design 主キーは `(user_id, terms_version)` の複合
+ * 行を id で指す用途が無いので、`id` + 一意制約の代わりに複合主キーにして
+ * 列を 1 つ減らす（一意性は同じ）。同じ版の 2 度目の記録は何もしない
+ * （`ON CONFLICT DO NOTHING`）ので、最初に記録した日時が残る。
+ *
+ * @design `method` で `explicit` と `deemed` を分ける
+ * `explicit` は利用者が同意の表示を見てチェックした、`deemed` は聞かれていない
+ * （規約の「利用をもって同意とみなす」による）。チェックしていない人を
+ * チェックしたことにしない。「明示的に同意した人は誰か」に `explicit` の行だけで
+ * 答えられる。記録を始める前からの会員は、表を作ったマイグレーションが
+ * `deemed` で入れた。
+ *
+ * @design `platform` は申告で、分からなければ NULL
+ * web は `web`、アプリは要求のヘッダ `X-App-Platform` の値（`ios` / `android`）。
+ * ヘッダが無ければ NULL にし、`ios` に倒さない — 画面確認用の web 版
+ * （react-native-web）はヘッダを付けない。推定で埋めない（`app_usage` と同じ方針）。
+ * 申告なので権利の判定には使わない。
+ *
+ * @design `user_id` → auth.users の FK は Supabase SQL で定義（CASCADE）
+ * 退会の工程（`lib/users/delete-account.ts`）は auth.users をソフトデリートするので
+ * CASCADE は発火しない。行は退会の工程が明示的に消す。
+ */
+export const termsAcceptances = pgTable(
+  "terms_acceptances",
+  {
+    /** auth.users(id) */
+    userId: uuid("user_id").notNull(),
+    /** 同意した規約の版（改定日 `YYYY-MM-DD`） */
+    termsVersion: varchar("terms_version", { length: 10 }).notNull(),
+    /** 記録した場所（`web` / `ios` / `android`。分からなければ NULL） */
+    platform: varchar("platform", { length: 20 }),
+    /** 同意の取り方（`explicit` / `deemed`） */
+    method: varchar("method", { length: 10 }).notNull(),
+    /** 同意またはみなしを記録した日時 */
+    createdAt: createdAtColumn(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.termsVersion] }),
+    check(
+      "terms_acceptances_chk_method",
+      sql`${table.method} IN (${sqlInList(TERMS_ACCEPTANCE_METHODS)})`,
+    ),
+    check(
+      "terms_acceptances_chk_platform",
+      sql`${table.platform} IS NULL OR ${table.platform} IN (${sqlInList(TERMS_ACCEPTANCE_PLATFORMS)})`,
+    ),
+    check(
+      "terms_acceptances_chk_version_format",
+      sql`${table.termsVersion} ~ '^\\d{4}-\\d{2}-\\d{2}$'`,
+    ),
+  ],
+).enableRLS();
+
+export type TermsAcceptance = typeof termsAcceptances.$inferSelect;
+export type NewTermsAcceptance = typeof termsAcceptances.$inferInsert;

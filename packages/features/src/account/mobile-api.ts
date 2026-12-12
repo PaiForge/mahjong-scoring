@@ -37,6 +37,13 @@ export interface MobileMeResponse {
     readonly username: string;
     readonly avatarUrl?: string;
   } | null;
+  /**
+   * 現行の利用規約の版。ユーザー名の設定画面が同意と一緒に送り返す。項目を足す前のサーバーには無い
+   *
+   * サーバーは送り返された版が現行版と一致するときだけ同意を記録するので、画面を
+   * 開いてから版が上がっても、利用者が読んでいない版への同意は残らない。
+   */
+  readonly termsVersion?: string;
 }
 
 const mobileMeResponseSchema = z.object({
@@ -44,6 +51,7 @@ const mobileMeResponseSchema = z.object({
   profile: z
     .object({ username: z.string(), avatarUrl: z.string().optional() })
     .nullable(),
+  termsVersion: z.string().optional(),
 });
 
 /**
@@ -129,6 +137,13 @@ export const MOBILE_USERNAME_API_PATH = `${MOBILE_API_PREFIX}/username`;
  */
 export interface MobileRegisterUsernameRequest {
   readonly username: string;
+  /**
+   * アプリが表示して利用者が同意した規約の版。同意の表示を持たない版のアプリは送らない
+   *
+   * 無い要求も同意の不足では断らない（ストアに出ている古い版のアプリが登録できなく
+   * なるため。{@link MOBILE_USERNAME_ERROR_CODES} に理由を足さない）。
+   */
+  readonly termsVersion?: string;
 }
 
 /**
