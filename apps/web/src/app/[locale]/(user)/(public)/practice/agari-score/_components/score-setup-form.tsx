@@ -15,7 +15,8 @@ import { MultiSelect } from "@/app/[locale]/(user)/_components/multi-select";
 import { useYakuLabel } from "@mahjong-scoring/features/yaku/use-yaku-options";
 import { buildScorePracticeQuery } from "../_lib/build-practice-query";
 import { useIsClient } from "../../../../../../_hooks/use-is-client";
-import { SettingToggle, SettingToggleGroup } from "./setting-toggle";
+import { SettingToggle } from "./setting-toggle";
+import { AnswerItemsToggles } from "./answer-items-toggles";
 import { SmallCheckbox } from "./small-checkbox";
 import { usePageLocale } from "../../_hooks/use-page-locale";
 import { ScoreSetupFormSkeleton } from "./score-setup-form-skeleton";
@@ -87,15 +88,8 @@ export function ScoreSetupForm({
     isProfileLoading,
   });
   const useSettingsStore = settingsStore;
+  // 回答する項目（役・翻数と符・その細目）は AnswerItemsToggles が読み書きする
   const {
-    requireYaku,
-    setRequireYaku,
-    requireHanFu,
-    setRequireHanFu,
-    exactHan,
-    setExactHan,
-    requireFuForMangan,
-    setRequireFuForMangan,
     targetScoreRanges,
     setTargetScoreRanges,
     measureTime,
@@ -173,37 +167,10 @@ export function ScoreSetupForm({
     // レスポンシブ値に揃える。SectionTitle との間隔も親（page.tsx）の space-y が担う。
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
       <SettingCard title={t("setup.answerItems")} flush>
-        <SettingToggle
-          checked={requireYaku}
-          onChange={setRequireYaku}
-          label={t("setup.requireYaku")}
+        <AnswerItemsToggles
+          settingsStore={useSettingsStore}
+          onExactHanInfoClick={() => setShowExactHanInfo(true)}
         />
-        {/* 細目を開いても親の行との間に線を引かない（細目の囲みが続く） */}
-        <SettingToggle
-          checked={requireHanFu}
-          onChange={setRequireHanFu}
-          label={t("setup.requireHanFu")}
-          isLast={true}
-        />
-        {/* 翻数と符の答え方の細目。翻数と符を答えないときは意味が無いので出さない */}
-        {requireHanFu && (
-          <SettingToggleGroup isLast={true}>
-            <SettingToggle
-              checked={exactHan}
-              onChange={setExactHan}
-              label={t("setup.exactHan")}
-              onInfoClick={() => setShowExactHanInfo(true)}
-              infoAriaLabel={tCommon("showDetailInfo")}
-              nested={true}
-            />
-            <SettingToggle
-              checked={requireFuForMangan}
-              onChange={setRequireFuForMangan}
-              label={t("setup.requireFu")}
-              nested={true}
-            />
-          </SettingToggleGroup>
-        )}
       </SettingCard>
 
       <SettingCard title={t("setup.practiceAids")} flush>
