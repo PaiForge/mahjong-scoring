@@ -24,7 +24,7 @@ import { HAN_COLS } from "@mahjong-scoring/features/score-table/han-cols";
 
 import { DataTable } from "../../components/data-table";
 import { colors, radius } from "../../lib/theme";
-import { lessonColors } from "../lesson-colors";
+import { tableHighlight } from "../../lib/table-highlight";
 import {
   DerivationArrow,
   DerivationFigure,
@@ -119,9 +119,9 @@ export function HanDoublingTable({
  * 符の組を2行だけ抜き出した点数表（web の `FuPairScoreTable`）
  * 符の組の点数表
  *
- * 相方の符の行に同じ点数がある（`linked`）セルに琥珀の地を敷く。色の付いた
- * 帯が上下の行で1列ぶんずれる形が、この章の主張（符が倍になることは1翻ぶんに
- * 等しい）を目に見せる。web はセル全体を塗るが、モバイルの表はセルの地を
+ * 相方の符の行に同じ点数がある（`linked`）セルに表のハイライト（淡緑）の
+ * 地を敷く。色の付いた帯が上下の行で1列ぶんずれる形が、この章の主張（符が
+ * 倍になることは1翻ぶんに等しい）を目に見せる。web はセル全体を塗るが、モバイルの表はセルの地を
  * 変えられないので、値の周りに地を敷く。
  */
 export function FuPairScoreTable({
@@ -407,9 +407,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   linked: {
-    backgroundColor: lessonColors.amber50Solid,
-    borderWidth: 1,
-    borderColor: lessonColors.amber200Solid,
+    backgroundColor: tableHighlight.cell.backgroundColor,
   },
   note: {
     alignItems: "center",

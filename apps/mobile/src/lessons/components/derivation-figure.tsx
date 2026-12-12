@@ -6,8 +6,8 @@ import { deriveKoTsumoFromRon } from "@mahjong-scoring/features/curriculum/ko-ts
 
 import { Divider } from "../../components/divider";
 import { ArrowDownIcon } from "../../components/icons/icons";
+import { tableHighlight } from "../../lib/table-highlight";
 import { colors, radius } from "../../lib/theme";
-import { lessonColors } from "../lesson-colors";
 import { TsumoScore } from "./tsumo-score";
 
 /**
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   stepBoxHighlighted: {
-    backgroundColor: lessonColors.amber50Solid,
+    backgroundColor: tableHighlight.cell.backgroundColor,
   },
   stepValue: {
     paddingHorizontal: 12,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.md,
     overflow: "hidden",
-    backgroundColor: lessonColors.amber50Solid,
+    backgroundColor: tableHighlight.cell.backgroundColor,
     fontSize: 18,
     fontWeight: "700",
     color: colors.foreground,

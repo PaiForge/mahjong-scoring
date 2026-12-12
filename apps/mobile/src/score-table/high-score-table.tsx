@@ -38,7 +38,7 @@ interface HighScoreTableProps {
  * 高打点点数表
  *
  * 点数のセルのタップで数字を隠す（暗記用）。`highlightKey` の区分の行は
- * 琥珀で塗る（web と同じ）。
+ * 淡緑で塗る（web と同じ）。
  */
 export function HighScoreTable({
   activeTab,
