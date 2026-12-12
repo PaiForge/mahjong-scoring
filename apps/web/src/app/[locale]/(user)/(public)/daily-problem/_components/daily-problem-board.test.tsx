@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +40,7 @@ const { DailyProblemBoard } = await import("./daily-problem-board");
 const DAY = "2026-11-17";
 
 const TARGETS = {
+  title: "title",
   practiceCard: <div data-testid="practice-card" />,
   homeTarget: { href: "/", crossLocale: false },
 } as const;
@@ -131,6 +138,39 @@ describe("DailyProblemBoard", () => {
 
     expect(screen.getByText("form.labels.han")).toBeTruthy();
     expect(screen.getByText("form.labels.fu")).toBeTruthy();
+  });
+
+  it("解答前に見出しの右から翻数と符を答える設定にすると、その問題から欄が増え、その答え方で記録する", async () => {
+    await show();
+    expect(screen.queryByText("form.labels.han")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("answerSettings.label"));
+    const toggles = within(screen.getByRole("dialog")).getAllByRole("checkbox");
+    // 役の次の 2 つ目が「翻数と符も回答する」
+    fireEvent.click(toggles[1]!);
+
+    expect(useAgariScoreSettingsStore.getState().requireHanFu).toBe(true);
+    expect(screen.getByText("form.labels.han")).toBeTruthy();
+    expect(screen.getByText("form.labels.fu")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
+    await waitFor(() => expect(mockRecord).toHaveBeenCalledTimes(1));
+    expect(mockRecord.mock.calls[0]![0].detail.mode).toMatchObject({
+      requireHanFu: true,
+    });
+  });
+
+  it("答え合わせを出したら、回答する項目の切り替えは見出しから外す", async () => {
+    await show();
+    expect(screen.getByLabelText("answerSettings.label")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
+    await screen.findByText("more.title");
+
+    expect(screen.queryByLabelText("answerSettings.label")).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "title" }),
+    ).toBeTruthy();
   });
 
   it("「わからない」は不正解として 1 回だけ記録し、答え合わせと「もっと解く」を出す", async () => {
