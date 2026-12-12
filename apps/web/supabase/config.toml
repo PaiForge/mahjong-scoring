@@ -195,7 +195,8 @@ web3 = 30
 # 7. Site URL を本番 URL に設定 (Authentication > URL Configuration)
 # 8. Redirect URLs に本番 URL を追加
 # 9. "Allow manual linking" を有効化 (上の [auth] enable_manual_linking に相当。Sign In / Providers の User Signups)
-# 10. Email OTP Expiration を 900 秒に設定 (下の otp_expiry に相当。Email OTP Length は 6 のまま)
+# 10. Email OTP Expiration を 900 秒に、Email OTP Length を 6 に設定 (下の otp_expiry・otp_length に相当。
+#     Length は既定が 8 のプロジェクトがある。アプリは 10 桁まで受け付けるので、ずれても登録は通る)
 #
 # Allow/disallow new user signups via email to your project.
 enable_signup = true

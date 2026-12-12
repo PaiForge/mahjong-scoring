@@ -372,6 +372,9 @@ importers:
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
+      email-domain-suggestion:
+        specifier: ^0.1.0
+        version: 0.1.0
       mdast-util-from-markdown:
         specifier: ^2.0.3
         version: 2.0.3
@@ -4294,6 +4297,10 @@ packages:
 
   electron-to-chromium@1.5.403:
     resolution: {integrity: sha512-MQsYmdaLzvaCX5j+ZZBr5Fm6uCCnPQcRtlvmvRlWqrXy+BH2O4ffXIAScF+JQznQWB9brWp4lSD9Z4yNmaf2BA==}
+
+  email-domain-suggestion@0.1.0:
+    resolution: {integrity: sha512-CMOxsuMwOdE09OsnV9b99xuCnH4e/SYTVBhFAW7JKw7oE5xaAE9558SmTu3x8F9919eKSYrJohvdlRAG3qYwsw==}
+    engines: {node: '>=22'}
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -9462,7 +9469,9 @@ snapshots:
       metro-runtime: 0.87.1
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -10891,6 +10900,8 @@ snapshots:
   ee-first@1.1.1: {}
 
   electron-to-chromium@1.5.403: {}
+
+  email-domain-suggestion@0.1.0: {}
 
   emoji-regex@8.0.0: {}
 

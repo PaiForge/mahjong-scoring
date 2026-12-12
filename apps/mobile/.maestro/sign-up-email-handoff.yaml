@@ -1,0 +1,68 @@
+# ログインと登録の行き来でメールアドレスを引き継ぎ、登録ではドメインの打ち間違いの
+# 候補を出す: ログインで打ったアドレスが登録の欄に入っている → 欄を離れると
+# 「もしかして …？」が出る → 直すボタンで入れ替わる →
+# ログインへ戻ると直したアドレスが入っている。送信はしない（新しいパスワードの欄に
+# iOS が出すシートの理由は verify-email-restart.yaml）。
+# 手元の web（:3200）とその DB が動いていること
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-submit"
+    timeout: 10000
+- tapOn:
+    id: "sign-in-email"
+- inputText: "someone@gnail.com"
+- hideKeyboard
+- tapOn:
+    id: "sign-in-sign-up"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-submit"
+    timeout: 10000
+- assertVisible: "someone@gnail.com"
+- takeScreenshot: sign-up-email-handed-over
+# メールの欄を離れたところで候補が出る。Return で次の欄（新しいパスワード）へ移すと iOS が
+# 「強力なパスワード」のシートを出して下半分を塞ぐので、欄の外を押して離れる
+- tapOn:
+    id: "sign-up-email"
+- tapOn: "または"
+- extendedWaitUntil:
+    visible:
+      id: "sign-up-email-suggestion"
+    timeout: 5000
+- assertVisible: "もしかして someone@gmail.com ですか？"
+- takeScreenshot: sign-up-email-suggestion
+- tapOn:
+    id: "sign-up-email-suggestion"
+- assertVisible: "someone@gmail.com"
+- assertNotVisible:
+    id: "sign-up-email-suggestion"
+- hideKeyboard
+- tapOn:
+    id: "sign-up-sign-in"
+# キーボードが開いていると、最初のタップはキーボードを閉じるだけになる。残っていたらもう 1 度押す
+- runFlow:
+    when:
+      visible:
+        id: "sign-up-sign-in"
+    commands:
+      - tapOn:
+          id: "sign-up-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-submit"
+    timeout: 10000
+- assertVisible: "someone@gmail.com"
+- takeScreenshot: sign-in-email-handed-back

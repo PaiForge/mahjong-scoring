@@ -1,0 +1,97 @@
+# 確認コードの画面: 確認の済んでいない登録でログインし「確認コードを送る」から開く
+# （登録のフォームからは送れない。理由は verify-email-restart.yaml）。
+# - 開くとコードの欄に入力を始められる（キーボードが出ている）
+# - 届かないときの枠の最後に「メールアドレスを変更」、その下に「メールのリンクで確認した方は
+#   ログイン」がある。ログインを押すと、下のログインの画面へアドレスを入れたまま戻る
+# - Mailpit に届いたコードを入れると登録が終わり、ユーザー名の設定へ進む
+# 手元の web（:3200）とその DB、Mailpit（:56324）が動いていること。確認メールにコードが載るのは
+# 認証サーバーが今のテンプレート（`{{ .Data.sign_up_client }}` を読むもの）で起動しているときだけ
+# （古いまま動いていると、コードを読む部品が「no code in the email」で落ちる。Supabase を再起動する）
+appId: help.mahjong.score
+---
+- runScript: _create-unconfirmed-sign-up.js
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-submit"
+    timeout: 10000
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${output.unconfirmedEmail}
+- tapOn:
+    id: "sign-in-password"
+- inputText: "devpass1"
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-resend-confirmation"
+    timeout: 15000
+- tapOn:
+    id: "sign-in-resend-confirmation"
+- extendedWaitUntil:
+    visible:
+      id: "verify-email-code"
+    timeout: 15000
+- takeScreenshot: verify-email-code-focused
+- hideKeyboard
+# キーボードを閉じると、iOS がパスワードの保存のダイアログ（「今はしない」/「保存」）を中央に
+# 出す。この画面では Maestro の階層にそのダイアログが現れず、文字では押せない（_sign-in.yaml は
+# 押せる。2026-12 に iOS 27.0 の iPhone 18 Pro で確かめた）。出終わるのを待ち、「今はしない」の
+# 位置を押す。出なかったときに押される位置は「メールが届かないときは」の枠の上端で、何も起きない
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    point: "32%,61%"
+- scrollUntilVisible:
+    element:
+      id: "verify-email-sign-in"
+    direction: DOWN
+- assertVisible:
+    id: "verify-email-change-email"
+- takeScreenshot: verify-email-code-trouble
+# リンクで確認した人のログイン: 下にあるログインの画面へ戻る（入力したアドレスが残っている）
+- tapOn:
+    id: "verify-email-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-submit"
+    timeout: 10000
+- assertVisible: ${output.unconfirmedEmail}
+# もう一度コードの画面へ進み、届いたコードで登録を終える
+- tapOn:
+    id: "sign-in-password"
+- inputText: "devpass1"
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-resend-confirmation"
+    timeout: 15000
+- tapOn:
+    id: "sign-in-resend-confirmation"
+- extendedWaitUntil:
+    visible:
+      id: "verify-email-code"
+    timeout: 15000
+- runScript:
+    file: _read-sign-up-code.js
+    env:
+      EMAIL: ${output.unconfirmedEmail}
+- inputText: ${output.signUpCode}
+- tapOn:
+    id: "verify-email-confirm"
+- extendedWaitUntil:
+    visible: "ユーザー名"
+    timeout: 20000
+- takeScreenshot: verify-email-code-confirmed
