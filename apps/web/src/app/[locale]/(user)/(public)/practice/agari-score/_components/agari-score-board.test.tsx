@@ -1,6 +1,12 @@
 import { relatedPracticeHref } from "@mahjong-scoring/features/practice/related-practice";
 import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
-import { cleanup, act, fireEvent, screen } from "@testing-library/react";
+import {
+  cleanup,
+  act,
+  fireEvent,
+  screen,
+  within,
+} from "@testing-library/react";
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -44,6 +50,7 @@ const { useAgariScoreSettingsStore } =
 const { _resetPracticeQuota, usePracticeQuotaStore } =
   await import("../../_hooks/use-practice-quota");
 const { AGARI_SCORE_TOUR_ID } = await import("../_lib/tour-ids");
+const { PRACTICE_SCROLL_ANCHOR_ID } = await import("../../_lib/scroll-anchor");
 const { hasMentsuBreakdown } =
   await import("@mahjong-scoring/features/board/mentsu-breakdown");
 
@@ -559,5 +566,128 @@ describe("関連問題URLからの出題", () => {
     expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
     cleanup();
     setSearchParams("");
+  });
+});
+
+describe("回答する項目（答え方）", () => {
+  beforeEach(() => {
+    cleanup();
+    beginPracticeQuestion.mockClear();
+    _resetPracticeQuota();
+    useAgariScoreStore.getState().setQuestion(undefined);
+    setAnswerMode({});
+  });
+
+  /** 翻数の欄（翻数と符も答える設定のときだけある） */
+  const hanField = () =>
+    document.querySelector(`[data-tour-id="${AGARI_SCORE_TOUR_ID.han}"]`);
+
+  /** 見出しの切り替えボタンからモーダルを開き、そのトグル（チェックボックス）を返す */
+  function openAnswerSettings(): readonly HTMLElement[] {
+    fireEvent.click(screen.getByLabelText("answerSettings.label"));
+    return within(screen.getByRole("dialog")).getAllByRole("checkbox");
+  }
+  /** モーダルの「翻数と符も回答する」（役の次の 2 つ目） */
+  const hanFuToggle = (toggles: readonly HTMLElement[]) => {
+    const toggle = toggles[1];
+    if (!toggle) throw new Error("翻数と符のトグルが無い");
+    return toggle;
+  };
+
+  /** 関連問題のリンク（`relatedPracticeHref`）のクエリで盤面を開く */
+  async function visitRelated() {
+    useAgariScoreStore.getState().generateNewQuestion();
+    const original = useAgariScoreStore.getState().currentQuestion!;
+    const query = relatedPracticeHref(agariArchiveRequestOf(original)).split(
+      "?",
+    )[1];
+    useAgariScoreStore.getState().setQuestion(undefined);
+    await visit(query);
+  }
+
+  it("関連問題のリンクから開いても、保存した答え方がオフなら翻数・符の欄を出さない", async () => {
+    await visitRelated();
+    expect(useAgariScoreStore.getState().isRelatedQuestion).toBe(true);
+    expect(hanField()).toBeNull();
+  });
+
+  it("関連問題のリンクから開いても、保存した答え方がオンなら翻数・符の欄を出す", async () => {
+    setAnswerMode({ requireHanFu: true });
+    await visitRelated();
+    expect(useAgariScoreStore.getState().isRelatedQuestion).toBe(true);
+    expect(hanField()).not.toBeNull();
+  });
+
+  // 切り替えは出題ではない。問題を作り直す・成績を戻す・無料枠を消費すると、
+  // 答え方を変えるたびに練習が振り出しに戻る
+  it("回答中に切り替えると回答欄がその場で作り直され、問題・成績・無料枠の消費は変わらない", async () => {
+    await visit("");
+    act(() => {
+      useAgariScoreStore.setState({ stats: { total: 3, correct: 2 } });
+    });
+    const { currentQuestion, questionSeq } = useAgariScoreStore.getState();
+    const formBefore = document.querySelector("form");
+    expect(hanField()).toBeNull();
+
+    fireEvent.click(hanFuToggle(openAnswerSettings()));
+
+    expect(useAgariScoreSettingsStore.getState().requireHanFu).toBe(true);
+    expect(hanField()).not.toBeNull();
+    expect(document.querySelector("form")).not.toBe(formBefore);
+    const after = useAgariScoreStore.getState();
+    expect(after.currentQuestion).toBe(currentQuestion);
+    expect(after.questionSeq).toBe(questionSeq);
+    expect(after.stats).toEqual({ total: 3, correct: 2 });
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("answerSettings.noteAnswering")).toBeDefined();
+  });
+
+  // 答え合わせの表は判定したときの答え方で描く。新しい答え方で描くと、
+  // 問われていなかった欄が不正解に見える
+  it("答え合わせ中に切り替えても表示中の結果表は変わらず、次の問題から効く", async () => {
+    setAnswerMode({ requireHanFu: true });
+    await visit("");
+    // 翻数と符も答えた回答を採点する。翻数と符を問わない答え方で描き直すと、
+    // 「あなたの回答」の翻数・符の行が未回答の印に変わる
+    act(() => {
+      useAgariScoreStore
+        .getState()
+        .submitAnswer(
+          {
+            han: 1,
+            fu: 30,
+            score: 1000,
+            scoreFromKo: 300,
+            scoreFromOya: 500,
+            yakus: [],
+          },
+          { ...ANSWER_MODE_OFF, requireHanFu: true },
+        );
+    });
+    expect(useAgariScoreStore.getState().isAnswered).toBe(true);
+    expect(screen.queryAllByText("result.unanswered")).toHaveLength(0);
+    const board = document.getElementById(PRACTICE_SCROLL_ANCHOR_ID);
+    if (!board) throw new Error("盤面が無い");
+    const resultBefore = board.innerHTML;
+
+    fireEvent.click(hanFuToggle(openAnswerSettings()));
+
+    expect(useAgariScoreSettingsStore.getState().requireHanFu).toBe(false);
+    expect(screen.getByText("answerSettings.noteAnswered")).toBeDefined();
+    expect(board.innerHTML).toBe(resultBefore);
+    expect(screen.queryAllByText("result.unanswered")).toHaveLength(0);
+
+    // 下端の「閉じる」（見出しの × と同じ名前）
+    const closeButtons = within(screen.getByRole("dialog")).getAllByRole(
+      "button",
+      { name: "close" },
+    );
+    fireEvent.click(closeButtons[closeButtons.length - 1]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "result.next" }));
+    });
+    expect(useAgariScoreStore.getState().isAnswered).toBe(false);
+    expect(hanField()).toBeNull();
   });
 });
