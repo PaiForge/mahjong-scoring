@@ -13,7 +13,7 @@ import { WindowOverlay } from "../components/window-overlay";
 import { AppIntlProvider } from "../lib/intl-provider";
 import { useAccountSync } from "../records/use-account-sync";
 import { stackScreenOptions } from "../lib/stack-options";
-import { TermSheetProvider } from "../reference/term-sheet";
+import { TermLinkProvider } from "../reference/term-sheet";
 
 /**
  * 詳細のシート（用語・お知らせ・級の詳細）の出し方
@@ -81,8 +81,8 @@ export default function RootLayout() {
             配信する手段が無く、アプリのバンドルに画像が入っても起動時に
             一度読むだけなので構わない。Provider が無いと Hai は描けない（例外） */}
         <TileImageProvider resolve={resolveBundledTileImage}>
-          {/* 本文の用語リンクはどの画面からでも同じシートを開く */}
-          <TermSheetProvider>
+          {/* 本文の用語リンクはどの画面からでも用語のシートを開く */}
+          <TermLinkProvider>
             <Stack screenOptions={stackScreenOptions}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               {/* 解答中の画面と結果。下から全画面で出し、閉じるまで他へ行かせない */}
@@ -125,7 +125,7 @@ export default function RootLayout() {
                 options={{ headerShown: false, animation: "none" }}
               />
             </Stack>
-          </TermSheetProvider>
+          </TermLinkProvider>
         </TileImageProvider>
         {/* ネイティブのモーダルより上に描く（iOS はモーダルがルートの view より上に出る） */}
         <WindowOverlay>
