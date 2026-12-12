@@ -29,11 +29,15 @@ import {
  * 4 問に 3 問）では何も描かない。
  *
  * 既定では閉じていて、入口の 1 行（見出しと形の名前）だけを答え合わせの末尾、
- * 「次の問題へ」の直上に置く。答え合わせでまず読むのは正解と自分の回答で、
+ * 「次の問題へ」の直上に置く。答え合わせの表の面があるときはその面の中、「内訳を確認」の
+ * 下に区切り線を挟んで置く（`ResultDisplay` の `notes`）。面の外に枠なしの 1 行で
+ * 置くと、上の表の面から外れた地の文に見えて目に留まらない。形の名前は淡い緑の
+ * 小さなタグ（`brand-subtle`）にし、閉じたままでも注意点のある問題だと分かるようにする。答え合わせでまず読むのは正解と自分の回答で、
  * 注意書きを表の上に開いたまま置くと、当たる問題のたびに表が下へ押し出されて
  * 画面を占める。入口に形の名前を出すので、閉じたままでも何の形かは分かり、
  * 説明を読みたいときだけ開く。入口の行も開いた面も内訳（`BreakdownPanel`）と同じ姿に
- * 揃える（面は枠なしの淡い灰）。琥珀色の囲み（`HighlightPanel`）にはしない — 補足で
+ * 揃える（面は枠なしの淡い灰）。開いた面は形の説明と「次に解く」（関連問題のカード。
+ * `RelatedPracticeLinks`）の 2 段で、区切り線で分ける。琥珀色の囲み（`HighlightPanel`）にはしない — 補足で
  * あって、翻数・符・点数の表より目立つと、それらより重要な情報に見える。
  * 問題が変わったら閉じた状態に戻る（開閉を、開いた問題と結び付けて持つ）。
  *
@@ -87,7 +91,10 @@ function TehaiPatternNotes({
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{title}</span>
           {notes.map((note) => (
-            <span key={note.key} className="font-bold text-surface-900">
+            <span
+              key={note.key}
+              className="rounded-md bg-brand-subtle px-2 py-0.5 text-xs font-bold text-brand-subtle-foreground"
+            >
               {note.name}
             </span>
           ))}
@@ -154,7 +161,9 @@ function TehaiPatternNotes({
  * 和了形の出題の注意書き
  * 和了形の注意書き
  *
- * 置き場所は答え合わせの表の下、「次の問題へ」の直上。分解のモーダルの中に入れると、
+ * 置き場所は答え合わせの面の末尾（`ResultDisplay` の `notes`。内訳の入口の下）で、
+ * 「次の問題へ」の直上。面を持つ盤面（模試・トレーニングの `AnswerReviewPanel`）では
+ * その面の末尾に `flush` で置く。分解のモーダルの中に入れると、
  * 七対子が採用された手（七対子にも取れる二盃口）では分解の導線ごと出ず、注意書きも
  * 出せなくなる。
  */
@@ -206,13 +215,16 @@ export function ScoreResultTehaiPatternNotes({
  */
 export function TenpaiTehaiPatternNotes({
   question,
+  flush,
 }: {
   readonly question: Readonly<TenpaiScoreQuestion>;
+  readonly flush?: boolean;
 }) {
   return (
     <TehaiPatternNotes
       {...useTenpaiTehaiPatternNotes(question)}
       question={question}
+      flush={flush}
     >
       <RelatedPracticeLinks source={{ kind: "tenpai", question }} />
     </TehaiPatternNotes>

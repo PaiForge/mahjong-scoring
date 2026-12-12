@@ -53,11 +53,10 @@
     }
   },
   "related": {
-    "otherWaits": "Try a different winning tile",
-    "eachWait": "Practice one wait at a time",
-    "description": "Practice han, fu, and points with the same tenpai hand and round conditions.",
+    "heading": "Solve next",
     "solveAgari": "Practice {method} on {tile}",
     "allWaits": "Practice all waits for this hand",
+    "waits": "Waits",
     "unavailable": "This related problem could not be loaded. Choose it again from the explanation, or return to practice settings."
   }
 }

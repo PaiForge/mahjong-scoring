@@ -323,10 +323,10 @@ export function DailyProblemBoard({
               requireHanFu={requireHanFu}
               exactHan={exactHan}
               requireFuForMangan={requireFuForMangan}
+              // 間違えやすい形に当たる問題だけ、答え合わせの面の末尾に閉じた入口を
+              // 添える（和了形の点数計算と同じ）
+              notes={<AgariTehaiPatternNotes question={question} flush />}
             />
-            {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を添える
-                （和了形の点数計算と同じ） */}
-            <AgariTehaiPatternNotes question={question} />
           </div>
         ) : (
           <div className="space-y-4">

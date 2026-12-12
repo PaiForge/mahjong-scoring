@@ -16,11 +16,25 @@ import {
   type TehaiPatternNotesModel,
 } from "@mahjong-scoring/features/board/use-tehai-pattern-notes";
 
+import { Chip } from "../components/chip";
+import { Divider } from "../components/divider";
 import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
 import { TermText } from "../lessons/components/term-text";
 import { TermSheetProvider } from "../reference/term-sheet";
+import { panelFrame } from "../lib/panel-styles";
 import { colors, radius } from "../lib/theme";
+
+/**
+ * 注意書きの置き方
+ *
+ * - `plain`: 枠も区切り線も持たない（入口の行だけ）
+ * - `divided`: 答え合わせの一覧の枠の中、最後の行の下に区切り線を挟んで置く
+ * - `framed`: 自分で一覧と同じ枠を持つ（枠の無い所に置くとき）
+ *
+ * どれも当たらない問題では何も描かない（線や枠だけが残らない）。
+ */
+export type TehaiPatternNotesPlacement = "plain" | "divided" | "framed";
 
 /**
  * 手牌パターンの注意書き（web の `TehaiPatternNotes`）
@@ -30,11 +44,17 @@ import { colors, radius } from "../lib/theme";
  * web と同じ: 問題の性質であって誤答の原因ではなく、回答中に出すと答えを割る）。
  *
  * 答え合わせの末尾に 1 行の入口（見出しと形の名前）だけを置き、既定で閉じる。
+ * 答え合わせの一覧の枠があるときはその枠の中、最後の行の下に区切り線を挟んで置く
+ * （`placement="divided"`。`ResultDisplay` の `notes`）。枠の外に枠なしの 1 行で置くと、
+ * 一覧から外れた地の文に見えて目に留まらない。枠の無い所（聴牌形の結果）では
+ * 自分で枠を持つ（`"framed"`）。形の名前は淡い緑のチップにし、閉じたままでも
+ * 注意点のある問題だと分かるようにする。
  * 開いた囲みを上のほうに置くと、正誤と点数より先に画面を占める。入口は内訳の
  * パネル（`BreakdownPanel`）と同じ押せる行の定石で、開くと矢印が上を向く。
  * 問題が変わると閉じた状態に戻る（開いた問題を覚え、同じ問題のあいだだけ開く）。
  *
- * 開いた中身は内訳のパネルと同じ面（枠なしの淡い灰）に載せる。琥珀色の囲みには
+ * 開いた中身は内訳のパネルと同じ面（枠なしの淡い灰）に載せ、形の説明と「次に解く」
+ * （関連問題のカード。`RelatedPracticeLinks`）の 2 段を区切り線で分ける。琥珀色の囲みには
  * しない — 補足であって、翻数・符・点数の表より目立つと、それらより重要な情報に見える。
  * 待ちの間で割れるパターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
  *
@@ -48,6 +68,7 @@ function TehaiPatternNotes({
   notes,
   question,
   flush = false,
+  placement = "plain",
   children,
 }: TehaiPatternNotesModel & {
   /** 開閉を結び付ける問題。別の問題に変わると閉じる */
@@ -55,6 +76,7 @@ function TehaiPatternNotes({
   readonly children?: ReactNode;
   /** 左右の余白を持たない（枠の無い並び = 結果の問題別一覧に置くとき） */
   readonly flush?: boolean;
+  readonly placement?: TehaiPatternNotesPlacement;
 }) {
   const [openedFor, setOpenedFor] = useState<object>();
   if (notes.length === 0) return undefined;
@@ -63,7 +85,7 @@ function TehaiPatternNotes({
   // 複数のときは、どの説明がどの形のものかを分ける小見出しとして要る
   const showsNames = notes.length > 1;
 
-  return (
+  const body = (
     <View style={flush ? undefined : styles.root}>
       <Pressable
         onPress={() => {
@@ -77,9 +99,9 @@ function TehaiPatternNotes({
         <View style={styles.triggerText}>
           <Text style={styles.triggerLabel}>{title}</Text>
           {notes.map((note) => (
-            <Text key={note.key} style={styles.triggerName}>
+            <Chip key={note.key} tone="primary">
               {note.name}
-            </Text>
+            </Chip>
           ))}
         </View>
         <View style={isOpen && styles.chevronOpen}>
@@ -88,7 +110,10 @@ function TehaiPatternNotes({
       </Pressable>
       {isOpen && (
         <TermSheetProvider linksOut={false}>
-          <View style={styles.panel} testID="tehai-pattern-notes-panel">
+          <View
+            style={[styles.panel, placement !== "plain" && styles.panelInFrame]}
+            testID="tehai-pattern-notes-panel"
+          >
             {notes.map((note) => (
               <View
                 key={note.key}
@@ -121,25 +146,38 @@ function TehaiPatternNotes({
       )}
     </View>
   );
+  if (placement === "divided") {
+    return (
+      <View>
+        <Divider tone="row" />
+        {body}
+      </View>
+    );
+  }
+  return placement === "framed" ? <View style={panelFrame}>{body}</View> : body;
 }
 
 /**
  * 和了形の出題の注意書き（web の `AgariTehaiPatternNotes`）
  *
- * 答え合わせの表の下（答え合わせの末尾）に置く。
+ * 答え合わせの一覧の枠の中、最後の行の下に置く（`ResultDisplay` の `notes` に
+ * `placement="divided"` で渡す）。
  */
 export function AgariTehaiPatternNotes({
   question,
   flush,
+  placement,
 }: {
   readonly question: Readonly<AgariTehaiPatternQuestion>;
   readonly flush?: boolean;
+  readonly placement?: TehaiPatternNotesPlacement;
 }) {
   return (
     <TehaiPatternNotes
       {...useAgariTehaiPatternNotes(question)}
       question={question}
       flush={flush}
+      placement={placement}
     >
       <RelatedPracticeLinks source={{ kind: "agari", question }} />
     </TehaiPatternNotes>
@@ -173,13 +211,16 @@ export function ScoreResultTehaiPatternNotes({
  */
 export function TenpaiTehaiPatternNotes({
   question,
+  placement,
 }: {
   readonly question: Readonly<TenpaiScoreQuestion>;
+  readonly placement?: TehaiPatternNotesPlacement;
 }) {
   return (
     <TehaiPatternNotes
       {...useTenpaiTehaiPatternNotes(question)}
       question={question}
+      placement={placement}
     >
       <RelatedPracticeLinks source={{ kind: "tenpai", question }} />
     </TehaiPatternNotes>
@@ -199,6 +240,10 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 4,
   },
+  // 枠の中では、開いた面の下に一覧の行と同じだけの余白を取る
+  panelInFrame: {
+    marginBottom: 16,
+  },
   trigger: {
     minHeight: 44,
     flexDirection: "row",
@@ -213,17 +258,16 @@ const styles = StyleSheet.create({
   },
   triggerText: {
     flex: 1,
-    gap: 2,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 8,
+    rowGap: 4,
   },
   triggerLabel: {
     fontSize: 15,
     fontWeight: "600",
     color: colors.surface700,
-  },
-  triggerName: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface900,
   },
   chevronOpen: {
     transform: [{ rotate: "180deg" }],

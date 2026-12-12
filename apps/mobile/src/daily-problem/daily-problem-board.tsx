@@ -357,10 +357,15 @@ function DailyProblemBoard({
                 userAnswer={attempt.userAnswer}
                 result={attempt.result}
                 {...mode}
+                // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた入口を
+                // 添える（和了形の点数計算と同じ）
+                notes={
+                  <AgariTehaiPatternNotes
+                    question={question}
+                    placement="divided"
+                  />
+                }
               />
-              {/* 間違えやすい形に当たる問題だけ、答え合わせの末尾に閉じた入口を添える
-                  （和了形の点数計算と同じ） */}
-              <AgariTehaiPatternNotes question={question} />
             </View>
           ) : !ready ? (
             <LoadingIndicator />
