@@ -30,6 +30,7 @@ import {
 import { PRACTICE_PATH, practiceHref } from "@mahjong-scoring/features/routes";
 
 import { Button } from "../../../components/button";
+import { useFooterAction } from "../../../components/footer-action";
 import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { SelectField } from "../../../components/select-field";
@@ -67,6 +68,8 @@ const RESULTS_PATH = "/mypage/challenges/results";
  *   サーバーで描き、選び直しを Server Action で読む）。期間の境界はサーバーが
  *   要求を受けた時刻の JST で切る
  * - 推移のグラフは値のツールチップを持たない（値は直近の履歴の表で読む）
+ * - 「◯◯にチャレンジ」は下端の帯に固定する（統計・グラフ・履歴の後ろまで
+ *   送らずに押せる）。web は履歴の下に置く
  *
  * @flow
  * 1. マイページの「マイレコード」、または結果画面から開く
@@ -182,6 +185,22 @@ function Records({
   const navigablePrevious = getNavigablePreviousPeriod(period);
   const labelOf = (target: PracticeBoard) => boardLabel(target, tRoot);
 
+  // 見ている土俵をそのまま解き直す導線。行き先は練習の説明（web と同じ —
+  // 記録を眺めていた人が押した瞬間にカウントダウンが始まるのは重い）。
+  // バリアントを運ぶので、説明はその設定を選んだ状態で開く
+  useFooterAction(
+    board === undefined
+      ? undefined
+      : {
+          label: t("tryChallenge", { title: labelOf(board) }),
+          testID: "my-record-try",
+          onPress: () =>
+            router.push(
+              practiceHref(menuTypeToSlug(board.menuType), board.variant),
+            ),
+        },
+  );
+
   return (
     <>
       <View style={styles.section}>
@@ -292,28 +311,11 @@ function Records({
         </View>
       </View>
 
-      {/* 見ている土俵をそのまま解き直す導線。行き先は練習の説明（web と同じ —
-          記録を眺めていた人が押した瞬間にカウントダウンが始まるのは重い）。
-          バリアントを運ぶので、説明はその設定を選んだ状態で開く */}
-      {board !== undefined && (
-        <View style={styles.actions}>
-          <Button
-            size="lg"
-            fullWidth
-            testID="my-record-try"
-            onPress={() =>
-              router.push(
-                practiceHref(menuTypeToSlug(board.menuType), board.variant),
-              )
-            }
-          >
-            {t("tryChallenge", { title: labelOf(board) })}
-          </Button>
-          <TextLink onPress={() => goToTab(PRACTICE_PATH)}>
-            {t("goToPractice")}
-          </TextLink>
-        </View>
-      )}
+      <View style={styles.center}>
+        <TextLink onPress={() => goToTab(PRACTICE_PATH)}>
+          {t("goToPractice")}
+        </TextLink>
+      </View>
     </>
   );
 }
@@ -353,8 +355,4 @@ const styles = StyleSheet.create({
     color: colors.surface500,
   },
   // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
-  actions: {
-    alignItems: "center",
-    gap: 16,
-  },
 });

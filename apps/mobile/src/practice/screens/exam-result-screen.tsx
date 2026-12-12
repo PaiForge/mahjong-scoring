@@ -41,7 +41,7 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  *
  * @description
  * web の試験の結果ページ（`ResultView` の試験の分岐）と同じ並び: 結果（合否・
- * 合格ラインまでの棒・ペース）→ 昇級バナー（付与されたときだけ）→ ボタン群 →
+ * 合格ラインまでの棒・ペース）→ 昇級バナー（付与されたときだけ）→ 補助の操作 →
  * 広告のカード → 問題別の結果 → 前提となるレッスン。試験は成績を記録しないので、
  * 練習の結果画面にある記録の節（経験値・過去の記録との比較・マイレコードへの
  * 導線）は持たない。
@@ -54,7 +54,9 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  * 出す。判定を受け取れていない間は、合否の下にその旨を 1 行添える。
  *
  * 合格したら主ボタンは道場へ、「もう一度」は補助の文字の操作に下がる
- * （web の `primaryAction: "parent"`）。不合格なら逆。
+ * （web の `primaryAction: "parent"`）。不合格なら逆。主ボタンは本文に置かず、
+ * 下端の帯に固定する（`Screen` の `footer`。問題別の結果を読み終えた位置からも
+ * 押せる。web はボタン群と問題別の結果の末尾の 2 か所に置いている）。
  *
  * @flow
  * 1. 試験の画面が終了時に結果をメモリのストアへ置いてここへ置き換える
@@ -114,6 +116,7 @@ export function ExamResultScreen({
       backIcon="close"
       onBack={close}
       contentStyle={styles.content}
+      footer={primaryButton}
     >
       <MistakeRevealProvider>
         <View style={styles.section}>
@@ -137,7 +140,6 @@ export function ExamResultScreen({
         <Promotion attemptId={current?.recordedAttemptId} />
 
         <View style={styles.actions}>
-          <View style={styles.buttons}>{primaryButton}</View>
           {passed ? (
             <TextLink onPress={retry}>{tc("retryButton")}</TextLink>
           ) : (
@@ -152,7 +154,6 @@ export function ExamResultScreen({
           current.results.length > 0 && (
             <View style={styles.problemList}>
               <ProblemList results={current.results} />
-              {primaryButton}
             </View>
           )}
 
@@ -205,10 +206,6 @@ const styles = StyleSheet.create({
   actions: {
     gap: 16,
     alignItems: "center",
-  },
-  buttons: {
-    alignSelf: "stretch",
-    gap: 12,
   },
   problemList: {
     gap: 16,

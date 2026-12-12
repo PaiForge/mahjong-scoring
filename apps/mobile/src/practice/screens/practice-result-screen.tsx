@@ -43,8 +43,8 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  *
  * @description
  * web の結果ページ（`ResultView`）と同じ並び: 結果（正解・不正解の帯）→
- * あなたの記録（記録できた回だけ）→ もう一度 / 設定を変更する → 練習一覧に戻る →
- * 広告のカード → 問題別の結果 → もう一度 → 記録の案内 → 関連するレッスン。
+ * あなたの記録（記録できた回だけ）→ 設定を変更する → 練習一覧に戻る →
+ * 広告のカード → 問題別の結果 → 記録の案内 → 関連するレッスン。
  * web の末尾にある総合ランキングの上位は置かない（アプリでは他の利用者の
  * 名前・アバターを見せない。`app/leaderboard/index.tsx`）。その下にある web の登録 CTA の
  * 位置には、記録が残らない人（ゲスト・ユーザー名未設定）にだけ記録の案内
@@ -60,9 +60,9 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  * 人の行き先で、次の行動の「もう一度」より前に出さない）。見出しと章は
  * 説明画面と同じ（`PracticeRelatedChapters`）。
  *
- * 「もう一度」を問題別の結果の末尾にも置くのは、一覧で間違えた問題を読み終えた
- * 位置から、広告とボタン群まで戻らずに再挑戦できるようにするため（web と同じ）。
- * 一覧が空のときは、広告の直後に上と同じボタンが並ぶだけなので置かない。
+ * 「もう一度」は本文に置かず、下端の帯に固定する（`Screen` の `footer`）。
+ * 問題別の結果を読み終えた位置からも、広告とボタン群まで戻らずに再挑戦できる。
+ * web はこれをボタン群と問題別の結果の末尾の 2 か所に置いて実現している。
  *
  * @flow
  * 1. チャレンジの画面が終了時に結果をメモリのストアへ置いてここへ置き換える
@@ -71,7 +71,7 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  *
  * 結果はメモリのストアにしか無く、アプリを閉じると消える。再起動や
  * ディープリンクで結果が無いまま開いたときは、正解・不正解の帯の代わりに
- * その旨を書き、すぐ下の「もう一度」で挑戦し直せるようにする。
+ * その旨を書き、帯の「もう一度」で挑戦し直せるようにする。
  *
  * 閉じる操作をヘッダーに置くのは、問題別の結果までスクロールすると
  * 「練習一覧に戻る」が画面の外へ出て、退出の手段が無くなるため。結果は
@@ -101,13 +101,13 @@ export function PracticeResultScreen({
   const close = useCloseSession(practiceHref(slug, variant));
 
   useHardwareBack(close);
-  // 上のボタン群と一覧の末尾の 2 か所に置く。行き先が食い違わないよう 1 つにする
   const retryButton = (
     <Button
       size="lg"
       fullWidth
       icon={<RotateCcwIcon size={16} color={buttonForeground("primary")} />}
       onPress={() => router.replace(practicePlayHref(slug, variant))}
+      testID="result-retry"
     >
       {tc("retryButton")}
     </Button>
@@ -120,6 +120,7 @@ export function PracticeResultScreen({
       backIcon="close"
       onBack={close}
       contentStyle={styles.content}
+      footer={retryButton}
     >
       <MistakeRevealProvider>
         <View style={styles.section}>
@@ -152,14 +153,13 @@ export function PracticeResultScreen({
         />
 
         <View style={styles.actions}>
-          <View style={styles.buttons}>
-            {retryButton}
-            {hasSetup && (
+          {hasSetup && (
+            <View style={styles.buttons}>
               <Button variant="secondary" size="lg" fullWidth onPress={close}>
                 {tc("changeSettingsButton")}
               </Button>
-            )}
-          </View>
+            </View>
+          )}
           <TextLink onPress={() => goToTab(PRACTICE_PATH)}>
             {tc("backToList")}
           </TextLink>
@@ -173,7 +173,6 @@ export function PracticeResultScreen({
           current.results.length > 0 && (
             <View style={styles.problemList}>
               <ProblemList results={current.results} />
-              {retryButton}
             </View>
           )}
 

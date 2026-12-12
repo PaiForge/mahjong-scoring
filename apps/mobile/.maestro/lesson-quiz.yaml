@@ -28,10 +28,10 @@ appId: help.mahjong.score
 - takeScreenshot: lesson-quiz-step-1
 - tapOn:
     id: "choice-0"
-- scrollUntilVisible:
-    element:
-      id: "lesson-next"
-    direction: DOWN
+# 「次へ」は下端の帯に固定されていて、送らずに押せる
+- assertVisible:
+    id: "lesson-next"
+- takeScreenshot: lesson-quiz-answered
 - tapOn:
     id: "lesson-next"
 - waitForAnimationToEnd
