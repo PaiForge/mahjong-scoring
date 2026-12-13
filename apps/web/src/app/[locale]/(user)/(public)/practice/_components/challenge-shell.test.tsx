@@ -97,3 +97,41 @@ describe("ChallengeShell 再接続の案内", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("ChallengeShell カウントダウン", () => {
+  function renderCountingDown() {
+    return render(
+      <ChallengeShell
+        title="t"
+        slug="jantou-fu"
+        resultPath="/practice/jantou-fu/result"
+        gameSession={gameSession({
+          isCountingDown: true,
+          countdownValue: 3,
+          isPlaying: false,
+        })}
+        timerControl={timerControl}
+      >
+        <button type="button">choice</button>
+      </ChallengeShell>,
+    );
+  }
+
+  it("数字は盤面の上にだけ重ね、盤面を inert にする", () => {
+    renderCountingDown();
+    const board = screen.getByText("choice").parentElement;
+    expect(board?.hasAttribute("inert")).toBe(true);
+    // 数字は盤面と同じ箱（盤面の親）の中にあり、画面全体を覆う層ではない
+    expect(board?.parentElement?.textContent).toContain("3");
+  });
+
+  it("時計・ライフ・中止は覆わずに見せたままにする", () => {
+    renderCountingDown();
+    expect(screen.getByRole("button", { name: "pause" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(screen.getByText("quitButton").closest("[inert]")).toBeNull();
+    expect(document.querySelector(".fixed.inset-0")).toBeNull();
+  });
+});

@@ -169,6 +169,12 @@ export function ChallengeShell({
 
   const { pauseForQuit, resumeAfterQuit } = useQuitPause(gameSession);
 
+  // 盤面をぼかして触らせない間: カウントダウン・一時停止・再接続の案内
+  const isBoardVeiled =
+    gameSession.isCountingDown ||
+    gameSession.isPaused ||
+    reconnect !== undefined;
+
   const {
     isQuitModalOpen,
     handleQuitClick,
@@ -229,29 +235,6 @@ export function ChallengeShell({
       <PageTitle>{title}</PageTitle>
       <HandPresentationNotice />
 
-      {/* カウントダウンのスモーク。
-
-          高さは inset-0 に加えて min-h-lvh でも押さえる。iOS の Chrome / Safari は
-          スクロールに合わせて上下のツールバーを畳み、畳んだぶんだけ表示領域が縦に
-          伸びるが、fixed 要素の基準になるレイアウトビューポートは「ツールバーが
-          出ている状態」の高さのままになる。inset-0 だけだと畳んだ差分が画面下端に
-          帯として残り、そこだけ盤面が素通しで見える。lvh（ツールバーを畳んだときの
-          最大の高さ）を下限にすると、どちらの状態でも下端まで届く — ツールバーが
-          出ている間は画面外へはみ出すだけで見えない。lvh を解さないブラウザは
-          この宣言を捨てて inset-0 の高さに戻るだけなので後退しない。
-
-          この画面は開始直後に useScrollToElement が縦にスクロールするため、必ず
-          ツールバーが畳まれた状態に入る。他の全画面オーバーレイ（ModalShell /
-          NavMenu）は useBodyScrollLock で背面を止めていてツールバーが動かないため、
-          同じ形をしていてもこの症状が出ない。 */}
-      {gameSession.isCountingDown && (
-        <div className="fixed inset-0 z-30 flex min-h-lvh items-center justify-center bg-white/80 backdrop-blur-sm">
-          <span className="text-6xl font-bold text-action animate-pulse">
-            {gameSession.countdownValue}
-          </span>
-        </div>
-      )}
-
       <div className={`mx-auto ${maxWidth}`}>
         <ChallengeStatusBar
           remainingSeconds={remainingSeconds}
@@ -285,15 +268,25 @@ export function ChallengeShell({
               同じ問題へもう一度答えると 2 行になる）。ログイン中はサーバーが
               一時停止中の回答を受け付けず、チャレンジが通信エラーで止まる */}
           <div
-            className={
-              gameSession.isPaused || reconnect
-                ? "blur-sm select-none"
-                : undefined
-            }
-            inert={gameSession.isPaused || reconnect !== undefined}
+            className={isBoardVeiled ? "blur-sm select-none" : undefined}
+            inert={isBoardVeiled}
           >
             {children}
           </div>
+
+          {/* 開始前のカウントダウン。覆うのは問題の載る盤面だけで、時計・ライフ・
+              正誤の数・中止は見せたままにする（画面全体を覆うと、何が始まるのかも
+              隠れてしまう）。盤面は一時停止と同じくぼかして inert にし、時計が
+              動く前に手牌を読ませず、選択肢も押させない */}
+          <BoardOverlay isVisible={gameSession.isCountingDown}>
+            <span
+              key={gameSession.countdownValue}
+              aria-live="polite"
+              className="flex size-20 items-center justify-center rounded-full border border-panel bg-white/90 text-5xl font-bold text-action tabular-nums"
+            >
+              {gameSession.countdownValue}
+            </span>
+          </BoardOverlay>
 
           {/* 送り直しが尽きた回答。押すまで時計は止まったままで、押すと同じ
               回答をもう一度送る（チャレンジは作り直さない） */}
