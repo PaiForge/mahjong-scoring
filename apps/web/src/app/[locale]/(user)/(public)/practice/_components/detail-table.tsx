@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "@/app/[locale]/(user)/_components/icons/chevron
 import type { JudgementVerdict } from "@mahjong-scoring/features/results/result-schemas";
 
 /**
- * 押すと行のすぐ下に中身を開閉する行の処理（スマホ幅の答え合わせの正解の行で
+ * 押すと行のすぐ下に中身を開閉する行の処理（点数系の結果の答え合わせの正解の行で
  * 点数表の抜粋を開く）
  */
 export interface DetailTableRowExpansion {

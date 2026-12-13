@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { makeScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result.fixture";
 import { ScoreProblemListWithLinks } from "./score-problem-list-with-links";
@@ -28,27 +28,6 @@ const SNAPSHOT_WITH_FU = {
 };
 
 describe("ScoreProblemListWithLinks", () => {
-  it("正解点数を押すと別ページではなく点数表モーダルを開く", () => {
-    render(
-      <ScoreProblemListWithLinks
-        results={[makeScoreQuestionResult()]}
-        translationNamespace="manganExamChallenge"
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
-
-    const correctAnswer = screen.getByRole("button", { name: /1000/ });
-    expect(correctAnswer.closest("a")).toBeNull();
-
-    fireEvent.click(correctAnswer);
-
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getAllByRole("heading")[0]?.textContent).toBe(
-      "pageTitle",
-    );
-  });
-
   it("符の内訳を持つ問題は、詳細の閉じた内訳から符の内訳を開ける", () => {
     render(
       <ScoreProblemListWithLinks
@@ -80,7 +59,9 @@ describe("ScoreProblemListWithLinks", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
 
-    const correctAnswer = screen.getByRole("button", { name: /1000/ });
+    const correctAnswer = screen.getByRole("button", {
+      name: /correctAnswer.*1000/,
+    });
     const toggle = screen.getByRole("button", { name: "toggle" });
     expect(
       correctAnswer.compareDocumentPosition(toggle) &
@@ -131,22 +112,7 @@ describe("ScoreProblemListWithLinks", () => {
   });
 });
 
-describe("ScoreProblemListWithLinks のスマホ幅の形", () => {
-  beforeEach(() => {
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          matches: true,
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
-  });
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
+describe("ScoreProblemListWithLinks の正解の行", () => {
   /** 正解の行（行全体が 1 つのボタン。アクセシブル名は見出しと値） */
   const correctRow = () =>
     screen.getByRole("button", { name: /correctAnswer.*1000/ });

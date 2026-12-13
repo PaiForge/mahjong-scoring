@@ -36,7 +36,7 @@ export function AnswerComparison({
   correctExpansion,
 }: AnswerComparisonProps & {
   /**
-   * 正解の行を押したときに行の下に開閉するもの（スマホ幅の点数系の結果で、
+   * 正解の行を押したときに行の下に開閉するもの（点数系の結果で、
    * 正解のセルの周りだけを切り出した点数表の抜粋）
    */
   readonly correctExpansion?: DetailTableRowExpansion;

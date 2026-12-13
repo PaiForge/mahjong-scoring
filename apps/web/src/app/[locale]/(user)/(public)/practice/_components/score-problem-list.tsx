@@ -65,9 +65,9 @@ interface ScoreProblemListProps {
  * 内訳は既定で閉じている。ここで問われているのは点数であって符や翻ではなく、
  * 開いたままだと行数だけ詳細が縦に伸びる。
  *
- * `onOpenFullScoreTable` を渡すと（スマホ幅）、答え合わせの正解の行は押すと
- * 行のすぐ下に点数表の抜粋を開閉する（和了形の点数計算のスマホ幅の答え合わせの
- * 点数の行と同じ約束）。
+ * `onOpenFullScoreTable` を渡すと、答え合わせの正解の行は押すと行のすぐ下に
+ * 点数表の抜粋を開閉する（和了形の点数計算のスマホ幅の答え合わせの点数の行と
+ * 同じ約束）。
  */
 export function ScoreProblemList({
   results,
