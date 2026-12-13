@@ -59,9 +59,9 @@ export type TehaiPatternNotesPlacement = "plain" | "divided" | "framed";
  * 待ちの間で割れるパターンは、役が付く待ちと付かない待ちを牌と一言の行で並べる。
  *
  * 説明文の語（明刻・平和・待ち等）は押すと用語のシートを開く。注意書きを置くのは
- * 全画面のモーダル（解答中・結果）の中で、ルートの用語シートはその上に出せないので、
- * 開いた面を自分の `TermSheetProvider` で包む。用語の画面へ進む導線は外す
- * （盤面を離れさせない）。
+ * 全画面のモーダル（解答中・結果）の中で、ルートの用語リンクが開く用語の画面は
+ * その上に出せないので、開いた面を `TermSheetProvider`（その場のシートで語の意味だけを
+ * 見せる）で包む。用語の画面へ進む導線は置かない（盤面を離れさせない）。
  */
 function TehaiPatternNotes({
   title,
@@ -109,7 +109,7 @@ function TehaiPatternNotes({
         </View>
       </Pressable>
       {isOpen && (
-        <TermSheetProvider linksOut={false}>
+        <TermSheetProvider>
           <View
             style={[styles.panel, placement !== "plain" && styles.panelInFrame]}
             testID="tehai-pattern-notes-panel"

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
 import { linkStyles } from "../lib/link-styles";
+import { colors } from "../lib/theme";
 
 /**
  * 文字の操作（web の `TEXT_LINK_CLASSES` に当たる）
@@ -14,11 +15,17 @@ export function TextLink({
   onPress,
   children,
   testID,
+  subtle = false,
 }: {
   readonly onPress: () => void;
   readonly children: string;
   /** Maestro のフローで引く印 */
   readonly testID?: string;
+  /**
+   * 控えめにする（小さい灰の文字）。本文の主な導線ではない付録の出口
+   * （用語リンクを切る設定等）に使い、探している人にだけ見つかる強さにする
+   */
+  readonly subtle?: boolean;
 }) {
   return (
     <Pressable
@@ -32,8 +39,9 @@ export function TextLink({
         <Text
           style={[
             styles.text,
-            linkStyles.textButton,
-            pressed && linkStyles.textButtonPressed,
+            subtle ? styles.subtle : linkStyles.textButton,
+            pressed &&
+              (subtle ? styles.subtlePressed : linkStyles.textButtonPressed),
           ]}
         >
           {children}
@@ -51,5 +59,12 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 15,
     textAlign: "center",
+  },
+  subtle: {
+    fontSize: 13,
+    color: colors.surface500,
+  },
+  subtlePressed: {
+    color: colors.surface700,
   },
 });

@@ -64,7 +64,7 @@ function LessonNotFound() {
  * 章末の「前のレッスン」（`PrevLessonLink`）で、どちらもスタックに積まない
  * ので、何章行き来してもヘッダーの戻る 1 回で学習を始めた画面へ帰れる
  * （理由は `PrevLessonLink` の TSDoc）。本文の用語は web のモーダルの代わりに
- * 用語のシートを開く（`TermText`）。
+ * 用語の画面のシートを開く（`TermText`・`TermLinkProvider`）。
  *
  * @param slug ルートの slug（未検証）
  */

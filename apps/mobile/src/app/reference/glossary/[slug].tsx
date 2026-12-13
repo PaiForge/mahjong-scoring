@@ -25,6 +25,10 @@ import {
   type GlossaryTermView,
 } from "@mahjong-scoring/features/glossary/views";
 import { chapterHref } from "@mahjong-scoring/features/routes";
+import {
+  PREFERENCE_ANCHORS,
+  preferencesItemHref,
+} from "@mahjong-scoring/features/settings/preference-anchors";
 
 import { NativeAdCard } from "../../../ads/native-ad-card";
 import { useNativeAds } from "../../../ads/use-native-ads";
@@ -41,6 +45,10 @@ import { useAppLocale } from "../../../lib/use-app-locale";
 import { ExampleCard } from "../../../lessons/components/example-card";
 import { MentsuSet, TileSet } from "../../../lessons/components/tile-row";
 import { TermLinkList } from "../../../reference/term-link-list";
+import {
+  TERM_LINK_PARAM,
+  isOpenedFromTermLink,
+} from "../../../reference/term-sheet";
 
 /**
  * 用語
@@ -57,8 +65,11 @@ import { TermLinkList } from "../../../reference/term-link-list";
  * レッスンを積む（`useOpenFromModal`。シートの後に積んだ通常の画面は iOS では
  * シートの下に入って見えない）。
  *
+ * レッスン本文の用語リンクから開いたとき（`TERM_LINK_PARAM`）だけ、末尾に
+ * 用語リンクを切る設定への導線を小さく置く。
+ *
  * @flow
- * 用語集の一覧・関連する用語・レッスン本文の用語のシートから開く。
+ * 用語集の一覧・関連する用語・レッスン本文の用語リンクから開く。
  */
 export default function GlossaryTermScreen() {
   const t = useTranslations("glossary");
@@ -67,7 +78,10 @@ export default function GlossaryTermScreen() {
   const openFromModal = useOpenFromModal();
   const returnToIndex = useReturnToIndex();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const { slug } = useLocalSearchParams<{ slug?: string }>();
+  const { slug, [TERM_LINK_PARAM]: via } = useLocalSearchParams<{
+    slug?: string;
+    [TERM_LINK_PARAM]?: string;
+  }>();
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.glossaryTerm);
   const locale = useAppLocale();
   const translate = (key: string) => t(key);
@@ -157,10 +171,25 @@ export default function GlossaryTermScreen() {
       )}
 
       {/* 用語集の一覧から開いたならシートを閉じて一覧へ戻り、それ以外
-          （レッスン本文の用語のシート等）からは一覧を開く */}
+          （レッスン本文の用語リンク等）からは一覧を開く */}
       <TextLink onPress={() => returnToIndex(GLOSSARY_PATH)}>
         {t("backToIndex")}
       </TextLink>
+
+      {/* 本文の用語リンクから開いたときだけ、リンクを切る設定への導線を
+          末尾に小さく置く（理由は `TermLinkProvider`） */}
+      {isOpenedFromTermLink(via) && (
+        <View style={styles.footnote}>
+          <TextLink
+            subtle
+            onPress={() =>
+              openFromModal(preferencesItemHref(PREFERENCE_ANCHORS.termLinks))
+            }
+          >
+            {t("turnOffTermLinks")}
+          </TextLink>
+        </View>
+      )}
     </SheetScreen>
   );
 }
@@ -233,5 +262,10 @@ const styles = StyleSheet.create({
   caption: {
     fontSize: 13,
     color: colors.surface500,
+  },
+  footnote: {
+    borderTopWidth: 1,
+    borderTopColor: colors.panel,
+    paddingTop: 16,
   },
 });
