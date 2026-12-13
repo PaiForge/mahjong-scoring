@@ -2,7 +2,10 @@ import type { YakuDetail } from "@mahjong-scoring/core";
 import type { BreakdownSurface } from "@mahjong-scoring/features/results/breakdown-props";
 import { useYakumanRounding } from "@mahjong-scoring/features/practice/han-count/use-yakuman-rounding";
 
-import { YakuBreakdown } from "../../components/yaku-breakdown";
+import {
+  YakuBreakdown,
+  YakuBreakdownTable,
+} from "../../components/yaku-breakdown";
 
 /**
  * 翻数即答練習の翻数内訳表示（web の `HanBreakdown`）
@@ -33,5 +36,27 @@ export function HanBreakdown({
       conclusion={conclusion}
       surface={surface}
     />
+  );
+}
+
+/**
+ * 翻数即答練習の翻数内訳の表（開閉の器なし。web の `HanBreakdownTable`）
+ * 翻内訳表（翻数即答）
+ *
+ * 結果画面の問題別一覧では、答え合わせの正解の行の下に開く（開閉は答え
+ * 合わせの行が持つ）ので表だけを使う。役満への丸めの結論は {@link HanBreakdown} と同じ。
+ */
+export function HanBreakdownTable({
+  yakuDetails,
+  correctHan,
+}: {
+  /** 役の内訳（ドラ・裏ドラを含む） */
+  readonly yakuDetails: readonly YakuDetail[];
+  /** 正解の翻数（役満に丸めた後） */
+  readonly correctHan: number;
+}) {
+  const conclusion = useYakumanRounding(yakuDetails, correctHan);
+  return (
+    <YakuBreakdownTable yakuDetails={yakuDetails} conclusion={conclusion} />
   );
 }

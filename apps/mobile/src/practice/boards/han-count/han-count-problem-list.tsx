@@ -9,15 +9,16 @@ import { TehaiDisplay } from "../../../board/tehai-display";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
 import { AnswerComparison } from "../../components/answer-comparison";
 import { ProblemListAccordion } from "../../components/problem-list-accordion";
-import { HanBreakdown } from "./han-breakdown";
+import { HanBreakdownTable } from "./han-breakdown";
 
 /**
  * 翻数即答練習の問題別一覧（web の `HanCountProblemList`）
  * 翻数問題一覧
  *
  * 展開すると出題された手牌・面子の取り方・翻数の内訳・正解とユーザー回答を
- * 確認できる。並び順は点数系の問題別一覧と同じ「手牌 → 面子の内訳 → 答え合わせ →
- * 翻数の内訳」。
+ * 確認できる。並び順は点数系の問題別一覧と同じ「手牌 → 面子の内訳 → 答え合わせ」。
+ * 翻数の内訳は答え合わせの正解の行を押すとその行の下に開く（和了形の点数計算の
+ * 答え合わせの翻数の行と同じ約束。web と同じ）。
  */
 export function HanCountProblemList({
   results,
@@ -61,11 +62,14 @@ export function HanCountProblemList({
                 (value) => hanOptionLabel(value, t),
                 (value) => t("hanOption", { count: value }),
               )}
-            />
-
-            <HanBreakdown
-              yakuDetails={result.question.yakuDetails}
-              correctHan={result.correctHan}
+              correctBreakdown={
+                result.question.yakuDetails.length === 0 ? undefined : (
+                  <HanBreakdownTable
+                    yakuDetails={result.question.yakuDetails}
+                    correctHan={result.correctHan}
+                  />
+                )
+              }
             />
           </View>
         );

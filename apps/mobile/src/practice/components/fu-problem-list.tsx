@@ -7,13 +7,15 @@ import { restoreTehaiQuestion } from "@mahjong-scoring/features/results/parse-qu
 import { TehaiDisplay } from "../../board/tehai-display";
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
 import { AnswerComparison } from "./answer-comparison";
-import { FuBreakdown } from "./fu-breakdown";
+import { FuBreakdownTable } from "./fu-breakdown";
 import { ProblemListAccordion } from "./problem-list-accordion";
 
 /**
  * 手牌の符を答えた問題の結果一覧（web の `FuProblemList`）
  *
- * 手牌の合計符・面子と雀頭の符・符の昇級試験で共有する。
+ * 手牌の合計符・面子と雀頭の符・符の昇級試験で共有する。符の内訳は答え合わせの
+ * 正解の行を押すとその行の下に開く（和了形の点数計算の答え合わせの符の行と
+ * 同じ約束。web と同じ）。
  */
 export function FuProblemList({
   results,
@@ -52,11 +54,13 @@ export function FuProblemList({
               {...numericAnswerComparison(result.correctFu, userFu, (value) =>
                 t("fuSuffix", { value }),
               )}
-            />
-            <FuBreakdown
-              details={result.fuDetails}
-              answer={result.correctFu}
-              translationNamespace={translationNamespace}
+              correctBreakdown={
+                <FuBreakdownTable
+                  details={result.fuDetails}
+                  answer={result.correctFu}
+                  translationNamespace={translationNamespace}
+                />
+              }
             />
           </View>
         );

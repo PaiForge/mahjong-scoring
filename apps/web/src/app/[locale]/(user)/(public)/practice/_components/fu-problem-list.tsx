@@ -7,7 +7,7 @@ import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
 import { TehaiDisplay } from "./tehai-display";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
-import { FuBreakdown } from "./fu-breakdown";
+import { FuBreakdownTable } from "./fu-breakdown";
 import type { FuQuestionResult } from "@mahjong-scoring/features/results/fu-question-result";
 
 interface FuProblemListProps {
@@ -22,6 +22,9 @@ interface FuProblemListProps {
  *
  * 各問をアコーディオン形式で表示し、展開すると出題された手牌・符の内訳・
  * 正解とユーザー回答を確認できる。合計符を答える練習と昇級試験で共有する。
+ *
+ * 符の内訳は答え合わせの正解の行を押すとその行の下に開く（和了形の点数計算の
+ * 答え合わせの符の行と同じ約束。既定で閉じる）。
  */
 export function FuProblemList({
   results,
@@ -60,12 +63,13 @@ export function FuProblemList({
               {...numericAnswerComparison(result.correctFu, userFu, (value) =>
                 t("fuSuffix", { value }),
               )}
-            />
-
-            <FuBreakdown
-              details={result.fuDetails}
-              answer={result.correctFu}
-              translationNamespace={translationNamespace}
+              correctBreakdown={
+                <FuBreakdownTable
+                  details={result.fuDetails}
+                  answer={result.correctFu}
+                  translationNamespace={translationNamespace}
+                />
+              }
             />
           </div>
         );

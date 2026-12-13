@@ -9,7 +9,7 @@ import { QuestionDisplay } from "../../agari-score/_components/question-display"
 import { restoreScoreQuestion } from "@mahjong-scoring/features/results/score-question-result";
 import { hanOptionLabel } from "@mahjong-scoring/features/practice/han-option-label";
 import type { HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
-import { HanBreakdown } from "./han-breakdown";
+import { HanBreakdownTable } from "./han-breakdown";
 
 interface HanCountProblemListProps {
   readonly results: readonly HanCountQuestionResult[];
@@ -25,8 +25,10 @@ interface HanCountProblemListProps {
  * そのまま再現したうえで内訳まで並べる。
  *
  * 並び順は点数系の問題別一覧（{@link import("../../_components/score-problem-list").ScoreProblemList}）
- * と同じ「手牌 → 面子の内訳 → 答え合わせ → 翻数の内訳」。練習ごとに内訳と
- * 答え合わせが入れ替わると、結果を続けて見返すときに毎回目で探し直すことになる。
+ * と同じ「手牌 → 面子の内訳 → 答え合わせ」。翻数の内訳は答え合わせの正解の
+ * 行を押すとその行の下に開く（和了形の点数計算の答え合わせの翻数の行と同じ
+ * 約束。既定で閉じる）。答え合わせの下に別の入口を置くと、正解の翻数と
+ * その内訳が離れる。
  */
 export function HanCountProblemList({ results }: HanCountProblemListProps) {
   const t = useTranslations("hanCountChallenge");
@@ -65,11 +67,14 @@ export function HanCountProblemList({ results }: HanCountProblemListProps) {
                 (value) => hanOptionLabel(value, t),
                 (value) => t("hanOption", { count: value }),
               )}
-            />
-
-            <HanBreakdown
-              yakuDetails={result.question.yakuDetails}
-              correctHan={result.correctHan}
+              correctBreakdown={
+                result.question.yakuDetails.length === 0 ? undefined : (
+                  <HanBreakdownTable
+                    yakuDetails={result.question.yakuDetails}
+                    correctHan={result.correctHan}
+                  />
+                )
+              }
             />
           </div>
         );
