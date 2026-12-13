@@ -22,7 +22,9 @@ export function RankSummaryCard({ rankSlug }: { readonly rankSlug: RankSlug }) {
 }
 
 const styles = StyleSheet.create({
+  // 2 列の一覧（`CollectionGrid`）で、行の隣のカードの高さまで伸ばす
   card: {
+    flexGrow: 1,
     padding: 16,
   },
 });
