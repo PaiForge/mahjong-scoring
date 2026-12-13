@@ -18,16 +18,19 @@ import { beltStyle } from "./belt-style";
 export function BeltButton({
   slug,
   onPress,
+  testID,
   children,
 }: {
   readonly slug: RankSlug;
   readonly onPress: () => void;
+  readonly testID?: string;
   readonly children: string;
 }) {
   const belt = beltStyle(slug);
   return (
     <PressableSurface
       onPress={onPress}
+      testID={testID}
       style={[
         styles.face,
         { backgroundColor: belt.tint, borderColor: belt.border },
