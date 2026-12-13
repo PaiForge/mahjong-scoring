@@ -9,7 +9,10 @@ import {
   type TextStyle,
 } from "react-native";
 
-import { ChevronRightIcon } from "../../components/icons/icons";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+} from "../../components/icons/icons";
 import { borderWidth, colors, radius } from "../../lib/theme";
 
 /** 押すとシート（役一覧・点数表）を開く行の処理 */
@@ -17,6 +20,25 @@ interface DetailTableRowLink {
   readonly onPress: () => void;
   /** 押すと何が起きるか（「役一覧で見る」「点数表で見る」） */
   readonly accessibilityHint: string;
+}
+
+/**
+ * 押すと行のすぐ下に中身を開閉する行の処理（答え合わせの正解の行で点数表の
+ * 抜粋を開く）
+ */
+export interface DetailTableRowExpansion {
+  /** 中身が開いているか */
+  readonly expanded: boolean;
+  readonly onToggle: () => void;
+  /** 押すと何が起きるか（「点数表で見る」） */
+  readonly accessibilityHint: string;
+  /**
+   * 開いている間、行のすぐ下に出すもの。字下げせず表の幅いっぱいに置く
+   * （点数表の抜粋。答え合わせの一覧の点数の行の `expandedLayout="flush"` と同じ）
+   */
+  readonly content: ReactNode;
+  /** Maestro のフローで引く印 */
+  readonly testID?: string;
 }
 
 /** 内訳の表の 1 行 */
@@ -29,6 +51,11 @@ interface DetailTableRow {
    * その役で開く）
    */
   readonly link?: DetailTableRowLink;
+  /**
+   * 渡すと行全体が押せる面になり、右端に下向きの矢印（開いている間は上向き）
+   * を出して、押すと行のすぐ下に中身を開閉する。`link` とは併用しない
+   */
+  readonly expansion?: DetailTableRowExpansion;
 }
 
 const TONE_COLOR: Readonly<Record<JudgementVerdict, string>> = {
@@ -85,6 +112,7 @@ function Row({
   labelStyle,
   valueStyle,
   link,
+  expansion,
   divider,
   chevronSlot,
   testID,
@@ -94,6 +122,7 @@ function Row({
   readonly labelStyle: StyleProp<TextStyle>;
   readonly valueStyle: StyleProp<TextStyle>;
   readonly link?: DetailTableRowLink;
+  readonly expansion?: DetailTableRowExpansion;
   /** 行の上の線（`row` は行の間の淡い線、`total` は合計の上の一段濃い線） */
   readonly divider?: "row" | "total";
   /**
@@ -120,6 +149,37 @@ function Row({
     divider === "row" && styles.rowDivider,
     divider === "total" && styles.totalDivider,
   ];
+  if (expansion !== undefined) {
+    return (
+      <View style={dividerStyle}>
+        <Pressable
+          onPress={expansion.onToggle}
+          accessibilityRole="button"
+          accessibilityHint={expansion.accessibilityHint}
+          accessibilityState={{ expanded: expansion.expanded }}
+          testID={expansion.testID}
+          style={({ pressed }) => [
+            styles.row,
+            styles.pressableRow,
+            pressed && styles.pressed,
+          ]}
+        >
+          {body}
+          <View
+            style={[
+              styles.chevronSlot,
+              expansion.expanded && styles.chevronOpen,
+            ]}
+          >
+            <ChevronDownIcon size={CHEVRON_SIZE} color={colors.surface400} />
+          </View>
+        </Pressable>
+        {expansion.expanded && (
+          <View style={styles.expanded}>{expansion.content}</View>
+        )}
+      </View>
+    );
+  }
   if (link === undefined) {
     return (
       <View style={[styles.row, ...dividerStyle]}>
@@ -158,7 +218,8 @@ function Row({
  *
  * web は押せる値に点線の下線を敷き、押せる役名を色と ⓘ で示すが、アプリでは
  * iOS の一覧の定石どおり、押せる行は行全体を押せる面にして右端の矢印で示す
- * （答え合わせの一覧 `ResultTableFrame` の行と同じ）。
+ * （答え合わせの一覧 `ResultTableFrame` の行と同じ）。行の下に中身を開閉する
+ * 行（`expansion`）は下向きの矢印で示す（同じ一覧の点数の行と同じ）。
  *
  * 合計がそのまま答えにならないとき（符の切り上げ）は `conclusion` で答えを
  * 合計の下に据える。小さな補足（「32符 → 40符（切り上げ）」）では、内訳の
@@ -176,7 +237,7 @@ export function DetailTable({
   const chevronSlot =
     alignWithChevron ||
     answerLink !== undefined ||
-    rows.some((row) => row.link !== undefined);
+    rows.some((row) => row.link !== undefined || row.expansion !== undefined);
   return (
     <View style={styles.root}>
       {title !== undefined && <Text style={styles.title}>{title}</Text>}
@@ -191,6 +252,7 @@ export function DetailTable({
               color: row.tone ? TONE_COLOR[row.tone] : colors.surface700,
             }}
             link={row.link}
+            expansion={row.expansion}
             divider={i > 0 ? "row" : undefined}
             chevronSlot={chevronSlot}
           />
@@ -251,6 +313,12 @@ const styles = StyleSheet.create({
   },
   chevronSlot: {
     width: CHEVRON_SIZE,
+  },
+  chevronOpen: {
+    transform: [{ rotate: "180deg" }],
+  },
+  expanded: {
+    paddingBottom: 8,
   },
   rowDivider: {
     borderTopWidth: borderWidth.panel,
