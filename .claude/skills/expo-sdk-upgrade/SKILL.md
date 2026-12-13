@@ -1,6 +1,6 @@
 ---
 name: expo-sdk-upgrade
-description: アプリ（apps/mobile）の Expo SDK・React Native・react-native-screens・React・TypeScript の版を上げるとき、または iOS / Android の新しい版に合わせるときに見直す箇所（意図して Expo の推奨と違う版、react-native-screens の patch と buildFromSource、NativeTabs の unstable な props、トーストが避けるタブバーの高さ）。「Expo SDK を上げて」「expo install --fix を回して」「アプリの依存を更新して」「iOS 27 に合わせて」等で使う。
+description: アプリ（apps/mobile）の Expo SDK・React Native・react-native-screens・React・TypeScript の版を上げるとき、または iOS / Android の新しい版に合わせるときに見直す箇所（意図して Expo の推奨と違う版、react-native-screens と expo-router の patch・buildFromSource、NativeTabs の unstable な props、トーストが避けるタブバーの高さ）。「Expo SDK を上げて」「expo install --fix を回して」「アプリの依存を更新して」「iOS 27 に合わせて」等で使う。
 ---
 
 # Expo SDK を上げるとき
@@ -37,6 +37,19 @@ VoiceOver と Maestro の木から外れる（見えて押せるのに読めな�
   xcframework で入れ、patch を当てたソースを使わない。そのため `package.json` の
   `expo.autolinking.ios.buildFromSource` に `RNScreens` を載せて常にソースからビルドさせている。
   patch が要らなくなったら、この指定も外せる
+
+## expo-router の patch
+
+expo-router は、ルーターの操作でタブを切り替えると移った先の画面の params に「アニメーション無し」の
+内部の印を付け、遷移が終わると `useScreens.js` の `transitionEnd` のリスナーで外す。このリスナーは
+最初に登録した render の `route` を閉じ込めていて、印を外すときに古い params で丸ごと置き換える。
+そのため、裏に残ったタブへクエリ無しで移ると前のクエリが戻る（`?rank=kyu-3` で開いたレッスンの
+目次が、昇級後に級の詳細の「目次へ」で 3 級に絞られたまま出た）。`patches/expo-router@<版>.patch`
+で、印を外す params を今のナビゲーションの状態から読むようにしている。
+
+- SDK・expo-router を上げたら、`build/useScreens.js` の同じ箇所が今の params を読むように直って
+  いるかを見て、直っていれば patch と `pnpm.patchedDependencies` の項目を外す。確かめるフローは
+  `.maestro/lessons-toc-link-after-rank-filter.yaml`（patch を外して落ちれば、まだ要る）
 
 ## NativeTabs
 

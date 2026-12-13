@@ -1,0 +1,24 @@
+diff --git a/build/useScreens.js b/build/useScreens.js
+index fec20121290650f18f39bc18cbb9e4a2a1626133..1f9676f0af39e9cded3162faeb5ca92bece6074f 100644
+--- a/build/useScreens.js
++++ b/build/useScreens.js
+@@ -315,8 +315,17 @@ function getQualifiedRouteComponent(value) {
+                 if (!e?.data?.closing) {
+                     // When navigating to a screen, remove the no animation param to re-enable animations
+                     // Otherwise the navigation back would also have no animation
+-                    if ((0, _navigationParams.hasParam)(route?.params, _navigationParams.INTERNAL_EXPO_ROUTER_NO_ANIMATION_PARAM_NAME)) {
+-                        navigation.dispatchSync(_native.CommonActions.replaceParams((0, _navigationParams.removeParams)(route?.params, [
++                    // [mahjong-scoring patch] 印を外す params は、登録したときの `route` ではなく
++                    // 今のナビゲーションの状態から読む。
++                    //
++                    // なぜ: このリスナーは deps が `[navigation]` で、最初に登録した render の
++                    // `route` を閉じ込める。タブがルーターの操作で切り替わると、移った先の
++                    // 画面の params に印が付き、ここで印を外すときに古い params で丸ごと置き
++                    // 換えるので、遷移で消したクエリが戻る（レッスンのタブに `?rank=kyu-3` で
++                    // 一度入ったあと、別のタブから `/lessons` へ移ると、3 級で絞った目次が出る）。
++                    const currentParams = navigation.getState()?.routes.find((r)=>r.key === route?.key)?.params ?? route?.params;
++                    if ((0, _navigationParams.hasParam)(currentParams, _navigationParams.INTERNAL_EXPO_ROUTER_NO_ANIMATION_PARAM_NAME)) {
++                        navigation.dispatchSync(_native.CommonActions.replaceParams((0, _navigationParams.removeParams)(currentParams, [
+                             _navigationParams.INTERNAL_EXPO_ROUTER_NO_ANIMATION_PARAM_NAME
+                         ])));
+                     }
