@@ -101,9 +101,9 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
 
 JSON にはコメントを書けないので、理由はここに置く。
 
-- iPad は対象にしない（`ios.supportsTablet: false`）。本文に最大幅の上限が無く、iPad の横向き・分割表示では
-  ボタンやカードが端まで伸びる。足すなら本文の最大幅を決めて iPad で確かめてから — 一度ストアで iPad に
-  対応すると、対応を外した版は App Store Connect が受け付けない
+- iPad も対象にする（`ios.supportsTablet: true`）。一度ストアで iPad に対応すると、対応を外した版は
+  App Store Connect が受け付けないので、戻さない。`orientation: "portrait"` が固定するのはスマートフォンだけで、
+  タブレットの窓は回り・分割され・大きさが変わる（理由と、広い窓での組み方は `src/layout/content-width.ts`）
 - 使わない権限の用途の文言を Info.plist に残さない（expo-secure-store が既定で書き込む Face ID の用途は、
   `requireAuthentication` を使わないので `faceIDPermission: false` で消している）
 - 収集するデータは `ios.privacyManifests` に書き、App Store Connect のプライバシーラベルと揃える。いまは
