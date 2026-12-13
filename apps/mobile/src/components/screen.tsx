@@ -43,6 +43,7 @@ import { borderWidth, colors } from "../lib/theme";
 import {
   contentColumn,
   SESSION_GUTTER,
+  useLayoutClass,
   useSessionLayout,
   wideContentColumn,
 } from "../layout";
@@ -292,6 +293,15 @@ type LeftButton =
  * （見出しはボタンではない）。Android のヘッダーはもともと左寄せなので、OS の
  * 見出しの文字の大きさだけを変える。
  *
+ * iPad の横が regular の窓（全画面等）では、OS がタブバーをヘッダーの行の中央に
+ * 置くので、左の要素に置いた見出しはタブバーの左の狭い所（13 インチで約 270pt）に
+ * 押し込まれ、収まらない見出し（英語の "Riichi Mahjong Scoring Table"）は OS が丸ごと
+ * 消す。窓が regular（`layout/layout-class.ts`）のときは、見出しをヘッダーに置かず
+ * 本文の先頭に置く（OS の large title と同じ 28pt。スクロールで本文と一緒に流れる）。
+ * regular でも UIKit が compact とみなす幅（600〜約 700）ではタブバーは下端にあり、
+ * 左の要素にも収まるが、境目を UIKit に合わせる手段が無いので regular でそろえる。
+ * Android のタブレットはタブバーが下端のままなので変えない。
+ *
  * 却下: iOS の large title（ヘッダーの下の段に 34pt。スクロールで畳まれる）—
  * 以前はこれだった。見出しが本文より目立ち、右のボタンが見出しと別の段に浮く。
  * 透けないヘッダー（`stickyHeaderIndices` を渡した画面）と組み合わせると iOS 26 で
@@ -458,7 +468,11 @@ export function Screen({
   // タブの入口の見出し（Screen の TSDoc「見出しの位置」）。iOS はヘッダー左の
   // 要素として描き、OS の見出しは空のままにする
   const tabTitle = isTabEntry && leftKind === "none";
-  const tabTitleInToolbar = tabTitle && Platform.OS === "ios";
+  // iPad の広い窓では本文の先頭に描く（Screen の TSDoc「見出しの位置」）
+  const regularWindow = useLayoutClass() === "regular";
+  const tabTitleInBody = tabTitle && Platform.OS === "ios" && regularWindow;
+  const tabTitleInToolbar =
+    tabTitle && Platform.OS === "ios" && !tabTitleInBody;
   const leftLabel = leftKind === "close" ? t("close") : t("back");
   const leftElement = useMemo(
     () =>
@@ -544,7 +558,7 @@ export function Screen({
           <Stack.Title
             style={tabTitle ? HEADER_TAB_TITLE_STYLE : HEADER_TITLE_STYLE}
           >
-            {tabTitleInToolbar ? "" : title}
+            {tabTitleInToolbar || tabTitleInBody ? "" : title}
           </Stack.Title>
           {transparentHeader ? (
             <Stack.Header transparent />
@@ -650,9 +664,20 @@ export function Screen({
                   stickyHeaderIndices={
                     stickyHeaderIndices === undefined
                       ? undefined
-                      : [...stickyHeaderIndices]
+                      : // 本文の先頭に見出しを足したぶん、追従させる子の位置を 1 つずらす
+                        stickyHeaderIndices.map((index) =>
+                          tabTitleInBody ? index + 1 : index,
+                        )
                   }
                 >
+                  {tabTitleInBody && (
+                    <Text
+                      accessibilityRole="header"
+                      style={styles.bodyTabTitle}
+                    >
+                      {title}
+                    </Text>
+                  )}
                   {children}
                   {titleAction !== undefined && (
                     // 右の操作の中身（シート等）。大きさ 0 で本文の最後に置く
@@ -756,6 +781,15 @@ const styles = StyleSheet.create({
     // OS はヘッダーの要素を画面の端から 20pt に置く。本文の左端（16pt。
     // `content` の paddingHorizontal）に揃える
     marginLeft: -4,
+  },
+  /** 広い窓で本文の先頭に置くタブの入口の見出し（OS の large title と同じ大きさ） */
+  bodyTabTitle: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: "700",
+    color: colors.foreground,
+    // 本文の gap を持たない画面（点数表等）でも、下の部品と詰まらないようにする
+    marginBottom: 8,
   },
   footer: {
     position: "absolute",
