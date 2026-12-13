@@ -39,11 +39,18 @@ const NO_HIDDEN_CELLS: Readonly<Record<string, boolean>> = {};
 export function ScoreTableExcerpt({
   focus,
   onOpenFull,
+  insetLink = true,
 }: {
   /** この和了（正解の親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
   /** 切り替え付きの点数早見表の全体を開く */
   readonly onOpenFull: () => void;
+  /**
+   * 「点数表全体を見る」の右に答え合わせの一覧の行と同じ余白を空けるか
+   * （既定 true）。左右の余白を持たない表の行の下に置くときは false にして、
+   * 上の行の矢印の右端にそろえる
+   */
+  readonly insetLink?: boolean;
 }) {
   const t = useTranslations("scoreTable");
   // ルール設定は端末ローカル。hydration 中は既定値で描く（`ScoreTable` と同じ）
@@ -88,7 +95,7 @@ export function ScoreTableExcerpt({
         />
       )}
       {/* 行の値・矢印と同じ右側に置く */}
-      <div className="flex justify-end px-4">
+      <div className={`flex justify-end ${insetLink ? "px-4" : ""}`}>
         <ReferenceLinkButton
           icon={<TableIcon className="size-3.5 shrink-0" />}
           label={t("viewFullScoreTable")}

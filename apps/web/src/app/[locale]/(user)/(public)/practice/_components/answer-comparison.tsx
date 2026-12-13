@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { buildAnswerComparisonTable } from "@mahjong-scoring/features/practice/answer-comparison-table";
-import { DetailTable } from "./detail-table";
+import { DetailTable, type DetailTableRowExpansion } from "./detail-table";
 import type { AnswerComparisonProps } from "@mahjong-scoring/features/results/answer-comparison-props";
 
 /**
@@ -22,6 +22,9 @@ import type { AnswerComparisonProps } from "@mahjong-scoring/features/results/an
  * ならない練習は渡さない（過不足はチップの色が示している）。雀頭符・待ち符の
  * ように符が数段階しかない練習も渡さない（正解と回答の符が並んだ時点で差は
  * 読み取れており、行を足しても情報が増えない）。
+ *
+ * `correctExpansion` を渡すと正解の行が押せる行になり、押すと行のすぐ下に
+ * 中身（点数系の結果では点数表の抜粋）を開閉する。
  */
 export function AnswerComparison({
   translationNamespace,
@@ -30,20 +33,34 @@ export function AnswerComparison({
   outcome,
   difference,
   showTitle = true,
-}: AnswerComparisonProps) {
+  correctExpansion,
+}: AnswerComparisonProps & {
+  /**
+   * 正解の行を押したときに行の下に開閉するもの（スマホ幅の点数系の結果で、
+   * 正解のセルの周りだけを切り出した点数表の抜粋）
+   */
+  readonly correctExpansion?: DetailTableRowExpansion;
+}) {
   const tResult = useTranslations(`${translationNamespace}.result`);
   const tCommon = useTranslations("common");
+  const table = buildAnswerComparisonTable({
+    tResult,
+    tCommon,
+    correct,
+    user,
+    outcome,
+    difference,
+    showTitle,
+  });
   return (
     <DetailTable
-      {...buildAnswerComparisonTable({
-        tResult,
-        tCommon,
-        correct,
-        user,
-        outcome,
-        difference,
-        showTitle,
-      })}
+      {...table}
+      // 先頭の行が正解（`buildAnswerComparisonTable` の並び）
+      rows={table.rows.map((row, i) =>
+        i === 0 && correctExpansion !== undefined
+          ? { ...row, expansion: correctExpansion }
+          : row,
+      )}
     />
   );
 }
