@@ -1,0 +1,65 @@
+# チャレンジ開始前のカウントダウン（3, 2, 1）は、盤面のうち問題の部分だけを隠す。ゲストで撮る:
+# - 役の翻数: 役名と面前/鳴きの枠の中に数字が出て、「翻数を選択してください」と選択肢は見えたまま
+# - 雀頭の符: 場風・自風の場所に数字が出て、問いと選択肢（牌）は見えたまま
+# 数え終わると問題が同じ場所に現れる
+appId: help.mahjong.score
+---
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- tapOn:
+    id: "tab-practice"
+- scrollUntilVisible:
+    element:
+      id: "practice-card-yaku-han"
+    direction: DOWN
+- tapOn:
+    id: "practice-card-yaku-han"
+- extendedWaitUntil:
+    visible:
+      id: "start-challenge"
+    timeout: 10000
+- tapOn:
+    id: "start-challenge"
+- extendedWaitUntil:
+    visible: "^[123]$"
+    timeout: 8000
+- assertVisible: "翻数を選択してください"
+- takeScreenshot: countdown-yaku-han
+- extendedWaitUntil:
+    notVisible: "^[123]$"
+    timeout: 8000
+- takeScreenshot: countdown-yaku-han-started
+- tapOn:
+    id: "screen-close"
+- tapOn: "中止する"
+- extendedWaitUntil:
+    visible:
+      id: "start-challenge"
+    timeout: 5000
+- runFlow: _back.yaml
+- scrollUntilVisible:
+    element:
+      id: "practice-card-jantou-fu"
+    direction: DOWN
+- tapOn:
+    id: "practice-card-jantou-fu"
+- extendedWaitUntil:
+    visible:
+      id: "start-challenge"
+    timeout: 10000
+- tapOn:
+    id: "start-challenge"
+- extendedWaitUntil:
+    visible: "^[123]$"
+    timeout: 8000
+- assertVisible:
+    id: "choice-0"
+- takeScreenshot: countdown-jantou-fu
+- extendedWaitUntil:
+    notVisible: "^[123]$"
+    timeout: 8000
+- takeScreenshot: countdown-jantou-fu-started
