@@ -1,0 +1,50 @@
+# 練習一覧のカードの列（`CollectionGrid`）を撮る。iPad（regular の窓）では基礎練習・
+# 実戦練習・関連する級のカードが 2 列に並び、広告は読む順で 3 枚目（2 行目の左）に入る。
+# iPhone（compact）では 1 列のまま。端末を名前で選んで流す:
+#
+#   SIMULATOR_NAME="iPad Air 13-inch (M4)" pnpm --filter @mahjong-scoring/mobile maestro practice-list-columns
+#
+# 縦で撮ったあと横に回して撮り、縦に戻す（スマートフォンは縦向き固定なので、横は iPad だけで見る）。
+# 広告は手元の web（:3200）の広告配信 API から読む。web が無ければ広告だけ出ない
+appId: help.mahjong.score
+---
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- tapOn:
+    id: "practice-mode-basic"
+- extendedWaitUntil:
+    visible:
+      id: "practice-card-jantou-fu"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "native-ad-loading"
+    timeout: 10000
+- takeScreenshot: 01-basic-portrait
+- scroll
+- takeScreenshot: 02-basic-portrait-scrolled
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: "practice-card-jantou-fu"
+    timeout: 10000
+- takeScreenshot: 03-basic-landscape
+- tapOn:
+    id: "practice-mode-practical"
+- extendedWaitUntil:
+    visible:
+      id: "practical-practice-card-agari-score"
+    timeout: 10000
+- takeScreenshot: 04-practical-landscape
+- setOrientation: PORTRAIT
+- takeScreenshot: 05-practical-portrait
+- tapOn:
+    id: "practice-mode-basic"
