@@ -14,6 +14,7 @@ import { PromptLabel } from "../../components/prompt-label";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { useFuChoiceBoard } from "@mahjong-scoring/features/practice/use-fu-choice-board";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 面子符の出題盤面（面子の提示と符の選択）
@@ -49,13 +50,15 @@ export function MentsuFuBoard({
     <View style={styles.board}>
       <View style={styles.mentsu}>
         <PromptLabel>{t("mentsuLabel")}</PromptLabel>
-        <View style={styles.tiles}>
-          <FuroTiles
-            mentsu={question.mentsu}
-            furo={question.mentsu.furo}
-            size="lg"
-          />
-        </View>
+        <CountdownCover>
+          <View style={styles.tiles}>
+            <FuroTiles
+              mentsu={question.mentsu}
+              furo={question.mentsu.furo}
+              size="lg"
+            />
+          </View>
+        </CountdownCover>
       </View>
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
       <FuChoiceGrid

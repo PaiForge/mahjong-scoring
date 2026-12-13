@@ -14,6 +14,7 @@ import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { choiceFeedbackProps } from "../../feedback-styles";
 import { LocaleHai } from "../../../components/locale-hai";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /** 場風・自風の提示 */
 function KazeContext({
@@ -68,10 +69,13 @@ export function JantouFuBoard({
 
   return (
     <View style={styles.board}>
-      <KazeContext
-        bakaze={question.context.bakaze}
-        jikaze={question.context.jikaze}
-      />
+      {/* 問題は場風・自風。選択肢の牌は風が分かるまで答えにならないので見せる */}
+      <CountdownCover>
+        <KazeContext
+          bakaze={question.context.bakaze}
+          jikaze={question.context.jikaze}
+        />
+      </CountdownCover>
       <QuestionPrompt>{t("selectCorrectHead")}</QuestionPrompt>
       <Grid columns={2}>
         {question.choices.map((choice, i) => (

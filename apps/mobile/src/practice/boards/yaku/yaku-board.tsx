@@ -15,6 +15,7 @@ import { YakuAnswerComparison } from "./yaku-answer-comparison";
 import { useYakuListHeight, YakuSelectList } from "./yaku-select-list";
 import { YakuSelectedChips } from "./yaku-selected-chips";
 import { useYakuBoard } from "@mahjong-scoring/features/practice/yaku/use-yaku-board";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 役判定の出題盤面（手牌の提示と役の複数選択・一括判定）
@@ -60,7 +61,9 @@ export function YakuBoard({
 
   return (
     <View style={styles.board}>
-      <TehaiDisplay tehai={question.tehai} context={question.context} />
+      <CountdownCover>
+        <TehaiDisplay tehai={question.tehai} context={question.context} />
+      </CountdownCover>
 
       <QuestionPrompt>{t("selectYaku")}</QuestionPrompt>
 

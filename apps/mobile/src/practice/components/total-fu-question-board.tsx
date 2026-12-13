@@ -17,6 +17,7 @@ import { FuBreakdown } from "./fu-breakdown";
 import { FuChoiceGrid } from "./fu-choice-grid";
 import { QuestionPlaceholder } from "./question-placeholder";
 import { QuestionPrompt } from "./question-prompt";
+import { CountdownCover } from "./countdown-cover";
 
 /**
  * 手牌の合計符を答える盤面（web の `TotalFuQuestionBoard`）
@@ -59,7 +60,9 @@ export function TotalFuQuestionBoard({
 
   return (
     <View style={styles.board}>
-      <TehaiDisplay tehai={question.tehai} context={question.context} />
+      <CountdownCover>
+        <TehaiDisplay tehai={question.tehai} context={question.context} />
+      </CountdownCover>
       <QuestionPrompt>{t("prompt")}</QuestionPrompt>
       <FuChoiceGrid
         options={options}

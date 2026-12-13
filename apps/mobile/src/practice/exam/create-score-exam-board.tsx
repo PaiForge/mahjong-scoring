@@ -18,6 +18,7 @@ import { RevealedScoreQuestionAnswer } from "../components/revealed-score-answer
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { ScoreExamAnswerForm } from "./score-exam-answer-form";
+import { CountdownCover } from "../components/countdown-cover";
 
 /**
  * 昇級試験（点数計算）の出題盤面を生成するファクトリー関数
@@ -80,7 +81,9 @@ export function createScoreExamBoard(
 
     return (
       <View style={styles.board}>
-        <QuestionDisplay question={question} />
+        <CountdownCover>
+          <QuestionDisplay question={question} />
+        </CountdownCover>
 
         <QuestionPrompt
           replacement={

@@ -33,6 +33,7 @@ import { Screen, type ScreenHandle } from "../../components/screen";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
 import { borderWidth, colors } from "../../lib/theme";
+import { CountdownProvider } from "./countdown-cover";
 import { QuizTimer } from "./quiz-timer";
 import { ScoreCounter } from "./score-counter";
 import type { MenuKind } from "@mahjong-scoring/features/practice-menu-types";
@@ -90,9 +91,11 @@ export function LifeIndicator({
  * チャレンジシェル
  *
  * web の `ChallengeShell` と同じ並び: 見出し → タイマー・一時停止・ライフ →
- * 盤面 → 正誤カウンタ → 中止。開始時の 3, 2, 1 のカウントダウンと一時停止の
- * 間は盤面だけを覆って隠す（web はぼかすが、RN にはぼかしが無いため
- * 白で覆う — どちらも一時停止中に問題を読ませない）。
+ * 盤面 → 正誤カウンタ → 中止。一時停止の間は盤面だけを覆って隠す（web は
+ * ぼかすが、RN にはぼかしが無いため白で覆う — どちらも一時停止中に問題を
+ * 読ませない）。開始時の 3, 2, 1 のカウントダウンは、盤面のうち問題の部分
+ * （手牌・役名等）だけを `CountdownCover` で隠し、その場所に数を出す。問いと
+ * 回答欄は見せたまま（回答欄は盤面が disabled にする）。
  *
  * モバイル固有の扱い:
  * - ヘッダーの左端に ×（中止）を置く。解答中は戻る先が無く「閉じる」
@@ -221,19 +224,15 @@ export function ChallengeShell({
         </View>
 
         <View>
-          <BoardBleedProvider>{children}</BoardBleedProvider>
-          {/* 開始前のカウントダウン。覆うのは問題の載る盤面だけで、時計・ライフ・
-              正誤の数・中止は見せたままにする。覆いは一時停止と同じく不透明にして、
-              時計が動く前に手牌を読ませず、選択肢も押させない */}
-          {gameSession.isCountingDown && (
-            <View style={styles.pauseOverlay} accessibilityLiveRegion="polite">
-              <View style={styles.countdownBadge}>
-                <Text style={styles.countdownText}>
-                  {gameSession.countdownValue}
-                </Text>
-              </View>
-            </View>
-          )}
+          {/* 開始前のカウントダウンは盤面が問題の部分だけを覆う（CountdownCover）。
+              時計・ライフ・問い・回答欄・正誤の数・中止は見せたままにする */}
+          <CountdownProvider
+            value={
+              gameSession.isCountingDown ? gameSession.countdownValue : null
+            }
+          >
+            <BoardBleedProvider>{children}</BoardBleedProvider>
+          </CountdownProvider>
           {gameSession.isPaused && (
             <View style={styles.pauseOverlay}>
               <Pressable
@@ -334,22 +333,5 @@ const styles = StyleSheet.create({
   footer: {
     marginTop: 8,
     gap: 32,
-  },
-  // 再開ボタンと同じ丸の中に数字を置く
-  countdownBadge: {
-    width: 80,
-    height: 80,
-    borderRadius: 9999,
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  countdownText: {
-    fontSize: 44,
-    fontWeight: "700",
-    color: colors.action,
-    fontVariant: ["tabular-nums"],
   },
 });

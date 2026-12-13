@@ -40,7 +40,7 @@ appId: help.mahjong.score
 # モーダルの下ではタブバーが隠れる
 - assertNotVisible:
     id: "tab-practice"
-# カウントダウン（3, 2, 1）の覆いは × も覆うので、明けるまで待つ
+# カウントダウン（3, 2, 1）が明けてから撮る
 - extendedWaitUntil:
     notVisible: "^[123]$"
     timeout: 8000
