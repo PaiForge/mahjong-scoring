@@ -73,6 +73,19 @@ SIMULATOR_NAME="iPhone 17 Pro Max" MAESTRO_LOCALE=en MAESTRO_OUTPUT_DIR=<置き�
 `~/.claude/handoffs/mahjong-scoring/2026-11-08-english-i18n-phase5/artifacts/store-screenshots/`
 （作者の手元だけにある）。ASC へは準備中のバージョンの English (U.S.) の 6.9" Display に上げる。
 
+iPad（1.3.0 から）は 13 インチ（ASC の 13" Display。2064 × 2752）の `iPad Pro 13-inch (M5)` で、
+同じフローを日本語と英語で流す。ASC に並べるのは iPhone と同じ 01〜07（08 のプランは上げていない）。
+撮る前に次を揃える（どれも撮った PNG に出る）:
+
+- 端末の設定 > マルチタスクとジェスチャを「フルスクリーンアプリ」にする。既定の「ウインドウ表示
+  アプリ」では、右下に窓の大きさを変える取っ手が、ステータスバーにアプリ名が写る
+- フローを流す直前に開いていた別のアプリ（設定など）を閉じる。ステータスバーの左上に戻り先
+  （「◀ 設定」）が出る
+- dev seed のお知らせ（slug が `dev-`。「書式の見本」等）がホームに並ぶので、手元の DB から消して
+  撮る（dev seed を流し直せば戻る）
+- 同じ名前の端末が複数あると `sim:release` は最初の 1 台を選ぶ。ほかのセッションが iPad を
+  使っていることがあるので、撮影用の端末を別の名前で作る（`xcrun simctl create`）
+
 ## 訳文の検査
 
 英語のネイティブのレビューの代わりに、次を重ねる。
