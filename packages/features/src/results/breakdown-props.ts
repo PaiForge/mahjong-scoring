@@ -1,6 +1,5 @@
 import type { FuDetail, YakuDetail } from "@mahjong-scoring/core";
 
-import type { ScoreTableFocus } from "../score-table/focus";
 import type { BreakdownJudgement } from "./breakdown-tabs";
 
 /**
@@ -112,11 +111,6 @@ export interface ScoreBreakdownPanelProps<TNote = string> {
   readonly yakuNote?: TNote;
   /** 翻数・符の正誤。分かる画面だけが渡し、開いたときに間違えたほうを選ぶ */
   readonly judgement?: BreakdownJudgement;
-  /**
-   * この問題の正解の位置（親子・ロンツモ・翻・符）。渡すと内訳の答えの値と
-   * 内訳の下の「点数表を確認」から点数表をモーダルで開ける
-   */
-  readonly scoreTableFocus?: ScoreTableFocus;
   /** 開いた内訳の表を載せる面（既定 `raised`）。白い面の中に置くときは `sunken` */
   readonly surface?: BreakdownSurface;
 }

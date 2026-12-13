@@ -4,16 +4,7 @@ import {
   scoreBreakdownTabLabel,
 } from "@mahjong-scoring/features/results/score-breakdown-tabs";
 
-import {
-  scoreTableOpeners,
-  useScoreTableModal,
-} from "@mahjong-scoring/features/score-table/use-score-table-modal";
-
-import { TableIcon } from "../../components/icons/icons";
 import { useFuHanOrder } from "../../hooks/use-display-settings-store";
-import { colors } from "../../lib/theme";
-import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
-import { ReferenceLinkButton } from "./reference-link-button";
 import { BreakdownPanel, type BreakdownPanelSection } from "./breakdown-panel";
 import { FuBreakdownTable } from "./fu-breakdown";
 import { YakuBreakdownTable } from "./yaku-breakdown";
@@ -28,8 +19,10 @@ import type { ScoreBreakdownPanelProps } from "@mahjong-scoring/features/results
  * 問題別詳細で使う。
  * 文言は共通の `challenge` 名前空間から引く。
  *
- * `scoreTableFocus` を渡すと、内訳の答えの値（翻数の合計・符）が正解のセルを
- * ハイライトした点数表を開き、内訳の下に「点数表を確認」（素の表）を添える。
+ * 内訳の中に点数表への導線は置かない（web と同じ）。点数表は答え合わせの
+ * 正解の行（結果の問題別詳細）・「点数表で見る」の行（トレーニング・模試）
+ * から抜粋で開く。内訳の値からも開けると、同じ面の中で全体を開く入口と
+ * 抜粋を開く入口が並び、動きが 2 通りになる。
  * 開いた表の面（`surface`）は置く側が決める（符・翻数の内訳と同じ）。
  */
 export function ScoreBreakdownPanel({
@@ -37,19 +30,10 @@ export function ScoreBreakdownPanel({
   yakuDetails,
   yakuNote,
   judgement,
-  scoreTableFocus,
   surface,
   testID,
 }: ScoreBreakdownPanelProps & { readonly testID?: string }) {
   const t = useTranslations("challenge.scoreBreakdown");
-  const tScoreTable = useTranslations("scoreTable");
-  // 値（翻数・符）を押したときだけ正解のセルをハイライトする
-  // （「点数表を確認」からは素の表を開く。点数計算の答え合わせと同じ約束）
-  const scoreTable = useScoreTableModal();
-  const { openScoreTable, openHighlighted } = scoreTableOpeners(
-    scoreTableFocus,
-    scoreTable.open,
-  );
   const fuHanOrder = useFuHanOrder();
 
   const { tabs, initial } = buildScoreBreakdownTabs(
@@ -69,7 +53,6 @@ export function ScoreBreakdownPanel({
               details={tab.fu.details}
               answer={tab.fu.answer}
               translationNamespace="challenge.fuBreakdown"
-              onOpenScoreTable={openHighlighted}
             />
           ),
         }
@@ -77,41 +60,18 @@ export function ScoreBreakdownPanel({
           kind: tab.kind,
           tabLabel: scoreBreakdownTabLabel(tab, t),
           content: (
-            <YakuBreakdownTable
-              yakuDetails={tab.yakuDetails}
-              note={yakuNote}
-              onOpenScoreTable={openHighlighted}
-            />
+            <YakuBreakdownTable yakuDetails={tab.yakuDetails} note={yakuNote} />
           ),
         },
   );
 
   return (
-    <>
-      <BreakdownPanel
-        title={t("toggle")}
-        sections={sections}
-        initialKind={initial}
-        surface={surface}
-        testID={testID}
-        action={
-          openScoreTable === undefined ? undefined : (
-            <ReferenceLinkButton
-              icon={<TableIcon size={14} color={colors.mutedForeground} />}
-              label={tScoreTable("viewScoreTable")}
-              onPress={() => openScoreTable(false)}
-            />
-          )
-        }
-      />
-      {scoreTableFocus !== undefined && (
-        <ScoreTableModal
-          isOpen={scoreTable.isOpen}
-          onClose={scoreTable.close}
-          focus={scoreTableFocus}
-          highlighted={scoreTable.highlighted}
-        />
-      )}
-    </>
+    <BreakdownPanel
+      title={t("toggle")}
+      sections={sections}
+      initialKind={initial}
+      surface={surface}
+      testID={testID}
+    />
   );
 }

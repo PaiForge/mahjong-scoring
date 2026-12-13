@@ -125,7 +125,6 @@ export function ScoreProblemList({
                   result.yakumanMultiplier,
                   tBreakdown,
                 )}
-                scoreTableFocus={scoreTableFocusOfResult(result)}
               />
             )}
             {/* 間違えやすい形に当たる問題だけ、詳細の末尾に閉じた入口を添える */}

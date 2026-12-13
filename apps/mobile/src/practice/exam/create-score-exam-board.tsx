@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
-import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import type { ScoreExamBoardConfig } from "@mahjong-scoring/features/exam/score-exam-board-config";
 import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
 import { buildScoreAnswerBreakdown } from "@mahjong-scoring/features/results/score-answer-breakdown";
@@ -128,7 +127,6 @@ export function createScoreExamBoard(
               {...buildScoreAnswerBreakdown(question, tBreakdown, {
                 yakuGiven: false,
               })}
-              scoreTableFocus={scoreTableFocusOfQuestion(question)}
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}

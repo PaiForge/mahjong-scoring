@@ -15,7 +15,6 @@ import {
   buildScoreAnswerBreakdown,
   hasScoreAnswerBreakdown,
 } from "@mahjong-scoring/features/results/score-answer-breakdown";
-import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { ScoreChallengeAnswerForm } from "./score-challenge-answer-form";
 import {
   useScoreQuestionBoard,
@@ -159,7 +158,6 @@ export function ScoreCalculationQuestionBoard({
             <ScoreBreakdownPanel
               key={questionIndex}
               {...breakdown}
-              scoreTableFocus={scoreTableFocusOfQuestion(question)}
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}

@@ -164,7 +164,6 @@ export function createScoreExamBoard(
               {...buildScoreAnswerBreakdown(question, tBreakdown, {
                 yakuGiven: false,
               })}
-              scoreTableFocus={scoreTableFocus}
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
