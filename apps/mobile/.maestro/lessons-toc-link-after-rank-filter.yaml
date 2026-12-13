@@ -1,0 +1,51 @@
+# 級で絞ったレッスンの目次（`/lessons?rank=<級>`）を開いたあとで、級の詳細のシートの
+# 「目次へ」を押すと、絞り込みの残らない全体の目次が出る。
+# タブは開いたまま残るので、前に開いた級の絞り込みが残ると、昇級したあとも前の級の
+# レッスンだけが出る（ホームのカード・昇級の知らせから開いたシートの「目次へ」）。
+# 手元の web（:3200）が要る（広告の読み込み）
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://lessons?rank=kyu-5"
+- extendedWaitUntil:
+    visible: "5級のレッスン"
+    timeout: 10000
+# ホームのカードから開く場面に合わせ、レッスンのタブを裏に残してホームへ移る
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 10000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://dojo/ranks/kyu-4"
+- extendedWaitUntil:
+    visible: "前提となるレッスン"
+    timeout: 10000
+# シートは半分の高さで開く。画面の中央は後ろの目次なので、シートの中を下から上へ送る
+- repeat:
+    while:
+      notVisible:
+        id: "curriculum-toc-link"
+    times: 6
+    commands:
+      - swipe:
+          start: "50%, 92%"
+          end: "50%, 45%"
+- tapOn:
+    id: "curriculum-toc-link"
+- extendedWaitUntil:
+    visible: "レッスン"
+    timeout: 10000
+- assertNotVisible: "5級のレッスン"
+- takeScreenshot: lessons-all-after-toc-link

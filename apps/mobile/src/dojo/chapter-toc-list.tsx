@@ -97,7 +97,12 @@ export function CurriculumTocLink({
   const goToTab = useGoToTab();
   return (
     <View style={align === "center" ? styles.tocLinkCenter : styles.tocLink}>
-      <TextLink onPress={() => goToTab(LESSONS_PATH)}>{t("tocLink")}</TextLink>
+      <TextLink
+        onPress={() => goToTab(LESSONS_PATH)}
+        testID="curriculum-toc-link"
+      >
+        {t("tocLink")}
+      </TextLink>
     </View>
   );
 }

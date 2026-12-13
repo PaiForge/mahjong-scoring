@@ -12,6 +12,9 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
 
 patchedDependencies:
+  expo-router@58.0.29:
+    hash: 80b6b4fe9a10b8dcc8996847dc9722385e9942a2c116633f90cea956111b382a
+    path: patches/expo-router@58.0.29.patch
   react-native-screens@4.30.1:
     hash: 96615d536e6cc082dbab61267af342d16fb2e44c2ea4d9959ea34ed1fd58ab5d
     path: patches/react-native-screens@4.30.1.patch
@@ -91,7 +94,7 @@ importers:
         version: 58.0.5(expo@58.0.22)(react@19.3.1)
       expo-router:
         specifier: ~58.0.29
-        version: 58.0.29(a7513e68072ea43003e50ea646987053)
+        version: 58.0.29(patch_hash=80b6b4fe9a10b8dcc8996847dc9722385e9942a2c116633f90cea956111b382a)(a7513e68072ea43003e50ea646987053)
       expo-secure-store:
         specifier: ~58.0.2
         version: 58.0.2(expo@58.0.22)
@@ -8430,7 +8433,7 @@ snapshots:
       wrap-ansi: 7.0.0
       ws: 8.22.0
     optionalDependencies:
-      expo-router: 58.0.29(a7513e68072ea43003e50ea646987053)
+      expo-router: 58.0.29(patch_hash=80b6b4fe9a10b8dcc8996847dc9722385e9942a2c116633f90cea956111b382a)(a7513e68072ea43003e50ea646987053)
       react-native: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1)
     transitivePeerDependencies:
       - '@expo/dom-webview'
@@ -8730,7 +8733,7 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@expo/metro-runtime': 58.0.16(@expo/log-box@58.0.14)(expo@58.0.22)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      expo-router: 58.0.29(a7513e68072ea43003e50ea646987053)
+      expo-router: 58.0.29(patch_hash=80b6b4fe9a10b8dcc8996847dc9722385e9942a2c116633f90cea956111b382a)(a7513e68072ea43003e50ea646987053)
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
@@ -9469,9 +9472,7 @@ snapshots:
       metro-runtime: 0.87.1
     transitivePeerDependencies:
       - '@babel/core'
-      - bufferutil
       - supports-color
-      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -11378,7 +11379,7 @@ snapshots:
       '@expo/modules-macros-win32-arm64': 0.27.1
       '@expo/modules-macros-win32-x64': 0.27.1
 
-  expo-router@58.0.29(a7513e68072ea43003e50ea646987053):
+  expo-router@58.0.29(patch_hash=80b6b4fe9a10b8dcc8996847dc9722385e9942a2c116633f90cea956111b382a)(a7513e68072ea43003e50ea646987053):
     dependencies:
       '@expo/log-box': 58.0.14(@expo/dom-webview@58.0.2)(expo@58.0.22)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@expo/metro-runtime': 58.0.16(@expo/log-box@58.0.14)(expo@58.0.22)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
