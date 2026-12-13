@@ -9,6 +9,10 @@ import { borderWidth, colors, radius } from "./theme";
  * 細枠の白いカード、上段にタイトル（右に添え物）、下段の右端に緑の
  * 「詳しく」系の文言。広告を練習カードと同じ並びに置くため、枠・余白・
  * 文字の値をここに 1 つだけ持つ。中身（説明・画像・ピル）は各カードが足す。
+ *
+ * 2 列の一覧（`CollectionGrid`）では、行の中の低いカードを隣の高さまで
+ * 伸ばし（`flexGrow`）、下段を下端に寄せる（`marginTop: "auto"`）。行の枠と
+ * 「詳しく」の位置がそろう。1 列では伸ばす余りが無いので何も変わらない。
  */
 export const linkCard = {
   card: {
@@ -18,6 +22,7 @@ export const linkCard = {
     backgroundColor: colors.white,
     padding: 20,
     gap: 16,
+    flexGrow: 1,
   },
   pressed: {
     backgroundColor: colors.surface50,
@@ -35,6 +40,7 @@ export const linkCard = {
     color: colors.surface900,
   },
   footer: {
+    marginTop: "auto",
     flexDirection: "row",
     justifyContent: "flex-end",
     alignItems: "center",

@@ -111,11 +111,14 @@ export function PracticalPracticeCard({
 }
 
 const styles = StyleSheet.create({
+  // 2 列の一覧で行の高さまで伸ばし、「詳しく」を下端に寄せる（`linkCard` と同じ）
   entry: {
+    flexGrow: 1,
     gap: 8,
   },
   card: {
     ...panelFrame,
+    flexGrow: 1,
     padding: 20,
     gap: 16,
   },
@@ -164,6 +167,7 @@ const styles = StyleSheet.create({
     color: colors.surface500,
   },
   footer: {
+    marginTop: "auto",
     flexDirection: "row",
     justifyContent: "flex-end",
     alignItems: "center",

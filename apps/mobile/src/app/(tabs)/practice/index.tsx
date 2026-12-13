@@ -24,6 +24,7 @@ import type { PracticeMode } from "@mahjong-scoring/features/practice/practice-m
 
 import { NativeAdCard } from "../../../ads/native-ad-card";
 import { useNativeAds } from "../../../ads/use-native-ads";
+import { CollectionGrid } from "../../../components/collection-grid";
 import { Screen } from "../../../components/screen";
 import { FilterChips } from "../../../components/filter-chips";
 import { ToggleGroup } from "../../../components/toggle-group";
@@ -45,6 +46,9 @@ const ALL = "all";
  * 絞り込んだ一覧ではほぼ出ない。表示中の練習がそれより少なければ末尾に置く
  */
 const AD_LIST_POSITION = 2;
+
+/** カードの間隔（縦・横とも） */
+const LIST_GAP = 16;
 
 /**
  * 練習の表示（基礎 / 実戦）の保存値を端末から読み終えたか
@@ -79,6 +83,10 @@ function toListFilter(value: FilterValue): PracticeListFilter | undefined {
  * 「練習する」と同じ数え方）。昇級試験はカードにしない（入口は道場）。モバイルに盤面が無い練習は
  * まだ出さない。基礎練習のカードの並びに広告カードを 1 枚混ぜる（絞り込みの
  * 対象にはしない。web と同じ）。
+ *
+ * カードは {@link CollectionGrid} に並べ、広い窓では 2 列になる（web の
+ * `sm:grid-cols-2` に当たる）。そのため本文の列は一覧用の広い列（`wide`）にする。
+ * 広告は読む順で 3 枚目のまま、2 列では 2 行目の左に入る。
  */
 export default function PracticeListPage() {
   const t = useTranslations("practice");
@@ -142,7 +150,7 @@ export default function PracticeListPage() {
   const listFilter = toListFilter(filter);
 
   return (
-    <Screen title={t("title")}>
+    <Screen title={t("title")} wide>
       <ToggleGroup<PracticeMode>
         accessibilityLabel={t("modes.label")}
         testID="practice-mode"
@@ -174,7 +182,7 @@ export default function PracticeListPage() {
               })),
             ]}
           />
-          <View style={styles.list}>
+          <CollectionGrid gap={LIST_GAP}>
             {visible.slice(0, adIndex).map((menu) => (
               <PracticeCard
                 key={menu.slug}
@@ -190,7 +198,7 @@ export default function PracticeListPage() {
                 attempted={attemptedSlugs.has(menu.slug)}
               />
             ))}
-          </View>
+          </CollectionGrid>
           <PracticeListGuides
             chapters={practiceListChapters(listFilter)}
             ranks={practiceListRanks(listFilter)}
@@ -198,10 +206,10 @@ export default function PracticeListPage() {
         </View>
       ) : (
         <View style={styles.section}>
-          <View style={styles.list}>
+          <CollectionGrid gap={LIST_GAP}>
             <PracticalPracticeCard menu="agari-score" />
             <PracticalPracticeCard menu="tenpai-score" />
-          </View>
+          </CollectionGrid>
           <PracticeListGuides
             chapters={practicalPracticeChapters()}
             ranks={practicalPracticeRanks()}
@@ -215,8 +223,5 @@ export default function PracticeListPage() {
 const styles = StyleSheet.create({
   section: {
     gap: 24,
-  },
-  list: {
-    gap: 16,
   },
 });
