@@ -37,6 +37,7 @@ import {
 import { SessionColumn } from "../../components/session-panes";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
+import { useContentColumnMargin } from "../../layout";
 import { borderWidth, colors } from "../../lib/theme";
 import { CountdownProvider } from "./countdown-cover";
 import { QuizTimer } from "./quiz-timer";
@@ -175,6 +176,7 @@ export function ChallengeShell({
   // 画面が手前から外れたとき（外部のリンクで別の画面が積まれた等）も止める。
   // 止めないと裏で時計が進み、時間切れの結果画面への replace が手前の画面を
   // 置き換える。カウントダウン中に外れたら、始まった時点で止める
+  const columnMargin = useContentColumnMargin();
   const isFocused = useIsFocused();
   const isRunning =
     !gameSession.isPaused &&
@@ -239,7 +241,16 @@ export function ChallengeShell({
             <BoardBleedProvider>{children}</BoardBleedProvider>
           </CountdownProvider>
           {gameSession.isPaused && (
-            <View style={styles.pauseOverlay}>
+            <View
+              style={[
+                styles.pauseOverlay,
+                // 手牌の帯は広い窓で本文の列の外まで伸びるので、覆いも同じだけ伸ばす
+                columnMargin > 0 && {
+                  left: styles.pauseOverlay.left - columnMargin,
+                  right: styles.pauseOverlay.right - columnMargin,
+                },
+              ]}
+            >
               <Pressable
                 onPress={gameSession.togglePause}
                 accessibilityRole="button"
