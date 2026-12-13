@@ -12,6 +12,7 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from "../../components/skeleton";
+import { useContentColumnMargin } from "../../layout";
 import { borderWidth } from "../../lib/theme";
 
 /** 回答欄の選択肢の形（列 × 行） */
@@ -43,9 +44,19 @@ interface EndlessBoardSkeletonProps {
 export function EndlessBoardSkeleton({
   agariLabel,
 }: EndlessBoardSkeletonProps) {
+  // 本物の帯と同じく、広い窓では本文の列の外まで伸ばす
+  const columnMargin = useContentColumnMargin();
   return (
     <SkeletonGroup style={styles.root} testID="endless-board-skeleton">
-      <SkeletonBlock style={styles.board}>
+      <SkeletonBlock
+        style={[
+          styles.board,
+          columnMargin > 0 && {
+            marginHorizontal: styles.board.marginHorizontal - columnMargin,
+            paddingHorizontal: styles.board.paddingHorizontal + columnMargin,
+          },
+        ]}
+      >
         <View style={styles.infoRow}>
           <AutoScale
             referenceWidth={REFERENCE_HAND_WIDTH}

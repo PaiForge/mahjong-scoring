@@ -40,6 +40,7 @@ import {
   HEADER_TITLE_STYLE,
 } from "../lib/stack-options";
 import { borderWidth, colors } from "../lib/theme";
+import { contentColumn, wideContentColumn } from "../layout";
 import {
   HeaderActionContext,
   HeaderButton,
@@ -145,6 +146,13 @@ interface ScreenProps {
    * `FooterAction` の TSDoc。
    */
   readonly footer?: ReactNode;
+  /**
+   * 本文の列を一覧用の広さ（`WIDE_CONTENT_MAX_WIDTH`、960）にする
+   *
+   * 既定の列（`CONTENT_MAX_WIDTH`、640）は文章が読みやすい幅。カードを列に
+   * 並べる画面（一覧）だけが渡し、広い窓で 2 列目を置く余地を作る。
+   */
+  readonly wide?: boolean;
   /** 本文を先頭へ戻す操作（{@link ScreenHandle}） */
   readonly ref?: Ref<ScreenHandle>;
 }
@@ -276,6 +284,15 @@ type LeftButton =
  * 以前はこれだった。見出しが本文より目立ち、右のボタンが見出しと別の段に浮く。
  * 透けないヘッダー（`stickyHeaderIndices` を渡した画面）と組み合わせると iOS 26 で
  * 畳んだあとヘッダーが空白になり、点数表だけ中央の小さな見出しにしていた。
+ *
+ * 本文の幅:
+ *
+ * 本文と下端の帯の中身は、最大幅 640 の列（`layout/content-width.ts` の
+ * `contentColumn`）に収めて中央に置く。スマートフォンの窓はこれより狭いので
+ * 何も変わらず、タブレットや広い窓ではボタン・カードが端まで伸びない。
+ * 一覧は `wide` で 960 まで広げる。白地・帯の地と線・スクロールの枠は窓の
+ * 端まで描く（列の外が別の色に見えないように。スクロールも列の外で効く）。
+ * 上限を画面ごとに掛けず、ここで掛ける（画面ごとだと 50 を超える箇所に散る）。
  */
 export function Screen({
   title,
@@ -287,6 +304,7 @@ export function Screen({
   contentStyle,
   stickyHeaderIndices,
   footer,
+  wide = false,
   ref,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -558,6 +576,7 @@ export function Screen({
                 // 先頭は `scrollToTop`、下端は `ScrollIntoViewProvider` の `contentHeight`
                 scrollToOverflowEnabled
                 contentContainerStyle={[
+                  wide ? wideContentColumn : contentColumn,
                   styles.content,
                   {
                     paddingTop:
@@ -609,7 +628,9 @@ export function Screen({
                 style={[styles.footer, { paddingBottom: footerSafeBottom }]}
                 onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
               >
-                {footerContent}
+                <View style={wide ? wideContentColumn : contentColumn}>
+                  {footerContent}
+                </View>
               </View>
             )}
           </ScreenRefreshContext>

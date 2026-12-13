@@ -16,6 +16,7 @@ import { InfoModal } from "../components/info-modal";
 import { SCREEN_CONTENT_PADDING_TOP } from "../components/screen";
 import { TextLink } from "../components/text-link";
 import { useDoraDisplayMode } from "../hooks/use-display-settings-store";
+import { useContentColumnMargin } from "../layout";
 import { borderWidth, colors, radius } from "../lib/theme";
 import { useBoardBleed, useBoardFlushTop } from "./board-bleed";
 import { RiichiStick } from "./riichi-stick";
@@ -91,6 +92,8 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
   const fullBleed = fullBleedProp ?? bleed;
   // 先頭の盤面はヘッダーの直下に付ける（{@link useBoardFlushTop}）
   const flushTop = useBoardFlushTop() && fullBleed;
+  // 広い窓では本文の列の外まで帯の地を伸ばし、牌は列の幅に収める
+  const columnMargin = useContentColumnMargin();
   const t = useTranslations("common");
   const router = useRouter();
   const doraDisplay = useDoraDisplayMode();
@@ -117,6 +120,12 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
       style={[
         styles.frame,
         fullBleed ? styles.fullBleed : styles.inset,
+        fullBleed &&
+          columnMargin > 0 && {
+            marginHorizontal: styles.fullBleed.marginHorizontal - columnMargin,
+            paddingHorizontal:
+              styles.fullBleed.paddingHorizontal + columnMargin,
+          },
         flushTop && styles.flushTop,
       ]}
     >
