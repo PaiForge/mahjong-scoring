@@ -29,7 +29,12 @@ import { useCloseSession } from "../../hooks/use-close-session";
 import { useHardwareBack } from "../../hooks/use-hardware-back";
 import { useJudgementHaptics } from "../../hooks/use-judgement-haptics";
 import { PauseIcon, PlayIcon } from "../../components/icons/icons";
-import { Screen, type ScreenHandle } from "../../components/screen";
+import {
+  Screen,
+  SCREEN_CONTENT_GAP,
+  type ScreenHandle,
+} from "../../components/screen";
+import { SessionColumn } from "../../components/session-panes";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
 import { borderWidth, colors } from "../../lib/theme";
@@ -250,15 +255,19 @@ export function ChallengeShell({
           )}
         </View>
 
-        <HandPresentationNotice />
+        {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
+            （間隔は `Screen` の本文の間隔と同じ） */}
+        <SessionColumn gap={SCREEN_CONTENT_GAP}>
+          <HandPresentationNotice />
 
-        <View style={styles.footer}>
-          <ScoreCounter
-            correct={gameSession.correctCount}
-            incorrect={gameSession.incorrectCount}
-          />
-          <TextLink onPress={openQuit}>{tc("quitButton")}</TextLink>
-        </View>
+          <View style={styles.footer}>
+            <ScoreCounter
+              correct={gameSession.correctCount}
+              incorrect={gameSession.incorrectCount}
+            />
+            <TextLink onPress={openQuit}>{tc("quitButton")}</TextLink>
+          </View>
+        </SessionColumn>
       </Screen>
 
       <ConfirmationModal

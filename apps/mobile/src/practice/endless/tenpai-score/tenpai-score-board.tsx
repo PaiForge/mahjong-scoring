@@ -8,6 +8,7 @@ import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
+import { SessionColumn, SessionPanes } from "../../../components/session-panes";
 import { Screen } from "../../../components/screen";
 import { EndlessNextButton } from "../endless-next-button";
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
@@ -192,13 +193,16 @@ function TenpaiScoreBoardInner({
     });
 
     return (
-      <View style={styles.board}>
-        {/* 裏ドラは待ちを答えるまで伏せる */}
-        <TenpaiDisplay
-          question={currentQuestion}
-          showUraDora={phase !== "machi"}
-        />
-
+      // 裏ドラは待ちを答えるまで伏せる
+      <SessionPanes
+        gap={24}
+        question={
+          <TenpaiDisplay
+            question={currentQuestion}
+            showUraDora={phase !== "machi"}
+          />
+        }
+      >
         {phase === "machi" && (
           <MachiPhase
             selectedMachi={selectedMachi}
@@ -239,7 +243,7 @@ function TenpaiScoreBoardInner({
             {...modeFlags}
           />
         )}
-      </View>
+      </SessionPanes>
     );
   };
 
@@ -283,33 +287,40 @@ function TenpaiScoreBoardInner({
       >
         <BoardBleedProvider flushTop>{renderBoard()}</BoardBleedProvider>
 
-        {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない。リンクは
+        {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
+            （間隔は本文の `gap` と同じ） */}
+        <SessionColumn gap={styles.content.gap}>
+          {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない。リンクは
             待ち牌を選ぶ段階（1 問の最初）だけ */}
-        {(gate?.kind === "open" || showAnswerTime) && (
-          <View style={styles.quota}>
-            {showAnswerTime && (
-              <AnswerTimeBadge key={questionSeq} running={phase !== "result"} />
-            )}
-            <PracticeQuotaRemaining
-              remaining={gate?.kind === "open" ? gate.remaining : undefined}
-              showPlanLink={phase === "machi" && !machiJudgement}
-            />
-          </View>
-        )}
+          {(gate?.kind === "open" || showAnswerTime) && (
+            <View style={styles.quota}>
+              {showAnswerTime && (
+                <AnswerTimeBadge
+                  key={questionSeq}
+                  running={phase !== "result"}
+                />
+              )}
+              <PracticeQuotaRemaining
+                remaining={gate?.kind === "open" ? gate.remaining : undefined}
+                showPlanLink={phase === "machi" && !machiJudgement}
+              />
+            </View>
+          )}
 
-        <HandPresentationNotice />
+          <HandPresentationNotice />
 
-        <ScoreCounter
-          correct={stats.correct}
-          incorrect={stats.total - stats.correct}
-        />
+          <ScoreCounter
+            correct={stats.correct}
+            incorrect={stats.total - stats.correct}
+          />
 
-        <EndlessFooterActions
-          onReveal={handleReveal}
-          answered={phase === "result"}
-          revealDisabled={currentQuestion === undefined}
-          onExit={handleBackToSetup}
-        />
+          <EndlessFooterActions
+            onReveal={handleReveal}
+            answered={phase === "result"}
+            revealDisabled={currentQuestion === undefined}
+            onExit={handleBackToSetup}
+          />
+        </SessionColumn>
       </Screen>
       <CorrectFlash signal={flashSignal} label={t("board.correct")} />
     </View>
@@ -322,9 +333,6 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 32,
-  },
-  board: {
-    gap: 24,
   },
   quota: {
     gap: 4,

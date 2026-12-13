@@ -1,4 +1,3 @@
-import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { FU_VALUES } from "@mahjong-scoring/core";
 import type { Fu, TotalFuQuestion } from "@mahjong-scoring/core";
@@ -17,6 +16,7 @@ import { FuBreakdown } from "./fu-breakdown";
 import { FuChoiceGrid } from "./fu-choice-grid";
 import { QuestionPlaceholder } from "./question-placeholder";
 import { QuestionPrompt } from "./question-prompt";
+import { SessionPanes } from "../../components/session-panes";
 import { CountdownCover } from "./countdown-cover";
 
 /**
@@ -59,10 +59,14 @@ export function TotalFuQuestionBoard({
   }
 
   return (
-    <View style={styles.board}>
-      <CountdownCover>
-        <TehaiDisplay tehai={question.tehai} context={question.context} />
-      </CountdownCover>
+    <SessionPanes
+      gap={16}
+      question={
+        <CountdownCover>
+          <TehaiDisplay tehai={question.tehai} context={question.context} />
+        </CountdownCover>
+      }
+    >
       <QuestionPrompt>{t("prompt")}</QuestionPrompt>
       <FuChoiceGrid
         options={options}
@@ -88,12 +92,6 @@ export function TotalFuQuestionBoard({
           />
         </AnswerReviewPanel>
       )}
-    </View>
+    </SessionPanes>
   );
 }
-
-const styles = StyleSheet.create({
-  board: {
-    gap: 16,
-  },
-});

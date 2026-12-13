@@ -9,6 +9,7 @@ import { Divider } from "../../components/divider";
 import { useCloseSession } from "../../hooks/use-close-session";
 import { InfinityIcon, PlayIcon } from "../../components/icons/icons";
 import { Screen, type ScreenHandle } from "../../components/screen";
+import { SessionColumn } from "../../components/session-panes";
 import { useJudgementHaptics } from "../../hooks/use-judgement-haptics";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
@@ -128,59 +129,63 @@ export function TrainingShell({
     >
       <BoardBleedProvider flushTop>{children}</BoardBleedProvider>
 
-      <HandPresentationNotice />
+      {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
+          （間隔は本文の `gap` と同じ） */}
+      <SessionColumn gap={styles.content.gap}>
+        <HandPresentationNotice />
 
-      <ScoreCounter
-        correct={correctCount}
-        incorrect={totalCount - correctCount}
-      />
+        <ScoreCounter
+          correct={correctCount}
+          incorrect={totalCount - correctCount}
+        />
 
-      <View style={styles.actions}>
-        {!isStopped && (
-          <View style={revealDisabled && styles.disabled}>
-            <TextLink onPress={revealDisabled ? () => undefined : onReveal}>
-              {tt("revealButton")}
-            </TextLink>
-          </View>
-        )}
-        <TextLink onPress={exit}>{tt("exitButton")}</TextLink>
-      </View>
-
-      <View style={styles.cta}>
-        <Divider />
-        <View style={styles.ctaLead}>
-          <View style={styles.modeRow}>
-            <InfinityIcon size={14} color={colors.surface400} />
-            <Text style={styles.mode}>
-              {isExam ? tExam("modeActive") : tt("modeActive")}
-            </Text>
-          </View>
-          {!isExam && (
-            <Text style={styles.prompt}>{tt("challengePrompt")}</Text>
+        <View style={styles.actions}>
+          {!isStopped && (
+            <View style={revealDisabled && styles.disabled}>
+              <TextLink onPress={revealDisabled ? () => undefined : onReveal}>
+                {tt("revealButton")}
+              </TextLink>
+            </View>
           )}
+          <TextLink onPress={exit}>{tt("exitButton")}</TextLink>
+        </View>
+
+        <View style={styles.cta}>
+          <Divider />
+          <View style={styles.ctaLead}>
+            <View style={styles.modeRow}>
+              <InfinityIcon size={14} color={colors.surface400} />
+              <Text style={styles.mode}>
+                {isExam ? tExam("modeActive") : tt("modeActive")}
+              </Text>
+            </View>
+            {!isExam && (
+              <Text style={styles.prompt}>{tt("challengePrompt")}</Text>
+            )}
+            {isExam && examStart !== undefined && (
+              <Text style={styles.prompt}>{tExam("realExamPrompt")}</Text>
+            )}
+          </View>
           {isExam && examStart !== undefined && (
-            <Text style={styles.prompt}>{tExam("realExamPrompt")}</Text>
+            <View style={styles.examStart}>{examStart}</View>
+          )}
+          {!isExam && (
+            <>
+              <Button
+                size="lg"
+                fullWidth
+                icon={<PlayIcon size={16} color={colors.white} />}
+                onPress={() => router.replace(challengeHref)}
+              >
+                {tt("challengeButton")}
+              </Button>
+              <Text style={styles.hint}>
+                {tp("modeChallengeHint", challengeRules)}
+              </Text>
+            </>
           )}
         </View>
-        {isExam && examStart !== undefined && (
-          <View style={styles.examStart}>{examStart}</View>
-        )}
-        {!isExam && (
-          <>
-            <Button
-              size="lg"
-              fullWidth
-              icon={<PlayIcon size={16} color={colors.white} />}
-              onPress={() => router.replace(challengeHref)}
-            >
-              {tt("challengeButton")}
-            </Button>
-            <Text style={styles.hint}>
-              {tp("modeChallengeHint", challengeRules)}
-            </Text>
-          </>
-        )}
-      </View>
+      </SessionColumn>
     </Screen>
   );
 }
