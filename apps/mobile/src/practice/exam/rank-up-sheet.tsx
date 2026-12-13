@@ -95,6 +95,7 @@ export function RankUpSheet({
             </View>
             <BeltButton
               slug={next.slug}
+              testID="rank-up-open-next"
               onPress={() => {
                 close();
                 openFromModal(rankHref(next.slug));
