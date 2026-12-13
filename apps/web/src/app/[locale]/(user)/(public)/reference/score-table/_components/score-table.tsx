@@ -107,11 +107,14 @@ export function ScoreTable({
   // 初期表示時と、focus が後から届いたときにハイライトへ寄せる
   useEffect(() => {
     if (highlightRef.current) {
-      // 点数表は縦にも横にも広いので、縦横ともセルを中央へ寄せる
-      // （モーダルやモバイルでは inline を指定しないとセルが画面外に残る）
+      // 横はセルを中央へ寄せる（モーダルやモバイルでは inline を指定しないと
+      // セルが画面外に残る）。縦は見えるところまでだけ送る（`nearest`）—
+      // 中央へ寄せると浅い行（20〜50符）でも表が上へ送られ、表の見出し行
+      // （翻の列名）が上に貼り付いた切り替えの帯の裏に隠れる。見出し行は
+      // 横スクロールの枠（DataTable）の中にあるので帯の下に貼り付けられない
       highlightRef.current.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "nearest",
         inline: "center",
       });
     }
@@ -121,8 +124,10 @@ export function ScoreTable({
 
   return (
     <div className="w-full relative">
-      {/* Controls */}
-      <div className="sticky top-0 z-20 pb-3 mb-1">
+      {/* 切り替えの帯は上に貼り付く。表を下へ送ると（モーダルは開いたときに
+          正解のセルを中央へ寄せる）帯の下を表が流れるので、白地を敷いて表の
+          見出しが帯に透けて重ならないようにする（アプリの帯も地の色を持つ） */}
+      <div className="sticky top-0 z-20 mb-1 bg-white pb-3">
         {/* 狭い画面では間隔も詰めて 1 行に収める。それでも足りなければ
             グループ単位で折り返す（ラベル内では改行させない） */}
         <div className="flex flex-wrap gap-1.5 items-center justify-end sm:gap-2">
