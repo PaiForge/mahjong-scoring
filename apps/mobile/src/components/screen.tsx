@@ -40,7 +40,12 @@ import {
   HEADER_TITLE_STYLE,
 } from "../lib/stack-options";
 import { borderWidth, colors } from "../lib/theme";
-import { contentColumn, wideContentColumn } from "../layout";
+import {
+  contentColumn,
+  SESSION_GUTTER,
+  useSessionLayout,
+  wideContentColumn,
+} from "../layout";
 import {
   HeaderActionContext,
   HeaderButton,
@@ -60,6 +65,10 @@ import {
   type FooterActionRegistry,
 } from "./footer-action";
 import { setToastFooterClearance } from "./toast";
+import {
+  SessionPanesContext,
+  type SessionPanesRegistry,
+} from "./session-panes";
 
 /**
  * 本文の上の余白
@@ -68,6 +77,9 @@ import { setToastFooterClearance } from "./toast";
  * （`TehaiDisplay` の `flushTop`）
  */
 export const SCREEN_CONTENT_PADDING_TOP = 20;
+
+/** 本文の子の間隔 */
+export const SCREEN_CONTENT_GAP = 24;
 
 /** 下端に固定する帯の上の余白（下は safe area が無い端末でこの値） */
 const FOOTER_PADDING = 12;
@@ -293,6 +305,11 @@ type LeftButton =
  * 一覧は `wide` で 960 まで広げる。白地・帯の地と線・スクロールの枠は窓の
  * 端まで描く（列の外が別の色に見えないように。スクロールも列の外で効く）。
  * 上限を画面ごとに掛けず、ここで掛ける（画面ごとだと 50 を超える箇所に散る）。
+ *
+ * 解答中の画面で手牌と解答欄を横に並べるあいだ（`SessionPanes` が登録し、窓が
+ * `layout/session-arrangement.ts` の `sideBySide` のとき）は、列を 2 列の幅まで
+ * 広げ、下端の帯の中身を解答欄の列の真下に置く（送信・「次の問題へ」が答えた
+ * 場所の下に来る）。盤面に続く本文は `SessionColumn` で元の列に収める。
  */
 export function Screen({
   title,
@@ -313,6 +330,28 @@ export function Screen({
   const closeModal = useCloseModal();
   const t = useTranslations("nav");
   const { hasBelow, isTabEntry, isModalGroupHead } = usePlacement();
+
+  // 手牌と解答欄を横に並べる盤面（`SessionPanes`）の数。並べるあいだは本文の
+  // 列を 2 列の幅まで広げ、下端の帯の中身を解答欄の列の下にそろえる
+  const [sessionPanesCount, setSessionPanesCount] = useState(0);
+  const sessionPanesRegistry = useMemo<SessionPanesRegistry>(
+    () => ({
+      add: () => setSessionPanesCount((n) => n + 1),
+      remove: () => setSessionPanesCount((n) => n - 1),
+    }),
+    [],
+  );
+  const sessionLayout = useSessionLayout();
+  const panes =
+    sessionPanesCount > 0 && sessionLayout.arrangement === "sideBySide"
+      ? sessionLayout
+      : undefined;
+  const column: ViewStyle =
+    panes !== undefined
+      ? { ...contentColumn, maxWidth: panes.panesWidth + SESSION_GUTTER * 2 }
+      : wide
+        ? wideContentColumn
+        : contentColumn;
 
   const hasHeader = title !== undefined;
   const opaqueHeader = stickyHeaderIndices !== undefined;
@@ -547,92 +586,108 @@ export function Screen({
       <HeaderActionContext value={registry}>
         <FooterActionContext value={footerRegistry}>
           <ScreenRefreshContext value={refreshRegistry}>
-            <ScrollIntoViewProvider
-              scrollRef={scrollRef}
-              viewportHeight={viewportHeight}
-              contentHeight={contentHeight}
-              scrollY={scrollY}
-              insets={scrollInsets}
-            >
-              <ScrollView
-                ref={scrollRef}
-                onLayout={(e) => {
-                  viewportHeight.current = e.nativeEvent.layout.height;
-                }}
-                onScroll={(e) => {
-                  scrollY.current = e.nativeEvent.contentOffset.y;
-                }}
-                scrollEventThrottle={16}
-                onContentSizeChange={(_width, height) => {
-                  contentHeight.current = height;
-                }}
-                style={styles.body}
-                contentInsetAdjustmentBehavior="automatic"
-                // iOS の `scrollTo` は、行き先を「手で渡した contentInset」の範囲に
-                // 丸める。OS が自動で足した inset（上の行）はその範囲に入らないので、
-                // 丸めたままだと先頭（`-上の inset`）へ送っても 0 で止まり、本文の頭が
-                // 透けるヘッダーの裏に潜る（RN 0.88 の `RCTScrollViewComponentView` の
-                // `scrollTo:y:animated:`）。丸めを切り、範囲は送る側で守る —
-                // 先頭は `scrollToTop`、下端は `ScrollIntoViewProvider` の `contentHeight`
-                scrollToOverflowEnabled
-                contentContainerStyle={[
-                  wide ? wideContentColumn : contentColumn,
-                  styles.content,
-                  {
-                    paddingTop:
-                      SCREEN_CONTENT_PADDING_TOP +
-                      (Platform.OS !== "ios" && !hasHeader ? insets.top : 0),
-                    // iOS は下端の safe area を OS が inset で足す。帯のある画面は
-                    // 帯が safe area を含むので、その上に出ている高さだけ足す
-                    paddingBottom:
-                      CONTENT_PADDING_BOTTOM +
-                      footerClearance +
-                      (Platform.OS !== "ios" && !isTabEntry
-                        ? insets.bottom
-                        : 0),
-                  },
-                  contentStyle,
-                ]}
-                keyboardShouldPersistTaps="handled"
-                refreshControl={
-                  refreshControlReady && refreshers.size > 0 ? (
-                    <RefreshControl
-                      refreshing={refreshing}
-                      onRefresh={onRefresh}
-                      tintColor={colors.surface400}
-                      colors={[colors.action]}
-                    />
-                  ) : undefined
-                }
-                // 入力欄（ログイン・登録等）がキーボードに隠れないよう、iOS で
-                // キーボードの高さぶん本文の下を空けてスクロールできるようにする
-                automaticallyAdjustKeyboardInsets
-                stickyHeaderIndices={
-                  stickyHeaderIndices === undefined
-                    ? undefined
-                    : [...stickyHeaderIndices]
-                }
+            <SessionPanesContext value={sessionPanesRegistry}>
+              <ScrollIntoViewProvider
+                scrollRef={scrollRef}
+                viewportHeight={viewportHeight}
+                contentHeight={contentHeight}
+                scrollY={scrollY}
+                insets={scrollInsets}
               >
-                {children}
-                {titleAction !== undefined && (
-                  // 右の操作の中身（シート等）。大きさ 0 で本文の最後に置く
-                  // （絶対配置なので gap にも `stickyHeaderIndices` の数え方にも入らない）
-                  <View style={styles.titleActionHost} collapsable={false}>
-                    {titleAction}
-                  </View>
-                )}
-              </ScrollView>
-            </ScrollIntoViewProvider>
-            {hasFooter && (
-              <View
-                style={[styles.footer, { paddingBottom: footerSafeBottom }]}
-                onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-              >
-                <View style={wide ? wideContentColumn : contentColumn}>
-                  {footerContent}
+                <ScrollView
+                  ref={scrollRef}
+                  onLayout={(e) => {
+                    viewportHeight.current = e.nativeEvent.layout.height;
+                  }}
+                  onScroll={(e) => {
+                    scrollY.current = e.nativeEvent.contentOffset.y;
+                  }}
+                  scrollEventThrottle={16}
+                  onContentSizeChange={(_width, height) => {
+                    contentHeight.current = height;
+                  }}
+                  style={styles.body}
+                  contentInsetAdjustmentBehavior="automatic"
+                  // iOS の `scrollTo` は、行き先を「手で渡した contentInset」の範囲に
+                  // 丸める。OS が自動で足した inset（上の行）はその範囲に入らないので、
+                  // 丸めたままだと先頭（`-上の inset`）へ送っても 0 で止まり、本文の頭が
+                  // 透けるヘッダーの裏に潜る（RN 0.88 の `RCTScrollViewComponentView` の
+                  // `scrollTo:y:animated:`）。丸めを切り、範囲は送る側で守る —
+                  // 先頭は `scrollToTop`、下端は `ScrollIntoViewProvider` の `contentHeight`
+                  scrollToOverflowEnabled
+                  contentContainerStyle={[
+                    column,
+                    styles.content,
+                    {
+                      paddingTop:
+                        SCREEN_CONTENT_PADDING_TOP +
+                        (Platform.OS !== "ios" && !hasHeader ? insets.top : 0),
+                      // iOS は下端の safe area を OS が inset で足す。帯のある画面は
+                      // 帯が safe area を含むので、その上に出ている高さだけ足す
+                      paddingBottom:
+                        CONTENT_PADDING_BOTTOM +
+                        footerClearance +
+                        (Platform.OS !== "ios" && !isTabEntry
+                          ? insets.bottom
+                          : 0),
+                    },
+                    contentStyle,
+                  ]}
+                  keyboardShouldPersistTaps="handled"
+                  refreshControl={
+                    refreshControlReady && refreshers.size > 0 ? (
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        tintColor={colors.surface400}
+                        colors={[colors.action]}
+                      />
+                    ) : undefined
+                  }
+                  // 入力欄（ログイン・登録等）がキーボードに隠れないよう、iOS で
+                  // キーボードの高さぶん本文の下を空けてスクロールできるようにする
+                  automaticallyAdjustKeyboardInsets
+                  stickyHeaderIndices={
+                    stickyHeaderIndices === undefined
+                      ? undefined
+                      : [...stickyHeaderIndices]
+                  }
+                >
+                  {children}
+                  {titleAction !== undefined && (
+                    // 右の操作の中身（シート等）。大きさ 0 で本文の最後に置く
+                    // （絶対配置なので gap にも `stickyHeaderIndices` の数え方にも入らない）
+                    <View style={styles.titleActionHost} collapsable={false}>
+                      {titleAction}
+                    </View>
+                  )}
+                </ScrollView>
+              </ScrollIntoViewProvider>
+              {hasFooter && (
+                <View
+                  style={[styles.footer, { paddingBottom: footerSafeBottom }]}
+                  onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+                >
+                  {panes !== undefined ? (
+                    // 帯の中身は解答欄の列の真下（本文の 2 列と同じ幅の組の右端）
+                    <View
+                      style={[contentColumn, { maxWidth: panes.panesWidth }]}
+                    >
+                      <View
+                        style={[
+                          styles.footerAnswerPane,
+                          { width: panes.answerPaneWidth },
+                        ]}
+                      >
+                        {footerContent}
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={column}>{footerContent}</View>
+                  )}
                 </View>
-              </View>
-            )}
+              )}
+            </SessionPanesContext>
           </ScreenRefreshContext>
         </FooterActionContext>
       </HeaderActionContext>
@@ -694,7 +749,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 16,
-    gap: 24,
+    gap: SCREEN_CONTENT_GAP,
   },
   tabTitle: {
     ...HEADER_TAB_TITLE_STYLE,
@@ -712,6 +767,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderTopWidth: borderWidth.panel,
     borderTopColor: colors.panel,
+  },
+  footerAnswerPane: {
+    alignSelf: "flex-end",
   },
   titleActionHost: {
     position: "absolute",
