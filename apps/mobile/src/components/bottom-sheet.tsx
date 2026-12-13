@@ -1,4 +1,5 @@
 import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
+import { presentationSizing } from "@expo/ui/swift-ui/modifiers";
 import type { ReactNode } from "react";
 import {
   Platform,
@@ -22,6 +23,35 @@ const TALL_HEIGHT_RATIO = 0.85;
 
 /** 見出しの右の × の丸の径 */
 const CLOSE_SIZE = 30;
+
+/**
+ * iOS のシートの出し方: 高さだけを中身に合わせたフォーム（幅は OS が決める）
+ *
+ * 横が regular の iPad の窓（iPad の全画面等）では、素の `.sheet` が窓のほぼ
+ * 全面を覆うページになり、`presentationDetents` で頼んだ高さも無視される —
+ * 短い説明が空のページに浮く。フォームにすると、その窓では中身の高さぴったりで
+ * 窓の中央に出る幅 580pt のカードになり、横が compact の窓（iPhone・Split View
+ * の狭い側等）ではこれまでどおり下端のシートになる。iOS 18 未満は無視して
+ * ページのまま出すが、それは受け入れる。Android は修飾子なしで、タブレットでは
+ * Material 3 のシートが幅 640dp で下端の中央に出る。
+ */
+const SHEET_MODIFIERS =
+  Platform.OS === "ios"
+    ? [
+        presentationSizing("form", {
+          fitted: { horizontal: false, vertical: true },
+        }),
+      ]
+    : undefined;
+
+/**
+ * 中身の高さだけをシートへ伝える（幅はシートから受け取る）
+ *
+ * `true`（両方向）にすると幅も中身なり（fit-content）に測られ、段落が折り返さずに
+ * 横へ伸びる。以前は中身の幅を窓の幅に固定して防いでいたが、iPad の中央の
+ * カードは窓より狭いので、窓の幅で組むとはみ出す。
+ */
+const MATCH_CONTENT_HEIGHT = { vertical: true } as const;
 
 /**
  * シートの高さ
@@ -90,8 +120,11 @@ interface BottomSheetProps {
  * 使い方に合わない。`@expo/ui` のシートは `isPresented` で開閉する部品。
  *
  * RN の中身は `RNHostView` で包んでネイティブのシートへ載せる。中身なりの
- * 高さは `matchContents`（Yoga の高さをシートへ伝える）、Android の全画面は
- * シートの高さを Yoga へ伝えて中身が埋める。
+ * 高さは `matchContents`（Yoga の高さだけをシートへ伝え、幅はシートから
+ * もらう）、Android の全画面はシートの高さを Yoga へ伝えて中身が埋める。
+ *
+ * シートは窓より狭いことがある（iPad の中央のカード 580pt、Android タブレットの
+ * 640dp）。中身は窓の幅を読まず、シートの幅の中で伸び縮みする形で組む。
  *
  * 下端の余白はシートがホームインジケーター / ナビゲーションバーの分を取るので、
  * `useSafeAreaInsets().bottom` を足すと二重になる。キーボードの回避も OS が行う
@@ -109,7 +142,7 @@ export function BottomSheet({
   size = "content",
   children,
 }: BottomSheetProps) {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight } = useWindowDimensions();
   // シートの高さを中身から決めるか（iOS は常に。Android は中身なりのときだけ）。
   // iOS の割合の段（presentationDetents の fraction）は、RN の中身へ段の高さが
   // 伝わらず全高で描かれる（一覧の下端と下のボタンがシートの外にはみ出す）。
@@ -126,14 +159,14 @@ export function BottomSheet({
       snapPoints={sizesFromContent ? undefined : ["full"]}
       contentPadding={0}
       containerColor={colors.card}
+      modifiers={SHEET_MODIFIERS}
     >
-      <RNHostView matchContents={sizesFromContent}>
+      <RNHostView
+        matchContents={sizesFromContent ? MATCH_CONTENT_HEIGHT : false}
+      >
         <View
           style={[
             styles.sheet,
-            // 中身なりのときは幅も中身なり（fit-content）に測られ、段落が
-            // 折り返さずに横へ伸びる。幅はシート（画面幅）に合わせる
-            { width: windowWidth },
             size === "content"
               ? { maxHeight: windowHeight * TALL_HEIGHT_RATIO }
               : sizesFromContent
