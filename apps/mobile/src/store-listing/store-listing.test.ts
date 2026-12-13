@@ -23,7 +23,8 @@ import { auditEnglishText } from "@mahjong-scoring/messages/translation-audit";
  * - 日本語の文字が残っていない（英語のストアに日本語が出ると、訳し漏れに見える）
  * - 訳語表（`terminology.ts`）の `avoid` の語を使わない（辞書と同じ規則）
  * - アプリが持たない・アプリの中で触れない主張をしない: 価格と通貨（StoreKit の価格が
- *   正で、審査ガイドライン 3.1.1 によりアプリの中で web の価格に触れない）、他の OS、
+ *   正で、審査ガイドライン 3.1.1 によりアプリの中で web の価格に触れない）、他の OS
+ *   （iPad は 1.3.0 から対象なので含めない）、
  *   定期購読（どちらの商品も自動更新しない）、web だけの機能（ランキングの一覧・公開
  *   プロフィール。アプリは他の利用者を見せない）
  * - URL は本番の web の英語のページ（`PRODUCTION_SITE_URL` + `/en` 系）。お問い合わせと
@@ -100,7 +101,6 @@ const UNCLAIMED_WORDS = [
   "yen",
   "free trial",
   "android",
-  "ipad",
   "subscription",
   "subscribe",
   "leaderboard",
@@ -270,10 +270,8 @@ describe("App Store の英語の素材（store/en-US）", () => {
     ).toEqual([]);
   });
 
-  it("What's New は英語に対応したことを伝える", () => {
-    expect(readField("release_notes.txt")).toContain(
-      "English is now supported.",
-    );
+  it("What's New は iPad に対応したことを伝える", () => {
+    expect(readField("release_notes.txt")).toContain("Now available on iPad.");
   });
 
   it("綴り・文法の機械検査（translation-audit）の error が無い", async () => {

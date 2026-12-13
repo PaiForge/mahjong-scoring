@@ -1,1 +1,6 @@
-English is now supported. The app is shown in English or Japanese to match the language of your device.
+- Now available on iPad. On larger screens, practice lists show in two columns, and your hand sits beside the answer area while you answer
+- When you pass a promotion exam, your new rank now appears in a sheet over the results
+- The countdown before a Challenge now covers only the problem
+- Term links in lessons now open the term's explanation in a sheet
+- Close explanation sheets with the × next to the title
+- Minor bug fixes
