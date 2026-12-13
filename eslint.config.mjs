@@ -275,6 +275,91 @@ const noDirectAuthSignUp = {
   },
 };
 
+/**
+ * アプリ（apps/mobile/src）の機能のコードに、窓の大きさを読ませない
+ *
+ * 窓の幅を持った画面は `if (width >= …)` を書き、次の画面もそれぞれの境目で同じことを
+ * する。窓の大きさを読むのは `src/layout/`（本文の列の幅・窓の区分）と、自分の描く
+ * シートの高さを決める `components/bottom-sheet.tsx` だけにし、ほかは
+ * `useContentWidth` / `useContentSize` を使う（理由の全文は `src/layout/content-width.ts`）。
+ * 読める場所は、規則を掛ける設定の側で外す。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noWindowSize = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      windowSize:
+        "{{name}} で窓の大きさを読まない。本文の幅は src/layout の useContentWidth / useContentSize を使う（理由は src/layout/content-width.ts）",
+    },
+  },
+  create(context) {
+    return {
+      ImportDeclaration(node) {
+        if (node.source.value !== "react-native") return;
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === "ImportSpecifier" &&
+            specifier.imported.type === "Identifier" &&
+            (specifier.imported.name === "useWindowDimensions" ||
+              specifier.imported.name === "Dimensions")
+          ) {
+            context.report({
+              node: specifier,
+              messageId: "windowSize",
+              data: { name: specifier.imported.name },
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+/**
+ * アプリ（apps/mobile/src）の機能の画面に、窓の区分（compact / regular）を読ませない
+ *
+ * 区分を読めた画面は `if (regular)` を書き、画面ごとに並べ方が散る。画面は何を
+ * 持つか（一覧・手牌と解答欄）を共通の部品に渡し、部品が区分に合わせて並べる。
+ * 読めるのは `src/layout/` と共通の部品（`src/components/`）だけで、規則を掛ける
+ * 設定の側で外す（理由の全文は `src/layout/layout-class.ts`）。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const LAYOUT_CLASS_NAMES = new Set(["useLayoutClass", "layoutClassFor"]);
+const noLayoutClass = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      layoutClass:
+        "{{name}} を画面で読まない。並べ方は共通の部品（src/components）が窓の区分から決める（理由は src/layout/layout-class.ts）",
+    },
+  },
+  create(context) {
+    return {
+      ImportDeclaration(node) {
+        if (!/(^|\/)layout(\/[^/]+)?$/.test(String(node.source.value))) return;
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === "ImportSpecifier" &&
+            specifier.imported.type === "Identifier" &&
+            LAYOUT_CLASS_NAMES.has(specifier.imported.name)
+          ) {
+            context.report({
+              node: specifier,
+              messageId: "layoutClass",
+              data: { name: specifier.imported.name },
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
 /** CLAUDE.md の規約のうち、機械で確かめられるものを規則にしたもの */
 const localPlugin = {
   rules: {
@@ -283,6 +368,8 @@ const localPlugin = {
     "no-japanese-in-jsx": noJapaneseInJsx,
     "no-direct-stack-element": noDirectStackElement,
     "no-direct-auth-sign-up": noDirectAuthSignUp,
+    "no-window-size": noWindowSize,
+    "no-layout-class": noLayoutClass,
   },
 };
 
@@ -322,6 +409,23 @@ export default [
       "**/*.test.tsx",
     ],
     rules: { "local/no-direct-stack-element": "error" },
+  },
+  {
+    files: ["apps/mobile/src/**/*.{ts,tsx}"],
+    ignores: [
+      "apps/mobile/src/layout/**",
+      "apps/mobile/src/components/bottom-sheet.tsx",
+    ],
+    rules: { "local/no-window-size": "error" },
+  },
+  {
+    files: ["apps/mobile/src/**/*.{ts,tsx}"],
+    ignores: [
+      "apps/mobile/src/layout/**",
+      "apps/mobile/src/components/**",
+      "**/*.test.{ts,tsx}",
+    ],
+    rules: { "local/no-layout-class": "error" },
   },
   {
     files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
