@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
-import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import type { ScoreExamBoardConfig } from "@mahjong-scoring/features/exam/score-exam-board-config";
 import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
 import { buildScoreAnswerBreakdown } from "@mahjong-scoring/features/results/score-answer-breakdown";
@@ -14,6 +13,8 @@ import { QuestionDisplay } from "../components/question-display";
 import { QuestionPlaceholder } from "../components/question-placeholder";
 import { QuestionPrompt } from "../components/question-prompt";
 import { RevealedScoreQuestionAnswer } from "../components/revealed-score-answer";
+import { ScoreTableExcerptDisclosure } from "../components/score-table-excerpt-disclosure";
+import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { ScoreExamAnswerForm } from "./score-exam-answer-form";
@@ -128,10 +129,13 @@ export function createScoreExamBoard(
               {...buildScoreAnswerBreakdown(question, tBreakdown, {
                 yakuGiven: false,
               })}
-              scoreTableFocus={scoreTableFocusOfQuestion(question)}
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+            <ScoreTableExcerptDisclosure
+              key={`score-table-${questionIndex}`}
+              focus={scoreTableFocusOfQuestion(question)}
+            />
             <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}

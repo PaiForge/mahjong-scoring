@@ -1,6 +1,9 @@
 "use client";
 
+import { scoreTableFocusOf } from "@mahjong-scoring/features/score-table/focus";
+import { AnswerReviewPanel } from "../../_components/answer-review-panel";
 import { FeedbackFrame } from "../../_components/feedback-frame";
+import { ScoreTableExcerptDisclosure } from "../../_components/score-table-excerpt-disclosure";
 import { ScoreTablePrompt } from "./score-table-prompt";
 import { ScoreTableAnswerForm } from "./score-table-answer-form";
 import { useScoreTableAnswer } from "@mahjong-scoring/features/practice/score-table/use-score-table-answer";
@@ -23,7 +26,7 @@ export function ScoreTableBoard({
   onRecordResult,
   onPresentQuestion,
 }: ScoreTableBoardProps) {
-  const { handleSubmit, showAnswer } = useScoreTableAnswer({
+  const { handleSubmit, showAnswer, showBreakdown } = useScoreTableAnswer({
     question,
     onAdvance,
     showFeedback,
@@ -57,6 +60,18 @@ export function ScoreTableBoard({
         disabled={showFeedback || isCountingDown}
         isTraining={isTraining}
       />
+
+      {/* 正解が点数表のどこに載っているかは、他の点数系の盤面と同じく末尾の
+          答え合わせの面で抜粋を開いて見せる（出題条件の行の真下に開くと回答欄が
+          動く）。問題ごとに作り直して閉じた状態へ戻す */}
+      {showBreakdown && (
+        <AnswerReviewPanel>
+          <ScoreTableExcerptDisclosure
+            key={`${question.isOya}-${question.isTsumo}-${question.han}-${question.fu}`}
+            focus={scoreTableFocusOf(question)}
+          />
+        </AnswerReviewPanel>
+      )}
     </div>
   );
 }

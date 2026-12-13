@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ScoreTableAnswer } from "@mahjong-scoring/core";
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
@@ -11,7 +11,11 @@ import {
   scoreResultSummary,
 } from "@mahjong-scoring/features/results/score-question-result";
 import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-cap-note";
-import { scoreTableFocusOf } from "@mahjong-scoring/features/score-table/focus";
+import {
+  scoreTableFocusOf,
+  type ScoreTableFocus,
+} from "@mahjong-scoring/features/score-table/focus";
+import { ScoreTableExcerpt } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-excerpt";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
@@ -32,6 +36,11 @@ interface ScoreProblemListProps {
     answer: ScoreTableAnswer,
     t: (key: string) => string,
   ) => string;
+  /**
+   * 渡すと正解の行を押せる行にし、押すと行のすぐ下に点数表の抜粋（正解の行と
+   * 前後 1 行）を開閉する。抜粋の「点数表全体を見る」でこれを呼ぶ
+   */
+  readonly onOpenFullScoreTable?: (focus: ScoreTableFocus) => void;
 }
 
 /**
@@ -55,12 +64,17 @@ interface ScoreProblemListProps {
  *
  * 内訳は既定で閉じている。ここで問われているのは点数であって符や翻ではなく、
  * 開いたままだと行数だけ詳細が縦に伸びる。
+ *
+ * `onOpenFullScoreTable` を渡すと、答え合わせの正解の行は押すと行のすぐ下に
+ * 点数表の抜粋を開閉する（和了形の点数計算のスマホ幅の答え合わせの点数の行と
+ * 同じ約束）。
  */
 export function ScoreProblemList({
   results,
   translationNamespace,
   renderCorrectAnswer,
   formatAnswer,
+  onOpenFullScoreTable,
 }: ScoreProblemListProps) {
   const t = useTranslations(translationNamespace);
   // 役満止まりの注記は内訳表（challenge.yakuBreakdown）と同じ語彙で組む
@@ -84,15 +98,16 @@ export function ScoreProblemList({
             {question && (
               <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
             )}
-            <AnswerComparison
+            <ScoreAnswerComparison
+              result={result}
               translationNamespace={translationNamespace}
-              outcome={result.outcome}
               correct={renderCorrectAnswer(result.correctAnswer, result)}
               user={
                 result.userAnswer === undefined
                   ? undefined
                   : formatAnswer(result.userAnswer, t)
               }
+              onOpenFullScoreTable={onOpenFullScoreTable}
             />
 
             {/* 符と翻数の内訳。符は 5 翻以上の問題に無く、出題を持たない
@@ -110,12 +125,6 @@ export function ScoreProblemList({
                   result.yakumanMultiplier,
                   tBreakdown,
                 )}
-                scoreTableFocus={scoreTableFocusOf({
-                  isOya: result.isOya,
-                  isTsumo: result.isTsumo,
-                  han: result.han,
-                  fu: result.fu,
-                })}
               />
             )}
             {/* 間違えやすい形に当たる問題だけ、詳細の末尾に閉じた入口を添える */}
@@ -123,6 +132,63 @@ export function ScoreProblemList({
           </div>
         );
       }}
+    />
+  );
+}
+
+/** 結果 1 問の正解の和了（親子・ロンツモ・翻・符）を点数表の位置にする */
+function scoreTableFocusOfResult(result: ScoreQuestionResult): ScoreTableFocus {
+  return scoreTableFocusOf({
+    isOya: result.isOya,
+    isTsumo: result.isTsumo,
+    han: result.han,
+    fu: result.fu,
+  });
+}
+
+/**
+ * 1 問の答え合わせ（`onOpenFullScoreTable` があれば正解の行の下に点数表の抜粋を開閉する）
+ *
+ * 開閉の状態は問題ごとに持つ（既定で閉じる。不正解でも勝手に開かない）。
+ */
+function ScoreAnswerComparison({
+  result,
+  translationNamespace,
+  correct,
+  user,
+  onOpenFullScoreTable,
+}: {
+  readonly result: ScoreQuestionResult;
+  readonly translationNamespace: string;
+  readonly correct: ReactNode;
+  readonly user: ReactNode;
+  readonly onOpenFullScoreTable?: (focus: ScoreTableFocus) => void;
+}) {
+  const tChallenge = useTranslations("challenge");
+  const [isExcerptOpen, setIsExcerptOpen] = useState(false);
+  const focus = scoreTableFocusOfResult(result);
+  return (
+    <AnswerComparison
+      translationNamespace={translationNamespace}
+      outcome={result.outcome}
+      correct={correct}
+      user={user}
+      correctExpansion={
+        onOpenFullScoreTable === undefined
+          ? undefined
+          : {
+              expanded: isExcerptOpen,
+              onToggle: () => setIsExcerptOpen((open) => !open),
+              hint: tChallenge("openInScoreTable"),
+              content: (
+                <ScoreTableExcerpt
+                  focus={focus}
+                  onOpenFull={() => onOpenFullScoreTable(focus)}
+                  insetLink={false}
+                />
+              ),
+            }
+      }
     />
   );
 }

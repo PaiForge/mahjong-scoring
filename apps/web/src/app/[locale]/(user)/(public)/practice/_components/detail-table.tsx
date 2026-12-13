@@ -1,6 +1,21 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { ChevronDownIcon } from "@/app/[locale]/(user)/_components/icons/chevron-down-icon";
 
 import type { JudgementVerdict } from "@mahjong-scoring/features/results/result-schemas";
+
+/**
+ * 押すと行のすぐ下に中身を開閉する行の処理（点数系の結果の答え合わせの正解の行で
+ * 点数表の抜粋を開く）
+ */
+export interface DetailTableRowExpansion {
+  /** 中身が開いているか */
+  readonly expanded: boolean;
+  readonly onToggle: () => void;
+  /** 押すと何が起きるか（ツールチップ） */
+  readonly hint: string;
+  /** 開いている間、行のすぐ下に表の幅いっぱいで出すもの（点数表の抜粋） */
+  readonly content: ReactNode;
+}
 
 /** 名前と値の1行 */
 interface DetailTableRow {
@@ -10,6 +25,12 @@ interface DetailTableRow {
   readonly value: ReactNode;
   /** 値の色。正誤を示す行だけが指定する（既定は本文色） */
   readonly tone?: JudgementVerdict;
+  /**
+   * 渡すと行全体が押せるボタンになり、右端に下向きの矢印（開いている間は
+   * 上向き）を出して、押すと行のすぐ下に中身を開閉する（スマホ幅の答え合わせの
+   * 一覧 `ResultListRow` の点数の行と同じ形）
+   */
+  readonly expansion?: DetailTableRowExpansion;
 }
 
 const TONE_CLASSES: Readonly<Record<JudgementVerdict, string>> = {
@@ -62,6 +83,9 @@ interface DetailTableProps {
  * 合計 32符 と答えの 40符 のどちらが正解なのかが一目で読めず、切り上げを
  * 忘れた人ほど 32符 を答えだと読む。強調は結論の 1 か所だけにし、行ごとの
  * 色分けやカードは足さない（表の丈を増やさない）。
+ *
+ * 行の下に中身を開閉する行（`expansion`）があるときは、どの行の値も矢印の
+ * ぶんだけ右を空け、値の右端を矢印の有無に依らずそろえる。
  */
 export function DetailTable({
   title,
@@ -70,6 +94,7 @@ export function DetailTable({
   conclusion,
   note,
 }: DetailTableProps) {
+  const hasExpansion = rows.some((row) => row.expansion !== undefined);
   return (
     <div className="space-y-1.5">
       {title !== undefined && (
@@ -78,20 +103,24 @@ export function DetailTable({
 
       <table className="w-full text-sm">
         <tbody className="divide-y divide-surface-100">
-          {rows.map((row, i) => (
-            <tr key={i}>
-              <td className="py-2 pr-4 text-left align-top whitespace-nowrap text-surface-500">
-                {row.label}
-              </td>
-              <td
-                className={`py-2 text-right align-top ${
-                  row.tone ? TONE_CLASSES[row.tone] : "text-surface-600"
-                }`}
-              >
-                {row.value}
-              </td>
-            </tr>
-          ))}
+          {rows.map((row, i) =>
+            row.expansion === undefined ? (
+              <tr key={i}>
+                <td className="py-2 pr-4 text-left align-top whitespace-nowrap text-surface-500">
+                  {row.label}
+                </td>
+                <td
+                  className={`py-2 text-right align-top ${
+                    row.tone ? TONE_CLASSES[row.tone] : "text-surface-600"
+                  } ${hasExpansion ? CHEVRON_GUTTER_CLASSES : ""}`}
+                >
+                  {row.value}
+                </td>
+              </tr>
+            ) : (
+              <ExpandableRows key={i} row={row} expansion={row.expansion} />
+            ),
+          )}
           {total !== undefined && (
             // 合計の線は tr ではなくセルに置く。tbody の divide-* は
             // セレクタの詳細度が高く、tr 側に border 色を書いても区切りの色に負ける
@@ -99,7 +128,11 @@ export function DetailTable({
               <td className="border-t border-surface-300 py-2 pr-4 text-left font-bold whitespace-nowrap text-surface-700">
                 {total.label}
               </td>
-              <td className="border-t border-surface-300 py-2 text-right font-bold text-surface-700">
+              <td
+                className={`border-t border-surface-300 py-2 text-right font-bold text-surface-700 ${
+                  hasExpansion ? CHEVRON_GUTTER_CLASSES : ""
+                }`}
+              >
                 {total.value}
               </td>
             </tr>
@@ -120,5 +153,63 @@ export function DetailTable({
         <p className="text-right text-xs text-surface-500">{note}</p>
       )}
     </div>
+  );
+}
+
+/** 矢印を持たない行の値の右に空ける幅（矢印の幅 + 値との間） */
+const CHEVRON_GUTTER_CLASSES = "pr-6";
+
+/**
+ * 行の下に中身を開閉する行（押せる行と、開いている間の中身の行）
+ *
+ * 行全体を 1 つの `<button>` にする（値は文字だけで、中に押せるものを持たない）。
+ * 押している間の地は行の左右へ少し広げ、文字の左端は押せない行とそろえる。
+ */
+function ExpandableRows({
+  row,
+  expansion,
+}: {
+  readonly row: DetailTableRow;
+  readonly expansion: DetailTableRowExpansion;
+}) {
+  const panelId = useId();
+  return (
+    <>
+      <tr>
+        <td colSpan={2} className="p-0">
+          <button
+            type="button"
+            onClick={expansion.onToggle}
+            title={expansion.hint}
+            aria-expanded={expansion.expanded}
+            aria-controls={expansion.expanded ? panelId : undefined}
+            className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-left transition-colors active:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <span className="pr-2 whitespace-nowrap text-surface-500">
+              {row.label}
+            </span>
+            <span
+              className={`min-w-0 flex-1 text-right ${
+                row.tone ? TONE_CLASSES[row.tone] : "text-surface-600"
+              }`}
+            >
+              {row.value}
+            </span>
+            <ChevronDownIcon
+              className={`mt-0.5 size-4 shrink-0 text-surface-400 transition-transform ${
+                expansion.expanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </td>
+      </tr>
+      {expansion.expanded && (
+        <tr>
+          <td id={panelId} colSpan={2} className="pb-2">
+            {expansion.content}
+          </td>
+        </tr>
+      )}
+    </>
   );
 }

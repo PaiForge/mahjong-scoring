@@ -17,6 +17,7 @@ import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-c
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
 import { ScoreResultTehaiPatternNotes } from "../../board/tehai-pattern-notes";
 import { useFuHanOrder } from "../../hooks/use-display-settings-store";
+import { ScoreTableExcerpt } from "../../score-table/score-table-excerpt";
 import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
@@ -56,8 +57,10 @@ interface ScoreProblemListProps {
  * 届いた手も含む。5 翻以上は符が点数に効かない）。2 つは 1 つの入口から切り替え（{@link ScoreBreakdownPanel}）、
  * 既定で閉じる。
  *
- * 正解の行は押すとそのセルをハイライトした点数早見表を開く（web の
- * `ScoreProblemListWithLinks`。web は正解の値、アプリは行全体）。
+ * 正解の行は押すと、行のすぐ下にこの和了の点数表の抜粋（正解の行と前後
+ * 1 行。正解のセルをハイライト）を開閉する。和了形の点数計算の答え合わせの
+ * 点数の行（`ResultDisplay`）と同じ約束で、切り替え付きの点数早見表の全体は
+ * 抜粋の「点数表全体を見る」からシートで開く。
  */
 export function ScoreProblemList({
   results,
@@ -66,7 +69,6 @@ export function ScoreProblemList({
   formatAnswer = formatScoreAnswer,
 }: ScoreProblemListProps) {
   const t = useTranslations(translationNamespace);
-  const tChallenge = useTranslations("challenge");
   // 役満止まりの注記は内訳表（challenge.yakuBreakdown）と同じ語彙で組む
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
   const fuHanOrder = useFuHanOrder();
@@ -95,33 +97,22 @@ export function ScoreProblemList({
                   context={question}
                 />
               )}
-              <AnswerComparison
+              <ScoreAnswerComparison
+                result={result}
                 translationNamespace={translationNamespace}
-                outcome={result.outcome}
                 correct={
                   renderCorrectAnswer?.(result.correctAnswer, result) ??
                   formatAnswer(result.correctAnswer, translate)
-                }
-                correctLink={
-                  renderCorrectAnswer === undefined
-                    ? {
-                        onPress: () =>
-                          setScoreTableFocus(
-                            scoreTableFocusOf({
-                              isOya: result.isOya,
-                              isTsumo: result.isTsumo,
-                              han: result.han,
-                              fu: result.fu,
-                            }),
-                          ),
-                        accessibilityHint: tChallenge("openInScoreTable"),
-                      }
-                    : undefined
                 }
                 user={
                   result.userAnswer === undefined
                     ? undefined
                     : formatAnswer(result.userAnswer, translate)
+                }
+                // 正解の値を差し替える練習は、抜粋を開く行にしない
+                expandable={renderCorrectAnswer === undefined}
+                onOpenFullScoreTable={() =>
+                  setScoreTableFocus(scoreTableFocusOfResult(result))
                 }
               />
               {/* 符と翻数の内訳。符は 5 翻以上の問題に無く、出題を持たない
@@ -139,12 +130,6 @@ export function ScoreProblemList({
                     result.yakumanMultiplier,
                     (key, values) => tBreakdown(key, values),
                   )}
-                  scoreTableFocus={scoreTableFocusOf({
-                    isOya: result.isOya,
-                    isTsumo: result.isTsumo,
-                    han: result.han,
-                    fu: result.fu,
-                  })}
                 />
               )}
               {/* 間違えやすい形に当たる問題だけ、詳細の末尾に閉じた入口を添える */}
@@ -162,6 +147,65 @@ export function ScoreProblemList({
         />
       )}
     </>
+  );
+}
+
+/** 結果 1 問の正解の和了（親子・ロンツモ・翻・符）を点数表の位置にする */
+function scoreTableFocusOfResult(result: ScoreQuestionResult): ScoreTableFocus {
+  return scoreTableFocusOf({
+    isOya: result.isOya,
+    isTsumo: result.isTsumo,
+    han: result.han,
+    fu: result.fu,
+  });
+}
+
+/**
+ * 1 問の答え合わせ（正解の行の下に点数表の抜粋を開閉する）
+ *
+ * 開閉の状態は問題ごとに持つ（既定で閉じる。不正解でも勝手に開かない）。
+ */
+function ScoreAnswerComparison({
+  result,
+  translationNamespace,
+  correct,
+  user,
+  expandable,
+  onOpenFullScoreTable,
+}: {
+  readonly result: ScoreQuestionResult;
+  readonly translationNamespace: string;
+  readonly correct: ReactNode;
+  readonly user: ReactNode;
+  readonly expandable: boolean;
+  readonly onOpenFullScoreTable: () => void;
+}) {
+  const tChallenge = useTranslations("challenge");
+  const [isExcerptOpen, setIsExcerptOpen] = useState(false);
+  return (
+    <AnswerComparison
+      translationNamespace={translationNamespace}
+      outcome={result.outcome}
+      correct={correct}
+      correctExpansion={
+        expandable
+          ? {
+              expanded: isExcerptOpen,
+              onToggle: () => setIsExcerptOpen((open) => !open),
+              accessibilityHint: tChallenge("openInScoreTable"),
+              testID: "answer-comparison-correct",
+              content: (
+                <ScoreTableExcerpt
+                  focus={scoreTableFocusOfResult(result)}
+                  onOpenFull={onOpenFullScoreTable}
+                  linkInset={0}
+                />
+              ),
+            }
+          : undefined
+      }
+      user={user}
+    />
   );
 }
 

@@ -28,27 +28,6 @@ const SNAPSHOT_WITH_FU = {
 };
 
 describe("ScoreProblemListWithLinks", () => {
-  it("正解点数を押すと別ページではなく点数表モーダルを開く", () => {
-    render(
-      <ScoreProblemListWithLinks
-        results={[makeScoreQuestionResult()]}
-        translationNamespace="manganExamChallenge"
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
-
-    const correctAnswer = screen.getByRole("button", { name: /1000/ });
-    expect(correctAnswer.closest("a")).toBeNull();
-
-    fireEvent.click(correctAnswer);
-
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getAllByRole("heading")[0]?.textContent).toBe(
-      "pageTitle",
-    );
-  });
-
   it("符の内訳を持つ問題は、詳細の閉じた内訳から符の内訳を開ける", () => {
     render(
       <ScoreProblemListWithLinks
@@ -80,7 +59,9 @@ describe("ScoreProblemListWithLinks", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
 
-    const correctAnswer = screen.getByRole("button", { name: /1000/ });
+    const correctAnswer = screen.getByRole("button", {
+      name: /correctAnswer.*1000/,
+    });
     const toggle = screen.getByRole("button", { name: "toggle" });
     expect(
       correctAnswer.compareDocumentPosition(toggle) &
@@ -128,5 +109,49 @@ describe("ScoreProblemListWithLinks", () => {
     fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
 
     expect(screen.queryByRole("button", { name: "toggle" })).toBeNull();
+  });
+});
+
+describe("ScoreProblemListWithLinks の正解の行", () => {
+  /** 正解の行（行全体が 1 つのボタン。アクセシブル名は見出しと値） */
+  const correctRow = () =>
+    screen.getByRole("button", { name: /correctAnswer.*1000/ });
+
+  it("正解の行を押すと、モーダルではなく行の下に点数表の抜粋を開閉する", () => {
+    render(
+      <ScoreProblemListWithLinks
+        results={[makeScoreQuestionResult()]}
+        translationNamespace="manganExamChallenge"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
+
+    expect(correctRow().getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(correctRow());
+
+    expect(correctRow().getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getAllByRole("table")).toHaveLength(2);
+    expect(screen.getByText("viewFullScoreTable")).toBeDefined();
+
+    fireEvent.click(correctRow());
+    expect(screen.queryByText("viewFullScoreTable")).toBeNull();
+  });
+
+  it("抜粋の「点数表全体を見る」で切り替え付きの点数表をモーダルで開く", () => {
+    render(
+      <ScoreProblemListWithLinks
+        results={[makeScoreQuestionResult()]}
+        translationNamespace="manganExamChallenge"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /No\.1/ }));
+    fireEvent.click(correctRow());
+    fireEvent.click(screen.getByText("viewFullScoreTable"));
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getAllByRole("heading")[0]?.textContent).toBe(
+      "pageTitle",
+    );
   });
 });

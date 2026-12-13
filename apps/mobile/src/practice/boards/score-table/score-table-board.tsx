@@ -16,6 +16,9 @@ import { useScoreTableAnswer } from "@mahjong-scoring/features/practice/score-ta
 import { useScoreTableQuestion } from "@mahjong-scoring/features/practice/score-table/use-score-table-question";
 import type { ScoreTableBoardProps } from "@mahjong-scoring/features/practice/score-table/board-props";
 import { CountdownCover } from "../../components/countdown-cover";
+import { AnswerReviewPanel } from "../../components/answer-review-panel";
+import { ScoreTableExcerptDisclosure } from "../../components/score-table-excerpt-disclosure";
+import { scoreTableFocusOf } from "@mahjong-scoring/features/score-table/focus";
 
 /**
  * 点数表早引きの出題盤面（条件の提示と点数の回答）
@@ -36,7 +39,7 @@ function ScoreTableBoard({
   onRecordResult,
   onPresentQuestion,
 }: ScoreTableBoardProps) {
-  const { handleSubmit, showAnswer } = useScoreTableAnswer({
+  const { handleSubmit, showAnswer, showBreakdown } = useScoreTableAnswer({
     question,
     onAdvance,
     showFeedback,
@@ -71,6 +74,18 @@ function ScoreTableBoard({
         disabled={showFeedback || isCountingDown}
         isTraining={isTraining}
       />
+
+      {/* 正解が点数表のどこに載っているかは、他の点数系の盤面と同じく末尾の
+          答え合わせの面で抜粋を開いて見せる（web と同じ）。問題ごとに作り
+          直して閉じた状態へ戻す */}
+      {showBreakdown && (
+        <AnswerReviewPanel>
+          <ScoreTableExcerptDisclosure
+            key={`${question.isOya}-${question.isTsumo}-${question.han}-${question.fu}`}
+            focus={scoreTableFocusOf(question)}
+          />
+        </AnswerReviewPanel>
+      )}
     </View>
   );
 }

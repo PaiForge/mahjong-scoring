@@ -9,6 +9,7 @@ import { AgariTehaiPatternNotes } from "@/app/[locale]/(user)/(public)/practice/
 import { AnswerReviewPanel } from "@/app/[locale]/(user)/(public)/practice/_components/answer-review-panel";
 import { ScoreBreakdownPanel } from "@/app/[locale]/(user)/(public)/practice/_components/score-breakdown-panel";
 import { RevealedScoreAnswer } from "@/app/[locale]/(user)/(public)/practice/_components/revealed-score-answer";
+import { ScoreTableExcerptDisclosure } from "@/app/[locale]/(user)/(public)/practice/_components/score-table-excerpt-disclosure";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
@@ -128,7 +129,6 @@ export function createScoreExamBoard(
               <RevealedScoreAnswer
                 answer={paymentToScoreTableAnswer(question.answer.payment)}
                 translationNamespace={translationNamespace}
-                scoreTableFocus={scoreTableFocus}
               />
             ) : undefined
           }
@@ -164,10 +164,13 @@ export function createScoreExamBoard(
               {...buildScoreAnswerBreakdown(question, tBreakdown, {
                 yakuGiven: false,
               })}
-              scoreTableFocus={scoreTableFocus}
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+            <ScoreTableExcerptDisclosure
+              key={`score-table-${questionIndex}`}
+              focus={scoreTableFocus}
+            />
             <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}
