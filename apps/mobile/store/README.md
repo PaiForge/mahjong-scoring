@@ -51,7 +51,7 @@ ASC にだけある素材はレビューも差分も残らない。ファイル�
 - 書かない（検査が語で落とすものを含む）:
   - 価格・通貨・税。アプリは StoreKit の価格を出し、web の価格に触れない（審査ガイドライン 3.1.1）
   - 定期購読に見える語（subscription）。どちらの商品も自動更新しない
-  - 他の OS（Android・iPad）。iPad は対象外（`app.json` の `supportsTablet: false`）
+  - 他の OS（Android）。iPad は 1.3.0 から対象（`app.json` の `supportsTablet: true`）
   - web だけの機能（ランキングの一覧・公開プロフィール）。アプリは他の利用者を見せない
     （`apps/mobile/CLAUDE.md`）
   - まだ無い機能
