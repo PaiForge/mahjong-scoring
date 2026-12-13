@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import type { ScoreExamBoardConfig } from "@mahjong-scoring/features/exam/score-exam-board-config";
@@ -18,6 +17,7 @@ import { RevealedScoreQuestionAnswer } from "../components/revealed-score-answer
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { ScoreExamAnswerForm } from "./score-exam-answer-form";
+import { SessionPanes } from "../../components/session-panes";
 import { CountdownCover } from "../components/countdown-cover";
 
 /**
@@ -80,11 +80,14 @@ export function createScoreExamBoard(
     }
 
     return (
-      <View style={styles.board}>
-        <CountdownCover>
-          <QuestionDisplay question={question} />
-        </CountdownCover>
-
+      <SessionPanes
+        gap={24}
+        question={
+          <CountdownCover>
+            <QuestionDisplay question={question} />
+          </CountdownCover>
+        }
+      >
         <QuestionPrompt
           replacement={
             showAnswer ? (
@@ -132,7 +135,7 @@ export function createScoreExamBoard(
             <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}
-      </View>
+      </SessionPanes>
     );
   }
 
@@ -140,9 +143,3 @@ export function createScoreExamBoard(
 
   return ScoreExamBoard;
 }
-
-const styles = StyleSheet.create({
-  board: {
-    gap: 24,
-  },
-});

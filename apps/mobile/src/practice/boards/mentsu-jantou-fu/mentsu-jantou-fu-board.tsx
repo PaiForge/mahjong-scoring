@@ -10,6 +10,7 @@ import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { FuItemRow } from "./fu-item-row";
 import { useMentsuJantouFuBoard } from "@mahjong-scoring/features/practice/mentsu-jantou-fu/use-mentsu-jantou-fu-board";
+import { SessionPanes } from "../../../components/session-panes";
 import { CountdownCover } from "../../components/countdown-cover";
 
 /** 行ごとに選んだ符（未選択の行は undefined） */
@@ -48,10 +49,14 @@ export function MentsuJantouFuBoard({
     question.context.agariHai,
   );
   return (
-    <View style={styles.board}>
-      <CountdownCover>
-        <TehaiDisplay tehai={question.tehai} context={question.context} />
-      </CountdownCover>
+    <SessionPanes
+      gap={16}
+      question={
+        <CountdownCover>
+          <TehaiDisplay tehai={question.tehai} context={question.context} />
+        </CountdownCover>
+      }
+    >
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
       {/* 各行の牌も問題の一部。数字は手牌の場所にだけ出す */}
       <CountdownCover showValue={false}>
@@ -75,14 +80,11 @@ export function MentsuJantouFuBoard({
           ))}
         </View>
       </CountdownCover>
-    </View>
+    </SessionPanes>
   );
 }
 
 const styles = StyleSheet.create({
-  board: {
-    gap: 16,
-  },
   items: {
     gap: 8,
   },

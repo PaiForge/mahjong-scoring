@@ -328,7 +328,12 @@ const noWindowSize = {
  *
  * @type {import("eslint").Rule.RuleModule}
  */
-const LAYOUT_CLASS_NAMES = new Set(["useLayoutClass", "layoutClassFor"]);
+const LAYOUT_CLASS_NAMES = new Set([
+  "useLayoutClass",
+  "layoutClassFor",
+  "useSessionLayout",
+  "sessionLayoutFor",
+]);
 const noLayoutClass = {
   meta: {
     type: "problem",

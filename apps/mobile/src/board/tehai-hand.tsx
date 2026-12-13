@@ -33,7 +33,14 @@ export const TehaiHand = memo(function TehaiHandComponent({
   agariLabelTone = "dark",
   onScaleChange,
   presentation,
-}: TehaiHandProps) {
+  maxScale = 1,
+}: TehaiHandProps & {
+  /**
+   * 倍率の上限（既定 1。拡大しない）。横に並べた手牌の列だけが上げる
+   * （`board-bleed.tsx` の `useHandMaxScale`）
+   */
+  readonly maxScale?: number;
+}) {
   const presented = useMemo(
     () => presentTehai(splitAgariHai(tehai.closed, agariHai), presentation),
     [tehai.closed, agariHai, presentation],
@@ -43,6 +50,7 @@ export const TehaiHand = memo(function TehaiHandComponent({
     <AutoScale
       referenceWidth={REFERENCE_HAND_WIDTH}
       naturalHeight={HAI_SM_HEIGHT + (agariLabel ? AGARI_LABEL_HEIGHT : 0)}
+      maxScale={maxScale}
       onScaleChange={onScaleChange}
     >
       <View style={styles.group} pointerEvents="none">

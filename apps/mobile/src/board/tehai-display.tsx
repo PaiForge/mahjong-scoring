@@ -18,7 +18,11 @@ import { TextLink } from "../components/text-link";
 import { useDoraDisplayMode } from "../hooks/use-display-settings-store";
 import { useContentColumnMargin } from "../layout";
 import { borderWidth, colors, radius } from "../lib/theme";
-import { useBoardBleed, useBoardFlushTop } from "./board-bleed";
+import {
+  useBoardBleed,
+  useBoardFlushTop,
+  useHandMaxScale,
+} from "./board-bleed";
 import { RiichiStick } from "./riichi-stick";
 import { TehaiHand } from "./tehai-hand";
 import {
@@ -94,6 +98,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
   const flushTop = useBoardFlushTop() && fullBleed;
   // 広い窓では本文の列の外まで帯の地を伸ばし、牌は列の幅に収める
   const columnMargin = useContentColumnMargin();
+  const handMaxScale = useHandMaxScale();
   const t = useTranslations("common");
   const router = useRouter();
   const doraDisplay = useDoraDisplayMode();
@@ -175,6 +180,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
         }
         onScaleChange={setScale}
         presentation={presentation}
+        maxScale={handMaxScale}
       />
 
       <InfoModal

@@ -1,13 +1,19 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 interface BoardBleed {
   readonly bleed: boolean;
   readonly flushTop: boolean;
+  /** 解答中の画面の中か（`BoardBleedProvider` の内側。手牌の列の中も含む） */
+  readonly session: boolean;
+  /** 手牌を大きくしてよい倍率の上限（{@link useHandMaxScale}） */
+  readonly handMaxScale: number;
 }
 
 const BoardBleedContext = createContext<BoardBleed>({
   bleed: false,
   flushTop: false,
+  session: false,
+  handMaxScale: 1,
 });
 
 /**
@@ -35,10 +41,66 @@ export function BoardBleedProvider({
   readonly children: ReactNode;
 }) {
   return (
-    <BoardBleedContext value={{ bleed: true, flushTop }}>
+    <BoardBleedContext
+      value={{ bleed: true, flushTop, session: true, handMaxScale: 1 }}
+    >
       {children}
     </BoardBleedContext>
   );
+}
+
+/**
+ * 解答中の画面で、手牌を横に並べた列の中に置く
+ * 手牌の列
+ *
+ * 列の中の手牌は画面端まで広げず、角を丸めた枠に収める（左右の端が窓の端ではなく
+ * 列の端なので、帯を伸ばすと解答欄の列に食い込む）。ヘッダーの直下にも付けない。
+ * 列の中では手牌の下に何も積まないので、縦の高さを気にせず `handMaxScale` まで
+ * 大きくしてよい（`components/session-panes.tsx`）。
+ *
+ * `active` が false の間は外の置き場所をそのまま渡す。並べ方が変わっても木の
+ * 形を変えない（回転で盤面を作り直さない）ため、列に置かないときも包んだまま
+ * これで切り替える。
+ */
+export function BoardPaneProvider({
+  active,
+  handMaxScale,
+  children,
+}: {
+  readonly active: boolean;
+  readonly handMaxScale: number;
+  readonly children: ReactNode;
+}) {
+  const outer = useContext(BoardBleedContext);
+  const value = useMemo<BoardBleed>(
+    () =>
+      active
+        ? { bleed: false, flushTop: false, session: true, handMaxScale }
+        : outer,
+    [active, handMaxScale, outer],
+  );
+  return <BoardBleedContext value={value}>{children}</BoardBleedContext>;
+}
+
+/**
+ * 解答中の画面の中か
+ *
+ * 手牌と解答欄を横に並べてよいのは解答中の画面だけ（説明画面の見本・結果の一覧・
+ * レッスンの確認問題は同じ盤面の部品を置いても並べない）。
+ */
+export function useInSession(): boolean {
+  return useContext(BoardBleedContext).session;
+}
+
+/**
+ * 手牌を大きくしてよい倍率の上限（既定 1。拡大しない）
+ *
+ * 手牌の行（`AutoScale`）は幅に合わせて縮めるが、拡大はしない。縦に積んだ画面では
+ * 手牌の下に解答欄が続き、手牌が大きくなるとそのぶん解答欄が下へ押し出されるため。
+ * 横に並べた手牌の列（{@link BoardPaneProvider}）だけが上限を上げる。
+ */
+export function useHandMaxScale(): number {
+  return useContext(BoardBleedContext).handMaxScale;
 }
 
 /** 盤面を画面端まで広げる場所か */

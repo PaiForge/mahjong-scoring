@@ -1,4 +1,3 @@
-import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { tehaiContextOf } from "@mahjong-scoring/features/board/score-question-context";
 import { type HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
@@ -12,6 +11,7 @@ import { AnswerReviewPanel } from "../../components/answer-review-panel";
 import { HanCountAnswerForm } from "./han-count-answer-form";
 import { useHanCountAnswer } from "@mahjong-scoring/features/practice/han-count/use-han-count-answer";
 import { useGeneratedScoreQuestion } from "@mahjong-scoring/features/practice/use-generated-score-question";
+import { SessionPanes } from "../../../components/session-panes";
 import { CountdownCover } from "../../components/countdown-cover";
 
 /**
@@ -48,14 +48,17 @@ export function HanCountBoard({
   }
 
   return (
-    <View style={styles.board}>
-      <CountdownCover>
-        <TehaiDisplay
-          tehai={question.tehai}
-          context={tehaiContextOf(question)}
-        />
-      </CountdownCover>
-
+    <SessionPanes
+      gap={16}
+      question={
+        <CountdownCover>
+          <TehaiDisplay
+            tehai={question.tehai}
+            context={tehaiContextOf(question)}
+          />
+        </CountdownCover>
+      }
+    >
       <HanCountAnswerForm
         correctHan={correctHan}
         questionIndex={questionIndex}
@@ -77,12 +80,6 @@ export function HanCountBoard({
           />
         </AnswerReviewPanel>
       )}
-    </View>
+    </SessionPanes>
   );
 }
-
-const styles = StyleSheet.create({
-  board: {
-    gap: 16,
-  },
-});

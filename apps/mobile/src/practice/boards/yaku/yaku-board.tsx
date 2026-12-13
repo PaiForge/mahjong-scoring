@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView } from "react-native";
 import { useTranslations } from "use-intl";
 import { toAnswerOutcome } from "@mahjong-scoring/features/results/result-schemas";
 import { type YakuQuestionResult } from "@mahjong-scoring/features/practice/yaku/types";
@@ -15,6 +15,7 @@ import { YakuAnswerComparison } from "./yaku-answer-comparison";
 import { useYakuListHeight, YakuSelectList } from "./yaku-select-list";
 import { YakuSelectedChips } from "./yaku-selected-chips";
 import { useYakuBoard } from "@mahjong-scoring/features/practice/yaku/use-yaku-board";
+import { SessionPanes } from "../../../components/session-panes";
 import { CountdownCover } from "../../components/countdown-cover";
 
 /**
@@ -60,11 +61,14 @@ export function YakuBoard({
   const hasSelection = selectedYaku.size > 0;
 
   return (
-    <View style={styles.board}>
-      <CountdownCover>
-        <TehaiDisplay tehai={question.tehai} context={question.context} />
-      </CountdownCover>
-
+    <SessionPanes
+      gap={16}
+      question={
+        <CountdownCover>
+          <TehaiDisplay tehai={question.tehai} context={question.context} />
+        </CountdownCover>
+      }
+    >
       <QuestionPrompt>{t("selectYaku")}</QuestionPrompt>
 
       {/* 回答中は一覧から選ぶ。止まって答え合わせをする間は、一覧の場所に
@@ -123,12 +127,6 @@ export function YakuBoard({
           />
         </AnswerReviewPanel>
       )}
-    </View>
+    </SessionPanes>
   );
 }
-
-const styles = StyleSheet.create({
-  board: {
-    gap: 16,
-  },
-});

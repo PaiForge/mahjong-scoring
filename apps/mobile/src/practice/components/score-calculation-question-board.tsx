@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
 import type { ScoreOptionRange } from "@mahjong-scoring/features/practice/score/get-available-scores";
@@ -26,6 +25,7 @@ import { QuestionPrompt } from "./question-prompt";
 import { RevealedScoreQuestionAnswer } from "./revealed-score-answer";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 import { ScoreChallengeAnswerForm } from "./score-challenge-answer-form";
+import { SessionPanes } from "../../components/session-panes";
 import { CountdownCover } from "./countdown-cover";
 
 interface ScoreCalculationQuestionBoardProps extends RecordingPracticeBoardProps<ScoreQuestionResult> {
@@ -94,18 +94,23 @@ export function ScoreCalculationQuestionBoard({
   });
 
   return (
-    <View style={styles.board}>
-      <CountdownCover>
-        <QuestionDisplay question={question} />
-      </CountdownCover>
-
-      {/* 与件の役一覧も問題の一部。数字は手牌の場所にだけ出す */}
-      {renderQuestionSupplement && (
-        <CountdownCover showValue={false}>
-          {renderQuestionSupplement(question)}
-        </CountdownCover>
-      )}
-
+    <SessionPanes
+      gap={24}
+      question={
+        <>
+          <CountdownCover>
+            <QuestionDisplay question={question} />
+          </CountdownCover>
+          {/* 与件の役一覧も問題の一部（並べたときは手牌の列に置く）。数字は
+              手牌の場所にだけ出す */}
+          {renderQuestionSupplement && (
+            <CountdownCover showValue={false}>
+              {renderQuestionSupplement(question)}
+            </CountdownCover>
+          )}
+        </>
+      }
+    >
       <QuestionPrompt
         replacement={
           showAnswer ? (
@@ -154,12 +159,6 @@ export function ScoreCalculationQuestionBoard({
             <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}
-    </View>
+    </SessionPanes>
   );
 }
-
-const styles = StyleSheet.create({
-  board: {
-    gap: 24,
-  },
-});

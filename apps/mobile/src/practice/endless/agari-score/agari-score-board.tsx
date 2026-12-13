@@ -9,6 +9,7 @@ import type { ScorePracticePick } from "@mahjong-scoring/features/practice/score
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { BoardBleedProvider } from "../../../board/board-bleed";
+import { SessionColumn, SessionPanes } from "../../../components/session-panes";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../../../board/tehai-pattern-notes";
 import { Screen } from "../../../components/screen";
@@ -213,9 +214,10 @@ function AgariScoreBoardInner({
           <EndlessBoardSkeleton agariLabel />
         ) : (
           <BoardBleedProvider flushTop>
-            <View style={styles.board}>
-              <QuestionDisplay question={currentQuestion} />
-
+            <SessionPanes
+              gap={24}
+              question={<QuestionDisplay question={currentQuestion} />}
+            >
               {isAnswered ? (
                 // 面子分解は回答中のヒントと同じ位置（答え合わせでは候補の切り替えも出す）
                 <View style={styles.answered}>
@@ -267,36 +269,40 @@ function AgariScoreBoardInner({
                   />
                 </View>
               )}
-            </View>
+            </SessionPanes>
           </BoardBleedProvider>
         )}
 
-        {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
-        {(gate?.kind === "open" || showAnswerTime) && (
-          <View style={styles.quota}>
-            {showAnswerTime && (
-              <AnswerTimeBadge key={questionSeq} running={!isAnswered} />
-            )}
-            <PracticeQuotaRemaining
-              remaining={gate?.kind === "open" ? gate.remaining : undefined}
-              showPlanLink={!isAnswered}
-            />
-          </View>
-        )}
+        {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
+            （間隔は本文の `gap` と同じ） */}
+        <SessionColumn gap={styles.content.gap}>
+          {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
+          {(gate?.kind === "open" || showAnswerTime) && (
+            <View style={styles.quota}>
+              {showAnswerTime && (
+                <AnswerTimeBadge key={questionSeq} running={!isAnswered} />
+              )}
+              <PracticeQuotaRemaining
+                remaining={gate?.kind === "open" ? gate.remaining : undefined}
+                showPlanLink={!isAnswered}
+              />
+            </View>
+          )}
 
-        <HandPresentationNotice />
+          <HandPresentationNotice />
 
-        <ScoreCounter
-          correct={stats.correct}
-          incorrect={stats.total - stats.correct}
-        />
+          <ScoreCounter
+            correct={stats.correct}
+            incorrect={stats.total - stats.correct}
+          />
 
-        <EndlessFooterActions
-          onReveal={handleReveal}
-          answered={isAnswered}
-          revealDisabled={currentQuestion === undefined}
-          onExit={handleBackToSetup}
-        />
+          <EndlessFooterActions
+            onReveal={handleReveal}
+            answered={isAnswered}
+            revealDisabled={currentQuestion === undefined}
+            onExit={handleBackToSetup}
+          />
+        </SessionColumn>
       </Screen>
       <CorrectFlash signal={flashSignal} label={t("board.correct")} />
     </View>
@@ -309,9 +315,6 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 32,
-  },
-  board: {
-    gap: 24,
   },
   answered: {
     gap: 24,

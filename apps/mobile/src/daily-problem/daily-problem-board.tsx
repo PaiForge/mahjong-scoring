@@ -30,6 +30,7 @@ import {
 import { APP_VERSION } from "../app-version/app-version";
 import { useAuth } from "../auth/use-auth";
 import { BoardBleedProvider } from "../board/board-bleed";
+import { SessionColumn, SessionPanes } from "../components/session-panes";
 import { TehaiMentsuBreakdown } from "../board/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../board/tehai-pattern-notes";
 import { LoadFailed, LoadingIndicator } from "../components/load-state";
@@ -347,36 +348,42 @@ function DailyProblemBoard({
         </View>
       )}
       {isDailyAnswerSaveProblem(status) && (
-        <View accessibilityLiveRegion="polite" style={styles.result}>
-          <Text style={styles.notice}>
-            {
-              t(
-                `save.${status}`,
-              ) /* save.failed / save.staleDay / save.anonymous / save.blocked / save.invalidDetail */
-            }
-          </Text>
-          {status === "failed" && (
-            <TextLink onPress={() => void retry()} testID="daily-problem-retry">
-              {t("save.retry")}
-            </TextLink>
-          )}
-          {status === "staleDay" && (
-            <TextLink
-              onPress={() => void onReload()}
-              testID="daily-problem-reload"
-            >
-              {t("board.reload")}
-            </TextLink>
-          )}
-        </View>
+        <SessionColumn gap={0}>
+          <View accessibilityLiveRegion="polite" style={styles.result}>
+            <Text style={styles.notice}>
+              {
+                t(
+                  `save.${status}`,
+                ) /* save.failed / save.staleDay / save.anonymous / save.blocked / save.invalidDetail */
+              }
+            </Text>
+            {status === "failed" && (
+              <TextLink
+                onPress={() => void retry()}
+                testID="daily-problem-retry"
+              >
+                {t("save.retry")}
+              </TextLink>
+            )}
+            {status === "staleDay" && (
+              <TextLink
+                onPress={() => void onReload()}
+                testID="daily-problem-reload"
+              >
+                {t("board.reload")}
+              </TextLink>
+            )}
+          </View>
+        </SessionColumn>
       )}
       {/* 盤面が本文の先頭にあるときだけ手牌の帯をヘッダーの直下へ詰める（和了形の
           点数計算と同じ）。記録できなかった案内が上にあるときは詰めない — 詰めると
           案内に食い込む */}
       <BoardBleedProvider flushTop={!isDailyAnswerSaveProblem(status)}>
-        <View style={styles.board}>
-          <QuestionDisplay question={question} />
-
+        <SessionPanes
+          gap={24}
+          question={<QuestionDisplay question={question} />}
+        >
           {isAnswered ? (
             <View style={styles.result}>
               <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
@@ -411,11 +418,12 @@ function DailyProblemBoard({
               />
             </View>
           )}
-        </View>
+        </SessionPanes>
       </BoardBleedProvider>
 
+      {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める */}
       {isAnswered ? (
-        <>
+        <SessionColumn gap={32}>
           <View style={styles.more} testID="daily-problem-more">
             <SectionTitle>{t("more.title")}</SectionTitle>
             <PracticalPracticeCard menu="agari-score" onOpen={openFromModal} />
@@ -425,14 +433,16 @@ function DailyProblemBoard({
               {t("more.home")}
             </TextLink>
           </View>
-        </>
+        </SessionColumn>
       ) : (
         ready && (
-          <View style={styles.home}>
-            <TextLink onPress={handleReveal} testID="daily-problem-reveal">
-              {tTraining("revealButton")}
-            </TextLink>
-          </View>
+          <SessionColumn gap={32}>
+            <View style={styles.home}>
+              <TextLink onPress={handleReveal} testID="daily-problem-reveal">
+                {tTraining("revealButton")}
+              </TextLink>
+            </View>
+          </SessionColumn>
         )
       )}
     </>
@@ -447,9 +457,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 0,
     height: 0,
-  },
-  board: {
-    gap: 24,
   },
   result: {
     gap: 16,
