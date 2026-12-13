@@ -49,6 +49,11 @@ interface ButtonFill {
  * 塗りのボタン（primary / danger）は枠を塗りと同化させる（透明）。淡色の
  * 細い枠を緑の上に引くと縁だけが白っぽく浮いて見える。幅は他の variant と
  * 同じ 1px を保つ。
+ *
+ * secondary の枠は押していないときから淡い緑（web の hover の枠）にする。
+ * web は hover で緑の枠になるが、タッチの端末には hover が無く、web と同じ
+ * `panel` の枠では白いカードの上で縁がほとんど見えない。押している間は枠を
+ * 文字と同じ緑まで濃くして、押したことを示す。
  */
 const FILL: Record<ButtonVariant, ButtonFill> = {
   primary: {
@@ -61,9 +66,9 @@ const FILL: Record<ButtonVariant, ButtonFill> = {
   secondary: {
     bg: colors.card,
     fg: colors.action,
-    border: colors.panel,
+    border: colors.primary300,
     pressedBg: colors.brandSubtle,
-    pressedBorder: colors.primary300,
+    pressedBorder: colors.action,
   },
   neutral: {
     bg: colors.card,
