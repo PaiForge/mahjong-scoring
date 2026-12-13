@@ -17,6 +17,11 @@ interface UseScoreTableAnswerResult {
    * 枠の色が正誤を示している
    */
   readonly showAnswer: boolean;
+  /**
+   * 答え合わせの資料（点数表の抜粋の入口）を出すか。トレーニングで止まって
+   * いる間は正解のときも出す（他の点数系の盤面の内訳と同じ）
+   */
+  readonly showBreakdown: boolean;
 }
 
 /**
@@ -50,6 +55,7 @@ export function useScoreTableAnswer({
     toResult: toQuestionResult,
     ...handlers,
   });
-  const { showAnswer } = useTrainingAnswerVisibility(lastAnswerCorrect);
-  return { handleSubmit, showAnswer };
+  const { showAnswer, showBreakdown } =
+    useTrainingAnswerVisibility(lastAnswerCorrect);
+  return { handleSubmit, showAnswer, showBreakdown };
 }

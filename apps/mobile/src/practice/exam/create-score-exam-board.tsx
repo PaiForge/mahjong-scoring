@@ -13,6 +13,8 @@ import { QuestionDisplay } from "../components/question-display";
 import { QuestionPlaceholder } from "../components/question-placeholder";
 import { QuestionPrompt } from "../components/question-prompt";
 import { RevealedScoreQuestionAnswer } from "../components/revealed-score-answer";
+import { ScoreTableExcerptDisclosure } from "../components/score-table-excerpt-disclosure";
+import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { ScoreExamAnswerForm } from "./score-exam-answer-form";
@@ -130,6 +132,10 @@ export function createScoreExamBoard(
               surface="sunken"
             />
             {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+            <ScoreTableExcerptDisclosure
+              key={`score-table-${questionIndex}`}
+              focus={scoreTableFocusOfQuestion(question)}
+            />
             <AgariTehaiPatternNotes question={question} flush />
           </AnswerReviewPanel>
         )}

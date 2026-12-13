@@ -6,7 +6,6 @@ import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/scor
 
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../../board/tehai-pattern-notes";
-import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
 import {
   buildScoreAnswerBreakdown,
   hasScoreAnswerBreakdown,
@@ -23,6 +22,8 @@ import { QuestionPlaceholder } from "./question-placeholder";
 import { QuestionPrompt } from "./question-prompt";
 import { RevealedScoreQuestionAnswer } from "./revealed-score-answer";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
+import { ScoreTableExcerptDisclosure } from "./score-table-excerpt-disclosure";
+import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { ScoreChallengeAnswerForm } from "./score-challenge-answer-form";
 import { SessionPanes } from "../../components/session-panes";
 import { CountdownCover } from "./countdown-cover";
@@ -141,22 +142,28 @@ export function ScoreCalculationQuestionBoard({
           瞬間に回答欄を動かさないため。枠で読む資料の境目を付ける。符と翻数の内訳は 1 つの入口から切り替え、
           符は 4 翻以下だけ（5 翻以上は符が点数に効かない）。役一覧が与件の
           練習では翻数を出さない。問題ごとに作り直して閉じた状態へ戻す。
-          面子分解を持たない手（七対子・国士無双）で内訳も無ければ面ごと
-          出さない（空の枠を置かない） */}
-      {showBreakdown &&
-        (hasMentsuBreakdown(question.tehai, question) ||
-          hasScoreAnswerBreakdown(breakdown)) && (
-          <AnswerReviewPanel>
-            <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
+          面子分解を持たない手（七対子・国士無双）で内訳も無くても、点数表の
+          抜粋の入口があるので面は出す。点数表は正解の行（出題文と差し替えた
+          1 行）の真下に開くと回答欄が動くので、この面の「点数表を確認」から
+          抜粋で開く */}
+      {showBreakdown && (
+        <AnswerReviewPanel>
+          <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
+          {hasScoreAnswerBreakdown(breakdown) && (
             <ScoreBreakdownPanel
               key={questionIndex}
               {...breakdown}
               surface="sunken"
             />
-            {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
-            <AgariTehaiPatternNotes question={question} flush />
-          </AnswerReviewPanel>
-        )}
+          )}
+          <ScoreTableExcerptDisclosure
+            key={`score-table-${questionIndex}`}
+            focus={scoreTableFocusOfQuestion(question)}
+          />
+          {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+          <AgariTehaiPatternNotes question={question} flush />
+        </AnswerReviewPanel>
+      )}
     </SessionPanes>
   );
 }
