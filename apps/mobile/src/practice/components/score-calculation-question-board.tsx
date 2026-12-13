@@ -26,6 +26,7 @@ import { QuestionPrompt } from "./question-prompt";
 import { RevealedScoreQuestionAnswer } from "./revealed-score-answer";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 import { ScoreChallengeAnswerForm } from "./score-challenge-answer-form";
+import { CountdownCover } from "./countdown-cover";
 
 interface ScoreCalculationQuestionBoardProps extends RecordingPracticeBoardProps<ScoreQuestionResult> {
   /** 出題オプション（再生成のたびに使用するため安定参照を渡すこと） */
@@ -94,9 +95,16 @@ export function ScoreCalculationQuestionBoard({
 
   return (
     <View style={styles.board}>
-      <QuestionDisplay question={question} />
+      <CountdownCover>
+        <QuestionDisplay question={question} />
+      </CountdownCover>
 
-      {renderQuestionSupplement?.(question)}
+      {/* 与件の役一覧も問題の一部。数字は手牌の場所にだけ出す */}
+      {renderQuestionSupplement && (
+        <CountdownCover showValue={false}>
+          {renderQuestionSupplement(question)}
+        </CountdownCover>
+      )}
 
       <QuestionPrompt
         replacement={

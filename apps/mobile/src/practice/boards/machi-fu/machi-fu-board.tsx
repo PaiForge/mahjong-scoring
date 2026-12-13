@@ -13,6 +13,7 @@ import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { useFuChoiceBoard } from "@mahjong-scoring/features/practice/use-fu-choice-board";
 import { MachiFuPrompt } from "./machi-fu-prompt";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 待ち符の出題盤面（待ち牌・和了牌の提示と 2 択）
@@ -45,7 +46,9 @@ export function MachiFuBoard({
 
   return (
     <View style={styles.board}>
-      <MachiFuPrompt tiles={question.tiles} agariHai={question.agariHai} />
+      <CountdownCover>
+        <MachiFuPrompt tiles={question.tiles} agariHai={question.agariHai} />
+      </CountdownCover>
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
       <FuChoiceGrid
         options={MACHI_FU_OPTIONS}

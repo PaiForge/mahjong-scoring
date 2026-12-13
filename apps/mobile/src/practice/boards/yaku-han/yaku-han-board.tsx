@@ -10,6 +10,7 @@ import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { YakuHanAnswerForm } from "./yaku-han-answer-form";
 import { YakuHanPrompt } from "./yaku-han-prompt";
 import { useYakuHanBoard } from "@mahjong-scoring/features/practice/yaku-han/use-yaku-han-board";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 役翻数の出題盤面（役名・状態の提示と翻数入力）
@@ -44,10 +45,12 @@ export function YakuHanBoard({
       {/* 出題を囲む枠。盤面では役名が白いカードの上に浮いてしまうため、
           ここで面を与える */}
       <View style={styles.promptFrame}>
-        <YakuHanPrompt
-          yakuName={question.yakuName}
-          isMenzen={question.isMenzen}
-        />
+        <CountdownCover>
+          <YakuHanPrompt
+            yakuName={question.yakuName}
+            isMenzen={question.isMenzen}
+          />
+        </CountdownCover>
       </View>
 
       <YakuHanAnswerForm

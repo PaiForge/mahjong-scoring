@@ -10,6 +10,7 @@ import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { FuItemRow } from "./fu-item-row";
 import { useMentsuJantouFuBoard } from "@mahjong-scoring/features/practice/mentsu-jantou-fu/use-mentsu-jantou-fu-board";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /** 行ごとに選んだ符（未選択の行は undefined） */
 /**
@@ -48,27 +49,32 @@ export function MentsuJantouFuBoard({
   );
   return (
     <View style={styles.board}>
-      <TehaiDisplay tehai={question.tehai} context={question.context} />
+      <CountdownCover>
+        <TehaiDisplay tehai={question.tehai} context={question.context} />
+      </CountdownCover>
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
-      <View style={styles.items}>
-        {question.items.map((item, i) => (
-          <FuItemRow
-            key={item.id}
-            index={i}
-            item={item}
-            answer={answers[i]}
-            showFeedback={showFeedback}
-            isRevealed={isRevealed}
-            isCountingDown={isCountingDown}
-            highlightedTileIndex={
-              agariHighlight?.itemId === item.id
-                ? agariHighlight.tileIndex
-                : undefined
-            }
-            onSelect={handleSelect}
-          />
-        ))}
-      </View>
+      {/* 各行の牌も問題の一部。数字は手牌の場所にだけ出す */}
+      <CountdownCover showValue={false}>
+        <View style={styles.items}>
+          {question.items.map((item, i) => (
+            <FuItemRow
+              key={item.id}
+              index={i}
+              item={item}
+              answer={answers[i]}
+              showFeedback={showFeedback}
+              isRevealed={isRevealed}
+              isCountingDown={isCountingDown}
+              highlightedTileIndex={
+                agariHighlight?.itemId === item.id
+                  ? agariHighlight.tileIndex
+                  : undefined
+              }
+              onSelect={handleSelect}
+            />
+          ))}
+        </View>
+      </CountdownCover>
     </View>
   );
 }

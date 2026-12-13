@@ -15,6 +15,7 @@ import { scoreTableGeneratorOptions } from "@mahjong-scoring/features/practice/s
 import { useScoreTableAnswer } from "@mahjong-scoring/features/practice/score-table/use-score-table-answer";
 import { useScoreTableQuestion } from "@mahjong-scoring/features/practice/score-table/use-score-table-question";
 import type { ScoreTableBoardProps } from "@mahjong-scoring/features/practice/score-table/board-props";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 点数表早引きの出題盤面（条件の提示と点数の回答）
@@ -53,13 +54,15 @@ function ScoreTableBoard({
           feedbackFrameStyle(showFeedback, lastAnswerCorrect),
         ]}
       >
-        <ScoreTablePrompt
-          isOya={question.isOya}
-          isTsumo={question.isTsumo}
-          han={question.han}
-          fu={question.fu}
-          revealedAnswer={showAnswer ? question.correctAnswer : undefined}
-        />
+        <CountdownCover>
+          <ScoreTablePrompt
+            isOya={question.isOya}
+            isTsumo={question.isTsumo}
+            han={question.han}
+            fu={question.fu}
+            revealedAnswer={showAnswer ? question.correctAnswer : undefined}
+          />
+        </CountdownCover>
       </View>
 
       <ScoreTableAnswerForm

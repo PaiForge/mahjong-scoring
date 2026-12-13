@@ -12,6 +12,7 @@ import { AnswerReviewPanel } from "../../components/answer-review-panel";
 import { HanCountAnswerForm } from "./han-count-answer-form";
 import { useHanCountAnswer } from "@mahjong-scoring/features/practice/han-count/use-han-count-answer";
 import { useGeneratedScoreQuestion } from "@mahjong-scoring/features/practice/use-generated-score-question";
+import { CountdownCover } from "../../components/countdown-cover";
 
 /**
  * 翻数即答の出題盤面（手牌の提示と翻数入力）
@@ -48,7 +49,12 @@ export function HanCountBoard({
 
   return (
     <View style={styles.board}>
-      <TehaiDisplay tehai={question.tehai} context={tehaiContextOf(question)} />
+      <CountdownCover>
+        <TehaiDisplay
+          tehai={question.tehai}
+          context={tehaiContextOf(question)}
+        />
+      </CountdownCover>
 
       <HanCountAnswerForm
         correctHan={correctHan}
