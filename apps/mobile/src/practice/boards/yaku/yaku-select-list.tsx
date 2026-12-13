@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { useWindowDimensions, type ScrollViewInstance } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { SelectOptionList } from "../../../components/select-option-list";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
+import { useContentSize } from "../../../layout";
 
 /**
  * 一覧の枠の高さ（web の `YAKU_LIST_HEIGHT_CLASSES` = 34dvh・最小 13rem・最大 32rem）
@@ -15,7 +16,7 @@ import { useYakuOptions } from "../../../hooks/use-yaku-options";
  * ボタンとその下が動くため。
  */
 export function useYakuListHeight(): number {
-  const { height } = useWindowDimensions();
+  const { height } = useContentSize();
   return Math.min(512, Math.max(208, Math.round(height * 0.34)));
 }
 

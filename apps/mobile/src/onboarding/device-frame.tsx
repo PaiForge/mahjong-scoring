@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
+import { useContentWidth } from "../layout";
 import { colors } from "../lib/theme";
 
 /** 枠の線の太さ。端末の縁の絵なので、面の枠（1px）より太い */
@@ -18,7 +19,7 @@ const CORNER = 32;
  * 四辺とも同じ線で描き、下辺と下の角を置き場所の外へはみ出させて切る（下辺だけ
  * 線を 0 にすると、太さの違う辺が出会う上の角で線が欠ける）。
  *
- * 中身は実際の画面と同じ幅（端末の幅）で組んでから、枠の内側の幅に合う倍率で
+ * 中身は実際の画面の本文と同じ幅（本文の列の幅。スマートフォンでは端末の幅）で組んでから、枠の内側の幅に合う倍率で
  * 縮める。枠の幅で組むと、部品が狭い画面用に折り返し、実際の画面と違う形になる。
  * 縮小は左上を軸にした `transform` で、レイアウトの大きさは変わらないので、
  * はみ出す分は枠で切る。
@@ -43,7 +44,7 @@ export function DeviceFrame({
   readonly width: number;
   readonly children: ReactNode;
 }) {
-  const { width: screenWidth } = useWindowDimensions();
+  const screenWidth = useContentWidth();
   const innerWidth = width - 2 * BEZEL;
   const scale =
     innerWidth > 0 && screenWidth > 0 ? innerWidth / screenWidth : 0;

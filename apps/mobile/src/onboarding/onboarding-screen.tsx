@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
@@ -17,6 +16,7 @@ import { Button } from "../components/button";
 import { SymbolIcon, type SymbolName } from "../components/icons/symbol-icon";
 import { TextLink } from "../components/text-link";
 import { useHardwareBack } from "../hooks/use-hardware-back";
+import { contentColumn, useContentWidth } from "../layout";
 import { colors } from "../lib/theme";
 import { DeviceFrame } from "./device-frame";
 import { onboardingSlides, type OnboardingSlide } from "./onboarding-gate";
@@ -92,7 +92,8 @@ export function OnboardingScreen({
   const t = useTranslations("mobileApp.onboarding");
   const tAll = useTranslations();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  // 1 枚の幅（ページ送りの単位）。広い窓では本文の列の幅で、枚は列ごと中央に置く
+  const width = useContentWidth();
   const { status } = useAuth();
   // 開いたときの枚の並びで通す（途中でログインの状態が変わっても枚を増減しない）
   const [slides] = useState(() => onboardingSlides(status));
@@ -135,56 +136,58 @@ export function OnboardingScreen({
         { paddingRight: insets.right },
       ]}
     >
-      <View style={styles.top}>
-        {!isLast && (
-          <TextLink testID="onboarding-skip" onPress={() => onExit("home")}>
-            {t("skip")}
-          </TextLink>
-        )}
-        {isLast && endsWithAccount && (
-          <TextLink testID="onboarding-guest" onPress={() => onExit("home")}>
-            {t("startAsGuest")}
-          </TextLink>
-        )}
-      </View>
+      <View style={[contentColumn, styles.column]}>
+        <View style={styles.top}>
+          {!isLast && (
+            <TextLink testID="onboarding-skip" onPress={() => onExit("home")}>
+              {t("skip")}
+            </TextLink>
+          )}
+          {isLast && endsWithAccount && (
+            <TextLink testID="onboarding-guest" onPress={() => onExit("home")}>
+              {t("startAsGuest")}
+            </TextLink>
+          )}
+        </View>
 
-      <ScrollView
-        ref={pager}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={onScroll}
-        style={styles.pager}
-      >
-        {slides.map((slide) => (
-          <View key={slide} style={[styles.slide, { width }]}>
-            <View style={styles.icon}>
-              <SymbolIcon
-                name={SLIDE_ICONS[slide]}
-                size={26}
-                color={colors.brandSubtleForeground}
-              />
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={onScroll}
+          style={styles.pager}
+        >
+          {slides.map((slide) => (
+            <View key={slide} style={[styles.slide, { width }]}>
+              <View style={styles.icon}>
+                <SymbolIcon
+                  name={SLIDE_ICONS[slide]}
+                  size={26}
+                  color={colors.brandSubtleForeground}
+                />
+              </View>
+              {/* 例: mobileApp.onboarding.slides.lessons.title（完成形のキーで grep したときにここへ着地させるための例） */}
+              <Text accessibilityRole="header" style={styles.title}>
+                {t(`slides.${slide}.title`)}
+              </Text>
+              {/* 2 行目に 1〜2 文字だけ残さない（iOS。日本語は語の切れ目が無く、端で折れる） */}
+              <Text style={styles.description} lineBreakStrategyIOS="push-out">
+                {t(`slides.${slide}.description`)}
+              </Text>
+              <View style={styles.preview}>
+                <DeviceFrame
+                  title={previewTitles[slide]}
+                  width={width - 2 * (SLIDE_PADDING + PREVIEW_MARGIN)}
+                >
+                  <SlidePreview slide={slide} />
+                </DeviceFrame>
+              </View>
             </View>
-            {/* 例: mobileApp.onboarding.slides.lessons.title（完成形のキーで grep したときにここへ着地させるための例） */}
-            <Text accessibilityRole="header" style={styles.title}>
-              {t(`slides.${slide}.title`)}
-            </Text>
-            {/* 2 行目に 1〜2 文字だけ残さない（iOS。日本語は語の切れ目が無く、端で折れる） */}
-            <Text style={styles.description} lineBreakStrategyIOS="push-out">
-              {t(`slides.${slide}.description`)}
-            </Text>
-            <View style={styles.preview}>
-              <DeviceFrame
-                title={previewTitles[slide]}
-                width={width - 2 * (SLIDE_PADDING + PREVIEW_MARGIN)}
-              >
-                <SlidePreview slide={slide} />
-              </DeviceFrame>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      </View>
 
       <View
         style={[
@@ -192,40 +195,45 @@ export function OnboardingScreen({
           { paddingBottom: Math.max(insets.bottom, FOOTER_PADDING) },
         ]}
       >
-        <View
-          style={styles.dots}
-          accessible
-          accessibilityLabel={t("progress", {
-            current: page + 1,
-            total: slides.length,
-          })}
-        >
-          {slides.map((slide, index) => (
-            <View
-              key={slide}
-              style={[styles.dot, index === page && styles.dotCurrent]}
-            />
-          ))}
+        {/* 帯の地と線は窓の端まで、中身は枚と同じ列に収める */}
+        <View style={[contentColumn, styles.footerColumn]}>
+          <View
+            style={styles.dots}
+            accessible
+            accessibilityLabel={t("progress", {
+              current: page + 1,
+              total: slides.length,
+            })}
+          >
+            {slides.map((slide, index) => (
+              <View
+                key={slide}
+                style={[styles.dot, index === page && styles.dotCurrent]}
+              />
+            ))}
+          </View>
+          {isLast ? (
+            <Button
+              size="lg"
+              fullWidth
+              testID={
+                endsWithAccount ? "onboarding-sign-up" : "onboarding-start"
+              }
+              onPress={() => onExit(endsWithAccount ? "sign-up" : "home")}
+            >
+              {t(endsWithAccount ? "signUp" : "start")}
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              fullWidth
+              testID="onboarding-next"
+              onPress={() => goTo(page + 1)}
+            >
+              {t("next")}
+            </Button>
+          )}
         </View>
-        {isLast ? (
-          <Button
-            size="lg"
-            fullWidth
-            testID={endsWithAccount ? "onboarding-sign-up" : "onboarding-start"}
-            onPress={() => onExit(endsWithAccount ? "sign-up" : "home")}
-          >
-            {t(endsWithAccount ? "signUp" : "start")}
-          </Button>
-        ) : (
-          <Button
-            size="lg"
-            fullWidth
-            testID="onboarding-next"
-            onPress={() => goTo(page + 1)}
-          >
-            {t("next")}
-          </Button>
-        )}
       </View>
     </View>
   );
@@ -243,6 +251,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-end",
+  },
+  column: {
+    flex: 1,
   },
   pager: {
     flex: 1,
@@ -285,12 +296,14 @@ const styles = StyleSheet.create({
     marginHorizontal: PREVIEW_MARGIN,
   },
   footer: {
-    gap: 16,
     paddingTop: 16,
     paddingHorizontal: 16,
     backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.panel,
+  },
+  footerColumn: {
+    gap: 16,
   },
   dots: {
     flexDirection: "row",
