@@ -23,7 +23,8 @@
     "message": {
       "kyu": "{rank}に昇級しました",
       "dan": "{rank}に昇段しました"
-    }
+    },
+    "openNext": "{rank}へ進む"
   },
   "examTitle": {
     "kyu": "{rank} 昇級試験",

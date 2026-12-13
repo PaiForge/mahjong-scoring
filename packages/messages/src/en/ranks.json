@@ -23,7 +23,8 @@
     "message": {
       "kyu": "You have been promoted to {rank}",
       "dan": "You have been promoted to {rank}"
-    }
+    },
+    "openNext": "Go to {rank}"
   },
   "examTitle": {
     "kyu": "{rank} Promotion Exam",

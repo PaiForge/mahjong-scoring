@@ -31,7 +31,7 @@ import { useChallengeResultStore } from "../challenge-result-store";
 import { MistakeRevealProvider } from "../components/mistake-reveal";
 import { PracticeRelatedChapters } from "../components/practice-chapter-section";
 import { ExamResultSummary } from "../exam/exam-result-summary";
-import { PromotionBanner } from "../exam/promotion-banner";
+import { RankUpSheet } from "../exam/rank-up-sheet";
 import type { PracticeScreens } from "../practice-screens";
 import { useCloseSession } from "../../hooks/use-close-session";
 import { useGoToTab } from "../../hooks/use-go-to-tab";
@@ -41,8 +41,9 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  *
  * @description
  * web の試験の結果ページ（`ResultView` の試験の分岐）と同じ並び: 結果（合否・
- * 合格ラインまでの棒・ペース）→ 昇級バナー（付与されたときだけ）→ 補助の操作 →
- * 広告のカード → 問題別の結果 → 前提となるレッスン。試験は成績を記録しないので、
+ * 合格ラインまでの棒・ペース）→ 補助の操作 → 広告のカード → 問題別の結果 →
+ * 前提となるレッスン。web が結果と補助の操作の間に置く昇級のバナーは並びに
+ * 入れず、結果の上のシートで知らせる（`RankUpSheet`）。試験は成績を記録しないので、
  * 練習の結果画面にある記録の節（経験値・過去の記録との比較・マイレコードへの
  * 導線）は持たない。
  *
@@ -179,11 +180,11 @@ function GradingStatus({
   );
 }
 
-/** 今回の試験で付与された段級位（サーバーの判定） */
+/** 今回の試験で付与された段級位（サーバーの判定）を結果の上のシートで知らせる */
 function Promotion({ attemptId }: { readonly attemptId: string | undefined }) {
   const granted = useFinishGrantedRanks(attemptId);
   if (granted === undefined || granted.length === 0) return undefined;
-  return <PromotionBanner slugs={granted} />;
+  return <RankUpSheet slugs={granted} />;
 }
 
 const styles = StyleSheet.create({
