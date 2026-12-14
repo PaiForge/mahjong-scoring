@@ -1,4 +1,3 @@
-import { clampHanToYakuman } from "@mahjong-scoring/core";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
 
 import {
@@ -7,6 +6,8 @@ import {
 } from "@mahjong-scoring/features/practice-menu-types";
 
 import { z } from "zod";
+
+import { toHanCountAnswer } from "./han-options";
 
 import { createSessionStorageParser } from "@mahjong-scoring/features/results/create-session-storage-parser";
 import {
@@ -42,7 +43,10 @@ export interface HanCountQuestionSnapshot extends ScoreQuestionSnapshot {
  * 翻数問題結果
  */
 export interface HanCountQuestionResult extends HanAnswerResult {
-  /** 正解の翻数（13翻以上の手は役満=13翻に丸めて記録する） */
+  /**
+   * 正解（{@link toHanCountAnswer} で丸めた値）。5翻以上の手はその区分の
+   * しきい値の翻数（7翻の手なら 6 = 跳満）で記録する
+   */
   readonly correctHan: number;
   /** 出題内容。結果ページで手牌と役の内訳を再表示するために持つ */
   readonly question: HanCountQuestionSnapshot;
@@ -52,9 +56,10 @@ export interface HanCountQuestionResult extends HanAnswerResult {
  * 出題と回答から保存用の結果データを組み立てる
  * 翻数問題結果生成
  *
- * 13翻以上（役満+ドラ・ダブル役満等）は選択肢に無いため、正解を役満（13翻）に
- * 丸めて判定・記録する。丸め前の翻数は `question.yakuDetails` の合計として
- * 残るので、結果ページでは「合計16翻 → 役満」まで示せる。
+ * 5翻以上は区分（満貫・跳満…役満）で答えるので、正解をその区分のしきい値の
+ * 翻数に丸めて判定・記録する（{@link toHanCountAnswer}）。丸め前の翻数は
+ * `question.yakuDetails` の合計として残るので、結果ページでは
+ * 「合計7翻 → 6〜7翻は跳満」まで示せる。
  *
  * @param userHan - ユーザーが選んだ翻数。時間切れで答えられなかった問題は undefined
  */
@@ -62,7 +67,7 @@ export function toHanCountQuestionResult(
   question: ScoreQuestion,
   userHan: number | undefined,
 ): HanCountQuestionResult {
-  const correctHan = clampHanToYakuman(question.answer.han);
+  const correctHan = toHanCountAnswer(question.answer.han);
   return {
     correctHan,
     userHan,

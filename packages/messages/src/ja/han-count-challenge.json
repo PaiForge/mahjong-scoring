@@ -1,10 +1,20 @@
 {
   "title": "翻数即答",
-  "description": "手牌・和了牌・風牌・ドラなどの情報から正しい翻数を答える練習です。1翻〜12翻と役満の中から正解を選択してください。",
+  "description": "手牌・和了牌・風牌・ドラなどの情報から正しい翻数を答える練習です。4翻までは翻数で、5翻以上は満貫・跳満・倍満・三倍満・役満の中から正解を選択してください。",
   "selectHan": "合計翻数を選択してください",
   "hanOption": "{count}翻",
-  "yakuman": "役満",
-  "yakumanRoundedLabel": "13翻以上は",
+  "tierOption": {
+    "mangan": "満貫",
+    "haneman": "跳満",
+    "baiman": "倍満",
+    "sanbaiman": "三倍満",
+    "yakuman": "役満"
+  },
+  "tierRoundedLabel": {
+    "single": "{han}翻は",
+    "range": "{min}〜{max}翻は",
+    "atLeast": "{min}翻以上は"
+  },
   "howToPlay": {
     "title": "問題方式",
     "lead": "このような問題が出題されます。"
