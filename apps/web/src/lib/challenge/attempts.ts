@@ -19,6 +19,7 @@ import {
   isAttemptId,
   parseBeginRequest,
   resumableEntry,
+  withUpgradedVariant,
 } from "./attempt-views";
 import { generateChallengeQuestion } from "./questions";
 import {
@@ -41,7 +42,7 @@ async function lockOwnAttempt(
       and(eq(challengeAttempts.id, id), eq(challengeAttempts.userId, userId)),
     )
     .for("update");
-  return row;
+  return row && withUpgradedVariant(row);
 }
 /** 開始の要求のうち省略できる項目 */
 export interface BeginAttemptOptions {
@@ -115,7 +116,7 @@ async function readOwnAttempt(userId: string, id: string) {
     .where(
       and(eq(challengeAttempts.id, id), eq(challengeAttempts.userId, userId)),
     );
-  return row;
+  return row && withUpgradedVariant(row);
 }
 /** 回答の要求のうち省略できる項目 */
 export interface AnswerAttemptOptions {

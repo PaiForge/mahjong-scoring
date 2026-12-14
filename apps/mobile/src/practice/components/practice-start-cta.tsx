@@ -11,7 +11,8 @@ import {
   practiceTrainingHref,
 } from "@mahjong-scoring/features/routes";
 
-import { Button, buttonForeground } from "../../components/button";
+import { buttonForeground } from "../../components/button";
+import { FooterButtonPair } from "../../components/footer-button-pair";
 import { InfinityIcon, PlayIcon } from "../../components/icons/icons";
 import { colors } from "../../lib/theme";
 
@@ -19,10 +20,9 @@ import { colors } from "../../lib/theme";
  * チャレンジ / トレーニングの開始導線
  *
  * 説明画面の下端に固定する帯（`Screen` の `footer`）の中身。本文をどこまで
- * スクロールしていても始められるよう、2 つのボタンを 1 行に並べる: 右にチャレンジ
- * （主。緑の塗り）、左にトレーニング（従。白地）。2 つは等幅で、主従は塗りだけで
- * 示す（幅に差を付けると、狭い方が文字に詰まって見える）。主操作を利き手の親指に
- * 近い右に置く。上の 1 行はチャレンジのルール（制限時間・ミス上限）。
+ * スクロールしていても始められるよう、2 つのボタンを 1 行に並べる
+ * （`FooterButtonPair`）: 右にチャレンジ（主）、左にトレーニング（従）。
+ * 上の 1 行はチャレンジのルール（制限時間・ミス上限）。
  *
  * 却下: web の `PracticeStartCta` の形（本文の途中に、チャレンジ / 「または」の
  * 区切り線 / トレーニングを縦に並べ、それぞれの下に説明を添える）— 以前はこれを
@@ -52,35 +52,28 @@ export function PracticeStartCta({
   return (
     <View style={styles.frame}>
       <Text style={styles.hint}>{labels.challengeHint}</Text>
-      <View style={styles.buttons}>
-        <Button
-          variant="secondary"
-          size="lg"
-          style={styles.half}
-          icon={
+      <FooterButtonPair
+        secondary={{
+          label: labels.training,
+          icon: (
             <InfinityIcon size={16} color={buttonForeground("secondary")} />
-          }
-          onPress={() => {
+          ),
+          onPress: () => {
             onStart?.();
             router.push(practiceTrainingHref(slug, variant));
-          }}
-          testID="start-training"
-        >
-          {labels.training}
-        </Button>
-        <Button
-          size="lg"
-          style={styles.half}
-          icon={<PlayIcon size={16} color={buttonForeground("primary")} />}
-          onPress={() => {
+          },
+          testID: "start-training",
+        }}
+        primary={{
+          label: labels.challenge,
+          icon: <PlayIcon size={16} color={buttonForeground("primary")} />,
+          onPress: () => {
             onStart?.();
             router.push(practicePlayHref(slug, variant));
-          }}
-          testID="start-challenge"
-        >
-          {labels.challenge}
-        </Button>
-      </View>
+          },
+          testID: "start-challenge",
+        }}
+      />
     </View>
   );
 }
@@ -93,14 +86,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.surface500,
     textAlign: "center",
-  },
-  buttons: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  // 2 つのボタンで行を等分する（文字の幅に依らない）
-  half: {
-    flex: 1,
-    flexBasis: 0,
   },
 });

@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   HaiKind,
-  generateYakuQuestion,
+  generateYakuQuestionInRange,
   parseHais,
 } from "@mahjong-scoring/core";
 
 import { expectRestoresQuestion } from "@mahjong-scoring/features/test/expect-restores-question";
 import { generateOrThrow } from "@mahjong-scoring/features/test/generate-or-throw";
 
-import {
-  QUESTION_GENERATION_MAX_RETRIES,
-  parseYakuResults,
-  toQuestionResult,
-} from "./types";
+import { parseYakuResults, toQuestionResult } from "./types";
 
 /** 保存形式として妥当な結果データ */
 const validResult = {
@@ -46,19 +42,10 @@ describe("parseYakuResults", () => {
   });
 });
 
-describe("QUESTION_GENERATION_MAX_RETRIES", () => {
-  it("既定予算では出題生成が確率的に失敗するため、十分な予算を取っている", () => {
-    expect(QUESTION_GENERATION_MAX_RETRIES).toBeGreaterThanOrEqual(100);
-  });
-});
-
 describe("toQuestionResult", () => {
   /** 生成できるまで試す（牌の残数不足で undefined を返しうるため） */
   function generate() {
-    return generateOrThrow(
-      generateYakuQuestion,
-      QUESTION_GENERATION_MAX_RETRIES,
-    );
+    return generateOrThrow(() => generateYakuQuestionInRange("all"), 1);
   }
 
   it("選んだ役と正誤を記録し、パースを通過する", () => {

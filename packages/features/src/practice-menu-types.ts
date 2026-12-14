@@ -95,6 +95,20 @@ interface PracticeMenuEntry {
    */
   readonly variants?: readonly [string, ...string[]];
   /**
+   * 設定を持たなかった頃の {@link DEFAULT_VARIANT} を読み替えるバリアント
+   * （設定を後から足した練習だけが持つ）。
+   * 旧既定バリアントの読み替え先
+   *
+   * 設定を持たない練習の記録は `leaderboard_key = DEFAULT_VARIANT` で積まれ、
+   * ストアに出ているアプリもその値で挑戦を始める。後から `variants` を足すと
+   * `DEFAULT_VARIANT` は列挙に無い値になり、古いアプリの開始が入口
+   * （{@link isPracticeVariant}）で弾かれる。足す前の出題と同じバリアント
+   * （範囲を絞らない {@link ALL_VARIANT}）をここに書き、入口で読み替える
+   * （{@link upgradeFormerDefaultVariant}）。積まれた記録の付け替えは
+   * マイグレーションが行う（`apps/web/drizzle/`）。
+   */
+  readonly formerDefaultVariant?: string;
+  /**
    * ランキングに載せるバリアントの上書き（省略時は既定の規則。
    * `resolveDescriptor` 参照）。
    * ランキング対象バリアント
@@ -267,6 +281,11 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "yaku",
     namespace: "yaku",
     hasProblemList: true,
+    // 正解の役の門前翻数で区切る（core の `YakuRange`）。1翻の役だけの手は
+    // 役牌と断么九の見分けが中心で、2翻以上の役を含む手は対々和・三暗刻・
+    // 混一色が中心になる。「すべて」は範囲を持つ前の出題と同じ
+    variants: ["one_han", "two_han_plus", "all"],
+    formerDefaultVariant: "all",
   },
   {
     menuType: "score_table",
@@ -451,6 +470,8 @@ export interface PracticeMenuDescriptor {
    * 先頭がランキングの既定の土俵。
    */
   readonly rankedVariants: readonly [string, ...string[]];
+  /** 設定を持たなかった頃の `DEFAULT_VARIANT` の読み替え先（無ければ undefined） */
+  readonly formerDefaultVariant: string | undefined;
   readonly mistakeLimit: number;
   readonly timeLimit: number;
   /** ルートのベースパス（説明ページの URL。play / result はこの配下） */
@@ -517,6 +538,7 @@ function resolveDescriptor(
     variants: overrides.variants ?? [DEFAULT_VARIANT],
     rankedVariants:
       overrides.rankedVariants ?? defaultRankedVariants(overrides.variants),
+    formerDefaultVariant: overrides.formerDefaultVariant,
     mistakeLimit: overrides.mistakeLimit ?? MISTAKE_LIMIT,
     timeLimit: overrides.timeLimit ?? CHALLENGE_TIME_LIMIT,
     basePath: overrides.basePath ?? `/practice/${entry.slug}`,
@@ -677,6 +699,22 @@ export function isPracticeVariant(
   value: string,
 ): boolean {
   return practiceMenuByType(menuType).variants.includes(value);
+}
+
+/**
+ * 設定を持たなかった頃の `DEFAULT_VARIANT` を、今のバリアントに読み替える
+ * 旧既定バリアントの読み替え
+ *
+ * 外から来たバリアント（挑戦の開始・アプリ向け API の要求）を検証する前に
+ * 通す。読み替え先を持たない練習・`DEFAULT_VARIANT` 以外の値はそのまま返す
+ * （検証は呼び出し側の {@link isPracticeVariant} が行う）。
+ */
+export function upgradeFormerDefaultVariant(
+  menuType: PracticeMenuType,
+  value: string,
+): string {
+  if (value !== DEFAULT_VARIANT) return value;
+  return practiceMenuByType(menuType).formerDefaultVariant ?? value;
 }
 
 /**

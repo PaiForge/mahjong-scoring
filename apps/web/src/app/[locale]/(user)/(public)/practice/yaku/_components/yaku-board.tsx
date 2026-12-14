@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { YakuRange } from "@mahjong-scoring/core";
 import { AnswerReviewPanel } from "../../_components/answer-review-panel";
 import { ChallengeSubmitButton } from "../../_components/challenge-submit-button";
 import { TehaiDisplay } from "../../_components/tehai-display";
@@ -17,6 +18,8 @@ import { useYakuBoard } from "@mahjong-scoring/features/practice/yaku/use-yaku-b
 import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
 
 interface YakuBoardProps extends RecordingPracticeBoardProps<YakuQuestionResult> {
+  /** 出題範囲（URL のバリアントから引く） */
+  readonly range: YakuRange;
   /** 直前の回答が正解だったか。トレーニングの答え合わせの色に使う */
   readonly lastAnswerCorrect?: boolean;
 }
@@ -32,6 +35,7 @@ interface YakuBoardProps extends RecordingPracticeBoardProps<YakuQuestionResult>
  * ページの問題別フィードバック一覧で行う。
  */
 export function YakuBoard({
+  range,
   showFeedback,
   isCountingDown = false,
   isTraining = false,
@@ -49,6 +53,7 @@ export function YakuBoard({
     handleToggleYaku,
     handleSubmit,
   } = useYakuBoard({
+    range,
     showFeedback,
     onAnswer,
     onRecordResult,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   isPracticeMenuType,
   isPracticeVariant,
+  upgradeFormerDefaultVariant,
   type PracticeMenuType,
 } from "@mahjong-scoring/features/practice-menu-types";
 import type {
@@ -44,22 +45,25 @@ export interface BeginRequest {
   readonly id: string | undefined;
 }
 
-/** 開始の要求の形を検証する。練習・バリアント・設定・ID のどれかが不正なら undefined */
+/**
+ * 開始の要求の形を検証する。練習・バリアント・設定・ID のどれかが不正なら undefined
+ *
+ * 設定を後から足した練習の `default`（ストアに出ている古いアプリが送る）は、
+ * 検証の前に今のバリアントへ読み替える（`upgradeFormerDefaultVariant`）。
+ */
 export function parseBeginRequest(
   menuType: unknown,
   variant: unknown,
   settings: unknown,
   requestedId: unknown,
 ): BeginRequest | undefined {
-  if (
-    !isPracticeMenuType(menuType) ||
-    typeof variant !== "string" ||
-    !isPracticeVariant(menuType, variant)
-  )
+  if (!isPracticeMenuType(menuType) || typeof variant !== "string")
     return undefined;
+  const upgradedVariant = upgradeFormerDefaultVariant(menuType, variant);
+  if (!isPracticeVariant(menuType, upgradedVariant)) return undefined;
   const parsed = challengeSettingsSchema.safeParse(settings);
   if (!parsed.success) return undefined;
-  const base = { menuType, variant, settings: parsed.data };
+  const base = { menuType, variant: upgradedVariant, settings: parsed.data };
   if (requestedId === undefined) return { ...base, id: undefined };
   return isAttemptId(requestedId) ? { ...base, id: requestedId } : undefined;
 }
@@ -78,6 +82,26 @@ export function attemptEntry(id: string, state: ChallengeState) {
     sequence: state.sequence,
     question: publicChallengeQuestion(state.question, state.menuType),
   };
+}
+
+/**
+ * 読んだ挑戦行のバリアントを、今のバリアントへ読み替える
+ *
+ * 設定を後から足した練習には、足す前に `default` で始まって進行中（中断中を
+ * 含む）の挑戦が残る。行を読む入口（`attempts.ts` の `readOwnAttempt`・
+ * `lockOwnAttempt`）でここを通し、以降の出題・記録の土俵・過去の記録との
+ * 比較・開始の再送の照合が、新しく始めた挑戦と同じ値を見るようにする。
+ * 読み替えないと `default` は列挙に無い値として既定（先頭）のバリアントに
+ * 落ち、残りの問題だけ別の出題範囲になる。
+ */
+export function withUpgradedVariant<
+  R extends { readonly state: ChallengeState },
+>(row: R): R {
+  const { state } = row;
+  const variant = upgradeFormerDefaultVariant(state.menuType, state.variant);
+  return variant === state.variant
+    ? row
+    : { ...row, state: { ...state, variant } };
 }
 
 /**

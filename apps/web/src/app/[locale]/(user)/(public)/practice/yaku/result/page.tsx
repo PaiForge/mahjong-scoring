@@ -13,7 +13,7 @@
  *    出題された手牌と、成立していた役・自分が選んだ役を確認できる）
  * 4. 全期間リーダーボード上位3名を表示
  * 5. リーダーボード詳細ページへのリンク
- * 6. リトライボタンと練習一覧へのリンク
+ * 6. リトライ・出題範囲の変更ボタンと、練習一覧へのリンク
  */
 import { PRACTICE_SLUG } from "@mahjong-scoring/features/practice-menu-types";
 import type { Metadata } from "next";

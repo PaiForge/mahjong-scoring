@@ -46,7 +46,12 @@ export type {
 } from "./score/fu-calculator";
 
 // === Problem: Yaku ===
-export { generateYakuQuestion } from "./problem/yaku/generator";
+export {
+  generateYakuQuestion,
+  generateYakuQuestionInRange,
+} from "./problem/yaku/generator";
+export { isYakuQuestionInRange, YAKU_RANGES } from "./problem/yaku/range";
+export type { YakuRange } from "./problem/yaku/range";
 export { judgeYakuAnswer } from "./problem/yaku/judgement";
 export {
   SELECTABLE_YAKU,

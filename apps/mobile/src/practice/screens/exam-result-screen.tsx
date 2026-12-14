@@ -16,12 +16,12 @@ import {
 
 import { NativeAdCard } from "../../ads/native-ad-card";
 import { useNativeAds } from "../../ads/use-native-ads";
-import { Button, buttonForeground } from "../../components/button";
+import { buttonForeground } from "../../components/button";
+import { FooterButtonPair } from "../../components/footer-button-pair";
 import { RotateCcwIcon } from "../../components/icons/icons";
 import { Screen } from "../../components/screen";
 import { useHardwareBack } from "../../hooks/use-hardware-back";
 import { SectionTitle } from "../../components/section-title";
-import { TextLink } from "../../components/text-link";
 import { colors } from "../../lib/theme";
 import {
   useFinishGrantedRanks,
@@ -40,9 +40,9 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  * 昇級試験の結果画面
  *
  * @description
- * web の試験の結果ページ（`ResultView` の試験の分岐）と同じ並び: 結果（合否・
- * 合格ラインまでの棒・ペース）→ 補助の操作 → 広告のカード → 問題別の結果 →
- * 前提となるレッスン。web が結果と補助の操作の間に置く昇級のバナーは並びに
+ * 本文は web の試験の結果ページ（`ResultView` の試験の分岐）と同じ並びから
+ * ボタン群を抜いたもの: 結果（合否・合格ラインまでの棒・ペース）→ 広告のカード →
+ * 問題別の結果 → 前提となるレッスン。web が結果と補助の操作の間に置く昇級のバナーは並びに
  * 入れず、結果の上のシートで知らせる（`RankUpSheet`）。試験は成績を記録しないので、
  * 練習の結果画面にある記録の節（経験値・過去の記録との比較・マイレコードへの
  * 導線）は持たない。
@@ -54,10 +54,14 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  * 合否の帯は手元の正解数で出し、段級位はサーバーの判定（確定の応答）で
  * 出す。判定を受け取れていない間は、合否の下にその旨を 1 行添える。
  *
- * 合格したら主ボタンは道場へ、「もう一度」は補助の文字の操作に下がる
- * （web の `primaryAction: "parent"`）。不合格なら逆。主ボタンは本文に置かず、
- * 下端の帯に固定する（`Screen` の `footer`。問題別の結果を読み終えた位置からも
- * 押せる。web はボタン群と問題別の結果の末尾の 2 か所に置いている）。
+ * 「もう一度」と「道場に戻る」は本文に置かず、下端の帯に 1 行で並べる
+ * （`Screen` の `footer` に `FooterButtonPair`。練習の結果画面と同じ形）。合格したら
+ * 主（右）は道場へ、「もう一度」は従（左）に下がる（web の `primaryAction: "parent"`）。
+ * 不合格なら逆。問題別の結果を読み終えた位置からもどちらも押せる。web はボタン群を
+ * 本文に置き、主ボタンを問題別の結果の末尾にもう 1 つ置いている。
+ *
+ * 却下: 主ボタンだけを帯に置き、もう片方を本文の途中の文字の操作にする形（以前は
+ * これ）。二択の片方がスクロールで画面の外へ流れた。
  *
  * @flow
  * 1. 試験の画面が終了時に結果をメモリのストアへ置いてここへ置き換える
@@ -94,20 +98,26 @@ export function ExamResultScreen({
     isExamPassed(current.finalResult.correctCount, minScore);
   const retry = () => router.replace(practicePlayHref(slug));
   const toDojo = () => goToTab(DOJO_PATH);
-  const primaryButton = passed ? (
-    <Button size="lg" fullWidth onPress={toDojo} testID="exam-to-dojo">
-      {tc("backToDojo")}
-    </Button>
+  // 合格なら主（右）が道場へ、不合格なら主が「もう一度」。もう片方は左の従に
+  // 並べる（`FooterButtonPair`）
+  const retryButton = (variant: "primary" | "secondary") => ({
+    label: tc("retryButton"),
+    icon: <RotateCcwIcon size={16} color={buttonForeground(variant)} />,
+    onPress: retry,
+    testID: "exam-retry",
+  });
+  const dojoButton = {
+    label: tc("backToDojo"),
+    onPress: toDojo,
+    testID: "exam-to-dojo",
+  };
+  const footer = passed ? (
+    <FooterButtonPair
+      secondary={retryButton("secondary")}
+      primary={dojoButton}
+    />
   ) : (
-    <Button
-      size="lg"
-      fullWidth
-      icon={<RotateCcwIcon size={16} color={buttonForeground("primary")} />}
-      onPress={retry}
-      testID="exam-retry"
-    >
-      {tc("retryButton")}
-    </Button>
+    <FooterButtonPair secondary={dojoButton} primary={retryButton("primary")} />
   );
 
   return (
@@ -117,7 +127,7 @@ export function ExamResultScreen({
       backIcon="close"
       onBack={close}
       contentStyle={styles.content}
-      footer={primaryButton}
+      footer={footer}
     >
       <MistakeRevealProvider>
         <View style={styles.section}>
@@ -139,14 +149,6 @@ export function ExamResultScreen({
         </View>
 
         <Promotion attemptId={current?.recordedAttemptId} />
-
-        <View style={styles.actions}>
-          {passed ? (
-            <TextLink onPress={retry}>{tc("retryButton")}</TextLink>
-          ) : (
-            <TextLink onPress={toDojo}>{tc("backToDojo")}</TextLink>
-          )}
-        </View>
 
         {ad !== undefined && <NativeAdCard creative={ad} />}
 
@@ -203,10 +205,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 24,
     color: colors.surface600,
-  },
-  actions: {
-    gap: 16,
-    alignItems: "center",
   },
   problemList: {
     gap: 16,

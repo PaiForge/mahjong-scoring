@@ -13,6 +13,20 @@
     "yourAnswer": "Your answer",
     "none": "None"
   },
+  "variants": {
+    "one_han": {
+      "label": "1-han yaku",
+      "hint": "Hands with only 1-han yaku, such as riichi, tanyao, pinfu and yakuhai"
+    },
+    "two_han_plus": {
+      "label": "2 han or more",
+      "hint": "Hands with at least one yaku of 2 han or more, such as toitoi, sanankou and honitsu. Yakuman can come up too"
+    },
+    "all": {
+      "label": "All",
+      "hint": "Every hand, with no limit on the yaku"
+    }
+  },
   "howToPlay": {
     "title": "Question format",
     "lead": "You will get questions like this."
