@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
 # main の HEAD を EAS で iOS の production ビルドにし、済んだら TestFlight（App Store Connect）へ送る
 #
-#   scripts/testflight.sh [--any-branch]
+#   scripts/testflight.sh [--any-branch] [--local]
 #
-# 投入するだけで待たない。最後の行にビルド ID を出すので、状態は
-# scripts/testflight-status.sh <ビルド ID> [--watch] で見る。
+# 既定は EAS のクラウドでビルドし、投入するだけで待たない。最後の行にビルド ID を出すので、
+# 状態は scripts/testflight-status.sh <ビルド ID> [--watch] で見る。
 # 証明書・プロファイル・App Store Connect の API キーは EAS のサーバー側にあり、
 # 手元に Apple のログインは要らない。
+#
+# --local は EAS の月のビルド枠を使い切ったとき用で、この Mac でビルドして提出まで待つ
+# （ビルドに 10〜15 分）。検査はクラウドと同じものを通す。EAS の環境変数・証明書・
+# ビルド番号の採番はクラウドと同じく EAS から取るが、手元に Xcode と fastlane が要る。
+# 提出は枠を使わない。提出が終わると最後の行に `testflight: submitted (local)` を出す。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 EAS=(npx -y eas-cli@latest)
 ANY_BRANCH=false
-[ "${1:-}" = "--any-branch" ] && ANY_BRANCH=true
+LOCAL=false
+for arg in "$@"; do
+  case "$arg" in
+    --any-branch) ANY_BRANCH=true ;;
+    --local) LOCAL=true ;;
+    *) echo "testflight: 知らない引数 $arg" >&2 && exit 1 ;;
+  esac
+done
 
 fail() {
   echo "testflight: $*" >&2
@@ -47,6 +59,22 @@ done
 # （src/billing/iap-store-kind.ts の resolveIapStoreKind）
 if echo "$ENV_NAMES" | grep -q "^EXPO_PUBLIC_IAP_STORE="; then
   fail "EAS の production 環境に EXPO_PUBLIC_IAP_STORE がある（開発ビルドの偽ストア用。消してから出す）"
+fi
+
+if [ "$LOCAL" = true ]; then
+  # Xcode のビルドの後、署名と書き出しを fastlane が行う。CocoaPods と fastlane は
+  # UTF-8 のロケールでないと落ちる
+  export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+  command -v xcodebuild >/dev/null || fail "Xcode が無い（--local は手元でビルドする）"
+  fastlane --version >/dev/null 2>&1 || fail "fastlane が起動しない（brew install fastlane。入っているなら fastlane --version の出力を見る）"
+  OUT=$(mktemp -d)
+  trap 'rm -rf "$OUT"' EXIT
+  IPA="$OUT/app.ipa"
+  "${EAS[@]}" build --platform ios --profile production --local --non-interactive --output "$IPA"
+  [ -f "$IPA" ] || fail "ビルドは終わったが $IPA が無い（上のログを見る）"
+  "${EAS[@]}" submit --platform ios --profile production --path "$IPA" --non-interactive --wait
+  echo "testflight: submitted (local)"
+  exit 0
 fi
 
 LOG=$(mktemp)
