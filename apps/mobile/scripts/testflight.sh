@@ -20,6 +20,8 @@ ANY_BRANCH=false
 LOCAL=false
 for arg in "$@"; do
   case "$arg" in
+    # pnpm の `testflight -- --local` は `--` ごと渡してくる
+    --) ;;
     --any-branch) ANY_BRANCH=true ;;
     --local) LOCAL=true ;;
     *) echo "testflight: 知らない引数 $arg" >&2 && exit 1 ;;
