@@ -127,9 +127,6 @@ Simulator.app の無いまま起動・撮影できることを確かめた）。
 名前を持たないのは、Xcode の版で端末の名前が入れ替わるため。別の端末を使うなら
 `sim:release "iPhone 17"` / `SIMULATOR_NAME="iPhone 17" pnpm --filter @mahjong-scoring/mobile maestro <flow>` で渡す。
 
-EAS の枠を使い切った月に TestFlight へ出すなら、手元でビルドする（`npx eas-cli build --platform ios
---profile production --local`）。上の手順に加えて fastlane（`brew install fastlane`）が要る。
-
 アプリ向け API（`/api/mobile/v1`）を curl で叩くときは、画面の確認を先に済ませる。退会のように
 回数制限の厳しい API（`rate-limit-ip.ts`）を同じ IP から何度か叩くと 429 になり、その後 5 分は
 ブラウザやアプリからの確認も巻き込まれる（curl だけなら `X-Forwarded-For` を変えれば枠を避けられる）。
@@ -172,6 +169,8 @@ pnpm --filter @mahjong-scoring/mobile testflight:status <ID> --watch # ビルド
 
 `testflight` は main のプッシュ済みのコミットか・依存・EAS のログイン・`production` 環境の接続先を
 確かめてから、`eas build --platform ios --profile production --auto-submit` を待たずに投入する。
+EAS の月のビルド枠を使い切ったら `testflight -- --local` で、同じ検査の後にこの Mac でビルドして
+提出まで待つ（上の Xcode に加えて fastlane（`brew install fastlane`）が要る）。
 Claude Code ではスキル `ship-to-testflight`（`.claude/skills/ship-to-testflight/`）が投入から報告までを通す。
 
 - 初回は Apple ID でのログインを求められる。配布用の証明書とプロビジョニングプロファイルは

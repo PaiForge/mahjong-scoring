@@ -29,6 +29,24 @@ pnpm --filter @mahjong-scoring/mobile testflight
 ビルドのページ（`https://expo.dev/accounts/k0kishima/projects/mahjong-scoring/builds/<ID>`）を
 ユーザーに伝える。
 
+### ビルドの枠が切れていたら手元でビルドする
+
+投入が `This account has used its iOS builds from the Free plan this month` で止まったら、EAS の
+月のビルド枠を使い切っている（毎月 1 日に戻る）。待つか課金かをユーザーに聞かず、`--local` で
+出し直す。検査はクラウドと同じものを通り、この Mac でビルドして提出まで待つ:
+
+```bash
+pnpm --filter @mahjong-scoring/mobile testflight -- --local
+```
+
+- ビルドに 10〜15 分かかり、Bash の上限を超えるので `run_in_background` で走らせ、終わりの通知を待つ
+- 前段の `expo config` は手元の `node_modules` で評価する。直前に依存が増えたマージを取り込んだなら、
+  先にリポジトリのルートで `pnpm install --frozen-lockfile`（しないと「Failed to resolve plugin」で止まる）
+- 成功すると最後の行が `testflight: submitted (local)` になる。EAS のビルド ID は無いので 2 は飛ばし、
+  3 は `npx eas-cli submit:list --platform ios --limit 1 --json` の `status` と `appBuildVersion` で確かめる。
+  ビルド番号は EAS がクラウドのときと同じく 1 つ上げる（失敗した試行でも進む）
+- `security find-identity` が「0 valid identities」でも問題ない（EAS が一時キーチェーンを作る）
+
 ## 2. 見届ける
 
 Monitor で見張る（`timeout_ms` は上限の 1800000。iOS のビルドは 6 分ほど（2026-10 の実測。混み具合で延びる）、提出は 1 分ほど）:
