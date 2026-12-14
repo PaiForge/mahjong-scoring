@@ -16,6 +16,8 @@ import {
 } from "../../core/random";
 import { HaiUsageTracker } from "../../core/hai-tracker";
 import { generateDoraMarkers } from "../shared/dora-utils";
+import { retryGenerate } from "../retry-generate";
+import { isYakuQuestionInRange, type YakuRange } from "./range";
 import {
   buildTehai14,
   generateMentsuSet,
@@ -136,4 +138,39 @@ export function generateYakuQuestion(
     },
     correctYakuNames: yakuNames,
   };
+}
+
+/**
+ * 出題範囲つきの生成の試行回数の上限
+ *
+ * 手を作るだけの成功率が約 48%（役の無い手を捨てる）で、2 翻以上の役を含む手は
+ * そのうち約 25% のため、1 試行あたり約 12% しか範囲に入らない。範囲なしの
+ * 練習と同じ 100 回では約 3e-6/問で生成に失敗する。500 回なら失敗確率は
+ * 1e-27 程度で実質ゼロになり、平均の試行回数は 8 回前後にとどまる。
+ */
+export const YAKU_RANGE_MAX_ATTEMPTS = 500;
+
+/**
+ * 出題範囲（{@link YakuRange}）に収まる役選択の問題を生成する（生成できなければ undefined）
+ * 範囲つき役選択問題ジェネレータ
+ *
+ * {@link generateYakuQuestion} で作った問題のうち、正解の役が範囲に収まるものが
+ * 出るまで試す。`all` は最初に作れた問題をそのまま返す（範囲を持つ前と同じ出題）。
+ *
+ * @param range - 出題範囲
+ * @param idGen - 問題 ID の採番（既定 crypto.randomUUID）
+ * @param rng - 乱数供給源（既定 Math.random）
+ */
+export function generateYakuQuestionInRange(
+  range: YakuRange,
+  idGen: IdGenerator = defaultIdGenerator,
+  rng: RandomSource = defaultRandomSource,
+): YakuQuestion | undefined {
+  return retryGenerate(() => {
+    const question = generateYakuQuestion(idGen, rng);
+    return question !== undefined &&
+      isYakuQuestionInRange(question.correctYakuNames, range)
+      ? question
+      : undefined;
+  }, YAKU_RANGE_MAX_ATTEMPTS);
 }
