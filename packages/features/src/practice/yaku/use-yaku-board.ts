@@ -1,22 +1,14 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { generateYakuQuestion, retryGenerate } from "@mahjong-scoring/core";
-import type { YakuQuestion } from "@mahjong-scoring/core";
+import { generateYakuQuestionInRange } from "@mahjong-scoring/core";
+import type { YakuQuestion, YakuRange } from "@mahjong-scoring/core";
 import type { RecordingPracticeBoardProps } from "../board-props";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAndRecord } from "../use-grade-answer";
 import { usePresentQuestion } from "../use-present-question";
 import { useRegisterAdvance, useTrainingMode } from "../use-training-mode";
-import {
-  QUESTION_GENERATION_MAX_RETRIES,
-  toQuestionResult,
-  type YakuQuestionResult,
-} from "./types";
-
-function generateQuestion(): YakuQuestion | undefined {
-  return retryGenerate(generateYakuQuestion, QUESTION_GENERATION_MAX_RETRIES);
-}
+import { toQuestionResult, type YakuQuestionResult } from "./types";
 
 /** 出題中の問題を回答なしの結果に組む（時間切れの届け出用） */
 function toUnansweredResult(question: YakuQuestion): YakuQuestionResult {
@@ -53,11 +45,12 @@ interface UseYakuBoardResult {
  * 役判定の練習の出題状態と回答ロジック
  * 役判定ボード
  *
- * 出題・役の複数選択・一括の採点・結果の記録・次問への差し替えを持ち、
- * 盤面は描画だけをする。チャレンジ・トレーニングの両モードと、
+ * 出題範囲（正解の役の門前翻数）に収まる問題を出し、役の複数選択・一括の
+ * 採点・結果の記録・次問への差し替えを持つ。盤面は描画だけをする。チャレンジ・トレーニングの両モードと、
  * web・モバイルの両方で共有する。
  */
 export function useYakuBoard({
+  range,
   showFeedback,
   onAnswer,
   onRecordResult,
@@ -65,7 +58,14 @@ export function useYakuBoard({
 }: Pick<
   RecordingPracticeBoardProps<YakuQuestionResult>,
   "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
->): UseYakuBoardResult {
+> & {
+  /** 出題範囲（URL のバリアントから引く） */
+  readonly range: YakuRange;
+}): UseYakuBoardResult {
+  const generateQuestion = useCallback(
+    (): YakuQuestion | undefined => generateYakuQuestionInRange(range),
+    [range],
+  );
   const [question, setQuestion] = useGeneratedQuestion(generateQuestion);
   const [selectedYaku, setSelectedYaku] =
     useState<ReadonlySet<string>>(EMPTY_SELECTION);
@@ -75,7 +75,7 @@ export function useYakuBoard({
     setQuestion(generateQuestion());
     setSelectedYaku(EMPTY_SELECTION);
     setQuestionIndex((index) => index + 1);
-  }, [setQuestion]);
+  }, [setQuestion, generateQuestion]);
 
   useRegisterAdvance(question === undefined ? undefined : advanceQuestion);
   usePresentQuestion(question, toUnansweredResult, onPresentQuestion);

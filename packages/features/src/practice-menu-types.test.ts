@@ -23,6 +23,7 @@ import {
   resolveInitialPracticeVariant,
   resolvePracticeVariant,
   resultStorageKeyFor,
+  upgradeFormerDefaultVariant,
   slugToMenuType,
 } from "./practice-menu-types";
 
@@ -94,6 +95,33 @@ describe("バリアント", () => {
       if (!variants.includes(ALL_VARIANT)) continue;
       expect(rankedVariants, menuType).toEqual([ALL_VARIANT]);
     }
+  });
+
+  it("旧既定バリアントの読み替え先は、設定を持つ練習の列挙にあるバリアント", () => {
+    for (const menuType of PRACTICE_MENU_TYPES) {
+      const { formerDefaultVariant, hasSetup, variants } =
+        practiceMenuByType(menuType);
+      if (formerDefaultVariant === undefined) continue;
+      expect(hasSetup, menuType).toBe(true);
+      expect(variants, menuType).toContain(formerDefaultVariant);
+    }
+  });
+
+  it("役の選択は、設定を持たなかった頃の default を「すべて」として受ける", () => {
+    expect(upgradeFormerDefaultVariant("yaku", DEFAULT_VARIANT)).toBe(
+      ALL_VARIANT,
+    );
+    expect(isPracticeVariant("yaku", DEFAULT_VARIANT)).toBe(false);
+  });
+
+  it("読み替え先を持たない練習の default や、default 以外の値はそのまま返す", () => {
+    expect(upgradeFormerDefaultVariant("jantou_fu", DEFAULT_VARIANT)).toBe(
+      DEFAULT_VARIANT,
+    );
+    expect(upgradeFormerDefaultVariant("yaku_han", DEFAULT_VARIANT)).toBe(
+      DEFAULT_VARIANT,
+    );
+    expect(upgradeFormerDefaultVariant("yaku", "one_han")).toBe("one_han");
   });
 
   it("設定を持たない練習は default をランキングに載せる", () => {
