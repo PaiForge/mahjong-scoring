@@ -8,7 +8,6 @@ import {
   type PracticeMenuType,
 } from "@mahjong-scoring/features/practice-menu-types";
 import {
-  PRACTICE_PATH,
   practiceHref,
   practicePlayHref,
 } from "@mahjong-scoring/features/routes";
@@ -17,11 +16,11 @@ import { NativeAdCard } from "../../ads/native-ad-card";
 import { useNativeAds } from "../../ads/use-native-ads";
 import { RecordCtaCard } from "../../home/record-cta-card";
 import { Button, buttonForeground } from "../../components/button";
+import { FooterButtonPair } from "../../components/footer-button-pair";
 import { RotateCcwIcon } from "../../components/icons/icons";
 import { Screen } from "../../components/screen";
 import { useHardwareBack } from "../../hooks/use-hardware-back";
 import { SectionTitle } from "../../components/section-title";
-import { TextLink } from "../../components/text-link";
 import { colors } from "../../lib/theme";
 import {
   useFinishComparison,
@@ -36,15 +35,14 @@ import { ResultScoreBar } from "../components/result-score-bar";
 import type { PracticeScreens } from "../practice-screens";
 import { useRouteVariant } from "./use-route-variant";
 import { useCloseSession } from "../../hooks/use-close-session";
-import { useGoToTab } from "../../hooks/use-go-to-tab";
 
 /**
  * チャレンジの結果画面
  *
  * @description
- * web の結果ページ（`ResultView`）と同じ並び: 結果（正解・不正解の帯）→
- * あなたの記録（記録できた回だけ）→ 設定を変更する → 練習一覧に戻る →
- * 広告のカード → 問題別の結果 → 記録の案内 → 関連するレッスン。
+ * 本文は web の結果ページ（`ResultView`）と同じ並びからボタン群を抜いたもの:
+ * 結果（正解・不正解の帯）→ あなたの記録（記録できた回だけ）→ 広告のカード →
+ * 問題別の結果 → 記録の案内 → 関連するレッスン。
  * web の末尾にある総合ランキングの上位は置かない（アプリでは他の利用者の
  * 名前・アバターを見せない。`app/leaderboard/index.tsx`）。その下にある web の登録 CTA の
  * 位置には、記録が残らない人（ゲスト・ユーザー名未設定）にだけ記録の案内
@@ -60,21 +58,30 @@ import { useGoToTab } from "../../hooks/use-go-to-tab";
  * 人の行き先で、次の行動の「もう一度」より前に出さない）。見出しと章は
  * 説明画面と同じ（`PracticeRelatedChapters`）。
  *
- * 「もう一度」は本文に置かず、下端の帯に固定する（`Screen` の `footer`）。
- * 問題別の結果を読み終えた位置からも、広告とボタン群まで戻らずに再挑戦できる。
- * web はこれをボタン群と問題別の結果の末尾の 2 か所に置いて実現している。
+ * 次の行動のボタンは本文に置かず、下端の帯に固定する（`Screen` の `footer`）。
+ * 出題設定を持つ練習は「設定を変更 / もう一度」を 1 行に並べ（`FooterButtonPair`。
+ * 説明画面の「トレーニング / チャレンジ」と同じ形・同じ位置）、持たない練習は
+ * 「もう一度」だけ。問題別の結果を読み終えた位置からも、同じ範囲で再挑戦するか
+ * 範囲を選び直すかを同じ場所で選べる。web はボタン群を本文に置き、主ボタンを
+ * 問題別の結果の末尾にもう 1 つ置いて実現している。
+ *
+ * 却下: web と同じく「設定を変更する」と「練習一覧に戻る」を本文の途中に置く形
+ * （以前はこれ）。「もう一度」だけが帯にあり、二択の片方がスクロールで画面の外へ
+ * 流れた。「設定を変更」は × と同じ説明画面へ戻る操作だが、× からは範囲を
+ * 選び直せることが読めないので帯にも置く。「練習一覧に戻る」は × と出口が
+ * 重なるので置かない（全画面のモーダルを閉じるのはヘッダーの × に一本化する）。
  *
  * @flow
  * 1. チャレンジの画面が終了時に結果をメモリのストアへ置いてここへ置き換える
- * 2. 「もう一度」で同じ設定のチャレンジへ、「設定を変更する」で説明画面へ
+ * 2. 「もう一度」で同じ設定のチャレンジへ、「設定を変更」で説明画面へ
  * 3. ヘッダーの × と Android の戻るは結果のモーダルを閉じて下の画面へ戻る
  *
  * 結果はメモリのストアにしか無く、アプリを閉じると消える。再起動や
  * ディープリンクで結果が無いまま開いたときは、正解・不正解の帯の代わりに
  * その旨を書き、帯の「もう一度」で挑戦し直せるようにする。
  *
- * 閉じる操作をヘッダーに置くのは、問題別の結果までスクロールすると
- * 「練習一覧に戻る」が画面の外へ出て、退出の手段が無くなるため。結果は
+ * 閉じる操作をヘッダーに置くのは、本文のどこまでスクロールしても退出の
+ * 手段を見えるところに残すため。結果は
  * チャレンジと同じ全画面のモーダルの中にあり（チャレンジの画面は結果へ
  * 置き換わっている）、× はそのモーダルを閉じて下の画面へ戻る。下が同じ練習の
  * 説明画面なら `?variant=` を今回の値に合わせ、下に何も無いときだけ説明画面へ
@@ -92,7 +99,6 @@ export function PracticeResultScreen({
   const tc = useTranslations("challenge");
   const tp = useTranslations("practice");
   const router = useRouter();
-  const goToTab = useGoToTab();
   const variant = useRouteVariant(slug);
   const attempt = useChallengeResultStore((s) => s.attempt);
   const current = attempt?.slug === slug ? attempt : undefined;
@@ -101,15 +107,32 @@ export function PracticeResultScreen({
   const close = useCloseSession(practiceHref(slug, variant));
 
   useHardwareBack(close);
-  const retryButton = (
+  const retry = {
+    label: tc("retryButton"),
+    icon: <RotateCcwIcon size={16} color={buttonForeground("primary")} />,
+    onPress: () => router.replace(practicePlayHref(slug, variant)),
+    testID: "result-retry",
+  };
+  // 出題設定を持つ練習は「設定を変更」を左に並べる。押すと × と同じく説明画面へ
+  // 戻り、そこで範囲を選び直す（説明画面の帯と同じ位置に「始める」がある）
+  const footer = hasSetup ? (
+    <FooterButtonPair
+      secondary={{
+        label: tc("changeSettingsShortButton"),
+        onPress: close,
+        testID: "result-change-settings",
+      }}
+      primary={retry}
+    />
+  ) : (
     <Button
       size="lg"
       fullWidth
-      icon={<RotateCcwIcon size={16} color={buttonForeground("primary")} />}
-      onPress={() => router.replace(practicePlayHref(slug, variant))}
-      testID="result-retry"
+      icon={retry.icon}
+      onPress={retry.onPress}
+      testID={retry.testID}
     >
-      {tc("retryButton")}
+      {retry.label}
     </Button>
   );
 
@@ -120,7 +143,7 @@ export function PracticeResultScreen({
       backIcon="close"
       onBack={close}
       contentStyle={styles.content}
-      footer={retryButton}
+      footer={footer}
     >
       <MistakeRevealProvider>
         <View style={styles.section}>
@@ -152,20 +175,7 @@ export function PracticeResultScreen({
           variant={variant}
         />
 
-        <View style={styles.actions}>
-          {hasSetup && (
-            <View style={styles.buttons}>
-              <Button variant="secondary" size="lg" fullWidth onPress={close}>
-                {tc("changeSettingsButton")}
-              </Button>
-            </View>
-          )}
-          <TextLink onPress={() => goToTab(PRACTICE_PATH)}>
-            {tc("backToList")}
-          </TextLink>
-        </View>
-
-        {/* ボタン群の後ろに置く。前に置くと「もう一度」より先に広告が目に入る（web と同じ） */}
+        {/* 記録の後ろに置く。前に置くと結果より先に広告が目に入る */}
         {ad !== undefined && <NativeAdCard creative={ad} />}
 
         {current !== undefined &&
@@ -245,15 +255,7 @@ const styles = StyleSheet.create({
   section: {
     gap: 16,
   },
-  actions: {
-    gap: 16,
-    alignItems: "center",
-  },
   problemList: {
     gap: 16,
-  },
-  buttons: {
-    alignSelf: "stretch",
-    gap: 12,
   },
 });

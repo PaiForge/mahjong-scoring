@@ -7,6 +7,7 @@
   "startButton": "スタート",
   "retryButton": "もう一度",
   "changeSettingsButton": "設定を変更する",
+  "changeSettingsShortButton": "設定を変更",
   "backToList": "練習一覧に戻る",
   "backToDojo": "道場に戻る",
   "resultSectionTitle": "結果",
