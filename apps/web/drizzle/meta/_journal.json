@@ -386,6 +386,13 @@
       "when": 1797053727416,
       "tag": "20261212053527_create_terms_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797238047370,
+      "tag": "20261214084727_move_yaku_records_to_all_variant",
+      "breakpoints": true
     }
   ]
 }
