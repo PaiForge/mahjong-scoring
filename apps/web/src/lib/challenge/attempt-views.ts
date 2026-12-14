@@ -85,6 +85,26 @@ export function attemptEntry(id: string, state: ChallengeState) {
 }
 
 /**
+ * 読んだ挑戦行のバリアントを、今のバリアントへ読み替える
+ *
+ * 設定を後から足した練習には、足す前に `default` で始まって進行中（中断中を
+ * 含む）の挑戦が残る。行を読む入口（`attempts.ts` の `readOwnAttempt`・
+ * `lockOwnAttempt`）でここを通し、以降の出題・記録の土俵・過去の記録との
+ * 比較・開始の再送の照合が、新しく始めた挑戦と同じ値を見るようにする。
+ * 読み替えないと `default` は列挙に無い値として既定（先頭）のバリアントに
+ * 落ち、残りの問題だけ別の出題範囲になる。
+ */
+export function withUpgradedVariant<
+  R extends { readonly state: ChallengeState },
+>(row: R): R {
+  const { state } = row;
+  const variant = upgradeFormerDefaultVariant(state.menuType, state.variant);
+  return variant === state.variant
+    ? row
+    : { ...row, state: { ...state, variant } };
+}
+
+/**
  * 開始の再送で既存の挑戦を返せるなら、その入口を返す。
  *
  * 同じ ID で別の練習・バリアント・ルール設定を送った要求は再送ではなく

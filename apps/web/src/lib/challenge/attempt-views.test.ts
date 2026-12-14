@@ -13,6 +13,7 @@ import {
   outcomeResult,
   parseBeginRequest,
   resumableEntry,
+  withUpgradedVariant,
 } from "./attempt-views";
 import {
   generateChallengeQuestion,
@@ -91,6 +92,26 @@ describe("parseBeginRequest", () => {
     expect(parseBeginRequest("yaku_han", "default", SETTINGS, undefined)).toBe(
       undefined,
     );
+  });
+});
+
+describe("withUpgradedVariant", () => {
+  it("設定を足す前に default で始まった挑戦を、今の土俵へ読み替える", () => {
+    const row = { id: ID, state: running({ menuType: "yaku" }) };
+    expect(withUpgradedVariant(row)).toEqual({
+      id: ID,
+      state: { ...row.state, variant: "all" },
+    });
+  });
+
+  it("読み替えの要らない行はそのまま返す", () => {
+    const untouched = { id: ID, state: running() };
+    expect(withUpgradedVariant(untouched)).toBe(untouched);
+    const current = {
+      id: ID,
+      state: running({ menuType: "yaku", variant: "one_han" }),
+    };
+    expect(withUpgradedVariant(current)).toBe(current);
   });
 });
 

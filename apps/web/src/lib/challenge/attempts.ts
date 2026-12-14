@@ -1,10 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, challengeAttempts, type TransactionClient } from "../db";
-import {
-  isExamMenuType,
-  upgradeFormerDefaultVariant,
-} from "@mahjong-scoring/features/practice-menu-types";
+import { isExamMenuType } from "@mahjong-scoring/features/practice-menu-types";
 import { getUserRankSlugs } from "../db/rank-queries";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { gradeExamRun } from "../db/rank-evaluation";
@@ -22,6 +19,7 @@ import {
   isAttemptId,
   parseBeginRequest,
   resumableEntry,
+  withUpgradedVariant,
 } from "./attempt-views";
 import { generateChallengeQuestion } from "./questions";
 import {
@@ -44,7 +42,7 @@ async function lockOwnAttempt(
       and(eq(challengeAttempts.id, id), eq(challengeAttempts.userId, userId)),
     )
     .for("update");
-  return row;
+  return row && withUpgradedVariant(row);
 }
 /** 開始の要求のうち省略できる項目 */
 export interface BeginAttemptOptions {
@@ -118,7 +116,7 @@ async function readOwnAttempt(userId: string, id: string) {
     .where(
       and(eq(challengeAttempts.id, id), eq(challengeAttempts.userId, userId)),
     );
-  return row;
+  return row && withUpgradedVariant(row);
 }
 /** 回答の要求のうち省略できる項目 */
 export interface AnswerAttemptOptions {
@@ -279,8 +277,7 @@ async function recordOutcome(
     {
       userId,
       menuType: state.menuType,
-      // 設定を足す前に始まった挑戦（`default`）も、付け替え後の土俵に積む
-      leaderboardKey: upgradeFormerDefaultVariant(state.menuType, state.variant),
+      leaderboardKey: state.variant,
       score: state.score,
       incorrectAnswers: state.incorrectAnswers,
       timeTaken,
