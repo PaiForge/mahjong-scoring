@@ -11,8 +11,8 @@ describe("leaderboardHref", () => {
       }),
     ).toBe("/leaderboard/all-time/jantou-fu");
     expect(
-      leaderboardHref("monthly", { menuType: "yaku", variant: "default" }),
-    ).toBe("/leaderboard/monthly/yaku");
+      leaderboardHref("monthly", { menuType: "machi_fu", variant: "default" }),
+    ).toBe("/leaderboard/monthly/machi-fu");
   });
 
   it("バリアントを持つ練習は ?variant= で土俵を指す", () => {

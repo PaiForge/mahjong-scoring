@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { isYakuQuestionInRange } from "@mahjong-scoring/core";
 import {
   askedChallengeQuestions,
   generateChallengeQuestion,
@@ -68,7 +69,7 @@ describe("server questions", () => {
     expect(gradeChallengeAnswer("machi_fu", question, "2")).toBe(false);
   });
   it("役の重複送信で不足する役を補えない", () => {
-    const question = generateChallengeQuestion("yaku", "default", {
+    const question = generateChallengeQuestion("yaku", "all", {
       renfonpaiAs4Fu: false,
     });
     expect(question && "correctYakuNames" in question).toBe(true);
@@ -82,6 +83,24 @@ describe("server questions", () => {
         question.correctYakuNames[0],
       ]),
     ).toBe(false);
+  });
+});
+
+describe("generateChallengeQuestion の役の選択", () => {
+  it.each([
+    ["one_han", "one-han"],
+    ["two_han_plus", "two-han-plus"],
+  ] as const)("バリアント %s の出題範囲に収まる問題を出す", (variant, range) => {
+    for (let i = 0; i < 20; i++) {
+      const question = generateChallengeQuestion("yaku", variant, {
+        renfonpaiAs4Fu: false,
+      });
+      expect(question && "correctYakuNames" in question).toBe(true);
+      if (!question || !("correctYakuNames" in question)) return;
+      expect(isYakuQuestionInRange(question.correctYakuNames, range)).toBe(
+        true,
+      );
+    }
   });
 });
 

@@ -80,6 +80,18 @@ describe("parseBeginRequest", () => {
       undefined,
     );
   });
+
+  it("設定を後から足した練習の default は、古いアプリのために今の土俵へ読み替える", () => {
+    expect(
+      parseBeginRequest("yaku", "default", SETTINGS, undefined)?.variant,
+    ).toBe("all");
+    expect(
+      parseBeginRequest("yaku", "one_han", SETTINGS, undefined)?.variant,
+    ).toBe("one_han");
+    expect(parseBeginRequest("yaku_han", "default", SETTINGS, undefined)).toBe(
+      undefined,
+    );
+  });
 });
 
 describe("attemptEntry", () => {

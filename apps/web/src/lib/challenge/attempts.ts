@@ -1,7 +1,10 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, challengeAttempts, type TransactionClient } from "../db";
-import { isExamMenuType } from "@mahjong-scoring/features/practice-menu-types";
+import {
+  isExamMenuType,
+  upgradeFormerDefaultVariant,
+} from "@mahjong-scoring/features/practice-menu-types";
 import { getUserRankSlugs } from "../db/rank-queries";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { gradeExamRun } from "../db/rank-evaluation";
@@ -276,7 +279,8 @@ async function recordOutcome(
     {
       userId,
       menuType: state.menuType,
-      leaderboardKey: state.variant,
+      // 設定を足す前に始まった挑戦（`default`）も、付け替え後の土俵に積む
+      leaderboardKey: upgradeFormerDefaultVariant(state.menuType, state.variant),
       score: state.score,
       incorrectAnswers: state.incorrectAnswers,
       timeTaken,

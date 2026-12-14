@@ -7,7 +7,7 @@ import {
   generateMentsuJantouFuQuestion,
   generateTotalFuQuestion,
   generateTotalFuQuestionInRange,
-  generateYakuQuestion,
+  generateYakuQuestionInRange,
   generateYakuHanQuestion,
   generateScoreTableQuestion,
   generateValidScoreQuestion,
@@ -19,6 +19,7 @@ import { resolvePracticeVariant } from "@mahjong-scoring/features/practice-menu-
 import { SCORE_TABLE_VARIANT_OPTIONS } from "@mahjong-scoring/features/practice/score-table/variants";
 import { TOTAL_FU_VARIANT_RANGES } from "@mahjong-scoring/features/practice/total-fu/variants";
 import { YAKU_HAN_VARIANT_RANGES } from "@mahjong-scoring/features/practice/yaku-han/variants";
+import { YAKU_VARIANT_RANGES } from "@mahjong-scoring/features/practice/yaku/variants";
 import { EXAM_GENERATE_OPTIONS as mangan } from "@mahjong-scoring/features/exam/mangan/types";
 import { EXAM_GENERATE_OPTIONS as fu } from "@mahjong-scoring/features/exam/fu/types";
 import { EXAM_GENERATE_OPTIONS as chiitoitsu } from "@mahjong-scoring/features/exam/chiitoitsu/types";
@@ -78,7 +79,10 @@ export const CHALLENGE_QUESTION_GENERATORS: Readonly<
       settings,
     ),
   fu_exam: () => retryGenerate(() => generateTotalFuQuestion(fu), 100),
-  yaku: () => retryGenerate(generateYakuQuestion, 100),
+  yaku: ({ variant }) =>
+    generateYakuQuestionInRange(
+      YAKU_VARIANT_RANGES[resolvePracticeVariant("yaku", variant)],
+    ),
   yaku_han: ({ variant, asked }) =>
     generateYakuHanQuestion(
       YAKU_HAN_VARIANT_RANGES[resolvePracticeVariant("yaku-han", variant)],

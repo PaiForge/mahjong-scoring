@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   isPracticeMenuType,
   isPracticeVariant,
+  upgradeFormerDefaultVariant,
   type PracticeMenuType,
 } from "@mahjong-scoring/features/practice-menu-types";
 import type {
@@ -44,22 +45,25 @@ export interface BeginRequest {
   readonly id: string | undefined;
 }
 
-/** 開始の要求の形を検証する。練習・バリアント・設定・ID のどれかが不正なら undefined */
+/**
+ * 開始の要求の形を検証する。練習・バリアント・設定・ID のどれかが不正なら undefined
+ *
+ * 設定を後から足した練習の `default`（ストアに出ている古いアプリが送る）は、
+ * 検証の前に今のバリアントへ読み替える（`upgradeFormerDefaultVariant`）。
+ */
 export function parseBeginRequest(
   menuType: unknown,
   variant: unknown,
   settings: unknown,
   requestedId: unknown,
 ): BeginRequest | undefined {
-  if (
-    !isPracticeMenuType(menuType) ||
-    typeof variant !== "string" ||
-    !isPracticeVariant(menuType, variant)
-  )
+  if (!isPracticeMenuType(menuType) || typeof variant !== "string")
     return undefined;
+  const upgradedVariant = upgradeFormerDefaultVariant(menuType, variant);
+  if (!isPracticeVariant(menuType, upgradedVariant)) return undefined;
   const parsed = challengeSettingsSchema.safeParse(settings);
   if (!parsed.success) return undefined;
-  const base = { menuType, variant, settings: parsed.data };
+  const base = { menuType, variant: upgradedVariant, settings: parsed.data };
   if (requestedId === undefined) return { ...base, id: undefined };
   return isAttemptId(requestedId) ? { ...base, id: requestedId } : undefined;
 }
