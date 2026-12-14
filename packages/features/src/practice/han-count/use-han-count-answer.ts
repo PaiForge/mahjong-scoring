@@ -1,17 +1,17 @@
 "use client";
 
-import { clampHanToYakuman } from "@mahjong-scoring/core";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
 import type { RecordingPracticeBoardProps } from "../board-props";
 import { useQuestionAnswer } from "../use-question-answer";
 import { useTrainingMode } from "../use-training-mode";
+import { toHanCountAnswer } from "./han-options";
 import { toHanCountQuestionResult, type HanCountQuestionResult } from "./types";
 
 interface UseHanCountAnswerResult {
   readonly handleSubmit: (userHan: number) => void;
   /**
-   * 正解の翻数（役満に丸めたもの）。選択肢が 1〜13 のため、正解の提示
-   * （ハイライト・内訳の注記）も丸めた翻数で行う
+   * 正解（{@link toHanCountAnswer} で区分に丸めたもの）。選択肢が 1〜4翻と
+   * 区分のため、正解の提示（ハイライト・内訳の結論）も丸めた値で行う
    */
   readonly correctHan: number;
   /**
@@ -27,7 +27,7 @@ interface UseHanCountAnswerResult {
  *
  * 出題状態（`useGeneratedScoreQuestion`）は web ではビューが持って盤面へ渡し、
  * モバイルでは盤面が持つ。どちらもここで採点・記録と答え合わせの判定を行う。
- * 14翻以上（役満+ドラ・ダブル役満等）の正解は役満（13翻）に丸めて判定・記録する
+ * 5翻以上の正解は区分のしきい値の翻数に丸めて判定・記録する
  * （`toHanCountQuestionResult` が丸める）。丸めないと正解できない問題になる。
  */
 export function useHanCountAnswer({
@@ -52,7 +52,7 @@ export function useHanCountAnswer({
   return {
     handleSubmit,
     correctHan:
-      question === undefined ? 0 : clampHanToYakuman(question.answer.han),
+      question === undefined ? 0 : toHanCountAnswer(question.answer.han),
     showBreakdown: isRevealed || isHolding,
   };
 }

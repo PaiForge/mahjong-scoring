@@ -1,13 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { numericAnswerComparison } from "@mahjong-scoring/features/practice/answer-difference";
 import { AnswerComparison } from "../../_components/answer-comparison";
 import { ProblemListAccordion } from "../../_components/problem-list-accordion";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
 import { QuestionDisplay } from "../../agari-score/_components/question-display";
 import { restoreScoreQuestion } from "@mahjong-scoring/features/results/score-question-result";
-import { hanOptionLabel } from "@mahjong-scoring/features/practice/han-option-label";
+import {
+  hanCountAnswerComparison,
+  hanCountOptionLabel,
+} from "@mahjong-scoring/features/practice/han-count/han-options";
 import type { HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
 import { HanBreakdownTable } from "./han-breakdown";
 
@@ -38,7 +40,7 @@ export function HanCountProblemList({ results }: HanCountProblemListProps) {
       results={results}
       translationNamespace="hanCountChallenge"
       outcome={(r) => r.outcome}
-      renderSummary={(result) => hanOptionLabel(result.correctHan, t)}
+      renderSummary={(result) => hanCountOptionLabel(result.correctHan, t)}
       renderDetail={(result) => {
         const question = restoreScoreQuestion(
           result.question,
@@ -61,12 +63,7 @@ export function HanCountProblemList({ results }: HanCountProblemListProps) {
             <AnswerComparison
               translationNamespace="hanCountChallenge"
               outcome={result.outcome}
-              {...numericAnswerComparison(
-                result.correctHan,
-                userHan,
-                (value) => hanOptionLabel(value, t),
-                (value) => t("hanOption", { count: value }),
-              )}
+              {...hanCountAnswerComparison(result.correctHan, userHan, t)}
               correctBreakdown={
                 result.question.yakuDetails.length === 0 ? undefined : (
                   <HanBreakdownTable

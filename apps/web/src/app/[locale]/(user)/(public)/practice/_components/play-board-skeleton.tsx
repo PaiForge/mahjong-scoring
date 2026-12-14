@@ -229,11 +229,7 @@ const SHAPES: Readonly<Record<PlayBoardHeight, () => ReactNode>> = {
       <BoardRect heightClass="h-[119px] sm:h-[140px]" />
       <div className="space-y-3">
         <Prompt />
-        <SkeletonBar
-          radius="lg"
-          className="h-[240px] w-full sm:h-[178px]"
-          tone={100}
-        />
+        <SkeletonBar radius="lg" className="h-[116px] w-full" tone={100} />
       </div>
     </div>
   ),

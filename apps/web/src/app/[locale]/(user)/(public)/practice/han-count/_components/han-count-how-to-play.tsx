@@ -9,8 +9,10 @@ import {
   defineDemoHand,
 } from "@mahjong-scoring/features/board/demo-score-question";
 import { QuestionPrompt } from "../../_components/question-prompt";
-import { HAN_COUNT_OPTIONS } from "@mahjong-scoring/features/practice/han-count/han-options";
-import { hanOptionLabel } from "@mahjong-scoring/features/practice/han-option-label";
+import {
+  HAN_COUNT_OPTIONS,
+  hanCountOptionLabel,
+} from "@mahjong-scoring/features/practice/han-count/han-options";
 
 /**
  * デモ用の固定例: 立直 + 門前清自摸和 + 断么九（3翻）
@@ -68,11 +70,14 @@ export function HanCountHowToPlay() {
       {/* Instruction */}
       <QuestionPrompt>{t("selectHan")}</QuestionPrompt>
 
-      {/* Han options（出題時と同じ未選択の並び） */}
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+      {/* Han options（出題時と同じ未選択の並び。余白も回答フォームと同じ） */}
+      <div className="grid grid-cols-5 gap-2">
         {HAN_COUNT_OPTIONS.map((han) => (
-          <DemoChoiceCell key={han} className="text-sm font-semibold">
-            {hanOptionLabel(han, t)}
+          <DemoChoiceCell
+            key={han}
+            className="px-1 text-sm font-semibold whitespace-nowrap"
+          >
+            {hanCountOptionLabel(han, t)}
           </DemoChoiceCell>
         ))}
       </div>

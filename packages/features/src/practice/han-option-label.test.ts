@@ -3,7 +3,7 @@ import { YAKUMAN_HAN } from "@mahjong-scoring/core";
 
 import { hanOptionLabel } from "./han-option-label";
 
-/** テスト用の翻訳関数（ja.json の hanCountChallenge / yakuHanChallenge と同じ体裁を返す） */
+/** テスト用の翻訳関数（ja.json の yakuHanChallenge と同じ体裁を返す） */
 function t(key: string, values?: Record<string, number>): string {
   if (key === "yakuman") return "役満";
   if (key === "hanOption") return `${values?.count}翻`;

@@ -1,7 +1,9 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { numericAnswerComparison } from "@mahjong-scoring/features/practice/answer-difference";
-import { hanOptionLabel } from "@mahjong-scoring/features/practice/han-option-label";
+import {
+  hanCountAnswerComparison,
+  hanCountOptionLabel,
+} from "@mahjong-scoring/features/practice/han-count/han-options";
 import type { HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
 import { restoreScoreQuestion } from "@mahjong-scoring/features/results/score-question-result";
 
@@ -32,7 +34,7 @@ export function HanCountProblemList({
       results={results}
       translationNamespace="hanCountChallenge"
       outcome={(r) => r.outcome}
-      renderSummary={(result) => hanOptionLabel(result.correctHan, t)}
+      renderSummary={(result) => hanCountOptionLabel(result.correctHan, t)}
       renderDetail={(result) => {
         const question = restoreScoreQuestion(
           result.question,
@@ -56,12 +58,7 @@ export function HanCountProblemList({
             <AnswerComparison
               translationNamespace="hanCountChallenge"
               outcome={result.outcome}
-              {...numericAnswerComparison(
-                result.correctHan,
-                userHan,
-                (value) => hanOptionLabel(value, t),
-                (value) => t("hanOption", { count: value }),
-              )}
+              {...hanCountAnswerComparison(result.correctHan, userHan, t)}
               correctBreakdown={
                 result.question.yakuDetails.length === 0 ? undefined : (
                   <HanBreakdownTable
