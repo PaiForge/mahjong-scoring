@@ -1,5 +1,6 @@
 import { ScrollView } from "react-native";
 import { useTranslations } from "use-intl";
+import type { YakuRange } from "@mahjong-scoring/core";
 import { toAnswerOutcome } from "@mahjong-scoring/features/results/result-schemas";
 import { type YakuQuestionResult } from "@mahjong-scoring/features/practice/yaku/types";
 
@@ -30,6 +31,7 @@ import { CountdownCover } from "../../components/countdown-cover";
  * 画面の問題別一覧で行う）。
  */
 export function YakuBoard({
+  range,
   showFeedback,
   isCountingDown = false,
   isTraining = false,
@@ -37,7 +39,10 @@ export function YakuBoard({
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<YakuQuestionResult>) {
+}: RecordingPracticeBoardProps<YakuQuestionResult> & {
+  /** 出題範囲（URL のバリアントから引く） */
+  readonly range: YakuRange;
+}) {
   const t = useTranslations("yaku");
   const {
     question,
@@ -47,6 +52,7 @@ export function YakuBoard({
     handleToggleYaku,
     handleSubmit,
   } = useYakuBoard({
+    range,
     showFeedback,
     onAnswer,
     onRecordResult,

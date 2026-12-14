@@ -23,6 +23,7 @@ function renderHolding() {
       }}
     >
       <YakuBoard
+        range="all"
         showFeedback
         isTraining
         lastAnswerCorrect={false}
