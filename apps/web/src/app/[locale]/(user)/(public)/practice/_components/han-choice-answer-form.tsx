@@ -66,7 +66,9 @@ export const HanChoiceAnswerForm = memo(function HanChoiceAnswerFormComponent({
               disabled={disabled}
               borderClass={borderClass}
               bgClass={bgClass}
-              className="text-sm font-semibold"
+              // 横の余白はアプリ（paddingHorizontal: 4・1 行）と揃える。翻数即答の
+              // 5 列では「三倍満」が 16px の余白に収まらず折り返し、段の高さが割れる
+              className="px-1 text-sm font-semibold whitespace-nowrap"
             >
               {renderLabel(han, t)}
             </ChoiceButton>

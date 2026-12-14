@@ -70,10 +70,13 @@ export function HanCountHowToPlay() {
       {/* Instruction */}
       <QuestionPrompt>{t("selectHan")}</QuestionPrompt>
 
-      {/* Han options（出題時と同じ未選択の並び） */}
+      {/* Han options（出題時と同じ未選択の並び。余白も回答フォームと同じ） */}
       <div className="grid grid-cols-5 gap-2">
         {HAN_COUNT_OPTIONS.map((han) => (
-          <DemoChoiceCell key={han} className="text-sm font-semibold">
+          <DemoChoiceCell
+            key={han}
+            className="px-1 text-sm font-semibold whitespace-nowrap"
+          >
             {hanCountOptionLabel(han, t)}
           </DemoChoiceCell>
         ))}

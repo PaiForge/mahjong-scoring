@@ -46,8 +46,8 @@ export const BOARD_AREA_HEIGHT = {
   mentsuJantouFu: "h-[800px] sm:h-[816px]",
   totalFu: "h-[437px] sm:h-[469px]",
   yaku: "h-[582px] sm:h-[730px]",
-  /** 選択肢が広い画面で横に並ぶぶん、sm 以上の方が低い */
-  hanCount: "h-[407px] sm:h-[366px]",
+  /** 選択肢は幅によらず 5 列 2 段（2026-12 実測）。sm 以上は牌が大きいぶん高い */
+  hanCount: "h-[283px] sm:h-[304px]",
   /** 手牌を持たず条件だけを出すため最も低い */
   scoreTable: "h-[260px]",
   yakuHan: "h-[310px] sm:h-[248px]",
