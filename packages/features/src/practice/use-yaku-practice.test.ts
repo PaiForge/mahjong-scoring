@@ -102,3 +102,18 @@ it("別端末で最後の枠を消費した場合は前の解答を維持する"
   expect(result.current.board.isAnswered).toBe(true);
   expect(result.current.count).toBe(0);
 });
+
+it("開始の応答だけが失われても同じ問題で再消費せず、次のセットで再照会する", async () => {
+  const { source, result } = setup(3);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  source.ask.mockRejectedValueOnce(new Error("offline"));
+  await act(async () => {
+    await result.current.next();
+  });
+  expect(result.current.board.currentQuestion).toBeDefined();
+  expect(result.current.size).toBe(1);
+  act(() => result.current.board.revealAnswer());
+  await waitFor(() => expect(result.current.count).toBe(2));
+  expect(source.ask).toHaveBeenCalledTimes(1);
+  expect(source.peek).toHaveBeenCalledTimes(2);
+});

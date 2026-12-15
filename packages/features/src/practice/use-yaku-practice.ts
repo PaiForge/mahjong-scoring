@@ -95,30 +95,32 @@ export function useYakuPractice(
     setBusy(true);
     setFailed(false);
     try {
-      const outcome = await source.ask("agari-score");
-      if (outcome.kind !== "answer") {
+      // 消費が確定してから応答だけが失われた可能性がある。同じ問題で
+      // 再度消費しないよう、通常練習同様に通信障害時はこの1問を許可する。
+      // 以後の問題は解説を開いた時点で残数を確認し直してから提示する。
+      const outcome = await source
+        .ask("agari-score")
+        .catch(() => ({ kind: "unverified" as const }));
+      if (outcome.kind === "rateLimited") {
         setFailed(true);
         return;
       }
-      setQuota(outcome.answer);
-      if (!outcome.answer.allowed) return;
-      if (preparing) {
-        setSize(
-          Math.min(
-            count,
-            outcome.answer.remaining === "unlimited"
-              ? 3
-              : outcome.answer.remaining + 1,
-          ),
-        );
-        setIndex(1);
-        useStore.setState({ stats: { correct: 0, total: 0 } });
-      } else {
-        setIndex(index + 1);
-        if (outcome.answer.remaining === 0) setSize(index + 1);
-      }
+      const answer = outcome.kind === "answer" ? outcome.answer : undefined;
+      setQuota(answer);
+      if (answer && !answer.allowed) return;
+      const position = preparing ? 1 : index + 1;
+      const target = preparing ? count : size;
+      setSize(
+        !answer
+          ? position
+          : answer.remaining === "unlimited"
+            ? target
+            : Math.min(target, position + answer.remaining),
+      );
+      setIndex(position);
+      if (preparing) useStore.setState({ stats: { correct: 0, total: 0 } });
       setSeen([...seen, questionIdentity(question)]);
-      setQuestions(questions.slice(1));
+      setQuestions(answer ? questions.slice(1) : []);
       board.setQuestion(question);
     } catch {
       setFailed(true);
