@@ -45,6 +45,7 @@ import { colors } from "../lib/theme";
  */
 export function YakuCheatsheet({
   markedYakuNames,
+  practiceEntry,
   focusedYakuName,
   ads = [],
   withNakiFilter = false,
@@ -55,6 +56,7 @@ export function YakuCheatsheet({
    */
   readonly markedYakuNames?: readonly string[];
   /** 表示直後に開いて、そこまでスクロールする役名 */
+  readonly practiceEntry?: ReactNode;
   readonly focusedYakuName?: string;
   /** まとまりの間に置く広告（描画済み。並び順どおり） */
   readonly ads?: readonly ReactNode[];
@@ -131,6 +133,7 @@ export function YakuCheatsheet({
                       trailing={nakiLabel(entry)}
                     >
                       <YakuExampleList examples={YAKU_EXAMPLES[entry.name]} />
+                      {entry.name === focusedYakuName && practiceEntry}
                     </AccordionCard>
                   );
                   return isFocused ? (

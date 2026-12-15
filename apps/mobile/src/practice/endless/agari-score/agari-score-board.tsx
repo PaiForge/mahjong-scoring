@@ -1,3 +1,5 @@
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { YakuPracticeSheet } from "./yaku-practice-sheet";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -226,23 +228,30 @@ function AgariScoreBoardInner({
                       tehai={currentQuestion.tehai}
                       context={currentQuestion}
                     />
-                    <ResultDisplay
-                      question={currentQuestion}
-                      userAnswer={userAnswer}
-                      result={judgementResult}
-                      requireYaku={requireYaku}
-                      requireHanFu={requireHanFu}
-                      exactHan={exactHan}
-                      requireFuForMangan={requireFuForMangan}
-                      // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた
-                      // 入口を添える（web と同じ）
-                      notes={
-                        <AgariTehaiPatternNotes
-                          question={currentQuestion}
-                          placement="divided"
-                        />
-                      }
-                    />
+                    <YakuPracticeContext.Provider
+                      value={{
+                        Sheet: YakuPracticeSheet,
+                        origin: currentQuestion,
+                      }}
+                    >
+                      <ResultDisplay
+                        question={currentQuestion}
+                        userAnswer={userAnswer}
+                        result={judgementResult}
+                        requireYaku={requireYaku}
+                        requireHanFu={requireHanFu}
+                        exactHan={exactHan}
+                        requireFuForMangan={requireFuForMangan}
+                        // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた
+                        // 入口を添える（web と同じ）
+                        notes={
+                          <AgariTehaiPatternNotes
+                            question={currentQuestion}
+                            placement="divided"
+                          />
+                        }
+                      />
+                    </YakuPracticeContext.Provider>
                   </View>
                 </View>
               ) : (
