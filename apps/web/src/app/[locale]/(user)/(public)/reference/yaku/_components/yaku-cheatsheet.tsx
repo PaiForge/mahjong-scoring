@@ -77,6 +77,7 @@ interface YakuCheatsheetProps {
    *
    * 答え合わせで役をタップして開いたときに、その役へ直接着地させる。
    */
+  readonly practiceEntry?: ReactNode;
   readonly focusedYakuName?: string;
   /**
    * 翻数のまとまりの末尾に混ぜる広告（並び順どおり。描画済みの要素）
@@ -125,6 +126,7 @@ interface YakuCheatsheetProps {
 export function YakuCheatsheet({
   withAnchors = false,
   markedYakuNames,
+  practiceEntry,
   focusedYakuName,
   ads = [],
   withNakiFilter = false,
@@ -208,6 +210,7 @@ export function YakuCheatsheet({
                   trailing={nakiLabel(entry)}
                 >
                   <YakuExampleList examples={examples} />
+                  {entry.name === focusedYakuName && practiceEntry}
                 </AccordionCard>
               ))}
               {ad}

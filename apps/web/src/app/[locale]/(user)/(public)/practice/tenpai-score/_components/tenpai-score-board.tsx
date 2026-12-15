@@ -1,5 +1,7 @@
 "use client";
 
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { YakuPracticeSheet } from "../../agari-score/_components/yaku-practice-sheet";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
@@ -244,17 +246,19 @@ function TenpaiScoreBoardInner() {
         )}
 
         {phase === "result" && (
-          <TenpaiScoreResult
-            key={questionSeq}
-            question={currentQuestion}
-            selectedMachi={selectedMachi}
-            machiJudgement={machiJudgement}
-            cellAnswers={cellAnswers}
-            cellResults={cellResults}
-            formatAnswerLines={formatAnswerLines}
-            {...modeFlags}
-            onNext={handleNext}
-          />
+          <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet }}>
+            <TenpaiScoreResult
+              key={questionSeq}
+              question={currentQuestion}
+              selectedMachi={selectedMachi}
+              machiJudgement={machiJudgement}
+              cellAnswers={cellAnswers}
+              cellResults={cellResults}
+              formatAnswerLines={formatAnswerLines}
+              {...modeFlags}
+              onNext={handleNext}
+            />
+          </YakuPracticeContext.Provider>
         )}
 
         {(gate?.kind === "open" || showAnswerTime) && (

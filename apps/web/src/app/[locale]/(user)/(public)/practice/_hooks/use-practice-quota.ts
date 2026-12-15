@@ -66,7 +66,7 @@ export function _resetPracticeQuota(): void {
  * （オフライン・一時障害）ときは確かめられなかった扱いで、ゲートが出題だけ
  * 許可する（fail-open。設計は `createPracticeQuotaGate`）。
  */
-const source: PracticeQuotaSource = {
+export const source: PracticeQuotaSource = {
   async ask(menu) {
     const result = await beginPracticeQuestion(menu);
     if (!("error" in result)) return { kind: "answer", answer: result };
@@ -104,4 +104,9 @@ export function usePracticeQuota(
   generate: () => void,
 ): PracticeQuotaControl {
   return usePracticeQuotaControl(gates, menu, source, generate);
+}
+
+/** 子の出題後は親の解答を残したまま表示用の残数だけを取り直す。 */
+export function refreshAgariQuota() {
+  return gates.refresh("agari-score", () => source.peek("agari-score"));
 }

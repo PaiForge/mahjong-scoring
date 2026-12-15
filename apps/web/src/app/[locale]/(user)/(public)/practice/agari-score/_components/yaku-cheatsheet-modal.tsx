@@ -1,5 +1,7 @@
 "use client";
 
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { useContext, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { YakuCheatsheet } from "@/app/[locale]/(user)/(public)/reference/yaku/_components/yaku-cheatsheet";
 import { ReferenceModal } from "@/app/[locale]/(user)/_components/reference-modal";
@@ -29,12 +31,28 @@ export function YakuCheatsheetModal({
 }: YakuCheatsheetModalProps) {
   const tYaku = useTranslations("reference.yaku");
 
+  const practice = useContext(YakuPracticeContext);
+  const reference = (entry?: ReactNode) => (
+    <YakuCheatsheet
+      practiceEntry={entry}
+      markedYakuNames={markedYakuNames}
+      focusedYakuName={focusedYakuName}
+    />
+  );
   return (
     <ReferenceModal isOpen={isOpen} onClose={onClose} title={tYaku("title")}>
-      <YakuCheatsheet
-        markedYakuNames={markedYakuNames}
-        focusedYakuName={focusedYakuName}
-      />
+      {isOpen &&
+        (practice && focusedYakuName ? (
+          <practice.Sheet
+            key={focusedYakuName}
+            name={focusedYakuName}
+            close={onClose}
+          >
+            {reference}
+          </practice.Sheet>
+        ) : (
+          reference()
+        ))}
     </ReferenceModal>
   );
 }
