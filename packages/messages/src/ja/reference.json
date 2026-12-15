@@ -8,6 +8,20 @@
     "description": "親・子のロン／ツモ点数を符×翻の一覧で確認できます"
   },
   "yaku": {
+    "practice": {
+      "title": "{name}で点数計算",
+      "start": "{count}問練習する",
+      "more": "さらに{count}問",
+      "remaining": "和了形の無料枠は今日あと{count}問。出題ごとに1問使います。",
+      "exhausted": "今日の和了形の無料枠を使い切りました。",
+      "next": "次の問題へ",
+      "reveal": "わからない",
+      "back": "元の解答に戻る",
+      "result": "{total}問中{correct}問正解",
+      "retry": "取得できませんでした。再試行",
+      "plan": "Proプランを見る",
+      "login": "ログインする"
+    },
     "title": "役一覧",
     "description": "各役の翻数（門前・食い下がり）と手牌の例をまとめた早見表です",
     "hanUnit": "{count}翻",

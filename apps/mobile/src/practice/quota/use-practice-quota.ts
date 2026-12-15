@@ -258,3 +258,10 @@ export function usePracticeQuota(
 
   return control;
 }
+
+/** 子の出題後は親の解答を残したまま表示用の残数だけを取り直す。 */
+export function refreshAgariQuota() {
+  return gates.refresh("agari-score", () =>
+    practiceQuotaSource.peek("agari-score"),
+  );
+}

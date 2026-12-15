@@ -1,3 +1,5 @@
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { YakuPracticeSheet } from "../agari-score/yaku-practice-sheet";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -232,16 +234,18 @@ function TenpaiScoreBoardInner({
         )}
 
         {phase === "result" && (
-          <TenpaiScoreResult
-            key={questionSeq}
-            question={currentQuestion}
-            selectedMachi={selectedMachi}
-            machiJudgement={machiJudgement}
-            cellAnswers={cellAnswers}
-            cellResults={cellResults}
-            formatAnswerLines={formatAnswerLines}
-            {...modeFlags}
-          />
+          <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet }}>
+            <TenpaiScoreResult
+              key={questionSeq}
+              question={currentQuestion}
+              selectedMachi={selectedMachi}
+              machiJudgement={machiJudgement}
+              cellAnswers={cellAnswers}
+              cellResults={cellResults}
+              formatAnswerLines={formatAnswerLines}
+              {...modeFlags}
+            />
+          </YakuPracticeContext.Provider>
         )}
       </SessionPanes>
     );
