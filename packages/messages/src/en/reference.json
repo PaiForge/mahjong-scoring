@@ -13,7 +13,7 @@
       "start": "Practice ({count})",
       "more": "Practice more ({count})",
       "remaining": "Winning hand practice remaining today: {count}. Each question uses one attempt.",
-      "exhausted": "You’ve used all your free winning hand questions today.",
+      "exhausted": "You have used all your free winning hand questions today.",
       "next": "Next question",
       "reveal": "Show answer",
       "back": "Back to original answer",

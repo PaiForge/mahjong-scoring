@@ -24,9 +24,9 @@ import { ResultDisplay } from "./result-display";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 
 function Heading({ title }: { readonly title: string }) {
-  const anchor = useFocusAnchor("start");
+  const { ref, onLayout } = useFocusAnchor("start");
   return (
-    <View ref={anchor.ref} onLayout={anchor.onLayout}>
+    <View ref={ref} onLayout={onLayout} collapsable={false}>
       <Text
         accessibilityRole="header"
         style={{

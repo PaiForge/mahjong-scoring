@@ -5,7 +5,6 @@ import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import {
   agariInput,
   suuankouTankiAgariPayload,
-  tripleYakumanAgariPayload,
 } from "../problem-facets/test-fixtures";
 import { useYakuPractice } from "./use-yaku-practice";
 
@@ -31,7 +30,9 @@ function setup(left: number) {
     vi.fn(async () =>
       Response.json([
         agariInput(suuankouTankiAgariPayload()),
-        agariInput(tripleYakumanAgariPayload()),
+        ...[1, 2].map((tile) =>
+          agariInput({ ...suuankouTankiAgariPayload(), doraMarkers: [tile] }),
+        ),
       ]),
     ),
   );
@@ -66,4 +67,38 @@ it("残り0問なら候補も取得しない", async () => {
   await waitFor(() => expect(result.current.quota?.allowed).toBe(false));
   expect(fetch).not.toHaveBeenCalled();
   expect(source.ask).not.toHaveBeenCalled();
+});
+
+it("3問を順に開示し、完了後の候補照会では消費も再出題もしない", async () => {
+  const { result, source } = setup(5);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  for (let i = 1; i <= 3; i++) {
+    await act(async () => {
+      await result.current.next();
+    });
+    expect(result.current.index).toBe(i);
+    expect(result.current.board.isAnswered).toBe(false);
+    expect(source.ask).toHaveBeenCalledTimes(i);
+    act(() => result.current.board.revealAnswer());
+  }
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  expect(result.current.complete).toBe(true);
+  expect(result.current.count).toBe(0);
+  expect(source.ask).toHaveBeenCalledTimes(3);
+});
+it("別端末で最後の枠を消費した場合は前の解答を維持する", async () => {
+  const { result, source } = setup(2);
+  await waitFor(() => expect(result.current.count).toBe(2));
+  await act(async () => {
+    await result.current.next();
+  });
+  act(() => result.current.board.revealAnswer());
+  const previous = result.current.board.currentQuestion;
+  await source.ask();
+  await act(async () => {
+    await result.current.next();
+  });
+  expect(result.current.board.currentQuestion).toBe(previous);
+  expect(result.current.board.isAnswered).toBe(true);
+  expect(result.current.count).toBe(0);
 });
