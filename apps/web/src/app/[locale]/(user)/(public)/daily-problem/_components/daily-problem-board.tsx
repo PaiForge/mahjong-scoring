@@ -29,7 +29,6 @@ import {
   JapaneseOnlyMark,
   LocaleNavLink,
 } from "@/app/[locale]/(user)/_components/locale-nav-link";
-import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { APP_BUILD_ID } from "@/app/_lib/app-version";
@@ -57,11 +56,11 @@ import { ScorePracticeAnswerForm } from "@/app/[locale]/(user)/(public)/practice
 import { ScoreAnswerFormSkeleton } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board-skeleton";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
 import { ProblemReportButton } from "@/app/[locale]/(user)/(public)/practice/_components/problem-report-button";
-import { AnswerSettingsButton } from "@/app/[locale]/(user)/(public)/practice/_components/answer-settings-button";
 import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 
 import { recordDailyProblemAnswerAction } from "../_actions/record-daily-problem-answer";
+import { useDailyProblemAnswerSettings } from "./daily-problem-answer-settings";
 
 /**
  * 1 回の解答。「わからない」で正解を開示したときはどちらも undefined
@@ -73,8 +72,6 @@ interface DailyProblemAttempt {
 }
 
 interface DailyProblemBoardProps {
-  /** ページの見出し。回答する項目の切り替えを右に添えるため、盤面が描く */
-  readonly title: string;
   readonly userId?: string;
   /** 今日（JST）の問題の盤面。閲覧者のルール設定で問題に組み立てる */
   readonly payload: AgariProblemPayload;
@@ -124,7 +121,8 @@ interface DailyProblemBoardProps {
  *
  * @design 回答する項目は解答前だけ見出しの右から切り替えられる
  * 和了形の点数計算の play と同じ `AnswerSettingsButton` を見出しの右に置き、同じ
- * 設定ストアへ書く（設定画面へ行って戻らずに済む）。切り替えはその問題から効き、
+ * 設定ストアへ書く（設定画面へ行って戻らずに済む）。見出しはページが描き、出すか
+ * どうかだけを盤面が知らせる（`DailyProblemAnswerSettingsProvider`）。切り替えはその問題から効き、
  * 回答欄は `answerModeKey` を key にして作り直す（入力はやり直し）。記録されるのは
  * 最初の解答とそのときの答え方なので、解答前の切り替えは設定画面で変えてから
  * 開くのと同じで、記録の抜け道にならない。練習と違って答え合わせ中はボタンを
@@ -143,7 +141,6 @@ interface DailyProblemBoardProps {
  * ので、練習の中身が見えるカードにする。
  */
 export function DailyProblemBoard({
-  title,
   payload,
   userId,
   day,
@@ -231,6 +228,9 @@ export function DailyProblemBoard({
 
   const question = built.isOk() ? built.value : undefined;
 
+  // 見出しの右の切り替えは、出題できていて答え合わせの前だけ出す
+  useDailyProblemAnswerSettings(question !== undefined && !isAnswered);
+
   // サーバーへ送る詳細は、解答した瞬間の解答と端末の条件から 1 回だけ組み立てる
   // （再送でも作り直さない。理由は useAnswerRecord の TSDoc）
   const detailOf = useCallback(
@@ -289,29 +289,14 @@ export function DailyProblemBoard({
 
   if (question === undefined) {
     return (
-      <>
-        <PageTitle>{title}</PageTitle>
-        <p className="text-sm leading-relaxed text-surface-500">
-          {t("board.unsupported")}
-        </p>
-      </>
+      <p className="text-sm leading-relaxed text-surface-500">
+        {t("board.unsupported")}
+      </p>
     );
   }
 
   return (
     <>
-      <PageTitle
-        action={
-          isAnswered ? undefined : (
-            <AnswerSettingsButton
-              settingsStore={useAgariScoreSettingsStore}
-              isLocked={false}
-            />
-          )
-        }
-      >
-        {title}
-      </PageTitle>
       <div className="space-y-4 sm:space-y-6 md:space-y-8">
         {userId === undefined && (
           <p className="text-sm text-surface-500">{t("board.anonymous")}</p>
