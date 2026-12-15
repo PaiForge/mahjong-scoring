@@ -88,6 +88,7 @@ export function checkIpRateLimit(
 
 /** 各アクションのレートリミット設定 */
 export const IP_RATE_LIMITS = {
+  yakuPractice: { maxRequests: 60, windowMs: 60_000 },
   signIn: { maxRequests: 10, windowMs: 300_000 },
   signUp: { maxRequests: 5, windowMs: 300_000 },
   // メールでの登録の、アドレス単位の回数（`enforceEmailRateLimit`）。登録のたびに
