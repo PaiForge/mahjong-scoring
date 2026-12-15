@@ -8,6 +8,20 @@
     "description": "Look up dealer and non-dealer ron and tsumo scores in a fu × han table."
   },
   "yaku": {
+    "practice": {
+      "title": "Scoring practice · {name}",
+      "start": "Practice ({count})",
+      "more": "Practice more ({count})",
+      "remaining": "Winning hand practice remaining today: {count}. Each question uses one attempt.",
+      "exhausted": "You’ve used all your free winning hand questions today.",
+      "next": "Next question",
+      "reveal": "Show answer",
+      "back": "Back to original answer",
+      "result": "{correct} of {total} correct",
+      "retry": "Unable to load. Try again",
+      "plan": "View Pro plan",
+      "login": "Sign in"
+    },
     "title": "Yaku List",
     "description": "A quick reference of each yaku's han (closed, and reduced when open) with example hands.",
     "hanUnit": "{count} han",
