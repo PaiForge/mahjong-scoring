@@ -49,6 +49,10 @@ import { PRACTICE_PATH } from "@mahjong-scoring/features/routes";
 
 import { AgariScorePracticeBanner } from "@/app/[locale]/(user)/(public)/practice/_components/practical-practice-banners";
 
+import {
+  DailyProblemAnswerSettings,
+  DailyProblemAnswerSettingsProvider,
+} from "./_components/daily-problem-answer-settings";
 import { DailyProblemBoard } from "./_components/daily-problem-board";
 
 export async function generateMetadata({
@@ -127,22 +131,29 @@ export default async function DailyProblemPage({
     : undefined;
 
   return (
-    // 練習の play 画面・体験ページと同じく、スクロール先をカード領域（盤面）に置く
-    <ContentContainer
-      id={PRACTICE_SCROLL_ANCHOR_ID}
-      fillViewport
-      breadcrumb={[{ label: t("title") }]}
+    // 見出しは ContentContainer の直下に置き、カードの外（タイトル帯）へ引き上げさせる。
+    // 右の切り替えは盤面の状態を Provider 越しに受ける（盤面と一緒に key で作り直す）
+    <DailyProblemAnswerSettingsProvider
+      key={`${user?.id ?? "anonymous"}:${problem.day}`}
     >
-      <DailyProblemBoard
-        key={`${user?.id ?? "anonymous"}:${problem.day}`}
-        title={t("title")}
-        userId={user?.id}
-        payload={problem.payload}
-        day={problem.day}
-        initialAnswer={initialAnswer}
-        practiceCard={<AgariScorePracticeBanner planLink="whenExhausted" />}
-        homeTarget={resolveNavTargetFor("/", locale)}
-      />
-    </ContentContainer>
+      {/* 練習の play 画面・体験ページと同じく、スクロール先をカード領域（盤面）に置く */}
+      <ContentContainer
+        id={PRACTICE_SCROLL_ANCHOR_ID}
+        fillViewport
+        breadcrumb={[{ label: t("title") }]}
+      >
+        <PageTitle action={<DailyProblemAnswerSettings />}>
+          {t("title")}
+        </PageTitle>
+        <DailyProblemBoard
+          userId={user?.id}
+          payload={problem.payload}
+          day={problem.day}
+          initialAnswer={initialAnswer}
+          practiceCard={<AgariScorePracticeBanner planLink="whenExhausted" />}
+          homeTarget={resolveNavTargetFor("/", locale)}
+        />
+      </ContentContainer>
+    </DailyProblemAnswerSettingsProvider>
   );
 }

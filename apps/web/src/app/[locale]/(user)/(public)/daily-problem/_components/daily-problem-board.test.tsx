@@ -36,26 +36,36 @@ vi.mock(
 );
 
 const { DailyProblemBoard } = await import("./daily-problem-board");
+const { DailyProblemAnswerSettings, DailyProblemAnswerSettingsProvider } =
+  await import("./daily-problem-answer-settings");
+const { PageTitle } =
+  await import("@/app/[locale]/(user)/_components/page-title");
 
 const DAY = "2026-11-17";
 
 const TARGETS = {
-  title: "title",
   practiceCard: <div data-testid="practice-card" />,
   homeTarget: { href: "/", crossLocale: false },
 } as const;
 
-async function show(initialAnswer?: { readonly isCorrect: boolean }) {
-  const view = render(
-    <DailyProblemBoard
-      userId="alice"
-      key={DAY}
-      payload={eligibleAgariPayload()}
-      day={DAY}
-      initialAnswer={initialAnswer}
-      {...TARGETS}
-    />,
+/** ページと同じく、見出し（右に回答する項目の切り替え）と盤面を Provider で包む */
+function page(day: string, initialAnswer?: { readonly isCorrect: boolean }) {
+  return (
+    <DailyProblemAnswerSettingsProvider key={day}>
+      <PageTitle action={<DailyProblemAnswerSettings />}>title</PageTitle>
+      <DailyProblemBoard
+        userId="alice"
+        payload={eligibleAgariPayload()}
+        day={day}
+        initialAnswer={initialAnswer}
+        {...TARGETS}
+      />
+    </DailyProblemAnswerSettingsProvider>
   );
+}
+
+async function show(initialAnswer?: { readonly isCorrect: boolean }) {
+  const view = render(page(DAY, initialAnswer));
   await screen.findByRole("button", { name: "revealButton" });
   return view;
 }
@@ -87,15 +97,7 @@ describe("DailyProblemBoard", () => {
     const view = await show();
     fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
     await waitFor(() => expect(mockRecord).toHaveBeenCalledTimes(1));
-    view.rerender(
-      <DailyProblemBoard
-        key="2026-11-18"
-        day="2026-11-18"
-        userId="alice"
-        payload={eligibleAgariPayload()}
-        {...TARGETS}
-      />,
-    );
+    view.rerender(page("2026-11-18"));
     await screen.findByRole("button", { name: "revealButton" });
     expect(screen.queryByText("more.title")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
