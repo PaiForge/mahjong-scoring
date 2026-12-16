@@ -25,6 +25,7 @@ import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SessionColumn } from "../../../components/session-panes";
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { EndlessNextButton } from "../endless-next-button";
+import { JudgementMark } from "../../components/judgement-mark";
 import { ScoreCounter } from "../../components/score-counter";
 import { useJudgementHaptics } from "../../../hooks/use-judgement-haptics";
 
@@ -88,7 +89,12 @@ function Controls({
     </View>
   ) : count > 0 ? (
     <View style={{ gap: 8 }}>
-      <Button loading={busy} disabled={busy} onPress={next}>
+      <Button
+        variant={complete ? "secondary" : "primary"}
+        loading={busy}
+        disabled={busy}
+        onPress={next}
+      >
         {complete
           ? t("more", { count })
           : index
@@ -134,6 +140,7 @@ export function YakuPracticeBoard({
     judgementResult,
   } = board;
 
+  const score = useTranslations("agariScore");
   const ref = useRef<ScreenHandle>(null);
   useJudgementHaptics(stats.correct, stats.total - stats.correct);
   useEffect(() => {
@@ -170,31 +177,68 @@ export function YakuPracticeBoard({
       />
       <SessionColumn gap={24}>
         {complete && (
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontWeight: "700",
-              textAlign: "center",
-              color: colors.surface900,
-            }}
-          >
-            {t("result", { total: size, correct: stats.correct })}
-          </Text>
+          <View style={{ gap: 12 }}>
+            <Text
+              accessibilityRole="header"
+              style={{
+                fontWeight: "700",
+                textAlign: "center",
+                color: colors.surface900,
+              }}
+            >
+              {t("result", { total: size, correct: stats.correct })}
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                gap: 12,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {session.verdicts.map((correct, i) =>
+                correct === undefined ? (
+                  <Text
+                    key={i}
+                    accessibilityLabel={t("reveal")}
+                    style={{
+                      color: colors.surface500,
+                      textAlign: "center",
+                      width: 32,
+                    }}
+                  >
+                    —
+                  </Text>
+                ) : (
+                  <JudgementMark
+                    key={i}
+                    variant="badge"
+                    verdict={correct ? "correct" : "incorrect"}
+                    accessibilityLabel={score(
+                      correct ? "board.correctLabel" : "board.incorrectLabel",
+                    )}
+                  />
+                ),
+              )}
+            </View>
+          </View>
         )}
         {isAnswered && !showNext && (
           <Controls session={session} next={session.next} close={close} />
         )}
-        <ScoreCounter
-          correct={stats.correct}
-          incorrect={stats.total - stats.correct}
-        />
         {!complete && (
-          <EndlessFooterActions
-            onExit={close}
-            onReveal={board.revealAnswer}
-            answered={isAnswered}
-            revealDisabled={false}
-          />
+          <>
+            <ScoreCounter
+              correct={stats.correct}
+              incorrect={stats.total - stats.correct}
+            />
+            <EndlessFooterActions
+              onExit={close}
+              onReveal={board.revealAnswer}
+              answered={isAnswered}
+              revealDisabled={false}
+            />
+          </>
         )}
       </SessionColumn>
     </Screen>

@@ -31,6 +31,7 @@ import {
   PracticeFooterAction,
   PracticeFooterActions,
 } from "../../_components/practice-footer-actions";
+import { JudgementMark } from "../../_components/judgement-mark";
 import { ScoreCounter } from "../../_components/score-counter";
 
 const LaunchContext = createContext<
@@ -130,7 +131,13 @@ function Controls({
     </div>
   ) : count > 0 ? (
     <div className="space-y-2 text-center text-sm">
-      <Button fullWidth size="lg" disabled={busy} onClick={next}>
+      <Button
+        fullWidth
+        size="lg"
+        variant={complete ? "secondary" : "primary"}
+        disabled={busy}
+        onClick={next}
+      >
         {complete
           ? t("more", { count })
           : index
@@ -200,6 +207,30 @@ function YakuPracticeBoard({
             {complete && (
               <div role="status" className="space-y-3 text-center font-bold">
                 <p>{t("result", { total: size, correct: stats.correct })}</p>
+                <ol className="flex items-center justify-center gap-3">
+                  {session.verdicts.map((correct, i) => (
+                    <li key={i}>
+                      {correct === undefined ? (
+                        <span
+                          aria-label={t("reveal")}
+                          className="flex size-8 items-center justify-center rounded-full bg-surface-100 text-surface-500"
+                        >
+                          —
+                        </span>
+                      ) : (
+                        <JudgementMark
+                          variant="badge"
+                          verdict={correct ? "correct" : "incorrect"}
+                          label={score(
+                            correct
+                              ? "board.correctLabel"
+                              : "board.incorrectLabel",
+                          )}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ol>
                 <Button fullWidth size="lg" onClick={close}>
                   {t("back")}
                 </Button>
@@ -207,25 +238,27 @@ function YakuPracticeBoard({
             )}
             <Controls session={session} next={session.next} />
           </AgariQuestionPanel>
-          <ScoreCounter
-            correct={stats.correct}
-            incorrect={stats.total - stats.correct}
-            correctLabel={score("board.correctLabel")}
-            incorrectLabel={score("board.incorrectLabel")}
-          />
-          <PracticeFooterActions>
-            <PracticeFooterAction
-              disabled={isAnswered}
-              onClick={board.revealAnswer}
-            >
-              {t("reveal")}
-            </PracticeFooterAction>
-            {!complete && (
-              <PracticeFooterAction onClick={close}>
-                {t("back")}
-              </PracticeFooterAction>
-            )}
-          </PracticeFooterActions>
+          {!complete && (
+            <>
+              <ScoreCounter
+                correct={stats.correct}
+                incorrect={stats.total - stats.correct}
+                correctLabel={score("board.correctLabel")}
+                incorrectLabel={score("board.incorrectLabel")}
+              />
+              <PracticeFooterActions>
+                <PracticeFooterAction
+                  disabled={isAnswered}
+                  onClick={board.revealAnswer}
+                >
+                  {t("reveal")}
+                </PracticeFooterAction>
+                <PracticeFooterAction onClick={close}>
+                  {t("back")}
+                </PracticeFooterAction>
+              </PracticeFooterActions>
+            </>
+          )}
         </div>
       </ContentContainer>
     </div>

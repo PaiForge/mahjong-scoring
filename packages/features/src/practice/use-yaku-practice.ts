@@ -77,6 +77,11 @@ export function useYakuPractice(
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const lock = useRef(false);
+  // 次の問題の許可が取れた時だけ直前の判定を確定する。開示は誤答と区別する。
+  const [previous, setPrevious] = useState<(boolean | undefined)[]>([]);
+  const verdicts = board.isAnswered
+    ? [...previous, board.judgementResult?.isCorrect]
+    : previous;
   const complete = index > 0 && index === size && board.isAnswered;
   const preparing = index === 0 || complete;
   useEffect(() => {
@@ -136,6 +141,7 @@ export function useYakuPractice(
       const remaining = answer ? questions.slice(1) : [];
       setSize(nextSize);
       setIndex(position);
+      setPrevious(preparing ? [] : verdicts);
       if (preparing) useStore.setState({ stats: { correct: 0, total: 0 } });
       setSeen(nextSeen);
       setQuestions(remaining);
@@ -164,6 +170,7 @@ export function useYakuPractice(
     index,
     size,
     complete,
+    verdicts,
     quota,
     busy,
     failed,
