@@ -41,7 +41,17 @@ it("早見表から最終の1問を開き、残り0でも解説と戻る操作�
   );
   const close = vi.fn();
   render(
-    <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet }}>
+    <YakuPracticeContext.Provider
+      value={{
+        Sheet: YakuPracticeSheet,
+        mode: {
+          requireYaku: true,
+          requireHanFu: true,
+          exactHan: true,
+          requireFuForMangan: true,
+        },
+      }}
+    >
       <YakuCheatsheetModal
         isOpen
         onClose={close}

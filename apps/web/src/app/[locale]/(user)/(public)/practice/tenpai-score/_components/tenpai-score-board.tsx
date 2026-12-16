@@ -246,7 +246,9 @@ function TenpaiScoreBoardInner() {
         )}
 
         {phase === "result" && (
-          <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet }}>
+          <YakuPracticeContext.Provider
+            value={{ Sheet: YakuPracticeSheet, mode: modeFlags }}
+          >
             <TenpaiScoreResult
               key={questionSeq}
               question={currentQuestion}

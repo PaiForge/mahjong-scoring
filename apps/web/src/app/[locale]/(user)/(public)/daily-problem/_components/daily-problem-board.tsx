@@ -52,6 +52,8 @@ import {
 } from "@/app/[locale]/(user)/(public)/practice/_lib/scroll-anchor";
 import { QuestionDisplay } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/question-display";
 import { ResultDisplay } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/result-display";
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { YakuPracticeSheet } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/yaku-practice-sheet";
 import { ScorePracticeAnswerForm } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/score-practice-answer-form";
 import { ScoreAnswerFormSkeleton } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board-skeleton";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
@@ -345,18 +347,26 @@ export function DailyProblemBoard({
         {isAnswered ? (
           <div className="space-y-4">
             <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-            <ResultDisplay
-              question={question}
-              userAnswer={attempt.userAnswer}
-              result={attempt.result}
-              requireYaku={requireYaku}
-              requireHanFu={requireHanFu}
-              exactHan={exactHan}
-              requireFuForMangan={requireFuForMangan}
-              // 間違えやすい形に当たる問題だけ、答え合わせの面の末尾に閉じた入口を
-              // 添える（和了形の点数計算と同じ）
-              notes={<AgariTehaiPatternNotes question={question} flush />}
-            />
+            <YakuPracticeContext.Provider
+              value={{
+                Sheet: YakuPracticeSheet,
+                origin: question,
+                mode: answerMode,
+              }}
+            >
+              <ResultDisplay
+                question={question}
+                userAnswer={attempt.userAnswer}
+                result={attempt.result}
+                requireYaku={requireYaku}
+                requireHanFu={requireHanFu}
+                exactHan={exactHan}
+                requireFuForMangan={requireFuForMangan}
+                // 間違えやすい形に当たる問題だけ、答え合わせの面の末尾に閉じた入口を
+                // 添える（和了形の点数計算と同じ）
+                notes={<AgariTehaiPatternNotes question={question} flush />}
+              />
+            </YakuPracticeContext.Provider>
           </div>
         ) : (
           <div className="space-y-4">

@@ -29,14 +29,15 @@ export function YakuPracticeSheet({
   const title = t("title", {
     name: yakuLabel(name, useTranslations("yakuNames")),
   });
-  const origin = useContext(YakuPracticeContext)?.origin;
+  const practice = useContext(YakuPracticeContext)!;
   const session = useYakuPractice(
     name,
-    origin,
+    practice.origin,
     "",
     useRuleSettingsStore.getState,
     source,
     refreshAgariQuota,
+    practice.mode,
   );
   const {
     board,

@@ -323,7 +323,11 @@ function AgariScoreBoardInner() {
                 context={currentQuestion}
               />
               <YakuPracticeContext.Provider
-                value={{ Sheet: YakuPracticeSheet, origin: currentQuestion }}
+                value={{
+                  Sheet: YakuPracticeSheet,
+                  mode,
+                  origin: currentQuestion,
+                }}
               >
                 <ResultDisplay
                   question={currentQuestion}
