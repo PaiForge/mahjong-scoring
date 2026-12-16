@@ -20,12 +20,14 @@ import { SIGN_UP_EMAIL_REDIRECT_TO } from "../_lib/email-redirect";
  * サインアップの失敗理由
  *
  * パスワード起因の失敗は `password:<キー>` 形式で返し、クライアント側の
- * {@link parsePasswordActionError} が翻訳キーに戻す。
+ * {@link parsePasswordActionError} が翻訳キーに戻す。`serviceUnavailable` は
+ * 認証サーバーが答えられなかった失敗（`registerEmailAccount` が分ける）。
  */
 export type SignUpError =
   | RateLimitErrorCode
   | `password:${PasswordValidationErrorKey}`
-  | "signUpFailed";
+  | "signUpFailed"
+  | "serviceUnavailable";
 
 export type SignUpResult = ActionResult<SignUpError>;
 

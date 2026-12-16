@@ -1,15 +1,22 @@
 "use server";
 
 import type { ActionResult } from "@/lib/action-types";
-import { isAuthEmailRateLimited } from "@/lib/auth-service-failure";
+import { classifyAuthFailure } from "@/lib/auth-service-failure";
+import { logExternalError } from "@/lib/log-error";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { createClient } from "@/lib/supabase/server";
 
 import { SIGN_UP_EMAIL_REDIRECT_TO } from "../../_lib/email-redirect";
 
-/** 確認メール再送の失敗理由 */
-export type ResendEmailError = RateLimitErrorCode | "resendFailed";
+/**
+ * 確認メール再送の失敗理由
+ *
+ * `serviceUnavailable` は認証サーバーが答えられなかった失敗
+ * （`classifyAuthFailure`）。
+ */
+export type ResendEmailError =
+  RateLimitErrorCode | "resendFailed" | "serviceUnavailable";
 
 export type ResendEmailResult = ActionResult<ResendEmailError>;
 
@@ -33,12 +40,19 @@ export async function resendEmail(email: string): Promise<ResendEmailResult> {
   });
 
   if (error) {
-    // GoTrue の送信頻度制限（max_frequency / 1時間あたり送信上限）に当たった場合は
-    // 「失敗」ではなく「しばらく待って」と案内する。
-    if (isAuthEmailRateLimited(error)) {
-      return { error: "rateLimited" };
+    switch (classifyAuthFailure(error)) {
+      case "rateLimited":
+        return { error: "rateLimited" };
+      case "serviceUnavailable":
+        logExternalError(
+          "resendEmail",
+          "the auth server could not answer",
+          error,
+        );
+        return { error: "serviceUnavailable" };
+      case "rejected":
+        return { error: "resendFailed" };
     }
-    return { error: "resendFailed" };
   }
 
   return { success: true };

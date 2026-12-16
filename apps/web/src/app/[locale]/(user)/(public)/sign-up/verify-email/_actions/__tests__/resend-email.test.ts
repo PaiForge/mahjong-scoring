@@ -6,6 +6,7 @@ const { mockResend, mockRegisterEmailAccount } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
+vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { resend: mockResend },
@@ -16,6 +17,7 @@ vi.mock("@/lib/users/email-sign-up", () => ({
   registerEmailAccount: mockRegisterEmailAccount,
 }));
 
+import { logExternalError } from "@/lib/log-error";
 import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
 
 import { signUp } from "../../../_actions/sign-up";
@@ -49,8 +51,16 @@ describe("resendEmail", () => {
     });
   });
 
-  it("それ以外の失敗は resendFailed を返す", async () => {
+  it("認証サーバーが答えられなかったら serviceUnavailable を返し記録する", async () => {
     mockResend.mockResolvedValue({ error: { status: 500 } });
+    expect(await resendEmail("a@example.com")).toEqual({
+      error: "serviceUnavailable",
+    });
+    expect(logExternalError).toHaveBeenCalledOnce();
+  });
+
+  it("それ以外の失敗は resendFailed を返す", async () => {
+    mockResend.mockResolvedValue({ error: { status: 422 } });
     expect(await resendEmail("a@example.com")).toEqual({
       error: "resendFailed",
     });

@@ -15,6 +15,7 @@ import { Button } from "@/app/[locale]/(user)/_components/button";
  */
 export function ResendEmailButton({ email }: { readonly email: string }) {
   const t = useTranslations("verifyEmail");
+  const tCommon = useTranslations("common");
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState("");
   const { cooldown, start: startCooldown } = useResendCooldown();
@@ -27,7 +28,12 @@ export function ResendEmailButton({ email }: { readonly email: string }) {
       const result = await resendEmail(email);
 
       if ("error" in result) {
-        setMessage(t(resendEmailMessageKey(result.error)));
+        setMessage(
+          // 認証サーバーが答えられなかった。文言は全アクション共通
+          result.error === "serviceUnavailable"
+            ? tCommon("serviceUnavailable")
+            : t(resendEmailMessageKey(result.error)),
+        );
       } else {
         setMessage(t("resendSuccess"));
         startCooldown();

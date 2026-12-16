@@ -17,7 +17,11 @@ import { registerEmailAccount } from "../users/email-sign-up";
 
 import { limitPublicMobileRequest } from "./public-rate-limit";
 import { parseMobileBody } from "./request";
-import { mobileJson, mobileRateLimited } from "./response";
+import {
+  mobileJson,
+  mobileRateLimited,
+  mobileServerErrorLogged,
+} from "./response";
 
 /** 1 項目の長さの上限。メールアドレスは RFC の上限（254）を収める */
 const FIELD_MAX_LENGTH = 320;
@@ -47,7 +51,9 @@ function signUpFailure(error: MobileSignUpErrorCode): NextResponse {
  * web の登録と同じ検査（IP の回数・パスワードの規則）を掛けてから、同じ本体
  * （`registerEmailAccount`）を通す。同じアドレスの未確認の登録は作り直され、
  * アドレス単位の回数の上限もここで数える。通れば 200 `{ success: true }`、
- * 規則に合わない・登録できないときは 422、回数の上限は 429 `rateLimited`。
+ * 規則に合わない・登録できないときは 422、回数の上限は 429 `rateLimited`、
+ * 認証サーバーが答えられなかったときは 500 `serverError`（送り直してよい。
+ * 記録は `registerEmailAccount` が残す）。
  *
  * 登録元（`mobile`）をユーザーのメタデータに入れるので、確認メールには
  * アプリで入力する確認コードが載る（`scripts/email-templates/contents.ts`）。
@@ -84,5 +90,6 @@ export async function handleMobileSignUp(
   });
   if (result.ok) return mobileJson({ success: true });
   if (result.error === "rateLimited") return mobileRateLimited();
+  if (result.error === "serviceUnavailable") return mobileServerErrorLogged();
   return signUpFailure(result.error);
 }

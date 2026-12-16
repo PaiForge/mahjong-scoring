@@ -54,16 +54,37 @@ export class AuthServiceUnavailableError extends Error {
 }
 
 /**
- * 認証メールの送信頻度制限（GoTrue の max_frequency / 1 時間あたりの送信上限）に当たった失敗か
- * メール送信回数制限判定
+ * 認証サーバーの失敗の分類（{@link classifyAuthFailure}）
  *
- * 確認メールの再送・メールアドレスの変更・パスワード設定のメールは、この制限に
- * 当たると「失敗」ではなく「しばらく待って」と案内する。HTTP の 429 か、
- * エラーコード `over_email_send_rate_limit` のどちらかで返る。
+ * - `rateLimited` — 回数制限に当たった。「失敗」ではなく「しばらく待って」と案内する
+ * - `serviceUnavailable` — 認証サーバーが答えられなかった（{@link isAuthServiceFailure}）。
+ *   入力の誤りと言わず、共通の「時間をおいて」の文言を出し、ログに残す
+ * - `rejected` — 認証サーバーが入力を受け付けなかった。操作ごとの失敗に写す
  */
-export function isAuthEmailRateLimited(error: {
+export type AuthFailureKind = "rateLimited" | "serviceUnavailable" | "rejected";
+
+/**
+ * 認証の Server Action が受けた Supabase Auth の失敗を分類する
+ * 認証失敗の分類
+ *
+ * 認証の Server Action（サインイン・登録・パスワード再設定・確認メールの再送・
+ * パスワード設定のメール・メールアドレスの変更）はどれもこれを同じ順で通す。
+ * 操作に固有のコード（`weak_password`・`email_exists` 等）は、呼び出し側が
+ * これより先に見る。
+ *
+ * 1. 回数制限 — HTTP の 429 か、エラーコード `over_email_send_rate_limit`
+ *    （認証メールの送信頻度制限。GoTrue の max_frequency / 1 時間あたりの
+ *    送信上限で、429 以外の status で返ることがある）
+ * 2. 認証サーバーが答えられなかった（{@link isAuthServiceFailure}）。429 も
+ *    こちらに当たるので、1 を先に見る
+ * 3. それ以外は認証サーバーが受け付けなかったもの
+ */
+export function classifyAuthFailure(error: {
   readonly status?: number;
   readonly code?: string;
-}): boolean {
-  return error.status === 429 || error.code === "over_email_send_rate_limit";
+}): AuthFailureKind {
+  if (error.status === 429 || error.code === "over_email_send_rate_limit")
+    return "rateLimited";
+  if (isAuthServiceFailure(error)) return "serviceUnavailable";
+  return "rejected";
 }

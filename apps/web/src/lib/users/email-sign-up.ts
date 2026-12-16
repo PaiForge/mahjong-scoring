@@ -39,6 +39,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { classifyAuthFailure } from "@/lib/auth-service-failure";
 import { db, type TransactionClient } from "@/lib/db";
 import { lockByKey } from "@/lib/db/advisory-lock";
 import { logExternalError } from "@/lib/log-error";
@@ -53,9 +54,14 @@ import {
   type SignUpClient,
 } from "./sign-up-client";
 
-/** 登録の失敗理由 */
+/**
+ * 登録の失敗理由
+ *
+ * `serviceUnavailable` は認証サーバーが答えられなかった失敗
+ * （`classifyAuthFailure`）。入力の誤りとは言わない（記録はここで残す）。
+ */
 export type EmailSignUpError =
-  RateLimitErrorCode | "password:weak" | "signUpFailed";
+  RateLimitErrorCode | "password:weak" | "signUpFailed" | "serviceUnavailable";
 
 /**
  * 登録の結果
@@ -218,11 +224,21 @@ export async function registerEmailAccount(
       },
     });
     if (error) {
-      return {
-        ok: false,
-        error:
-          error.code === "weak_password" ? "password:weak" : "signUpFailed",
-      };
+      if (error.code === "weak_password")
+        return { ok: false, error: "password:weak" };
+      switch (classifyAuthFailure(error)) {
+        case "rateLimited":
+          return { ok: false, error: "rateLimited" };
+        case "serviceUnavailable":
+          logExternalError(
+            "email-sign-up",
+            "the auth server could not answer",
+            error,
+          );
+          return { ok: false, error: "serviceUnavailable" };
+        case "rejected":
+          return { ok: false, error: "signUpFailed" };
+      }
     }
     return { ok: true, userId: data.user?.id };
   });

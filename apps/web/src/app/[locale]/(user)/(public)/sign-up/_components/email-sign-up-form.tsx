@@ -29,6 +29,7 @@ import { signUp } from "../_actions/sign-up";
  */
 export function EmailSignUpForm() {
   const t = useTranslations("signUp");
+  const tCommon = useTranslations("common");
   const { validatePair, mapPasswordError } = usePasswordFormMessages("signUp");
   const router = useRouter();
   const locale = useSupportedLocale();
@@ -42,9 +43,12 @@ export function EmailSignUpForm() {
     void submit({
       validate: () => validatePair(password, confirmPassword),
       action: () => signUp(email, password),
-      mapError: (code) =>
-        mapPasswordError(code) ??
-        (code === "rateLimited" ? t("rateLimited") : t("emailSignUpError")),
+      mapError: (code) => {
+        if (code === "rateLimited") return t("rateLimited");
+        // 認証サーバーが答えられなかった。入力の誤りとは言わない
+        if (code === "serviceUnavailable") return tCommon("serviceUnavailable");
+        return mapPasswordError(code) ?? t("emailSignUpError");
+      },
       onSuccess: () => {
         router.push(
           localizedHref(
