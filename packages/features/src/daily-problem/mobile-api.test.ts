@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dailyProblemDaySchema,
   isMobileDailyProblemErrorCode,
   MOBILE_DAILY_PROBLEM_ANSWER_API_PATH,
   MOBILE_DAILY_PROBLEM_API_PATH,
@@ -148,5 +149,13 @@ describe("isMobileDailyProblemErrorCode", () => {
       expect(isMobileDailyProblemErrorCode(code)).toBe(true);
     expect(isMobileDailyProblemErrorCode("unauthorized")).toBe(false);
     expect(isMobileDailyProblemErrorCode(undefined)).toBe(false);
+  });
+});
+
+describe("dailyProblemDaySchema", () => {
+  it("暦に有る日付キーだけを受ける", () => {
+    expect(dailyProblemDaySchema.safeParse("2026-12-16").success).toBe(true);
+    expect(dailyProblemDaySchema.safeParse("2026-02-30").success).toBe(false);
+    expect(dailyProblemDaySchema.safeParse("2026/12/16").success).toBe(false);
   });
 });

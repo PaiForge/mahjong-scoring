@@ -7,6 +7,7 @@ import {
 import type { AgariProblemPayload } from "@mahjong-scoring/core";
 
 import type { DailyAnswerDetail } from "./answer-detail";
+import { isJstDayKey } from "../jst";
 import { createCodeGuard } from "../mobile-api-parse";
 
 /**
@@ -127,13 +128,13 @@ export const isMobileDailyProblemErrorCode = createCodeGuard(
 );
 
 /**
- * 日付キーの形（JST の `YYYY-MM-DD`）のスキーマ
+ * 日付キー（JST の `YYYY-MM-DD`）のスキーマ
  * 日付キースキーマ
  *
- * 暦として正しいかは見ない — 値はサーバーが決める。アプリ向け API の本文と
- * web の Server Action の入力が、同じ形だけを受けるよう共有する。
+ * 暦に無い日（`2026-02-30`）も拒む（`isJstDayKey`。管理画面の期間と同じ判定）。
+ * アプリ向け API の本文と web の Server Action の入力が、同じ値だけを受けるよう共有する。
  */
-export const dailyProblemDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const dailyProblemDaySchema = z.string().refine(isJstDayKey);
 
 const answerStateSchema = z.object({ isCorrect: z.boolean() });
 

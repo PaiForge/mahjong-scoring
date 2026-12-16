@@ -107,6 +107,42 @@ export function jstDayKey(instant: Date): string {
   return new Date(instant.getTime() + JST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+const JST_DAY_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * JST の日付キー（`YYYY-MM-DD`）を年・月・日の数に分ける
+ * JST日付キー解析
+ *
+ * {@link jstDayKey} の逆向き。形が違う値と、暦に無い日（`2026-02-30`）は
+ * undefined。URL・要求の本文・端末の保存領域のような外から来た日付キーは
+ * これ（か {@link isJstDayKey}）を通す。
+ */
+export function parseJstDayKey(
+  dayKey: string,
+):
+  | { readonly year: number; readonly month: number; readonly day: number }
+  | undefined {
+  const match = JST_DAY_KEY_PATTERN.exec(dayKey);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  // jstStartOfDay は範囲外の月・日を繰り上げる（2026-02-30 → 2026-03-02）ので、
+  // 日付キーへ戻して元の文字列と一致するかで暦に有る日かを判定する
+  if (jstDayKey(jstStartOfDay(year, month, day)) !== dayKey) return undefined;
+  return { year, month, day };
+}
+
+/**
+ * 値が暦に有る JST の日付キー（`YYYY-MM-DD`）か
+ * JST日付キー判定
+ *
+ * 判定は {@link parseJstDayKey} と同じ。
+ */
+export function isJstDayKey(value: string): boolean {
+  return parseJstDayKey(value) !== undefined;
+}
+
 /**
  * JST の日付（`YYYY-MM-DD`）の 0:00 を、`+09:00` 付きの ISO 8601 の日時で表す
  * JST日開始日時文字列

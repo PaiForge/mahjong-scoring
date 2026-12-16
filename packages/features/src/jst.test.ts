@@ -12,7 +12,9 @@ import {
   jstDayStartIso,
   jstStartOfDay,
   jstStartOfMonth,
+  isJstDayKey,
   parseJstDateTimeLocal,
+  parseJstDayKey,
   toJstDateTimeLocal,
 } from "./jst";
 
@@ -60,6 +62,34 @@ describe("jstStartOfDay", () => {
     const start = jstStartOfDay(year, month, day);
     expect(jstCalendarDate(start)).toMatchObject({ year, month, day });
     expect(jstCalendarDate(new Date(start.getTime() - 1)).day).toBe(day - 1);
+  });
+});
+
+describe("parseJstDayKey", () => {
+  it("年・月・日の数に分ける", () => {
+    expect(parseJstDayKey("2026-02-28")).toEqual({
+      year: 2026,
+      month: 2,
+      day: 28,
+    });
+    expect(parseJstDayKey("2028-02-29")).toEqual({
+      year: 2028,
+      month: 2,
+      day: 29,
+    });
+  });
+
+  it.each([
+    "2026-02-30",
+    "2026-02-29",
+    "2026-13-01",
+    "2026-00-10",
+    "2026-1-01",
+    "20260101",
+    "",
+  ])("%s は日付キーではない", (value) => {
+    expect(parseJstDayKey(value)).toBeUndefined();
+    expect(isJstDayKey(value)).toBe(false);
   });
 });
 
