@@ -393,7 +393,7 @@ function DailyProblemBoard({
                 value={{
                   Sheet: YakuPracticeSheet,
                   origin: question,
-                  mode: mode,
+                  mode,
                 }}
               >
                 <ResultDisplay

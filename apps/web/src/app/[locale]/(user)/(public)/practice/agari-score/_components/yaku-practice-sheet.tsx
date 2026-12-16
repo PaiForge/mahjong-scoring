@@ -1,11 +1,18 @@
 "use client";
-import { useContext } from "react";
-import { useTranslations } from "next-intl";
-import { isOya } from "@mahjong-scoring/core";
 import {
-  YakuPracticeContext,
+  useContext,
+  useEffect,
+  useRef,
+  createContext,
+  useState,
+  type ReactNode,
+} from "react";
+import { useTranslations } from "next-intl";
+import {
+  useYakuPracticeEntry,
   useYakuPractice,
   type PracticeSheetProps,
+  type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
@@ -15,46 +22,90 @@ import { usePageLocale } from "../../_hooks/use-page-locale";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
 import { source, refreshAgariQuota } from "../../_hooks/use-practice-quota";
-import { QuestionDisplay } from "./question-display";
-import { ResultDisplay } from "./result-display";
-import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 
+import { AgariQuestionPanel } from "./agari-question-panel";
+
+import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
+import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
+import {
+  PracticeFooterAction,
+  PracticeFooterActions,
+} from "../../_components/practice-footer-actions";
+import { ScoreCounter } from "../../_components/score-counter";
+
+const LaunchContext = createContext<
+  ((start: YakuPracticeStart) => void) | null
+>(null);
+
+/** 元の盤面はマウントしたまま残し、解説の展開状態とスクロール位置を保つ。 */
+export function YakuPracticeHost({ children }: { children: ReactNode }) {
+  const [start, setStart] = useState<YakuPracticeStart>();
+  const scroll = useRef(0);
+  useEffect(() => {
+    if (!start) return;
+    function restore() {
+      setStart(undefined);
+      requestAnimationFrame(() => window.scrollTo(0, scroll.current));
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [start]);
+  function launch(value: YakuPracticeStart) {
+    scroll.current = window.scrollY;
+    window.history.pushState({ yakuPractice: true }, "");
+    setStart(value);
+  }
+  return (
+    <LaunchContext.Provider value={launch}>
+      <div hidden={!!start} className={start ? undefined : "contents"}>
+        {children}
+      </div>
+      {start && (
+        <YakuPracticeBoard start={start} close={() => window.history.back()} />
+      )}
+    </LaunchContext.Provider>
+  );
+}
 export function YakuPracticeSheet({
   name,
   close,
   children,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
-  const locale = usePageLocale();
+
   const title = t("title", {
     name: yakuLabel(name, useTranslations("yakuNames")),
   });
-  const practice = useContext(YakuPracticeContext)!;
-  const session = useYakuPractice(
+  const { session, begin, visible } = useYakuPracticeEntry(
     name,
-    practice.origin,
+    close,
+    useContext(LaunchContext),
     "",
     useRuleSettingsStore.getState,
     source,
     refreshAgariQuota,
-    practice.mode,
   );
-  const {
-    board,
-    index,
-    size,
-    complete,
-    quota,
-    busy,
-    failed,
-    count,
-    mode,
-    next,
-    submit,
-    retry,
-  } = session;
-  const question = board.currentQuestion;
-  const controls = failed ? (
+  const controls = visible && <Controls session={session} next={begin} />;
+  return children(
+    controls && (
+      <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
+        <h3 className="font-bold">{title}</h3>
+        {controls}
+      </div>
+    ),
+  );
+}
+function Controls({
+  session,
+  next,
+}: {
+  session: ReturnType<typeof useYakuPractice>;
+  next: () => void;
+}) {
+  const t = useTranslations("reference.yaku.practice");
+  const { index, complete, quota, busy, failed, count, retry } = session;
+  const locale = usePageLocale();
+  return failed ? (
     <Button fullWidth onClick={count ? next : retry}>
       {t("retry")}
     </Button>
@@ -79,7 +130,7 @@ export function YakuPracticeSheet({
     </div>
   ) : count > 0 ? (
     <div className="space-y-2 text-center text-sm">
-      <Button fullWidth disabled={busy} onClick={next}>
+      <Button fullWidth size="lg" disabled={busy} onClick={next}>
         {complete
           ? t("more", { count })
           : index
@@ -91,59 +142,92 @@ export function YakuPracticeSheet({
       )}
     </div>
   ) : null;
-  if (!question)
-    return children(
-      controls && (
-        <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
-          <h3 className="font-bold">{title}</h3>
-          {controls}
-        </div>
-      ),
-    );
-  return (
-    <YakuPracticeContext.Provider value={null}>
-      <div key={board.questionSeq} className="space-y-4 py-3">
-        <h3 tabIndex={-1} ref={focusQuestion} className="text-center font-bold">
-          {title} · {index}/{size}
-        </h3>
-        <QuestionDisplay question={question} />
-        {board.isAnswered ? (
-          <>
-            <ResultDisplay
-              question={question}
-              userAnswer={board.userAnswer}
-              result={board.judgementResult}
-              {...mode}
-            />
-            {complete && (
-              <p className="text-center font-bold">
-                {t("result", { total: size, correct: board.stats.correct })}
-              </p>
-            )}
-            {controls}
-          </>
-        ) : (
-          <>
-            <ScorePracticeAnswerForm
-              onSubmit={submit}
-              isTsumo={question.isTsumo}
-              isOya={isOya(question.jikaze)}
-              {...mode}
-            />
-            <Button fullWidth variant="secondary" onClick={board.revealAnswer}>
-              {t("reveal")}
-            </Button>
-          </>
-        )}
-        <Button fullWidth variant="secondary" onClick={close}>
-          {t("back")}
-        </Button>
-      </div>
-    </YakuPracticeContext.Provider>
-  );
 }
+function YakuPracticeBoard({
+  start,
+  close,
+}: {
+  start: YakuPracticeStart;
+  close: () => void;
+}) {
+  const t = useTranslations("reference.yaku.practice");
+  const title = t("title", {
+    name: yakuLabel(start.name, useTranslations("yakuNames")),
+  });
+  const session = useYakuPractice(
+    start.name,
+    undefined,
+    "",
+    useRuleSettingsStore.getState,
+    source,
+    refreshAgariQuota,
+    start.mode,
+    start,
+  );
+  const { board, index, size, mode, complete } = session;
+  const {
+    currentQuestion,
+    isAnswered,
+    questionSeq,
+    stats,
+    userAnswer,
+    judgementResult,
+  } = board;
 
-function focusQuestion(node: HTMLHeadingElement | null) {
-  node?.focus({ preventScroll: true });
-  node?.scrollIntoView?.({ block: "start" });
+  const score = useTranslations("agariScore");
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    top.current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView?.({ block: "start" });
+  }, [questionSeq, isAnswered]);
+  if (!currentQuestion) return null;
+  return (
+    <div ref={top} tabIndex={-1} className="outline-none">
+      <ContentContainer fillViewport>
+        <PageTitle>
+          {title} · {index}/{size}
+        </PageTitle>
+        <div className="space-y-4 sm:space-y-6 md:space-y-8">
+          <AgariQuestionPanel
+            currentQuestion={currentQuestion}
+            mode={mode}
+            userAnswer={userAnswer}
+            judgementResult={judgementResult}
+            isAnswered={isAnswered}
+            questionSeq={questionSeq}
+            handleSubmit={session.submit}
+          >
+            {complete && (
+              <div role="status" className="space-y-3 text-center font-bold">
+                <p>{t("result", { total: size, correct: stats.correct })}</p>
+                <Button fullWidth size="lg" onClick={close}>
+                  {t("back")}
+                </Button>
+              </div>
+            )}
+            <Controls session={session} next={session.next} />
+          </AgariQuestionPanel>
+          <ScoreCounter
+            correct={stats.correct}
+            incorrect={stats.total - stats.correct}
+            correctLabel={score("board.correctLabel")}
+            incorrectLabel={score("board.incorrectLabel")}
+          />
+          <PracticeFooterActions>
+            <PracticeFooterAction
+              disabled={isAnswered}
+              onClick={board.revealAnswer}
+            >
+              {t("reveal")}
+            </PracticeFooterAction>
+            {!complete && (
+              <PracticeFooterAction onClick={close}>
+                {t("back")}
+              </PracticeFooterAction>
+            )}
+          </PracticeFooterActions>
+        </div>
+      </ContentContainer>
+    </div>
+  );
 }

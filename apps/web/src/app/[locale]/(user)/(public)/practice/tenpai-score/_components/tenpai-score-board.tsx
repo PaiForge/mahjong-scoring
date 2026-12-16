@@ -1,7 +1,10 @@
 "use client";
 
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet } from "../../agari-score/_components/yaku-practice-sheet";
+import {
+  YakuPracticeSheet,
+  YakuPracticeHost,
+} from "../../agari-score/_components/yaku-practice-sheet";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
@@ -184,120 +187,125 @@ function TenpaiScoreBoardInner() {
   const isAnswering = phase !== "result";
 
   return (
-    <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
-      {/* 見出しの右に回答する項目の切り替えを常に置く。マスの段階で切り替えると
+    <YakuPracticeHost>
+      <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
+        {/* 見出しの右に回答する項目の切り替えを常に置く。マスの段階で切り替えると
           当てはめたマスを全部消す（旧い答え方で当てはめたマスを新しい答え方で
           判定すると不当に不正解になる）。待ちを選ぶ段階は消すものが無く、
           答え合わせ中は次の問題から効く */}
-      <PageTitle
-        action={
-          <AnswerSettingsButton
-            settingsStore={useTenpaiScoreSettingsStore}
-            isLocked={phase === "result"}
-            onChange={() => {
-              if (phase === "cells") resetCellAnswers();
-            }}
-            tourId={TENPAI_SCORE_TOUR_ID.answerSettings}
-          />
-        }
-      >
-        {t("title")}
-      </PageTitle>
-      <HandPresentationNotice />
+        <PageTitle
+          action={
+            <AnswerSettingsButton
+              settingsStore={useTenpaiScoreSettingsStore}
+              isLocked={phase === "result"}
+              onChange={() => {
+                if (phase === "cells") resetCellAnswers();
+              }}
+              tourId={TENPAI_SCORE_TOUR_ID.answerSettings}
+            />
+          }
+        >
+          {t("title")}
+        </PageTitle>
+        <HandPresentationNotice />
 
-      {/* モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、
+        {/* モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、
           「終了する」がボタンの下に隠れないようにする */}
-      <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
-        {/* 裏ドラは待ちを答えるまで伏せる。
+        <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
+          {/* 裏ドラは待ちを答えるまで伏せる。
             聴牌形の説明は待ちを読む最初の段階だけに出す。あとの段階で
             同じ説明を繰り返すと冗長なので、対象の印を外してツアーに飛ばさせる */}
-        <TenpaiDisplay
-          question={currentQuestion}
-          showUraDora={phase !== "machi"}
-          mobileFrame="fullBleedFlushTop"
-          tourId={phase === "machi" ? TENPAI_SCORE_TOUR_ID.board : undefined}
-        />
-
-        {phase === "machi" && (
-          <TenpaiMachiPhase
-            selectedMachi={selectedMachi}
-            machiJudgement={machiJudgement}
-            requireHanFu={modeFlags.requireHanFu}
-            onToggle={toggleMachi}
-            onSubmit={submitMachi}
-            onProceed={proceedToCells}
-          />
-        )}
-
-        {phase === "cells" && (
-          <TenpaiCellsPhase
+          <TenpaiDisplay
             question={currentQuestion}
-            cellAnswers={cellAnswers}
-            selectedCells={selectedCells}
-            questionSeq={questionSeq}
-            draftSeq={draftSeq}
-            modeFlags={modeFlags}
-            isOya={isOyaQuestion}
-            formatAnswer={formatAnswer}
-            onToggleCell={toggleCell}
-            onAssign={assignAnswer}
-            onSubmit={handleSubmitCells}
+            showUraDora={phase !== "machi"}
+            mobileFrame="fullBleedFlushTop"
+            tourId={phase === "machi" ? TENPAI_SCORE_TOUR_ID.board : undefined}
           />
-        )}
 
-        {phase === "result" && (
-          <YakuPracticeContext.Provider
-            value={{ Sheet: YakuPracticeSheet, mode: modeFlags }}
-          >
-            <TenpaiScoreResult
-              key={questionSeq}
-              question={currentQuestion}
+          {phase === "machi" && (
+            <TenpaiMachiPhase
               selectedMachi={selectedMachi}
               machiJudgement={machiJudgement}
+              requireHanFu={modeFlags.requireHanFu}
+              onToggle={toggleMachi}
+              onSubmit={submitMachi}
+              onProceed={proceedToCells}
+            />
+          )}
+
+          {phase === "cells" && (
+            <TenpaiCellsPhase
+              question={currentQuestion}
               cellAnswers={cellAnswers}
-              cellResults={cellResults}
-              formatAnswerLines={formatAnswerLines}
-              {...modeFlags}
-              onNext={handleNext}
+              selectedCells={selectedCells}
+              questionSeq={questionSeq}
+              draftSeq={draftSeq}
+              modeFlags={modeFlags}
+              isOya={isOyaQuestion}
+              formatAnswer={formatAnswer}
+              onToggleCell={toggleCell}
+              onAssign={assignAnswer}
+              onSubmit={handleSubmitCells}
             />
-          </YakuPracticeContext.Provider>
+          )}
+
+          {phase === "result" && (
+            <YakuPracticeContext.Provider
+              value={{ Sheet: YakuPracticeSheet, mode: modeFlags }}
+            >
+              <TenpaiScoreResult
+                key={questionSeq}
+                question={currentQuestion}
+                selectedMachi={selectedMachi}
+                machiJudgement={machiJudgement}
+                cellAnswers={cellAnswers}
+                cellResults={cellResults}
+                formatAnswerLines={formatAnswerLines}
+                {...modeFlags}
+                onNext={handleNext}
+              />
+            </YakuPracticeContext.Provider>
+          )}
+
+          {(gate?.kind === "open" || showAnswerTime) && (
+            <div className="space-y-1">
+              {showAnswerTime && (
+                <AnswerTimeBadge key={questionSeq} running={isAnswering} />
+              )}
+              <PracticeQuotaRemaining
+                remaining={gate?.kind === "open" ? gate.remaining : undefined}
+                showPlanLink={phase === "machi" && !machiJudgement}
+              />
+            </div>
+          )}
+
+          <ScoreCounter
+            correct={stats.correct}
+            incorrect={stats.total - stats.correct}
+            correctLabel={t("board.correctLabel")}
+            incorrectLabel={t("board.incorrectLabel")}
+          />
+
+          <PracticeFooterActions>
+            <PracticeFooterAction
+              onClick={handleReveal}
+              disabled={!isAnswering}
+            >
+              {tt("revealButton")}
+            </PracticeFooterAction>
+            <PracticeFooterAction onClick={handleBackToSetup}>
+              {tt("exitButton")}
+            </PracticeFooterAction>
+          </PracticeFooterActions>
+        </div>
+        {phase === "result" && (
+          <ProblemReportButton
+            problem={() => tenpaiArchiveRequestOf(currentQuestion)}
+            context="tenpai-score"
+          />
         )}
-
-        {(gate?.kind === "open" || showAnswerTime) && (
-          <div className="space-y-1">
-            {showAnswerTime && (
-              <AnswerTimeBadge key={questionSeq} running={isAnswering} />
-            )}
-            <PracticeQuotaRemaining
-              remaining={gate?.kind === "open" ? gate.remaining : undefined}
-              showPlanLink={phase === "machi" && !machiJudgement}
-            />
-          </div>
-        )}
-
-        <ScoreCounter
-          correct={stats.correct}
-          incorrect={stats.total - stats.correct}
-          correctLabel={t("board.correctLabel")}
-          incorrectLabel={t("board.incorrectLabel")}
-        />
-
-        <PracticeFooterActions>
-          <PracticeFooterAction onClick={handleReveal} disabled={!isAnswering}>
-            {tt("revealButton")}
-          </PracticeFooterAction>
-          <PracticeFooterAction onClick={handleBackToSetup}>
-            {tt("exitButton")}
-          </PracticeFooterAction>
-        </PracticeFooterActions>
-      </div>
-      {phase === "result" && (
-        <ProblemReportButton
-          problem={() => tenpaiArchiveRequestOf(currentQuestion)}
-          context="tenpai-score"
-        />
-      )}
-    </ContentContainer>
+      </ContentContainer>
+    </YakuPracticeHost>
   );
 }
 

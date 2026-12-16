@@ -38,7 +38,6 @@ export function AgariQuestionPanel({
   const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
   return (
     <>
-      {" "}
       {/* Question */}
       {/* 盤面はカードの先頭。タイトル帯との間に白帯が出ないよう上も詰める */}
       <QuestionDisplay

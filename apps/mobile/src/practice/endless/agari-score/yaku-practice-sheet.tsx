@@ -1,17 +1,16 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { isOya } from "@mahjong-scoring/core";
 import {
-  YakuPracticeContext,
+  useYakuPracticeEntry,
   useYakuPractice,
   type PracticeSheetProps,
+  type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { Button } from "../../../components/button";
-import { useFocusAnchor } from "../../../components/scroll-into-view";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
 import { SITE_URL } from "../../../lib/app-site-url";
 import { colors } from "../../../lib/theme";
@@ -19,64 +18,61 @@ import {
   practiceQuotaSource,
   refreshAgariQuota,
 } from "../../quota/use-practice-quota";
-import { QuestionDisplay } from "../../components/question-display";
-import { ResultDisplay } from "./result-display";
-import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 
-function Heading({ title }: { readonly title: string }) {
-  const { ref, onLayout } = useFocusAnchor("start");
-  return (
-    <View ref={ref} onLayout={onLayout} collapsable={false}>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontWeight: "700",
-          color: colors.surface900,
-          textAlign: "center",
-        }}
-      >
-        {title}
-      </Text>
-    </View>
-  );
-}
+import { AgariQuestionPanel } from "./agari-question-panel";
 
+import { Screen, type ScreenHandle } from "../../../components/screen";
+import { SessionColumn } from "../../../components/session-panes";
+import { EndlessFooterActions } from "../endless-footer-actions";
+import { EndlessNextButton } from "../endless-next-button";
+import { ScoreCounter } from "../../components/score-counter";
+import { useJudgementHaptics } from "../../../hooks/use-judgement-haptics";
+
+import { LaunchContext } from "./yaku-practice-host";
 export function YakuPracticeSheet({
   name,
   close,
   children,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
-  const router = useRouter();
+
   const title = t("title", {
     name: yakuLabel(name, useTranslations("yakuNames")),
   });
-  const practice = useContext(YakuPracticeContext)!;
-  const session = useYakuPractice(
+  const { session, begin, visible } = useYakuPracticeEntry(
     name,
-    practice.origin,
+    close,
+    useContext(LaunchContext),
     SITE_URL,
     useRuleSettingsStore.getState,
     practiceQuotaSource,
     refreshAgariQuota,
-    practice.mode,
   );
-  const {
-    board,
-    index,
-    size,
-    complete,
-    quota,
-    busy,
-    failed,
-    count,
-    mode,
-    next,
-    submit,
-    retry,
-  } = session;
-  const question = board.currentQuestion;
-  const controls = failed ? (
+  const controls = visible && (
+    <Controls session={session} close={close} next={begin} />
+  );
+  return children(
+    controls && (
+      <View style={{ marginTop: 12, gap: 12 }}>
+        <Text style={{ fontWeight: "700" }}>{title}</Text>
+        {controls}
+      </View>
+    ),
+  );
+}
+function Controls({
+  session,
+  next,
+  close,
+}: {
+  session: ReturnType<typeof useYakuPractice>;
+  next: () => void;
+  close: () => void;
+}) {
+  const t = useTranslations("reference.yaku.practice");
+  const { index, complete, quota, busy, failed, count, retry } = session;
+  const router = useRouter();
+  return failed ? (
     <Button onPress={count ? next : retry}>{t("retry")}</Button>
   ) : quota?.remaining === 0 ? (
     <View style={{ gap: 8 }}>
@@ -106,52 +102,101 @@ export function YakuPracticeSheet({
       )}
     </View>
   ) : null;
-  if (!question)
-    return children(
-      controls && (
-        <View style={{ marginTop: 12, gap: 12 }}>
-          <Text style={{ fontWeight: "700" }}>{title}</Text>
-          {controls}
-        </View>
-      ),
-    );
+}
+export function YakuPracticeBoard({
+  start,
+  close,
+}: {
+  start: YakuPracticeStart;
+  close: () => void;
+}) {
+  const t = useTranslations("reference.yaku.practice");
+  const title = t("title", {
+    name: yakuLabel(start.name, useTranslations("yakuNames")),
+  });
+  const session = useYakuPractice(
+    start.name,
+    undefined,
+    SITE_URL,
+    useRuleSettingsStore.getState,
+    practiceQuotaSource,
+    refreshAgariQuota,
+    start.mode,
+    start,
+  );
+  const { board, index, size, mode, complete, busy, failed, count } = session;
+  const {
+    currentQuestion,
+    isAnswered,
+    questionSeq,
+    stats,
+    userAnswer,
+    judgementResult,
+  } = board;
+
+  const ref = useRef<ScreenHandle>(null);
+  useJudgementHaptics(stats.correct, stats.total - stats.correct);
+  useEffect(() => {
+    ref.current?.scrollToTop();
+  }, [questionSeq, isAnswered]);
+  if (!currentQuestion) return null;
+  const showNext = isAnswered && !complete && !failed && count > 0;
   return (
-    <YakuPracticeContext.Provider value={null}>
-      <View key={board.questionSeq} style={{ gap: 16, paddingVertical: 12 }}>
-        <Heading title={title + " · " + index + "/" + size} />
-        <QuestionDisplay question={question} />
-        {board.isAnswered ? (
-          <>
-            <ResultDisplay
-              question={question}
-              userAnswer={board.userAnswer}
-              result={board.judgementResult}
-              {...mode}
-            />
-            {complete && (
-              <Text style={{ fontWeight: "700", textAlign: "center" }}>
-                {t("result", { total: size, correct: board.stats.correct })}
-              </Text>
-            )}
-            {controls}
-          </>
-        ) : (
-          <>
-            <ScorePracticeAnswerForm
-              onSubmit={submit}
-              isTsumo={question.isTsumo}
-              isOya={isOya(question.jikaze)}
-              {...mode}
-            />
-            <Button variant="secondary" onPress={board.revealAnswer}>
-              {t("reveal")}
-            </Button>
-          </>
+    <Screen
+      ref={ref}
+      title={title + " · " + index + "/" + size}
+      back
+      backIcon="close"
+      onBack={close}
+      contentStyle={{ gap: 32 }}
+      footer={
+        showNext ? (
+          <EndlessNextButton onPress={session.next} disabled={busy} />
+        ) : complete ? (
+          <Button fullWidth size="lg" onPress={close}>
+            {t("back")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <AgariQuestionPanel
+        currentQuestion={currentQuestion}
+        mode={mode}
+        userAnswer={userAnswer}
+        judgementResult={judgementResult}
+        isAnswered={isAnswered}
+        questionSeq={questionSeq}
+        handleSubmit={session.submit}
+      />
+      <SessionColumn gap={24}>
+        {complete && (
+          <Text
+            accessibilityRole="header"
+            style={{
+              fontWeight: "700",
+              textAlign: "center",
+              color: colors.surface900,
+            }}
+          >
+            {t("result", { total: size, correct: stats.correct })}
+          </Text>
         )}
-        <Button variant="secondary" onPress={close}>
-          {t("back")}
-        </Button>
-      </View>
-    </YakuPracticeContext.Provider>
+        {isAnswered && !showNext && (
+          <Controls session={session} next={session.next} close={close} />
+        )}
+        <ScoreCounter
+          correct={stats.correct}
+          incorrect={stats.total - stats.correct}
+        />
+        {!complete && (
+          <EndlessFooterActions
+            onExit={close}
+            onReveal={board.revealAnswer}
+            answered={isAnswered}
+            revealDisabled={false}
+          />
+        )}
+      </SessionColumn>
+    </Screen>
   );
 }

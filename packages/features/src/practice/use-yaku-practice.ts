@@ -1,5 +1,6 @@
 import {
   createContext,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -64,7 +65,9 @@ export function useYakuPractice(
   const [questions, setQuestions] = useState<ScoreQuestion[]>(
     start?.questions ?? [],
   );
-  const [quota, setQuota] = useState<BeginPracticeQuestionResult>(start?.quota);
+  const [quota, setQuota] = useState<BeginPracticeQuestionResult | undefined>(
+    start?.quota,
+  );
   const [seen, setSeen] = useState(
     () => start?.seen ?? (origin ? [questionIdentity(origin)] : []),
   );
@@ -173,4 +176,46 @@ export function useYakuPractice(
       setRetry((v) => v + 1);
     },
   };
+}
+
+/** シートを閉じてから遅れて届いた許可で別画面へ移動しない。 */
+export function useYakuPracticeEntry(
+  name: string,
+  close: () => void,
+  launch: ((start: YakuPracticeStart) => void) | null,
+  site: string,
+  getRules: () => RuleSettings,
+  source: PracticeQuotaSource,
+  refresh: () => Promise<void>,
+) {
+  const practice = useContext(YakuPracticeContext)!;
+
+  const session = useYakuPractice(
+    name,
+    practice.origin,
+    site,
+    getRules,
+    source,
+    refresh,
+    practice.mode,
+  );
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  async function begin() {
+    if (!launch) return;
+    const start = await session.next();
+    if (start && live.current) {
+      close();
+      launch(start);
+    }
+  }
+  const visible =
+    !!launch &&
+    (session.failed || session.quota?.remaining === 0 || session.count > 0);
+  return { session, begin, visible };
 }

@@ -2,7 +2,7 @@
 
 import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet } from "./yaku-practice-sheet";
+import { YakuPracticeSheet, YakuPracticeHost } from "./yaku-practice-sheet";
 import { useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
@@ -266,105 +266,109 @@ function AgariScoreBoardInner() {
     // fillViewport はスクロール先をタイトル帯ではなくカード領域（本文）に置く。
     // 他の練習（challenge-shell / training-shell）と同じく、開始時も回答・開示・
     // 次へのたびに盤面が画面最上部へ来る（タイトルはスクロールで画面外へ送る）。
-    <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
-      {/* 回答中だけ、見出しの右にヘルプツアーの「?」を添える（答え合わせでは
+    <YakuPracticeHost>
+      <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
+        {/* 回答中だけ、見出しの右にヘルプツアーの「?」を添える（答え合わせでは
           説明する欄が無い）。その右に回答する項目の切り替えを常に置く（答え合わせ
           中に切り替えると次の問題から効く）。出題文（「この和了の点数を回答して
           ください」）は盤面を見れば分かることで、回答欄の上を混ませるだけなので置かない */}
-      <PageTitle
-        action={
-          <span className="flex items-center gap-2">
-            {!isAnswered && (
-              <AgariScoreSpotlightTour
-                requireHanFu={requireHanFu}
-                exactHan={exactHan}
-                requireFuForMangan={requireFuForMangan}
+        <PageTitle
+          action={
+            <span className="flex items-center gap-2">
+              {!isAnswered && (
+                <AgariScoreSpotlightTour
+                  requireHanFu={requireHanFu}
+                  exactHan={exactHan}
+                  requireFuForMangan={requireFuForMangan}
+                />
+              )}
+              <AnswerSettingsButton
+                settingsStore={useAgariScoreSettingsStore}
+                isLocked={isAnswered}
+                tourId={AGARI_SCORE_TOUR_ID.answerSettings}
               />
-            )}
-            <AnswerSettingsButton
-              settingsStore={useAgariScoreSettingsStore}
-              isLocked={isAnswered}
-              tourId={AGARI_SCORE_TOUR_ID.answerSettings}
-            />
-          </span>
-        }
-      >
-        {t("title")}
-      </PageTitle>
-      <HandPresentationNotice />
+            </span>
+          }
+        >
+          {t("title")}
+        </PageTitle>
+        <HandPresentationNotice />
 
-      {/* 要素間の余白を ContentContainer カードのパディング（p-4 sm:p-6 md:p-8）と同じ
+        {/* 要素間の余白を ContentContainer カードのパディング（p-4 sm:p-6 md:p-8）と同じ
           レスポンシブ値に揃え、最終要素である「終了する」の上下余白を均等にする。
           モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、
           「終了する」がボタンの下に隠れないようにする */}
-      <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
-        <YakuPracticeContext.Provider
-          value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
-        >
-          <AgariQuestionPanel
-            currentQuestion={currentQuestion}
-            mode={mode}
-            userAnswer={userAnswer}
-            judgementResult={judgementResult}
-            isAnswered={isAnswered}
-            questionSeq={questionSeq}
-            handleSubmit={handleSubmit}
+        <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
+          <YakuPracticeContext.Provider
+            value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
           >
-            {" "}
-            <Button
-              size="lg"
-              fullWidth
-              onClick={handleNext}
-              disabled={isChecking}
+            <AgariQuestionPanel
+              currentQuestion={currentQuestion}
+              mode={mode}
+              userAnswer={userAnswer}
+              judgementResult={judgementResult}
+              isAnswered={isAnswered}
+              questionSeq={questionSeq}
+              handleSubmit={handleSubmit}
             >
-              {t("result.next")}
-            </Button>
-          </AgariQuestionPanel>
-        </YakuPracticeContext.Provider>
-        {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
-        {(gate?.kind === "open" || showAnswerTime) && (
-          <div className="space-y-1">
-            {showAnswerTime && (
-              <AnswerTimeBadge key={questionSeq} running={!isAnswered} />
-            )}
-            <PracticeQuotaRemaining
-              remaining={gate?.kind === "open" ? gate.remaining : undefined}
-              showPlanLink={!isAnswered}
-            />
-          </div>
-        )}
+              <Button
+                size="lg"
+                fullWidth
+                onClick={handleNext}
+                disabled={isChecking}
+              >
+                {t("result.next")}
+              </Button>
+            </AgariQuestionPanel>
+          </YakuPracticeContext.Provider>
+          {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
+          {(gate?.kind === "open" || showAnswerTime) && (
+            <div className="space-y-1">
+              {showAnswerTime && (
+                <AnswerTimeBadge key={questionSeq} running={!isAnswered} />
+              )}
+              <PracticeQuotaRemaining
+                remaining={gate?.kind === "open" ? gate.remaining : undefined}
+                showPlanLink={!isAnswered}
+              />
+            </div>
+          )}
 
-        {/* Footer: 正解 / 不正解 カウンタ（旧・上部の "0 / 0" を移設） */}
-        <ScoreCounter
-          correct={stats.correct}
-          incorrect={stats.total - stats.correct}
-          correctLabel={t("board.correctLabel")}
-          incorrectLabel={t("board.incorrectLabel")}
-        />
+          {/* Footer: 正解 / 不正解 カウンタ（旧・上部の "0 / 0" を移設） */}
+          <ScoreCounter
+            correct={stats.correct}
+            incorrect={stats.total - stats.correct}
+            correctLabel={t("board.correctLabel")}
+            incorrectLabel={t("board.incorrectLabel")}
+          />
 
-        {/* Reveal / Quit: 他の練習（training-shell）と同じく、カウンタの下に
+          {/* Reveal / Quit: 他の練習（training-shell）と同じく、カウンタの下に
             「わからない」→「終了する」の順で縦に並べる。回答フォームの直下に
             置くと、この練習だけ正解開示の位置が違うことになる。
             回答・開示後も消さずに無効化して残すのは、終了リンクの位置を
             動かさないため */}
-        <PracticeFooterActions>
-          <div data-tour-id={AGARI_SCORE_TOUR_ID.reveal}>
-            <PracticeFooterAction onClick={handleReveal} disabled={isAnswered}>
-              {tt("revealButton")}
+          <PracticeFooterActions>
+            <div data-tour-id={AGARI_SCORE_TOUR_ID.reveal}>
+              <PracticeFooterAction
+                onClick={handleReveal}
+                disabled={isAnswered}
+              >
+                {tt("revealButton")}
+              </PracticeFooterAction>
+            </div>
+            <PracticeFooterAction onClick={handleBackToSetup}>
+              {tt("exitButton")}
             </PracticeFooterAction>
-          </div>
-          <PracticeFooterAction onClick={handleBackToSetup}>
-            {tt("exitButton")}
-          </PracticeFooterAction>
-        </PracticeFooterActions>
-      </div>
-      {isAnswered && (
-        <ProblemReportButton
-          problem={() => agariArchiveRequestOf(currentQuestion)}
-          context="agari-score"
-        />
-      )}
-    </ContentContainer>
+          </PracticeFooterActions>
+        </div>
+        {isAnswered && (
+          <ProblemReportButton
+            problem={() => agariArchiveRequestOf(currentQuestion)}
+            context="agari-score"
+          />
+        )}
+      </ContentContainer>
+    </YakuPracticeHost>
   );
 }
 

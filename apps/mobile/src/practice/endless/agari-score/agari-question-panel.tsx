@@ -36,7 +36,6 @@ export function AgariQuestionPanel({
   const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
   return (
     <>
-      {" "}
       <BoardBleedProvider flushTop>
         <SessionPanes
           gap={24}

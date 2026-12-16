@@ -1,3 +1,4 @@
+import { YakuPracticeHost } from "../practice/agari-score/_components/yaku-practice-sheet";
 /**
  * 本日の問題
  *
@@ -137,23 +138,25 @@ export default async function DailyProblemPage({
       key={`${user?.id ?? "anonymous"}:${problem.day}`}
     >
       {/* 練習の play 画面・体験ページと同じく、スクロール先をカード領域（盤面）に置く */}
-      <ContentContainer
-        id={PRACTICE_SCROLL_ANCHOR_ID}
-        fillViewport
-        breadcrumb={[{ label: t("title") }]}
-      >
-        <PageTitle action={<DailyProblemAnswerSettings />}>
-          {t("title")}
-        </PageTitle>
-        <DailyProblemBoard
-          userId={user?.id}
-          payload={problem.payload}
-          day={problem.day}
-          initialAnswer={initialAnswer}
-          practiceCard={<AgariScorePracticeBanner planLink="whenExhausted" />}
-          homeTarget={resolveNavTargetFor("/", locale)}
-        />
-      </ContentContainer>
+      <YakuPracticeHost>
+        <ContentContainer
+          id={PRACTICE_SCROLL_ANCHOR_ID}
+          fillViewport
+          breadcrumb={[{ label: t("title") }]}
+        >
+          <PageTitle action={<DailyProblemAnswerSettings />}>
+            {t("title")}
+          </PageTitle>
+          <DailyProblemBoard
+            userId={user?.id}
+            payload={problem.payload}
+            day={problem.day}
+            initialAnswer={initialAnswer}
+            practiceCard={<AgariScorePracticeBanner planLink="whenExhausted" />}
+            homeTarget={resolveNavTargetFor("/", locale)}
+          />
+        </ContentContainer>
+      </YakuPracticeHost>
     </DailyProblemAnswerSettingsProvider>
   );
 }
