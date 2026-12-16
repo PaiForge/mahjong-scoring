@@ -1,4 +1,4 @@
-import { jstDayKey, jstStartOfDay } from "@mahjong-scoring/features/jst";
+import { jstStartOfDay, parseJstDayKey } from "@mahjong-scoring/features/jst";
 
 /** JST の日付で指定した期間（終了日を含む） */
 export interface JstDateRange {
@@ -9,25 +9,6 @@ export interface JstDateRange {
   readonly from: Date;
   /** endDate の翌日の JST 0:00（含まない） */
   readonly toExclusive: Date;
-}
-
-const DAY_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** YYYY-MM-DD を年・月・日の数に分ける。形式違いと暦に無い日は undefined */
-function parseDayKey(
-  dayKey: string,
-):
-  | { readonly year: number; readonly month: number; readonly day: number }
-  | undefined {
-  const match = DAY_KEY_PATTERN.exec(dayKey);
-  if (!match) return undefined;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  // jstStartOfDay は範囲外の月・日を繰り上げる（2026-02-30 → 2026-03-02）ので、
-  // 日付キーへ戻して元の文字列と一致するかで暦に有る日かを判定する。
-  if (jstDayKey(jstStartOfDay(year, month, day)) !== dayKey) return undefined;
-  return { year, month, day };
 }
 
 /**
@@ -78,8 +59,8 @@ function tryResolve(
   startDate: string,
   endDate: string,
 ): JstDateRange | undefined {
-  const start = parseDayKey(startDate);
-  const end = parseDayKey(endDate);
+  const start = parseJstDayKey(startDate);
+  const end = parseJstDayKey(endDate);
   // YYYY-MM-DD はゼロ埋めの固定長なので文字列の比較が日付の比較になる
   if (start === undefined || end === undefined || startDate > endDate) {
     return undefined;

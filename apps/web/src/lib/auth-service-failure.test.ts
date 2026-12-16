@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AuthRetryableFetchError } from "@supabase/supabase-js";
 
 import {
-  isAuthEmailRateLimited,
+  classifyAuthFailure,
   isAuthServiceFailure,
 } from "./auth-service-failure";
 
@@ -26,19 +26,29 @@ describe("isAuthServiceFailure", () => {
   });
 });
 
-describe("isAuthEmailRateLimited", () => {
+describe("classifyAuthFailure", () => {
   it.each([
     ["status 429", { status: 429 }],
-    ["コード", { status: 400, code: "over_email_send_rate_limit" }],
-  ])("%s は送信回数制限", (_, error) => {
-    expect(isAuthEmailRateLimited(error)).toBe(true);
+    [
+      "送信頻度制限のコード",
+      { status: 400, code: "over_email_send_rate_limit" },
+    ],
+  ])("%s は回数制限", (_, error) => {
+    expect(classifyAuthFailure(error)).toBe("rateLimited");
   });
 
   it.each([
-    ["別のコード", { status: 422, code: "email_exists" }],
+    ["届かない", new AuthRetryableFetchError("fetch failed", 0)],
     ["障害", { status: 500 }],
     ["status もコードも無い", {}],
-  ])("%s は送信回数制限ではない", (_, error) => {
-    expect(isAuthEmailRateLimited(error)).toBe(false);
+  ])("%s は認証サーバーが答えられなかった失敗", (_, error) => {
+    expect(classifyAuthFailure(error)).toBe("serviceUnavailable");
+  });
+
+  it.each([
+    ["使用済みのアドレス", { status: 422, code: "email_exists" }],
+    ["不正な資格情報", { status: 400, code: "invalid_credentials" }],
+  ])("%s は受け付けなかった失敗", (_, error) => {
+    expect(classifyAuthFailure(error)).toBe("rejected");
   });
 });

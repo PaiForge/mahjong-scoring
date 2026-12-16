@@ -39,6 +39,7 @@ export function ResetPasswordForm({
   readonly afterSignUp?: boolean;
 }) {
   const t = useTranslations("resetPassword");
+  const tCommon = useTranslations("common");
   const { validatePair, mapPasswordError } =
     usePasswordFormMessages("resetPassword");
   const router = useRouter();
@@ -54,6 +55,8 @@ export function ResetPasswordForm({
       action: () => resetPassword(password),
       mapError: (code) => {
         if (code === "rateLimited") return t("rateLimited");
+        // 認証サーバーが答えられなかった。入力の誤りとは言わない
+        if (code === "serviceUnavailable") return tCommon("serviceUnavailable");
         return mapPasswordError(code) ?? t("error");
       },
       onSuccess: () => {

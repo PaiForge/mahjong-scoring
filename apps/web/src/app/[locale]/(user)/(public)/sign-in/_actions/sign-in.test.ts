@@ -60,7 +60,6 @@ describe("signIn", () => {
   it.each([
     ["届かない", new AuthRetryableFetchError("fetch failed", 0)],
     ["障害（5xx）", { status: 503 }],
-    ["回数制限（429）", { status: 429 }],
   ])(
     "認証サーバーが答えられなかった（%s）ときは serviceUnavailable",
     async (_, error) => {
@@ -75,6 +74,17 @@ describe("signIn", () => {
       expect(logActivityEvent).not.toHaveBeenCalled();
     },
   );
+
+  it("認証サーバーの回数制限（429）は rateLimited", async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { status: 429 },
+    });
+
+    expect(await signIn("a@example.com", "pw")).toEqual({
+      error: "rateLimited",
+    });
+  });
 
   it("IP の枠を超えていたら認証サーバーへ行かない", async () => {
     mockEnforceIpRateLimit.mockResolvedValue({ error: "rateLimited" });

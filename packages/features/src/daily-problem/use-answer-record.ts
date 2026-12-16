@@ -5,6 +5,10 @@ import {
   type DailyAnswerDetail,
 } from "./answer-detail";
 import type { DailyAnswerRecordStatus } from "./save-status";
+import { isJstDayKey } from "../jst";
+
+/** 端末に預かる解答のキーの接頭辞。キーは `<接頭辞><ユーザー id>:<日付キー>` */
+const DAILY_ANSWER_KEY_PREFIX = "daily-problem-answer:";
 
 /**
  * 本日の問題の保存結果
@@ -98,7 +102,9 @@ export function useAnswerRecord({
   readonly answered: boolean;
 }) {
   const key =
-    userId === undefined ? undefined : `daily-problem-answer:${userId}:${day}`;
+    userId === undefined
+      ? undefined
+      : `${DAILY_ANSWER_KEY_PREFIX}${userId}:${day}`;
   const first = useRef<DailyAnswerPending | undefined>(undefined);
   // 詳細を組み立てられず、送らないと決めた（以後の record も受けない）
   const rejected = useRef(false);
@@ -148,7 +154,8 @@ export function useAnswerRecord({
           const keys = (await storage.getAllKeys?.()) ?? [];
           for (const oldKey of keys) {
             if (
-              /^daily-problem-answer:.+:\d{4}-\d{2}-\d{2}$/.test(oldKey) &&
+              oldKey.startsWith(DAILY_ANSWER_KEY_PREFIX) &&
+              isJstDayKey(oldKey.slice(-10)) &&
               oldKey.slice(-10) < day
             )
               await storage.removeItem(oldKey);

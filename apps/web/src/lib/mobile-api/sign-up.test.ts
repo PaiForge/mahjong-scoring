@@ -96,6 +96,16 @@ describe("handleMobileSignUp", () => {
     expect(await limited.json()).toEqual({ error: "rateLimited" });
   });
 
+  it("認証サーバーが答えられなかったら 500 serverError（送り直してよい）", async () => {
+    mockRegisterEmailAccount.mockResolvedValueOnce({
+      ok: false,
+      error: "serviceUnavailable",
+    });
+    const response = await handleMobileSignUp(request(VALID));
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "serverError" });
+  });
+
   it("同じ IP から 6 回目は登録を呼ばずに 429", async () => {
     for (let i = 0; i < 5; i++) await handleMobileSignUp(request(VALID));
     mockRegisterEmailAccount.mockClear();

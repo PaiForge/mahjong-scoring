@@ -2,6 +2,8 @@
 
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
+import { classifyAuthFailure } from "@/lib/auth-service-failure";
+import { logExternalError } from "@/lib/log-error";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { createClient } from "@/lib/supabase/server";
@@ -9,11 +11,17 @@ import { ensureEmailIdentity } from "@/lib/users/login-methods";
 import { getPasswordValidationError } from "@mahjong-scoring/features/account/password";
 import type { PasswordValidationErrorKey } from "@mahjong-scoring/features/account/password";
 
-/** パスワード再設定の失敗理由 */
+/**
+ * パスワード再設定の失敗理由
+ *
+ * `serviceUnavailable` は認証サーバーが答えられなかった失敗
+ * （`classifyAuthFailure`）。入力の誤りとは言わない。
+ */
 export type ResetPasswordError =
   | RateLimitErrorCode
   | `password:${PasswordValidationErrorKey}`
-  | "updateFailed";
+  | "updateFailed"
+  | "serviceUnavailable";
 
 export type ResetPasswordResult = ActionResult<ResetPasswordError>;
 
@@ -44,7 +52,19 @@ export async function resetPassword(
   const { data, error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    return { error: "updateFailed" };
+    switch (classifyAuthFailure(error)) {
+      case "rateLimited":
+        return { error: "rateLimited" };
+      case "serviceUnavailable":
+        logExternalError(
+          "resetPassword",
+          "the auth server could not answer",
+          error,
+        );
+        return { error: "serviceUnavailable" };
+      case "rejected":
+        return { error: "updateFailed" };
+    }
   }
 
   if (data.user.email !== undefined)

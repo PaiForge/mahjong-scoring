@@ -2,7 +2,7 @@
 
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
-import { isAuthServiceFailure } from "@/lib/auth-service-failure";
+import { classifyAuthFailure } from "@/lib/auth-service-failure";
 import { logExternalError } from "@/lib/log-error";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
@@ -13,11 +13,11 @@ import { createClient } from "@/lib/supabase/server";
  *
  * アカウント列挙を防ぐため、認証失敗は理由を分けず `invalidCredentials` に畳む。
  *
- * `serviceUnavailable` だけは分ける。認証サーバーに届かない・障害（5xx）・
- * 回数制限（429）で、資格情報が正しいかどうかの答えではない
- * （`isAuthServiceFailure`）。これを「メールアドレスかパスワードが違う」と出すと、
- * 障害の間、正しいパスワードの人がパスワードの再設定へ向かう。どの失敗も
- * そのアカウントが在るかどうかに依らないので、列挙の手掛かりにはならない。
+ * 回数制限（`rateLimited`）と `serviceUnavailable` だけは分ける
+ * （`classifyAuthFailure`）。認証サーバーの回数制限（429）・届かない・障害（5xx）は
+ * 資格情報が正しいかどうかの答えではない。これを「メールアドレスかパスワードが
+ * 違う」と出すと、障害の間、正しいパスワードの人がパスワードの再設定へ向かう。
+ * どの失敗もそのアカウントが在るかどうかに依らないので、列挙の手掛かりにはならない。
  */
 export type SignInError =
   RateLimitErrorCode | "invalidCredentials" | "serviceUnavailable";
@@ -45,12 +45,16 @@ export async function signIn(
   });
 
   if (error) {
-    // 認証サーバーが答えられなかった失敗は、資格情報の誤りと言わない
-    if (isAuthServiceFailure(error)) {
-      logExternalError("signIn", "the auth server could not answer", error);
-      return { error: "serviceUnavailable" };
+    // 回数制限・認証サーバーが答えられなかった失敗は、資格情報の誤りと言わない
+    switch (classifyAuthFailure(error)) {
+      case "rateLimited":
+        return { error: "rateLimited" };
+      case "serviceUnavailable":
+        logExternalError("signIn", "the auth server could not answer", error);
+        return { error: "serviceUnavailable" };
+      case "rejected":
+        return { error: "invalidCredentials" };
     }
-    return { error: "invalidCredentials" };
   }
 
   logActivityEvent({ userId: data.user.id, action: "login" });

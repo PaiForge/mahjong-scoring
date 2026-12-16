@@ -7,7 +7,7 @@ import type { ActionResult } from "@/lib/action-types";
 import { guardUserAction } from "@/lib/action-guard";
 import type { UserActionGuardErrorCode } from "@/lib/action-guard";
 import { logActivityEvent } from "@/lib/activity-log";
-import { isAuthEmailRateLimited } from "@/lib/auth-service-failure";
+import { classifyAuthFailure } from "@/lib/auth-service-failure";
 import { logExternalError } from "@/lib/log-error";
 import { recoveryRedirectTo } from "@/lib/recovery-redirect";
 import { createClient } from "@/lib/supabase/server";
@@ -54,13 +54,14 @@ export async function requestPasswordSetup(): Promise<
     redirectTo: recoveryRedirectTo(locale),
   });
   if (error) {
-    if (isAuthEmailRateLimited(error)) return { error: "rateLimited" };
+    const kind = classifyAuthFailure(error);
+    if (kind === "rateLimited") return { error: "rateLimited" };
     logExternalError(
       "requestPasswordSetup",
       "resetPasswordForEmail failed",
       error,
     );
-    return { error: "sendFailed" };
+    return { error: kind === "serviceUnavailable" ? kind : "sendFailed" };
   }
 
   logActivityEvent({ userId: user.id, action: "request_password_setup" });

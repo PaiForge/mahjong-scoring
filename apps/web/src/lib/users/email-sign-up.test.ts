@@ -137,12 +137,36 @@ describe("registerEmailAccount", () => {
   it("それ以外の失敗（登録済みのアドレス等）は signUpFailed", async () => {
     mocks.signUp.mockResolvedValueOnce({
       data: { user: null },
-      error: { code: "user_already_exists" },
+      error: { code: "user_already_exists", status: 422 },
     });
 
     expect(await registerEmailAccount(supabase, INPUT)).toEqual({
       ok: false,
       error: "signUpFailed",
+    });
+  });
+
+  it("認証サーバーが答えられなかったら serviceUnavailable", async () => {
+    mocks.signUp.mockResolvedValueOnce({
+      data: { user: null },
+      error: { status: 503 },
+    });
+
+    expect(await registerEmailAccount(supabase, INPUT)).toEqual({
+      ok: false,
+      error: "serviceUnavailable",
+    });
+  });
+
+  it("認証サーバーの送信頻度制限は rateLimited", async () => {
+    mocks.signUp.mockResolvedValueOnce({
+      data: { user: null },
+      error: { status: 429, code: "over_email_send_rate_limit" },
+    });
+
+    expect(await registerEmailAccount(supabase, INPUT)).toEqual({
+      ok: false,
+      error: "rateLimited",
     });
   });
 

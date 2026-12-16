@@ -18,6 +18,7 @@ const { mockUpdateUser, mockEnsureEmailIdentity } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/rate-limit-ip", async () => await import("@/test/auth-mocks"));
+vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { updateUser: mockUpdateUser } }),
 }));
@@ -30,6 +31,7 @@ vi.mock(
 );
 
 import { logActivityEvent } from "@/lib/activity-log";
+import { logExternalError } from "@/lib/log-error";
 import { mockEnforceIpRateLimit } from "@/test/auth-mocks";
 import { resetPassword } from "../reset-password";
 
@@ -93,7 +95,7 @@ describe("resetPassword", () => {
   it("更新に失敗したら連携を補わない", async () => {
     mockUpdateUser.mockResolvedValue({
       data: { user: null },
-      error: { message: "failed" },
+      error: { message: "failed", status: 422 },
     });
 
     const result = await resetPassword(PASSWORD);
@@ -101,6 +103,20 @@ describe("resetPassword", () => {
     expect(result).toEqual({ error: "updateFailed" });
     expect(mockEnsureEmailIdentity).not.toHaveBeenCalled();
     expect(logActivityEvent).not.toHaveBeenCalled();
+  });
+
+  // 入力の誤りと言わず、記録を残す
+  it("認証サーバーが答えられなかったら serviceUnavailable を返し記録する", async () => {
+    mockUpdateUser.mockResolvedValue({
+      data: { user: null },
+      error: { message: "failed", status: 502 },
+    });
+
+    expect(await resetPassword(PASSWORD)).toEqual({
+      error: "serviceUnavailable",
+    });
+    expect(logExternalError).toHaveBeenCalledOnce();
+    expect(mockEnsureEmailIdentity).not.toHaveBeenCalled();
   });
 
   it("メールアドレスの無い user なら連携を補わない", async () => {
