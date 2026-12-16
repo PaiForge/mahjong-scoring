@@ -1,12 +1,13 @@
 "use client";
 
+import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { YakuPracticeSheet } from "./yaku-practice-sheet";
 import { useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
 import { Suspense } from "react";
-import { isOya } from "@mahjong-scoring/core";
+
 import { toast } from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
@@ -27,15 +28,12 @@ import {
   parseMeasureTimeFromParams,
 } from "../_lib/parse-practice-params";
 import { useAgariScoreSettingsStore } from "../_hooks/use-agari-score-settings-store";
-import { QuestionDisplay } from "./question-display";
-import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
-import { AgariTehaiPatternNotes } from "../../_components/tehai-pattern-notes";
-import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
+
 import { AgariScoreBoardSkeleton } from "./agari-score-board-skeleton";
 import { HandPresentationNotice } from "../../_components/hand-presentation-notice";
 import { HandPresentationProvider } from "../../_components/hand-presentation-provider";
 import { GenerationFailedNotice } from "./generation-failed-notice";
-import { ResultDisplay } from "./result-display";
+
 import { ScoreCounter } from "../../_components/score-counter";
 import { AgariScoreSpotlightTour } from "./agari-score-spotlight-tour";
 import { AGARI_SCORE_TOUR_ID } from "../_lib/tour-ids";
@@ -51,10 +49,10 @@ import {
   usePracticeQuota,
 } from "../../_hooks/use-practice-quota";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
-import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
+
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
-import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { ProblemReportButton } from "../../_components/problem-report-button";
 import { AnswerSettingsButton } from "../../_components/answer-settings-button";
@@ -173,7 +171,7 @@ function AgariScoreBoardInner() {
     },
     isAnswered,
   );
-  const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
+  const { requireHanFu, exactHan, requireFuForMangan } = mode;
   const measureTime = parseMeasureTimeFromParams(
     new URLSearchParams(searchParams.toString()),
   );
@@ -300,51 +298,19 @@ function AgariScoreBoardInner() {
           モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、
           「終了する」がボタンの下に隠れないようにする */}
       <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
-        {/* Question */}
-        {/* 盤面はカードの先頭。タイトル帯との間に白帯が出ないよう上も詰める */}
-        <QuestionDisplay
-          question={currentQuestion}
-          mobileFrame="fullBleedFlushTop"
-          tourId={AGARI_SCORE_TOUR_ID.board}
-        />
-
-        {/* Answer area（開示時は userAnswer / judgementResult なしで結果表示を出す）
-            答え合わせの組み方（面子分解 → 表 を 1 組にして、その下に「次の問題へ」）
-            と余白は聴牌形の点数計算の結果（TenpaiScoreResult）と同じにする。
-            面子分解は回答中もヒントとして同じ位置に出す（回答中は符と翻を書いた
-            候補の切り替えを伏せる）。置き場所が手牌の直下なのは
-            TehaiMentsuBreakdown の TSDoc のとおりで、回答の前後で入口が動かない
-            よう、どちらの段階でも組の先頭に置く */}
-        {isAnswered ? (
-          <div className="space-y-4 sm:space-y-6">
-            <div className="space-y-4">
-              <TehaiMentsuBreakdown
-                tehai={currentQuestion.tehai}
-                context={currentQuestion}
-              />
-              <YakuPracticeContext.Provider
-                value={{
-                  Sheet: YakuPracticeSheet,
-                  mode,
-                  origin: currentQuestion,
-                }}
-              >
-                <ResultDisplay
-                  question={currentQuestion}
-                  userAnswer={userAnswer}
-                  result={judgementResult}
-                  requireYaku={requireYaku}
-                  requireHanFu={requireHanFu}
-                  exactHan={exactHan}
-                  requireFuForMangan={requireFuForMangan}
-                  // 間違えやすい形に当たる問題だけ、注意書きの入口を答え合わせの面の
-                  // 末尾（内訳の入口の下）に添える（既定では閉じている）
-                  notes={
-                    <AgariTehaiPatternNotes question={currentQuestion} flush />
-                  }
-                />
-              </YakuPracticeContext.Provider>
-            </div>
+        <YakuPracticeContext.Provider
+          value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
+        >
+          <AgariQuestionPanel
+            currentQuestion={currentQuestion}
+            mode={mode}
+            userAnswer={userAnswer}
+            judgementResult={judgementResult}
+            isAnswered={isAnswered}
+            questionSeq={questionSeq}
+            handleSubmit={handleSubmit}
+          >
+            {" "}
             <Button
               size="lg"
               fullWidth
@@ -353,39 +319,8 @@ function AgariScoreBoardInner() {
             >
               {t("result.next")}
             </Button>
-          </div>
-        ) : (
-          /* 面子分解のヒントとフォームは、盤面全体の余白ではなく近い間隔で組にする */
-          <div className="space-y-4">
-            {/* 七対子・国士無双は分解を持たない。包みごと置かず、ツアーが
-                空の要素を照らさないようにする（無い対象はツアーが飛ばす） */}
-            {hasMentsuBreakdown(currentQuestion.tehai, currentQuestion) && (
-              <div data-tour-id={AGARI_SCORE_TOUR_ID.hint}>
-                <TehaiMentsuBreakdown
-                  tehai={currentQuestion.tehai}
-                  context={currentQuestion}
-                  hint
-                />
-              </div>
-            )}
-            {/* 答え方が変わったら回答欄を作り直し、入力をやり直させる。入力を
-                残すと、点数だけを問う設定（選んだ時点で送る）へ切り替えたとき、
-                選び済みの点数が送られず「回答する」も無い状態になる */}
-            <ScorePracticeAnswerForm
-              key={`${questionSeq}:${answerModeKey(mode)}`}
-              onSubmit={handleSubmit}
-              disabled={isAnswered}
-              isTsumo={currentQuestion.isTsumo}
-              isOya={isOya(currentQuestion.jikaze)}
-              requireYaku={requireYaku}
-              requireHanFu={requireHanFu}
-              exactHan={exactHan}
-              requireFuForMangan={requireFuForMangan}
-              autoSubmit
-            />
-          </div>
-        )}
-
+          </AgariQuestionPanel>
+        </YakuPracticeContext.Provider>
         {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
         {(gate?.kind === "open" || showAnswerTime) && (
           <div className="space-y-1">
