@@ -56,6 +56,8 @@ import {
   useSavedAnswerMode,
 } from "../practice/endless/answer-settings";
 import { ResultDisplay } from "../practice/endless/agari-score/result-display";
+import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { YakuPracticeSheet } from "../practice/endless/agari-score/yaku-practice-sheet";
 import { ScorePracticeAnswerForm } from "../practice/endless/agari-score/score-practice-answer-form";
 import { PracticalPracticeCard } from "../practice/components/practical-practice-card";
 import { fetchDailyProblem, sendDailyProblemAnswer } from "./daily-api";
@@ -387,20 +389,28 @@ function DailyProblemBoard({
           {isAnswered ? (
             <View style={styles.result}>
               <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-              <ResultDisplay
-                question={question}
-                userAnswer={attempt.userAnswer}
-                result={attempt.result}
-                {...mode}
-                // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた入口を
-                // 添える（和了形の点数計算と同じ）
-                notes={
-                  <AgariTehaiPatternNotes
-                    question={question}
-                    placement="divided"
-                  />
-                }
-              />
+              <YakuPracticeContext.Provider
+                value={{
+                  Sheet: YakuPracticeSheet,
+                  origin: question,
+                  mode,
+                }}
+              >
+                <ResultDisplay
+                  question={question}
+                  userAnswer={attempt.userAnswer}
+                  result={attempt.result}
+                  {...mode}
+                  // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた入口を
+                  // 添える（和了形の点数計算と同じ）
+                  notes={
+                    <AgariTehaiPatternNotes
+                      question={question}
+                      placement="divided"
+                    />
+                  }
+                />
+              </YakuPracticeContext.Provider>
             </View>
           ) : !ready ? (
             <LoadingIndicator />

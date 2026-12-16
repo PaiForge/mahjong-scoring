@@ -1,22 +1,21 @@
+import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { YakuPracticeSheet } from "./yaku-practice-sheet";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { isOya, type UserAnswer } from "@mahjong-scoring/core";
+import type { UserAnswer } from "@mahjong-scoring/core";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
-import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import type { ScorePracticePick } from "@mahjong-scoring/features/practice/score/lesson-practices";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
-import { BoardBleedProvider } from "../../../board/board-bleed";
-import { SessionColumn, SessionPanes } from "../../../components/session-panes";
-import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
-import { AgariTehaiPatternNotes } from "../../../board/tehai-pattern-notes";
+import { SessionColumn } from "../../../components/session-panes";
+
 import { Screen } from "../../../components/screen";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
-import { QuestionDisplay } from "../../components/question-display";
+
 import { ScoreCounter } from "../../components/score-counter";
 import { AnswerTimeBadge } from "../../quota/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../quota/practice-quota-paywall";
@@ -32,9 +31,9 @@ import { GenerationFailedNotice } from "../generation-failed-notice";
 import { AnswerSettings, useSavedAnswerMode } from "../answer-settings";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
 import { readGeneratorOptions } from "./practice-conditions";
-import { ResultDisplay } from "./result-display";
+
 import { AgariScoreOperationHelp } from "./agari-score-help";
-import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
+
 import { useAgariScoreStore } from "./use-agari-score-store";
 import { HandPresentationNotice } from "../../components/hand-presentation-notice";
 import { HandPresentationProvider } from "../../hand-presentation-provider";
@@ -215,71 +214,19 @@ function AgariScoreBoardInner({
         {currentQuestion === undefined ? (
           <EndlessBoardSkeleton agariLabel />
         ) : (
-          <BoardBleedProvider flushTop>
-            <SessionPanes
-              gap={24}
-              question={<QuestionDisplay question={currentQuestion} />}
-            >
-              {isAnswered ? (
-                // 面子分解は回答中のヒントと同じ位置（答え合わせでは候補の切り替えも出す）
-                <View style={styles.answered}>
-                  <View style={styles.result}>
-                    <TehaiMentsuBreakdown
-                      tehai={currentQuestion.tehai}
-                      context={currentQuestion}
-                    />
-                    <YakuPracticeContext.Provider
-                      value={{
-                        Sheet: YakuPracticeSheet,
-                        origin: currentQuestion,
-                      }}
-                    >
-                      <ResultDisplay
-                        question={currentQuestion}
-                        userAnswer={userAnswer}
-                        result={judgementResult}
-                        requireYaku={requireYaku}
-                        requireHanFu={requireHanFu}
-                        exactHan={exactHan}
-                        requireFuForMangan={requireFuForMangan}
-                        // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた
-                        // 入口を添える（web と同じ）
-                        notes={
-                          <AgariTehaiPatternNotes
-                            question={currentQuestion}
-                            placement="divided"
-                          />
-                        }
-                      />
-                    </YakuPracticeContext.Provider>
-                  </View>
-                </View>
-              ) : (
-                <View style={styles.answering}>
-                  {/* 回答中のヒント。答え合わせと同じ位置に置き、回答の前後で
-                      入口を動かさない（web と同じ） */}
-                  <TehaiMentsuBreakdown
-                    tehai={currentQuestion.tehai}
-                    context={currentQuestion}
-                    hint
-                  />
-                  {/* 答え方が変わったら欄を作り直し、入力をやり直させる */}
-                  <ScorePracticeAnswerForm
-                    key={`${questionSeq}:${answerModeKey(mode)}`}
-                    onSubmit={handleSubmit}
-                    isTsumo={currentQuestion.isTsumo}
-                    isOya={isOya(currentQuestion.jikaze)}
-                    requireYaku={requireYaku}
-                    requireHanFu={requireHanFu}
-                    exactHan={exactHan}
-                    requireFuForMangan={requireFuForMangan}
-                    autoSubmit
-                    submitInFooter
-                  />
-                </View>
-              )}
-            </SessionPanes>
-          </BoardBleedProvider>
+          <YakuPracticeContext.Provider
+            value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
+          >
+            <AgariQuestionPanel
+              currentQuestion={currentQuestion}
+              mode={mode}
+              userAnswer={userAnswer}
+              judgementResult={judgementResult}
+              isAnswered={isAnswered}
+              questionSeq={questionSeq}
+              handleSubmit={handleSubmit}
+            />
+          </YakuPracticeContext.Provider>
         )}
 
         {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
@@ -324,15 +271,6 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 32,
-  },
-  answered: {
-    gap: 24,
-  },
-  result: {
-    gap: 16,
-  },
-  answering: {
-    gap: 16,
   },
   quota: {
     gap: 4,

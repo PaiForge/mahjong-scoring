@@ -9,6 +9,12 @@ import {
 import { useYakuPractice } from "./use-yaku-practice";
 
 afterEach(() => vi.unstubAllGlobals());
+const mode = {
+  requireYaku: true,
+  requireHanFu: true,
+  exactHan: true,
+  requireFuForMangan: true,
+};
 function setup(left: number) {
   const answer = (allowed: boolean) => ({
     allowed,
@@ -44,6 +50,7 @@ function setup(left: number) {
       () => DEFAULT_RULE_SETTINGS,
       source,
       async () => {},
+      mode,
     ),
   );
   return { source, result };
@@ -116,4 +123,61 @@ it("開始の応答だけが失われても同じ問題で再消費せず、次�
   await waitFor(() => expect(result.current.count).toBe(2));
   expect(source.ask).toHaveBeenCalledTimes(1);
   expect(source.peek).toHaveBeenCalledTimes(2);
+});
+
+it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し直さない", async () => {
+  const { source, result } = setup(3);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  const start = await act(async () => result.current.next());
+  if (!start) throw new Error("開始失敗");
+  const { result: play } = renderHook(() =>
+    useYakuPractice(
+      start.name,
+      undefined,
+      "",
+      () => DEFAULT_RULE_SETTINGS,
+      source,
+      async () => {},
+      start.mode,
+      start,
+    ),
+  );
+  expect(play.current.board.currentQuestion).toBe(
+    result.current.board.currentQuestion,
+  );
+  expect(play.current.mode).toEqual(mode);
+  expect(source.ask).toHaveBeenCalledTimes(1);
+  act(() => play.current.board.revealAnswer());
+  await act(async () => {
+    await play.current.next();
+  });
+  expect(play.current.index).toBe(2);
+  expect(play.current.mode).toEqual(mode);
+  expect(source.ask).toHaveBeenCalledTimes(2);
+});
+
+it("回答と開示を順番に残し、追加練習では正誤と進捗をリセットする", async () => {
+  const { result } = setup(6);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  const advance = () =>
+    act(async () => {
+      await result.current.next();
+    });
+  await advance();
+  act(() => result.current.submit({ han: 1, fu: 30, score: 1000, yakus: [] }));
+  await advance();
+  act(() => result.current.board.revealAnswer());
+  await advance();
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json([
+      agariInput({ ...suuankouTankiAgariPayload(), doraMarkers: [5] }),
+    ]),
+  );
+  act(() => result.current.board.revealAnswer());
+  expect(result.current.verdicts).toEqual([false, undefined, undefined]);
+  await waitFor(() => expect(result.current.count).toBe(1));
+  await advance();
+  expect(result.current.index).toBe(1);
+  expect(result.current.verdicts).toEqual([]);
+  expect(result.current.board.stats.total).toBe(0);
 });

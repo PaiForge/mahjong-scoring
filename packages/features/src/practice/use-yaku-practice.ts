@@ -1,5 +1,6 @@
 import {
   createContext,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import type {
   ScoreQuestion,
   UserAnswer,
 } from "@mahjong-scoring/core";
+import type { ScorePracticeModeFlags } from "./score/generator-options";
 import type { PracticeQuotaSource } from "../quota/use-practice-quota-control";
 import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
@@ -26,14 +28,20 @@ export interface PracticeSheetProps {
 export const YakuPracticeContext = createContext<{
   Sheet: ComponentType<PracticeSheetProps>;
   origin?: ScoreQuestion;
+  mode: ScorePracticeModeFlags;
 } | null>(null);
 
-const mode = {
-  requireYaku: false,
-  requireHanFu: false,
-  exactHan: false,
-  requireFuForMangan: false,
-};
+/** 1問目の許可を取ってから盤面へ渡す。遷移先で再取得・再消費しない。 */
+export interface YakuPracticeStart {
+  name: string;
+  mode: ScorePracticeModeFlags;
+  rules: RuleSettings;
+  useBoard: ReturnType<typeof createAgariScoreStore>;
+  questions: ScoreQuestion[];
+  seen: string[];
+  size: number;
+  quota?: BeginPracticeQuestionResult;
+}
 
 /** 親と別の採点ストアを使う。上限拒否で親の解説が消えないように
  * 共有ゲートの表示状態は残数照会だけで更新し、消費先は常に和了形とする。
@@ -45,21 +53,35 @@ export function useYakuPractice(
   getRules: () => RuleSettings,
   source: PracticeQuotaSource,
   refresh: () => Promise<void>,
+  answerMode: ScorePracticeModeFlags,
+  start?: YakuPracticeStart,
 ) {
-  const [rules] = useState(getRules);
-  const [useStore] = useState(() => createAgariScoreStore(() => rules));
-  const board = useStore();
-  const [questions, setQuestions] = useState<ScoreQuestion[]>([]);
-  const [quota, setQuota] = useState<BeginPracticeQuestionResult>();
-  const [seen, setSeen] = useState(() =>
-    origin ? [questionIdentity(origin)] : [],
+  const [rules] = useState(() => start?.rules ?? getRules());
+  const [mode] = useState(answerMode);
+  const [useStore] = useState(
+    () => start?.useBoard ?? createAgariScoreStore(() => rules),
   );
-  const [index, setIndex] = useState(0);
-  const [size, setSize] = useState(0);
+  const board = useStore();
+  const [questions, setQuestions] = useState<ScoreQuestion[]>(
+    start?.questions ?? [],
+  );
+  const [quota, setQuota] = useState<BeginPracticeQuestionResult | undefined>(
+    start?.quota,
+  );
+  const [seen, setSeen] = useState(
+    () => start?.seen ?? (origin ? [questionIdentity(origin)] : []),
+  );
+  const [index, setIndex] = useState(start ? 1 : 0);
+  const [size, setSize] = useState(start?.size ?? 0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const lock = useRef(false);
+  // 次の問題の許可が取れた時だけ直前の判定を確定する。開示は誤答と区別する。
+  const [previous, setPrevious] = useState<(boolean | undefined)[]>([]);
+  const verdicts = board.isAnswered
+    ? [...previous, board.judgementResult?.isCorrect]
+    : previous;
   const complete = index > 0 && index === size && board.isAnswered;
   const preparing = index === 0 || complete;
   useEffect(() => {
@@ -110,18 +132,31 @@ export function useYakuPractice(
       if (answer && !answer.allowed) return;
       const position = preparing ? 1 : index + 1;
       const target = preparing ? count : size;
-      setSize(
-        !answer
-          ? position
-          : answer.remaining === "unlimited"
-            ? target
-            : Math.min(target, position + answer.remaining),
-      );
+      const nextSize = !answer
+        ? position
+        : answer.remaining === "unlimited"
+          ? target
+          : Math.min(target, position + answer.remaining);
+      const nextSeen = [...seen, questionIdentity(question)];
+      const remaining = answer ? questions.slice(1) : [];
+      setSize(nextSize);
       setIndex(position);
+      setPrevious(preparing ? [] : verdicts);
       if (preparing) useStore.setState({ stats: { correct: 0, total: 0 } });
-      setSeen([...seen, questionIdentity(question)]);
-      setQuestions(answer ? questions.slice(1) : []);
+      setSeen(nextSeen);
+      setQuestions(remaining);
       board.setQuestion(question);
+      if (!index)
+        return {
+          name,
+          mode,
+          rules,
+          useBoard: useStore,
+          questions: remaining,
+          seen: nextSeen,
+          size: nextSize,
+          quota: answer,
+        };
     } catch {
       setFailed(true);
     } finally {
@@ -135,6 +170,7 @@ export function useYakuPractice(
     index,
     size,
     complete,
+    verdicts,
     quota,
     busy,
     failed,
@@ -147,4 +183,46 @@ export function useYakuPractice(
       setRetry((v) => v + 1);
     },
   };
+}
+
+/** シートを閉じてから遅れて届いた許可で別画面へ移動しない。 */
+export function useYakuPracticeEntry(
+  name: string,
+  close: () => void,
+  launch: ((start: YakuPracticeStart) => void) | null,
+  site: string,
+  getRules: () => RuleSettings,
+  source: PracticeQuotaSource,
+  refresh: () => Promise<void>,
+) {
+  const practice = useContext(YakuPracticeContext)!;
+
+  const session = useYakuPractice(
+    name,
+    practice.origin,
+    site,
+    getRules,
+    source,
+    refresh,
+    practice.mode,
+  );
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  async function begin() {
+    if (!launch) return;
+    const start = await session.next();
+    if (start && live.current) {
+      close();
+      launch(start);
+    }
+  }
+  const visible =
+    !!launch &&
+    (session.failed || session.quota?.remaining === 0 || session.count > 0);
+  return { session, begin, visible };
 }

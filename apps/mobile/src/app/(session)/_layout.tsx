@@ -1,3 +1,4 @@
+import { YakuPracticeHost } from "../../practice/endless/agari-score/yaku-practice-host";
 import { Stack } from "expo-router";
 
 import { stackScreenOptions } from "../../lib/stack-options";
@@ -29,5 +30,9 @@ import { stackScreenOptions } from "../../lib/stack-options";
  * ままで、閉じる行き先も画面ごとに決め直すことになる。
  */
 export default function SessionLayout() {
-  return <Stack screenOptions={stackScreenOptions} />;
+  return (
+    <YakuPracticeHost>
+      <Stack screenOptions={stackScreenOptions} />
+    </YakuPracticeHost>
+  );
 }
