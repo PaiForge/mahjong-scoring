@@ -9,7 +9,7 @@
     },
     "pinfu-kuzure": {
       "name": "All sequences, but no pinfu",
-      "summary": "Even when all four sets are [[shuntsu|sequences]], [[pinfu|pinfu]] does not apply if the pair is a [[yakuhai|value tile]] or the wait is not a [[ryanmen|two-sided wait]]. Count the [[fu|fu]] for the pair and the wait."
+      "summary": "Even when all four sets are [[shuntsu|sequences]], [[pinfu|pinfu]] does not apply if the pair is a [[yakuhai|value tile]] or the wait is not a [[ryanmen|two-sided wait]]. The pair or the wait always adds [[fu|fu]], so the hand is 30 fu on a tsumo and 40 fu on a ron."
     },
     "kui-pinfu": {
       "name": "Open pinfu shape",
