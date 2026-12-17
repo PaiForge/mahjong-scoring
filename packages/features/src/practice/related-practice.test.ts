@@ -232,3 +232,45 @@ describe("関連問題の採用と保存通知", () => {
     expect(store.getState().pendingRelatedProblem).toBeUndefined();
   });
 });
+
+describe("平和にならない順子手の関連問題", () => {
+  const tsumoWithoutRiichi = {
+    hand: {
+      closed: [...parseTehai("11123m456p678s234s")!.closed],
+      exposed: [],
+    },
+    agariHai: parseHais("3m")[0],
+    isTsumo: true,
+    riichi: null,
+  } satisfies Partial<AgariProblemPayload>;
+
+  it("役牌の雀頭で別の待ちも同じ符なら、関連問題を出さない", () => {
+    // 白の雀頭 + 23s の両面（役は一盃口）。1s でも 4s でも 40 符のまま
+    const source = agari("112233m456p234s55z", "4s");
+    expect(source.answer.fu).toBe(40);
+    expect(relatedPracticeFromAgari(source)).toEqual({ agari: [] });
+  });
+
+  it("待ちが 1 種の嵌張は、待ちをまとめて解く問題も出さない", () => {
+    // 46p の嵌張（役は断么九）
+    expect(
+      relatedPracticeFromAgari(agari("234m456p678s234s88p", "5p", true)),
+    ).toEqual({ agari: [] });
+  });
+
+  it("別の待ちで符が変わるときは、その待ちと待ちをまとめて解く問題を出す", () => {
+    // 1112m の 3m ツモは辺張の順子手で 30 符、2m ツモは一萬の暗刻ができて 40 符
+    // 役は門前清自摸和だけ。役なしのロン待ちとリーチは重ねられないのでリーチしない
+    const source = rebuildAgariQuestion(
+      { ...toAgariProblemPayload(agari()), ...tsumoWithoutRiichi },
+      {},
+    )._unsafeUnwrap();
+    const related = relatedPracticeFromAgari(source);
+    expect(related.agari.map(({ question }) => question.agariHai)).toEqual(
+      parseHais("2m"),
+    );
+    expect(source.answer.fu).toBe(30);
+    expect(related.agari[0]?.question.answer.fu).toBe(40);
+    expect(related.tenpaiHref).toBeDefined();
+  });
+});
