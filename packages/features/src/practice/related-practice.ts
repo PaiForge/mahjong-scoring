@@ -1,5 +1,6 @@
 import {
   ARCHIVE_SCHEMA_VERSION,
+  detectAgariTehaiPatterns,
   doubleWindJantouFu,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
@@ -106,7 +107,27 @@ function agariLinks(
   });
 }
 
-/** 同じ和了牌の解釈の比較とは区別し、元の13枚から別の和了牌を求める。 */
+/**
+ * 注意点が「平和にならない順子手」だけの問題か
+ *
+ * この形の符は和了方法だけで決まる（ツモ 30 符・ロン 40 符）。同じ聴牌形の別の待ちも
+ * 同じ形のままなら符は変わらず、解き直しても新しく分かることが無い。他の注意点も
+ * 付く手（待ちの取り方で符が変わる形など）は、そちらの比較のために絞らない。
+ */
+function isOnlyPinfuKuzure(
+  question: Readonly<AgariTehaiPatternQuestion>,
+): boolean {
+  const hits = detectAgariTehaiPatterns(question);
+  return hits.length === 1 && hits[0]?.key === "pinfu-kuzure";
+}
+
+/**
+ * 同じ和了牌の解釈の比較とは区別し、元の13枚から別の和了牌を求める。
+ *
+ * 注意点が「平和にならない順子手」だけの問題では、符が元の和了と変わる待ち
+ * （平和が付く・刻子ができる等）だけを出す。1 つも無ければ（待ちが 1 種の手を含む）、
+ * 待ちをまとめて解く問題も出さない（どの待ちも同じ符で、比べるものが無い）。
+ */
 export function relatedPracticeFromAgari(
   question: Readonly<AgariTehaiPatternQuestion>,
 ): RelatedPractice {
@@ -136,13 +157,25 @@ export function relatedPracticeFromAgari(
   if (parsePracticeProblemArchiveRequest(request).isErr()) return empty;
   const built = rebuildTenpaiQuestion(payload, question.ruleConfig ?? {});
   if (built.isErr()) return empty;
+  const sameMethod = (wait: (typeof built.value.waits)[number]) =>
+    question.isTsumo ? wait.tsumo : wait.ron;
   const alternatives = built.value.waits.flatMap((wait) => {
     if (wait.agariHai === question.agariHai) return [];
-    const alternative = question.isTsumo ? wait.tsumo : wait.ron;
+    const alternative = sameMethod(wait);
     return alternative ? [alternative] : [];
   });
+  const original = built.value.waits.find(
+    (wait) => wait.agariHai === question.agariHai,
+  );
+  const originalFu = original && sameMethod(original)?.answer.fu;
+  // 元の和了を作り直せないときは、比べる符が無いので絞らない
+  const narrows = originalFu !== undefined && isOnlyPinfuKuzure(question);
+  const informative = narrows
+    ? alternatives.filter(({ answer }) => answer.fu !== originalFu)
+    : alternatives;
+  if (narrows && informative.length === 0) return empty;
   return {
-    agari: agariLinks(alternatives),
+    agari: agariLinks(informative),
     tenpaiHref: relatedPracticeHref(request),
     tenpaiQuestion: built.value,
   };
