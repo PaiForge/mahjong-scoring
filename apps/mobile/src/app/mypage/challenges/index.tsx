@@ -35,9 +35,12 @@ import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
 import { SelectField } from "../../../components/select-field";
 import { TextLink } from "../../../components/text-link";
-import { IconTile, iconTileForeground } from "../../../components/icon-tile";
+import {
+  IconTile,
+  iconTileForegroundColor,
+} from "../../../components/icon-tile";
 import { PracticeIcon } from "../../../components/icons/icons";
-import { colors } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 import { AttemptTable } from "../../../mypage/attempt-table";
 import { fetchRecords } from "../../../mypage/mypage-api";
@@ -77,6 +80,7 @@ const RESULTS_PATH = "/mypage/challenges/results";
  * 3. 「すべての結果を見る」で全履歴へ、「◯◯にチャレンジ」でその練習の説明へ
  */
 export default function MyRecordScreen() {
+  const styles = useStyles();
   const t = useTranslations("mypage.challenges");
   const params = useLocalSearchParams();
   const requested = resolveRequestedBoard(params);
@@ -140,6 +144,7 @@ function Dashboard({
  * 唯一の場所である練習一覧へ送る（web と同じ）
  */
 function NoRecords() {
+  const styles = useStyles();
   const t = useTranslations("mypage.challenges");
   const goToTab = useGoToTab();
   return (
@@ -165,6 +170,8 @@ function Records({
   readonly onPeriodChange: (period: DatePeriod) => void;
   readonly onBoardChange: (board: PracticeBoard) => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("mypage.challenges");
   const tRoot = useTranslations();
   const router = useRouter();
@@ -230,7 +237,7 @@ function Records({
                 <PracticeIcon
                   menuType={candidate.menuType}
                   size={18}
-                  color={iconTileForeground.brand}
+                  color={iconTileForegroundColor("brand", colors)}
                 />
               </IconTile>
             ),
@@ -320,39 +327,41 @@ function Records({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  pending: {
-    opacity: 0.5,
-  },
-  stats: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  block: {
-    gap: 12,
-  },
-  blockTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  center: {
-    alignItems: "center",
-  },
-  noRecords: {
-    alignItems: "center",
-    gap: 24,
-    paddingVertical: 48,
-  },
-  muted: {
-    fontSize: 15,
-    color: colors.surface500,
-  },
-  // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    pending: {
+      opacity: 0.5,
+    },
+    stats: {
+      flexDirection: "row",
+      gap: 12,
+    },
+    block: {
+      gap: 12,
+    },
+    blockTitle: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    center: {
+      alignItems: "center",
+    },
+    noRecords: {
+      alignItems: "center",
+      gap: 24,
+      paddingVertical: 48,
+    },
+    muted: {
+      fontSize: 15,
+      color: colors.surface500,
+    },
+    // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
+  }),
+);

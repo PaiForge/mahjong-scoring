@@ -16,9 +16,9 @@ import { TextLink } from "../../../components/text-link";
 import { RankJourneyCard } from "../../../dojo/rank-journey-card";
 import { RankProgressBar } from "../../../dojo/rank-progress-bar";
 import { useMobileJourney } from "../../../dojo/use-mobile-journey";
-import { linkStyles } from "../../../lib/link-styles";
-import { panelFrame } from "../../../lib/panel-styles";
-import { colors } from "../../../lib/theme";
+import { useLinkStyles } from "../../../lib/link-styles";
+import { panelFrameStyle } from "../../../lib/panel-styles";
+import { themed } from "../../../lib/use-theme";
 import { usePracticeModeStore } from "../../../hooks/use-practice-mode-store";
 import { DojoSkeleton } from "../../../dojo/dojo-skeleton";
 import { useAccountProgress } from "../../../records/use-account-progress";
@@ -54,6 +54,8 @@ import { useGoToTab } from "../../../hooks/use-go-to-tab";
  * 2. 級名を押すと級の詳細へ
  */
 export default function DojoPage() {
+  const styles = useStyles();
+  const linkStyles = useLinkStyles();
   const t = useTranslations("dojo");
   const journey = useMobileJourney();
   const { input, includesDeviceAttempts, pending } = useAccountProgress();
@@ -91,7 +93,7 @@ export default function DojoPage() {
           </View>
 
           {current?.slug === BLACK_BELT_SLUG && (
-            <View style={[panelFrame, styles.practical]}>
+            <View style={[styles.panel, styles.practical]}>
               <SectionTitle>{t("practicalTitle")}</SectionTitle>
               <Text style={styles.body}>{t("practicalDescription")}</Text>
               <TextLink
@@ -140,29 +142,32 @@ export default function DojoPage() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  rank: {
-    gap: 8,
-  },
-  practical: {
-    gap: 12,
-    padding: 20,
-    backgroundColor: colors.brandSubtle,
-  },
-  note: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-  body: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    panel: panelFrameStyle(colors),
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    rank: {
+      gap: 8,
+    },
+    practical: {
+      gap: 12,
+      padding: 20,
+      backgroundColor: colors.brandSubtle,
+    },
+    note: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface500,
+    },
+    body: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface700,
+    },
+  }),
+);

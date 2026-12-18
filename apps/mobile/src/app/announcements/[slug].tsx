@@ -13,7 +13,7 @@ import { LoadFailed, LoadingIndicator } from "../../components/load-state";
 import { MarkdownBody } from "../../announcements/markdown-body";
 import { SheetScreen, useReturnToIndex } from "../../components/sheet-screen";
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useAppLocale } from "../../lib/use-app-locale";
 import { useFocusRead } from "../../lib/use-focus-read";
 
@@ -34,6 +34,7 @@ import { useFocusRead } from "../../lib/use-focus-read";
  * @flow ホームのお知らせ・一覧・本文のリンクから開く
  */
 export default function AnnouncementScreen() {
+  const styles = useStyles();
   const t = useTranslations("announcements");
   const { slug } = useLocalSearchParams<{ slug?: string }>();
   return (
@@ -44,6 +45,7 @@ export default function AnnouncementScreen() {
 }
 
 function Announcement({ slug }: { readonly slug: string }) {
+  const styles = useStyles();
   const t = useTranslations("announcements");
   const locale = useAppLocale();
   const timeZone = useTimeZone();
@@ -91,6 +93,7 @@ function Announcement({ slug }: { readonly slug: string }) {
  * （ホームのお知らせ等）からは一覧を開く（`useReturnToIndex`）。
  */
 function NotFound() {
+  const styles = useStyles();
   const t = useTranslations("announcements");
   const returnToIndex = useReturnToIndex();
   return (
@@ -103,29 +106,31 @@ function NotFound() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  heading: {
-    gap: 6,
-  },
-  title: {
-    fontSize: 20,
-    lineHeight: 30,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  date: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  notFound: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  notFoundText: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    heading: {
+      gap: 6,
+    },
+    title: {
+      fontSize: 20,
+      lineHeight: 30,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    date: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    notFound: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    notFoundText: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+  }),
+);

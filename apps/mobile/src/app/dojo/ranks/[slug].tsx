@@ -24,7 +24,8 @@ import { RankStatusBadge } from "../../../dojo/rank-status-badge";
 import { useGoToTab } from "../../../hooks/use-go-to-tab";
 import { SkeletonBlock, SkeletonGroup } from "../../../components/skeleton";
 import { useAccountProgress } from "../../../records/use-account-progress";
-import { colors, radius } from "../../../lib/theme";
+import { radius } from "../../../lib/theme";
+import { themed, useTheme } from "../../../lib/use-theme";
 
 /**
  * 段級位の詳細
@@ -44,6 +45,8 @@ import { colors, radius } from "../../../lib/theme";
  * 3. 試験の説明画面へ進み、本番か模試を受ける
  */
 export default function RankDetailPage() {
+  const styles = useStyles();
+  const theme = useTheme();
   const { slug: param } = useLocalSearchParams<{ slug: string }>();
   const t = useTranslations("dojo");
   const tRanks = useTranslations("ranks");
@@ -65,7 +68,7 @@ export default function RankDetailPage() {
       contentStyle={styles.content}
     >
       {/* 上端の帯は帯色。級名は見出しが持つので、ここは帯・取得状態・合格基準だけ */}
-      <View style={[styles.summary, beltCardFrame(rank.slug)]}>
+      <View style={[styles.summary, beltCardFrame(rank.slug, theme)]}>
         <BeltBadge slug={rank.slug} size="lg" />
         <View style={styles.summaryBody}>
           <View style={styles.statusRow}>
@@ -129,6 +132,7 @@ export default function RankDetailPage() {
  * ヘッダーを持たないシートでは見出しも閉じるも出ないため。
  */
 function RankNotFound() {
+  const styles = useStyles();
   const t = useTranslations("challenge");
   const tn = useTranslations("notFound");
   const goToTab = useGoToTab();
@@ -144,42 +148,44 @@ function RankNotFound() {
 
 const NO_COMPLETED_LESSONS: ReadonlySet<string> = new Set();
 
-const styles = StyleSheet.create({
-  statusSkeleton: {
-    width: 64,
-    height: 24,
-    borderRadius: radius.md,
-  },
-  content: {
-    gap: 32,
-  },
-  summary: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    padding: 20,
-  },
-  summaryBody: {
-    flex: 1,
-    minWidth: 0,
-    gap: 8,
-  },
-  statusRow: {
-    flexDirection: "row",
-  },
-  criterion: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-  criterionLabel: {
-    fontWeight: "700",
-  },
-  section: {
-    gap: 16,
-  },
-  notFoundText: {
-    fontSize: 14,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    statusSkeleton: {
+      width: 64,
+      height: 24,
+      borderRadius: radius.md,
+    },
+    content: {
+      gap: 32,
+    },
+    summary: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+      padding: 20,
+    },
+    summaryBody: {
+      flex: 1,
+      minWidth: 0,
+      gap: 8,
+    },
+    statusRow: {
+      flexDirection: "row",
+    },
+    criterion: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+    criterionLabel: {
+      fontWeight: "700",
+    },
+    section: {
+      gap: 16,
+    },
+    notFoundText: {
+      fontSize: 14,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+  }),
+);

@@ -56,7 +56,7 @@ import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { showToast } from "../../../components/toast";
 import { SITE_URL } from "../../../lib/app-site-url";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 
 /**
@@ -83,6 +83,7 @@ function errorMessageKey(
 }
 
 export default function SetupUsernameScreen() {
+  const styles = useStyles();
   const t = useTranslations("setupUsername");
   const tAuth = useTranslations("auth");
   const tNav = useTranslations("nav");
@@ -207,39 +208,41 @@ export default function SetupUsernameScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  lead: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  form: {
-    gap: 16,
-  },
-  notice: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: colors.surface600,
-  },
-  terms: {
-    gap: 4,
-  },
-  // 禁止事項と違反時の対応を伝える本文なので、補足（notice の 14pt）ではなく本文の大きさで出す
-  termsNotice: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  // 文字リンクの左右の余白（当たり判定）を打ち消し、説明文と左端を揃える
-  termsLink: {
-    alignItems: "flex-start",
-    marginHorizontal: -8,
-  },
-  links: {
-    alignItems: "center",
-    gap: 4,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    lead: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    form: {
+      gap: 16,
+    },
+    notice: {
+      fontSize: 14,
+      lineHeight: 21,
+      color: colors.surface600,
+    },
+    terms: {
+      gap: 4,
+    },
+    // 禁止事項と違反時の対応を伝える本文なので、補足（notice の 14pt）ではなく本文の大きさで出す
+    termsNotice: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    // 文字リンクの左右の余白（当たり判定）を打ち消し、説明文と左端を揃える
+    termsLink: {
+      alignItems: "flex-start",
+      marginHorizontal: -8,
+    },
+    links: {
+      alignItems: "center",
+      gap: 4,
+    },
+  }),
+);

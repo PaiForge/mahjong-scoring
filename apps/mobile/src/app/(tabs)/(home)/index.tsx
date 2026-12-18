@@ -18,7 +18,7 @@ import { HomeNotifications } from "../../../home/home-benefit-grant-card";
 import { NextStepCard, NextStepSkeleton } from "../../../home/next-step-card";
 import { RecordCtaCard } from "../../../home/record-cta-card";
 import { UNPORTED_LESSON_SLUGS } from "../../../lessons/ported-lessons";
-import { colors } from "../../../lib/theme";
+import { useColors } from "../../../lib/use-theme";
 import { UserAvatar } from "../../../mypage/user-avatar";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { useUnreadNotifications } from "../../../notifications/unread-notifications";
@@ -154,6 +154,7 @@ function MypageEntryIcon({ unreadCount }: { readonly unreadCount: number }) {
 }
 
 function MypageEntryPicture() {
+  const colors = useColors();
   const { account } = useAuth();
   const profile = account?.profile;
   if (profile?.avatarUrl !== undefined) {

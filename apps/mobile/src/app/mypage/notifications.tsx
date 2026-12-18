@@ -11,7 +11,7 @@ import { Button } from "../../components/button";
 import { LoadMoreButton } from "../../components/load-more-button";
 import { LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useLoadMore } from "../../lib/use-load-more";
 import { MypageGate, MypageLoadFailed } from "../../mypage/mypage-gate";
 import { LoadingIndicator } from "../../components/load-state";
@@ -58,6 +58,7 @@ import {
  * 3. 「すべて既読にする」で未読をまとめて既読に
  */
 export default function NotificationsScreen() {
+  const styles = useStyles();
   const t = useTranslations("notifications");
   if (!IAP_AVAILABLE) return <Redirect href={MYPAGE_PATH} />;
   return (
@@ -80,6 +81,7 @@ function uniqueById(
 }
 
 function Notifications({ userId }: { readonly userId: string }) {
+  const styles = useStyles();
   const t = useTranslations("notifications");
   // 1 ページ目を読むたびに、ホームのアバターのバッジと付与のカードにも載せる
   const { state, reload } = useMypageRead(
@@ -183,38 +185,40 @@ function Notifications({ userId }: { readonly userId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  unreadBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 16,
-  },
-  unreadCount: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-  empty: {
-    gap: 8,
-    paddingVertical: 32,
-    alignItems: "center",
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.foreground,
-    textAlign: "center",
-  },
-  emptyHint: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    unreadBar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 16,
+    },
+    unreadCount: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+    empty: {
+      gap: 8,
+      paddingVertical: 32,
+      alignItems: "center",
+    },
+    emptyTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.foreground,
+      textAlign: "center",
+    },
+    emptyHint: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+  }),
+);

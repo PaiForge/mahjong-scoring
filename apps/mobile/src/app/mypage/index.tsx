@@ -21,11 +21,12 @@ import {
   TrophyIcon,
   UserIcon,
 } from "../../components/icons/icons";
-import { IconTile, iconTileForeground } from "../../components/icon-tile";
+import { IconTile, iconTileForegroundColor } from "../../components/icon-tile";
 import { LinkRow, LinkRowList } from "../../components/link-row";
 import { Screen, type ScreenHandle } from "../../components/screen";
 import { SectionTitle } from "../../components/section-title";
 import { useAuth } from "../../auth/use-auth";
+import { useColors } from "../../lib/use-theme";
 import { DeletionNoticePanel } from "../../mypage/account-section";
 import { ActivityChart } from "../../mypage/activity-chart";
 import { ProfileHeading } from "../../mypage/profile-heading";
@@ -226,6 +227,7 @@ function MypageMenu({
 }: {
   readonly showNotifications: boolean;
 }) {
+  const colors = useColors();
   const t = useTranslations("mypage");
   const router = useRouter();
   return (
@@ -236,7 +238,10 @@ function MypageMenu({
         description={t("cards.challenges.summary")}
         leading={
           <IconTile tone="brand">
-            <ChartIcon size={20} color={iconTileForeground.brand} />
+            <ChartIcon
+              size={20}
+              color={iconTileForegroundColor("brand", colors)}
+            />
           </IconTile>
         }
         onPress={() => router.push(MY_RECORD_PATH)}
@@ -247,7 +252,10 @@ function MypageMenu({
         description={t("cards.ranks.summary")}
         leading={
           <IconTile tone="neutral">
-            <TrophyIcon size={20} color={iconTileForeground.neutral} />
+            <TrophyIcon
+              size={20}
+              color={iconTileForegroundColor("neutral", colors)}
+            />
           </IconTile>
         }
         onPress={() => router.push(LEADERBOARD_PATH)}
@@ -259,7 +267,10 @@ function MypageMenu({
           description={t("cards.plan.summary")}
           leading={
             <IconTile tone="neutral">
-              <StarIcon size={20} color={iconTileForeground.neutral} />
+              <StarIcon
+                size={20}
+                color={iconTileForegroundColor("neutral", colors)}
+              />
             </IconTile>
           }
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
@@ -280,6 +291,7 @@ function NotificationsRow({
 }: {
   readonly unreadCount?: number;
 }) {
+  const colors = useColors();
   const t = useTranslations("mypage");
   const tNotifications = useTranslations("notifications");
   const router = useRouter();
@@ -290,7 +302,10 @@ function NotificationsRow({
       description={t("cards.notifications.summary")}
       leading={
         <IconTile tone="neutral">
-          <BellIcon size={20} color={iconTileForeground.neutral} />
+          <BellIcon
+            size={20}
+            color={iconTileForegroundColor("neutral", colors)}
+          />
         </IconTile>
       }
       trailing={
@@ -312,6 +327,7 @@ function NotificationsRow({
  * ログインの状態を読んでいる間は同じ高さの形（`AccountEntriesSkeleton`）を出す
  */
 function AccountEntries() {
+  const colors = useColors();
   const t = useTranslations("nav");
   const tMypage = useTranslations("mypage");
   const router = useRouter();
@@ -327,7 +343,10 @@ function AccountEntries() {
           title={tMypage("cards.account.title")}
           leading={
             <IconTile tone="neutral">
-              <UserIcon size={20} color={iconTileForeground.neutral} />
+              <UserIcon
+                size={20}
+                color={iconTileForegroundColor("neutral", colors)}
+              />
             </IconTile>
           }
           onPress={() => router.push(MYPAGE_ACCOUNT_PATH)}
@@ -338,7 +357,10 @@ function AccountEntries() {
         title={t("settings")}
         leading={
           <IconTile tone="neutral">
-            <SettingsIcon size={20} color={iconTileForeground.neutral} />
+            <SettingsIcon
+              size={20}
+              color={iconTileForegroundColor("neutral", colors)}
+            />
           </IconTile>
         }
         onPress={() => router.push(PREFERENCES_PATH)}

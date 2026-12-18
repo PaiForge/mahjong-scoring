@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 import { Screen } from "../components/screen";
 import { TextLink } from "../components/text-link";
 import { useGoToTab } from "../hooks/use-go-to-tab";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * ページが見つからない
@@ -17,6 +17,7 @@ import { colors } from "../lib/theme";
  * @flow 未知のパスを開く → ホームへ
  */
 export default function NotFoundScreen() {
+  const styles = useStyles();
   const t = useTranslations("notFound");
   const tApp = useTranslations("mobileApp");
   const goToTab = useGoToTab();
@@ -28,13 +29,15 @@ export default function NotFoundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 12,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 12,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+  }),
+);

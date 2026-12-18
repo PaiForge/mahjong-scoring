@@ -54,8 +54,8 @@ import { SectionTitle } from "../../../components/section-title";
 import { TextField } from "../../../components/text-field";
 import { showToast } from "../../../components/toast";
 import { TextLink } from "../../../components/text-link";
-import { panelFrame } from "../../../lib/panel-styles";
-import { colors } from "../../../lib/theme";
+import { panelFrameStyle } from "../../../lib/panel-styles";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 受け付ける確認コードの最長の桁数
@@ -68,6 +68,7 @@ import { colors } from "../../../lib/theme";
 const MAX_CODE_LENGTH = 10;
 
 export default function VerifyEmailScreen() {
+  const styles = useStyles();
   const t = useTranslations("verifyEmail");
   const tAuth = useTranslations("auth");
   const switchAuthScreen = useSwitchAuthScreen();
@@ -196,7 +197,7 @@ export default function VerifyEmailScreen() {
           {confirming ? t("codeSubmitLoading") : t("codeSubmit")}
         </Button>
       </View>
-      <View style={[panelFrame, styles.trouble]}>
+      <View style={[styles.panel, styles.trouble]}>
         <Text style={styles.troubleTitle}>{t("troubleTitle")}</Text>
         <Text style={styles.body}>{t("troubleDelay")}</Text>
         <Text style={styles.body}>{t("troubleSpam")}</Text>
@@ -239,43 +240,46 @@ export default function VerifyEmailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  sent: {
-    gap: 8,
-  },
-  form: {
-    gap: 16,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  email: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  trouble: {
-    padding: 16,
-    gap: 8,
-  },
-  signInRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    justifyContent: "center",
-  },
-  lead: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-  troubleTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface800,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    panel: panelFrameStyle(colors),
+    content: {
+      gap: 24,
+    },
+    sent: {
+      gap: 8,
+    },
+    form: {
+      gap: 16,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    email: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    trouble: {
+      padding: 16,
+      gap: 8,
+    },
+    signInRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      justifyContent: "center",
+    },
+    lead: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+    troubleTitle: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.surface800,
+    },
+  }),
+);
