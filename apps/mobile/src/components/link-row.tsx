@@ -1,9 +1,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { linkStyles } from "../lib/link-styles";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { useLinkStyles } from "../lib/link-styles";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import { Divider } from "./divider";
 import { ChevronRightIcon } from "./icons/icons";
 
@@ -46,7 +46,7 @@ interface LinkRowProps {
  *
  * 太枠 + ハードシャドウは「押して始める面」の記号なので、見に行くだけの導線は
  * カードにせずこれを使う。押せることは行の形（右端の矢印と押したときの地の色）
- * で示し、題名は地の文と同じ濃さにする（`linkStyles.rowTitle`）。
+ * で示し、題名は地の文と同じ濃さにする（`useLinkStyles().rowTitle`）。
  *
  * 左右の部品（アイコン・済みの印・矢印）は行の高さの中央に置く。web は題名の
  * 1 行目にそろえるが、説明が付いて行が高くなると矢印が上に浮いて見えるため、
@@ -64,6 +64,9 @@ export function LinkRow({
   disabled = false,
   testID,
 }: LinkRowProps) {
+  const styles = useStyles();
+  const linkStyles = useLinkStyles();
+  const colors = useColors();
   const framed = useContext(LinkRowFramedContext);
   return (
     <Pressable
@@ -111,7 +114,7 @@ export function LinkRow({
 /**
  * {@link LinkRow} を並べる枠（web の `LinkRowList`）
  *
- * 既定は細枠の白い面に行を並べ、行の間を淡い実線で区切る（iOS の「グループ化
+ * 既定は細枠の面（`card`）に行を並べ、行の間を淡い実線で区切る（iOS の「グループ化
  * された一覧」と同じ形）。影は持たない — 影は「押して始める面」の記号で、
  * 読みに行くだけの行には付けない。
  *
@@ -127,11 +130,12 @@ export function LinkRowList({
   /** 枠を持つ面の内側に置くとき true（枠を描かない） */
   readonly inset?: boolean;
 }) {
+  const styles = useStyles();
   const items = Array.isArray(children) ? children.flat() : [children];
   const rows = items.filter(Boolean);
   return (
     <LinkRowFramedContext value={!inset}>
-      <View style={inset ? undefined : panelFrame}>
+      <View style={inset ? undefined : styles.frame}>
         {rows.map((child, i) => (
           <View key={i}>
             {child}
@@ -143,49 +147,53 @@ export function LinkRowList({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    marginHorizontal: -8,
-    borderRadius: 14,
-  },
-  rowFramed: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginHorizontal: 0,
-    borderRadius: 0,
-  },
-  highlighted: {
-    backgroundColor: colors.amber50,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  side: {
-    minHeight: 20,
-    justifyContent: "center",
-  },
-  body: {
-    flex: 1,
-    minWidth: 0,
-  },
-  title: {
-    fontSize: 15,
-  },
-  plainTitle: {
-    fontWeight: "400",
-  },
-  disabledTitle: {
-    color: colors.surface400,
-  },
-  description: {
-    marginTop: 2,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors, scheme) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 12,
+      paddingHorizontal: 8,
+      marginHorizontal: -8,
+      borderRadius: 14,
+    },
+    rowFramed: {
+      paddingVertical: 14,
+      paddingHorizontal: 16,
+      marginHorizontal: 0,
+      borderRadius: 0,
+    },
+    frame: panelFrameStyle(colors),
+    // ダークは淡い琥珀が暗い面の上で浮くので、同じ色相の 950 に落とす
+    highlighted: {
+      backgroundColor: scheme === "dark" ? colors.amber950 : colors.amber50,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    side: {
+      minHeight: 20,
+      justifyContent: "center",
+    },
+    body: {
+      flex: 1,
+      minWidth: 0,
+    },
+    title: {
+      fontSize: 15,
+    },
+    plainTitle: {
+      fontWeight: "400",
+    },
+    disabledTitle: {
+      color: colors.surface400,
+    },
+    description: {
+      marginTop: 2,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.surface500,
+    },
+  }),
+);
