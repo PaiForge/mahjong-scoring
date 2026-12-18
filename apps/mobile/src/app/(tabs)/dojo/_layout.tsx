@@ -11,6 +11,6 @@ import { useStackScreenOptions } from "../../../lib/stack-options";
  * （`app/(tabs)/_layout.tsx`）。
  */
 export default function DojoTabStack() {
-  const stackScreenOptions = useStackScreenOptions();
-  return <Stack screenOptions={stackScreenOptions} />;
+  const screenOptions = useStackScreenOptions();
+  return <Stack screenOptions={screenOptions} />;
 }

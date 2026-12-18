@@ -55,7 +55,7 @@ import { useGoToTab } from "../../../hooks/use-go-to-tab";
  */
 export default function DojoPage() {
   const styles = useStyles();
-  const linkStyles = useLinkStyles();
+  const linkTextStyles = useLinkStyles();
   const t = useTranslations("dojo");
   const journey = useMobileJourney();
   const { input, includesDeviceAttempts, pending } = useAccountProgress();
@@ -82,7 +82,7 @@ export default function DojoPage() {
               <Text style={styles.note}>
                 {t("signInNote")}{" "}
                 <Text
-                  style={linkStyles.inline}
+                  style={linkTextStyles.inline}
                   accessibilityRole="link"
                   onPress={() => router.push("/sign-in")}
                 >

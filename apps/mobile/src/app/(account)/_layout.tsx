@@ -41,6 +41,6 @@ import { useStackScreenOptions } from "../../lib/stack-options";
  * グループ全体が `(account)` の 1 枚になる。
  */
 export default function AccountModalStack() {
-  const stackScreenOptions = useStackScreenOptions();
-  return <Stack screenOptions={stackScreenOptions} />;
+  const screenOptions = useStackScreenOptions();
+  return <Stack screenOptions={screenOptions} />;
 }

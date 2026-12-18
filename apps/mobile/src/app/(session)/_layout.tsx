@@ -30,10 +30,10 @@ import { useStackScreenOptions } from "../../lib/stack-options";
  * ままで、閉じる行き先も画面ごとに決め直すことになる。
  */
 export default function SessionLayout() {
-  const stackScreenOptions = useStackScreenOptions();
+  const screenOptions = useStackScreenOptions();
   return (
     <YakuPracticeHost>
-      <Stack screenOptions={stackScreenOptions} />
+      <Stack screenOptions={screenOptions} />
     </YakuPracticeHost>
   );
 }

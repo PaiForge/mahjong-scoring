@@ -90,7 +90,7 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
 export default function RootLayout() {
   usePurchaseSync();
   const colors = useColors();
-  const stackScreenOptions = useStackScreenOptions();
+  const screenOptions = useStackScreenOptions();
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.card);
   }, [colors.card]);
@@ -104,7 +104,7 @@ export default function RootLayout() {
         <TileImageProvider resolve={resolveBundledTileImage}>
           {/* 本文の用語リンクはどの画面からでも用語のシートを開く */}
           <TermLinkProvider>
-            <Stack screenOptions={stackScreenOptions}>
+            <Stack screenOptions={screenOptions}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               {/* 解答中の画面と結果。下から全画面で出し、閉じるまで他へ行かせない */}
               <Stack.Screen
