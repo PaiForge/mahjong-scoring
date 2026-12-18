@@ -185,10 +185,14 @@ export async function answerChallenge(
  *
  * 失敗の理由は返さない（モジュールの TSDoc「失敗の理由を返す」）。盤面は
  * false なら画面の一時停止を切り替えず、利用者がもう一度押す。
+ *
+ * 行をロックして書き換えるので、アカウント単位の枠（`pauseChallenge`。アプリの
+ * 一時停止の API と同じ枠）で連打を止める。超えたら false。
  */
 export async function pauseChallenge(id: unknown, paused: unknown) {
   const auth = await authenticateAndCheckBan();
   if ("error" in auth) return false;
+  if (enforceUserRateLimit(auth.user.id, "pauseChallenge")) return false;
   return pauseAttempt(auth.user.id, id, paused);
 }
 

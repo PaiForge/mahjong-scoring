@@ -203,7 +203,7 @@ export async function handlePauseChallenge(
   request: Request,
   attemptId: string,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readChallenge");
+  const auth = await authorizeMobileRequest(request, "pauseChallenge");
   if (!auth.ok) return auth.response;
   const body = await parseMobileBody(
     request,

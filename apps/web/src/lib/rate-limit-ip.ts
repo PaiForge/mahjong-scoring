@@ -164,9 +164,14 @@ export const IP_RATE_LIMITS = {
   // 通った分だけ数える。開始の枠（beginChallenge 60 回 / 10 分）とは
   // 60 × 75 ≫ 600 なので、自動化にはこちらが先に掛かる
   answerChallenge: { maxRequests: 600, windowMs: 600_000 },
-  // アプリのチャレンジの一時停止・状態の取り直し・時間切れの問題の取得。
-  // 裏に回る・通信が戻るたびに飛ぶ
+  // アプリのチャレンジの状態の取り直し・時間切れの問題の取得。
+  // 裏から戻る・通信が戻るたびに飛ぶ
   readChallenge: { maxRequests: 300, windowMs: 600_000 },
+  // チャレンジの一時停止・再開（アプリの一時停止の API と web の pauseChallenge が
+  // 同じ枠を使う）。呼ぶたびに挑戦行をロックして書き換えるので、連打や自動化を
+  // 止める。人の操作は停止と再開で 2 回、中止の確認の開け閉めやアプリが裏に回る
+  // たびに飛んでも 10 分で数十回に届かない。web はアカウント単位だけで数える
+  pauseChallenge: { maxRequests: 120, windowMs: 600_000 },
   // チャレンジの確定（アプリの確定の API と web の savePracticeResult /
   // submitExamResult が同じ枠を使う）。失敗の送り直し（数回）を含めても、
   // 人の操作の開始の回数（10 分で十数回）を超えない。web はアカウント単位
