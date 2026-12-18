@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-types";
 import { guardUserAction } from "@/lib/action-guard";
 import type { UserActionGuardErrorCode } from "@/lib/action-guard";
@@ -26,6 +27,9 @@ export async function reportUserAction(
   reason: string,
   detail: string,
 ): Promise<ActionResult<ReportUserError>> {
+  // 理由と詳細は `validateReportInput` が型ごと見る。ユーザー名だけここで見る
+  if (!z.string().min(1).max(100).safeParse(username).success)
+    return { error: "notFound" };
   const guard = await guardUserAction("reportUser");
   if ("error" in guard) return guard;
   const input = validateReportInput(reason, detail);

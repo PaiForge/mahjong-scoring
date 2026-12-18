@@ -94,4 +94,19 @@ describe("signIn", () => {
     });
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
+
+  // Server Action は任意の本文で呼べる。引数の型は約束でしかない
+  it.each([
+    ["オブジェクトのアドレス", { $ne: "" }, "pw"],
+    ["配列のパスワード", "a@example.com", ["pw"]],
+    ["undefined", undefined, undefined],
+  ])(
+    "文字列でない引数（%s）は認証サーバーへ送らない",
+    async (_, email, password) => {
+      expect(await signIn(email as never, password as never)).toEqual({
+        error: "invalidCredentials",
+      });
+      expect(mockSignInWithPassword).not.toHaveBeenCalled();
+    },
+  );
 });

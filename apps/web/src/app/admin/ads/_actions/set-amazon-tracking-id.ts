@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -42,6 +43,8 @@ export async function setAmazonTrackingId(
   if ("error" in admin) return admin;
   if (!isAdPlatform(platform)) return { error: "errorSaveFailed" };
 
+  if (!z.string().max(1000).safeParse(trackingId).success)
+    return { error: "errorTrackingIdInvalid" };
   const value = trackingId.trim();
   if (value !== "" && !isValidTrackingId(value)) {
     return { error: "errorTrackingIdInvalid" };

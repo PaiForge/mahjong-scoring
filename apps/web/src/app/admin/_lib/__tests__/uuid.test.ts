@@ -16,4 +16,13 @@ describe("isUuidShape", () => {
     expect(isUuidShape("report-1")).toBe(false);
     expect(isUuidShape("")).toBe(false);
   });
+
+  it("文字列でない値は弾く（Server Action の引数の型は約束でしかない）", () => {
+    expect(isUuidShape(undefined)).toBe(false);
+    expect(isUuidShape(null)).toBe(false);
+    expect(isUuidShape(["0b5f3c1e-2a4d-4c6b-9e8f-1a2b3c4d5e6f"])).toBe(false);
+    expect(isUuidShape({ id: "0b5f3c1e-2a4d-4c6b-9e8f-1a2b3c4d5e6f" })).toBe(
+      false,
+    );
+  });
 });

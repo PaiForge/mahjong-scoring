@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { eq } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -19,6 +20,7 @@ import { revalidateAdCreatives } from "../_lib/revalidate";
 import {
   type AdCreativeInput,
   type AdCreativeValidationError,
+  parseAdCreativeInput,
   validateAdCreative,
 } from "../_lib/validation";
 import { isAdSlot } from "@/lib/ads/registry";
@@ -51,6 +53,11 @@ export async function updateAdCreative(
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(id)) return { error: "errorNotFound" };
+  // 型どおりの形でない要求は、項目の検査にも DB にも渡さない
+  const input = parseAdCreativeInput(data);
+  if (!input) return { error: "errorSaveFailed" };
   const [existing] = await db
     .select({ slot: adCreatives.slot })
     .from(adCreatives)
@@ -59,7 +66,7 @@ export async function updateAdCreative(
   if (!existing || !isAdSlot(existing.slot)) return { error: "errorNotFound" };
   const slot = existing.slot;
 
-  const validated = validateAdCreative({ ...data, slot }, adImageUrlPrefix());
+  const validated = validateAdCreative({ ...input, slot }, adImageUrlPrefix());
   if (!validated.ok) return { error: validated.error };
   const { value } = validated;
 

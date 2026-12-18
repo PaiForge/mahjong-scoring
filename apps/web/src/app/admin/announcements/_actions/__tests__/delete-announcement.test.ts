@@ -40,7 +40,7 @@ vi.mock("../../_lib/announcement-row", () => ({
 import { deleteAnnouncement } from "../delete-announcement";
 
 const ROW = {
-  id: "ann-1",
+  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   slug: "hello",
   title: "題",
   content: "# 本文",
@@ -63,7 +63,9 @@ describe("deleteAnnouncement", () => {
   it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
-    expect(await deleteAnnouncement("ann-1")).toEqual({
+    expect(
+      await deleteAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
+    ).toEqual({
       error: "unauthorized",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
@@ -72,7 +74,9 @@ describe("deleteAnnouncement", () => {
   it("行が無ければ errorNotFound で記録も再検証もしない", async () => {
     deleteChain = createQueryChain([]);
 
-    expect(await deleteAnnouncement("missing")).toEqual({
+    expect(
+      await deleteAnnouncement("00000000-0000-4000-8000-000000000000"),
+    ).toEqual({
       error: "errorNotFound",
     });
     expect(mockRecordContentAction).not.toHaveBeenCalled();
@@ -80,12 +84,17 @@ describe("deleteAnnouncement", () => {
   });
 
   it("消した行を RETURNING で受け取り、行ごと監査ログに残してから再検証する", async () => {
-    expect(await deleteAnnouncement("ann-1")).toEqual({ success: true });
+    expect(
+      await deleteAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
+    ).toEqual({ success: true });
     expect(deleteChain.returning).toHaveBeenCalledTimes(1);
     expect(mockRecordContentAction).toHaveBeenCalledWith(tx, {
       actorId: ADMIN_ACTOR_ID,
       action: "delete_announcement",
-      target: { type: "announcement", key: "ann-1" },
+      target: {
+        type: "announcement",
+        key: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      },
       ipAddress: ADMIN_CLIENT_IP,
       metadata: { before: ROW },
     });
@@ -95,7 +104,9 @@ describe("deleteAnnouncement", () => {
   it("トランザクションが失敗したら errorDeleteFailed でログを残し、再検証しない", async () => {
     mockTransaction.mockRejectedValue(new Error("connection lost"));
 
-    expect(await deleteAnnouncement("ann-1")).toEqual({
+    expect(
+      await deleteAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
+    ).toEqual({
       error: "errorDeleteFailed",
     });
     expect(console.error).toHaveBeenCalledWith(

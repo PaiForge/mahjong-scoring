@@ -46,8 +46,8 @@ beforeEach(() => {
     ipAddress: undefined,
   });
   mockRevokeBenefitGrant.mockResolvedValue({
-    id: "g1",
-    userId: "u1",
+    id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    userId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
     plan: "pro",
   });
 });
@@ -56,41 +56,69 @@ describe("revokeBenefitGrantAction", () => {
   it("管理者でなければ unauthorized", async () => {
     setupNotAdmin();
 
-    expect(await revokeBenefitGrantAction("g1", "理由")).toEqual({
+    expect(
+      await revokeBenefitGrantAction(
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        "理由",
+      ),
+    ).toEqual({
       error: "unauthorized",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
   });
 
   it("理由が空なら invalidReason", async () => {
-    expect(await revokeBenefitGrantAction("g1", "")).toEqual({
+    expect(
+      await revokeBenefitGrantAction(
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        "",
+      ),
+    ).toEqual({
       error: "invalidReason",
     });
   });
 
   it("取り消しと監査ログを同じトランザクションで書く（対象は付与先のユーザー）", async () => {
-    expect(await revokeBenefitGrantAction("g1", " 誤付与 ")).toEqual({
+    expect(
+      await revokeBenefitGrantAction(
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        " 誤付与 ",
+      ),
+    ).toEqual({
       success: true,
     });
-    expect(mockRevokeBenefitGrant).toHaveBeenCalledWith(TX, "g1", "誤付与");
+    expect(mockRevokeBenefitGrant).toHaveBeenCalledWith(
+      TX,
+      "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "誤付与",
+    );
     expect(mockRecordModerationAction).toHaveBeenCalledWith(TX, {
       actorId: "admin-1",
       action: "revoke_benefits",
-      targetId: "u1",
+      targetId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
       reason: "誤付与",
       ipAddress: undefined,
-      metadata: { grantId: "g1", plan: "pro" },
+      metadata: {
+        grantId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        plan: "pro",
+      },
     });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/admin/benefit-grants");
   });
 
   it("取り消せたら付与先に通知する", async () => {
-    await revokeBenefitGrantAction("g1", "誤付与");
+    await revokeBenefitGrantAction(
+      "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "誤付与",
+    );
 
     expect(mockNotify).toHaveBeenCalledWith({
-      userId: "u1",
+      userId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
       type: "benefit_grant_revoked",
-      target: { type: "benefit_grant", id: "g1" },
+      target: {
+        type: "benefit_grant",
+        id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      },
       metadata: { plan: "pro" },
     });
   });
@@ -98,7 +126,12 @@ describe("revokeBenefitGrantAction", () => {
   it("該当の付与が無い（取消済み含む）なら notFound で監査ログも通知も書かない", async () => {
     mockRevokeBenefitGrant.mockResolvedValue(undefined);
 
-    expect(await revokeBenefitGrantAction("g1", "理由")).toEqual({
+    expect(
+      await revokeBenefitGrantAction(
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        "理由",
+      ),
+    ).toEqual({
       error: "notFound",
     });
     expect(mockRecordModerationAction).not.toHaveBeenCalled();
@@ -109,7 +142,12 @@ describe("revokeBenefitGrantAction", () => {
   it("DB が失敗したら revokeFailed でログを残す", async () => {
     mockTransaction.mockRejectedValue(new Error("down"));
 
-    expect(await revokeBenefitGrantAction("g1", "理由")).toEqual({
+    expect(
+      await revokeBenefitGrantAction(
+        "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        "理由",
+      ),
+    ).toEqual({
       error: "revokeFailed",
     });
     expect(console.error).toHaveBeenCalledWith(

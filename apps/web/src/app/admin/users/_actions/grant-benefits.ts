@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+import { isUuidShape } from "../../_lib/uuid";
 import type { ActionResult } from "@/lib/action-types";
 import { db, type BenefitGrant } from "@/lib/db";
 import { isBenefitGrantCategory } from "@/lib/entitlements/benefit-grant-categories";
@@ -24,6 +26,15 @@ import {
   recordModerationAction,
 } from "../_lib/moderation";
 import { revalidateBenefitGrantViews } from "../_lib/revalidate";
+
+/** 省略できる文。長さの上限は `optionalText` が項目ごとに見る */
+const optionalTextSchema = z.string().optional();
+
+/** お知らせの文（タイトルと本文。どちらも省略できる） */
+const noticeSchema = z.object({
+  title: optionalTextSchema,
+  body: optionalTextSchema,
+});
 
 /** 付与の失敗理由 */
 export type GrantBenefitsError =
@@ -75,6 +86,13 @@ export async function grantBenefits(
     return admin;
   }
   const { actorId, ipAddress } = admin;
+  // 引数の型は呼び出し側の約束でしかない。文字列でない理由・お知らせの文は
+  // `.trim()` で投げ、uuid の形でない ID は Postgres が投げる
+  if (!isUuidShape(targetUserId)) return { error: "grantFailed" };
+  if (!optionalTextSchema.safeParse(reason).success)
+    return { error: "invalidReason" };
+  if (!noticeSchema.safeParse(notice).success)
+    return { error: "invalidNotice" };
 
   if (!isGrantDurationKey(duration)) {
     return { error: "invalidDuration" };

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { cookies } from "next/headers";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -32,6 +33,12 @@ export type SignUpError =
 export type SignUpResult = ActionResult<SignUpError>;
 
 /**
+ * アドレスの形。書式は認証サーバーが見るので、ここは文字列であることと長さの
+ * 天井だけ。パスワードは `getPasswordValidationError` が文字列以外を弾く
+ */
+const emailSchema = z.string().min(1).max(254);
+
+/**
  * メールアドレス/パスワードによるサインアップ Server Action。
  * メールサインアップ
  *
@@ -44,6 +51,8 @@ export async function signUp(
   email: string,
   password: string,
 ): Promise<SignUpResult> {
+  // 文字列でないアドレスはレートリミットの鍵にも正規化にも使えない
+  if (!emailSchema.safeParse(email).success) return { error: "signUpFailed" };
   const rateLimited = await enforceIpRateLimit("signUp");
   if (rateLimited) {
     return rateLimited;

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-types";
 import { guardUserAction } from "@/lib/action-guard";
 import type { UserActionGuardErrorCode } from "@/lib/action-guard";
@@ -52,6 +53,7 @@ export async function getLeaderboardVisibility(): Promise<boolean | undefined> {
 export async function setLeaderboardVisibility(
   hidden: boolean,
 ): Promise<SetLeaderboardVisibilityResult> {
+  if (!z.boolean().safeParse(hidden).success) return { error: "updateFailed" };
   const guard = await guardUserAction("updateLeaderboardVisibility");
   if ("error" in guard) {
     return guard;

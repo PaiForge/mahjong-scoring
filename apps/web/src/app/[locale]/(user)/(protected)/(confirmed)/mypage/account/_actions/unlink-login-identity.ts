@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { evaluateIdentityRemoval } from "@mahjong-scoring/features/account/login-methods";
 import type { IdentityRemovalBlocker } from "@mahjong-scoring/features/account/login-methods";
 
@@ -48,6 +49,8 @@ export type UnlinkLoginIdentityError =
 export async function unlinkLoginIdentity(
   identityId: string,
 ): Promise<ActionResult<UnlinkLoginIdentityError>> {
+  if (!z.string().max(200).safeParse(identityId).success)
+    return { error: "removal:notLinked" };
   const guard = await guardUserAction("unlinkLoginIdentity");
   if ("error" in guard) return guard;
   const { user } = guard;

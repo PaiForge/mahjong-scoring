@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { revalidateLocalizedPaths } from "@/i18n/revalidate-localized-paths";
 import type { ActionResult } from "@/lib/action-types";
 import {
@@ -93,6 +94,9 @@ export type CompleteLessonsResult = ActionResult<
     }
   | { readonly skipped: "anonymous" }
 >;
+
+/** まとめて送れる章の数。章は全部で数十なので、それより十分大きい天井 */
+const lessonSlugsSchema = z.array(z.string().max(200)).max(500);
 
 /**
  * 完了を読む画面（ロケール非依存のパス）
@@ -214,7 +218,12 @@ async function followUpFor(
 export async function completeLessons(
   slugs: readonly string[],
 ): Promise<CompleteLessonsResult> {
-  const { completed, rejected } = partitionLessonSlugs(slugs);
+  // 配列でない・多すぎる・文字列でない要素を含む要求は、何も送らなかったのと
+  // 同じに扱う（この Action に入力の誤りの応答は無い。正規の画面は章の数しか送らない）
+  const parsed = lessonSlugsSchema.safeParse(slugs);
+  const { completed, rejected } = partitionLessonSlugs(
+    parsed.success ? parsed.data : [],
+  );
 
   const recorder = await resolveRecorder();
   if ("skipped" in recorder) return { success: true, skipped: "anonymous" };

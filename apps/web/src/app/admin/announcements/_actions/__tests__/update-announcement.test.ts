@@ -54,7 +54,7 @@ const INPUT = {
 };
 
 const BEFORE = {
-  id: "ann-1",
+  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   slug: "hello",
   title: "古い題",
   content: "# 古い本文",
@@ -77,7 +77,12 @@ beforeEach(() => {
 
 describe("updateAnnouncement", () => {
   it("入力が不正なら DB に触らない", async () => {
-    expect(await updateAnnouncement("ann-1", { ...INPUT, title: "" })).toEqual({
+    expect(
+      await updateAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd", {
+        ...INPUT,
+        title: "",
+      }),
+    ).toEqual({
       error: "errorTitleRequired",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
@@ -86,7 +91,9 @@ describe("updateAnnouncement", () => {
   it("行が無ければ errorNotFound で更新も記録もしない", async () => {
     selectChain = createQueryChain([]);
 
-    expect(await updateAnnouncement("missing", INPUT)).toEqual({
+    expect(
+      await updateAnnouncement("00000000-0000-4000-8000-000000000000", INPUT),
+    ).toEqual({
       error: "errorNotFound",
     });
     expect(tx.update).not.toHaveBeenCalled();
@@ -96,7 +103,9 @@ describe("updateAnnouncement", () => {
   it("slug の重複は errorDuplicate", async () => {
     mockTransaction.mockRejectedValue(DUPLICATE);
 
-    expect(await updateAnnouncement("ann-1", INPUT)).toEqual({
+    expect(
+      await updateAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd", INPUT),
+    ).toEqual({
       error: "errorDuplicate",
     });
     expect(mockRevalidateAnnouncementPaths).not.toHaveBeenCalled();
@@ -105,7 +114,9 @@ describe("updateAnnouncement", () => {
   it("重複以外の DB の失敗は errorSaveFailed でログを残し、例外を外へ投げない", async () => {
     mockTransaction.mockRejectedValue(new Error("connection lost"));
 
-    expect(await updateAnnouncement("ann-1", INPUT)).toEqual({
+    expect(
+      await updateAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd", INPUT),
+    ).toEqual({
       error: "errorSaveFailed",
     });
     expect(console.error).toHaveBeenCalledWith(
@@ -116,9 +127,11 @@ describe("updateAnnouncement", () => {
   });
 
   it("更新前の行を押さえて読み、更新後の行と一緒に監査ログに残す", async () => {
-    expect(await updateAnnouncement("ann-1", INPUT)).toEqual({
+    expect(
+      await updateAnnouncement("dddddddd-dddd-4ddd-8ddd-dddddddddddd", INPUT),
+    ).toEqual({
       success: true,
-      id: "ann-1",
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
     });
     expect(selectChain.for).toHaveBeenCalledWith("update");
     expect(updateChain.set).toHaveBeenCalledWith(
@@ -127,7 +140,10 @@ describe("updateAnnouncement", () => {
     expect(mockRecordContentAction).toHaveBeenCalledWith(tx, {
       actorId: ADMIN_ACTOR_ID,
       action: "update_announcement",
-      target: { type: "announcement", key: "ann-1" },
+      target: {
+        type: "announcement",
+        key: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      },
       ipAddress: ADMIN_CLIENT_IP,
       metadata: { before: BEFORE, after: AFTER },
     });

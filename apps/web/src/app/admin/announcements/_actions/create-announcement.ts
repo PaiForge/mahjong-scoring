@@ -18,6 +18,7 @@ import {
 import {
   type AnnouncementInput,
   type AnnouncementValidationError,
+  parseAnnouncementInput,
   validateAnnouncement,
 } from "../_lib/validation";
 
@@ -45,7 +46,10 @@ export async function createAnnouncement(
     return admin;
   }
 
-  const validationError = validateAnnouncement(data);
+  // 型どおりの形でない要求は、項目の検査にも DB にも渡さない
+  const input = parseAnnouncementInput(data);
+  if (!input) return { error: "errorSaveFailed" };
+  const validationError = validateAnnouncement(input);
   if (validationError) {
     return { error: validationError };
   }
@@ -58,7 +62,7 @@ export async function createAnnouncement(
       const [row] = await tx
         .insert(announcements)
         // 新規作成なので、引き継ぐピン留め時刻は無い
-        .values(toAnnouncementRow(data, { now, currentPinnedAt: null }))
+        .values(toAnnouncementRow(input, { now, currentPinnedAt: null }))
         .returning();
       await recordContentAction(tx, {
         actorId: admin.actorId,
@@ -81,7 +85,7 @@ export async function createAnnouncement(
     return { error: "errorSaveFailed" };
   }
 
-  revalidateAnnouncementPaths(data.slug);
+  revalidateAnnouncementPaths(input.slug);
 
   return { success: true, id: inserted.id };
 }

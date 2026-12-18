@@ -66,4 +66,9 @@ describe("forgotPassword", () => {
     });
     expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
   });
+
+  it("文字列でないアドレスは送らず、応答は変えない", async () => {
+    expect(await forgotPassword({ a: 1 } as never)).toEqual({ success: true });
+    expect(mockResetPasswordForEmail).not.toHaveBeenCalled();
+  });
 });

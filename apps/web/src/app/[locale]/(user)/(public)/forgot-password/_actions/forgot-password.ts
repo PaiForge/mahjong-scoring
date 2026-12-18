@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { currentLocale } from "@/i18n/current-locale";
 import type { ActionResult } from "@/lib/action-types";
 import { recoveryRedirectTo } from "@/lib/recovery-redirect";
@@ -16,6 +17,9 @@ import { createClient } from "@/lib/supabase/server";
 export type ForgotPasswordError = RateLimitErrorCode;
 
 export type ForgotPasswordResult = ActionResult<ForgotPasswordError>;
+
+/** アドレスの形。書式は認証サーバーが見る */
+const emailSchema = z.string().min(1).max(254);
 
 /**
  * パスワードリセットメール送信 Server Action。
@@ -40,6 +44,8 @@ export async function forgotPassword(
     return rateLimited;
   }
 
+  // 文字列でない値は送らない。応答は変えない（アドレスの有無を教えないのと同じ）
+  if (!emailSchema.safeParse(email).success) return { success: true };
   const locale = await currentLocale();
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {

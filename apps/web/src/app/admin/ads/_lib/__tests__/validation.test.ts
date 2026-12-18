@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { type AdCreativeInput, validateAdCreative } from "../validation";
+import {
+  type AdCreativeInput,
+  parseAdCreativeInput,
+  validateAdCreative,
+} from "../validation";
 
 const PREFIX =
   "https://example.supabase.co/storage/v1/object/public/ad-creatives/";
@@ -142,5 +146,22 @@ describe("validateAdCreative", () => {
     expect(errorOf(input({ title: { ja: "あ".repeat(256) } }))).toBe(
       "errorCopyTooLong",
     );
+  });
+});
+
+describe("parseAdCreativeInput", () => {
+  it("型どおりの入力はそのまま返す", () => {
+    expect(parseAdCreativeInput(input())).toEqual(input());
+  });
+
+  it.each([
+    ["null", null],
+    ["文字列でない文言", { ...input(), title: { ja: { toString: 1 } } }],
+    ["配列の文言", { ...input(), description: ["説明"] }],
+    ["真偽値でない isActive", { ...input(), isActive: "yes" }],
+    ["数値の href", { ...input(), href: 1 }],
+    ["欠けた項目", { slot: "practice-grid-native-ad" }],
+  ])("型どおりでない入力（%s）は undefined", (_, data) => {
+    expect(parseAdCreativeInput(data)).toBeUndefined();
   });
 });

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { and, inArray, isNotNull } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -16,6 +17,9 @@ import {
 import { creativeIdsWithTitle } from "../_lib/creatives-by-title";
 import { revalidateAdCreatives } from "../_lib/revalidate";
 import { isValidAdHref } from "../_lib/validation";
+
+/** タイトルの形（空でない文字列。タイトルの上限より十分大きい天井） */
+const adTitleSchema = z.string().min(1).max(1000);
 
 /**
  * タイトルが `title` の広告のうち、`platform`（web / アプリ）のスロットの
@@ -45,9 +49,11 @@ export async function setAdCreativeHrefByTitle(
 > {
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
-  if (title === "" || !isAdPlatform(platform)) {
+  // 文字列でないタイトルは SQL の比較に渡さない（空と同じく、該当なし）
+  if (!adTitleSchema.safeParse(title).success || !isAdPlatform(platform)) {
     return { error: "errorNotFound" };
   }
+  if (!z.string().safeParse(href).success) return { error: "errorHrefInvalid" };
   const trimmed = href.trim();
   if (!isValidAdHref(trimmed)) return { error: "errorHrefInvalid" };
 

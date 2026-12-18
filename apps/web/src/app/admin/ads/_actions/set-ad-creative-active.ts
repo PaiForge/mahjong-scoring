@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { eq } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -28,6 +30,10 @@ export async function setAdCreativeActive(
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
+  // uuid の形でない ID は Postgres が投げ、真偽値でない値は boolean 列で投げる
+  if (!isUuidShape(id)) return { error: "errorNotFound" };
+  if (!z.boolean().safeParse(isActive).success)
+    return { error: "errorSaveFailed" };
   let updated: boolean;
   try {
     updated = await db.transaction(async (tx) => {

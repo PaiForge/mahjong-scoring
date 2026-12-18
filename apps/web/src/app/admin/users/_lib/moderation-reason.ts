@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * 管理者の操作理由の最大文字数
  * モデレーション理由の上限
@@ -8,6 +10,12 @@
  */
 export const MODERATION_REASON_MAX_LENGTH = 1000;
 
+const moderationReasonSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MODERATION_REASON_MAX_LENGTH);
+
 /**
  * 管理者の操作理由を検証し、前後の空白を除いた値を返す
  * モデレーション理由の検証
@@ -16,12 +24,12 @@ export const MODERATION_REASON_MAX_LENGTH = 1000;
  * 理由は `undefined`。特典の付与は理由が任意なので通さない（上限だけ同じ値で見る。
  * `grant-benefits.ts`）。
  *
+ * Server Action の引数をそのまま受ける。引数の型は呼び出し側の約束でしかないので
+ * `unknown` で受け、文字列でない値も `undefined` にする。
+ *
  * @param reason - 入力された理由
  */
-export function normalizeModerationReason(reason: string): string | undefined {
-  const trimmed = reason.trim();
-  if (trimmed.length === 0 || trimmed.length > MODERATION_REASON_MAX_LENGTH) {
-    return undefined;
-  }
-  return trimmed;
+export function normalizeModerationReason(reason: unknown): string | undefined {
+  const parsed = moderationReasonSchema.safeParse(reason);
+  return parsed.success ? parsed.data : undefined;
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-types";
 import { guardUserAction } from "@/lib/action-guard";
 import type { UserActionGuardErrorCode } from "@/lib/action-guard";
@@ -17,6 +18,12 @@ export type BlockActionError =
   UserActionGuardErrorCode | "notFound" | "self" | "failed";
 
 /**
+ * 相手のユーザー名の形。文字列でない値は DB の比較に渡さず、見つからない相手と
+ * 同じ応答にする（ユーザー名の規則より十分長い天井だけを見る）
+ */
+const usernameSchema = z.string().min(1).max(100);
+
+/**
  * 相手をブロックする Server Action
  * ブロック
  *
@@ -27,6 +34,7 @@ export type BlockActionError =
 export async function blockUserAction(
   username: string,
 ): Promise<ActionResult<BlockActionError>> {
+  if (!usernameSchema.safeParse(username).success) return { error: "notFound" };
   const guard = await guardUserAction("updateBlocks");
   if ("error" in guard) return guard;
   try {
@@ -49,6 +57,7 @@ export async function blockUserAction(
 export async function unblockUserAction(
   username: string,
 ): Promise<ActionResult<BlockActionError>> {
+  if (!usernameSchema.safeParse(username).success) return { error: "notFound" };
   const guard = await guardUserAction("updateBlocks");
   if ("error" in guard) return guard;
   try {

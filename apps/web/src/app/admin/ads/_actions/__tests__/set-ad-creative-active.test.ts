@@ -47,7 +47,9 @@ describe("setAdCreativeActive", () => {
   it("行が無ければ errorNotFound で更新も記録もしない", async () => {
     selectChain = createQueryChain([]);
 
-    expect(await setAdCreativeActive("missing", true)).toEqual({
+    expect(
+      await setAdCreativeActive("00000000-0000-4000-8000-000000000000", true),
+    ).toEqual({
       error: "errorNotFound",
     });
     expect(tx.update).not.toHaveBeenCalled();
@@ -56,7 +58,9 @@ describe("setAdCreativeActive", () => {
   });
 
   it("前の掲載状態を押さえて読み、前後を監査ログに残す", async () => {
-    expect(await setAdCreativeActive("ad-1", true)).toEqual({ success: true });
+    expect(
+      await setAdCreativeActive("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", true),
+    ).toEqual({ success: true });
     expect(selectChain.for).toHaveBeenCalledWith("update");
     expect(updateChain.set).toHaveBeenCalledWith({
       isActive: true,
@@ -65,7 +69,10 @@ describe("setAdCreativeActive", () => {
     expect(mockRecordContentAction).toHaveBeenCalledWith(tx, {
       actorId: ADMIN_ACTOR_ID,
       action: "set_ad_creative_active",
-      target: { type: "ad_creative", key: "ad-1" },
+      target: {
+        type: "ad_creative",
+        key: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      },
       ipAddress: ADMIN_CLIENT_IP,
       metadata: { before: false, after: true },
     });
@@ -75,7 +82,9 @@ describe("setAdCreativeActive", () => {
   it("トランザクションが失敗したら errorSaveFailed でログを残し、再検証しない", async () => {
     mockTransaction.mockRejectedValue(new Error("connection lost"));
 
-    expect(await setAdCreativeActive("ad-1", true)).toEqual({
+    expect(
+      await setAdCreativeActive("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", true),
+    ).toEqual({
       error: "errorSaveFailed",
     });
     expect(console.error).toHaveBeenCalledWith(

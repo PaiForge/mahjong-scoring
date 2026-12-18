@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { eq } from "drizzle-orm";
 
 import { revalidateAnnouncementPaths } from "../_lib/announcement-row";
@@ -34,6 +35,8 @@ export async function deleteAnnouncement(
     return admin;
   }
 
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(id)) return { error: "errorNotFound" };
   let deleted: Announcement | undefined;
   try {
     deleted = await db.transaction(async (tx) => {
