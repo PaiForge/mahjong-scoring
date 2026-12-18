@@ -1,7 +1,8 @@
 import { Fragment } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** チップ 1 つ */
 interface FilterChipOption<T extends string> {
@@ -40,6 +41,7 @@ export function FilterChips<T extends string>({
   onSelect,
   accessibilityLabel,
 }: FilterChipsProps<T>) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -90,43 +92,47 @@ export function FilterChips<T extends string>({
 const CHIP_SLOP = 4;
 const CHIP_HIT_SLOP = { top: CHIP_SLOP, bottom: CHIP_SLOP } as const;
 
-const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 0,
-    marginHorizontal: -SCREEN_GUTTER,
-    marginVertical: -CHIP_SLOP,
-  },
-  content: {
-    paddingHorizontal: SCREEN_GUTTER,
-    paddingVertical: CHIP_SLOP,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  chip: {
-    minHeight: 36,
-    justifyContent: "center",
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.panel,
-    backgroundColor: colors.surface50,
-    paddingHorizontal: 14,
-  },
-  chipActive: {
-    borderColor: colors.selected,
-    backgroundColor: colors.selected,
-  },
-  chipPressed: {
-    backgroundColor: colors.surface100,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface500,
-  },
-  labelActive: {
-    color: colors.white,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    scroll: {
+      flexGrow: 0,
+      marginHorizontal: -SCREEN_GUTTER,
+      marginVertical: -CHIP_SLOP,
+    },
+    content: {
+      paddingHorizontal: SCREEN_GUTTER,
+      paddingVertical: CHIP_SLOP,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    chip: {
+      minHeight: 36,
+      justifyContent: "center",
+      borderRadius: radius.full,
+      borderWidth: 1,
+      borderColor: colors.panel,
+      backgroundColor: colors.surface50,
+      paddingHorizontal: 14,
+    },
+    // 選択中は選択中の塗りに明るい枠（ダークの `selected` は地との差が小さく、
+    // 枠が選択中を示す。ライトは枠と塗りが同じ墨）
+    chipActive: {
+      borderColor: colors.selectedRing,
+      backgroundColor: colors.selected,
+    },
+    chipPressed: {
+      backgroundColor: colors.surface100,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface500,
+    },
+    labelActive: {
+      color: colors.selectedForeground,
+    },
+  }),
+);

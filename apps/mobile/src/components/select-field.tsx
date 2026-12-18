@@ -9,9 +9,11 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed, useTheme } from "../lib/use-theme";
 import { BottomSheet } from "./bottom-sheet";
 import { ChevronDownIcon } from "./icons/icons";
+import { InsetRing } from "./inset-ring";
 
 /** 選択肢 1 つ（値と表示名） */
 interface SelectOption<TValue extends string | number> {
@@ -53,8 +55,12 @@ interface SelectFieldProps<TValue extends string | number> {
  * `onChange` を呼ぶ。
  * React Native には `<select>` が無く、OS ごとのピッカーは見た目も操作も
  * 揃わないため、アプリの部品で組む。欄の見た目は web の select と同じ
- * 1px の一段濃い灰の枠の白地。選択肢が絵（`leading`）を持つと、欄と一覧の
+ * 1px の一段濃い灰の枠の面（`card`）。選択肢が絵（`leading`）を持つと、欄と一覧の
  * 表示名の前に出す。
+ *
+ * 一覧の選んだ行は淡い選択中の地（`selectedSubtle`）。ダークでは淡い地が面との
+ * 差を持たないので `selectedRing` の内側の線を重ねる（web の選択肢一覧の
+ * `dark:ring-selected-ring` と同じ）。ライトは地だけで足りるので線を引かない。
  */
 export function SelectField<TValue extends string | number>({
   options,
@@ -66,6 +72,8 @@ export function SelectField<TValue extends string | number>({
   frameStyle,
   testID,
 }: SelectFieldProps<TValue>) {
+  const styles = useStyles();
+  const { scheme, colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
   const hasLeading = options.some((option) => option.leading !== undefined);
@@ -147,6 +155,12 @@ export function SelectField<TValue extends string | number>({
                 >
                   {option.label}
                 </Text>
+                {isSelected && scheme === "dark" && (
+                  <InsetRing
+                    color={colors.selectedRing}
+                    borderRadius={radius.md}
+                  />
+                )}
               </Pressable>
             );
           })}
@@ -156,72 +170,74 @@ export function SelectField<TValue extends string | number>({
   );
 }
 
-const styles = StyleSheet.create({
-  field: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 4,
-    borderWidth: borderWidth.panel,
-    borderColor: colors.surface400,
-    borderRadius: radius.lg,
-    backgroundColor: colors.white,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-  },
-  fieldDisabled: {
-    backgroundColor: colors.surface100,
-  },
-  valueRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  value: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: colors.surface900,
-  },
-  placeholder: {
-    color: colors.surface400,
-  },
-  list: {
-    flexGrow: 0,
-    flexShrink: 1,
-  },
-  listInner: {
-    paddingBottom: 4,
-  },
-  option: {
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderRadius: radius.md,
-  },
-  optionWithLeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 10,
-  },
-  optionSelected: {
-    backgroundColor: colors.selectedSubtle,
-  },
-  optionPressed: {
-    backgroundColor: colors.surface100,
-  },
-  optionText: {
-    fontSize: 16,
-    color: colors.surface900,
-    textAlign: "center",
-  },
-  optionTextWithLeading: {
-    flex: 1,
-    textAlign: "left",
-  },
-  optionTextSelected: {
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    field: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 4,
+      borderWidth: borderWidth.panel,
+      borderColor: colors.surface400,
+      borderRadius: radius.lg,
+      backgroundColor: colors.card,
+      paddingHorizontal: 8,
+      paddingVertical: 12,
+    },
+    fieldDisabled: {
+      backgroundColor: colors.surface100,
+    },
+    valueRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      flexShrink: 1,
+      minWidth: 0,
+    },
+    value: {
+      flexShrink: 1,
+      fontSize: 14,
+      color: colors.surface900,
+    },
+    placeholder: {
+      color: colors.surface400,
+    },
+    list: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    listInner: {
+      paddingBottom: 4,
+    },
+    option: {
+      paddingVertical: 14,
+      paddingHorizontal: 12,
+      borderRadius: radius.md,
+    },
+    optionWithLeading: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 10,
+    },
+    optionSelected: {
+      backgroundColor: colors.selectedSubtle,
+    },
+    optionPressed: {
+      backgroundColor: colors.surface100,
+    },
+    optionText: {
+      fontSize: 16,
+      color: colors.surface900,
+      textAlign: "center",
+    },
+    optionTextWithLeading: {
+      flex: 1,
+      textAlign: "left",
+    },
+    optionTextSelected: {
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+  }),
+);
