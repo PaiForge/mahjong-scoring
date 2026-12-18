@@ -16,9 +16,10 @@ import { useGoToTab } from "../hooks/use-go-to-tab";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { SITE_URL } from "../lib/app-site-url";
 import { useAppLocale } from "../lib/use-app-locale";
-import { linkStyles } from "../lib/link-styles";
+import { useLinkStyles } from "../lib/link-styles";
 import { isTabHref } from "../lib/tab-href";
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import {
   resolveAnnouncementLink,
   type AnnouncementLinkTarget,
@@ -97,10 +98,14 @@ function Blocks({
    */
   readonly tight?: boolean;
 }) {
+  const styles = useStyles();
+  const linkStyle = useLinkStyles();
   return (
     <View style={tight ? styles.list : styles.blocks}>
       {nodes.map((node, index) => (
-        <Fragment key={index}>{renderBlock(node, links, muted)}</Fragment>
+        <Fragment key={index}>
+          {renderBlock(node, links, muted, styles, linkStyle)}
+        </Fragment>
       ))}
     </View>
   );
@@ -110,12 +115,14 @@ function renderBlock(
   node: RootContent,
   links: Links,
   muted: boolean,
+  styles: Styles,
+  linkStyle: LinkStyles,
 ): ReactNode {
   switch (node.type) {
     case "paragraph":
       return (
         <Text style={[styles.paragraph, muted && styles.muted]}>
-          {renderInlines(node.children, links)}
+          {renderInlines(node.children, links, styles, linkStyle)}
         </Text>
       );
     case "heading":
@@ -127,7 +134,7 @@ function renderBlock(
           accessibilityRole="header"
           style={node.depth === 1 ? styles.heading1 : styles.heading3}
         >
-          {renderInlines(node.children, links)}
+          {renderInlines(node.children, links, styles, linkStyle)}
         </Text>
       );
     case "list":
@@ -182,6 +189,7 @@ function ListRow({
   readonly links: Links;
   readonly muted: boolean;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.listRow}>
       <Text style={[styles.paragraph, styles.marker, muted && styles.muted]}>
@@ -202,6 +210,8 @@ function MarkdownTable({
   readonly table: Table;
   readonly links: Links;
 }) {
+  const styles = useStyles();
+  const linkStyle = useLinkStyles();
   const [header, ...body] = table.children;
   if (header === undefined) return null;
   return (
@@ -213,7 +223,7 @@ function MarkdownTable({
       rows={body.map((row) =>
         row.children.map((cell, index) => (
           <Text key={index} style={styles.cell}>
-            {renderInlines(cell.children, links)}
+            {renderInlines(cell.children, links, styles, linkStyle)}
           </Text>
         )),
       )}
@@ -225,6 +235,8 @@ function MarkdownTable({
 function renderInlines(
   nodes: readonly PhrasingContent[],
   links: Links,
+  styles: Styles,
+  linkStyle: LinkStyles,
 ): ReactNode {
   return nodes.map((node, index) => {
     switch (node.type) {
@@ -233,19 +245,19 @@ function renderInlines(
       case "strong":
         return (
           <Text key={index} style={styles.strong}>
-            {renderInlines(node.children, links)}
+            {renderInlines(node.children, links, styles, linkStyle)}
           </Text>
         );
       case "emphasis":
         return (
           <Text key={index} style={styles.emphasis}>
-            {renderInlines(node.children, links)}
+            {renderInlines(node.children, links, styles, linkStyle)}
           </Text>
         );
       case "delete":
         return (
           <Text key={index} style={styles.delete}>
-            {renderInlines(node.children, links)}
+            {renderInlines(node.children, links, styles, linkStyle)}
           </Text>
         );
       case "inlineCode":
@@ -257,16 +269,20 @@ function renderInlines(
       case "link":
         // 価格・特商法のページへのリンクは文字だけ出す（`resolveAnnouncementLink`）
         if (links.resolve(node.url).kind === "text") {
-          return <Text key={index}>{renderInlines(node.children, links)}</Text>;
+          return (
+            <Text key={index}>
+              {renderInlines(node.children, links, styles, linkStyle)}
+            </Text>
+          );
         }
         return (
           <Text
             key={index}
             accessibilityRole="link"
             onPress={() => links.open(node.url)}
-            style={linkStyles.inline}
+            style={linkStyle.inline}
           >
-            {renderInlines(node.children, links)}
+            {renderInlines(node.children, links, styles, linkStyle)}
           </Text>
         );
       case "break":
@@ -287,78 +303,87 @@ function plainText(node: Nodes): string {
   return "";
 }
 
-const styles = StyleSheet.create({
-  blocks: {
-    gap: 16,
-  },
-  paragraph: {
-    fontSize: 16,
-    lineHeight: 28,
-    color: colors.surface700,
-  },
-  muted: {
-    color: colors.surface600,
-  },
-  heading1: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  heading3: {
-    marginTop: 4,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  list: {
-    gap: 6,
-  },
-  listRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  marker: {
-    minWidth: 16,
-  },
-  listBody: {
-    flex: 1,
-    minWidth: 0,
-  },
-  blockquote: {
-    borderLeftWidth: 4,
-    borderLeftColor: colors.panel,
-    paddingLeft: 14,
-  },
-  codeBlock: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface900,
-    padding: 16,
-  },
-  codeBlockText: {
-    fontFamily: MONOSPACE,
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface50,
-  },
-  cell: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-  strong: {
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  emphasis: {
-    fontStyle: "italic",
-  },
-  delete: {
-    textDecorationLine: "line-through",
-  },
-  inlineCode: {
-    fontFamily: MONOSPACE,
-    fontSize: 14,
-    backgroundColor: colors.surface100,
-    color: colors.surface800,
-  },
-});
+/**
+ * 描画の補助関数（`renderBlock` / `renderInlines`）に渡すスタイル。hook は部品の
+ * 中でしか呼べないので、呼ぶ部品が引いて渡す
+ */
+type Styles = ReturnType<typeof useStyles>;
+type LinkStyles = ReturnType<typeof useLinkStyles>;
+
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    blocks: {
+      gap: 16,
+    },
+    paragraph: {
+      fontSize: 16,
+      lineHeight: 28,
+      color: colors.surface700,
+    },
+    muted: {
+      color: colors.surface600,
+    },
+    heading1: {
+      marginTop: 8,
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    heading3: {
+      marginTop: 4,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    list: {
+      gap: 6,
+    },
+    listRow: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    marker: {
+      minWidth: 16,
+    },
+    listBody: {
+      flex: 1,
+      minWidth: 0,
+    },
+    blockquote: {
+      borderLeftWidth: 4,
+      borderLeftColor: colors.panel,
+      paddingLeft: 14,
+    },
+    codeBlock: {
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface900,
+      padding: 16,
+    },
+    codeBlockText: {
+      fontFamily: MONOSPACE,
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface50,
+    },
+    cell: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+    strong: {
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    emphasis: {
+      fontStyle: "italic",
+    },
+    delete: {
+      textDecorationLine: "line-through",
+    },
+    inlineCode: {
+      fontFamily: MONOSPACE,
+      fontSize: 14,
+      backgroundColor: colors.surface100,
+      color: colors.surface800,
+    },
+  }),
+);
