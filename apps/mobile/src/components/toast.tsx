@@ -14,12 +14,13 @@ import Toast, {
 } from "react-native-toast-message";
 
 import { CircleCheckIcon, CircleInfoIcon } from "./icons/icons";
-import { borderWidth, colors, floatingShadow, radius } from "../lib/theme";
+import { borderWidth, floatingShadow, radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 
 /**
  * 出し方（web の `ToastCard` の 2 段の強さ）
  *
- * - `success` — 濃い塗りに白文字の「完了」（登録・保存・ログアウト）
+ * - `success` — `success` の塗りに `successForeground` の文字の「完了」（登録・保存・ログアウト）
  * - `notice` — 淡い琥珀に濃い文字の「報告」（練習を終了した等、正誤でも完了でもないもの）
  */
 export type ToastTone = "notice" | "success";
@@ -109,6 +110,7 @@ export function ToastHost() {
   const segments: readonly string[] = useSegments();
   const onTabs = segments[0] === "(tabs)";
   const footerClearance = useFooterClearance((s) => s.clearance);
+  const styles = useStyles();
   return (
     <View
       pointerEvents="box-none"
@@ -135,9 +137,11 @@ function ToastBar({
   text1,
   isVisible,
 }: ToastConfigParams<unknown> & { readonly tone: ToastTone }) {
+  const styles = useStyles();
+  const colors = useColors();
   if (text1 === undefined) return null;
   const success = tone === "success";
-  const foreground = success ? colors.white : colors.warningStrong;
+  const foreground = success ? colors.successForeground : colors.warningStrong;
   const Icon = success ? CircleCheckIcon : CircleInfoIcon;
   return (
     <View
@@ -161,42 +165,45 @@ const TOAST_CONFIG: ToastConfig = {
   notice: (params) => <ToastBar {...params} tone="notice" />,
 };
 
-const styles = StyleSheet.create({
-  area: {
-    ...StyleSheet.absoluteFill,
-  },
-  row: {
-    width: "100%",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  bar: {
-    ...floatingShadow,
-    width: "100%",
-    // タブレットで横に伸びすぎないよう抑える（Material の Snackbar の上限と同じ）
-    maxWidth: 560,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: radius.lg,
-    // web の `border-black/5`。塗りが下地に溶けても縁が残る
-    borderWidth: borderWidth.panel,
-    borderColor: "rgba(15, 23, 42, 0.05)",
-  },
-  // 色は状態色の値をそのまま引く（web の `ToastCard`）。報告に白ではなく淡い
-  // 琥珀を使うのは、白だと下地の白い画面に溶けて出たことに気づけないため
-  success: {
-    backgroundColor: colors.success,
-  },
-  notice: {
-    backgroundColor: colors.warningSubtle,
-  },
-  text: {
-    flex: 1,
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: "700",
-  },
-});
+const useStyles = themed((colors, scheme) =>
+  StyleSheet.create({
+    area: {
+      ...StyleSheet.absoluteFill,
+    },
+    row: {
+      width: "100%",
+      alignItems: "center",
+      paddingHorizontal: 16,
+    },
+    bar: {
+      ...floatingShadow,
+      width: "100%",
+      // タブレットで横に伸びすぎないよう抑える（Material の Snackbar の上限と同じ）
+      maxWidth: 560,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      borderRadius: radius.lg,
+      // web の `border-black/5`。塗りが下地に溶けても縁が残る。ダークは暗い地に
+      // 黒の 5% が見えず縁が消えるので、パネルの線（`panel`）にする
+      borderWidth: borderWidth.panel,
+      borderColor: scheme === "dark" ? colors.panel : "rgba(15, 23, 42, 0.05)",
+    },
+    // 色は状態色の値をそのまま引く（web の `ToastCard`）。報告に白ではなく淡い
+    // 琥珀を使うのは、白だと下地の白い画面に溶けて出たことに気づけないため
+    success: {
+      backgroundColor: colors.success,
+    },
+    notice: {
+      backgroundColor: colors.warningSubtle,
+    },
+    text: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: 21,
+      fontWeight: "700",
+    },
+  }),
+);
