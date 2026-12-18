@@ -14,7 +14,8 @@ import {
 import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 
 import { useFooterAction } from "../../../components/footer-action";
-import { colors, radius } from "../../../lib/theme";
+import { radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { ScorePracticeAnswerForm } from "../agari-score/score-practice-answer-form";
 import { WaitCellGrid } from "./wait-cell-grid";
@@ -59,6 +60,7 @@ export function CellsPhase({
   readonly onSubmit: () => void;
 }) {
   const t = useTranslations("tenpaiScore");
+  const styles = useStyles();
   const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = modeFlags;
   const { remaining, selectedIsTsumo, isSelecting, prefill } =
     resolveCellsPhaseView(question, selectedCells, cellAnswers);
@@ -146,16 +148,18 @@ export function CellsPhase({
   );
 }
 
-const styles = StyleSheet.create({
-  stage: {
-    gap: 16,
-  },
-  formPanel: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface50,
-    padding: 16,
-  },
-  hidden: {
-    display: "none",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    stage: {
+      gap: 16,
+    },
+    formPanel: {
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface50,
+      padding: 16,
+    },
+    hidden: {
+      display: "none",
+    },
+  }),
+);

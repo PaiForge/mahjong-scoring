@@ -7,7 +7,8 @@ import {
   type MachiCellRef,
 } from "@mahjong-scoring/features/practice/tenpai-score/cell-ref";
 
-import { borderWidth, colors, radius } from "../../../lib/theme";
+import { type Palette, borderWidth, radius } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { JudgementMark } from "../../components/judgement-mark";
 import { LocaleHai } from "../../../components/locale-hai";
 
@@ -17,14 +18,15 @@ export const PANEL_BORDER = borderWidth.panel;
 /**
  * タブの地（web の `tabTone`）
  *
- * 選択中のタブは下のパネルと同じ白にして地続きに見せる。選択していない
+ * 選択中のタブは下のパネルと同じ面の色（card）にして地続きに見せる。選択していない
  * タブは正誤の色で塗り、判定が無い（「わからない」での開示）ときは中立の灰。
  */
 function tabBackground(
   verdict: "correct" | "incorrect" | undefined,
   isSelected: boolean,
+  colors: Palette,
 ): string {
-  if (isSelected) return colors.white;
+  if (isSelected) return colors.card;
   if (verdict === undefined) return colors.surface200;
   return verdict === "correct"
     ? colors.successSubtle
@@ -58,6 +60,8 @@ export function WaitCellTabs({
 }) {
   const t = useTranslations("tenpaiScore");
   const tCommon = useTranslations("common");
+  const styles = useStyles();
+  const colors = useColors();
   const focusedKey = cellKeyOf(focused);
 
   return (
@@ -96,7 +100,7 @@ export function WaitCellTabs({
               .join(" ")}
             style={[
               styles.tab,
-              { backgroundColor: tabBackground(verdict, isFocused) },
+              { backgroundColor: tabBackground(verdict, isFocused, colors) },
               isFocused ? styles.tabFocused : styles.tabIdle,
             ]}
           >
@@ -120,44 +124,46 @@ export function WaitCellTabs({
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: {
-    // 選択中のタブがパネルの上枠を覆うよう、パネルに重ねて手前に描く
-    marginBottom: -PANEL_BORDER,
-    zIndex: 1,
-    elevation: 1,
-    flexGrow: 0,
-  },
-  tabs: {
-    alignItems: "stretch",
-    gap: 2,
-  },
-  tab: {
-    alignItems: "center",
-    gap: 2,
-    borderWidth: PANEL_BORDER,
-    borderBottomWidth: 0,
-    borderColor: colors.panel,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: 6,
-    paddingTop: 4,
-  },
-  tabIdle: {
-    marginBottom: PANEL_BORDER,
-    paddingBottom: 6,
-  },
-  tabFocused: {
-    paddingBottom: 6 + PANEL_BORDER,
-  },
-  tabHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  tabText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.surface800,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    scroll: {
+      // 選択中のタブがパネルの上枠を覆うよう、パネルに重ねて手前に描く
+      marginBottom: -PANEL_BORDER,
+      zIndex: 1,
+      elevation: 1,
+      flexGrow: 0,
+    },
+    tabs: {
+      alignItems: "stretch",
+      gap: 2,
+    },
+    tab: {
+      alignItems: "center",
+      gap: 2,
+      borderWidth: PANEL_BORDER,
+      borderBottomWidth: 0,
+      borderColor: colors.panel,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
+      paddingHorizontal: 6,
+      paddingTop: 4,
+    },
+    tabIdle: {
+      marginBottom: PANEL_BORDER,
+      paddingBottom: 6,
+    },
+    tabFocused: {
+      paddingBottom: 6 + PANEL_BORDER,
+    },
+    tabHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 2,
+    },
+    tabText: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.surface800,
+    },
+  }),
+);

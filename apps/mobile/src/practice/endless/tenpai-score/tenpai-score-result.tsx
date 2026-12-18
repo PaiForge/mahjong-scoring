@@ -11,10 +11,11 @@ import {
 } from "@mahjong-scoring/features/practice/tenpai-score/machi-tile-mark";
 
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
-import { colors, radius } from "../../../lib/theme";
+import { radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { JudgementMark } from "../../components/judgement-mark";
 import { ResultDisplay } from "../agari-score/result-display";
-import { MACHI_TILE_MARK_STYLES } from "./machi-tile-mark-styles";
+import { machiTileMarkStyles } from "./machi-tile-mark-styles";
 import { NoYakuResultDisplay } from "./no-yaku-result-display";
 import { PANEL_BORDER, WaitCellTabs } from "./wait-cell-tabs";
 import type { TenpaiScoreResultProps } from "@mahjong-scoring/features/practice/tenpai-score/result-props";
@@ -36,13 +37,10 @@ function MarkedHai({
   /** 判定の印。無いときは枠を透明にして場所だけ取る */
   readonly mark?: MachiTileMark;
 }) {
+  const styles = useStyles();
+  const markStyles = useMarkStyles();
   return (
-    <View
-      style={[
-        styles.markedHai,
-        mark ? MACHI_TILE_MARK_STYLES[mark] : styles.unmarked,
-      ]}
-    >
+    <View style={[styles.markedHai, mark ? markStyles[mark] : styles.unmarked]}>
       <LocaleHai hai={hai} size="xs" />
     </View>
   );
@@ -71,6 +69,7 @@ export function TenpaiScoreResult({
   exactHan,
   requireFuForMangan,
 }: Omit<TenpaiScoreResultProps, "onNext">) {
+  const styles = useStyles();
   const t = useTranslations("tenpaiScore.result");
   const tCells = useTranslations("tenpaiScore.cells");
   const tScore = useTranslations("agariScore");
@@ -208,73 +207,77 @@ export function TenpaiScoreResult({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 24,
-  },
-  section: {
-    gap: 8,
-  },
-  heading: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  machiTable: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface50,
-    padding: 16,
-  },
-  machiHeader: {
-    flexDirection: "row",
-    gap: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surface300,
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-  machiHeaderText: {
-    flex: 1,
-    textAlign: "right",
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface600,
-  },
-  machiRow: {
-    flexDirection: "row",
-    gap: 16,
-    paddingVertical: 8,
-  },
-  machiCell: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: 4,
-  },
-  markedHai: {
-    borderWidth: 2,
-    borderRadius: radius.sm,
-    padding: 2,
-  },
-  unmarked: {
-    borderColor: "transparent",
-  },
-  unanswered: {
-    fontSize: 14,
-    color: colors.surface400,
-  },
-  panel: {
-    borderWidth: PANEL_BORDER,
-    borderColor: colors.panel,
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
-    backgroundColor: colors.white,
-    padding: 12,
-  },
-  panelBody: {
-    gap: 12,
-  },
-});
+const useMarkStyles = themed(machiTileMarkStyles);
+
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 24,
+    },
+    section: {
+      gap: 8,
+    },
+    heading: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    machiTable: {
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface50,
+      padding: 16,
+    },
+    machiHeader: {
+      flexDirection: "row",
+      gap: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.surface300,
+      paddingTop: 8,
+      paddingBottom: 12,
+    },
+    machiHeaderText: {
+      flex: 1,
+      textAlign: "right",
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface600,
+    },
+    machiRow: {
+      flexDirection: "row",
+      gap: 16,
+      paddingVertical: 8,
+    },
+    machiCell: {
+      flex: 1,
+      minWidth: 0,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      alignItems: "center",
+      gap: 4,
+    },
+    markedHai: {
+      borderWidth: 2,
+      borderRadius: radius.sm,
+      padding: 2,
+    },
+    unmarked: {
+      borderColor: "transparent",
+    },
+    unanswered: {
+      fontSize: 14,
+      color: colors.surface400,
+    },
+    panel: {
+      borderWidth: PANEL_BORDER,
+      borderColor: colors.panel,
+      borderBottomLeftRadius: radius.lg,
+      borderBottomRightRadius: radius.lg,
+      backgroundColor: colors.card,
+      padding: 12,
+    },
+    panelBody: {
+      gap: 12,
+    },
+  }),
+);
