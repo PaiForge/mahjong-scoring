@@ -87,7 +87,7 @@ export async function OyaRonScoreTable({
         }
       >
         {rows.map((row) => (
-          <tr key={row.fu} className="bg-white">
+          <tr key={row.fu} className="bg-card">
             <DataTableRowHeaderCell density="dense">
               {t("fuUnit", { value: row.fu })}
             </DataTableRowHeaderCell>

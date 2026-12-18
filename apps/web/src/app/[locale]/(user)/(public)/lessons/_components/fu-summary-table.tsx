@@ -54,7 +54,7 @@ export function FuSummaryTable({
           {rows.map((row, index) => {
             const hasFu = row.fu > 0;
             return (
-              <tr key={index} className="bg-white">
+              <tr key={index} className="bg-card">
                 <td
                   className={`px-4 py-3 ${hasFu ? "text-surface-900" : "text-surface-500"}`}
                 >

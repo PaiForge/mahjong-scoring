@@ -74,7 +74,7 @@ export async function FuPairScoreTable({
   };
 
   const renderRow = (fu: number, cells: readonly FuPairCell[]) => (
-    <tr className="bg-white">
+    <tr className="bg-card">
       <DataTableRowHeaderCell density="dense">
         {t("fuUnit", { value: fu })}
       </DataTableRowHeaderCell>

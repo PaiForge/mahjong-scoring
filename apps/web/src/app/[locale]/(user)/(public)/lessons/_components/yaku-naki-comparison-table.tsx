@@ -86,7 +86,7 @@ export async function YakuNakiComparisonTable() {
           </th>
         </tr>,
         ...group.entries.map((entry) => (
-          <tr key={entry.name} className="bg-white">
+          <tr key={entry.name} className="bg-card">
             <td className="px-4 py-3 text-left text-surface-700">
               {hasYakuCheatsheetEntry(entry.name) ? (
                 <YakuCheatsheetLink

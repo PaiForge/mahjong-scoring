@@ -78,7 +78,7 @@ export function HighScoreTable({
         return (
           <tr
             key={item.nameKey}
-            className={isHighlighted ? TABLE_HIGHLIGHT_CELL_CLASS : "bg-white"}
+            className={isHighlighted ? TABLE_HIGHLIGHT_CELL_CLASS : "bg-card"}
           >
             <td
               ref={isHighlighted ? highlightRef : undefined}
