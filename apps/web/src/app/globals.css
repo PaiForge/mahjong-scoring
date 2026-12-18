@@ -64,6 +64,22 @@
    * 対して 4.1:1 で、14px の太字のボタン文字が WCAG AA（4.5:1）に届かず、練習の
    * カードの深緑の卓（primary-800）と並ぶと明るく浮いて見えた。#007a3d は 5.5:1。
    * #00904a はブランドの色としてロゴ等の primary-500 に残る。
+   *
+   * selected-ring 選択中のタイルの輪。ライトでは selected と同じ墨。selected が
+   *             タブの塗りとタイルの輪の両方に使われていて、ダークでは塗りと輪に
+   *             別の値が要るため名前を分けた。
+   *
+   * ダーク（値は下の :root[data-theme="dark"]）:
+   *   action    淡い青 #b4c6ff の塗りに紺の文字 #0a1535（10.6:1）。紺の地に
+   *             調和させ、ライトとは色相が違うが「一番強い塗り = 押す」は共通。
+   *             白の塗り（氷白）は牌・本文の白と同じ色になり、群青の塗りは
+   *             4級の帯と同じ明るさ（1.4:1）で区別が付かないので採らない。
+   *   selected  紺を一段上げた地 #25365a + 明るい輪 #e2e8f0（selected-ring）。
+   *             主操作が明るい塗りなので、選択中まで明るく塗ると押す所と区別が
+   *             付かない。塗りと輪で形を分ける。
+   *   緑        正解・完了（success）とロゴ（primary-*）だけに残す。補助面
+   *             brand-subtle は紺の淡い面 #1b2a4e にする — 緑のままだと
+   *             「自分の行」が正解に見える。逆に正解を青にすると主操作と衝突する。
    */
   --color-action: #007a3d;
   --color-action-hover: #006833;
@@ -72,10 +88,20 @@
   --color-selected: #1e293b;
   --color-selected-foreground: #ffffff;
   --color-selected-subtle: #f1f5f9;
+  --color-selected-ring: #1e293b;
   --color-brand-subtle: #ecfaef;
   --color-brand-subtle-foreground: #00562a;
   --color-pending: #f1f5f9;
   --color-pending-border: #94a3b8;
+
+  /*
+   * 麻雀卓の面と縁。ライトは primary-800 / primary-900 と同値の深緑。
+   * 卓は bg-primary-800 の直書きだったが、primary-* はロゴの色としてダークでも
+   * 上書きしないので、そのままでは卓を紺にできない。ダークでは紺
+   * （#1a3361 / #12264d）にする — 深緑の卓は下に並ぶ正解の緑と近くなるため。
+   */
+  --color-table: #00562a;
+  --color-table-edge: #034621;
 
   --color-success: #007a3d;
   --color-success-foreground: #ffffff;
@@ -169,6 +195,13 @@
     system-ui, -apple-system, sans-serif;
 }
 
+/*
+ * dark: 変種を <html data-theme="dark"> に結ぶ。Tailwind 既定の dark: は
+ * prefers-color-scheme で効くため、そのままだと利用者が戻せず、data-theme を
+ * 持たない管理画面にも効いてしまう。
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   :root {
     /*
@@ -197,6 +230,90 @@
       /* 浮くボタンも同じくタブバーが無いので、画面端の余白（右と同じ 1.5rem）まで下げる。 */
       --floating-action-bottom-offset: 1.5rem;
     }
+  }
+
+  /*
+   * ダークの値。<html data-theme="dark"> のときだけ効く（属性は ThemeScript が
+   * 描画前に付け、ThemeWatcher と設定画面が付け直す）。
+   *
+   * Tailwind v4 のユーティリティは var(--color-*) を引くので、ここで変数を
+   * 上書きすれば画面側の surface-* 等のクラスを触らずに全体が切り替わる。
+   * @theme の中には条件付きの値を書けないため、通常の CSS としてここに置く。
+   * prefers-color-scheme だけで切り替える案は、利用者が戻せず、管理画面
+   * （data-theme を持たない別のルートレイアウト）にも効くので採らない。
+   *
+   * surface-* は段を反転する（900 が最も明るい文字、50 が最も暗い面）。
+   * text-surface-900 = 本文、border-surface-300 = フォームの枠、という
+   * 「地との差の大きさ」の意味がそのまま保たれる（body の color も
+   * surface-900 を引くので、そのまま明るい文字になる）。値は紺に寄せる。
+   * 画面側を役割名へ全面的に書き換える案は約 1000 箇所の変更になるので採らない。
+   *
+   * 役割の色（action / selected / brand-subtle）のダークの値の理由は @theme の
+   * 役割の色のコメント、卓（table）は --color-table のコメントにある。
+   * 状態色の -foreground はダークで暗い文字になる（主色が明るくなるため）。
+   * primary-50〜950・podium-*・white は上書きしない（ロゴ・順位・牌の色）。
+   * コントラスト比は theme-contrast.test.ts が固定する。
+   */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-surface-50: #182238;
+    --color-surface-100: #1e2a44;
+    --color-surface-200: #2a3954;
+    --color-surface-300: #3d4f70;
+    --color-surface-400: #7b8ba6;
+    --color-surface-500: #93a1b8;
+    --color-surface-600: #aab6ca;
+    --color-surface-700: #c3cde0;
+    --color-surface-800: #d9e0ec;
+    --color-surface-900: #e6ebf3;
+    --color-surface-950: #f4f7fb;
+
+    --color-background: #0b1220;
+    --color-secondary: #0b1220;
+    --color-foreground: #e6ebf3;
+    --color-card-foreground: #e6ebf3;
+    --color-secondary-foreground: #e6ebf3;
+    --color-accent-foreground: #e6ebf3;
+    --color-card: #131c2e;
+    --color-input: #131c2e;
+    --color-muted: #1e2a44;
+    --color-accent: #1e2a44;
+    --color-muted-foreground: #93a1b8;
+    --color-border: #2a3954;
+    --color-panel: #2a3954;
+    --color-primary: #b4c6ff;
+    --color-primary-foreground: #0a1535;
+    --color-ring: #b4c6ff;
+
+    --color-action: #b4c6ff;
+    --color-action-hover: #c6d4ff;
+    --color-action-active: #9fb4f5;
+    --color-action-foreground: #0a1535;
+    --color-selected: #25365a;
+    --color-selected-foreground: #ffffff;
+    --color-selected-subtle: #25365a;
+    --color-selected-ring: #e2e8f0;
+    --color-brand-subtle: #1b2a4e;
+    --color-brand-subtle-foreground: #c9d6ff;
+    --color-pending: #1b2740;
+    --color-pending-border: #64748b;
+
+    --color-success: #35b267;
+    --color-success-foreground: #002a10;
+    --color-success-subtle: #123524;
+    --color-success-strong: #a7ecbe;
+    --color-warning: #fbbf24;
+    --color-warning-foreground: #2a1a00;
+    --color-warning-subtle: #3a2a10;
+    --color-warning-strong: #fde68a;
+    --color-destructive: #f07167;
+    --color-destructive-foreground: #2b0808;
+    --color-destructive-subtle: #3a1a1f;
+    --color-destructive-strong: #fecaca;
+
+    --color-table: #1a3361;
+    --color-table-edge: #12264d;
   }
 
   body {

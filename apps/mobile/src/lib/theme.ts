@@ -49,6 +49,10 @@ export const colors = {
    *   brandSubtle   補助面（次の目標・自分の行・小さな値のチップ・表のハイライト）。
    *                 淡緑はこの 1 値
    *   pending       採点待ち。正誤のどちらとも読めない灰
+   *   selectedRing  選択中のタイルの輪。ライトでは selected と同じ墨（web のダークで
+   *                 別の値になるため名前を分けて持つ）
+   *   table / tableEdge 麻雀卓の面と縁（primary800 / primary900 と同値。web のダークで紺に
+   *                 なるため名前を分けて持つ。アプリの卓はまだ primary800 / primary900 を引く）
    */
   action: "#007a3d",
   actionHover: "#006833",
@@ -57,10 +61,13 @@ export const colors = {
   selected: "#1e293b",
   selectedForeground: "#ffffff",
   selectedSubtle: "#f1f5f9",
+  selectedRing: "#1e293b",
   brandSubtle: "#ecfaef",
   brandSubtleForeground: "#00562a",
   pending: "#f1f5f9",
   pendingBorder: "#94a3b8",
+  table: "#00562a",
+  tableEdge: "#034621",
 
   success: "#007a3d",
   successSubtle: "#d3f5db",
