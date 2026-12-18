@@ -138,7 +138,7 @@ export function NavMenu({
                       onClick={() => setIsOpen(false)}
                       className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-colors ${FOCUS_RING_CLASSES} ${
                         isActive
-                          ? "bg-selected-subtle text-foreground"
+                          ? "bg-selected-subtle text-foreground dark:ring-1 dark:ring-inset dark:ring-selected-ring"
                           : "text-muted-foreground hover:bg-surface-100 hover:text-foreground"
                       }`}
                     >

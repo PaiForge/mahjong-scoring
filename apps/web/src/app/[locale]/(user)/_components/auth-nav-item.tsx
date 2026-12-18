@@ -111,7 +111,7 @@ export function AuthNavItem({
         </DeferredPrefetchLink>
         <DeferredPrefetchLink
           href={signUp.href}
-          className={`rounded-lg border border-panel bg-card px-2.5 py-1 font-bold whitespace-nowrap text-action transition-colors hover:border-primary-300 hover:bg-brand-subtle sm:px-3 sm:py-1.5 ${FOCUS_RING_CLASSES}`}
+          className={`rounded-lg border border-panel bg-card px-2.5 py-1 font-bold whitespace-nowrap text-action transition-colors hover:border-action/50 hover:bg-brand-subtle sm:px-3 sm:py-1.5 ${FOCUS_RING_CLASSES}`}
         >
           {t("signUp")}
         </DeferredPrefetchLink>
@@ -136,7 +136,7 @@ export function AuthNavItem({
             size="sm"
           />
         ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-primary-300 bg-brand-subtle text-foreground">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-primary-300 bg-brand-subtle text-foreground dark:border-action/50">
             <UserIcon className="size-5" />
           </span>
         )}

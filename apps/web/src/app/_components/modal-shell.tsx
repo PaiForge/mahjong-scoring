@@ -46,7 +46,7 @@ interface ModalShellProps {
  * 細線に柔らかい影を添えてオーバーレイから離す。
  */
 const DEFAULT_PANEL_CLASS =
-  "space-y-6 rounded-2xl border border-panel bg-white p-6 shadow-xl";
+  "space-y-6 rounded-2xl border border-panel bg-card p-6 shadow-xl";
 
 /**
  * モーダル共通シェル

@@ -81,7 +81,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     "border-transparent bg-action text-action-foreground hover:bg-action-hover active:bg-action-active",
   secondary:
-    "border-panel bg-card text-action hover:border-primary-300 hover:bg-brand-subtle active:bg-brand-subtle",
+    "border-panel bg-card text-action hover:border-action/50 hover:bg-brand-subtle active:bg-brand-subtle",
   neutral:
     "border-panel bg-card text-surface-700 hover:border-surface-300 hover:bg-surface-100 active:bg-surface-200",
   // 段級位の帯色をまとったボタン。塗り・hover・文字・枠をすべて帯色で
@@ -96,10 +96,12 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // を className に添えて立てる（級が増えても触るのは向こう 1 箇所）。
   // 変数が無い面に置かれたときは緑の淡い側に落ちて既定の見た目になる。
   belt: "border-[color:var(--belt-edge,var(--color-primary-300))] bg-[color:var(--belt-fill,var(--color-primary-50))] text-[color:var(--belt-text,var(--color-primary-800))] hover:bg-[color:var(--belt-fill-hover,var(--color-primary-100))]",
+  // 塗りの danger / warning の文字は塗りと対の *-foreground。ダークでは塗りが
+  // 明るくなり文字が暗い色に替わるので、白の直書きでは読めなくなる。
   danger:
-    "border-transparent bg-destructive text-white hover:bg-destructive/90 active:bg-destructive-strong",
+    "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive-strong",
   warning:
-    "border-transparent bg-warning text-white hover:bg-warning/90 active:bg-warning-strong",
+    "border-transparent bg-warning text-warning-foreground hover:bg-warning/90 active:bg-warning-strong",
   // 枠も赤にして、塗りの danger と並んでも「危険な操作」と読めるようにする。
   // 危険であることは確認モーダルも伝える。
   dangerOutline:

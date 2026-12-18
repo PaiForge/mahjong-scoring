@@ -57,7 +57,7 @@ export function SelectOptionList({
       role="listbox"
       aria-multiselectable
       aria-label={label}
-      className={`flex flex-col rounded-panel border border-panel bg-white ${
+      className={`flex flex-col rounded-panel border border-panel bg-card ${
         scrollable ? "overflow-y-auto" : "overflow-hidden"
       } ${className}`}
     >
@@ -75,7 +75,7 @@ export function SelectOptionList({
               disabled ? "cursor-not-allowed" : "cursor-pointer"
             } ${
               isSelected
-                ? "bg-selected-subtle font-medium text-foreground"
+                ? "bg-selected-subtle font-medium text-foreground dark:ring-1 dark:ring-inset dark:ring-selected-ring"
                 : "text-surface-700 hover:bg-surface-50"
             }`}
           >
