@@ -9,16 +9,19 @@ import { orderFuHan } from "@mahjong-scoring/features/settings/fu-han-order";
 
 import { TehaiHand } from "../../board/tehai-hand";
 import { useFuHanOrder } from "../../hooks/use-display-settings-store";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { LocaleHai } from "../../components/locale-hai";
 
 /** 出題があらかじめ示している値のピル（鳴き・翻数）。琥珀色は「前提」の色 */
 function VisualPill({ label }: { readonly label: string }) {
+  const styles = useStyles();
   return <Text style={styles.pill}>{label}</Text>;
 }
 
 /** 帯の上段 */
 function SubjectContent({ subject }: { readonly subject: ResolvedSubject }) {
+  const styles = useStyles();
   const fuHanOrder = useFuHanOrder();
   if (subject.kind === "hand") {
     return <CardVisualHand tiles={subject.tiles} />;
@@ -65,7 +68,7 @@ function SubjectContent({ subject }: { readonly subject: ResolvedSubject }) {
  * 練習カードの例示の帯（web の `PracticeCardVisual`）
  * 例示の帯
  *
- * 卓と同じ濃い緑に、その練習の出題で見えるもの（牌・役名・符と翻）と
+ * 卓と同じ面（`table`）に、その練習の出題で見えるもの（牌・役名・符と翻）と
  * 答えの単位（「符は？」）を並べる。何を例示するかは features の
  * `practiceCardVisual` が決める。読み上げには載せない（練習名と重複する）。
  */
@@ -74,6 +77,7 @@ export function PracticeCardVisual({
 }: {
   readonly visual: CardVisual;
 }) {
+  const styles = useStyles();
   return (
     <CardVisualBand>
       <SubjectContent subject={visual.subject} />
@@ -86,14 +90,19 @@ export function PracticeCardVisual({
 }
 
 /**
- * カードの例示の帯の面（卓と同じ濃い緑。web の `CardVisualBand`）
+ * カードの例示の帯の面（卓と同じ `table`。web の `CardVisualBand`）
  * 例示の帯の面
+ *
+ * 面は外観で替わる（ライトは濃い緑、ダークは紺）が、上の文字は両方の外観で白、
+ * 補足の小札は web と同じ淡い琥珀（`amber50` の地に amber-700）のまま。どちらも
+ * 卓の濃い面の上に載るので、外観で替えなくても読める。
  *
  * 練習カードと広告カード（`NativeAdCard`）が同じ面を使う。練習一覧に広告
  * カードが混ざったとき、帯の色・高さ・角丸が 1 枚だけ違うと別の部品に見える。
  * 読み上げには載せない（カードの見出しが同じことを言っている）。
  */
 export function CardVisualBand({ children }: { readonly children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View
       style={styles.band}
@@ -115,6 +124,7 @@ export function CardVisualHand({
 }: {
   readonly tiles: readonly HaiKindId[];
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.hand}>
       <TehaiHand tehai={{ closed: tiles, exposed: [] }} />
@@ -122,54 +132,56 @@ export function CardVisualHand({
   );
 }
 
-const styles = StyleSheet.create({
-  band: {
-    height: 80,
-    overflow: "hidden",
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary800,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  hand: {
-    alignSelf: "stretch",
-  },
-  inline: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  groups: {
-    gap: 12,
-  },
-  tiles: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  plus: {
-    fontSize: 14,
-    color: "rgba(255,255,255,0.8)",
-  },
-  pill: {
-    overflow: "hidden",
-    borderRadius: 9999,
-    backgroundColor: colors.amber50,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#b45309",
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.white,
-  },
-  unit: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.white,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    band: {
+      height: 80,
+      overflow: "hidden",
+      borderRadius: radius.lg,
+      backgroundColor: colors.table,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+    },
+    hand: {
+      alignSelf: "stretch",
+    },
+    inline: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    groups: {
+      gap: 12,
+    },
+    tiles: {
+      flexDirection: "row",
+      gap: 4,
+    },
+    plus: {
+      fontSize: 14,
+      color: "rgba(255,255,255,0.8)",
+    },
+    pill: {
+      overflow: "hidden",
+      borderRadius: 9999,
+      backgroundColor: colors.amber50,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      fontSize: 10,
+      fontWeight: "600",
+      color: "#b45309",
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.white,
+    },
+    unit: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.white,
+    },
+  }),
+);
