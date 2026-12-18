@@ -270,7 +270,34 @@ describe.skipIf(!url)("challenge transactions (PostgreSQL)", () => {
     expect(await answerAttempt(owner, attempt.id, 1, 2)).toBeUndefined();
     expect(await revealExpiredAttempt(owner, attempt.id)).toBeUndefined();
     await pauseAttempt(owner, attempt.id, false);
+    now += 100;
+    expect(await answerAttempt(owner, attempt.id, 2, 2)).toBeDefined();
+  });
+  it("再開すると出題中の問題が差し替わり、止める前の問題への回答は受け付けない", async () => {
+    const attempt = await start();
+    expect(await pauseAttempt(owner, attempt.id, true)).toEqual({
+      paused: true,
+    });
+    now += 5 * 60_000;
+    const resumed = await pauseAttempt(owner, attempt.id, false);
+    expect(resumed).toMatchObject({ paused: false, sequence: 1 });
+    const status = await readAttemptStatus(owner, attempt.id);
+    expect(status?.sequence).toBe(1);
+    expect(status?.question).toEqual(
+      resumed && !resumed.paused ? resumed.question : undefined,
+    );
+    // 止めていた 5 分は数えない
+    expect(status?.elapsedMs).toBe(0);
+    now += 100;
+    // 止める前の問題（番号 0）への回答は断る。数えもしない
+    expect(await answerAttempt(owner, attempt.id, 0, 2)).toBeUndefined();
     expect(await answerAttempt(owner, attempt.id, 1, 2)).toBeDefined();
+  });
+  it("動いている挑戦への再開の再送では差し替え直さず、今の問題を返す", async () => {
+    const attempt = await start();
+    await pauseAttempt(owner, attempt.id, true);
+    const first = await pauseAttempt(owner, attempt.id, false);
+    expect(await pauseAttempt(owner, attempt.id, false)).toEqual(first);
   });
   it("ミス上限到達後は正解を追加できず、練習IDで昇級できない", async () => {
     const attempt = await start();

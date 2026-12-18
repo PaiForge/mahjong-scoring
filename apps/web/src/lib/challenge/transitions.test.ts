@@ -21,6 +21,7 @@ import {
   isChallengeTimeUp,
   isPlausibleFinish,
   pausedChallenge,
+  resumedChallenge,
   startedChallenge,
 } from "./transitions";
 
@@ -228,6 +229,46 @@ describe("pausedChallenge", () => {
     expect(challengeElapsed(state, now)).toBe(
       answers * (ANSWER_FEEDBACK_DURATION_MS - RESPONSE_GRACE_MS),
     );
+  });
+
+  it("出題直後に停止 → 長く考える → 再開しても、考えた問題には答えられない", () => {
+    const paused = pausedChallenge(running(), true, START + 10);
+    const now = START + 10 + 5 * 60_000;
+    const resumed = resumedChallenge(paused, next, now);
+
+    expect(resumed.question).toBe(next);
+    expect(resumed.sequence).toBe(1);
+    expect(resumed.paused).toBe(false);
+    // 止めていた時間は数えない
+    expect(challengeElapsed(resumed, now)).toBe(10);
+    // 止める前の問題（番号 0）への回答は、いつ送っても受け付けない
+    expect(canAnswerChallenge(resumed, 0, now + 1000)).toBe(false);
+    expect(canAnswerChallenge(resumed, 1, now + 1000)).toBe(true);
+  });
+
+  it("再開の応答が届くまでの猶予の間は時計を進めず、回答も受け付けない", () => {
+    const paused = pausedChallenge(running(), true, START + 1000);
+    const now = START + 60_000;
+    const resumed = resumedChallenge(paused, next, now);
+
+    expect(canAnswerChallenge(resumed, 1, now + RESPONSE_GRACE_MS - 1)).toBe(
+      false,
+    );
+    expect(challengeElapsed(resumed, now + RESPONSE_GRACE_MS)).toBe(1000);
+    expect(challengeElapsed(resumed, now + RESPONSE_GRACE_MS + 500)).toBe(1500);
+  });
+
+  it("再開してすぐ止めるのを繰り返しても、時計は巻き戻らない", () => {
+    let state = pausedChallenge(running(), true, START + 2000);
+    let now = START + 2000;
+    for (let i = 0; i < 20; i++) {
+      now += 10;
+      state = resumedChallenge(state, next, now);
+      now += 10;
+      state = pausedChallenge(state, true, now);
+    }
+    expect(state.sequence).toBe(20);
+    expect(state.elapsedMs).toBe(2000);
   });
 
   it("時間切れと期限切れの後は動かさない", () => {

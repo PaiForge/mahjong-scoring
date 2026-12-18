@@ -231,7 +231,7 @@ describe("revealExpiredChallenge", () => {
 
 describe("pauseChallenge", () => {
   it("アカウント単位の枠を数えてから一時停止を記録する", async () => {
-    mockPauseAttempt.mockResolvedValue(true);
+    mockPauseAttempt.mockResolvedValue({ paused: true });
 
     expect(await pauseChallenge("attempt-1", true)).toBe(true);
     expect(mockEnforceUserRateLimit).toHaveBeenCalledWith(
@@ -243,6 +243,25 @@ describe("pauseChallenge", () => {
       "attempt-1",
       true,
     );
+  });
+
+  it("再開では差し替えた問題と番号を返す", async () => {
+    mockPauseAttempt.mockResolvedValue({
+      paused: false,
+      sequence: 4,
+      question: { id: "q-new" },
+    });
+
+    expect(await pauseChallenge("attempt-1", false)).toEqual({
+      sequence: 4,
+      question: { id: "q-new" },
+    });
+  });
+
+  it("挑戦が受け付けなければ false", async () => {
+    mockPauseAttempt.mockResolvedValue(undefined);
+
+    expect(await pauseChallenge("attempt-1", false)).toBe(false);
   });
 
   it("枠を超えたら false で、行には触れない", async () => {

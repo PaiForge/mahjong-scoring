@@ -181,19 +181,38 @@ export async function answerChallenge(
   }
 }
 /**
+ * `pauseChallenge` の応答
+ * 一時停止応答
+ *
+ * 届かなければ false。停止できたら true。再開できたら、差し替えた今の問題と
+ * 問題番号（盤面は手元の問題を捨ててこれを出す）。
+ */
+export type PauseChallengeResponse =
+  boolean | Pick<AnswerResponse, "question" | "sequence">;
+
+/**
  * 挑戦の一時停止・再開。届かなければ false
  *
  * 失敗の理由は返さない（モジュールの TSDoc「失敗の理由を返す」）。盤面は
  * false なら画面の一時停止を切り替えず、利用者がもう一度押す。
  *
+ * 再開では出題中の問題が新しい問題に差し替わる（止めている間に考えた時間を
+ * 成績の得にしないため。`resumedChallenge`）。
+ *
  * 行をロックして書き換えるので、アカウント単位の枠（`pauseChallenge`。アプリの
  * 一時停止の API と同じ枠）で連打を止める。超えたら false。
  */
-export async function pauseChallenge(id: unknown, paused: unknown) {
+export async function pauseChallenge(
+  id: unknown,
+  paused: unknown,
+): Promise<PauseChallengeResponse> {
   const auth = await authenticateAndCheckBan();
   if ("error" in auth) return false;
   if (enforceUserRateLimit(auth.user.id, "pauseChallenge")) return false;
-  return pauseAttempt(auth.user.id, id, paused);
+  const result = await pauseAttempt(auth.user.id, id, paused);
+  if (!result) return false;
+  if (result.paused) return true;
+  return { question: result.question, sequence: result.sequence };
 }
 
 /**
