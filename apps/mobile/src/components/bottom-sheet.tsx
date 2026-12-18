@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { CloseIcon } from "./icons/icons";
 
 /**
@@ -142,6 +142,8 @@ export function BottomSheet({
   size = "content",
   children,
 }: BottomSheetProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const { height: windowHeight } = useWindowDimensions();
   // シートの高さを中身から決めるか（iOS は常に。Android は中身なりのときだけ）。
   // iOS の割合の段（presentationDetents の fraction）は、RN の中身へ段の高さが
@@ -213,48 +215,50 @@ export function BottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  sheet: {
-    // 取っ手は OS が描く。見出しをその下に置く
-    paddingTop: Platform.OS === "ios" ? 24 : 0,
-    paddingHorizontal: 20,
-    // ホームインジケーター・ナビゲーションバーの分はシートが取る
-    paddingBottom: 16,
-    gap: 12,
-  },
-  content: {
-    flexShrink: 1,
-  },
-  /** 見出しの行。見出しは中央、× は右端に重ねる（見出しを中央からずらさない） */
-  heading: {
-    minHeight: CLOSE_SIZE,
-    justifyContent: "center",
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: colors.foreground,
-    textAlign: "center",
-  },
-  /** × と重ならないよう、左右を × の幅ぶん空ける（中央は保つ） */
-  titleBesideClose: {
-    paddingHorizontal: CLOSE_SIZE + 8,
-  },
-  /** 淡い丸に細い ×。本文より目立たせない（iOS の標準のシートの閉じると同じ形） */
-  close: {
-    position: "absolute",
-    right: 0,
-    width: CLOSE_SIZE,
-    height: CLOSE_SIZE,
-    borderRadius: CLOSE_SIZE / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface100,
-  },
-  closePressed: {
-    backgroundColor: colors.surface200,
-  },
-  fill: {
-    flex: 1,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    sheet: {
+      // 取っ手は OS が描く。見出しをその下に置く
+      paddingTop: Platform.OS === "ios" ? 24 : 0,
+      paddingHorizontal: 20,
+      // ホームインジケーター・ナビゲーションバーの分はシートが取る
+      paddingBottom: 16,
+      gap: 12,
+    },
+    content: {
+      flexShrink: 1,
+    },
+    /** 見出しの行。見出しは中央、× は右端に重ねる（見出しを中央からずらさない） */
+    heading: {
+      minHeight: CLOSE_SIZE,
+      justifyContent: "center",
+    },
+    title: {
+      fontSize: 17,
+      fontWeight: "700",
+      color: colors.foreground,
+      textAlign: "center",
+    },
+    /** × と重ならないよう、左右を × の幅ぶん空ける（中央は保つ） */
+    titleBesideClose: {
+      paddingHorizontal: CLOSE_SIZE + 8,
+    },
+    /** 淡い丸に細い ×。本文より目立たせない（iOS の標準のシートの閉じると同じ形） */
+    close: {
+      position: "absolute",
+      right: 0,
+      width: CLOSE_SIZE,
+      height: CLOSE_SIZE,
+      borderRadius: CLOSE_SIZE / 2,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surface100,
+    },
+    closePressed: {
+      backgroundColor: colors.surface200,
+    },
+    fill: {
+      flex: 1,
+    },
+  }),
+);

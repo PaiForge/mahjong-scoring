@@ -19,7 +19,7 @@ import { useCloseModal, useOpenFromModal } from "../hooks/use-open-from-modal";
 import { backFallbackHref } from "../lib/back-fallback";
 import { findRouteIndexByHref } from "../lib/route-pathname";
 import { HEADER_TITLE_STYLE } from "../lib/stack-options";
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { SymbolIcon } from "./icons/symbol-icon";
 
 /** 本文の下の余白（下端の safe area は別に足す） */
@@ -74,6 +74,8 @@ export function SheetScreen({
   contentStyle,
   ref,
 }: SheetScreenProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const closeModal = useCloseModal();
@@ -159,51 +161,53 @@ export function useReturnToIndex(): (indexHref: string) => void {
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    flex: 1,
-    backgroundColor: colors.card,
-  },
-  /**
-   * 見出しの行の外側（`ScrollView` が上端に追従させる子）。地の色と余白だけを持つ
-   *
-   * RN の `ScrollView` は追従させる子を `Animated.View` で包み、子に渡した
-   * `style` をその包みへ移して、子自身には `{ flex: 1 }` だけを当て直す
-   * （`ScrollViewStickyHeader`）。並びの指定（`flexDirection: "row"` 等）を
-   * 追従させる子に直接書くと、包みが行になり、子は既定の縦並びに戻って
-   * × が見出しの下へ落ちる。移されても見た目の変わらない地の色と余白だけを
-   * 外側に置き、並びは内側の {@link styles.headingRow} に持たせる。
-   */
-  headingBar: {
-    // 上端は iOS の取っ手のぶん空ける
-    paddingTop: 20,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    backgroundColor: colors.card,
-  },
-  /** 見出しの行の内側。左に見出し、右に × を 1 行に並べる */
-  headingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  title: {
-    ...HEADER_TITLE_STYLE,
-    flex: 1,
-    minWidth: 0,
-  },
-  close: {
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: {
-    opacity: 0.5,
-  },
-  content: {
-    paddingTop: 8,
-    paddingHorizontal: 16,
-    gap: 24,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      flex: 1,
+      backgroundColor: colors.card,
+    },
+    /**
+     * 見出しの行の外側（`ScrollView` が上端に追従させる子）。地の色と余白だけを持つ
+     *
+     * RN の `ScrollView` は追従させる子を `Animated.View` で包み、子に渡した
+     * `style` をその包みへ移して、子自身には `{ flex: 1 }` だけを当て直す
+     * （`ScrollViewStickyHeader`）。並びの指定（`flexDirection: "row"` 等）を
+     * 追従させる子に直接書くと、包みが行になり、子は既定の縦並びに戻って
+     * × が見出しの下へ落ちる。移されても見た目の変わらない地の色と余白だけを
+     * 外側に置き、並びは内側の `headingRow` に持たせる。
+     */
+    headingBar: {
+      // 上端は iOS の取っ手のぶん空ける
+      paddingTop: 20,
+      paddingBottom: 12,
+      paddingHorizontal: 16,
+      backgroundColor: colors.card,
+    },
+    /** 見出しの行の内側。左に見出し、右に × を 1 行に並べる */
+    headingRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    title: {
+      ...HEADER_TITLE_STYLE,
+      flex: 1,
+      minWidth: 0,
+    },
+    close: {
+      width: 36,
+      height: 36,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pressed: {
+      opacity: 0.5,
+    },
+    content: {
+      paddingTop: 8,
+      paddingHorizontal: 16,
+      gap: 24,
+    },
+  }),
+);
