@@ -59,7 +59,7 @@ function ModeContent({
             href={localizedHref(`/practice?mode=${value}`, locale)}
             scroll={false}
             aria-current={mode === value ? "page" : undefined}
-            className={`flex min-h-11 flex-1 items-center justify-center rounded-md px-4 text-sm font-bold transition-colors ${mode === value ? "bg-selected text-selected-foreground" : "text-surface-500 hover:bg-surface-100 hover:text-foreground"}`}
+            className={`flex min-h-11 flex-1 items-center justify-center rounded-md px-4 text-sm font-bold transition-colors ${mode === value ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring" : "text-surface-500 hover:bg-surface-100 hover:text-foreground"}`}
           >
             {t(value)}
           </Link>
