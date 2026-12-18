@@ -16,7 +16,8 @@ import { Grid } from "../../components/grid";
 import { InsetRing } from "../../components/inset-ring";
 import { PressableSurface } from "../../components/pressable-surface";
 import { ToggleGroup } from "../../components/toggle-group";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { choiceFeedbackStyle } from "../feedback-styles";
 
 interface ScoreTilePickerProps {
@@ -63,7 +64,7 @@ const TILE_GAP = 6;
  * {@link resolveScoreTileBands}（web と共通）が決め、ここは描画だけを持つ。
  *
  * 両側のタイル群のうち多いほうの高さを確保し、切り替えで下の「回答する」
- * ボタンが上下に動かないようにする。選択中は `InsetRing` + 墨の枠（塗りだけに
+ * ボタンが上下に動かないようにする。選択中は `InsetRing` + 墨の枠（`selectedRing`。塗りだけに
  * 頼らない）、回答直後は選んだタイルを正誤の色にして他を薄くする
  * （選択肢ボタンと同じ `choiceFeedbackStyle`）。
  *
@@ -84,6 +85,8 @@ export function ScoreTilePicker({
   feedback,
   testID = "score-tiles",
 }: ScoreTilePickerProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practice.scoreInput");
   const [chosenBand, setChosenBand] = useState<ScoreRange | undefined>();
 
@@ -105,6 +108,7 @@ export function ScoreTilePicker({
         true,
         isSelected,
         isSelected && feedback.lastAnswerCorrect === true,
+        colors,
       );
     }
     if (!isSelected) return styles.tileIdle;
@@ -157,7 +161,10 @@ export function ScoreTilePicker({
                 pressedStyle={styles.tilePressed}
               >
                 {isSelected && !showsFeedback && !autoSubmit && (
-                  <InsetRing color={colors.selected} borderRadius={radius.sm} />
+                  <InsetRing
+                    color={colors.selectedRing}
+                    borderRadius={radius.sm}
+                  />
                 )}
                 {suffix === "" ? (
                   <Text style={styles.tileLabel}>{option.label}</Text>
@@ -178,48 +185,50 @@ export function ScoreTilePicker({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  tile: {
-    minHeight: TILE_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.sm,
-  },
-  tileIdle: {
-    borderColor: colors.surface300,
-    backgroundColor: colors.white,
-  },
-  tileSelected: {
-    borderColor: colors.selected,
-    backgroundColor: colors.selectedSubtle,
-  },
-  tilePending: {
-    borderColor: colors.pendingBorder,
-    backgroundColor: colors.pending,
-  },
-  tilePressed: {
-    borderColor: colors.surface400,
-    backgroundColor: colors.surface50,
-  },
-  tileLabel: {
-    fontSize: 15,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    color: colors.surface900,
-  },
-  tileLabelStacked: {
-    lineHeight: 18,
-  },
-  tileSuffix: {
-    fontSize: 10,
-    lineHeight: 12,
-    fontWeight: "700",
-    opacity: 0.6,
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    tile: {
+      minHeight: TILE_HEIGHT,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 4,
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.sm,
+    },
+    tileIdle: {
+      borderColor: colors.surface300,
+      backgroundColor: colors.card,
+    },
+    tileSelected: {
+      borderColor: colors.selectedRing,
+      backgroundColor: colors.selectedSubtle,
+    },
+    tilePending: {
+      borderColor: colors.pendingBorder,
+      backgroundColor: colors.pending,
+    },
+    tilePressed: {
+      borderColor: colors.surface400,
+      backgroundColor: colors.surface50,
+    },
+    tileLabel: {
+      fontSize: 15,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
+      color: colors.surface900,
+    },
+    tileLabelStacked: {
+      lineHeight: 18,
+    },
+    tileSuffix: {
+      fontSize: 10,
+      lineHeight: 12,
+      fontWeight: "700",
+      opacity: 0.6,
+      color: colors.surface900,
+    },
+  }),
+);
