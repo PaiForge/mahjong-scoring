@@ -1,7 +1,7 @@
 import { YakuPracticeHost } from "../../practice/endless/agari-score/yaku-practice-host";
 import { Stack } from "expo-router";
 
-import { stackScreenOptions } from "../../lib/stack-options";
+import { useStackScreenOptions } from "../../lib/stack-options";
 
 /**
  * 解答中の画面と結果のスタック
@@ -30,6 +30,7 @@ import { stackScreenOptions } from "../../lib/stack-options";
  * ままで、閉じる行き先も画面ごとに決め直すことになる。
  */
 export default function SessionLayout() {
+  const stackScreenOptions = useStackScreenOptions();
   return (
     <YakuPracticeHost>
       <Stack screenOptions={stackScreenOptions} />

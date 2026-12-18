@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { stackScreenOptions } from "../../../lib/stack-options";
+import { useStackScreenOptions } from "../../../lib/stack-options";
 
 /**
  * 道場のタブのスタック
@@ -11,5 +11,6 @@ import { stackScreenOptions } from "../../../lib/stack-options";
  * （`app/(tabs)/_layout.tsx`）。
  */
 export default function DojoTabStack() {
+  const stackScreenOptions = useStackScreenOptions();
   return <Stack screenOptions={stackScreenOptions} />;
 }
