@@ -101,12 +101,7 @@ const ALLOWED: readonly AllowedColor[] = [
     classes: ["bg-black/40"],
     reason: "写真の上の幕",
   },
-  // ロゴ・見出しの縦線・ブランドの帯
-  {
-    file: "_components/brand-logo.tsx",
-    classes: ["text-primary-700"],
-    reason: "ロゴの緑",
-  },
+  // 見出しの縦線・ブランドの帯
   {
     file: `${U}/section-title.tsx`,
     classes: ["bg-primary-600"],
