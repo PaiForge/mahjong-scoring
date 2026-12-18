@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import { formatElapsedSeconds } from "@mahjong-scoring/features/session/timer-display";
 import { useElapsedMs } from "@mahjong-scoring/features/session/use-elapsed-ms";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 回答時間の表示（Pro の拡張機能。web の `AnswerTimeBadge`）
@@ -18,6 +18,7 @@ export function AnswerTimeBadge({
   /** 計測中か。回答すると false にして値を止める */
   readonly running: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("practiceQuota");
   const seconds = formatElapsedSeconds(useElapsedMs(running));
   return (
@@ -27,11 +28,13 @@ export function AnswerTimeBadge({
   );
 }
 
-const styles = StyleSheet.create({
-  text: {
-    textAlign: "center",
-    fontSize: 13,
-    fontVariant: ["tabular-nums"],
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      textAlign: "center",
+      fontSize: 13,
+      fontVariant: ["tabular-nums"],
+      color: colors.surface500,
+    },
+  }),
+);
