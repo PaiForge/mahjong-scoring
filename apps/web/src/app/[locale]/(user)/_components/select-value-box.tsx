@@ -60,7 +60,7 @@ export function SelectValueBox({
         frameClasses ??
         (disabled
           ? "border-surface-400 bg-surface-100"
-          : "border-surface-400 bg-white")
+          : "border-surface-400 bg-input")
       } ${disabled ? "cursor-not-allowed" : ""} ${
         canOpen ? "cursor-pointer" : ""
       }`}
