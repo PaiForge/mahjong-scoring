@@ -73,7 +73,7 @@ function SortableYakuRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-3 border-b border-surface-100 bg-white px-4 py-3 last:border-0 ${
+      className={`flex items-center gap-3 border-b border-surface-100 bg-card px-4 py-3 last:border-0 ${
         isDragging ? "relative z-10 shadow-hard" : ""
       }`}
     >
@@ -198,7 +198,7 @@ export function YakuOrderSection() {
       <div
         className={`sticky top-0 z-20 flex items-center gap-2 rounded-lg border px-2 py-2 ${
           isEditing
-            ? "border-amber-500 bg-amber-50"
+            ? "border-amber-500 bg-amber-50 dark:bg-amber-950"
             : "border-transparent bg-surface-100"
         }`}
       >
@@ -208,7 +208,9 @@ export function YakuOrderSection() {
           aria-pressed={isEditing}
           aria-label={isEditing ? t("lockAria") : t("unlockAria")}
           className={`flex size-11 shrink-0 items-center justify-center rounded-md ${
-            isEditing ? "text-amber-700" : "text-surface-500"
+            isEditing
+              ? "text-amber-700 dark:text-amber-300"
+              : "text-surface-500"
           }`}
         >
           {isEditing ? <LockOpenIcon /> : <LockClosedIcon />}
@@ -216,7 +218,9 @@ export function YakuOrderSection() {
 
         <span
           className={`flex-1 text-sm ${
-            isEditing ? "font-bold text-amber-900" : "text-surface-600"
+            isEditing
+              ? "font-bold text-amber-900 dark:text-amber-200"
+              : "text-surface-600"
           }`}
         >
           {isEditing ? t("editingLabel") : t("lockedLabel")}
@@ -245,7 +249,7 @@ export function YakuOrderSection() {
         </p>
       )}
 
-      <div className="overflow-hidden rounded-panel border border-panel bg-white">
+      <div className="overflow-hidden rounded-panel border border-panel bg-card">
         {/* id を渡さないと dnd-kit が内部カウンタで aria-describedby を振り、
             SSR とクライアントでずれてハイドレーション不一致になる */}
         <DndContext

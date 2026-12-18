@@ -25,7 +25,7 @@ export function LearnSection({ locale }: { readonly locale: SupportedLocale }) {
 
   return (
     <LandingSection
-      sectionClassName="bg-white"
+      sectionClassName="bg-card"
       icon={<BookIcon className="size-8" />}
       iconClassName="bg-brand-subtle text-brand-subtle-foreground"
       title={t("learnTitle")}

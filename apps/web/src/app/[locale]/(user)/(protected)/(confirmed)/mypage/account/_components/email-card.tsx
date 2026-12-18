@@ -95,7 +95,7 @@ export function EmailCard({
   };
 
   return (
-    <div className="space-y-3 rounded-panel border border-panel bg-white p-5">
+    <div className="space-y-3 rounded-panel border border-panel bg-card p-5">
       <div className="flex items-center justify-between gap-4">
         <p className="min-w-0 break-all text-sm font-medium text-foreground">
           {email ?? "—"}

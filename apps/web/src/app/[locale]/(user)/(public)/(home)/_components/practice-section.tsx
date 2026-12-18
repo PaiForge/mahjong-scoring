@@ -15,7 +15,7 @@ export function PracticeSection({
 
   return (
     <LandingSection
-      sectionClassName="border-y border-panel bg-white"
+      sectionClassName="border-y border-panel bg-card"
       icon={<PlayIcon className="size-8" />}
       iconClassName="bg-brand-subtle text-brand-subtle-foreground"
       title={t("practiceTitle")}

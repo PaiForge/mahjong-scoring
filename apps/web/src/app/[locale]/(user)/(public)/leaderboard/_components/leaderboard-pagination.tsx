@@ -69,7 +69,7 @@ export function LeaderboardPagination({
               aria-current={currentPage === page ? "page" : undefined}
               className={`min-w-[36px] px-2 py-2 text-sm rounded-md border transition-colors text-center ${
                 currentPage === page
-                  ? "border-selected bg-selected text-selected-foreground font-bold"
+                  ? "border-selected-ring bg-selected text-selected-foreground font-bold"
                   : "border-panel text-surface-600 hover:bg-surface-50 hover:text-foreground"
               }`}
             >

@@ -67,7 +67,9 @@ export function HeatmapBarChart({
               aria-label={t("cellAriaLabel", { date: dateStr, amount })}
               aria-selected={isSelected}
               className={`w-full cursor-pointer rounded-t-md ${
-                muted ? "bg-surface-200" : "bg-primary-600"
+                muted
+                  ? "bg-surface-200 dark:bg-surface-100"
+                  : "bg-primary-600 dark:bg-primary-500"
               }`}
               style={{ height: `${barHeight}px` }}
               onClick={() => onCellClick(dateStr)}
