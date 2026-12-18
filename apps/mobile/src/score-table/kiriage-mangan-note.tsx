@@ -2,8 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 
-import { linkStyles } from "../lib/link-styles";
-import { colors } from "../lib/theme";
+import { useLinkStyles } from "../lib/link-styles";
+import { themed } from "../lib/use-theme";
 import {
   PREFERENCE_ANCHORS,
   preferencesItemHref,
@@ -17,7 +17,7 @@ import {
  * 出ているか分からないため、オン・オフどちらでも表の下に今の設定を出して
  * 設定画面へ戻す。表の上のツモの注記と同じ小さな文字の脚注にし、
  * リンクは同じ大きさの押せない語と 1 行に並ぶので、色だけでなく下線も持つ
- * `linkStyles.inline` で示す。状態の文字は本文と同じ `colors.foreground` にし、
+ * `useLinkStyles().inline` で示す。状態の文字は本文と同じ `colors.foreground` にし、
  * 淡い灰にしない（web と同じ。地の文を淡くすると押せる語との違いが色の系統だけになる）。
  *
  * 表をシートに載せて開いている場合は、移動する前に `onLeave` でシートを
@@ -35,6 +35,8 @@ export function KiriageManganNote({
   /** 設定画面へ移る直前に呼ぶ（表を載せたシートを閉じる） */
   readonly onLeave?: () => void;
 }) {
+  const styles = useStyles();
+  const linkStyles = useLinkStyles();
   const t = useTranslations("scoreTable");
   const router = useRouter();
 
@@ -57,20 +59,22 @@ export function KiriageManganNote({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    columnGap: 12,
-    rowGap: 4,
-  },
-  text: {
-    fontSize: 12,
-    lineHeight: 20,
-  },
-  status: {
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      columnGap: 12,
+      rowGap: 4,
+    },
+    text: {
+      fontSize: 12,
+      lineHeight: 20,
+    },
+    status: {
+      color: colors.foreground,
+    },
+  }),
+);

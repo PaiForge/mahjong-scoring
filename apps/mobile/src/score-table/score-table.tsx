@@ -11,7 +11,7 @@ import { useScoreTableSelection } from "@mahjong-scoring/features/score-table/us
 import { useFocusAnchor } from "../components/scroll-into-view";
 import { ToggleGroup } from "../components/toggle-group";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { HighScoreTable } from "./high-score-table";
 import { KiriageManganNote } from "./kiriage-mangan-note";
 import { NormalScoreTable } from "./normal-score-table";
@@ -71,6 +71,7 @@ export function ScoreTable({
   renderLayout,
   onLeave,
 }: ScoreTableProps) {
+  const styles = useStyles();
   const t = useTranslations("scoreTable");
   const {
     focusTarget,
@@ -178,30 +179,32 @@ export function ScoreTable({
   );
 }
 
-const styles = StyleSheet.create({
-  stack: {
-    gap: 4,
-  },
-  controlsWrap: {
-    // 追従中に下の表が透けないよう地で塗る
-    backgroundColor: colors.card,
-    paddingBottom: 12,
-  },
-  controls: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 8,
-  },
-  control: {
-    flexShrink: 0,
-  },
-  body: {
-    gap: 8,
-  },
-  note: {
-    fontSize: 12,
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    stack: {
+      gap: 4,
+    },
+    controlsWrap: {
+      // 追従中に下の表が透けないよう地で塗る
+      backgroundColor: colors.card,
+      paddingBottom: 12,
+    },
+    controls: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 8,
+    },
+    control: {
+      flexShrink: 0,
+    },
+    body: {
+      gap: 8,
+    },
+    note: {
+      fontSize: 12,
+      color: colors.foreground,
+    },
+  }),
+);

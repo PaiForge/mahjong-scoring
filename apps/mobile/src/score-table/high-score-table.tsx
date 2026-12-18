@@ -9,8 +9,8 @@ import {
   type DataTableColumn,
   type DataTableFrame,
 } from "../components/data-table";
-import { tableHighlight } from "../lib/table-highlight";
-import { colors } from "../lib/theme";
+import { useTableHighlight } from "../lib/table-highlight";
+import { themed } from "../lib/use-theme";
 import type { FocusAnchor } from "../components/scroll-into-view";
 import { HideableScore } from "./hideable-score";
 import { TsumoScore } from "./tsumo-score";
@@ -50,6 +50,8 @@ export function HighScoreTable({
   rowKeys,
   frame,
 }: HighScoreTableProps) {
+  const styles = useStyles();
+  const tableHighlight = useTableHighlight();
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
 
@@ -119,21 +121,23 @@ export function HighScoreTable({
   );
 }
 
-const styles = StyleSheet.create({
-  name: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface900,
-  },
-  han: {
-    fontSize: 14,
-    color: colors.surface600,
-    textAlign: "right",
-  },
-  score: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.foreground,
-    textAlign: "right",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    name: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface900,
+    },
+    han: {
+      fontSize: 14,
+      color: colors.surface600,
+      textAlign: "right",
+    },
+    score: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.foreground,
+      textAlign: "right",
+    },
+  }),
+);
