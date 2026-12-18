@@ -121,6 +121,106 @@ describe.skipIf(!url)(
     );
 
     /**
+     * 関数は表の一括 REVOKE の対象外で、Postgres の既定では作った時点で PUBLIC に
+     * EXECUTE が付く。Data API が有効なら RPC（`/rest/v1/rpc/<名前>`）として
+     * publishable key だけで呼べる。集約・ウィンドウ関数・プロシージャも含めて見る。
+     *
+     * トリガー関数（戻り値が `trigger`）は数えない。Postgres は直接の呼び出しを
+     * 権限に関わらず断り（"trigger functions can only be called as triggers"）、
+     * PostgREST も RPC として公開せず、発火時には EXECUTE を確かめない。既定の権限を
+     * 落とす前に作られた DB では `update_updated_at_column()` に PUBLIC の EXECUTE が
+     * 残る（`CREATE OR REPLACE` は権限を作り直さない）が、開いている口にはならない。
+     */
+    it.each(["anon", "authenticated"])(
+      "%s は public のどの関数も実行できない",
+      async (role) => {
+        const functions = await sql<{ fn: string }[]>`
+          SELECT p.oid::regprocedure::text AS fn
+          FROM pg_proc p
+          JOIN pg_namespace n ON n.oid = p.pronamespace
+          WHERE n.nspname = 'public'
+            AND p.prorettype <> 'trigger'::regtype
+            AND has_function_privilege(${role}, p.oid, 'EXECUTE')
+          ORDER BY 1
+        `;
+
+        expect(functions.map((row) => row.fn)).toEqual([]);
+      },
+    );
+
+    /**
+     * シーケンスの権限は表とは別に付く。USAGE があれば `nextval` で採番を進め、
+     * SELECT があれば `currval` / 行の読み取りで件数を推し量れる。
+     *
+     * `has_sequence_privilege` はシーケンス以外の oid でエラーになり、WHERE の条件は
+     * 書いた順に評価されるとは限らないので、`CASE` で `relkind` の確認を先にさせる。
+     */
+    it.each(["anon", "authenticated"])(
+      "%s は public のどのシーケンスにも権限を持たない",
+      async (role) => {
+        const sequences = await sql<{ sequence: string }[]>`
+          SELECT c.relname AS sequence
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname = 'public'
+            AND CASE
+              WHEN c.relkind = 'S'
+                THEN has_sequence_privilege(${role}, c.oid, 'USAGE, SELECT, UPDATE')
+              ELSE false
+            END
+          ORDER BY 1
+        `;
+
+        expect(sequences.map((row) => row.sequence)).toEqual([]);
+      },
+    );
+
+    /**
+     * 権限を付けていないことが第一の守りで、RLS は誰かが GRANT を足したときの
+     * 第二の守り。RLS が無効な表は、GRANT が 1 つ付いた瞬間に全行が開く。
+     */
+    it("public の表はすべて RLS が有効", async () => {
+      const tables = await sql<{ relation: string }[]>`
+        SELECT c.relname AS relation
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public'
+          AND c.relkind IN ('r', 'p')
+          AND NOT c.relrowsecurity
+        ORDER BY 1
+      `;
+
+      expect(tables.map((row) => row.relation)).toEqual([]);
+    });
+
+    /**
+     * ポリシーは拒否だけのもの（`USING (false)`）しか置かない。条件付きで通す
+     * ポリシーは、サーバー側の検証を迂回して直接読み書きできる口になる
+     * （以前の設計のポリシーが SQL から消えても DB に残っている場合を含む）。
+     * `qual` / `with_check` は Postgres が正規化した式の文面で、拒否は `false`。
+     * `with_check` は省略すると NULL（`USING` の式が使われる）。
+     */
+    it("public のポリシーは拒否だけ", async () => {
+      const permissive = await sql<
+        { policy: string; qual: string | null; check: string | null }[]
+      >`
+        SELECT
+          tablename || '.' || policyname AS policy,
+          qual,
+          with_check AS check
+        FROM pg_policies
+        WHERE schemaname = 'public'
+          AND (
+            qual IS DISTINCT FROM 'false'
+            OR (with_check IS NOT NULL AND with_check <> 'false')
+          )
+        ORDER BY 1
+      `;
+
+      expect(permissive).toEqual([]);
+    });
+
+    /**
      * 既定の権限が残っていると、新しい表・関数はマイグレーションで作られた瞬間から
      * クライアントロールに開く（関数は一括 REVOKE の対象外なので、その後も開いた
      * まま）。マイグレーションと同じ postgres ロールで作って確かめる。
