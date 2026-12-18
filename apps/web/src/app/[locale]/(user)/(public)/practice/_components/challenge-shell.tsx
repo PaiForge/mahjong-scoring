@@ -282,7 +282,7 @@ export function ChallengeShell({
             <span
               key={gameSession.countdownValue}
               aria-live="polite"
-              className="flex size-20 items-center justify-center rounded-full border border-panel bg-white/90 text-5xl font-bold text-action tabular-nums"
+              className="flex size-20 items-center justify-center rounded-full border border-panel bg-card/90 text-5xl font-bold text-action tabular-nums"
             >
               {gameSession.countdownValue}
             </span>
@@ -294,7 +294,7 @@ export function ChallengeShell({
             <BoardOverlay>
               <div
                 role="alert"
-                className="mx-4 flex flex-col items-center gap-4 rounded-md border border-panel bg-white p-4 text-center text-sm text-surface-700"
+                className="mx-4 flex flex-col items-center gap-4 rounded-md border border-panel bg-card p-4 text-center text-sm text-surface-700"
               >
                 <p>{tc(`recording.${reconnect.message}`)}</p>
                 <Button onClick={reconnect.onPress}>
@@ -308,7 +308,7 @@ export function ChallengeShell({
             <button
               type="button"
               onClick={gameSession.togglePause}
-              className={`rounded-full border border-panel bg-white/90 p-4 text-surface-700 transition-colors hover:bg-white hover:text-surface-900 ${FOCUS_RING_CLASSES}`}
+              className={`rounded-full border border-panel bg-card/90 p-4 text-surface-700 transition-colors hover:bg-card hover:text-surface-900 ${FOCUS_RING_CLASSES}`}
               aria-label={tc("resume")}
             >
               <PlayIcon className="size-12" />

@@ -16,10 +16,10 @@ export function SmallCheckbox({
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="peer size-5 cursor-pointer appearance-none rounded-sm border-2 border-surface-400 bg-white transition-all checked:border-action checked:bg-action hover:border-surface-500 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+          className="peer size-5 cursor-pointer appearance-none rounded-sm border-2 border-surface-400 bg-input transition-all checked:border-action checked:bg-action hover:border-surface-500 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
         />
         <svg
-          className="pointer-events-none absolute size-3.5 text-white opacity-0 transition-opacity peer-checked:opacity-100"
+          className="pointer-events-none absolute size-3.5 text-action-foreground opacity-0 transition-opacity peer-checked:opacity-100"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"

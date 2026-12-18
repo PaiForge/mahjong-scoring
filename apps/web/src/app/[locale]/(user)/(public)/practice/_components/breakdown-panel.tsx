@@ -52,7 +52,7 @@ interface BreakdownPanelProps {
 }
 
 const SURFACE_CLASSES: Readonly<Record<BreakdownSurface, string>> = {
-  raised: "rounded-panel border border-panel bg-white p-3",
+  raised: "rounded-panel border border-panel bg-card p-3",
   sunken: "rounded-panel bg-surface-50 p-3",
 };
 

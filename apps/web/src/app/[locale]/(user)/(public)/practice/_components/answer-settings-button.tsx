@@ -81,7 +81,7 @@ export function AnswerSettingsButton({
         title={label}
         data-tour-id={tourId}
         onClick={() => setIsOpen(true)}
-        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-surface-300 bg-white text-surface-700 transition-colors hover:bg-surface-50 ${FOCUS_RING_CLASSES}`}
+        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-surface-300 bg-card text-surface-700 transition-colors hover:bg-surface-50 ${FOCUS_RING_CLASSES}`}
       >
         <AdjustmentsIcon className="size-4" />
       </button>
@@ -91,7 +91,7 @@ export function AnswerSettingsButton({
           <ModalCloseButton onClick={close} label={tCommon("close")} />
         </div>
         <div className="space-y-3">
-          <div className="overflow-hidden rounded-panel border border-panel bg-white">
+          <div className="overflow-hidden rounded-panel border border-panel bg-card">
             <AnswerItemsToggles
               settingsStore={settingsStore}
               onChange={onChange}

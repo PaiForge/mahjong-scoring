@@ -26,7 +26,7 @@ export function CardVisualBand({ children }: CardVisualBandProps) {
   return (
     <div
       aria-hidden="true"
-      className="mt-4 flex h-20 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg bg-primary-800 px-3"
+      className="mt-4 flex h-20 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg bg-table px-3"
     >
       {children}
     </div>

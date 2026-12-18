@@ -7,7 +7,7 @@ import {
 
 /** 盤面の枠のトーン → ボーダー＋背景クラス */
 const FRAME_CLASSES: Readonly<Record<FrameFeedbackTone, string>> = {
-  idle: "border-panel bg-white",
+  idle: "border-panel bg-card",
   correct: "border-success bg-success-subtle",
   wrong: "border-destructive bg-destructive-subtle",
 };
@@ -33,17 +33,23 @@ export function getFeedbackBorderClass(
  *
  * `pending`（押してから正誤が返るまで）の塗りは正誤のどちらとも読めない
  * 灰色（`bg-pending`。select で答える盤面が待ち中に出す
- * `disabled:bg-surface-100` と同じ）に限る。以前はブランドの緑
- * （`bg-primary-100`）を使っていたが、その値は正解の塗り `bg-success-subtle`
+ * `disabled:bg-surface-100` と同じ）に限る。以前はブランドの緑（パレットの
+ * primary の 100 段）を使っていたが、その値は正解の塗り `bg-success-subtle`
  * と同じ色で、不正解だったときに「緑で正解になってから赤に変わる」ように
  * 見えた（2026-10 に本番で報告）。
+ *
+ * 緑の塗りは正解（`success` 系）だけに使い、パレットの `primary-*` は
+ * ここに置かない。`primary-*` はダークでも緑のまま残るロゴ用の色で、
+ * 選択肢の面に使うとダークで正解と見分けが付かなくなる。緑以外の補助面が
+ * 要るときは `brand-subtle`（ダークで紺の淡い面）を使う。面（`idle` /
+ * `dimmed`）は `bg-card` で、ダークではカードと同じ暗い面になる。
  */
 const CHOICE_CLASSES: Readonly<
   Record<ChoiceFeedbackTone, { borderClass: string; bgClass: string }>
 > = {
   idle: {
     borderClass: "border-surface-300 hover:border-surface-400",
-    bgClass: "bg-white hover:bg-surface-50",
+    bgClass: "bg-card hover:bg-surface-50",
   },
   pending: { borderClass: "border-pending-border", bgClass: "bg-pending" },
   correct: { borderClass: "border-success", bgClass: "bg-success-subtle" },
@@ -51,7 +57,7 @@ const CHOICE_CLASSES: Readonly<
     borderClass: "border-destructive",
     bgClass: "bg-destructive-subtle",
   },
-  dimmed: { borderClass: "border-surface-300", bgClass: "bg-white opacity-50" },
+  dimmed: { borderClass: "border-surface-300", bgClass: "bg-card opacity-50" },
 };
 
 /**

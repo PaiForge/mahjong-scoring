@@ -63,7 +63,7 @@ export function PracticeCard({
   footerStart,
 }: PracticeCardProps) {
   return (
-    <div className="flex flex-col justify-between rounded-panel border border-panel bg-white p-5">
+    <div className="flex flex-col justify-between rounded-panel border border-panel bg-card p-5">
       <div>
         <div className="flex items-start justify-between gap-2">
           {/* アイコンは字の色（墨）ではなく補助面の濃い緑。名前より一段控えて、

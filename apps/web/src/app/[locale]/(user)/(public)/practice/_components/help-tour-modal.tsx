@@ -94,7 +94,7 @@ export function HelpTourModal({
       onClose={close}
       label={title}
       widthClassName="max-w-lg"
-      panelClassName="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-panel bg-white shadow-xl"
+      panelClassName="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-panel bg-card shadow-xl"
     >
       {current !== undefined && (
         <>
@@ -131,7 +131,9 @@ export function HelpTourModal({
                 <span
                   key={s.key}
                   className={`h-2 w-2 rounded-full transition-colors ${
-                    i === index ? "bg-selected" : "bg-surface-300"
+                    i === index
+                      ? "bg-selected ring-1 ring-inset ring-selected-ring"
+                      : "bg-surface-300"
                   }`}
                 />
               ))}

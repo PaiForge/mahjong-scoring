@@ -34,7 +34,7 @@ function tileClasses(
   }
   return mark
     ? MACHI_TILE_MARK_CLASSES[mark]
-    : "border-surface-300 bg-white opacity-40";
+    : "border-surface-300 bg-card opacity-40";
 }
 
 interface MachiPickerProps {

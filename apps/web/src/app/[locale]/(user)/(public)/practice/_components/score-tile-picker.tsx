@@ -122,8 +122,8 @@ export function ScoreTilePicker({
                   index > 0 ? "border-l border-surface-400" : ""
                 } ${
                   isActive
-                    ? "bg-selected text-selected-foreground"
-                    : "bg-white text-surface-700 hover:bg-surface-50 disabled:hover:bg-white"
+                    ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring"
+                    : "bg-card text-surface-700 hover:bg-surface-50 disabled:hover:bg-card"
                 }`}
               >
                 {t(b)}

@@ -111,7 +111,7 @@ export function ResultTableFrame({
   return (
     <div
       className={
-        embedded ? "bg-white" : "rounded-panel border border-panel bg-white p-4"
+        embedded ? "bg-card" : "rounded-panel border border-panel bg-card p-4"
       }
     >
       <table

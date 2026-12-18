@@ -28,7 +28,7 @@ export function AnswerReviewPanel({
   readonly children: ReactNode;
 }) {
   return (
-    <div className="divide-y divide-surface-200 rounded-panel border border-panel bg-white px-3 py-1">
+    <div className="divide-y divide-surface-200 rounded-panel border border-panel bg-card px-3 py-1">
       {children}
     </div>
   );
