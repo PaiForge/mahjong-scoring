@@ -7,6 +7,8 @@ import { GlobalToaster } from "@/app/_components/global-toaster";
 import { GoogleAnalytics } from "@/app/_components/google-analytics";
 import { AppVersionWatcher } from "@/app/_components/app-version-watcher";
 import { ScrollReset } from "@/app/_components/scroll-reset";
+import { ThemeScript } from "@/app/_components/theme-script";
+import { ThemeWatcher } from "@/app/_components/theme-watcher";
 import { AuthProvider } from "@/app/_contexts/auth-context";
 import { AppTileImageProvider } from "@/app/_contexts/tile-image-context";
 import {
@@ -127,6 +129,12 @@ export async function generateMetadata({
  * `/leaderboard/<period>/<module>`）がすべて 404 になる。対応しない言語は
  * 下の検証が 404 にし、外部からの `/<未対応の言語>/...` は proxy が日本語の
  * パスとして扱う（存在しないので 404）。
+ *
+ * @design 配色は `<head>` のスクリプトが `<html data-theme>` に付ける
+ * 静的生成のまま利用者の配色で描くため、cookie ではなく localStorage を描画前の
+ * `ThemeScript` が読む（理由は `_lib/theme-preference.ts`）。属性はサーバーの HTML に
+ * 無いので `<html>` に `suppressHydrationWarning` を付ける（`<html>` 自身の属性の
+ * 不一致だけを黙らせ、子孫には及ばない）。管理画面はこの仕組みを持たずライトのまま。
  */
 
 export default async function LocaleLayout({
@@ -140,8 +148,12 @@ export default async function LocaleLayout({
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-screen overflow-x-hidden">
+        <ThemeWatcher />
         <ScrollReset />
         <AppVersionWatcher />
         {/* 辞書はリクエストの言語の 1 つだけ、クライアントが引く名前空間だけ渡す。
