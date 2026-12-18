@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { SectionTitle } from "../components/section-title";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { PracticalPracticeCard } from "../practice/components/practical-practice-card";
 
 /**
@@ -16,6 +16,7 @@ import { PracticalPracticeCard } from "../practice/components/practical-practice
  */
 export function AgariScorePracticeSection() {
   const t = useTranslations("dashboard");
+  const styles = useStyles();
 
   return (
     <View style={styles.section}>
@@ -26,13 +27,15 @@ export function AgariScorePracticeSection() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  hint: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    hint: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface500,
+    },
+  }),
+);

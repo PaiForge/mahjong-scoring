@@ -30,8 +30,9 @@ import {
   fetchDailyProblem,
   subscribeDailyProblemAnswers,
 } from "../daily-problem/daily-api";
-import { panelFrame } from "../lib/panel-styles";
-import { colors, radius } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useFocusRead } from "../lib/use-focus-read";
 
 /**
@@ -99,6 +100,8 @@ function DailyProblemCard({
   const t = useTranslations("dailyProblem");
   const tCommon = useTranslations("common");
   const router = useRouter();
+  const colors = useColors();
+  const styles = useStyles();
   // 手牌はルール設定に依らないので、プレビューは標準ルールで組み立てる。
   // 組み立てられなければプレビューだけ省き、カードは出す（web と同じ）
   const question = useMemo(() => {
@@ -139,7 +142,10 @@ function DailyProblemCard({
               tone={answer.isCorrect ? "success" : "neutral"}
               icon={
                 answer.isCorrect ? (
-                  <CheckIcon size={14} color={chipForeground("success")} />
+                  <CheckIcon
+                    size={14}
+                    color={chipForeground("success", colors)}
+                  />
                 ) : undefined
               }
             >
@@ -170,6 +176,7 @@ const PREVIEW_NATURAL_HEIGHT = HAI_SM_HEIGHT + AGARI_LABEL_HEIGHT;
  */
 function DailyProblemSkeleton() {
   const t = useTranslations("dailyProblem");
+  const styles = useStyles();
   return (
     <View style={styles.section} testID="home-daily-problem-loading">
       <SectionTitle>{t("title")}</SectionTitle>
@@ -190,34 +197,36 @@ function DailyProblemSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  card: {
-    ...panelFrame,
-    padding: 20,
-    gap: 16,
-  },
-  preview: {
-    overflow: "hidden",
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary800,
-    padding: 12,
-  },
-  previewSkeleton: {
-    padding: 12,
-  },
-  // Button の lg と同じ上下の余白 + 1px の枠
-  buttonSkeleton: {
-    paddingVertical: 14 + 1,
-    alignItems: "center",
-  },
-  answered: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    card: {
+      ...panelFrameStyle(colors),
+      padding: 20,
+      gap: 16,
+    },
+    preview: {
+      overflow: "hidden",
+      borderRadius: radius.lg,
+      backgroundColor: colors.table,
+      padding: 12,
+    },
+    previewSkeleton: {
+      padding: 12,
+    },
+    // Button の lg と同じ上下の余白 + 1px の枠
+    buttonSkeleton: {
+      paddingVertical: 14 + 1,
+      alignItems: "center",
+    },
+    answered: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+  }),
+);
