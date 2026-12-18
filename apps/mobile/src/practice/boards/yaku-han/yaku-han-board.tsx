@@ -4,7 +4,8 @@ import { DEFAULT_YAKU_HAN_RANGE } from "@mahjong-scoring/core";
 import type { YakuHanRange } from "@mahjong-scoring/core";
 import { type YakuHanQuestionResult } from "@mahjong-scoring/features/practice/yaku-han/types";
 
-import { borderWidth, colors, radius } from "../../../lib/theme";
+import { borderWidth, radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { YakuHanAnswerForm } from "./yaku-han-answer-form";
@@ -29,6 +30,7 @@ export function YakuHanBoard({
   /** 出題範囲（役のフィルタ）。未指定時は全役から出題する */
   readonly range?: YakuHanRange;
 }) {
+  const styles = useStyles();
   const t = useTranslations("yakuHanChallenge");
   const { question, questionIndex, handleSubmit } = useYakuHanBoard({
     range,
@@ -64,17 +66,19 @@ export function YakuHanBoard({
   );
 }
 
-const styles = StyleSheet.create({
-  board: {
-    marginTop: 16,
-    gap: 24,
-  },
-  promptFrame: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    borderRadius: radius.xl,
-    backgroundColor: colors.white,
-    paddingVertical: 32,
-    paddingHorizontal: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    board: {
+      marginTop: 16,
+      gap: 24,
+    },
+    promptFrame: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      borderRadius: radius.xl,
+      backgroundColor: colors.card,
+      paddingVertical: 32,
+      paddingHorizontal: 12,
+    },
+  }),
+);

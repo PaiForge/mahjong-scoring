@@ -6,7 +6,8 @@ import { sumYakuHan } from "@mahjong-scoring/core";
 import { orderYakuDetails } from "@mahjong-scoring/features/results/order-yaku-details";
 
 import { useYakuOrder } from "../../../hooks/use-yaku-order-store";
-import { borderWidth, colors, radius } from "../../../lib/theme";
+import { borderWidth, radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { DetailTable } from "../../components/detail-table";
 
 /**
@@ -31,6 +32,7 @@ export function YakuListDisplay({
 }: {
   readonly yakuDetails: readonly YakuDetail[];
 }) {
+  const styles = useStyles();
   const t = useTranslations("manganScoreCalculationChallenge");
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
   const tYakuNames = useTranslations("yakuNames");
@@ -57,12 +59,14 @@ export function YakuListDisplay({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 12,
+    },
+  }),
+);

@@ -5,6 +5,7 @@ import type { PracticeVariantOf } from "@mahjong-scoring/features/practice-menu-
 import { type ScoreTableQuestionResult } from "@mahjong-scoring/features/practice/score-table/types";
 
 import { borderWidth, radius } from "../../../lib/theme";
+import { useColors } from "../../../lib/use-theme";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
 import { feedbackFrameStyle } from "../../feedback-styles";
 import { ScoreTableAnswerForm } from "./score-table-answer-form";
@@ -39,6 +40,7 @@ function ScoreTableBoard({
   onRecordResult,
   onPresentQuestion,
 }: ScoreTableBoardProps) {
+  const colors = useColors();
   const { handleSubmit, showAnswer, showBreakdown } = useScoreTableAnswer({
     question,
     onAdvance,
@@ -54,7 +56,7 @@ function ScoreTableBoard({
       <View
         style={[
           styles.frame,
-          feedbackFrameStyle(showFeedback, lastAnswerCorrect),
+          feedbackFrameStyle(showFeedback, lastAnswerCorrect, colors),
         ]}
       >
         <CountdownCover>
