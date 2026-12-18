@@ -36,7 +36,7 @@ function BreakdownRow({
   readonly children: React.ReactNode;
 }) {
   return (
-    <tr className="bg-white">
+    <tr className="bg-card">
       <td className="px-4 py-2">
         <div className="flex items-end">{children}</div>
       </td>

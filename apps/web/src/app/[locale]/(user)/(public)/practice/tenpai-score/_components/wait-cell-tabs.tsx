@@ -31,7 +31,7 @@ function tabTone(
   verdict: "correct" | "incorrect" | undefined,
   isSelected: boolean,
 ): string {
-  if (isSelected) return "bg-white text-surface-900";
+  if (isSelected) return "bg-card text-surface-900";
   if (verdict === undefined) return "bg-surface-200 text-surface-600";
   return verdict === "correct"
     ? "bg-success-subtle text-surface-800"

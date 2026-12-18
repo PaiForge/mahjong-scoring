@@ -59,7 +59,7 @@ export const FuItemRow = memo(function FuItemRowComponent({
 
   return (
     <div
-      className={`space-y-2.5 rounded-panel border bg-white p-3 ${
+      className={`space-y-2.5 rounded-panel border bg-card p-3 ${
         !showFeedback || isRevealed
           ? "border-surface-200"
           : isCorrect
@@ -100,7 +100,7 @@ export const FuItemRow = memo(function FuItemRowComponent({
             buttonClass +=
               opt === item.fu
                 ? " border-success bg-success-subtle text-success-strong"
-                : " border-surface-200 bg-white text-surface-600";
+                : " border-surface-200 bg-card text-surface-600";
           } else if (showFeedback && isSelected) {
             buttonClass += isCorrect
               ? " border-success bg-success-subtle text-success-strong"
@@ -108,7 +108,7 @@ export const FuItemRow = memo(function FuItemRowComponent({
           } else if (isSelected) {
             buttonClass += ` ${SELECTED_TILE_CLASSES} text-foreground`;
           } else {
-            buttonClass += " border-surface-200 bg-white text-surface-600";
+            buttonClass += " border-surface-200 bg-card text-surface-600";
           }
 
           if (disabled) {
