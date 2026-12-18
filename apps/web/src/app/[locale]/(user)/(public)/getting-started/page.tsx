@@ -89,7 +89,7 @@ export default async function GettingStartedPage({
           />
           <StepCard
             icon={<BookIcon className="size-7" />}
-            iconClassName="bg-amber-50 text-amber-800"
+            iconClassName="bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
             title={t("steps.learn.title")}
             description={t("steps.learn.description")}
             ctaLabel={t("steps.learn.cta")}
