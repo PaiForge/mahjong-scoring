@@ -288,7 +288,7 @@ function TermsCheckbox({
           name="termsAgreed"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="peer size-5 cursor-pointer appearance-none rounded-sm border-2 border-surface-400 bg-input transition-all checked:border-action checked:bg-action hover:border-surface-500 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+          className="peer size-5 cursor-pointer appearance-none rounded-sm border-2 border-surface-400 bg-input transition-all checked:border-action checked:bg-action hover:border-surface-500 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 dark:focus:ring-offset-card"
         />
         <svg
           className="pointer-events-none absolute size-3.5 text-action-foreground opacity-0 transition-opacity peer-checked:opacity-100"
