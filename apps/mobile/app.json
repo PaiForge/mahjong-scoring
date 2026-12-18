@@ -5,7 +5,7 @@
     "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "mahjong-scoring",
     "locales": {
       "ja": "./locales/ja.json",
@@ -85,7 +85,11 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#00904a"
+          "backgroundColor": "#00904a",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0b1220"
+          }
         }
       ],
       [
