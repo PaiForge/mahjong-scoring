@@ -50,6 +50,7 @@ import {
 import { openCheckout } from "./checkout";
 import {
   recordPurchaseFromCheckoutSession,
+  restoreDisputedPurchaseByPaymentIntent,
   revokePurchaseByPaymentIntent,
 } from "./purchases";
 const owner = "11111111-1111-4111-8111-111111111111";
@@ -413,6 +414,25 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
         .map((n) => n.type)
         .sort();
       expect(types).toEqual(["purchase_completed", "purchase_revoked"]);
+    });
+    it("異議の取り消しは勝てば戻り、返金の取り消しは戻らない", async () => {
+      await start();
+      await recordPurchaseFromCheckoutSession(paid());
+      expect(await revokePurchaseByPaymentIntent("pi1", "disputed")).toBe(true);
+      const [revoked] = await billingTestDb().select().from(purchases);
+      expect(revoked.revokeReason).toBe("disputed");
+
+      expect(await restoreDisputedPurchaseByPaymentIntent("pi1")).toBe(true);
+      const [restored] = await billingTestDb().select().from(purchases);
+      expect(restored.revokedAt).toBeNull();
+      expect(restored.revokeReason).toBeNull();
+      // 再送は何もしない
+      expect(await restoreDisputedPurchaseByPaymentIntent("pi1")).toBe(false);
+
+      await revokePurchaseByPaymentIntent("pi1", "refunded");
+      expect(await restoreDisputedPurchaseByPaymentIntent("pi1")).toBe(false);
+      const [refunded] = await billingTestDb().select().from(purchases);
+      expect(refunded.revokeReason).toBe("refunded");
     });
     it("通知が無い状態で着地 / Webhook が再送されると、保存済みの行から補完する", async () => {
       await start();

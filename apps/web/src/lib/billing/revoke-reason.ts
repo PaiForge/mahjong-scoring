@@ -8,6 +8,11 @@ export const PurchaseRevokeReason = {
   Refunded: "refunded",
   Fraud: "fraud",
   /**
+   * カードの異議申し立て（チャージバック）で代金を引き上げられた。異議が
+   * こちらの勝ちで閉じたら取り消しを戻す（この理由の取り消しだけが戻る）
+   */
+  Disputed: "disputed",
+  /**
    * App Store の REVOKE 通知（Family Sharing の解除など、返金ではない取り消し）。
    * Family Sharing は両商品とも OFF にしているので、実運用ではほぼ届かない
    */
