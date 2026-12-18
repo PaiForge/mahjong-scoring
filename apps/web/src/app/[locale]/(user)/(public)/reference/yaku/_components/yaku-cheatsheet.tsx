@@ -151,7 +151,7 @@ export function YakuCheatsheet({
   const nakiLabel = (entry: YakuHanEntry) => {
     if (isMenzenOnly(entry)) {
       return (
-        <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+        <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t("menzenOnly")}
         </span>
       );

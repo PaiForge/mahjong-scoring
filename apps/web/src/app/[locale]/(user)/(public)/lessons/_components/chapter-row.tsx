@@ -127,14 +127,16 @@ export function ChapterRow({
 
   // scroll-mt は目次へのアンカー着地でヘッダの下に隠れないための逃がし。
   // 「次はここから」の行は地が琥珀なので、hover も同じ色相で一段濃くする
-  // （札の bg-amber-100 と同じ濃さにすると札が地に溶ける）
+  // （札の琥珀の面と同じ濃さにすると札が地に溶ける）。ダークでは琥珀の最暗段を
+  // 透かして敷き、hover / active も透過度だけを上げる。札は同じ段を不透明で
+  // 塗るので、行の地がどの状態でも札より淡いまま残る
   const rowClass = `${CHAPTER_ROW_BOX_CLASS} grid gap-x-3 gap-y-2 scroll-mt-24 ${
     isNext || isDone
       ? "grid-cols-[minmax(0,1fr)_auto]"
       : "grid-cols-[minmax(0,1fr)]"
   } ${
     isNext
-      ? "group bg-amber-50 transition-colors hover:bg-amber-100/50 active:bg-amber-100/80"
+      ? "group bg-amber-50 transition-colors hover:bg-amber-100/50 active:bg-amber-100/80 dark:bg-amber-950/40 dark:hover:bg-amber-950/60 dark:active:bg-amber-950/80"
       : ROW_SURFACE_CLASSES
   }`;
 
@@ -171,7 +173,7 @@ export function ChapterRow({
       {isNext && (
         <span
           data-testid="curriculum-next-badge"
-          className="col-start-2 row-span-2 row-start-1 mt-0.5 inline-flex h-6 items-center self-start rounded-md bg-amber-100 px-2 text-[11px] leading-none font-bold text-amber-900"
+          className="col-start-2 row-span-2 row-start-1 mt-0.5 inline-flex h-6 items-center self-start rounded-md bg-amber-100 px-2 text-[11px] leading-none font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
           {t("index.nextChapterBadge")}
         </span>
