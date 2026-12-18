@@ -163,7 +163,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
 
   return (
     <div
-      className={`border-primary-900 bg-primary-800 ${MOBILE_FRAME_CLASSES[mobileFrame]}`}
+      className={`border-table-edge bg-table ${MOBILE_FRAME_CLASSES[mobileFrame]}`}
       data-tour-id={tourId}
     >
       <div

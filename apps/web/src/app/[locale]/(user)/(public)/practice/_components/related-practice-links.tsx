@@ -105,11 +105,11 @@ function RelatedPracticeCard({
   return (
     <PracticeNavLink
       navTarget={clientNavTarget(href, locale)}
-      className={`group block overflow-hidden rounded-panel border border-panel bg-white transition-colors hover:bg-surface-50 ${FOCUS_RING_CLASSES}`}
+      className={`group block overflow-hidden rounded-panel border border-panel bg-card transition-colors hover:bg-surface-50 ${FOCUS_RING_CLASSES}`}
     >
       <div
         aria-hidden="true"
-        className="flex flex-col gap-2 bg-primary-800 px-3 py-2.5"
+        className="flex flex-col gap-2 bg-table px-3 py-2.5"
       >
         {board}
       </div>

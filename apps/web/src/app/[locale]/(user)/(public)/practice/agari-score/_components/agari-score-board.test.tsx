@@ -502,7 +502,7 @@ describe("AgariScoreBoard", () => {
       const board = document.querySelector(
         `[data-tour-id="${AGARI_SCORE_TOUR_ID.board}"]`,
       );
-      expect(board?.className).toContain("bg-primary-800");
+      expect(board?.className).toContain("bg-table");
     });
 
     // 翻数と符の説明は出題設定で変わる。設定と違う操作を案内すると、
