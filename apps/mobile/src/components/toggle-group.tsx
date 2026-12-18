@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { type Palette, PALETTES, borderWidth, radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
+import { InsetRing } from "./inset-ring";
 
 /** トグルの選択肢 */
 export interface ToggleOption<T extends string> {
@@ -38,13 +40,18 @@ interface ToggleGroupProps<T extends string> {
 }
 
 /**
- * 選択肢の文字色（選択中は緑の地に白、それ以外は灰色）
+ * 選択肢の文字色（選択中は `selected` の地に `selectedForeground`、それ以外は灰色）
  *
  * 文言を要素で渡す呼び出し側（文言にバッジを添えるもの）が、文字とバッジの
  * 色を {@link ToggleGroup} と揃えるために使う。
+ *
+ * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
  */
-export function toggleLabelColor(isActive: boolean): string {
-  return isActive ? colors.white : colors.surface500;
+export function toggleLabelColor(
+  isActive: boolean,
+  colors: Palette = PALETTES.light,
+): string {
+  return isActive ? colors.selectedForeground : colors.surface500;
 }
 
 /**
@@ -53,9 +60,11 @@ export function toggleLabelColor(isActive: boolean): string {
  *
  * 2〜3 択の表示切り替え（親 / 子、ロン / ツモ、符翻 / 満貫以上、基礎 / 実戦）に
  * 使う。形はスマホ OS 標準のセグメントコントロール（溝に選択肢を並べる）で、
- * 色は web の値を写す: 細枠の淡い溝に、選んだものだけ緑の地に白抜き（緑 =
- * 今選んでいるもの）。一覧の絞り込みのように選択肢が多く横に流すものは
- * `FilterChips` を使う。
+ * 色は web の値を写す: 細枠の淡い溝に、選んだものだけ `selected` の地に白抜き。
+ * 選んだものには内側に `selectedRing` の線を重ねる（web の `ring-1 ring-inset
+ * ring-selected-ring`）。ダークの `selected` は溝との差が小さく、塗りだけでは形が
+ * 読めないため。ライトでは輪が塗りと同じ墨なので見た目は変わらない。
+ * 一覧の絞り込みのように選択肢が多く横に流すものは `FilterChips` を使う。
  */
 export function ToggleGroup<T extends string>({
   groups,
@@ -67,6 +76,8 @@ export function ToggleGroup<T extends string>({
   disabled = false,
   testID,
 }: ToggleGroupProps<T>) {
+  const colors = useColors();
+  const styles = useStyles();
   const options = groups.flat();
   return (
     <View
@@ -107,6 +118,12 @@ export function ToggleGroup<T extends string>({
             ) : (
               option.label
             )}
+            {isActive ? (
+              <InsetRing
+                color={colors.selectedRing}
+                borderRadius={SEGMENT_RING_RADIUS}
+              />
+            ) : null}
           </Pressable>
         );
       })}
@@ -122,41 +139,49 @@ export function ToggleGroup<T extends string>({
 const HIT_SLOP_SM = { top: 7, bottom: 7 } as const;
 const HIT_SLOP_LG = { top: 2, bottom: 2 } as const;
 
-const styles = StyleSheet.create({
-  track: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface50,
-    padding: 2,
-  },
-  segment: {
-    minHeight: 30,
-    justifyContent: "center",
-    borderRadius: radius.sm,
-    paddingHorizontal: 12,
-  },
-  segmentLg: {
-    minHeight: 40,
-  },
-  segmentFill: {
-    flex: 1,
-    alignItems: "center",
-  },
-  segmentActive: {
-    backgroundColor: colors.selected,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: toggleLabelColor(false),
-  },
-  labelLg: {
-    fontSize: 14,
-  },
-  labelActive: {
-    color: toggleLabelColor(true),
-  },
-});
+/**
+ * 選択中の輪に渡す角丸。`InsetRing` は親の枠の幅（1px）を引いて角に沿わせるが、
+ * 選択肢そのものは枠を持たないので、引かれる分を足して選択肢の角丸に揃える
+ */
+const SEGMENT_RING_RADIUS = radius.sm + borderWidth.panel;
+
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    track: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface50,
+      padding: 2,
+    },
+    segment: {
+      minHeight: 30,
+      justifyContent: "center",
+      borderRadius: radius.sm,
+      paddingHorizontal: 12,
+    },
+    segmentLg: {
+      minHeight: 40,
+    },
+    segmentFill: {
+      flex: 1,
+      alignItems: "center",
+    },
+    segmentActive: {
+      backgroundColor: colors.selected,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: toggleLabelColor(false, colors),
+    },
+    labelLg: {
+      fontSize: 14,
+    },
+    labelActive: {
+      color: toggleLabelColor(true, colors),
+    },
+  }),
+);
