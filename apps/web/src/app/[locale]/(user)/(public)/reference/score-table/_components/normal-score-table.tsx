@@ -130,7 +130,7 @@ export function NormalScoreTable({
         const isFuHighlighted = highlight?.fu === fu;
 
         return (
-          <tr key={fu} className="bg-white">
+          <tr key={fu} className="bg-card">
             <td
               // 太さは頻出符かどうかだけで決め、塗りはハイライトかどうかだけで
               // 決める。1つの三項に混ぜると、ハイライトされた頻出符が頻出の

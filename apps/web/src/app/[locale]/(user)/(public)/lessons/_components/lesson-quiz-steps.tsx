@@ -34,7 +34,7 @@ export function LessonQuizSteps({
           ? "border-success bg-success text-success-foreground"
           : isCurrent
             ? "border-success bg-brand-subtle text-success-strong ring-1 ring-inset ring-success"
-            : "border-surface-300 bg-white text-surface-400";
+            : "border-surface-300 bg-card text-surface-400";
         return (
           <li
             key={step}

@@ -71,7 +71,7 @@ export function ExampleTable({
         {rows.map((row, index) => {
           const hasFu = row.fu > 0;
           return (
-            <tr key={index} className="bg-white">
+            <tr key={index} className="bg-card">
               <td className={DATA_TABLE_CELL_PADDING.dense}>{row.tiles}</td>
               <td
                 className={`w-full ${DATA_TABLE_CELL_PADDING.dense} ${hasFu ? "text-surface-900" : "text-surface-500"}`}

@@ -47,7 +47,7 @@ export async function TenpaneTable({ handShape, winType }: TenpaneTableProps) {
       }
     >
       {rows.map((row) => (
-        <tr key={row.key} className="bg-white">
+        <tr key={row.key} className="bg-card">
           <td className={`${DATA_TABLE_CELL_PADDING.dense} text-surface-700`}>
             {t(`tenpaneExamples.${row.key}`)}
           </td>

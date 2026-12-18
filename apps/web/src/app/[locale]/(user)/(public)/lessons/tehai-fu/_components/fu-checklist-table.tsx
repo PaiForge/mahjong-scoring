@@ -31,7 +31,7 @@ export async function FuChecklistTable() {
       }
     >
       {FU_CHECKLIST_ROWS.map((key) => (
-        <tr key={key} className="bg-white">
+        <tr key={key} className="bg-card">
           <td className="px-4 py-3">
             <span className="font-medium text-surface-900">
               {t(`checklistRows.${key}.label`)}
