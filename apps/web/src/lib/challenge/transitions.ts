@@ -153,17 +153,33 @@ export function canPauseChallenge(state: ChallengeState, now: number): boolean {
   return !isChallengeStale(state, now) && !isChallengeTimeUp(state, now);
 }
 
-/** 一時停止・再開した状態。それまでの経過を畳み込み、時計の起点を今にする。 */
+/**
+ * 一時停止・再開した状態。それまでの経過を畳み込み、時計の起点を今にする。
+ *
+ * 止めるときは、正誤表示の残り（`answerAfter` まで）を先に競技時間へ数える。
+ * 回答の直後は時計の起点が猶予（{@link RESPONSE_GRACE_MS}）の先にあり、
+ * 止めなければ次の回答までに必ず数えられる `ANSWER_FEEDBACK_DURATION_MS` が、
+ * その間に止めると数えられずに済んでしまうため（回答 → すぐ停止 → 再開 →
+ * 即答を繰り返すと、1 問あたりの競技時間がほぼ 0 になる）。数えた分は
+ * 再開後に待たせない（`answerAfter` を今にする）。開始のカウントダウン中は
+ * 起点と `answerAfter` が同じ時刻なので、数える残りは無い。
+ */
 export function pausedChallenge(
   state: ChallengeState,
   paused: boolean,
   now: number,
 ): ChallengeState {
+  const elapsedMs = challengeElapsed(state, now);
+  const feedbackLeft =
+    paused && !state.paused
+      ? Math.max(0, state.answerAfter - Math.max(now, state.resumedAt))
+      : 0;
   return {
     ...state,
     paused,
-    elapsedMs: challengeElapsed(state, now),
+    elapsedMs: elapsedMs + feedbackLeft,
     resumedAt: now,
+    ...(feedbackLeft > 0 && { answerAfter: now }),
   };
 }
 

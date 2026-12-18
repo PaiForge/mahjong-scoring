@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ANSWER_FEEDBACK_DURATION_MS } from "@mahjong-scoring/features/challenge/challenge-result-bounds";
 import { practiceMenuByType } from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import type {
@@ -171,6 +172,58 @@ describe("pausedChallenge", () => {
 
     const resumed = pausedChallenge(paused, false, START + 50_000);
     expect(challengeElapsed(resumed, START + 55_000)).toBe(15_000);
+  });
+
+  it("回答の直後に止めても、正誤表示の時間は競技時間に数える", () => {
+    const answered = answeredChallenge(running(), true, next, START + 5000);
+    // 猶予（時計の起点）より前に止める
+    const paused = pausedChallenge(answered, true, START + 5000 + 10);
+    expect(paused.elapsedMs).toBe(
+      5000 + ANSWER_FEEDBACK_DURATION_MS - RESPONSE_GRACE_MS,
+    );
+    // 正誤表示の途中（起点の後）で止めても、数える合計は同じ
+    const midway = pausedChallenge(answered, true, START + 5000 + 400);
+    expect(midway.elapsedMs).toBe(paused.elapsedMs);
+    // 数えた分は再開後に待たせない
+    const resumed = pausedChallenge(paused, false, START + 60_000);
+    expect(canAnswerChallenge(resumed, 1, START + 60_000)).toBe(true);
+    expect(challengeElapsed(resumed, START + 60_000)).toBe(paused.elapsedMs);
+  });
+
+  it("正誤表示が明けた後の停止と、止め直し・再開では足さない", () => {
+    const answered = answeredChallenge(running(), true, next, START + 5000);
+    const later = pausedChallenge(answered, true, START + 7000);
+    expect(later.elapsedMs).toBe(7000 - RESPONSE_GRACE_MS);
+    const paused = pausedChallenge(answered, true, START + 5010);
+    expect(pausedChallenge(paused, true, START + 5020).elapsedMs).toBe(
+      paused.elapsedMs,
+    );
+    expect(pausedChallenge(paused, false, START + 5030).elapsedMs).toBe(
+      paused.elapsedMs,
+    );
+  });
+
+  it("カウントダウン中の停止では何も足さず、回答の受付も早めない", () => {
+    const paused = pausedChallenge(running(), true, T0 + 1000);
+    expect(paused.elapsedMs).toBe(0);
+    const resumed = pausedChallenge(paused, false, T0 + 1500);
+    expect(canAnswerChallenge(resumed, 0, T0 + 2000)).toBe(false);
+  });
+
+  it("回答 → すぐ停止 → 長く待つ → 再開 → 即答を繰り返しても、1 問あたりの正誤表示の時間は減らない", () => {
+    let state = running();
+    let now = START;
+    const answers = 10;
+    for (let i = 0; i < answers; i++) {
+      expect(canAnswerChallenge(state, i, now)).toBe(true);
+      state = answeredChallenge(state, true, next, now);
+      state = pausedChallenge(state, true, now + 1);
+      now += 5 * 60_000;
+      state = pausedChallenge(state, false, now);
+    }
+    expect(challengeElapsed(state, now)).toBe(
+      answers * (ANSWER_FEEDBACK_DURATION_MS - RESPONSE_GRACE_MS),
+    );
   });
 
   it("時間切れと期限切れの後は動かさない", () => {
