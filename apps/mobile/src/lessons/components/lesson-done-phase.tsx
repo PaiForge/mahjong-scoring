@@ -23,10 +23,11 @@ import { SectionTitle } from "../../components/section-title";
 import { TextLink } from "../../components/text-link";
 import { RecordCtaCard } from "../../home/record-cta-card";
 import { useGoToTab } from "../../hooks/use-go-to-tab";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { JudgementMark } from "../../practice/components/judgement-mark";
 import { useAccountProgress } from "../../records/use-account-progress";
-import { verdictTextColors } from "../lesson-colors";
+import { verdictTextColor } from "../lesson-colors";
 import { isLessonPorted } from "../ported-lessons";
 import { ChapterRelatedLinks } from "./chapter-related-links";
 import { NextLessonPreview } from "./next-lesson-preview";
@@ -63,6 +64,7 @@ export function LessonDonePhase({
   /** 本文へ戻る */
   readonly onReviewBody: () => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("lessons");
   const tLesson = useTranslations(`lessons.${messageKey}`);
   const tAll = useTranslations();
@@ -184,52 +186,54 @@ export function LessonDonePhase({
   );
 }
 
-const styles = StyleSheet.create({
-  done: {
-    gap: 32,
-  },
-  doneSection: {
-    gap: 16,
-  },
-  achievement: {
-    borderWidth: 1,
-    borderColor: colors.success,
-    borderRadius: radius.panel,
-    backgroundColor: colors.successSubtle,
-    padding: 20,
-    gap: 8,
-  },
-  achievementRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-  },
-  achievementMark: {
-    paddingTop: 4,
-  },
-  achievementText: {
-    flex: 1,
-    fontSize: 16,
-    lineHeight: 26,
-    fontWeight: "700",
-    color: verdictTextColors.correct,
-  },
-  score: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  review: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 20,
-    gap: 12,
-  },
-  reviewAdvice: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    done: {
+      gap: 32,
+    },
+    doneSection: {
+      gap: 16,
+    },
+    achievement: {
+      borderWidth: 1,
+      borderColor: colors.success,
+      borderRadius: radius.panel,
+      backgroundColor: colors.successSubtle,
+      padding: 20,
+      gap: 8,
+    },
+    achievementRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+    },
+    achievementMark: {
+      paddingTop: 4,
+    },
+    achievementText: {
+      flex: 1,
+      fontSize: 16,
+      lineHeight: 26,
+      fontWeight: "700",
+      color: verdictTextColor(colors).correct,
+    },
+    score: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    review: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 20,
+      gap: 12,
+    },
+    reviewAdvice: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+  }),
+);

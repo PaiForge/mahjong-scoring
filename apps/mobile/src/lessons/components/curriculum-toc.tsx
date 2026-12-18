@@ -12,7 +12,8 @@ import { chapterHref } from "@mahjong-scoring/features/routes";
 
 import { Chip } from "../../components/chip";
 import { LinkRow, LinkRowList } from "../../components/link-row";
-import { colors, radius } from "../../lib/theme";
+import { radius, withAlpha } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { isLessonPorted } from "../ported-lessons";
 import { SECTION_COLORS } from "../lesson-colors";
 import { DoneMark } from "./done-mark";
@@ -21,9 +22,6 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from "../../components/skeleton";
-
-/** 途中の進み具合のバー（web の `bg-success/70`） */
-const SUCCESS_70 = "rgba(0, 122, 61, 0.7)";
 
 /** セクションの丸の大きさ */
 const BULLET_SIZE = 12;
@@ -40,6 +38,7 @@ export function TocSectionHeading({
 }: {
   readonly section: CurriculumSection;
 }) {
+  const styles = useStyles();
   const t = useTranslations("learnCurriculum");
   return (
     <View style={styles.sectionHeader}>
@@ -141,6 +140,7 @@ export function CurriculumToc({
   readonly completedSlugs: ReadonlySet<string>;
   readonly nextSlug: string | undefined;
 }) {
+  const styles = useStyles();
   if (chapters.length === 0) return undefined;
 
   return (
@@ -181,6 +181,8 @@ export function CurriculumProgressBar({
   readonly totalCount: number;
   readonly allCompleted: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("learnCurriculum.index");
   const percentage = roundedPercent(completedCount, totalCount);
   return (
@@ -202,7 +204,9 @@ export function CurriculumProgressBar({
             {
               width: `${percentage}%`,
               // 全章を終えたら濃く、途中は薄い（web の bg-success / bg-success/70）
-              backgroundColor: allCompleted ? colors.success : SUCCESS_70,
+              backgroundColor: allCompleted
+                ? colors.success
+                : withAlpha(colors.success, 0.7),
             },
           ]}
         />
@@ -219,6 +223,7 @@ export function CurriculumProgressBar({
  * 替わる。文字（12pt）と軌道（8pt）を本物と同じ寸法で出し、高さをそろえる。
  */
 export function CurriculumProgressBarSkeleton() {
+  const styles = useStyles();
   return (
     <SkeletonGroup style={styles.progress}>
       <View style={styles.progressLabels}>
@@ -230,57 +235,59 @@ export function CurriculumProgressBarSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  progressTrackSkeleton: {
-    height: 8,
-    borderRadius: radius.full,
-  },
-  section: {
-    gap: 8,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 28,
-  },
-  bullet: {
-    width: BULLET_SIZE,
-    height: BULLET_SIZE,
-    borderRadius: BULLET_SIZE / 2,
-  },
-  sectionLabel: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  progress: {
-    gap: 8,
-  },
-  progressLabels: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  progressLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.surface600,
-  },
-  progressPercent: {
-    fontSize: 12,
-    fontVariant: ["tabular-nums"],
-    color: colors.surface600,
-  },
-  progressTrack: {
-    height: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface100,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    borderRadius: radius.full,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    progressTrackSkeleton: {
+      height: 8,
+      borderRadius: radius.full,
+    },
+    section: {
+      gap: 8,
+    },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      minHeight: 28,
+    },
+    bullet: {
+      width: BULLET_SIZE,
+      height: BULLET_SIZE,
+      borderRadius: BULLET_SIZE / 2,
+    },
+    sectionLabel: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    progress: {
+      gap: 8,
+    },
+    progressLabels: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    progressLabel: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.surface600,
+    },
+    progressPercent: {
+      fontSize: 12,
+      fontVariant: ["tabular-nums"],
+      color: colors.surface600,
+    },
+    progressTrack: {
+      height: 8,
+      borderRadius: radius.full,
+      backgroundColor: colors.surface100,
+      overflow: "hidden",
+    },
+    progressFill: {
+      height: "100%",
+      borderRadius: radius.full,
+    },
+  }),
+);

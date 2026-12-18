@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { Formula } from "../components/formula";
 import { GuideBody, GuideSection } from "../components/guide-section";
 import { GuideParagraph } from "../components/guide-text";
@@ -14,6 +14,7 @@ import { HighlightPanel } from "../components/highlight-panel";
  * （文字の並び＋右肩の指数）で組み、手順の中の短い式は上付き文字で書く。
  */
 export function WhyScoringIsComplexGuide() {
+  const styles = useStyles();
   const t = useTranslations("whyScoringIsComplex.learn");
   const tFormula = useTranslations("learnCurriculum.formula");
   const fu = tFormula("fu");
@@ -66,25 +67,27 @@ export function WhyScoringIsComplexGuide() {
   );
 }
 
-const styles = StyleSheet.create({
-  steps: {
-    gap: 4,
-  },
-  step: {
-    flexDirection: "row",
-    gap: 8,
-    paddingLeft: 8,
-  },
-  stepMarker: {
-    minWidth: 16,
-    fontSize: 14,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  stepText: {
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    steps: {
+      gap: 4,
+    },
+    step: {
+      flexDirection: "row",
+      gap: 8,
+      paddingLeft: 8,
+    },
+    stepMarker: {
+      minWidth: 16,
+      fontSize: 14,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    stepText: {
+      flex: 1,
+      fontSize: 14,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+  }),
+);

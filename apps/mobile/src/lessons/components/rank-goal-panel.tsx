@@ -13,7 +13,7 @@ import {
 
 import { LinkRow, LinkRowList } from "../../components/link-row";
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { FollowUpPanel } from "./follow-up-panel";
 import { useGoToTab } from "../../hooks/use-go-to-tab";
 
@@ -38,6 +38,7 @@ export function RankGoalPanel({
   /** その級の行程の進み具合（道場の行程カードと同じ数え方） */
   readonly progress: RankJourneyProgress | undefined;
 }) {
+  const styles = useStyles();
   const t = useTranslations("lessons.rankGoal");
   const tRanks = useTranslations("ranks");
   const tAll = useTranslations();
@@ -91,6 +92,7 @@ function ProgressItem({
   readonly label: string;
   readonly value: string;
 }) {
+  const styles = useStyles();
   return (
     <Text style={styles.progressItem}>
       <Text style={styles.progressLabel}>{label} </Text>
@@ -99,28 +101,30 @@ function ProgressItem({
   );
 }
 
-const styles = StyleSheet.create({
-  lead: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  progress: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: 16,
-    rowGap: 4,
-  },
-  progressItem: {
-    fontSize: 13,
-    fontVariant: ["tabular-nums"],
-    color: colors.surface600,
-  },
-  progressLabel: {
-    fontWeight: "700",
-  },
-  links: {
-    alignItems: "center",
-    gap: 4,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    lead: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    progress: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      columnGap: 16,
+      rowGap: 4,
+    },
+    progressItem: {
+      fontSize: 13,
+      fontVariant: ["tabular-nums"],
+      color: colors.surface600,
+    },
+    progressLabel: {
+      fontWeight: "700",
+    },
+    links: {
+      alignItems: "center",
+      gap: 4,
+    },
+  }),
+);
