@@ -14,7 +14,8 @@ import {
   LockOpenIcon,
 } from "../components/icons/icons";
 import { showToast } from "../components/toast";
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useYakuOrder, useYakuOrderStore } from "../hooks/use-yaku-order-store";
 
 /** 並びの index 番目を 1 つ上（-1）か下（+1）の役と入れ替える */
@@ -57,6 +58,7 @@ function YakuOrderRow({
   moveUpLabel,
   moveDownLabel,
 }: YakuOrderRowProps) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.position}>{position}</Text>
@@ -93,6 +95,8 @@ function MoveButton({
   readonly accessibilityLabel: string;
   readonly direction: "up" | "down";
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const color = disabled ? colors.surface200 : colors.surface500;
   return (
     <Pressable
@@ -144,6 +148,9 @@ interface YakuOrderSectionParts {
  * トーストで知らせる。行に手牌の例示や翻数の補足を付けないのも web と同じ理由による。
  */
 export function YakuOrderSection({ renderLayout }: YakuOrderSectionProps) {
+  const styles = useStyles();
+  const colors = useColors();
+  const editingTone = useEditingTone();
   const t = useTranslations("settings.yakuOrder");
   const savedOrder = useYakuOrder();
   const labelOf = useYakuLabel();
@@ -186,7 +193,7 @@ export function YakuOrderSection({ renderLayout }: YakuOrderSectionProps) {
           style={styles.lockButton}
         >
           {isEditing ? (
-            <LockOpenIcon size={20} color={colors.warning} />
+            <LockOpenIcon size={20} color={editingTone.icon} />
           ) : (
             <LockClosedIcon size={20} color={colors.surface500} />
           )}
@@ -268,94 +275,106 @@ export function YakuOrderSection({ renderLayout }: YakuOrderSectionProps) {
   return renderLayout({ description, toolbar, list, footer });
 }
 
-const styles = StyleSheet.create({
-  description: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface600,
-  },
-  toolbarWrap: {
-    gap: 8,
-    // 追従中に下の行が透けないよう、帯の外側も白で塗る
-    backgroundColor: colors.card,
-    paddingVertical: 4,
-  },
-  toolbar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.lg,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-  },
-  toolbarLocked: {
-    borderColor: "transparent",
-    backgroundColor: colors.surface100,
-  },
-  toolbarEditing: {
-    borderColor: colors.amber500,
-    backgroundColor: colors.amber50,
-  },
-  lockButton: {
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.md,
-  },
-  toolbarLabel: {
-    flex: 1,
-    fontSize: 14,
-    color: colors.surface600,
-  },
-  toolbarLabelEditing: {
-    fontWeight: "700",
-    color: colors.warning,
-  },
-  list: {
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-    overflow: "hidden",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    minHeight: 46,
-  },
-  position: {
-    width: 24,
-    textAlign: "right",
-    fontSize: 12,
-    fontVariant: ["tabular-nums"],
-    color: colors.surface400,
-  },
-  label: {
-    flex: 1,
-    fontSize: 14,
-    color: colors.surface900,
-    paddingVertical: 12,
-  },
-  moveButtons: {
-    flexDirection: "row",
-    marginRight: -8,
-  },
-  moveButton: {
-    width: 40,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.md,
-  },
-  moveButtonPressed: {
-    backgroundColor: colors.surface100,
-  },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-  },
-});
+/**
+ * 編集中の鍵の記号の色。ライトは `warning`、ダークは帯の地（amber-950）の上で読める
+ * 同じ色相の明るい段（web の `dark:text-amber-300`）。「編集中」の文字は
+ * `toolbarLabelEditing`（ダークは web の `dark:text-amber-200` = ダークの `warningStrong`）
+ */
+const useEditingTone = themed((colors, scheme) => ({
+  icon: scheme === "dark" ? colors.amber300 : colors.warning,
+}));
+
+const useStyles = themed((colors, scheme) =>
+  StyleSheet.create({
+    description: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface600,
+    },
+    toolbarWrap: {
+      gap: 8,
+      // 追従中に下の行が透けないよう、帯の外側も白で塗る
+      backgroundColor: colors.card,
+      paddingVertical: 4,
+    },
+    toolbar: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.lg,
+      paddingHorizontal: 8,
+      paddingVertical: 8,
+    },
+    toolbarLocked: {
+      borderColor: "transparent",
+      backgroundColor: colors.surface100,
+    },
+    toolbarEditing: {
+      borderColor: colors.amber500,
+      // ダークは同じ色相の暗い段（web の `dark:bg-amber-950`）
+      backgroundColor: scheme === "dark" ? colors.amber950 : colors.amber50,
+    },
+    lockButton: {
+      width: 44,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radius.md,
+    },
+    toolbarLabel: {
+      flex: 1,
+      fontSize: 14,
+      color: colors.surface600,
+    },
+    toolbarLabelEditing: {
+      fontWeight: "700",
+      color: scheme === "dark" ? colors.warningStrong : colors.warning,
+    },
+    list: {
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+      overflow: "hidden",
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 16,
+      minHeight: 46,
+    },
+    position: {
+      width: 24,
+      textAlign: "right",
+      fontSize: 12,
+      fontVariant: ["tabular-nums"],
+      color: colors.surface400,
+    },
+    label: {
+      flex: 1,
+      fontSize: 14,
+      color: colors.surface900,
+      paddingVertical: 12,
+    },
+    moveButtons: {
+      flexDirection: "row",
+      marginRight: -8,
+    },
+    moveButton: {
+      width: 40,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radius.md,
+    },
+    moveButtonPressed: {
+      backgroundColor: colors.surface100,
+    },
+    footer: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+    },
+  }),
+);

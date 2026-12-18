@@ -17,7 +17,7 @@ import { SymbolIcon, type SymbolName } from "../components/icons/symbol-icon";
 import { TextLink } from "../components/text-link";
 import { useHardwareBack } from "../hooks/use-hardware-back";
 import { contentColumn, useContentWidth } from "../layout";
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { DeviceFrame } from "./device-frame";
 import { onboardingSlides, type OnboardingSlide } from "./onboarding-gate";
 import { SlidePreview } from "./slide-previews";
@@ -89,6 +89,8 @@ export function OnboardingScreen({
   readonly onExit: (exit: OnboardingExit) => void;
   readonly onLeaveFirst: () => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("mobileApp.onboarding");
   const tAll = useTranslations();
   const insets = useSafeAreaInsets();
@@ -239,84 +241,88 @@ export function OnboardingScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.card,
-  },
-  top: {
-    // 文字の操作が無い枚でも高さを保ち、下の枚の位置を動かさない
-    height: 44,
-    paddingHorizontal: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  column: {
-    flex: 1,
-  },
-  pager: {
-    flex: 1,
-  },
-  slide: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: SLIDE_PADDING,
-  },
-  icon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.brandSubtle,
-  },
-  title: {
-    marginTop: 16,
-    // 2 行ぶんを常に確保し、1 行で収まる言語・枚でも下の見本の位置をそろえる
-    minHeight: 60,
-    fontSize: 22,
-    lineHeight: 30,
-    fontWeight: "700",
-    textAlign: "center",
-    color: colors.foreground,
-  },
-  description: {
-    marginTop: 8,
-    minHeight: 44,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: "center",
-    color: colors.surface600,
-  },
-  preview: {
-    flex: 1,
-    alignSelf: "stretch",
-    marginTop: 20,
-    marginHorizontal: PREVIEW_MARGIN,
-  },
-  footer: {
-    paddingTop: 16,
-    paddingHorizontal: 16,
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: colors.panel,
-  },
-  footerColumn: {
-    gap: 16,
-  },
-  dots: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 10,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.surface300,
-  },
-  dotCurrent: {
-    backgroundColor: colors.selected,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.card,
+    },
+    top: {
+      // 文字の操作が無い枚でも高さを保ち、下の枚の位置を動かさない
+      height: 44,
+      paddingHorizontal: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+    },
+    column: {
+      flex: 1,
+    },
+    pager: {
+      flex: 1,
+    },
+    slide: {
+      flex: 1,
+      alignItems: "center",
+      paddingHorizontal: SLIDE_PADDING,
+    },
+    icon: {
+      width: 52,
+      height: 52,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.brandSubtle,
+    },
+    title: {
+      marginTop: 16,
+      // 2 行ぶんを常に確保し、1 行で収まる言語・枚でも下の見本の位置をそろえる
+      minHeight: 60,
+      fontSize: 22,
+      lineHeight: 30,
+      fontWeight: "700",
+      textAlign: "center",
+      color: colors.foreground,
+    },
+    description: {
+      marginTop: 8,
+      minHeight: 44,
+      fontSize: 15,
+      lineHeight: 22,
+      textAlign: "center",
+      color: colors.surface600,
+    },
+    preview: {
+      flex: 1,
+      alignSelf: "stretch",
+      marginTop: 20,
+      marginHorizontal: PREVIEW_MARGIN,
+    },
+    footer: {
+      paddingTop: 16,
+      paddingHorizontal: 16,
+      backgroundColor: colors.card,
+      borderTopWidth: 1,
+      borderTopColor: colors.panel,
+    },
+    footerColumn: {
+      gap: 16,
+    },
+    dots: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 10,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.surface300,
+    },
+    // 小さな点は塗りだけで現在地を示す。ダークの selected は地との差が小さく見えないので
+    // selectedRing で塗る（ライトは同じ墨）
+    dotCurrent: {
+      backgroundColor: colors.selectedRing,
+    },
+  }),
+);
