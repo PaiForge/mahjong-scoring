@@ -93,7 +93,7 @@ export function AccordionCard({
     <div
       ref={rootRef}
       id={anchorId}
-      className="scroll-mt-24 overflow-hidden rounded-panel border border-panel bg-white"
+      className="scroll-mt-24 overflow-hidden rounded-panel border border-panel bg-card"
     >
       <button
         type="button"

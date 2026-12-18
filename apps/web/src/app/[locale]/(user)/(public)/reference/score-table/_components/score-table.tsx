@@ -127,7 +127,7 @@ export function ScoreTable({
       {/* 切り替えの帯は上に貼り付く。表を下へ送ると（モーダルは開いたときに
           正解のセルを中央へ寄せる）帯の下を表が流れるので、白地を敷いて表の
           見出しが帯に透けて重ならないようにする（アプリの帯も地の色を持つ） */}
-      <div className="sticky top-0 z-20 mb-1 bg-white pb-3">
+      <div className="sticky top-0 z-20 mb-1 bg-card pb-3">
         {/* 狭い画面では間隔も詰めて 1 行に収める。それでも足りなければ
             グループ単位で折り返す（ラベル内では改行させない） */}
         <div className="flex flex-wrap gap-1.5 items-center justify-end sm:gap-2">

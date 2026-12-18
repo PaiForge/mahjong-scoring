@@ -47,7 +47,7 @@ export function MentsuJantouFuHowToPlay() {
           {MENTSU_JANTOU_FU_DEMO_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="space-y-2.5 rounded-panel border border-panel bg-white p-3"
+              className="space-y-2.5 rounded-panel border border-panel bg-card p-3"
             >
               <div className="flex gap-0.5">
                 {item.tiles.map((tile, j) => (
@@ -68,7 +68,7 @@ export function MentsuJantouFuHowToPlay() {
                 {FU_OPTIONS.map((fu) => (
                   <div
                     key={fu}
-                    className="rounded-lg border border-surface-200 bg-white py-2.5 text-center text-sm font-bold text-surface-600"
+                    className="rounded-lg border border-surface-200 bg-card py-2.5 text-center text-sm font-bold text-surface-600"
                   >
                     {fu}
                   </div>

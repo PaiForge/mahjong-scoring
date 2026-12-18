@@ -36,7 +36,7 @@ export async function RankSummaryCard({ rankSlug }: RankSummaryCardProps) {
   return (
     <article
       data-belt-slug={rankSlug}
-      className={`rounded-panel border border-t-2 border-panel bg-white p-4 sm:p-5 ${beltBorderTopClass(rankSlug)}`}
+      className={`rounded-panel border border-t-2 border-panel bg-card p-4 sm:p-5 ${beltBorderTopClass(rankSlug)}`}
     >
       <RankHeading
         rankSlug={rankSlug}

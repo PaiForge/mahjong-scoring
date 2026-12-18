@@ -60,7 +60,7 @@ export function ScoreInputToggleButton({
       disabled={disabled}
       data-tour-id={tourId}
       onClick={() => setScoreInput(isTiles ? "select" : "tiles")}
-      className={`-my-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-surface-300 bg-white text-surface-700 transition-colors hover:bg-surface-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white ${FOCUS_RING_CLASSES}${className ? ` ${className}` : ""}`}
+      className={`-my-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-surface-300 bg-card text-surface-700 transition-colors hover:bg-surface-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card ${FOCUS_RING_CLASSES}${className ? ` ${className}` : ""}`}
     >
       {isTiles ? (
         <DropdownIcon className="size-4" />

@@ -46,7 +46,7 @@ async function PracticalPracticeCard({
     // なく、右下の「くわしく見る」だけがリンク。行き先は play ではなく説明と
     // 設定のページなので、「練習する」のように始まる印象の文言は使わない
     // （緑はボタン = 押して始める面の色で、リンクには使わない）
-    <article className="flex h-full flex-col rounded-panel border border-panel bg-white">
+    <article className="flex h-full flex-col rounded-panel border border-panel bg-card">
       <div className="flex flex-1 flex-col p-5">
         {/* 題名を帯の上に置き、大きさも基礎練習のカード（PracticeCard）に
             そろえる。練習一覧の 2 つのモードでカードの読み順が変わらないように */}
@@ -55,7 +55,7 @@ async function PracticalPracticeCard({
         </h3>
         <div
           aria-hidden="true"
-          className="mt-4 flex min-h-40 flex-col justify-center gap-4 overflow-hidden rounded-lg bg-primary-800 p-3"
+          className="mt-4 flex min-h-40 flex-col justify-center gap-4 overflow-hidden rounded-lg bg-table p-3"
         >
           <TehaiHand
             tehai={{

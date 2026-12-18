@@ -56,7 +56,7 @@ export function MyPageMenu({ locale }: { readonly locale: SupportedLocale }) {
             <li key={key}>
               <Link
                 href={resolveNavTargetFor(href, locale).href}
-                className={`group ${rowClasses} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${featured ? "bg-brand-subtle hover:bg-primary-100" : "hover:bg-surface-50"}`}
+                className={`group ${rowClasses} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${featured ? "bg-brand-subtle hover:bg-primary-100 dark:hover:bg-surface-200" : "hover:bg-surface-50"}`}
               >
                 <span
                   aria-hidden="true"

@@ -49,13 +49,15 @@ export default async function BannedPage({
     <ContentContainer>
       <div className="space-y-4 py-12 text-center">
         <PageTitle>{t("title")}</PageTitle>
-        <p className="text-gray-600">{t("message")}</p>
+        <p className="text-gray-600 dark:text-gray-300">{t("message")}</p>
         {reason && (
           <p className="rounded-lg bg-destructive-subtle px-4 py-3 text-sm text-destructive-strong">
             {t("reason", { reason })}
           </p>
         )}
-        <p className="text-sm text-gray-500">{t("contact")}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("contact")}
+        </p>
       </div>
     </ContentContainer>
   );

@@ -40,10 +40,11 @@ interface WaitCellGridProps {
  * 「回答中に加われる」ことを示し、他の列の未回答は灰の破線のまま。
  */
 const CELL_CLASSES: Readonly<Record<WaitCellState, string>> = {
-  answered: "border-selected bg-selected-subtle text-surface-900",
+  answered: "border-selected-ring bg-selected-subtle text-surface-900",
   answering:
-    "border-amber-500 bg-amber-50 text-surface-900 ring-1 ring-inset ring-amber-500",
-  joinable: "border-dashed border-amber-400 bg-amber-50/40 text-surface-700",
+    "border-amber-500 bg-amber-50 text-surface-900 ring-1 ring-inset ring-amber-500 dark:bg-amber-950",
+  joinable:
+    "border-dashed border-amber-400 bg-amber-50/40 text-surface-700 dark:bg-amber-950/40",
   unanswered: "border-dashed border-surface-300 bg-surface-50 text-surface-400",
 };
 
@@ -163,7 +164,7 @@ export function WaitCellGrid({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex items-center justify-center px-2 text-center text-sm font-bold leading-snug"
           >
-            <span className="rounded-md bg-amber-50 px-1.5 py-0.5">
+            <span className="rounded-md bg-amber-50 px-1.5 py-0.5 dark:bg-amber-950">
               {label}
             </span>
           </span>

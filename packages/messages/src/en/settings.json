@@ -21,6 +21,13 @@
   "hapticsOffTitle": "Turn off vibration",
   "hapticsOffDescription": "Stops the device from vibrating when your answer is wrong.\nThe screen still shows right and wrong with color and a mark.",
   "displaySectionTitle": "Display",
+  "appearanceTitle": "Appearance",
+  "appearanceDescription": "Choose light or dark. Saved on this device only.",
+  "appearanceOptions": {
+    "system": "Match system",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "doraDisplayTitle": "Show the dora itself",
   "doraDisplayDescription": "Questions show the dora tile itself instead of the dora indicator.\nWhen off, the dora indicator is shown, as in a real game.",
   "termLinksTitle": "Show lessons without term links",

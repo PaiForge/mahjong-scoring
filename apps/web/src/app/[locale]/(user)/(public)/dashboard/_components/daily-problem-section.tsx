@@ -70,11 +70,11 @@ export async function DailyProblemSection({
     >
       <SectionTitle>{t("title")}</SectionTitle>
 
-      <div className="space-y-4 rounded-panel border border-panel bg-white p-5">
+      <div className="space-y-4 rounded-panel border border-panel bg-card p-5">
         {question && (
           <div
             aria-hidden="true"
-            className="overflow-hidden rounded-lg bg-primary-800 p-3"
+            className="overflow-hidden rounded-lg bg-table p-3"
           >
             <TehaiHand
               tehai={question.tehai}

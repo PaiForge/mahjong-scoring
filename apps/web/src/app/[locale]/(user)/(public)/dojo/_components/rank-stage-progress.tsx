@@ -139,7 +139,7 @@ export function RankStageProgress({
               <div className={cellClasses}>{content}</div>
             )}
             {index < cells.length - 1 && (
-              <ChevronRightIcon className="absolute top-1/2 -right-[11px] z-10 size-5 -translate-y-1/2 rounded-full bg-white p-0.5 text-surface-400" />
+              <ChevronRightIcon className="absolute top-1/2 -right-[11px] z-10 size-5 -translate-y-1/2 rounded-full bg-card p-0.5 text-surface-400" />
             )}
           </li>
         );

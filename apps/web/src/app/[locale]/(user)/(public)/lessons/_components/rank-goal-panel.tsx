@@ -86,7 +86,7 @@ export async function RankGoalPanel({
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="overflow-hidden rounded-panel border border-panel bg-white"
+      className="overflow-hidden rounded-panel border border-panel bg-card"
       data-testid="rank-goal-panel"
     >
       <h3

@@ -24,7 +24,7 @@ export const MACHI_TILE_MARK_CLASSES: Readonly<Record<MachiTileMark, string>> =
   {
     correct: "border-success bg-success-subtle",
     extra: "border-destructive bg-destructive-subtle",
-    missed: "border-success border-dashed bg-white",
+    missed: "border-success border-dashed bg-card",
   };
 
 /**

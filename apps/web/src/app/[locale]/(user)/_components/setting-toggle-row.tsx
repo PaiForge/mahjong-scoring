@@ -16,7 +16,7 @@ import { JapaneseOnlyMark, LocaleNavLink } from "./locale-nav-link";
 /** 設定項目を並べるカード */
 export function SettingsCard({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="divide-y divide-surface-100 overflow-hidden rounded-panel border border-panel bg-white">
+    <div className="divide-y divide-surface-100 overflow-hidden rounded-panel border border-panel bg-card">
       {children}
     </div>
   );
@@ -84,7 +84,7 @@ export function SettingToggleRow({
             className="peer sr-only"
             aria-label={title}
           />
-          <div className="h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent bg-surface-200 transition-colors duration-200 ease-in-out peer-focus:ring-2 peer-focus:ring-ring peer-focus:ring-offset-2 peer-checked:bg-action" />
+          <div className="h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent bg-surface-200 transition-colors duration-200 ease-in-out peer-focus:ring-2 peer-focus:ring-ring peer-focus:ring-offset-2 dark:peer-focus:ring-offset-card peer-checked:bg-action" />
           <span
             className={`pointer-events-none absolute left-[2px] top-[2px] block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-in-out ${
               checked ? "translate-x-[20px]" : "translate-x-0"

@@ -46,7 +46,7 @@ export function StepCard({
   subTarget,
 }: StepCardProps) {
   return (
-    <div className="flex flex-col items-center space-y-4 rounded-panel border border-panel bg-white p-6 text-center">
+    <div className="flex flex-col items-center space-y-4 rounded-panel border border-panel bg-card p-6 text-center">
       {stepLabel ? (
         <span className="text-xs font-bold tracking-wider text-surface-500">
           {stepLabel}

@@ -64,7 +64,7 @@ export async function HanRowsTable<TRow extends { readonly han: number }>({
       }
     >
       {rows.map((row) => (
-        <tr key={row.han} className="bg-white">
+        <tr key={row.han} className="bg-card">
           <DataTableRowHeaderCell density="dense">
             {t("hanUnit", { value: row.han })}
           </DataTableRowHeaderCell>

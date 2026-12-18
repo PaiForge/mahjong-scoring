@@ -222,7 +222,7 @@ export function TenpaiScoreResult({
             id={DETAIL_PANEL_ID}
             role="tabpanel"
             aria-labelledby={cellTabId(focused)}
-            className="rounded-b-lg border border-panel bg-white p-3 sm:p-4"
+            className="rounded-b-lg border border-panel bg-card p-3 sm:p-4"
           >
             {focusedQuestion ? (
               <div className="space-y-3">
@@ -271,7 +271,7 @@ export function TenpaiScoreResult({
           （既定では閉じている。開くとどの待ちで割れるかが牌で出る）。注意書きは
           手全体のものなので、待ちごとのタブのパネルには入れず、同じ枠の面に
           入れて置く（和了形では答え合わせの面の末尾）。当たらない問題では面ごと消える */}
-      <div className="rounded-panel border border-panel bg-white px-4 empty:hidden has-[[aria-expanded=true]]:pb-4">
+      <div className="rounded-panel border border-panel bg-card px-4 empty:hidden has-[[aria-expanded=true]]:pb-4">
         <TenpaiTehaiPatternNotes question={question} flush />
       </div>
 

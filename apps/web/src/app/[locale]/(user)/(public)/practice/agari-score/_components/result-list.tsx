@@ -38,7 +38,7 @@ export function ResultList({
   return (
     <EmbeddedContext value={embedded}>
       <div
-        className={`divide-y divide-surface-200 bg-white ${
+        className={`divide-y divide-surface-200 bg-card ${
           embedded
             ? ""
             : // 開いた中身の淡い地が角からはみ出さないよう切り落とす

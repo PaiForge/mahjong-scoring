@@ -21,6 +21,13 @@
   "hapticsOffTitle": "振動をオフにする",
   "hapticsOffDescription": "答えを間違えたときの端末の振動を止めます。\n正誤は画面の色と記号でこれまでどおり分かります。",
   "displaySectionTitle": "表示",
+  "appearanceTitle": "外観",
+  "appearanceDescription": "画面の明るさを選びます。この端末にだけ保存されます。",
+  "appearanceOptions": {
+    "system": "システムに合わせる",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
   "doraDisplayTitle": "ドラそのものを表示する",
   "doraDisplayDescription": "出題のドラを、表示牌ではなくドラそのもので表示します。\nオフのときは実際の麻雀と同じくドラ表示牌を表示します。",
   "termLinksTitle": "レッスンを用語リンクなしで表示する",

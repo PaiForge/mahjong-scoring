@@ -1,0 +1,58 @@
+/*
+ * スポットライトツアーの吹き出しのダーク配色。
+ *
+ * driver.js の driver.css は吹き出し・ボタン・矢印の色を白地と濃い灰の文字で
+ * 固定しており、アプリのトークンを参照しない。ダークでは吹き出しだけが白く
+ * 浮くので、<html data-theme="dark"> の下でだけアプリの面と文字の色で上書きする。
+ * ライトは driver.css の見た目のまま（ここに規則を書かない）。
+ *
+ * 矢印は border の 4 辺のうち吹き出し側の 1 辺だけに色を持ち、残り 3 辺を
+ * 透明にする作り。.driver-popover-arrow に border-color をまとめて当てると、
+ * 詳細度が勝って透明の 3 辺まで塗ってしまうため、向きごとに色の付く 1 辺だけを
+ * 上書きする。
+ */
+
+[data-theme="dark"] .driver-popover {
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+}
+
+[data-theme="dark"] .driver-popover-progress-text {
+  color: var(--color-muted-foreground);
+}
+
+[data-theme="dark"] .driver-popover-close-btn {
+  color: var(--color-muted-foreground);
+}
+
+[data-theme="dark"] .driver-popover-close-btn:hover,
+[data-theme="dark"] .driver-popover-close-btn:focus {
+  color: var(--color-card-foreground);
+}
+
+[data-theme="dark"] .driver-popover-footer-btn {
+  background-color: var(--color-card);
+  color: var(--color-card-foreground);
+  border-color: var(--color-surface-300);
+}
+
+[data-theme="dark"] .driver-popover-footer-btn:hover,
+[data-theme="dark"] .driver-popover-footer-btn:focus {
+  background-color: var(--color-surface-100);
+}
+
+[data-theme="dark"] .driver-popover-arrow-side-left {
+  border-left-color: var(--color-card);
+}
+
+[data-theme="dark"] .driver-popover-arrow-side-right {
+  border-right-color: var(--color-card);
+}
+
+[data-theme="dark"] .driver-popover-arrow-side-top {
+  border-top-color: var(--color-card);
+}
+
+[data-theme="dark"] .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--color-card);
+}

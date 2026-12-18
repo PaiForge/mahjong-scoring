@@ -12,7 +12,7 @@ import type { RankStatus } from "@mahjong-scoring/features/ranks/rank-status";
  */
 const STATUS_CLASSES: Readonly<Record<RankStatus, string>> = {
   achieved: "bg-success-subtle text-success-strong",
-  next: "bg-amber-100 text-amber-900",
+  next: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
   unachieved: "bg-surface-100 text-surface-600",
 };
 

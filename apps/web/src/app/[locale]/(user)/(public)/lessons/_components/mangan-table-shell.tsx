@@ -106,7 +106,7 @@ export async function ManganTableShell({
         }
       >
         {HIGH_SCORES.map((row) => (
-          <tr key={row.nameKey} className="bg-white">
+          <tr key={row.nameKey} className="bg-card">
             <td
               className={`${DATA_TABLE_CELL_PADDING.dense} font-medium text-surface-900`}
             >

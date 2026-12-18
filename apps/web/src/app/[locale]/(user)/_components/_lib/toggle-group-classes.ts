@@ -33,12 +33,16 @@ const TOGGLE_ITEM_METRICS_CLASSES =
 /**
  * 選択肢1つ分
  *
+ * 選択中は塗り（`bg-selected`）に内側の輪（`selected-ring`）を重ねる。ライトでは
+ * 輪は塗りと同じ墨で見えないが、ダークでは塗りが紺を一段上げた暗い地になり、
+ * 塗りだけでは地との差が小さいので明るい輪で選択中を示す。
+ *
  * @param isActive - 選択中かどうか
  */
 export function toggleItemClasses(isActive: boolean): string {
   return `${TOGGLE_ITEM_METRICS_CLASSES} transition-colors ${
     isActive
-      ? "bg-selected text-selected-foreground"
+      ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring"
       : "text-surface-500 hover:bg-surface-100 hover:text-foreground"
   }`;
 }

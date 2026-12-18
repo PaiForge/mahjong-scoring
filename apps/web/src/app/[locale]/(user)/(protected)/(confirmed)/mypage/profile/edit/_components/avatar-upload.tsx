@@ -159,7 +159,7 @@ export function AvatarUpload({
             disabled={isBusy}
             aria-label={t("avatarRemove")}
             title={t("avatarRemove")}
-            className={`absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface-700 text-white shadow-sm ring-2 ring-white transition-colors hover:bg-surface-900 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASSES}`}
+            className={`absolute right-0.5 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-surface-700 text-white shadow-sm ring-2 ring-white transition-colors hover:bg-surface-900 dark:bg-surface-300 dark:hover:bg-surface-100 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASSES}`}
           >
             <XMarkIcon className="h-3.5 w-3.5" />
           </button>

@@ -147,7 +147,7 @@ export async function NextStepSection({
 
       <div
         data-belt-slug={rankSlug}
-        className={`space-y-4 rounded-panel border border-t-2 border-panel bg-white p-5 ${beltBorderTopClass(rankSlug)}`}
+        className={`space-y-4 rounded-panel border border-t-2 border-panel bg-card p-5 ${beltBorderTopClass(rankSlug)}`}
       >
         <RankHeading
           rankSlug={rankSlug}

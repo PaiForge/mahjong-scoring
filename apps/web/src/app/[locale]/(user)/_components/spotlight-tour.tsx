@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
+import "./spotlight-tour.css";
 import { safeLocalStorage } from "@/lib/safe-storage";
 
 import { HelpIconButton } from "./help-icon-button";

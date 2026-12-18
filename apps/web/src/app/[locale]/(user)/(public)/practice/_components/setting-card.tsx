@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 export const SETTING_CARD_FRAME_SHAPE_CLASS =
   "flex flex-col overflow-hidden rounded-panel border";
-const SETTING_CARD_FRAME_CLASS = `${SETTING_CARD_FRAME_SHAPE_CLASS} border-panel bg-white`;
+const SETTING_CARD_FRAME_CLASS = `${SETTING_CARD_FRAME_SHAPE_CLASS} border-panel bg-card`;
 export const SETTING_CARD_HEADER_SHAPE_CLASS = "border-b px-4 py-3";
 const SETTING_CARD_HEADER_CLASS = `${SETTING_CARD_HEADER_SHAPE_CLASS} border-panel bg-surface-50`;
 export const SETTING_CARD_BODY_CLASS = "flex flex-col gap-3 p-3";

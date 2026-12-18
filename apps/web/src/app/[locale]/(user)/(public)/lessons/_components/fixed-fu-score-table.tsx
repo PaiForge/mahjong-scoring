@@ -70,7 +70,7 @@ export async function FixedFuScoreTable({
           </>
         }
       >
-        <tr className="bg-white">
+        <tr className="bg-card">
           <DataTableRowHeaderCell density="dense">
             {t("tsumo")}
           </DataTableRowHeaderCell>
@@ -86,7 +86,7 @@ export async function FixedFuScoreTable({
             </td>
           ))}
         </tr>
-        <tr className="bg-white">
+        <tr className="bg-card">
           <DataTableRowHeaderCell density="dense">
             {t("ron")}
           </DataTableRowHeaderCell>

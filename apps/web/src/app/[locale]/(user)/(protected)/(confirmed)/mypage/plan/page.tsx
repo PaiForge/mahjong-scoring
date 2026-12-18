@@ -213,7 +213,7 @@ export default async function MypagePlanPage({
         <section className="space-y-4">
           <SectionTitle>{t("status.title")}</SectionTitle>
           {plan.kind === "free" ? (
-            <div className="space-y-3 rounded-panel border border-panel bg-white p-5">
+            <div className="space-y-3 rounded-panel border border-panel bg-card p-5">
               <p className="text-lg font-bold">{t("status.free")}</p>
               <p className="text-sm leading-relaxed text-surface-600">
                 {t("status.freeHint")}

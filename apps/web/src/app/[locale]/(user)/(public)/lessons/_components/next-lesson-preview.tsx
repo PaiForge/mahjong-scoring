@@ -65,7 +65,7 @@ export async function NextLessonPreview({
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="overflow-hidden rounded-panel border border-panel bg-white"
+      className="overflow-hidden rounded-panel border border-panel bg-card"
       data-testid="next-lesson-preview"
     >
       {/* 見出し帯は教本の表（DataTable）のヘッダー行と同じ体裁。節の見出し

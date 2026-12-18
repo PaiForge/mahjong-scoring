@@ -37,12 +37,16 @@ interface BadgeLook {
  * - `vip` — 会員ランクのラベルに広く見られる「深い地 + 金の差し色」。濃い紫の地に
  *   金の王冠と金の縁。金一色の Pro と並んでも一目で別物と分かる。黒の地は
  *   「無効・墨の選択中」と読めて格が出ないため採らない
+ *
+ * 金と紫の地はダークでも変えない（Pro・VIP の印の色そのもの）。地が明るいまま
+ * なので、金の上の墨の文字（`surface-900`）はダークで明るく反転すると読めなく
+ * なる — `dark:text-surface-50`（ダークでは濃紺）で暗い文字に保つ。
  */
 const BADGE_LOOKS: Readonly<Record<PlanBadgeKind, BadgeLook>> = {
   pro: {
     surface:
-      "bg-linear-to-r from-amber-300 via-podium-gold to-amber-300 text-surface-900 ring-amber-600/40",
-    mark: "text-surface-900",
+      "bg-linear-to-r from-amber-300 via-podium-gold to-amber-300 text-surface-900 ring-amber-600/40 dark:text-surface-50",
+    mark: "text-surface-900 dark:text-surface-50",
     path: "M12 2c.4 4.9 2.6 7.6 8 10-5.4 2.4-7.6 5.1-8 10-.4-4.9-2.6-7.6-8-10 5.4-2.4 7.6-5.1 8-10Z",
   },
   vip: {
@@ -57,13 +61,13 @@ const BADGE_LOOKS: Readonly<Record<PlanBadgeKind, BadgeLook>> = {
  * 帯（{@link PLAN_BAND_LOOKS}）の上に置くときの外観。帯の地はラベルと同じ色なので、
  * 地に溶けないよう面を変える
  *
- * - `pro` — 金の帯に白の地。印だけ金で描く
+ * - `pro` — 金の帯にカードの面（ライトは白、ダークは紺）。印だけ金で描く
  * - `vip` — 紫の帯に地を持たない金の縁取り。王冠と文字は金のまま
  */
 const ON_BAND_LOOKS: Readonly<Record<PlanBadgeKind, BadgeLook>> = {
   pro: {
     ...BADGE_LOOKS.pro,
-    surface: "bg-white text-surface-900 ring-transparent",
+    surface: "bg-card text-surface-900 ring-transparent",
     mark: "text-podium-gold",
   },
   vip: {
@@ -89,7 +93,10 @@ interface BandLook {
  * 本人にだけ見える場所に置く。
  */
 export const PLAN_BAND_LOOKS: Readonly<Record<PlanBadgeKind, BandLook>> = {
-  pro: { surface: "bg-podium-gold", text: "text-surface-900" },
+  pro: {
+    surface: "bg-podium-gold",
+    text: "text-surface-900 dark:text-surface-50",
+  },
   vip: {
     surface: "bg-linear-to-r from-violet-900 via-purple-700 to-violet-900",
     text: "text-amber-100",
