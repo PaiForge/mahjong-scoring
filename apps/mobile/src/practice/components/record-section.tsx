@@ -15,8 +15,8 @@ import { Chip } from "../../components/chip";
 import { SectionTitle } from "../../components/section-title";
 import { TextLink } from "../../components/text-link";
 import { HighlightPanel } from "../../lessons/components/highlight-panel";
-import { DELTA_TONE_COLORS } from "../../lib/delta-tone-colors";
-import { colors } from "../../lib/theme";
+import { deltaToneColors } from "../../lib/delta-tone-colors";
+import { themed, useColors } from "../../lib/use-theme";
 import { ExpGain } from "./exp-gain";
 
 /**
@@ -49,6 +49,8 @@ export function RecordSection({
   readonly menuType: PracticeMenuType;
   readonly variant: string;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("challenge.record");
   const router = useRouter();
 
@@ -85,7 +87,7 @@ export function RecordSection({
                   styles.diff,
                   {
                     color:
-                      DELTA_TONE_COLORS[
+                      deltaToneColors(colors)[
                         signedDeltaTone(comparison.diffFromLast)
                       ],
                   },
@@ -132,6 +134,7 @@ function RecordRow({
   readonly label: string;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -140,52 +143,54 @@ function RecordRow({
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  title: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rows: {
-    gap: 8,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  label: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-  values: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  value: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  diff: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  failed: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  myRecord: {
-    alignItems: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    title: {
+      flex: 1,
+      minWidth: 0,
+    },
+    rows: {
+      gap: 8,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    label: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+    values: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    value: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    diff: {
+      fontSize: 13,
+      fontWeight: "600",
+    },
+    failed: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    myRecord: {
+      alignItems: "center",
+    },
+  }),
+);

@@ -2,7 +2,8 @@ import { memo, useCallback, type ReactNode } from "react";
 import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 
 import { PressableSurface } from "../../components/pressable-surface";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 interface ChoiceButtonProps {
   readonly index: number;
@@ -31,6 +32,7 @@ export const ChoiceButton = memo(function ChoiceButtonComponent({
   accessibilityLabel,
   children,
 }: ChoiceButtonProps) {
+  const styles = useStyles();
   const handlePress = useCallback(() => onSelect(index), [onSelect, index]);
   return (
     <PressableSurface
@@ -46,16 +48,18 @@ export const ChoiceButton = memo(function ChoiceButtonComponent({
   );
 });
 
-const styles = StyleSheet.create({
-  face: {
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.xl,
-    padding: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: {
-    borderColor: colors.surface400,
-    backgroundColor: colors.surface50,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    face: {
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.xl,
+      padding: 16,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pressed: {
+      borderColor: colors.surface400,
+      backgroundColor: colors.surface50,
+    },
+  }),
+);

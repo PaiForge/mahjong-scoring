@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 問題文（web の `QuestionPrompt` = 中央寄せのグレーの小さな文）
@@ -17,21 +17,24 @@ export function QuestionPrompt({
   readonly children: string;
   readonly replacement?: ReactNode;
 }) {
+  const styles = useStyles();
   if (replacement !== undefined) {
     return <View style={styles.replacement}>{replacement}</View>;
   }
   return <Text style={styles.text}>{children}</Text>;
 }
 
-const styles = StyleSheet.create({
-  text: {
-    minHeight: 20,
-    textAlign: "center",
-    fontSize: 15,
-    fontWeight: "500",
-    color: colors.surface600,
-  },
-  replacement: {
-    minHeight: 20,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      minHeight: 20,
+      textAlign: "center",
+      fontSize: 15,
+      fontWeight: "500",
+      color: colors.surface600,
+    },
+    replacement: {
+      minHeight: 20,
+    },
+  }),
+);

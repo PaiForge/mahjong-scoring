@@ -2,22 +2,26 @@ import type { JudgementVerdict } from "@mahjong-scoring/features/results/result-
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 const MARK_PATHS: Readonly<Record<JudgementVerdict, string>> = {
   correct: "M5 13l4 4L19 7",
   incorrect: "M6 6l12 12M18 6L6 18",
 };
 
-const INLINE_COLOR: Readonly<Record<JudgementVerdict, string>> = {
-  correct: colors.success,
-  incorrect: colors.destructive,
-};
+const useInlineColor = themed(
+  (colors): Readonly<Record<JudgementVerdict, string>> => ({
+    correct: colors.success,
+    incorrect: colors.destructive,
+  }),
+);
 
-const BADGE: Readonly<Record<JudgementVerdict, { bg: string; fg: string }>> = {
-  correct: { bg: colors.successSubtle, fg: colors.successStrong },
-  incorrect: { bg: colors.destructiveSubtle, fg: colors.destructiveStrong },
-};
+const useBadge = themed(
+  (colors): Readonly<Record<JudgementVerdict, { bg: string; fg: string }>> => ({
+    correct: { bg: colors.successSubtle, fg: colors.successStrong },
+    incorrect: { bg: colors.destructiveSubtle, fg: colors.destructiveStrong },
+  }),
+);
 
 /** 丸い枠の内側の余白（`badge` は正誤カウンタ、`compactBadge` は行の中） */
 const BADGE_PADDING = { badge: 8, compactBadge: 3 } as const;
@@ -51,8 +55,9 @@ export function JudgementMark({
   size = 16,
   accessibilityLabel,
 }: JudgementMarkProps) {
-  const color =
-    variant === "inline" ? INLINE_COLOR[verdict] : BADGE[verdict].fg;
+  const inlineColor = useInlineColor();
+  const badge = useBadge();
+  const color = variant === "inline" ? inlineColor[verdict] : badge[verdict].fg;
   const svg = (
     <Svg
       width={size}
@@ -77,7 +82,7 @@ export function JudgementMark({
           : {
               borderRadius: 9999,
               padding: BADGE_PADDING[variant],
-              backgroundColor: BADGE[verdict].bg,
+              backgroundColor: badge[verdict].bg,
             }
       }
     >

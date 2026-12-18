@@ -2,7 +2,7 @@ import { StyleSheet, Text } from "react-native";
 import { useTranslations } from "use-intl";
 import { useHandPresentationNotice } from "@mahjong-scoring/features/board/use-hand-presentation";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 手牌の見せ方を確かめられずに既定の向きで始めた案内
@@ -13,6 +13,7 @@ import { colors } from "../../lib/theme";
  * トーストに流さず画面に残し、確認のボタンや練習のやり直しは持たない。
  */
 export function HandPresentationNotice() {
+  const styles = useStyles();
   const t = useTranslations("common");
   const show = useHandPresentationNotice();
   if (!show) return undefined;
@@ -21,11 +22,13 @@ export function HandPresentationNotice() {
   );
 }
 
-const styles = StyleSheet.create({
-  notice: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    notice: {
+      fontSize: 13,
+      lineHeight: 19,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+  }),
+);

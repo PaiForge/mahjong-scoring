@@ -5,7 +5,7 @@ import { AnswerOutcome } from "@mahjong-scoring/features/results/result-schemas"
 
 import { AccordionCard } from "../../components/accordion-card";
 import { useScrollIntoView } from "../../components/scroll-into-view";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { JudgementMark } from "./judgement-mark";
 import { useRegisterMistakeReveal } from "./mistake-reveal";
 import type { ProblemListAccordionProps } from "@mahjong-scoring/features/results/problem-list-accordion-props";
@@ -30,6 +30,8 @@ export function ProblemListAccordion<T>({
   renderSummary,
   renderDetail,
 }: ProblemListAccordionProps<T, string | undefined>) {
+  const styles = useStyles();
+  const colors = useColors();
   const tResult = useTranslations(`${translationNamespace}.result`);
   const tCommon = useTranslations("common");
   const scrollIntoView = useScrollIntoView();
@@ -144,41 +146,43 @@ export function ProblemListAccordion<T>({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 8,
-  },
-  heading: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface500,
-  },
-  list: {
-    gap: 8,
-  },
-  title: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1,
-  },
-  number: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface900,
-  },
-  summary: {
-    fontSize: 14,
-    color: colors.surface500,
-    flexShrink: 1,
-  },
-  timeUp: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface500,
-  },
-  verdict: {
-    fontSize: 14,
-    fontWeight: "500",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 8,
+    },
+    heading: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface500,
+    },
+    list: {
+      gap: 8,
+    },
+    title: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      flexShrink: 1,
+    },
+    number: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface900,
+    },
+    summary: {
+      fontSize: 14,
+      color: colors.surface500,
+      flexShrink: 1,
+    },
+    timeUp: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface500,
+    },
+    verdict: {
+      fontSize: 14,
+      fontWeight: "500",
+    },
+  }),
+);

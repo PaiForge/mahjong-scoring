@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { JudgementMark } from "./judgement-mark";
 
 interface ScoreCounterProps {
@@ -15,6 +15,7 @@ interface ScoreCounterProps {
  * チャレンジとトレーニングで同じ位置（盤面の下）に同じものを置く。
  */
 export function ScoreCounter({ correct, incorrect }: ScoreCounterProps) {
+  const styles = useStyles();
   const tc = useTranslations("challenge");
   return (
     <View style={styles.row}>
@@ -38,22 +39,24 @@ export function ScoreCounter({ correct, incorrect }: ScoreCounterProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 48,
-  },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  count: {
-    minWidth: 30,
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.surface700,
-    fontVariant: ["tabular-nums"],
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 48,
+    },
+    item: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    count: {
+      minWidth: 30,
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.surface700,
+      fontVariant: ["tabular-nums"],
+    },
+  }),
+);

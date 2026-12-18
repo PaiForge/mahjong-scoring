@@ -23,8 +23,8 @@ import {
   ChevronRightIcon,
   PracticeIcon,
 } from "../../components/icons/icons";
-import { colors } from "../../lib/theme";
-import { linkCard } from "../../lib/link-card-styles";
+import { themed, useColors } from "../../lib/use-theme";
+import { linkCardStyle } from "../../lib/link-card-styles";
 import { PracticeCardVisual } from "./practice-card-visual";
 
 /**
@@ -55,6 +55,8 @@ export function PracticeCard({
   /** チャレンジを 1 回でも終えたか（どのバリアントでも） */
   readonly attempted?: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practice");
   const tRanks = useTranslations("ranks");
   const tAll = useTranslations();
@@ -115,7 +117,9 @@ export function PracticeCard({
         {attempted && (
           <Chip
             tone="success"
-            icon={<CheckIcon size={14} color={chipForeground("success")} />}
+            icon={
+              <CheckIcon size={14} color={chipForeground("success", colors)} />
+            }
           >
             {t("attempted")}
           </Chip>
@@ -129,41 +133,44 @@ export function PracticeCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: linkCard.card,
-  pressed: linkCard.pressed,
-  header: linkCard.header,
-  headerLinks: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  learn: {
-    width: 32,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: colors.panel,
-  },
-  learnPressed: {
-    backgroundColor: colors.surface100,
-  },
-  titleRow: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  title: linkCard.title,
-  footer: linkCard.footer,
-  footerWithMark: {
-    justifyContent: "space-between",
-  },
-  footerEnd: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  detail: linkCard.footerLabel,
+const useStyles = themed((colors) => {
+  const base = linkCardStyle(colors);
+  return StyleSheet.create({
+    card: base.card,
+    pressed: base.pressed,
+    header: base.header,
+    headerLinks: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    learn: {
+      width: 32,
+      height: 32,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 9999,
+      borderWidth: 1,
+      borderColor: colors.panel,
+    },
+    learnPressed: {
+      backgroundColor: colors.surface100,
+    },
+    titleRow: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    title: base.title,
+    footer: base.footer,
+    footerWithMark: {
+      justifyContent: "space-between",
+    },
+    footerEnd: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    detail: base.footerLabel,
+  });
 });
