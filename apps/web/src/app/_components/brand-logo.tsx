@@ -75,7 +75,12 @@ export function BrandLogo({ size }: BrandLogoProps) {
     <span
       className={`${SIZE_CLASS[size]} inline-flex items-center font-bold whitespace-nowrap`}
     >
-      <span className="text-primary-700">{t("brandMahjong")}</span>
+      {/* ダークではロゴの緑を明るい段（primary-400）にする。理由: ヘッダー・フッターの地
+          （bg-card #131c2e）に対して primary-700 は 2.46:1 で読めず、primary-400 は 6.26:1
+          （4.5:1 以上で最も濃い段。primary-500 は 4.13:1 で届かない）。ライトは primary-700 のまま */}
+      <span className="text-primary-700 dark:text-primary-400">
+        {t("brandMahjong")}
+      </span>
       <span className="text-surface-500">{t("brandScoring")}</span>
       <Image
         src="/logo.png"
