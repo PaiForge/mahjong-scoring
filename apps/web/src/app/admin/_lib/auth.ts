@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
 import { getOptionalVerifiedUser } from "../../../lib/auth";
+import { getAccountStanding } from "../../../lib/ban";
 import { getClientIp } from "../../../lib/client-ip";
 import { db, userRoles } from "../../../lib/db";
 
@@ -18,7 +19,8 @@ type AuthResult = AuthSuccess | AuthFailure;
 /**
  * 管理者認証チェック
  *
- * Supabase Auth でユーザー認証を確認し、user_roles テーブルで admin ロールを検証する。
+ * Supabase Auth でユーザー認証を確認し、user_roles テーブルで admin ロールを、
+ * `getAccountStanding` でアカウントが BAN 中・退会処理中でないことを検証する。
  *
  * 認証には `getOptionalVerifiedUser` を使う（`getOptionalUser` ではない）。
  * 管理画面は失効済みセッションを有効期限まで通してはならないため、JWT の
@@ -39,6 +41,14 @@ export async function requireAdmin(): Promise<AuthResult> {
     .limit(1);
 
   if (!userRole || userRole.role !== "admin") {
+    return { error: "unauthorized" };
+  }
+
+  // BAN 中・退会処理中の管理者は通さない。ふだんは認証サーバーが BAN 中の
+  // トークンを断るので、ここは認証サーバーの BAN と DB の印（`profiles.banned_at`・
+  // 退会の要求）が食い違ったときの保険。利用者側の書き込みの入口
+  // （`authenticateAndCheckBan`）と同じ判定を使う
+  if ((await getAccountStanding(user.id)) !== "active") {
     return { error: "unauthorized" };
   }
 
