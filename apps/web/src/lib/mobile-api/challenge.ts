@@ -198,12 +198,16 @@ export async function handleAnswerChallenge(
  *
  * 届かなくてもアプリの画面は止める。届かなかった間もサーバーの時計は進み、
  * 再開時に状態を取り直して合わせる。
+ *
+ * 再開では出題中の問題が差し替わり、問題番号が進む（`resumedChallenge`）。
+ * 応答には載せない — アプリは再開のたびに状態の API を読み直し、番号が
+ * 変わっていれば問題を入れ替える（ストアに出ている版もその作り）。
  */
 export async function handlePauseChallenge(
   request: Request,
   attemptId: string,
 ): Promise<NextResponse> {
-  const auth = await authorizeMobileRequest(request, "readChallenge");
+  const auth = await authorizeMobileRequest(request, "pauseChallenge");
   if (!auth.ok) return auth.response;
   const body = await parseMobileBody(
     request,

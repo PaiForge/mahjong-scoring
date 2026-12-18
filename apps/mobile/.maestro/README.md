@@ -126,6 +126,9 @@ StoreKit の値（取れなければ購入画面で確かめる旨の案内 `mob
   `player_` + 16 進 10 桁が欄に入る。表示名の欄は無く、web のランキングで公開される旨が出る。
   登録はしない（`ivan@` を未設定のまま残す）
 - `challenge-recorded` — `bob@` でログインし雀頭の符計算を 1 回走らせ、結果に記録と EXP
+- `challenge-pause-recorded` — `bob@` のチャレンジを一時停止して覆いのボタンで再開し、最初の 1 回の回答が
+  数えられること（再開でサーバーが問題を差し替える）。正誤表示の途中で止めて再開しても同じ。
+  `before-pause`・`paused`・`resumed`・`answered-after-resume` を撮り、最後に中止する
 - `challenge-quit-recorded` — `bob@` のチャレンジで中止の確認を開いて「続ける」で戻り、答えられること、
   もう一度開いて中止するとトーストが出ること（記録付きだけで起きた、確認が出ず押せなくなる不具合の再現）
 - `mypage-guest` / `mypage-username-missing` — ホームの人型のアイコンからマイページを

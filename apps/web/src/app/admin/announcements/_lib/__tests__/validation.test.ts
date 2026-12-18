@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { type AnnouncementInput, validateAnnouncement } from "../validation";
+import {
+  type AnnouncementInput,
+  parseAnnouncementInput,
+  validateAnnouncement,
+} from "../validation";
 
 function input(overrides: Partial<AnnouncementInput> = {}): AnnouncementInput {
   return {
@@ -42,4 +46,23 @@ describe("validateAnnouncement の公開日時", () => {
       );
     },
   );
+});
+
+describe("parseAnnouncementInput", () => {
+  it("型どおりの入力はそのまま返す", () => {
+    expect(parseAnnouncementInput(input())).toEqual(input());
+    expect(parseAnnouncementInput(input({ publishedAt: null }))).toEqual(
+      input({ publishedAt: null }),
+    );
+  });
+
+  it.each([
+    ["null", null],
+    ["文字列でない slug", { ...input(), slug: ["a"] }],
+    ["オブジェクトの本文", { ...input(), content: { length: 1 } }],
+    ["真偽値でない pinned", { ...input(), pinned: "true" }],
+    ["欠けた項目", { slug: "a" }],
+  ])("型どおりでない入力（%s）は undefined", (_, data) => {
+    expect(parseAnnouncementInput(data)).toBeUndefined();
+  });
 });

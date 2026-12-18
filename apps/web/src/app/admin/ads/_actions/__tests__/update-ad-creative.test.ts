@@ -65,13 +65,18 @@ const INPUT: AdCreativeInput = {
   description: {},
 };
 const BEFORE = {
-  id: "ad-1",
+  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   slot: SLOT,
   href: "https://example.com/old",
   isActive: false,
 };
 const BEFORE_COPY = [
-  { creativeId: "ad-1", locale: "ja", title: "古い題", description: null },
+  {
+    creativeId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    locale: "ja",
+    title: "古い題",
+    description: null,
+  },
 ];
 
 let beforeChain: QueryChainMock;
@@ -107,7 +112,9 @@ describe("updateAdCreative", () => {
   it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
-    expect(await updateAdCreative("ad-1", INPUT)).toEqual({
+    expect(
+      await updateAdCreative("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", INPUT),
+    ).toEqual({
       error: "unauthorized",
     });
     expect(mockSelect).not.toHaveBeenCalled();
@@ -117,16 +124,20 @@ describe("updateAdCreative", () => {
   it("行が無ければ errorNotFound でトランザクションを開かない", async () => {
     mockSelect.mockImplementation(() => createQueryChain([]));
 
-    expect(await updateAdCreative("missing", INPUT)).toEqual({
+    expect(
+      await updateAdCreative("00000000-0000-4000-8000-000000000000", INPUT),
+    ).toEqual({
       error: "errorNotFound",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
   });
 
   it("既存のスロットで保存し、更新前の行と文言を監査ログに残す", async () => {
-    expect(await updateAdCreative("ad-1", INPUT)).toEqual({
+    expect(
+      await updateAdCreative("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", INPUT),
+    ).toEqual({
       success: true,
-      id: "ad-1",
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     });
     expect(beforeChain.for).toHaveBeenCalledWith("update");
     expect(updateChain.set).toHaveBeenCalledWith(
@@ -138,12 +149,18 @@ describe("updateAdCreative", () => {
     );
     expect(tx.delete).toHaveBeenCalledTimes(1);
     expect(insertChain.values).toHaveBeenCalledWith([
-      expect.objectContaining({ creativeId: "ad-1", title: "新しい題" }),
+      expect.objectContaining({
+        creativeId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        title: "新しい題",
+      }),
     ]);
     expect(mockRecordContentAction).toHaveBeenCalledWith(tx, {
       actorId: ADMIN_ACTOR_ID,
       action: "update_ad_creative",
-      target: { type: "ad_creative", key: "ad-1" },
+      target: {
+        type: "ad_creative",
+        key: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      },
       ipAddress: ADMIN_CLIENT_IP,
       metadata: {
         before: {
@@ -163,7 +180,9 @@ describe("updateAdCreative", () => {
   it("トランザクションが失敗したら errorSaveFailed でログを残し、再検証しない", async () => {
     mockTransaction.mockRejectedValue(new Error("connection lost"));
 
-    expect(await updateAdCreative("ad-1", INPUT)).toEqual({
+    expect(
+      await updateAdCreative("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", INPUT),
+    ).toEqual({
       error: "errorSaveFailed",
     });
     expect(console.error).toHaveBeenCalledWith(

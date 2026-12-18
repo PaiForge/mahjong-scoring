@@ -55,7 +55,7 @@ vi.mock("@/lib/users/avatar", () => ({
 
 import { clearProfileAndResolveReportAction } from "../report-actions";
 
-const TARGET_ID = "target-1";
+const TARGET_ID = "22222222-2222-4222-8222-222222222222";
 
 /** 呼ばれた順（Storage と DB のどちらが先か） */
 let order: string[];
@@ -72,7 +72,9 @@ beforeEach(() => {
   };
   setupAdminActor(tx);
   mockSelect.mockReturnValue(
-    createQueryChain([{ id: "report-1", targetUserId: TARGET_ID }]),
+    createQueryChain([
+      { id: "11111111-1111-4111-8111-111111111111", targetUserId: TARGET_ID },
+    ]),
   );
   mockDeleteAvatarObject.mockImplementation(async () => {
     order.push("storage");
@@ -84,7 +86,10 @@ describe("clearProfileAndResolveReportAction", () => {
     setupNotAdmin();
 
     expect(
-      await clearProfileAndResolveReportAction("report-1", "理由"),
+      await clearProfileAndResolveReportAction(
+        "11111111-1111-4111-8111-111111111111",
+        "理由",
+      ),
     ).toEqual({ error: "unauthorized" });
     expect(mockDeleteAvatarObject).not.toHaveBeenCalled();
     expect(mockTransaction).not.toHaveBeenCalled();
@@ -93,15 +98,21 @@ describe("clearProfileAndResolveReportAction", () => {
   it("未対応の通報が無ければ notFound で Storage に触らない", async () => {
     mockSelect.mockReturnValue(createQueryChain([]));
 
-    expect(await clearProfileAndResolveReportAction("missing", "理由")).toEqual(
-      { error: "notFound" },
-    );
+    expect(
+      await clearProfileAndResolveReportAction(
+        "00000000-0000-4000-8000-000000000000",
+        "理由",
+      ),
+    ).toEqual({ error: "notFound" });
     expect(mockDeleteAvatarObject).not.toHaveBeenCalled();
   });
 
   it("通報の対象者の画像を消してから参照を切り、通報を閉じる", async () => {
     expect(
-      await clearProfileAndResolveReportAction("report-1", "理由"),
+      await clearProfileAndResolveReportAction(
+        "11111111-1111-4111-8111-111111111111",
+        "理由",
+      ),
     ).toEqual({ success: true });
     expect(mockDeleteAvatarObject).toHaveBeenCalledWith(TARGET_ID);
     expect(order[0]).toBe("storage");
@@ -113,7 +124,10 @@ describe("clearProfileAndResolveReportAction", () => {
     mockDeleteAvatarObject.mockRejectedValue(new Error("storage remove"));
 
     expect(
-      await clearProfileAndResolveReportAction("report-1", "理由"),
+      await clearProfileAndResolveReportAction(
+        "11111111-1111-4111-8111-111111111111",
+        "理由",
+      ),
     ).toEqual({ error: "failed" });
     expect(mockTransaction).not.toHaveBeenCalled();
     expect(mockRecordModerationAction).not.toHaveBeenCalled();

@@ -113,4 +113,17 @@ describe("updateProfile", () => {
     expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockRevalidateTag).not.toHaveBeenCalled();
   });
+
+  // Server Action は任意の本文で呼べる。引数の型は約束でしかない
+  it.each([
+    ["null", null],
+    ["文字列でない項目", { ...VALID_INPUT, bio: { length: 1 } }],
+    ["欠けた項目", { displayName: "x" }],
+    ["長すぎる項目", { ...VALID_INPUT, bio: "x".repeat(2001) }],
+  ])("型どおりでない入力（%s）は投げずに updateFailed", async (_, input) => {
+    expect(await updateProfile(input as never)).toEqual({
+      error: "updateFailed",
+    });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
 });

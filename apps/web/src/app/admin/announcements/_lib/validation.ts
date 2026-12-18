@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { parseJstDateTimeLocal } from "@mahjong-scoring/features/jst";
 
 import { isSupportedLocale } from "@mahjong-scoring/features/i18n/locales";
@@ -49,6 +50,36 @@ export const ANNOUNCEMENT_LIMITS = {
 } as const;
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+/**
+ * お知らせの入力の形
+ * お知らせ入力スキーマ
+ *
+ * Server Action の引数は外から任意の本文で呼べるので、項目の規則
+ * （{@link validateAnnouncement}）の前に、型どおりの形であることを確かめる。
+ * 文字列でない値は `.length` や正規表現の検査をすり抜けるか、DB で投げる。
+ * 本文の天井は、管理者が書く記事として十分大きい値（text 列に上限は無い）。
+ */
+const announcementInputSchema = z.object({
+  slug: z.string().max(1000),
+  title: z.string().max(1000),
+  content: z.string().max(200_000),
+  locale: z.string().max(20),
+  status: z.string().max(50),
+  publishedAt: z.string().max(100).nullable(),
+  pinned: z.boolean(),
+});
+
+/**
+ * Server Action の引数をお知らせの入力として読む。形が違えば undefined
+ * お知らせ入力の読み取り
+ */
+export function parseAnnouncementInput(
+  data: unknown,
+): AnnouncementInput | undefined {
+  const parsed = announcementInputSchema.safeParse(data);
+  return parsed.success ? parsed.data : undefined;
+}
 
 /**
  * お知らせ入力のバリデーション。

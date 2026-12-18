@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { eq } from "drizzle-orm";
 
 import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
@@ -20,6 +21,7 @@ import {
 import {
   type AnnouncementInput,
   type AnnouncementValidationError,
+  parseAnnouncementInput,
   validateAnnouncement,
 } from "../_lib/validation";
 
@@ -51,7 +53,12 @@ export async function updateAnnouncement(
     return admin;
   }
 
-  const validationError = validateAnnouncement(data);
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(id)) return { error: "errorNotFound" };
+  // 型どおりの形でない要求は、項目の検査にも DB にも渡さない
+  const input = parseAnnouncementInput(data);
+  if (!input) return { error: "errorSaveFailed" };
+  const validationError = validateAnnouncement(input);
   if (validationError) {
     return { error: validationError };
   }
@@ -73,7 +80,7 @@ export async function updateAnnouncement(
       const [after] = await tx
         .update(announcements)
         .set({
-          ...toAnnouncementRow(data, {
+          ...toAnnouncementRow(input, {
             now,
             currentPinnedAt: before.pinnedAt,
           }),
@@ -105,7 +112,7 @@ export async function updateAnnouncement(
     return { error: "errorNotFound" };
   }
 
-  revalidateAnnouncementPaths(data.slug);
+  revalidateAnnouncementPaths(input.slug);
 
   return { success: true, id };
 }

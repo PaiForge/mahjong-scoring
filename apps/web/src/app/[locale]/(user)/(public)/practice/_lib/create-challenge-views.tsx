@@ -4,7 +4,7 @@ import {
   VerifiedChallengeProvider,
   useVerifiedChallenge,
 } from "../_hooks/use-verified-challenge";
-import { type ReactNode, useCallback, useEffect } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect } from "react";
 import { useLocalizedRouter } from "../_hooks/use-localized-router";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
@@ -183,18 +183,22 @@ export function createChallengePlayView<
         reconnect={verified?.reconnect}
         onFinish={handleFinish}
       >
-        {renderBoard(
-          {
-            showFeedback: gameSession.showFeedback,
-            isCountingDown: gameSession.isCountingDown,
-            lastAnswerCorrect: gameSession.lastAnswerCorrect,
-            onAnswer: gameSession.handleAnswer,
-            recordResult,
-            presentQuestion,
-          },
-          props,
-          boardState,
-        )}
+        {/* 再開で問題が差し替わったら盤面を作り直す（入れかけた入力を
+            新しい問題へ持ち越さない）。時計と正誤の数はこの外にある */}
+        <Fragment key={verified?.swapCount ?? 0}>
+          {renderBoard(
+            {
+              showFeedback: gameSession.showFeedback,
+              isCountingDown: gameSession.isCountingDown,
+              lastAnswerCorrect: gameSession.lastAnswerCorrect,
+              onAnswer: gameSession.handleAnswer,
+              recordResult,
+              presentQuestion,
+            },
+            props,
+            boardState,
+          )}
+        </Fragment>
       </ChallengeShell>
     );
   }

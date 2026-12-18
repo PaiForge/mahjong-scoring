@@ -204,6 +204,7 @@ export function ChallengeShell({
               progress={elapsedMs / 1000 / gameSession.timeLimit}
             />
             <Pressable
+              testID="pause-toggle"
               onPress={gameSession.togglePause}
               disabled={gameSession.isCountingDown || gameSession.isFinished}
               accessibilityRole="button"
@@ -252,6 +253,7 @@ export function ChallengeShell({
               ]}
             >
               <Pressable
+                testID="pause-overlay-resume"
                 onPress={gameSession.togglePause}
                 accessibilityRole="button"
                 accessibilityLabel={tc("resume")}

@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import {
+  ANSWER_FEEDBACK_DURATION_MS,
+  maxAnswersWithin,
+} from "@mahjong-scoring/features/challenge/challenge-result-bounds";
 import { practiceMenuByType } from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import type {
@@ -15,7 +19,9 @@ import {
   challengeRemainingMs,
   finishedChallengeTime,
   isChallengeTimeUp,
+  isPlausibleFinish,
   pausedChallenge,
+  resumedChallenge,
   startedChallenge,
 } from "./transitions";
 
@@ -173,6 +179,98 @@ describe("pausedChallenge", () => {
     expect(challengeElapsed(resumed, START + 55_000)).toBe(15_000);
   });
 
+  it("回答の直後に止めても、正誤表示の時間は競技時間に数える", () => {
+    const answered = answeredChallenge(running(), true, next, START + 5000);
+    // 猶予（時計の起点）より前に止める
+    const paused = pausedChallenge(answered, true, START + 5000 + 10);
+    expect(paused.elapsedMs).toBe(
+      5000 + ANSWER_FEEDBACK_DURATION_MS - RESPONSE_GRACE_MS,
+    );
+    // 正誤表示の途中（起点の後）で止めても、数える合計は同じ
+    const midway = pausedChallenge(answered, true, START + 5000 + 400);
+    expect(midway.elapsedMs).toBe(paused.elapsedMs);
+    // 数えた分は再開後に待たせない
+    const resumed = pausedChallenge(paused, false, START + 60_000);
+    expect(canAnswerChallenge(resumed, 1, START + 60_000)).toBe(true);
+    expect(challengeElapsed(resumed, START + 60_000)).toBe(paused.elapsedMs);
+  });
+
+  it("正誤表示が明けた後の停止と、止め直し・再開では足さない", () => {
+    const answered = answeredChallenge(running(), true, next, START + 5000);
+    const later = pausedChallenge(answered, true, START + 7000);
+    expect(later.elapsedMs).toBe(7000 - RESPONSE_GRACE_MS);
+    const paused = pausedChallenge(answered, true, START + 5010);
+    expect(pausedChallenge(paused, true, START + 5020).elapsedMs).toBe(
+      paused.elapsedMs,
+    );
+    expect(pausedChallenge(paused, false, START + 5030).elapsedMs).toBe(
+      paused.elapsedMs,
+    );
+  });
+
+  it("カウントダウン中の停止では何も足さず、回答の受付も早めない", () => {
+    const paused = pausedChallenge(running(), true, T0 + 1000);
+    expect(paused.elapsedMs).toBe(0);
+    const resumed = pausedChallenge(paused, false, T0 + 1500);
+    expect(canAnswerChallenge(resumed, 0, T0 + 2000)).toBe(false);
+  });
+
+  it("回答 → すぐ停止 → 長く待つ → 再開 → 即答を繰り返しても、1 問あたりの正誤表示の時間は減らない", () => {
+    let state = running();
+    let now = START;
+    const answers = 10;
+    for (let i = 0; i < answers; i++) {
+      expect(canAnswerChallenge(state, i, now)).toBe(true);
+      state = answeredChallenge(state, true, next, now);
+      state = pausedChallenge(state, true, now + 1);
+      now += 5 * 60_000;
+      state = pausedChallenge(state, false, now);
+    }
+    expect(challengeElapsed(state, now)).toBe(
+      answers * (ANSWER_FEEDBACK_DURATION_MS - RESPONSE_GRACE_MS),
+    );
+  });
+
+  it("出題直後に停止 → 長く考える → 再開しても、考えた問題には答えられない", () => {
+    const paused = pausedChallenge(running(), true, START + 10);
+    const now = START + 10 + 5 * 60_000;
+    const resumed = resumedChallenge(paused, next, now);
+
+    expect(resumed.question).toBe(next);
+    expect(resumed.sequence).toBe(1);
+    expect(resumed.paused).toBe(false);
+    // 止めていた時間は数えない
+    expect(challengeElapsed(resumed, now)).toBe(10);
+    // 止める前の問題（番号 0）への回答は、いつ送っても受け付けない
+    expect(canAnswerChallenge(resumed, 0, now + 1000)).toBe(false);
+    expect(canAnswerChallenge(resumed, 1, now + 1000)).toBe(true);
+  });
+
+  it("再開の応答が届くまでの猶予の間は時計を進めず、回答も受け付けない", () => {
+    const paused = pausedChallenge(running(), true, START + 1000);
+    const now = START + 60_000;
+    const resumed = resumedChallenge(paused, next, now);
+
+    expect(canAnswerChallenge(resumed, 1, now + RESPONSE_GRACE_MS - 1)).toBe(
+      false,
+    );
+    expect(challengeElapsed(resumed, now + RESPONSE_GRACE_MS)).toBe(1000);
+    expect(challengeElapsed(resumed, now + RESPONSE_GRACE_MS + 500)).toBe(1500);
+  });
+
+  it("再開してすぐ止めるのを繰り返しても、時計は巻き戻らない", () => {
+    let state = pausedChallenge(running(), true, START + 2000);
+    let now = START + 2000;
+    for (let i = 0; i < 20; i++) {
+      now += 10;
+      state = resumedChallenge(state, next, now);
+      now += 10;
+      state = pausedChallenge(state, true, now);
+    }
+    expect(state.sequence).toBe(20);
+    expect(state.elapsedMs).toBe(2000);
+  });
+
   it("時間切れと期限切れの後は動かさない", () => {
     expect(canPauseChallenge(running(), START + LIMIT_MS - 1)).toBe(true);
     expect(canPauseChallenge(running(), START + LIMIT_MS)).toBe(false);
@@ -228,5 +326,42 @@ describe("isChallengeTimeUp / challengeRemainingMs", () => {
     expect(isChallengeTimeUp(running(), START + LIMIT_MS - 1)).toBe(false);
     expect(challengeRemainingMs(running(), START + LIMIT_MS)).toBe(0);
     expect(isChallengeTimeUp(running(), START + LIMIT_MS)).toBe(true);
+  });
+});
+
+describe("isPlausibleFinish", () => {
+  it("制限時間に回答しきれる数までは通す", () => {
+    const most = maxAnswersWithin(rules.timeLimit);
+    expect(
+      isPlausibleFinish(running({ score: most - 1 }), rules.timeLimit),
+    ).toBe(true);
+    expect(
+      isPlausibleFinish(
+        running({ score: most - 1, incorrectAnswers: 1 }),
+        rules.timeLimit,
+      ),
+    ).toBe(true);
+  });
+
+  it("時間内に回答しきれない回答数・ミス上限超えは通さない", () => {
+    const most = maxAnswersWithin(rules.timeLimit);
+    expect(
+      isPlausibleFinish(running({ score: most + 1 }), rules.timeLimit),
+    ).toBe(false);
+    expect(
+      isPlausibleFinish(
+        running({ incorrectAnswers: rules.mistakeLimit + 1 }),
+        rules.timeLimit,
+      ),
+    ).toBe(false);
+  });
+
+  it("昇級試験も同じ上限で見る", () => {
+    const examRules = practiceMenuByType(EXAM);
+    const most = maxAnswersWithin(examRules.timeLimit);
+    expect(isPlausibleFinish(runningExam({ score: PASS_LINE }), 30)).toBe(true);
+    expect(
+      isPlausibleFinish(runningExam({ score: most + 1 }), examRules.timeLimit),
+    ).toBe(false);
   });
 });

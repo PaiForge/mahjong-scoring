@@ -54,7 +54,8 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 ### 管理者ロールと開発用シード
 
 管理画面（`/admin`）は `requireAdmin()`（`src/app/admin/_lib/auth.ts`）で `user_roles` テーブルの
-`role = 'admin'` を検証する。ロールを付与する UI は無い。ローカルでは開発用シードを使う:
+`role = 'admin'` と、アカウントが BAN 中・退会処理中でないこと（`getAccountStanding`）を検証する。
+ロールを付与する UI は無い。ローカルでは開発用シードを使う:
 
 ```bash
 pnpm --filter web db:seed:dev

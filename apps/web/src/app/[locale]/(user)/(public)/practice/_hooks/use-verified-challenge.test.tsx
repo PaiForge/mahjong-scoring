@@ -60,6 +60,9 @@ function Board() {
       <button onClick={() => handleSelect(1)}>answer</button>
       <button onClick={() => handleSelect(0)}>answer-other</button>
       <button onClick={challenge?.advance}>next</button>
+      <button onClick={() => void challenge?.pause(false)}>resume</button>
+      <p data-testid="question-id">{question?.id}</p>
+      <p data-testid="swaps">{challenge?.swapCount}</p>
       <button onClick={() => challenge?.expire(mocks.expired)}>expire</button>
       <p data-testid="reconnect">{challenge?.reconnect?.message ?? ""}</p>
       <button onClick={() => challenge?.reconnect?.onPress()}>reconnect</button>
@@ -105,6 +108,45 @@ describe("server-graded challenge UI", () => {
     expect(screen.getByTestId("answer").textContent).toBe("2");
     fireEvent.click(screen.getByText("next"));
     expect(screen.getByTestId("answer").textContent).toBe("20");
+  });
+  it("再開でサーバーが差し替えた問題を出し、次の回答はその番号で送る", async () => {
+    mocks.pause.mockResolvedValue({
+      question: { ...hidden, id: "question-swapped" },
+      sequence: 1,
+    });
+    mount();
+    await screen.findByText("20");
+    fireEvent.click(screen.getByText("resume"));
+    await waitFor(() =>
+      expect(screen.getByTestId("question-id").textContent).toBe(
+        "question-swapped",
+      ),
+    );
+    expect(screen.getByTestId("swaps").textContent).toBe("1");
+    fireEvent.click(screen.getByText("answer"));
+    await waitFor(() =>
+      expect(mocks.answer).toHaveBeenCalledWith("attempt-1", 1, 2),
+    );
+  });
+  it("正誤表示の途中の再開では、次に出す問題を差し替えた問題に持ち替える", async () => {
+    mocks.pause.mockResolvedValue({
+      question: { ...hidden, id: "question-swapped" },
+      sequence: 2,
+    });
+    mount();
+    await screen.findByText("20");
+    fireEvent.click(screen.getByText("answer"));
+    await waitFor(() => expect(mocks.onAnswer).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("resume"));
+    await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
+    // 表示中は採点した問題のまま
+    expect(screen.getByTestId("answer").textContent).toBe("2");
+    expect(screen.getByTestId("swaps").textContent).toBe("0");
+    await act(async () => {});
+    fireEvent.click(screen.getByText("next"));
+    expect(screen.getByTestId("question-id").textContent).toBe(
+      "question-swapped",
+    );
   });
   it("通信待ち・回答済みの連打を二重送信しない", async () => {
     let resolve: (value: unknown) => void = () => {};

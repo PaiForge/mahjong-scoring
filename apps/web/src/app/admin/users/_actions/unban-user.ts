@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "../../_lib/uuid";
 import { eq, sql } from "drizzle-orm";
 
 import type { ActionResult } from "../../../../lib/action-types";
@@ -34,6 +35,8 @@ export async function unbanUser(
     return admin;
   }
   const { actorId, ipAddress } = admin;
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(targetUserId)) return { error: "unbanFailed" };
 
   const adminClient = createAdminClient();
 

@@ -74,7 +74,9 @@ describe("unbanUser", () => {
   it("管理者でなければ unauthorized で Auth にも DB にも触らない", async () => {
     setupNotAdmin();
 
-    expect(await unbanUser("u1")).toEqual({ error: "unauthorized" });
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      error: "unauthorized",
+    });
     expect(mockUpdateUserById).not.toHaveBeenCalled();
     expect(mockTransaction).not.toHaveBeenCalled();
   });
@@ -82,18 +84,25 @@ describe("unbanUser", () => {
   it("Auth の解除が失敗したら unbanFailed で DB に触らない", async () => {
     mockUpdateUserById.mockResolvedValue({ error: { message: "boom" } });
 
-    expect(await unbanUser("u1")).toEqual({ error: "unbanFailed" });
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      error: "unbanFailed",
+    });
     expect(mockTransaction).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
   it("Auth の BAN を解いてから、bannedAt を消し監査ログを同じトランザクションで書く", async () => {
-    expect(await unbanUser("u1")).toEqual({ success: true });
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      success: true,
+    });
 
     expect(mockUpdateUserById).toHaveBeenCalledTimes(1);
-    expect(mockUpdateUserById).toHaveBeenCalledWith("u1", {
-      ban_duration: "none",
-    });
+    expect(mockUpdateUserById).toHaveBeenCalledWith(
+      "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      {
+        ban_duration: "none",
+      },
+    );
     expect(mockUpdateUserById.mock.invocationCallOrder[0]).toBeLessThan(
       mockTransaction.mock.invocationCallOrder[0] ?? 0,
     );
@@ -101,7 +110,7 @@ describe("unbanUser", () => {
     expect(mockRecordModerationAction).toHaveBeenCalledWith(updateTx.tx, {
       actorId: "admin-1",
       action: "unban",
-      targetId: "u1",
+      targetId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
       ipAddress: "203.0.113.1",
     });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/admin/users", "layout");
@@ -112,26 +121,44 @@ describe("unbanUser", () => {
   it("仮登録（プロフィール無し）の BAN も解除できる — Auth にしか残っていない BAN を解く経路", async () => {
     mockSelectLimit.mockResolvedValue([]);
 
-    expect(await unbanUser("provisional-1")).toEqual({ success: true });
-    expect(mockUpdateUserById).toHaveBeenCalledWith("provisional-1", {
-      ban_duration: "none",
+    expect(await unbanUser("44444444-4444-4444-8444-444444444444")).toEqual({
+      success: true,
     });
+    expect(mockUpdateUserById).toHaveBeenCalledWith(
+      "44444444-4444-4444-8444-444444444444",
+      {
+        ban_duration: "none",
+      },
+    );
     expect(mockRecordModerationAction).toHaveBeenCalledWith(
       updateTx.tx,
-      expect.objectContaining({ action: "unban", targetId: "provisional-1" }),
+      expect.objectContaining({
+        action: "unban",
+        targetId: "44444444-4444-4444-8444-444444444444",
+      }),
     );
   });
 
   it("DB が失敗したら Auth を再 BAN し、退避した bannedAt を戻して unbanFailed", async () => {
     mockTransaction.mockRejectedValue(new Error("db down"));
 
-    expect(await unbanUser("u1")).toEqual({ error: "unbanFailed" });
-    expect(mockUpdateUserById).toHaveBeenNthCalledWith(1, "u1", {
-      ban_duration: "none",
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      error: "unbanFailed",
     });
-    expect(mockUpdateUserById).toHaveBeenNthCalledWith(2, "u1", {
-      ban_duration: "876000h",
-    });
+    expect(mockUpdateUserById).toHaveBeenNthCalledWith(
+      1,
+      "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      {
+        ban_duration: "none",
+      },
+    );
+    expect(mockUpdateUserById).toHaveBeenNthCalledWith(
+      2,
+      "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      {
+        ban_duration: "876000h",
+      },
+    );
     expect(mockDbUpdateSet).toHaveBeenCalledWith({ bannedAt });
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
@@ -140,10 +167,16 @@ describe("unbanUser", () => {
     mockSelectLimit.mockResolvedValue([]);
     mockTransaction.mockRejectedValue(new Error("db down"));
 
-    expect(await unbanUser("provisional-1")).toEqual({ error: "unbanFailed" });
-    expect(mockUpdateUserById).toHaveBeenNthCalledWith(2, "provisional-1", {
-      ban_duration: "876000h",
+    expect(await unbanUser("44444444-4444-4444-8444-444444444444")).toEqual({
+      error: "unbanFailed",
     });
+    expect(mockUpdateUserById).toHaveBeenNthCalledWith(
+      2,
+      "44444444-4444-4444-8444-444444444444",
+      {
+        ban_duration: "876000h",
+      },
+    );
     expect(mockDbUpdateSet).not.toHaveBeenCalled();
   });
 
@@ -153,9 +186,13 @@ describe("unbanUser", () => {
       .mockResolvedValueOnce({ error: null })
       .mockResolvedValueOnce({ error: { message: "auth down" } });
 
-    expect(await unbanUser("u1")).toEqual({ error: "unbanFailed" });
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      error: "unbanFailed",
+    });
     expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("Auth and DB disagree for u1"),
+      expect.stringContaining(
+        "Auth and DB disagree for ffffffff-ffff-4fff-8fff-ffffffffffff",
+      ),
       expect.anything(),
     );
   });
@@ -164,9 +201,13 @@ describe("unbanUser", () => {
     mockTransaction.mockRejectedValue(new Error("db down"));
     mockDbUpdateWhere.mockRejectedValue(new Error("still down"));
 
-    expect(await unbanUser("u1")).toEqual({ error: "unbanFailed" });
+    expect(await unbanUser("ffffffff-ffff-4fff-8fff-ffffffffffff")).toEqual({
+      error: "unbanFailed",
+    });
     expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("failed to restore bannedAt for u1"),
+      expect.stringContaining(
+        "failed to restore bannedAt for ffffffff-ffff-4fff-8fff-ffffffffffff",
+      ),
       expect.anything(),
     );
   });

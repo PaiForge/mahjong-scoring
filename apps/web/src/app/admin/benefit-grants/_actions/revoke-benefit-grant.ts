@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "../../_lib/uuid";
 import type { ActionResult } from "@/lib/action-types";
 import { db, type BenefitGrant } from "@/lib/db";
 import { revokeBenefitGrant } from "@/lib/entitlements/benefit-grants";
@@ -46,6 +47,8 @@ export async function revokeBenefitGrantAction(
   if (trimmedReason === undefined) {
     return { error: "invalidReason" };
   }
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(grantId)) return { error: "notFound" };
 
   let revoked: BenefitGrant | undefined;
   try {

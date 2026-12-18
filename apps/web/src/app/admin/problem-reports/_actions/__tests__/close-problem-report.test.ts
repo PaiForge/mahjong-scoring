@@ -27,10 +27,7 @@ const PROBLEM_ID = "22222222-2222-4222-8222-222222222222";
 /** 報告の読み出し・一括更新・監査ログの書き込みを受けるトランザクション */
 function stubTransaction(found: readonly { problemId: string }[]) {
   const select = createQueryChain(found);
-  const update = createQueryChain([
-    { id: REPORT_ID },
-    { id: "33333333-3333-4333-8333-333333333333" },
-  ]);
+  const update = createQueryChain([{ id: REPORT_ID }, { id: "admin-1" }]);
   const insert = createQueryChain([]);
   const tx = {
     select: select.select,
@@ -110,7 +107,7 @@ describe("closeProblemReportAction", () => {
         ipAddress: "127.0.0.1",
         metadata: {
           reportId: REPORT_ID,
-          reportIds: [REPORT_ID, "33333333-3333-4333-8333-333333333333"],
+          reportIds: [REPORT_ID, "admin-1"],
           status,
           note: "採点を直した",
         },

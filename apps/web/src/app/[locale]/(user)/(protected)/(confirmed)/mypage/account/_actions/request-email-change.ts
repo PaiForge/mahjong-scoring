@@ -31,7 +31,7 @@ export type RequestEmailChangeError =
   | "relayAddress"
   | "sendFailed";
 
-const newEmailSchema = z.email().max(254);
+const newEmailSchema = z.string().trim().pipe(z.email().max(254));
 
 /**
  * メールアドレスの変更を始める Server Action
@@ -50,7 +50,7 @@ export async function requestEmailChange(
   if ("error" in guard) return guard;
   const { user } = guard;
 
-  const parsed = newEmailSchema.safeParse(newEmail.trim());
+  const parsed = newEmailSchema.safeParse(newEmail);
   if (!parsed.success) return { error: "invalidEmail" };
   const email = parsed.data.toLowerCase();
   if (email === user.email?.toLowerCase()) return { error: "sameEmail" };

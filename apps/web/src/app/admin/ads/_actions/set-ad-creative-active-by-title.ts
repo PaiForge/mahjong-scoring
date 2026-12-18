@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { and, inArray } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -19,6 +20,9 @@ import {
 
 import { creativeIdsWithTitle } from "../_lib/creatives-by-title";
 import { revalidateAdCreatives } from "../_lib/revalidate";
+
+/** タイトルの形（空でない文字列。タイトルの上限より十分大きい天井） */
+const adTitleSchema = z.string().min(1).max(1000);
 
 /**
  * タイトルが `title` の広告の掲載 / 停止を切り替える
@@ -40,7 +44,11 @@ export async function setAdCreativeActiveByTitle(
 > {
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
-  if (title === "") return { error: "errorNotFound" };
+  // 文字列でないタイトルは SQL の比較に渡さない（空と同じく、該当なし）
+  if (!adTitleSchema.safeParse(title).success)
+    return { error: "errorNotFound" };
+  if (!z.boolean().safeParse(isActive).success)
+    return { error: "errorSaveFailed" };
   if (platform !== undefined && !isAdPlatform(platform)) {
     return { error: "errorNotFound" };
   }

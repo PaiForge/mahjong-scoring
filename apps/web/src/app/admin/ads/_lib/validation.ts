@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { parseTehai } from "@mahjong-scoring/core";
 
 import {
@@ -9,6 +10,43 @@ import type { StoredCopy } from "@/lib/ads/copy";
 import { isAdSlot, kindForSlot, type AdSlot } from "@/lib/ads/registry";
 
 /** 管理フォームから受け取る広告の入力値 */
+/** 言語ごとの文（言語コード → 文）。言語の数と 1 つの文の長さに天井を置く */
+const copyInputSchema = z.record(z.string().max(20), z.string().max(10_000));
+
+/**
+ * 広告の入力の形
+ * 広告入力スキーマ
+ *
+ * Server Action の引数は外から任意の本文で呼べるので、項目の規則
+ * （{@link validateAdCreative}）の前に、型どおりの形であることを確かめる。
+ * 文字列でない値（`title[locale]` に入れたオブジェクト等）は `.trim()` で投げる。
+ * 長さの天井は項目の上限（{@link AD_CREATIVE_LIMITS}）より十分大きい値で、
+ * 上限そのものの検査と誤りの文言は `validateAdCreative` に任せる。
+ */
+const adCreativeInputSchema = z.object({
+  slot: z.string().max(100),
+  asin: z.string().max(10_000),
+  href: z.string().max(10_000),
+  isActive: z.boolean(),
+  icon: z.string().max(1000),
+  imageUrl: z.string().max(10_000),
+  imageAlt: z.string().max(10_000),
+  hand: z.string().max(1000),
+  title: copyInputSchema,
+  description: copyInputSchema,
+});
+
+/**
+ * Server Action の引数を広告の入力として読む。形が違えば undefined
+ * 広告入力の読み取り
+ */
+export function parseAdCreativeInput(
+  data: unknown,
+): AdCreativeInput | undefined {
+  const parsed = adCreativeInputSchema.safeParse(data);
+  return parsed.success ? parsed.data : undefined;
+}
+
 export interface AdCreativeInput {
   readonly slot: string;
   /**

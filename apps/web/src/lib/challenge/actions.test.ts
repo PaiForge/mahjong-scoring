@@ -8,12 +8,17 @@ import {
   setupAuthorized,
 } from "@/test/auth-mocks";
 
-const { mockBeginAttempt, mockAnswerAttempt, mockRevealExpiredAttempt } =
-  vi.hoisted(() => ({
-    mockBeginAttempt: vi.fn(),
-    mockAnswerAttempt: vi.fn(),
-    mockRevealExpiredAttempt: vi.fn(),
-  }));
+const {
+  mockBeginAttempt,
+  mockAnswerAttempt,
+  mockPauseAttempt,
+  mockRevealExpiredAttempt,
+} = vi.hoisted(() => ({
+  mockBeginAttempt: vi.fn(),
+  mockAnswerAttempt: vi.fn(),
+  mockPauseAttempt: vi.fn(),
+  mockRevealExpiredAttempt: vi.fn(),
+}));
 
 vi.mock("../rate-limit-ip", async () => await import("@/test/auth-mocks"));
 vi.mock("../auth", async () => await import("@/test/auth-mocks"));
@@ -21,13 +26,14 @@ vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 vi.mock("./attempts", () => ({
   beginAttempt: mockBeginAttempt,
   answerAttempt: mockAnswerAttempt,
-  pauseAttempt: vi.fn(),
+  pauseAttempt: mockPauseAttempt,
   revealExpiredAttempt: mockRevealExpiredAttempt,
 }));
 
 import {
   answerChallenge,
   beginChallenge,
+  pauseChallenge,
   revealExpiredChallenge,
 } from "./actions";
 
@@ -220,5 +226,55 @@ describe("revealExpiredChallenge", () => {
     expect(await revealExpiredChallenge("attempt-1")).toEqual({
       error: "unexpectedError",
     });
+  });
+});
+
+describe("pauseChallenge", () => {
+  it("アカウント単位の枠を数えてから一時停止を記録する", async () => {
+    mockPauseAttempt.mockResolvedValue({ paused: true });
+
+    expect(await pauseChallenge("attempt-1", true)).toBe(true);
+    expect(mockEnforceUserRateLimit).toHaveBeenCalledWith(
+      AUTHENTICATED_USER.id,
+      "pauseChallenge",
+    );
+    expect(mockPauseAttempt).toHaveBeenCalledWith(
+      AUTHENTICATED_USER.id,
+      "attempt-1",
+      true,
+    );
+  });
+
+  it("再開では差し替えた問題と番号を返す", async () => {
+    mockPauseAttempt.mockResolvedValue({
+      paused: false,
+      sequence: 4,
+      question: { id: "q-new" },
+    });
+
+    expect(await pauseChallenge("attempt-1", false)).toEqual({
+      sequence: 4,
+      question: { id: "q-new" },
+    });
+  });
+
+  it("挑戦が受け付けなければ false", async () => {
+    mockPauseAttempt.mockResolvedValue(undefined);
+
+    expect(await pauseChallenge("attempt-1", false)).toBe(false);
+  });
+
+  it("枠を超えたら false で、行には触れない", async () => {
+    mockEnforceUserRateLimit.mockReturnValue({ error: "rateLimited" });
+
+    expect(await pauseChallenge("attempt-1", true)).toBe(false);
+    expect(mockPauseAttempt).not.toHaveBeenCalled();
+  });
+
+  it("未認証なら false", async () => {
+    mockAuthenticateAndCheckBan.mockResolvedValue({ error: "unauthorized" });
+
+    expect(await pauseChallenge("attempt-1", true)).toBe(false);
+    expect(mockPauseAttempt).not.toHaveBeenCalled();
   });
 });

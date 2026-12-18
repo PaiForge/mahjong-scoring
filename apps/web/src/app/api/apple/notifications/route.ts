@@ -11,8 +11,22 @@ import {
   notificationTransactionId,
 } from "@/lib/billing/apple/notifications";
 import { logExternalError } from "@/lib/log-error";
+import { readJsonBody } from "@/lib/request-body";
 
 const bodySchema = z.object({ signedPayload: z.string().min(1) });
+
+/**
+ * 受け付ける本文の上限
+ *
+ * この受け口は認証が署名だけで、誰でも POST できる。上限が無いと、届いた本文を
+ * 全部読んでから JWS の解析と証明書チェーンの検証に掛けることになる。
+ *
+ * Apple の通知は、外側の JWS の中に取引と更新情報の JWS が入れ子で入り、
+ * それぞれが証明書チェーン（x5c。3 枚で数 KB）を持つ。入れ子の分は base64 が
+ * 二重に掛かるが、それでも 1 通は 10〜20KB 程度に収まる。256KB はその 10 倍
+ * 以上で、正規の通知を弾かない。超えた本文は、本文が無いのと同じ 400。
+ */
+const NOTIFICATION_BODY_MAX_BYTES = 256 * 1024;
 
 /**
  * App Store Server Notifications（V2）の受け口
@@ -30,7 +44,8 @@ const bodySchema = z.object({ signedPayload: z.string().min(1) });
  *
  * @design 応答コード（Stripe の受け口と同じ方針）
  *
- * - 400: 本文が無い・署名が通らない。送り直されても直らない
+ * - 400: 本文が無い・上限（`NOTIFICATION_BODY_MAX_BYTES`）を超える・署名が
+ *   通らない。送り直されても直らない
  * - 500: 検証器が無い（設定の不備）・Apple に届かず検証できない・DB 障害。
  *   Apple が再送する（間隔を空けて最長 3 日ほど）。設定の不備も 500 にするのは、
  *   再送させている間に気付いて直せば通知を失わないため
@@ -38,7 +53,7 @@ const bodySchema = z.object({ signedPayload: z.string().min(1) });
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = bodySchema.safeParse(
-    await request.json().catch(() => undefined),
+    await readJsonBody(request, NOTIFICATION_BODY_MAX_BYTES),
   );
   if (!body.success) {
     return NextResponse.json({ error: "invalidRequest" }, { status: 400 });

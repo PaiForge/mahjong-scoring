@@ -20,6 +20,7 @@ import { revalidateAdCreatives } from "../_lib/revalidate";
 import {
   type AdCreativeInput,
   type AdCreativeValidationError,
+  parseAdCreativeInput,
   validateAdCreative,
 } from "../_lib/validation";
 
@@ -41,7 +42,10 @@ export async function createAdCreative(
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
-  const validated = validateAdCreative(data, adImageUrlPrefix());
+  // 型どおりの形でない要求は、項目の検査にも DB にも渡さない
+  const input = parseAdCreativeInput(data);
+  if (!input) return { error: "errorSaveFailed" };
+  const validated = validateAdCreative(input, adImageUrlPrefix());
   if (!validated.ok) return { error: validated.error };
   const { value } = validated;
   if (!isAdSlot(value.slot)) return { error: "errorSlotInvalid" };

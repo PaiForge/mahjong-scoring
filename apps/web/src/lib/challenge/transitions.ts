@@ -1,5 +1,12 @@
-import { ANSWER_FEEDBACK_DURATION_MS } from "@mahjong-scoring/features/challenge/challenge-result-bounds";
-import { practiceMenuByType } from "@mahjong-scoring/features/practice-menu-types";
+import {
+  ANSWER_FEEDBACK_DURATION_MS,
+  isPlausibleChallengeResult,
+  isPlausibleExamScore,
+} from "@mahjong-scoring/features/challenge/challenge-result-bounds";
+import {
+  isExamMenuType,
+  practiceMenuByType,
+} from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import type {
   ChallengeQuestion,
@@ -153,17 +160,74 @@ export function canPauseChallenge(state: ChallengeState, now: number): boolean {
   return !isChallengeStale(state, now) && !isChallengeTimeUp(state, now);
 }
 
-/** 一時停止・再開した状態。それまでの経過を畳み込み、時計の起点を今にする。 */
+/**
+ * 一時停止・再開した状態。それまでの経過を畳み込み、時計の起点を今にする。
+ * 挑戦の再開は、問題も差し替える {@link resumedChallenge} を通す。
+ *
+ * 止めるときは、正誤表示の残り（`answerAfter` まで）を先に競技時間へ数える。
+ * 回答の直後は時計の起点が猶予（{@link RESPONSE_GRACE_MS}）の先にあり、
+ * 止めなければ次の回答までに必ず数えられる `ANSWER_FEEDBACK_DURATION_MS` が、
+ * その間に止めると数えられずに済んでしまうため（回答 → すぐ停止 → 再開 →
+ * 即答を繰り返すと、1 問あたりの競技時間がほぼ 0 になる）。数えた分は
+ * 再開後に待たせない（`answerAfter` を今にする）。開始のカウントダウン中は
+ * 起点と `answerAfter` が同じ時刻なので、数える残りは無い。
+ */
 export function pausedChallenge(
   state: ChallengeState,
   paused: boolean,
   now: number,
 ): ChallengeState {
+  const elapsedMs = challengeElapsed(state, now);
+  const feedbackLeft =
+    paused && !state.paused
+      ? Math.max(0, state.answerAfter - Math.max(now, state.resumedAt))
+      : 0;
   return {
     ...state,
     paused,
-    elapsedMs: challengeElapsed(state, now),
+    elapsedMs: elapsedMs + feedbackLeft,
     resumedAt: now,
+    ...(feedbackLeft > 0 && { answerAfter: now }),
+  };
+}
+
+/**
+ * 再開した状態。出題中の問題を `next` へ差し替え、問題番号を進める
+ * 再開時の差し替え
+ *
+ * 守る性質は「停止している間に考えた時間が、成績の得にならない」。停止中は
+ * 時計が止まるので、同じ問題のまま再開すると、止めている間にいくらでも考えて
+ * から答えられる（問題は開始・回答の応答で端末に渡っているので、画面を覆っても
+ * 改造した端末からは読める）。再開のたびに別の問題にすれば、止めている間に
+ * 考えた答えは使い道が無い。
+ *
+ * 問題番号（`sequence`）を進めるのは、古い問題への回答を番号の不一致で断るため
+ * と、ストアに出ている版のアプリに差し替えを伝えるため — アプリは再開のたびに
+ * 状態を読み直し、番号が変わっていれば問題を入れ替える（`mobile@1.0.0` から
+ * その作り）。番号は「何問目か」ではなくなるので、回答した数は `score` と
+ * `incorrectAnswers` から数える。
+ *
+ * 時計の起点は回答のときと同じ猶予（{@link RESPONSE_GRACE_MS}）の先に置く。
+ * 新しい問題は再開の応答で初めて端末に届くので、届くまでの片道を数えない。
+ *
+ * 採らなかった形（2026-12）: 停止の回数と合計時間に上限を付け、昇級試験では
+ * 停止させない。上限の中では考える時間が残り、アプリは裏に回ると自動で止める
+ * ので、停止させないと電話が来ただけで時計が進む。
+ *
+ * 残る余地: 再開してすぐ止めるのを繰り返すと、問題を引き直せる。引いた問題を
+ * 見ている時間は数えられ、回数は一時停止の枠（`IP_RATE_LIMITS.pauseChallenge`）
+ * で止まる。
+ */
+export function resumedChallenge(
+  state: ChallengeState,
+  next: ChallengeQuestion,
+  now: number,
+): ChallengeState {
+  return {
+    ...pausedChallenge(state, false, now),
+    question: next,
+    sequence: state.sequence + 1,
+    resumedAt: now + RESPONSE_GRACE_MS,
   };
 }
 
@@ -189,6 +253,29 @@ export function finishedChallengeTime(
   )
     return undefined;
   return Math.min(rules.timeLimit, Math.round(elapsed / 1000));
+}
+
+/**
+ * 確定しようとしている成績が、ルール上あり得る値か
+ * 確定前の歯止め
+ *
+ * 点数も時間もサーバーが数えた値なので、遷移の規則が正しければ必ず通る。
+ * 規則に穴があったとき（時計を止めたまま回答を重ねられる等）に、どう解いても
+ * 出ない成績がランキングと段級位へ入るのを確定の直前で止める最後の網。
+ * 範囲の中の水増しは見分けられない。
+ *
+ * @param timeTaken - 記録する所要時間（秒。{@link finishedChallengeTime}）
+ */
+export function isPlausibleFinish(
+  state: ChallengeState,
+  timeTaken: number,
+): boolean {
+  const rules = practiceMenuByType(state.menuType);
+  const { score, incorrectAnswers } = state;
+  return (
+    isPlausibleChallengeResult(rules, { score, incorrectAnswers, timeTaken }) &&
+    (!isExamMenuType(state.menuType) || isPlausibleExamScore(rules, score))
+  );
 }
 
 /** 残り時間（ミリ秒）。0 以下なら時間切れ。 */

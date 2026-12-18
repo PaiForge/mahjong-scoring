@@ -3,7 +3,33 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/**
+ * 全ページに付ける Content-Security-Policy
+ *
+ * 描画に影響しない 3 つの指令だけを置く。
+ *
+ * - `frame-ancestors 'none'` — 他サイトの枠に入れさせない（`X-Frame-Options:
+ *   DENY` と同じ意味。CSP を解釈するブラウザはこちらを優先する）
+ * - `base-uri 'self'` — 差し込まれた `<base>` で相対 URL の向き先を変えさせない
+ * - `object-src 'none'` — `<object>` / `<embed>` は使っていない
+ *
+ * @design スクリプトを絞る指令（`script-src` 等）は入れない
+ *
+ * インラインスクリプトを許さない CSP は nonce が要り、nonce は要求ごとに変わる
+ * ので全ページが動的レンダリングになる。トップの LP を静的に保つ設計と両立
+ * しないため採らない。`form-action` も入れていない — Stripe Checkout と OAuth へは
+ * Server Action の後のリダイレクトで遷移しており、ブラウザによってはフォーム
+ * 送信後のリダイレクト先にも `form-action` を当てる。入れるなら、その 2 つの
+ * 遷移を主要なブラウザで確かめてからにする。
+ */
+const contentSecurityPolicy = [
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

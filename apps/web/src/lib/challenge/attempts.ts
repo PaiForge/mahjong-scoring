@@ -6,6 +6,7 @@ import { getUserRankSlugs } from "../db/rank-queries";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { gradeExamRun } from "../db/rank-evaluation";
 import { saveChallengeResult } from "../db/save-challenge-result";
+import { logExternalError } from "../log-error";
 import { lockAccountForWrite } from "../users/account-write-lock";
 import type {
   ChallengeOutcome,
@@ -21,12 +22,17 @@ import {
   resumableEntry,
   withUpgradedVariant,
 } from "./attempt-views";
-import { generateChallengeQuestion } from "./questions";
+import {
+  askedChallengeQuestions,
+  generateChallengeQuestion,
+} from "./questions";
 import {
   canPauseChallenge,
   challengeRemainingMs,
   finishedChallengeTime,
+  isPlausibleFinish,
   pausedChallenge,
+  resumedChallenge,
   startedChallenge,
 } from "./transitions";
 /** 本人の挑戦行を更新用にロックして読む。他人の id では見つからない扱いになる。 */
@@ -192,7 +198,26 @@ export async function answerAttempt(
 }
 
 /**
- * 一時停止・再開もサーバー時計に記録する。
+ * 一時停止・再開を受け付けた結果
+ * 一時停止の結果
+ *
+ * 再開のときは、差し替えた今の問題（正解を伏せたもの）と問題番号を添える。
+ * 画面は手元の問題を捨ててこれを出す。
+ */
+export type PauseAttemptResult =
+  | { readonly paused: true }
+  | ({ readonly paused: false } & Pick<
+      ReturnType<typeof attemptEntry>,
+      "sequence" | "question"
+    >);
+
+/**
+ * 一時停止・再開もサーバー時計に記録する。受け付けなければ undefined
+ *
+ * 再開では出題中の問題を新しい問題へ差し替える（理由は `resumedChallenge`）。
+ * 既に動いている挑戦への再開（応答が失われた再送）は、差し替え直さずに今の
+ * 問題を返す。次の問題を作れなかったら再開させない（止まったまま。もう一度
+ * 押せば作り直す）— 同じ問題のまま再開させると、止めて考える穴が戻る。
  *
  * @param clock - 時計。行を読んだ（ロックした）後に読むので、時刻ではなく
  *   関数で受ける。テストが制限時間の境界を指定するために差し替える
@@ -202,20 +227,53 @@ export async function pauseAttempt(
   id: unknown,
   paused: unknown,
   clock: () => number = Date.now,
-): Promise<boolean> {
-  if (!isAttemptId(id) || typeof paused !== "boolean") return false;
+): Promise<PauseAttemptResult | undefined> {
+  if (!isAttemptId(id) || typeof paused !== "boolean") return undefined;
   return db.transaction(async (tx) => {
     const row = await lockOwnAttempt(tx, userId, id);
     const now = clock();
     if (!row || row.consumed || !canPauseChallenge(row.state, now))
-      return false;
-    if (row.state.paused === paused) return true;
+      return undefined;
+    const resumedEntry = (state: ChallengeState) => {
+      const { sequence, question } = attemptEntry(id, state);
+      return { paused: false as const, sequence, question };
+    };
+    if (row.state.paused === paused)
+      return paused ? { paused } : resumedEntry(row.state);
+    const state = paused
+      ? pausedChallenge(row.state, true, now)
+      : swappedOnResume(row.state, now);
+    if (!state) return undefined;
     await tx
       .update(challengeAttempts)
-      .set({ state: pausedChallenge(row.state, paused, now) })
+      .set({ state })
       .where(eq(challengeAttempts.id, id));
-    return true;
+    return paused ? { paused } : resumedEntry(state);
   });
+}
+
+/**
+ * 再開した状態（新しい問題へ差し替え済み）。次の問題を作れなければ undefined
+ *
+ * 差し替えで捨てる問題も出題履歴に積む（同じ問題を続けて出さない出題で、
+ * 止めている間に考えた問題がすぐ戻ってこないように）。
+ */
+function swappedOnResume(
+  state: ChallengeState,
+  now: number,
+): ChallengeState | undefined {
+  const askedQuestions = askedChallengeQuestions(state);
+  const next = generateChallengeQuestion(
+    state.menuType,
+    state.variant,
+    state.settings,
+    askedQuestions,
+  );
+  if (!next) return undefined;
+  return {
+    ...resumedChallenge(state, next, now),
+    ...(askedQuestions && { askedQuestions }),
+  };
 }
 /**
  * 結果を確定する。クライアントの点数・種別・時間は一切受け取らない。
@@ -255,7 +313,13 @@ export async function finishAttempt(
   });
 }
 
-/** 確定した挑戦を記録し、その結果を返す（記録は呼び出し元のトランザクションで行う）。 */
+/**
+ * 確定した挑戦を記録し、その結果を返す（記録は呼び出し元のトランザクションで行う）。
+ *
+ * ルール上あり得ない成績（{@link isPlausibleFinish}）は記録せずに確定する:
+ * 練習は成績を残さず、昇級試験は段級位を付けない。確定はさせるので、同じ挑戦を
+ * 送り直しても記録されない。遷移の規則の穴でしか起きないのでログに残す。
+ */
 async function recordOutcome(
   userId: string,
   state: ChallengeState,
@@ -263,7 +327,16 @@ async function recordOutcome(
   tx: TransactionClient,
   now: number,
 ): Promise<ChallengeOutcome> {
-  if (isExamMenuType(state.menuType))
+  const exam = isExamMenuType(state.menuType);
+  if (!isPlausibleFinish(state, timeTaken)) {
+    logExternalError(
+      "finishAttempt",
+      "あり得ない成績を記録しなかった",
+      `user=${userId} menu=${state.menuType} score=${state.score} incorrect=${state.incorrectAnswers} time=${timeTaken}`,
+    );
+    return exam ? { kind: "graded", grantedRanks: [] } : { kind: "unrecorded" };
+  }
+  if (exam)
     return {
       kind: "graded",
       grantedRanks: await gradeExamRun(
@@ -272,7 +345,9 @@ async function recordOutcome(
         tx,
       ),
     };
-  if (state.sequence === 0) return { kind: "unrecorded" };
+  // 1 問も答えていない挑戦は記録しない。問題番号は再開の差し替えでも進むので、
+  // 答えた数で見る
+  if (state.score + state.incorrectAnswers === 0) return { kind: "unrecorded" };
   const { challengeResultId } = await saveChallengeResult(
     {
       userId,

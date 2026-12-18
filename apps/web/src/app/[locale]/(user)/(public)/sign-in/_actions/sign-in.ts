@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
 import { classifyAuthFailure } from "@/lib/auth-service-failure";
@@ -24,6 +25,12 @@ export type SignInError =
 
 export type SignInResult = ActionResult<SignInError>;
 
+/** 引数の形。長さの天井は認証サーバーへ送る本文を抑えるためだけのもの */
+const credentialsSchema = z.object({
+  email: z.string().max(254),
+  password: z.string().max(1000),
+});
+
 /**
  * メールアドレス/パスワードによるサインイン Server Action。
  * アカウント列挙を防ぐため、認証失敗時は汎用エラーを返す。
@@ -33,6 +40,9 @@ export async function signIn(
   email: string,
   password: string,
 ): Promise<SignInResult> {
+  // 文字列でない値は認証サーバーへ送らず、資格情報の誤りと同じ応答にする
+  if (!credentialsSchema.safeParse({ email, password }).success)
+    return { error: "invalidCredentials" };
   const rateLimited = await enforceIpRateLimit("signIn");
   if (rateLimited) {
     return rateLimited;

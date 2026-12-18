@@ -80,6 +80,11 @@ export interface RecordedChallenge {
    * 合わせ直した時計がそのまま時間切れを起こす。
    */
   readonly pause: (paused: boolean) => void;
+  /**
+   * 出題中の問題がサーバーの問題に入れ替わった回数。盤面を作り直す key に使い、
+   * 前の問題に入れかけた入力（選んだ牌・途中まで埋めた符）を持ち越さない
+   */
+  readonly swapCount: number;
   /** 制限時間に達したとき。サーバーの期限を待ち、出ていた問題を結果に足してから `onExpired` を呼ぶ */
   readonly expire: (onExpired: () => void) => void;
   /** 送っている回答の応答を待つ */
@@ -229,6 +234,7 @@ function RecordedSession({
   const [current, setCurrent] = useState(initial);
   const [grading, setGrading] = useState(false);
   const [clock, setClock] = useState<ClockReading | undefined>(undefined);
+  const [swapCount, setSwapCount] = useState(0);
   const { reconnect, waitForReconnect } = useReconnectPrompt();
   const next = useRef<ServerQuestion | undefined>(undefined);
   const pending = useRef<Promise<void> | undefined>(undefined);
@@ -270,6 +276,12 @@ function RecordedSession({
    *
    * サーバーで終わっている（時間切れ）なら、時計を制限時間まで進める
    * （画面のタイマーが次の刻みで時間切れを出し、`expire` に進む）。
+   *
+   * サーバーは再開のたびに出題中の問題を差し替えて番号を進める（止めている間に
+   * 考えた時間を成績の得にしないため）ので、再開の後は必ず問題が入れ替わる。
+   * 正誤表示の途中（次の問題を預かっている間）は、預かりを持ち替える — 持ち
+   * 替えないと、表示の後に古い問題が出て、最初の回答が番号の不一致で断られる
+   * （`mobile@1.3.0` まではそうなる。断られた後の読み直しで新しい問題になる）。
    */
   const resync = useCallback(async (): Promise<
     MobileChallengeStatus | undefined
@@ -279,8 +291,13 @@ function RecordedSession({
     );
     if ("error" in status) return undefined;
     const { value } = status;
-    if (!next.current && value.sequence !== current.sequence)
-      setCurrent({ question: value.question, sequence: value.sequence });
+    const served = { question: value.question, sequence: value.sequence };
+    if (next.current) {
+      if (next.current.sequence !== value.sequence) next.current = served;
+    } else if (value.sequence !== current.sequence) {
+      setCurrent(served);
+      setSwapCount((count) => count + 1);
+    }
     setClock({
       elapsedMs: value.finished
         ? value.elapsedMs + Math.max(0, value.remainingMs)
@@ -402,6 +419,7 @@ function RecordedSession({
         isGrading: grading || resuming,
         clock,
         pause,
+        swapCount,
         expire,
         settled,
         goalCount,

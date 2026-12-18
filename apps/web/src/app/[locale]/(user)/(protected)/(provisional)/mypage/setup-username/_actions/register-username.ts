@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import type { ActionResult } from "@/lib/action-types";
 import { guardUserAction } from "@/lib/action-guard";
 import type { UserActionGuardErrorCode } from "@/lib/action-guard";
@@ -9,6 +11,15 @@ import type { UsernameRegistrationError } from "@/lib/users/register-username";
 /** ユーザー名登録の失敗理由 */
 export type RegisterUsernameError =
   UserActionGuardErrorCode | UsernameRegistrationError;
+
+/**
+ * ユーザー名と表示名の形。規則（文字種・長さ・禁止語）は `registerUsernameForUser`
+ * が見るので、ここは文字列であることと、検証に掛ける長さの天井だけを見る
+ */
+const argsSchema = z.tuple([
+  z.string().max(200),
+  z.string().max(200).nullish(),
+]);
 
 /**
  * ユーザー名登録 Server Action。
@@ -31,15 +42,24 @@ export async function registerUsername(
   displayName: string | undefined,
   termsVersion: string,
 ): Promise<ActionResult<RegisterUsernameError>> {
+  // 型は呼び出し側の約束でしかない。文字列でなければ未入力として返す
+  const parsed = argsSchema.safeParse([username, displayName]);
+  if (!parsed.success) return { error: "username_required" };
+  const [parsedUsername, parsedDisplayName] = parsed.data;
   const guard = await guardUserAction("username");
   if ("error" in guard) {
     return guard;
   }
   // 型の注記はクライアントの約束でしかない（要求の値なので型を信じない）
   const shownVersion: unknown = termsVersion;
-  return registerUsernameForUser(guard.user.id, username, displayName, {
-    shownVersion: typeof shownVersion === "string" ? shownVersion : undefined,
-    platform: "web",
-    withoutAcceptance: "refuse",
-  });
+  return registerUsernameForUser(
+    guard.user.id,
+    parsedUsername,
+    parsedDisplayName ?? undefined,
+    {
+      shownVersion: typeof shownVersion === "string" ? shownVersion : undefined,
+      platform: "web",
+      withoutAcceptance: "refuse",
+    },
+  );
 }

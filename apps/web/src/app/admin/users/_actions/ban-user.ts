@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "../../_lib/uuid";
 import { eq } from "drizzle-orm";
 
 import type { ActionResult } from "../../../../lib/action-types";
@@ -46,6 +47,8 @@ export async function banUser(
   if (actorId === targetUserId) {
     return { error: "cannotBanSelf" };
   }
+  // uuid の形でない ID は認証サーバーにも DB にも渡さない
+  if (!isUuidShape(targetUserId)) return { error: "banFailed" };
 
   const trimmedReason = normalizeModerationReason(reason);
   if (trimmedReason === undefined) {

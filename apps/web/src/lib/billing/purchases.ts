@@ -245,7 +245,8 @@ export async function listPurchases(
  * PaymentIntent から購入を取り消す。該当行が無いか既に取消済みなら false
  * 購入取り消し
  *
- * Webhook の `charge.refunded`（全額）から呼ぶ。行は消さず `revoked_at` を
+ * Webhook の `charge.refunded`（全額）と異議申し立て（`charge.dispute.*`）から
+ * 呼ぶ。行は消さず `revoked_at` を
  * 立てるだけ（購入履歴に「返金済み」として残す）。本人への通知は
  * トランザクションの外で、失敗しても取り消しを巻き込まない。既に取消済みの
  * 再送でも保存済みの行から通知を組み直して通す（購入の記録と同じ補完）。
@@ -279,6 +280,37 @@ export async function revokePurchaseByPaymentIntent(
   if (purchase?.revokedAt)
     await notifyQuietly(purchaseNotificationOf(purchase));
   return revoked;
+}
+
+/**
+ * 異議申し立てによる取り消しを戻す。戻したら true
+ * 異議の取り消しの復元
+ *
+ * 異議がこちらの勝ちで閉じた（代金が戻った）ときに Webhook から呼ぶ。戻すのは
+ * 理由が `disputed` の取り消しだけで、返金など他の理由で取り消した行には
+ * 触れない（異議の前後に全額返金していれば、代金は手元に無い）。取り消されて
+ * いない行・存在しない行では何もしないので、再送されても冪等。
+ *
+ * 戻したことは本人に通知しない（App Store の返金の取り消しと同じ。通知の種別を
+ * 増やさず、購入履歴の表示が戻るだけにする）。期限のある購入の期限は延ばさない。
+ */
+export async function restoreDisputedPurchaseByPaymentIntent(
+  paymentIntentId: string,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await lockPaymentIntent(tx, paymentIntentId);
+    const [updated] = await tx
+      .update(purchases)
+      .set({ revokedAt: null, revokeReason: null })
+      .where(
+        and(
+          eq(purchases.stripePaymentIntentId, paymentIntentId),
+          eq(purchases.revokeReason, PurchaseRevokeReason.Disputed),
+        ),
+      )
+      .returning({ id: purchases.id });
+    return updated !== undefined;
+  });
 }
 
 /** 購入の INSERT と取消の UPDATE を PaymentIntent ごとに直列化する。 */

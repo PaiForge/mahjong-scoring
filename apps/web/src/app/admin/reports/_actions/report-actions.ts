@@ -1,5 +1,6 @@
 "use server";
 
+import { isUuidShape } from "../../_lib/uuid";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 
@@ -39,6 +40,8 @@ async function prepare(
   if ("error" in admin) return admin;
   const trimmed = normalizeModerationReason(reason);
   if (trimmed === undefined) return { error: "invalidReason" };
+  // uuid の形でない ID を uuid 列と比べると Postgres が投げる
+  if (!isUuidShape(reportId)) return { error: "notFound" };
   const [report] = await db
     .select({ id: reports.id, targetUserId: reports.targetUserId })
     .from(reports)

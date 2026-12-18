@@ -650,19 +650,17 @@ describe("回答する項目（答え方）", () => {
     // 翻数と符も答えた回答を採点する。翻数と符を問わない答え方で描き直すと、
     // 「あなたの回答」の翻数・符の行が未回答の印に変わる
     act(() => {
-      useAgariScoreStore
-        .getState()
-        .submitAnswer(
-          {
-            han: 1,
-            fu: 30,
-            score: 1000,
-            scoreFromKo: 300,
-            scoreFromOya: 500,
-            yakus: [],
-          },
-          { ...ANSWER_MODE_OFF, requireHanFu: true },
-        );
+      useAgariScoreStore.getState().submitAnswer(
+        {
+          han: 1,
+          fu: 30,
+          score: 1000,
+          scoreFromKo: 300,
+          scoreFromOya: 500,
+          yakus: [],
+        },
+        { ...ANSWER_MODE_OFF, requireHanFu: true },
+      );
     });
     expect(useAgariScoreStore.getState().isAnswered).toBe(true);
     expect(screen.queryAllByText("result.unanswered")).toHaveLength(0);

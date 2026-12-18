@@ -39,7 +39,11 @@ vi.mock(
 import { moveAdCreative } from "../move-ad-creative";
 
 const SLOT = "practice-grid-native-ad";
-const ORDER = [{ id: "ad-1" }, { id: "ad-2" }, { id: "ad-3" }];
+const ORDER = [
+  { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+  { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" },
+  { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" },
+];
 
 let targetChain: QueryChainMock;
 let rowsChain: QueryChainMock;
@@ -67,7 +71,9 @@ describe("moveAdCreative", () => {
   it("管理者でなければ unauthorized で DB に触らない", async () => {
     setupNotAdmin();
 
-    expect(await moveAdCreative("ad-2", "up")).toEqual({
+    expect(
+      await moveAdCreative("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "up"),
+    ).toEqual({
       error: "unauthorized",
     });
     expect(mockTransaction).not.toHaveBeenCalled();
@@ -76,7 +82,9 @@ describe("moveAdCreative", () => {
   it("行が無ければ errorNotFound で更新も記録もしない", async () => {
     targetChain = createQueryChain([]);
 
-    expect(await moveAdCreative("missing", "up")).toEqual({
+    expect(
+      await moveAdCreative("00000000-0000-4000-8000-000000000000", "up"),
+    ).toEqual({
       error: "errorNotFound",
     });
     expect(tx.update).not.toHaveBeenCalled();
@@ -85,13 +93,17 @@ describe("moveAdCreative", () => {
   });
 
   it("端にあって動かせないときは何も書かず、記録もしない", async () => {
-    expect(await moveAdCreative("ad-3", "down")).toEqual({ success: true });
+    expect(
+      await moveAdCreative("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "down"),
+    ).toEqual({ success: true });
     expect(tx.update).not.toHaveBeenCalled();
     expect(mockRecordContentAction).not.toHaveBeenCalled();
   });
 
   it("スロット全体を連番で書き直し、前後の並びを監査ログに残す", async () => {
-    expect(await moveAdCreative("ad-2", "up")).toEqual({ success: true });
+    expect(
+      await moveAdCreative("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "up"),
+    ).toEqual({ success: true });
     expect(tx.update).toHaveBeenCalledTimes(3);
     expect(updateChain.set.mock.calls).toEqual([
       [{ sortOrder: 0 }],
@@ -101,13 +113,24 @@ describe("moveAdCreative", () => {
     expect(mockRecordContentAction).toHaveBeenCalledWith(tx, {
       actorId: ADMIN_ACTOR_ID,
       action: "move_ad_creative",
-      target: { type: "ad_creative", key: "ad-2" },
+      target: {
+        type: "ad_creative",
+        key: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      },
       ipAddress: ADMIN_CLIENT_IP,
       metadata: {
         slot: SLOT,
         direction: "up",
-        before: ["ad-1", "ad-2", "ad-3"],
-        after: ["ad-2", "ad-1", "ad-3"],
+        before: [
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        ],
+        after: [
+          "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        ],
       },
     });
     expect(mockRevalidateAdCreatives).toHaveBeenCalledTimes(1);
@@ -116,7 +139,9 @@ describe("moveAdCreative", () => {
   it("トランザクションが失敗したら errorSaveFailed でログを残し、再検証しない", async () => {
     mockTransaction.mockRejectedValue(new Error("connection lost"));
 
-    expect(await moveAdCreative("ad-2", "up")).toEqual({
+    expect(
+      await moveAdCreative("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "up"),
+    ).toEqual({
       error: "errorSaveFailed",
     });
     expect(console.error).toHaveBeenCalledWith(

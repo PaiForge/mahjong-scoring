@@ -136,7 +136,19 @@ interface VerifiedChallenge {
    * 出ている間は `isGrading` で、押すと同じ要求を送り直す
    */
   readonly reconnect: ReconnectPrompt | undefined;
+  /**
+   * 一時停止・再開をサーバーへ送る。届いたら true（届かなければ画面を切り替えない）
+   *
+   * 再開ではサーバーが出題中の問題を新しい問題へ差し替えるので（止めている間に
+   * 考えた時間を成績の得にしないため）、応答の問題を手元の問題と入れ替える。
+   * 正誤表示の途中なら、次に出す問題として持ち替える。
+   */
   readonly pause: (paused: boolean) => Promise<boolean>;
+  /**
+   * 再開で問題が差し替わった回数。盤面を作り直す key に使い、止める前の問題に
+   * 入れかけた入力（選んだ牌・途中まで埋めた符）を新しい問題へ持ち越さない
+   */
+  readonly swapCount: number;
   readonly settled: () => Promise<void>;
   readonly restart: () => void;
   readonly expire: (onExpired: () => void) => void;
@@ -175,6 +187,7 @@ export function VerifiedChallengeProvider({
   const [busy, setBusy] = useState(false);
   const [grading, setGrading] = useState(false);
   const [clock, setClock] = useState<ClockReading | undefined>(undefined);
+  const [swapCount, setSwapCount] = useState(0);
   const { reconnect, waitForReconnect, dismissReconnect } =
     useReconnectPrompt();
   const next = useRef<
@@ -273,9 +286,21 @@ export function VerifiedChallengeProvider({
   const pause = useCallback(
     async (paused: boolean) => {
       await pending.current;
-      return state ? (await actions()).pauseChallenge(state.id, paused) : false;
+      if (!state) return false;
+      const result = await (await actions()).pauseChallenge(state.id, paused);
+      if (typeof result === "boolean") return result;
+      // 再開: サーバーが差し替えた問題へ合わせる。正誤表示の途中（次の問題を
+      // 預かっている間）は預かりを持ち替え、盤面は表示が終わってから進む
+      if (next.current) next.current = result;
+      else {
+        setState((previous) =>
+          previous ? { ...previous, ...result } : previous,
+        );
+        setSwapCount((count) => count + 1);
+      }
+      return true;
     },
-    [state],
+    [state, setState],
   );
   const settled = useCallback(async () => {
     await pending.current;
@@ -346,6 +371,7 @@ export function VerifiedChallengeProvider({
         clock,
         reconnect,
         pause,
+        swapCount,
         settled,
         restart,
         expire,

@@ -247,4 +247,20 @@ describe("completeLessons", () => {
     expect(mockInsert).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
+
+  // Server Action は任意の本文で呼べる。引数の型は約束でしかない
+  it.each([
+    ["配列でない", "mangan-ko-ron"],
+    ["文字列でない要素", ["mangan-ko-ron", { slug: "x" }]],
+    ["多すぎる", Array.from({ length: 501 }, (_, i) => `slug-${i}`)],
+  ])("型どおりでない引数（%s）は投げずに何も記録しない", async (_, slugs) => {
+    mockAuthenticateAndCheckBan.mockResolvedValue({ user: { id: "user-123" } });
+
+    expect(await completeLessons(slugs as never)).toEqual({
+      success: true,
+      completed: [],
+      rejected: [],
+    });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
 });

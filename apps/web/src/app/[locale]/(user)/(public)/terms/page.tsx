@@ -219,7 +219,11 @@ export default async function TermsPage({
           <LegalParagraph>{t("governingLaw.body")}</LegalParagraph>
         </LegalSection>
 
-        <LegalClosing page="terms" lastUpdated={CURRENT_TERMS_VERSION} locale={locale} />
+        <LegalClosing
+          page="terms"
+          lastUpdated={CURRENT_TERMS_VERSION}
+          locale={locale}
+        />
       </LegalArticle>
     </ContentContainer>
   );

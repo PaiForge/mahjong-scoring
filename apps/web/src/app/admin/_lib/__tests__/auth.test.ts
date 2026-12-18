@@ -2,13 +2,15 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import type { QueryChainMock } from "@/test/drizzle-mock";
 
-const { mockGetVerifiedUser, holder, mockNotFound } = vi.hoisted(() => ({
-  mockGetVerifiedUser: vi.fn(),
-  holder: { chain: undefined as unknown as QueryChainMock },
-  mockNotFound: vi.fn((): never => {
-    throw new Error("NEXT_NOT_FOUND");
-  }),
-}));
+const { mockGetVerifiedUser, mockGetAccountStanding, holder, mockNotFound } =
+  vi.hoisted(() => ({
+    mockGetVerifiedUser: vi.fn(),
+    mockGetAccountStanding: vi.fn(),
+    holder: { chain: undefined as unknown as QueryChainMock },
+    mockNotFound: vi.fn((): never => {
+      throw new Error("NEXT_NOT_FOUND");
+    }),
+  }));
 
 // Mock next/navigation notFound（呼び出しを検知するため throw する）
 vi.mock("next/navigation", () => ({
@@ -18,6 +20,10 @@ vi.mock("next/navigation", () => ({
 // 認証は lib/auth の検証付きユーザー取得に委譲しているので、そこをモックする
 vi.mock("../../../../lib/auth", () => ({
   getOptionalVerifiedUser: mockGetVerifiedUser,
+}));
+
+vi.mock("../../../../lib/ban", () => ({
+  getAccountStanding: mockGetAccountStanding,
 }));
 
 // Mock the DB module
@@ -42,6 +48,31 @@ import { requireAdmin, requireAdminActor, requireAdminPage } from "../auth";
 describe("requireAdmin", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetAccountStanding.mockResolvedValue("active");
+  });
+
+  // 認証サーバーの BAN と DB の印が食い違っても、DB の印だけで断る
+  describe("admin whose account is not active", () => {
+    it.each(["banned", "deleting"])(
+      "returns unauthorized when the standing is %s",
+      async (standing) => {
+        const userId = "user-123";
+        mockGetVerifiedUser.mockResolvedValue({ id: userId });
+        holder.chain.limit.mockResolvedValue([{ userId, role: "admin" }]);
+        mockGetAccountStanding.mockResolvedValue(standing);
+
+        expect(await requireAdmin()).toEqual({ error: "unauthorized" });
+        expect(mockGetAccountStanding).toHaveBeenCalledWith(userId);
+      },
+    );
+
+    it("does not read the standing of a non-admin", async () => {
+      mockGetVerifiedUser.mockResolvedValue({ id: "user-123" });
+      holder.chain.limit.mockResolvedValue([]);
+
+      expect(await requireAdmin()).toEqual({ error: "unauthorized" });
+      expect(mockGetAccountStanding).not.toHaveBeenCalled();
+    });
   });
 
   describe("authenticated admin user", () => {

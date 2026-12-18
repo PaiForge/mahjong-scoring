@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-types";
 import { classifyAuthFailure } from "@/lib/auth-service-failure";
 import { logExternalError } from "@/lib/log-error";
@@ -20,6 +21,9 @@ export type ResendEmailError =
 
 export type ResendEmailResult = ActionResult<ResendEmailError>;
 
+/** アドレスの形。書式は認証サーバーが見る */
+const emailSchema = z.string().min(1).max(254);
+
 /**
  * 確認メール再送 Server Action。
  * メール再送アクション
@@ -30,6 +34,7 @@ export async function resendEmail(email: string): Promise<ResendEmailResult> {
     return ipRateLimited;
   }
 
+  if (!emailSchema.safeParse(email).success) return { error: "resendFailed" };
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: "signup",

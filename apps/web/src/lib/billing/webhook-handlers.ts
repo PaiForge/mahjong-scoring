@@ -5,6 +5,7 @@ import { logExternalError } from "@/lib/log-error";
 
 import {
   recordPurchaseFromCheckoutSession,
+  restoreDisputedPurchaseByPaymentIntent,
   revokePurchaseByPaymentIntent,
   type RecordPurchaseResult,
 } from "./purchases";
@@ -83,6 +84,61 @@ export async function handleChargeRefunded(
   return { outcome: revoked ? "revoked" : "notFound" };
 }
 
+/** `charge.dispute.*` の処理結果 */
+export type ChargeDisputeResult =
+  | { readonly outcome: "revoked" }
+  | { readonly outcome: "restored" }
+  | { readonly outcome: "unchanged" }
+  | { readonly outcome: "inquiry" }
+  | { readonly outcome: "noPaymentIntent" };
+
+/**
+ * `charge.dispute.*` — 異議で代金を引き上げられたら特典を取り消し、勝ったら戻す
+ * 異議申し立て処理
+ *
+ * カードで買ってからカード会社に異議を申し立てると、代金は引き上げられるのに
+ * `charge.refunded` は届かない。異議を取り直し、現在の状態で決める:
+ *
+ * - `needs_response` / `under_review` / `lost` — 代金は引き上げられている。
+ *   理由 `disputed` で取り消す（結論を待たない。待つと審査の数か月のあいだ
+ *   代金なしで特典が残る）
+ * - `won` — 代金が戻った。`disputed` の取り消しだけを戻す
+ * - それ以外（`warning_*` の照会・`prevented`）— 代金は動いていないので何もしない
+ *
+ * 取り消しも復元も、既にその状態の行には何もしないので、同じイベントの再送や
+ * 4 種のイベントの順不同で結果は変わらない（`unchanged`）。購入の行が無いときも
+ * `unchanged` — 500 で再送させても行は現れない。
+ */
+export async function handleChargeDispute(
+  disputeId: string,
+): Promise<ChargeDisputeResult> {
+  const dispute = await getStripe().disputes.retrieve(disputeId);
+  const paymentIntentId =
+    typeof dispute.payment_intent === "string"
+      ? dispute.payment_intent
+      : dispute.payment_intent?.id;
+  if (!paymentIntentId) return { outcome: "noPaymentIntent" };
+
+  switch (dispute.status) {
+    case "needs_response":
+    case "under_review":
+    case "lost": {
+      const revoked = await revokePurchaseByPaymentIntent(
+        paymentIntentId,
+        PurchaseRevokeReason.Disputed,
+      );
+      return { outcome: revoked ? "revoked" : "unchanged" };
+    }
+    case "won": {
+      const restored =
+        await restoreDisputedPurchaseByPaymentIntent(paymentIntentId);
+      return { outcome: restored ? "restored" : "unchanged" };
+    }
+    default:
+      return { outcome: "inquiry" };
+  }
+}
+
 /**
  * 購読イベントを振り分ける。処理したら true、購読していない種別なら false
  * イベント振り分け
@@ -104,6 +160,12 @@ export async function dispatchStripeEvent(
       return true;
     case "charge.refunded":
       await handleChargeRefunded(event.data.object.id);
+      return true;
+    case "charge.dispute.created":
+    case "charge.dispute.funds_withdrawn":
+    case "charge.dispute.funds_reinstated":
+    case "charge.dispute.closed":
+      await handleChargeDispute(event.data.object.id);
       return true;
     default:
       return false;

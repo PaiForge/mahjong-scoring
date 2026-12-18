@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { asc, eq } from "drizzle-orm";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -14,6 +16,8 @@ import {
 
 import { moveInOrder, type MoveDirection } from "../_lib/reorder";
 import { revalidateAdCreatives } from "../_lib/revalidate";
+
+const directionSchema = z.enum(["up", "down"]);
 
 /**
  * 広告をスロット内で 1 つ上 / 下へ動かす
@@ -30,6 +34,10 @@ export async function moveAdCreative(
   const admin = await requireAdminActor();
   if ("error" in admin) return admin;
 
+  // uuid の形でない ID は Postgres が投げ、向きでない値は並べ替えが黙って無視する
+  if (!isUuidShape(id)) return { error: "errorNotFound" };
+  if (!directionSchema.safeParse(direction).success)
+    return { error: "errorSaveFailed" };
   let moved: boolean;
   try {
     moved = await db.transaction(async (tx) => {

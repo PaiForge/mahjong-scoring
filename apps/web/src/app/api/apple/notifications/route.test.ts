@@ -77,6 +77,30 @@ beforeEach(() => {
 });
 
 describe("POST /api/apple/notifications", () => {
+  it("上限を超える本文は、検証器に渡さずに 400", async () => {
+    const verify = vi.spyOn(verifier, "verifyNotification");
+
+    const response = await POST(
+      request({ signedPayload: "x".repeat(256 * 1024) }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(verify).not.toHaveBeenCalled();
+    verify.mockRestore();
+  });
+
+  it("正規の通知の大きさ（数十 KB）は通す", async () => {
+    const big = `signed-${"x".repeat(60 * 1024)}`;
+    const sized = createFakeAppleVerifier({
+      notifications: new Map([[big, { ok: true, value: NOTIFICATION }]]),
+    });
+    mockGetVerifier.mockReturnValue(sized);
+
+    const response = await POST(request({ signedPayload: big }));
+
+    expect(response.status).toBe(200);
+  });
+
   it.each([{}, { signedPayload: "" }, "not json"])(
     "signedPayload が無ければ 400（%#）",
     async (body) => {

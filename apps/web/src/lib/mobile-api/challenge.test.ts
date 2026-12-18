@@ -281,6 +281,11 @@ describe("handlePauseChallenge", () => {
 
     expect(response.status).toBe(200);
     expect(mockPause).toHaveBeenCalledWith(USER_ID, ATTEMPT_ID, true);
+    // 状態の取り直しとは別の枠で数える
+    expect(mockAuthorizeMobileRequest).toHaveBeenCalledWith(
+      expect.anything(),
+      "pauseChallenge",
+    );
   });
 });
 
