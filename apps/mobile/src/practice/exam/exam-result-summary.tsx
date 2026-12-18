@@ -7,7 +7,8 @@ import {
 } from "@mahjong-scoring/features/exam/exam-outcome";
 
 import { InlineLink } from "../../components/inline-link";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useMistakeReveal } from "../components/mistake-reveal";
 
 /** 凡例の文字の大きさ。押せる終わり方の語もこれに合わせる */
@@ -26,6 +27,7 @@ const LEGEND_FONT_SIZE = 12;
  * 判定の分岐は {@link evaluateExamOutcome} が持つ。
  */
 export function ExamResultSummary(input: ExamOutcomeInput) {
+  const styles = useStyles();
   const t = useTranslations("examResult");
   const tChallenge = useTranslations("challenge");
   const reveal = useMistakeReveal();
@@ -125,94 +127,96 @@ export function ExamResultSummary(input: ExamOutcomeInput) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  verdictRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    gap: 12,
-  },
-  verdict: {
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  passed: {
-    color: colors.successStrong,
-  },
-  failed: {
-    color: colors.destructiveStrong,
-  },
-  remaining: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.destructiveStrong,
-  },
-  bar: {
-    flexDirection: "row",
-    height: 32,
-    borderRadius: radius.md,
-    overflow: "hidden",
-    backgroundColor: colors.surface100,
-  },
-  fill: {
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.success,
-  },
-  fillText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.white,
-  },
-  legend: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  legendItems: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  swatch: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
-    backgroundColor: colors.success,
-  },
-  legendText: {
-    fontSize: LEGEND_FONT_SIZE,
-    color: colors.surface600,
-  },
-  strong: {
-    fontWeight: "600",
-    color: colors.surface800,
-  },
-  figures: {
-    gap: 8,
-  },
-  figure: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  figureLabel: {
-    fontSize: 14,
-    color: colors.surface600,
-  },
-  figureValue: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    verdictRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      gap: 12,
+    },
+    verdict: {
+      fontSize: 20,
+      fontWeight: "700",
+    },
+    passed: {
+      color: colors.successStrong,
+    },
+    failed: {
+      color: colors.destructiveStrong,
+    },
+    remaining: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.destructiveStrong,
+    },
+    bar: {
+      flexDirection: "row",
+      height: 32,
+      borderRadius: radius.md,
+      overflow: "hidden",
+      backgroundColor: colors.surface100,
+    },
+    fill: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.success,
+    },
+    fillText: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.successForeground,
+    },
+    legend: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    legendItems: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+    },
+    legendItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    swatch: {
+      width: 12,
+      height: 12,
+      borderRadius: 3,
+      backgroundColor: colors.success,
+    },
+    legendText: {
+      fontSize: LEGEND_FONT_SIZE,
+      color: colors.surface600,
+    },
+    strong: {
+      fontWeight: "600",
+      color: colors.surface800,
+    },
+    figures: {
+      gap: 8,
+    },
+    figure: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    figureLabel: {
+      fontSize: 14,
+      color: colors.surface600,
+    },
+    figureValue: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+  }),
+);

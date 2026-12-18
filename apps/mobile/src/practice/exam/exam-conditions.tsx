@@ -9,7 +9,8 @@ import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import { SectionTitle } from "../../components/section-title";
 import { HighlightPanel } from "../../lessons/components/highlight-panel";
 import { TextLink } from "../../components/text-link";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useExamGoal } from "./use-exam-goal";
 
 /**
@@ -29,6 +30,7 @@ import { useExamGoal } from "./use-exam-goal";
  * 本番で何が求められるかとしてそのまま示す。
  */
 export function ExamConditions({ slug }: { readonly slug: PracticeMenuSlug }) {
+  const styles = useStyles();
   const t = useTranslations("ranks");
   const menu = practiceMenuBySlug(slug);
   const exam = rankRequiringMenu(menu.menuType);
@@ -70,23 +72,25 @@ export function ExamConditions({ slug }: { readonly slug: PracticeMenuSlug }) {
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 12,
-  },
-  text: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface700,
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  // 文 1 行ぶんの高さ（`text` の lineHeight）を取り、読めた文に替わっても下が動かない
-  placeholder: {
-    height: 22,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface200,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 12,
+    },
+    text: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface700,
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    // 文 1 行ぶんの高さ（`text` の lineHeight）を取り、読めた文に替わっても下が動かない
+    placeholder: {
+      height: 22,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface200,
+    },
+  }),
+);
