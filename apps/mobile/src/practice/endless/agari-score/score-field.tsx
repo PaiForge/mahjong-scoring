@@ -11,7 +11,7 @@ import {
 import type { UseScorePracticeAnswerFormResult } from "@mahjong-scoring/features/practice/score/use-score-practice-answer-form";
 import type { ScoreInputMode } from "@mahjong-scoring/features/settings/score-input";
 
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { ScoreLabelRow } from "../../components/score-label-row";
 import { ScoreOptionSelect } from "../../components/score-option-select";
 import { ScoreTilePicker } from "../../components/score-tile-picker";
@@ -54,6 +54,7 @@ export function ScoreField({
   /** 選んだ時点で送られるか（タイルを採点待ちの灰で示す） */
   readonly autoSubmit?: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   const { availableScores } = form;
   const label =
@@ -141,18 +142,20 @@ export function ScoreField({
   );
 }
 
-const styles = StyleSheet.create({
-  koTsumoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  koTsumoColumn: {
-    flex: 1,
-  },
-  slash: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    koTsumoRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    koTsumoColumn: {
+      flex: 1,
+    },
+    slash: {
+      fontSize: 16,
+      fontWeight: "500",
+      color: colors.surface500,
+    },
+  }),
+);

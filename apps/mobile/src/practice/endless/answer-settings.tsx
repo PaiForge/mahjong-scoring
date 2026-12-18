@@ -7,7 +7,7 @@ import { BottomSheet } from "../../components/bottom-sheet";
 import { Button } from "../../components/button";
 import { HeaderIconButton } from "../../components/header-action";
 import type { ScoreSettingsStoreHook } from "../../hooks/use-score-settings-store";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { AnswerItemsRows } from "./agari-score/setup-cards";
 
 /**
@@ -88,6 +88,7 @@ export function AnswerSettings({
 }) {
   const t = useTranslations("agariScore");
   const tCommon = useTranslations("common");
+  const styles = useStyles();
   const [isOpen, setIsOpen] = useState(false);
   const settings = useSettingsStore();
   const notify =
@@ -140,13 +141,15 @@ export function AnswerSettings({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    gap: 16,
-  },
-  note: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      gap: 16,
+    },
+    note: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.surface700,
+    },
+  }),
+);

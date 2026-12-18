@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../../../lib/theme";
+import { radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 出題設定のカード（web の `SettingCard`）
@@ -20,6 +21,7 @@ export function SettingCard({
   readonly flush?: boolean;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.frame}>
       <View style={styles.header}>
@@ -30,29 +32,31 @@ export function SettingCard({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-  },
-  header: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.panel,
-    backgroundColor: colors.surface50,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  title: {
-    textAlign: "center",
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  body: {
-    gap: 12,
-    padding: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      overflow: "hidden",
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+    },
+    header: {
+      borderBottomWidth: 1,
+      borderBottomColor: colors.panel,
+      backgroundColor: colors.surface50,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    title: {
+      textAlign: "center",
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    body: {
+      gap: 12,
+      padding: 12,
+    },
+  }),
+);

@@ -13,7 +13,7 @@ import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { Button } from "../../../components/button";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
 import { SITE_URL } from "../../../lib/app-site-url";
-import { colors } from "../../../lib/theme";
+import { useColors } from "../../../lib/use-theme";
 import {
   practiceQuotaSource,
   refreshAgariQuota,
@@ -70,6 +70,7 @@ function Controls({
   next: () => void;
   close: () => void;
 }) {
+  const colors = useColors();
   const t = useTranslations("reference.yaku.practice");
   const { index, complete, quota, busy, failed, count, retry } = session;
   const router = useRouter();
@@ -116,6 +117,7 @@ export function YakuPracticeBoard({
   start: YakuPracticeStart;
   close: () => void;
 }) {
+  const colors = useColors();
   const t = useTranslations("reference.yaku.practice");
   const title = t("title", {
     name: yakuLabel(start.name, useTranslations("yakuNames")),

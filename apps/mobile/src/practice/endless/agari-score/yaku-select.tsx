@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 
 import { MultiSelect } from "../../../components/multi-select";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 「役」のラベル行（web の `YakuLabelRow`）
@@ -15,6 +15,7 @@ import { colors } from "../../../lib/theme";
  * 出してボタンの置き場にする（役の選択欄は無い）。
  */
 export function YakuLabelRow({ action }: { readonly action?: ReactNode }) {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   return (
     <View style={styles.labelRow}>
@@ -64,18 +65,20 @@ export function YakuSelect({
   );
 }
 
-const styles = StyleSheet.create({
-  labelRow: {
-    marginBottom: 8,
-    minHeight: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    labelRow: {
+      marginBottom: 8,
+      minHeight: 20,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+  }),
+);

@@ -7,8 +7,9 @@ import type {
 } from "@mahjong-scoring/core";
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
 
-import { colors, radius } from "../../../lib/theme";
-import { YAKU_SELECTION_STYLES } from "../../yaku-selection-styles";
+import { radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
+import { yakuSelectionStyles } from "../../yaku-selection-styles";
 
 /**
  * 色だけに頼らず正誤が読めるようにチップへ添える記号。選び忘れは記号では
@@ -48,6 +49,8 @@ export function YakuJudgementChips({
   const t = useTranslations("agariScore.result");
   const tChallenge = useTranslations("challenge");
   const tYakuNames = useTranslations("yakuNames");
+  const styles = useStyles();
+  const selectionStyles = useSelectionStyles();
 
   if (judgements.length === 0) {
     return <Text style={styles.empty}>{emptyLabel}</Text>;
@@ -56,7 +59,7 @@ export function YakuJudgementChips({
   return (
     <View style={styles.list}>
       {judgements.map((judgement) => {
-        const tone = YAKU_SELECTION_STYLES[judgement.state];
+        const tone = selectionStyles[judgement.state];
         const mark = CHIP_MARKS[judgement.state];
         const stateLabel = t(`yakuJudgement.${judgement.state}`);
         const cheatsheetName = resolveYakuCheatsheetName(judgement.name);
@@ -104,41 +107,45 @@ export function YakuJudgementChips({
   );
 }
 
-const styles = StyleSheet.create({
-  pressed: {
-    opacity: 0.6,
-  },
-  list: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: 4,
-  },
-  chip: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
-    columnGap: 4,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  name: {
-    fontSize: 12,
-  },
-  mark: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  stateWord: {
-    fontSize: 10,
-    fontWeight: "500",
-  },
-  empty: {
-    textAlign: "right",
-    fontSize: 14,
-    color: colors.surface400,
-  },
-});
+const useSelectionStyles = themed(yakuSelectionStyles);
+
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    pressed: {
+      opacity: 0.6,
+    },
+    list: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      gap: 4,
+    },
+    chip: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "center",
+      columnGap: 4,
+      borderWidth: 1,
+      borderRadius: radius.md,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+    name: {
+      fontSize: 12,
+    },
+    mark: {
+      fontSize: 12,
+      fontWeight: "700",
+    },
+    stateWord: {
+      fontSize: 10,
+      fontWeight: "500",
+    },
+    empty: {
+      textAlign: "right",
+      fontSize: 14,
+      color: colors.surface400,
+    },
+  }),
+);

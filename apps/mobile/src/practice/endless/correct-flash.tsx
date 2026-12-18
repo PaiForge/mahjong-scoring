@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /** 表示しておく時間（web のトーストと同じ 1.5 秒） */
 const FLASH_DURATION_MS = 1500;
@@ -24,6 +25,7 @@ export function CorrectFlash({
   readonly label: string;
 }) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   // 出し終えた番号。`signal` がこれと違う間だけ出す
   const [expiredSignal, setExpiredSignal] = useState(0);
 
@@ -47,24 +49,26 @@ export function CorrectFlash({
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    alignItems: "center",
-  },
-  pill: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.success,
-    borderRadius: radius.full,
-    backgroundColor: colors.successSubtle,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  text: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.successStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    wrap: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      alignItems: "center",
+    },
+    pill: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.success,
+      borderRadius: radius.full,
+      backgroundColor: colors.successSubtle,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+    },
+    text: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.successStrong,
+    },
+  }),
+);
