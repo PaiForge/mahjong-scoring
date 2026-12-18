@@ -6,6 +6,7 @@ import { getUserRankSlugs } from "../db/rank-queries";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { gradeExamRun } from "../db/rank-evaluation";
 import { saveChallengeResult } from "../db/save-challenge-result";
+import { logExternalError } from "../log-error";
 import { lockAccountForWrite } from "../users/account-write-lock";
 import type {
   ChallengeOutcome,
@@ -26,6 +27,7 @@ import {
   canPauseChallenge,
   challengeRemainingMs,
   finishedChallengeTime,
+  isPlausibleFinish,
   pausedChallenge,
   startedChallenge,
 } from "./transitions";
@@ -255,7 +257,13 @@ export async function finishAttempt(
   });
 }
 
-/** 確定した挑戦を記録し、その結果を返す（記録は呼び出し元のトランザクションで行う）。 */
+/**
+ * 確定した挑戦を記録し、その結果を返す（記録は呼び出し元のトランザクションで行う）。
+ *
+ * ルール上あり得ない成績（{@link isPlausibleFinish}）は記録せずに確定する:
+ * 練習は成績を残さず、昇級試験は段級位を付けない。確定はさせるので、同じ挑戦を
+ * 送り直しても記録されない。遷移の規則の穴でしか起きないのでログに残す。
+ */
 async function recordOutcome(
   userId: string,
   state: ChallengeState,
@@ -263,7 +271,16 @@ async function recordOutcome(
   tx: TransactionClient,
   now: number,
 ): Promise<ChallengeOutcome> {
-  if (isExamMenuType(state.menuType))
+  const exam = isExamMenuType(state.menuType);
+  if (!isPlausibleFinish(state, timeTaken)) {
+    logExternalError(
+      "finishAttempt",
+      "あり得ない成績を記録しなかった",
+      `user=${userId} menu=${state.menuType} score=${state.score} incorrect=${state.incorrectAnswers} time=${timeTaken}`,
+    );
+    return exam ? { kind: "graded", grantedRanks: [] } : { kind: "unrecorded" };
+  }
+  if (exam)
     return {
       kind: "graded",
       grantedRanks: await gradeExamRun(

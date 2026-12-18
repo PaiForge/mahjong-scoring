@@ -1,5 +1,12 @@
-import { ANSWER_FEEDBACK_DURATION_MS } from "@mahjong-scoring/features/challenge/challenge-result-bounds";
-import { practiceMenuByType } from "@mahjong-scoring/features/practice-menu-types";
+import {
+  ANSWER_FEEDBACK_DURATION_MS,
+  isPlausibleChallengeResult,
+  isPlausibleExamScore,
+} from "@mahjong-scoring/features/challenge/challenge-result-bounds";
+import {
+  isExamMenuType,
+  practiceMenuByType,
+} from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import type {
   ChallengeQuestion,
@@ -205,6 +212,29 @@ export function finishedChallengeTime(
   )
     return undefined;
   return Math.min(rules.timeLimit, Math.round(elapsed / 1000));
+}
+
+/**
+ * 確定しようとしている成績が、ルール上あり得る値か
+ * 確定前の歯止め
+ *
+ * 点数も時間もサーバーが数えた値なので、遷移の規則が正しければ必ず通る。
+ * 規則に穴があったとき（時計を止めたまま回答を重ねられる等）に、どう解いても
+ * 出ない成績がランキングと段級位へ入るのを確定の直前で止める最後の網。
+ * 範囲の中の水増しは見分けられない。
+ *
+ * @param timeTaken - 記録する所要時間（秒。{@link finishedChallengeTime}）
+ */
+export function isPlausibleFinish(
+  state: ChallengeState,
+  timeTaken: number,
+): boolean {
+  const rules = practiceMenuByType(state.menuType);
+  const { score, incorrectAnswers } = state;
+  return (
+    isPlausibleChallengeResult(rules, { score, incorrectAnswers, timeTaken }) &&
+    (!isExamMenuType(state.menuType) || isPlausibleExamScore(rules, score))
+  );
 }
 
 /** 残り時間（ミリ秒）。0 以下なら時間切れ。 */

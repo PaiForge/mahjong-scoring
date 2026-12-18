@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ANSWER_FEEDBACK_DURATION_MS } from "@mahjong-scoring/features/challenge/challenge-result-bounds";
+import {
+  ANSWER_FEEDBACK_DURATION_MS,
+  maxAnswersWithin,
+} from "@mahjong-scoring/features/challenge/challenge-result-bounds";
 import { practiceMenuByType } from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import type {
@@ -16,6 +19,7 @@ import {
   challengeRemainingMs,
   finishedChallengeTime,
   isChallengeTimeUp,
+  isPlausibleFinish,
   pausedChallenge,
   startedChallenge,
 } from "./transitions";
@@ -281,5 +285,42 @@ describe("isChallengeTimeUp / challengeRemainingMs", () => {
     expect(isChallengeTimeUp(running(), START + LIMIT_MS - 1)).toBe(false);
     expect(challengeRemainingMs(running(), START + LIMIT_MS)).toBe(0);
     expect(isChallengeTimeUp(running(), START + LIMIT_MS)).toBe(true);
+  });
+});
+
+describe("isPlausibleFinish", () => {
+  it("制限時間に回答しきれる数までは通す", () => {
+    const most = maxAnswersWithin(rules.timeLimit);
+    expect(
+      isPlausibleFinish(running({ score: most - 1 }), rules.timeLimit),
+    ).toBe(true);
+    expect(
+      isPlausibleFinish(
+        running({ score: most - 1, incorrectAnswers: 1 }),
+        rules.timeLimit,
+      ),
+    ).toBe(true);
+  });
+
+  it("時間内に回答しきれない回答数・ミス上限超えは通さない", () => {
+    const most = maxAnswersWithin(rules.timeLimit);
+    expect(
+      isPlausibleFinish(running({ score: most + 1 }), rules.timeLimit),
+    ).toBe(false);
+    expect(
+      isPlausibleFinish(
+        running({ incorrectAnswers: rules.mistakeLimit + 1 }),
+        rules.timeLimit,
+      ),
+    ).toBe(false);
+  });
+
+  it("昇級試験も同じ上限で見る", () => {
+    const examRules = practiceMenuByType(EXAM);
+    const most = maxAnswersWithin(examRules.timeLimit);
+    expect(isPlausibleFinish(runningExam({ score: PASS_LINE }), 30)).toBe(true);
+    expect(
+      isPlausibleFinish(runningExam({ score: most + 1 }), examRules.timeLimit),
+    ).toBe(false);
   });
 });
