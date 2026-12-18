@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Rect } from "react-native-svg";
 
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 
 /** リーチ棒（web の `RiichiStick` = 名札と白い棒に赤い点） */
 export function RiichiStick({ label }: { readonly label: string }) {
+  const colors = useColors();
   return (
     <View style={styles.root}>
       <Text style={styles.label}>{label}</Text>

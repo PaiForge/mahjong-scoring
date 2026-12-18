@@ -9,15 +9,15 @@ import { Divider } from "../components/divider";
 import { ChevronRightIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
 import { PressableSurface } from "../components/pressable-surface";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import { TehaiHand } from "./tehai-hand";
 
 /**
  * 注意書きの「次に解く」（関連問題のカード。web の `RelatedPracticeLinks`）
  *
  * 形の説明の下に区切り線と小見出しを挟み、同じ聴牌形から作った問題をカードで
- * 並べる。カードは行き先の盤面を麻雀卓の緑の上に小さく描き、その下に何を解くかと
+ * 並べる。カードは行き先の盤面を麻雀卓の色（`table`）の上に小さく描き、その下に何を解くかと
  * 行き先の練習の名前を置く。1 問だけ解くカードは手牌と和了牌（ツモ・ロンの印付き）、
  * まとめて解くカードは和了牌を持たない 13 枚と待ちの並びで、押す前に違いが絵で
  * 分かる（文字だけでは白が空の枠に見え、別の練習へ移ることも伝わらない）。盤面は
@@ -30,6 +30,7 @@ export function RelatedPracticeLinks({
 }: {
   readonly source: RelatedPracticeSource;
 }) {
+  const styles = useStyles();
   const model = useRelatedPracticeLinks(source);
   const router = useRouter();
   const tenpai = model.tenpai;
@@ -90,11 +91,13 @@ function RelatedPracticeCard({
   readonly onPress: () => void;
   readonly board: ReactNode;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <PressableSurface
       onPress={onPress}
       accessibilityLabel={`${label} ${practiceName}`}
-      style={panelFrame}
+      style={styles.frame}
       pressedStyle={styles.pressed}
     >
       <View
@@ -116,32 +119,36 @@ function RelatedPracticeCard({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { gap: 12 },
-  heading: { fontSize: 15, fontWeight: "700", color: colors.surface900 },
-  board: {
-    gap: 8,
-    backgroundColor: colors.primary800,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  waits: { flexDirection: "row", alignItems: "center", gap: 4 },
-  waitsLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "rgba(255, 255, 255, 0.7)",
-    marginRight: 4,
-  },
-  footer: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  texts: { flex: 1, gap: 2 },
-  label: { fontSize: 15, fontWeight: "700", color: colors.surface900 },
-  practiceName: { fontSize: 13, color: colors.surface500 },
-  pressed: { backgroundColor: colors.surface50 },
-});
+// 盤面の地は卓の色（table）。卓の上の名札は白の半透明のまま
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    root: { gap: 12 },
+    heading: { fontSize: 15, fontWeight: "700", color: colors.surface900 },
+    board: {
+      gap: 8,
+      backgroundColor: colors.table,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    waits: { flexDirection: "row", alignItems: "center", gap: 4 },
+    waitsLabel: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: "rgba(255, 255, 255, 0.7)",
+      marginRight: 4,
+    },
+    footer: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    texts: { flex: 1, gap: 2 },
+    label: { fontSize: 15, fontWeight: "700", color: colors.surface900 },
+    practiceName: { fontSize: 13, color: colors.surface500 },
+    pressed: { backgroundColor: colors.surface50 },
+  }),
+);

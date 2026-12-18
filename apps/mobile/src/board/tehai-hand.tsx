@@ -10,7 +10,7 @@ import {
 
 import { AutoScale } from "../components/auto-scale";
 import { FuroTiles } from "./furo-tiles";
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 import type { TehaiHandProps } from "@mahjong-scoring/features/board/tehai-hand-props";
 import { LocaleHai } from "../components/locale-hai";
 
@@ -41,6 +41,7 @@ export const TehaiHand = memo(function TehaiHandComponent({
    */
   readonly maxScale?: number;
 }) {
+  const colors = useColors();
   const presented = useMemo(
     () => presentTehai(splitAgariHai(tehai.closed, agariHai), presentation),
     [tehai.closed, agariHai, presentation],
