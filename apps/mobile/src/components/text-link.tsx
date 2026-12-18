@@ -28,7 +28,7 @@ export function TextLink({
   readonly subtle?: boolean;
 }) {
   const styles = useStyles();
-  const linkStyles = useLinkStyles();
+  const links = useLinkStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -41,9 +41,9 @@ export function TextLink({
         <Text
           style={[
             styles.text,
-            subtle ? styles.subtle : linkStyles.textButton,
+            subtle ? styles.subtle : links.textButton,
             pressed &&
-              (subtle ? styles.subtlePressed : linkStyles.textButtonPressed),
+              (subtle ? styles.subtlePressed : links.textButtonPressed),
           ]}
         >
           {children}

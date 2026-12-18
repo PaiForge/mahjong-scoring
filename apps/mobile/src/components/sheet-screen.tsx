@@ -18,7 +18,7 @@ import { useHardwareBack } from "../hooks/use-hardware-back";
 import { useCloseModal, useOpenFromModal } from "../hooks/use-open-from-modal";
 import { backFallbackHref } from "../lib/back-fallback";
 import { findRouteIndexByHref } from "../lib/route-pathname";
-import { HEADER_TITLE_STYLE } from "../lib/stack-options";
+import { headerTitleStyle } from "../lib/stack-options";
 import { themed, useColors } from "../lib/use-theme";
 import { SymbolIcon } from "./icons/symbol-icon";
 
@@ -191,7 +191,7 @@ const useStyles = themed((colors) =>
       gap: 12,
     },
     title: {
-      ...HEADER_TITLE_STYLE,
+      ...headerTitleStyle(colors),
       flex: 1,
       minWidth: 0,
     },

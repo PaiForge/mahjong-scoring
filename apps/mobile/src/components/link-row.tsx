@@ -65,7 +65,7 @@ export function LinkRow({
   testID,
 }: LinkRowProps) {
   const styles = useStyles();
-  const linkStyles = useLinkStyles();
+  const links = useLinkStyles();
   const colors = useColors();
   const framed = useContext(LinkRowFramedContext);
   return (
@@ -88,7 +88,7 @@ export function LinkRow({
         <Text
           style={[
             styles.title,
-            linkStyles.rowTitle,
+            links.rowTitle,
             plainTitle && styles.plainTitle,
             disabled && styles.disabledTitle,
           ]}

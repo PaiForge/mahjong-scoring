@@ -38,7 +38,7 @@ export function InlineLink({
   /** Maestro のフローで引く印 */
   readonly testID?: string;
 }) {
-  const linkStyles = useLinkStyles();
+  const links = useLinkStyles();
   const colors = useColors();
   return (
     <Pressable
@@ -51,7 +51,7 @@ export function InlineLink({
     >
       {({ pressed }) => (
         <View style={[styles.row, pressed && styles.pressed]}>
-          <Text style={[{ fontSize }, linkStyles.textButton]}>{children}</Text>
+          <Text style={[{ fontSize }, links.textButton]}>{children}</Text>
           <ChevronRightIcon size={fontSize} color={colors.action} />
         </View>
       )}
