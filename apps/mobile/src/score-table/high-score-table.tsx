@@ -51,7 +51,7 @@ export function HighScoreTable({
   frame,
 }: HighScoreTableProps) {
   const styles = useStyles();
-  const tableHighlight = useTableHighlight();
+  const highlightStyles = useTableHighlight();
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
 
@@ -115,7 +115,7 @@ export function HighScoreTable({
       columns={columns}
       rows={rows}
       cellStyle={(row) =>
-        items[row]?.nameKey === highlightKey ? tableHighlight.cell : undefined
+        items[row]?.nameKey === highlightKey ? highlightStyles.cell : undefined
       }
     />
   );

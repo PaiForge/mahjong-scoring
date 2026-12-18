@@ -36,7 +36,7 @@ export function KiriageManganNote({
   readonly onLeave?: () => void;
 }) {
   const styles = useStyles();
-  const linkStyles = useLinkStyles();
+  const links = useLinkStyles();
   const t = useTranslations("scoreTable");
   const router = useRouter();
 
@@ -51,7 +51,7 @@ export function KiriageManganNote({
           onLeave?.();
           router.push(preferencesItemHref(PREFERENCE_ANCHORS.kiriageMangan));
         }}
-        style={[styles.text, linkStyles.inline]}
+        style={[styles.text, links.inline]}
       >
         {t("kiriageManganStatusLink")}
       </Text>

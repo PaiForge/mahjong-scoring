@@ -65,7 +65,7 @@ export function NormalScoreTable({
   frame,
 }: NormalScoreTableProps) {
   const styles = useStyles();
-  const tableHighlight = useTableHighlight();
+  const highlightStyles = useTableHighlight();
   const t = useTranslations("scoreTable");
 
   const columns: readonly DataTableColumn[] = [
@@ -87,7 +87,7 @@ export function NormalScoreTable({
         style={[
           styles.fu,
           isFrequent && styles.fuFrequent,
-          highlight?.fu === fu && tableHighlight.headerText,
+          highlight?.fu === fu && highlightStyles.headerText,
         ]}
       >
         {fu}
@@ -148,16 +148,16 @@ export function NormalScoreTable({
       density="dense"
       headerCellStyle={(column) =>
         highlight !== undefined && hanOfColumn(column) === highlight.han
-          ? { cell: tableHighlight.header, text: tableHighlight.headerText }
+          ? { cell: highlightStyles.header, text: highlightStyles.headerText }
           : undefined
       }
       cellStyle={(row, column) => {
         if (highlight === undefined || fuRows[row] !== highlight.fu) {
           return undefined;
         }
-        if (column === 0) return tableHighlight.header;
+        if (column === 0) return highlightStyles.header;
         return hanOfColumn(column) === highlight.han
-          ? tableHighlight.focus
+          ? highlightStyles.focus
           : undefined;
       }}
     />
