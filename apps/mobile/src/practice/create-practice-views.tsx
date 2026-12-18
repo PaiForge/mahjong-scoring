@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import { type PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
@@ -185,17 +191,21 @@ export function createChallengePlayView<TResult = never>(
         onFinish={handleFinish}
         scrollRef={scrollRef}
       >
-        {renderBoard(
-          {
-            showFeedback: gameSession.showFeedback,
-            isCountingDown: gameSession.isCountingDown,
-            lastAnswerCorrect: gameSession.lastAnswerCorrect,
-            onAnswer: gameSession.handleAnswer,
-            recordResult,
-            presentQuestion,
-          },
-          props,
-        )}
+        {/* 問題がサーバーの問題に入れ替わったら盤面を作り直す（入れかけた
+            入力を新しい問題へ持ち越さない）。時計と正誤の数はこの外にある */}
+        <Fragment key={recorded?.swapCount ?? 0}>
+          {renderBoard(
+            {
+              showFeedback: gameSession.showFeedback,
+              isCountingDown: gameSession.isCountingDown,
+              lastAnswerCorrect: gameSession.lastAnswerCorrect,
+              onAnswer: gameSession.handleAnswer,
+              recordResult,
+              presentQuestion,
+            },
+            props,
+          )}
+        </Fragment>
       </ChallengeShell>
     );
   }
