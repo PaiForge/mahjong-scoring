@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 節の見出し
@@ -17,6 +17,7 @@ import { colors } from "../lib/theme";
  * 級名と、直下のカードの帯色（`beltCardFrame`）が示す。
  */
 export function SectionTitle({ children }: { readonly children: string }) {
+  const styles = useStyles();
   return (
     <Text accessibilityRole="header" style={styles.text}>
       {children}
@@ -24,11 +25,13 @@ export function SectionTitle({ children }: { readonly children: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  text: {
-    fontSize: 19,
-    lineHeight: 26,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      fontSize: 19,
+      lineHeight: 26,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+  }),
+);

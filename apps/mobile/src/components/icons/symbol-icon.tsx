@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ColorValue } from "react-native";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 
-import { colors } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
 
 /** アプリが使う記号の名前（OS の記号の名前に依らない呼び名） */
 export type SymbolName =
@@ -81,7 +81,7 @@ const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
 export function SymbolIcon({
   name,
   size = 24,
-  color = colors.surface700,
+  color,
   fallback,
 }: {
   readonly name: SymbolName;
@@ -89,11 +89,12 @@ export function SymbolIcon({
   readonly color?: ColorValue;
   readonly fallback?: ReactNode;
 }): ReactNode {
+  const colors = useColors();
   return (
     <SymbolView
       name={SYMBOLS[name]}
       size={size}
-      tintColor={color}
+      tintColor={color ?? colors.surface700}
       fallback={fallback}
       // 記号は飾り。読み上げは押す部品（ボタン・行）の名前で行う（理由は上の TSDoc）
       accessible={false}

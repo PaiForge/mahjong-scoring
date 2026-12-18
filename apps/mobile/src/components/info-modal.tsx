@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { BottomSheet } from "./bottom-sheet";
 
 interface InfoModalProps {
@@ -34,6 +34,7 @@ export function InfoModal({
   children,
   footnote,
 }: InfoModalProps) {
+  const styles = useStyles();
   return (
     <BottomSheet
       isOpen={isOpen}
@@ -55,22 +56,24 @@ export function InfoModal({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    flexGrow: 0,
-    flexShrink: 1,
-  },
-  bodyInner: {
-    paddingVertical: 4,
-  },
-  text: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  footnote: {
-    borderTopWidth: 1,
-    borderTopColor: colors.panel,
-    paddingTop: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    bodyInner: {
+      paddingVertical: 4,
+    },
+    text: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    footnote: {
+      borderTopWidth: 1,
+      borderTopColor: colors.panel,
+      paddingTop: 16,
+    },
+  }),
+);

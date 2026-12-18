@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { TextLink } from "./text-link";
 
 /**
@@ -8,6 +8,8 @@ import { TextLink } from "./text-link";
  * 読み込み中表示
  */
 export function LoadingIndicator() {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.loading}>
       <ActivityIndicator color={colors.action} />
@@ -30,6 +32,7 @@ export function LoadFailed({
   readonly message: string;
   readonly retry?: { readonly label: string; readonly onPress: () => void };
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.failed}>
       <Text style={styles.failedText}>{message}</Text>
@@ -40,18 +43,20 @@ export function LoadFailed({
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    paddingVertical: 48,
-    alignItems: "center",
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  failedText: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    loading: {
+      paddingVertical: 48,
+      alignItems: "center",
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    failedText: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+  }),
+);
