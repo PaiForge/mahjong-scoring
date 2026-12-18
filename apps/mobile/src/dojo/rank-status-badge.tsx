@@ -3,6 +3,7 @@ import type { RankStatus } from "@mahjong-scoring/features/ranks/rank-status";
 
 import { Chip, chipForeground, type ChipTone } from "../components/chip";
 import { CheckIcon } from "../components/icons/icons";
+import { useColors } from "../lib/use-theme";
 
 /** 状態ごとのチップの配色（web の `STATUS_CLASSES`） */
 const STATUS_TONES: Readonly<Record<RankStatus, ChipTone>> = {
@@ -21,12 +22,13 @@ const STATUS_TONES: Readonly<Record<RankStatus, ChipTone>> = {
 export function RankStatusBadge({ status }: { readonly status: RankStatus }) {
   const t = useTranslations("dojo");
   const tone = STATUS_TONES[status];
+  const colors = useColors();
   return (
     <Chip
       tone={tone}
       icon={
         status === "achieved" ? (
-          <CheckIcon size={14} color={chipForeground(tone)} />
+          <CheckIcon size={14} color={chipForeground(tone, colors)} />
         ) : undefined
       }
     >

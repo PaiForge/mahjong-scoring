@@ -1,7 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
 import { SkeletonBlock, SkeletonText } from "../components/skeleton";
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** 進み具合の段の数（学ぶ・練習する・試験） */
 const STAGE_COUNT = 3;
@@ -15,6 +16,7 @@ const STAGE_COUNT = 3;
  * `SkeletonGroup` の中に置く（明滅と読み上げは入れ物が持つ）。
  */
 export function RankHeadingSkeleton() {
+  const styles = useStyles();
   return (
     <View style={styles.heading}>
       <SkeletonBlock style={styles.badge} />
@@ -34,6 +36,7 @@ export function RankHeadingSkeleton() {
  * 高さをそろえる。`SkeletonGroup` の中に置く。
  */
 export function RankStagesSkeleton() {
+  const styles = useStyles();
   return (
     <View style={styles.stages}>
       {Array.from({ length: STAGE_COUNT }, (_, index) => (
@@ -46,39 +49,41 @@ export function RankStagesSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  heading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  // BeltBadge の md と同じ直径
-  badge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
-  headingLines: {
-    flex: 1,
-    gap: 4,
-  },
-  stages: {
-    flexDirection: "row",
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  stage: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: "center",
-    gap: 2,
-    paddingHorizontal: 4,
-    paddingVertical: 8,
-  },
-  divided: {
-    borderLeftWidth: 1,
-    borderLeftColor: colors.panel,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    heading: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    // BeltBadge の md と同じ直径
+    badge: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+    },
+    headingLines: {
+      flex: 1,
+      gap: 4,
+    },
+    stages: {
+      flexDirection: "row",
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    stage: {
+      flex: 1,
+      minWidth: 0,
+      alignItems: "center",
+      gap: 2,
+      paddingHorizontal: 4,
+      paddingVertical: 8,
+    },
+    divided: {
+      borderLeftWidth: 1,
+      borderLeftColor: colors.panel,
+    },
+  }),
+);

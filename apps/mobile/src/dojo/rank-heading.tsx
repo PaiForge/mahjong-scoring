@@ -6,7 +6,7 @@ import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 import { rankHref } from "@mahjong-scoring/features/routes";
 
 import { ChevronRightIcon } from "../components/icons/icons";
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { BeltBadge } from "./belt-badge";
 import { RankStatusBadge } from "./rank-status-badge";
 
@@ -32,6 +32,8 @@ export function RankHeading({
 }) {
   const t = useTranslations("ranks");
   const router = useRouter();
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="link"
@@ -51,20 +53,22 @@ export function RankHeading({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
-  title: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    pressed: {
+      opacity: 0.6,
+    },
+    title: {
+      flex: 1,
+      minWidth: 0,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+  }),
+);
