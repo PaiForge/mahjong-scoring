@@ -19,7 +19,9 @@ import { YakuProblemList } from "./yaku-problem-list";
 
 /** バリアント（正規化済み）から出題範囲を引く */
 function rangeOf(variant: string) {
-  return YAKU_VARIANT_RANGES[resolvePracticeVariant(PRACTICE_SLUG.yaku, variant)];
+  return YAKU_VARIANT_RANGES[
+    resolvePracticeVariant(PRACTICE_SLUG.yaku, variant)
+  ];
 }
 
 /** 役の選択の画面一式 */
