@@ -21,6 +21,10 @@ import {
   type PracticeProblemArchiveRequest,
 } from "@mahjong-scoring/core/problem/archive/types";
 import { ScoreLevel } from "@mahjong-scoring/core/core/score-level";
+import {
+  FIELD_JUDGEMENTS,
+  type FieldJudgement,
+} from "@mahjong-scoring/core/problem/score/field-judgement";
 import { sql, type SQL } from "drizzle-orm";
 import {
   boolean,
@@ -1941,14 +1945,11 @@ export const dailyProblemAnswers = pgTable(
     exactHan: boolean("exact_han"),
     requireFuForMangan: boolean("require_fu_for_mangan"),
     submitted: jsonb("submitted").$type<SubmittedDailyAnswer>(),
-    scoreResult: text("score_result").$type<"correct" | "incorrect">(),
-    hanResult: text("han_result").$type<
-      "correct" | "incorrect" | "notJudged"
-    >(),
-    fuResult: text("fu_result").$type<"correct" | "incorrect" | "notJudged">(),
-    yakuResult: text("yaku_result").$type<
-      "correct" | "incorrect" | "notJudged"
-    >(),
+    scoreResult:
+      text("score_result").$type<Exclude<FieldJudgement, "notJudged">>(),
+    hanResult: text("han_result").$type<FieldJudgement>(),
+    fuResult: text("fu_result").$type<FieldJudgement>(),
+    yakuResult: text("yaku_result").$type<FieldJudgement>(),
     /** 統計はこの判定を使う。isCorrectは端末が表示した正誤のまま。 */
     judgedCorrect: boolean("judged_correct"),
     judgeError: text("judge_error").$type<
@@ -2002,9 +2003,9 @@ export const dailyProblemAnswers = pgTable(
           OR
           (${table.judgeError} IS NULL AND ${table.outcome} = 'answered'
             AND ${table.scoreResult} IN ('correct', 'incorrect')
-            AND ${table.hanResult} IN ('correct', 'incorrect', 'notJudged')
-            AND ${table.fuResult} IN ('correct', 'incorrect', 'notJudged')
-            AND ${table.yakuResult} IN ('correct', 'incorrect', 'notJudged')
+            AND ${table.hanResult} IN (${sqlInList(FIELD_JUDGEMENTS)})
+            AND ${table.fuResult} IN (${sqlInList(FIELD_JUDGEMENTS)})
+            AND ${table.yakuResult} IN (${sqlInList(FIELD_JUDGEMENTS)})
             AND (${table.hanResult} = 'notJudged') = (NOT ${table.requireHanFu})
             AND (${table.yakuResult} = 'notJudged') = (NOT ${table.requireYaku})
             AND (${table.requireHanFu} OR ${table.fuResult} = 'notJudged')

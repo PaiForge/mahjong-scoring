@@ -95,6 +95,7 @@ export type {
 export { SCORE_FILTERABLE_YAKU } from "./problem/score/filterable-yaku";
 export {
   DEFAULT_SCORE_JUDGEMENT_MODE,
+  FIELD_JUDGEMENTS,
   judgeAnswer,
   judgeAnswerFields,
   judgeYakuName,
