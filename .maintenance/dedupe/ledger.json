@@ -5,9 +5,9 @@
   "nextFindingId": 2,
   "nextKeptId": 29,
   "scan": {
-    "lastFullScanAt": "2026-12-10T18:47:34+09:00",
-    "lastFullScanCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
-    "lastScanCommit": "e0759300102c96f7de6e43569f44009c6b05f91a"
+    "lastFullScanAt": "2026-12-19T21:03:48+09:00",
+    "lastFullScanCommit": "181118d3afcd9f351726c0912234a529b4c6cdfd",
+    "lastScanCommit": "181118d3afcd9f351726c0912234a529b4c6cdfd"
   },
   "reconciledPrs": [
     28
@@ -292,7 +292,7 @@
       "title": "ランキングの再検証の間隔 REVALIDATE_SECONDS = 300 が 2 ファイルに別々にある",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/leaderboard/get-leaderboard.ts:50",
         "apps/web/src/lib/leaderboard/user-ranks.ts:17"
@@ -302,20 +302,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "d55a19bdc",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0013",
       "title": "メールアドレスの長さの上限 254（web の認証の Action と入力欄）",
       "lens": 2,
       "priority": "high",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/sign-up/_actions/sign-up.ts:39",
         "apps/web/src/app/[locale]/(user)/(public)/forgot-password/_actions/forgot-password.ts:22",
@@ -329,20 +329,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "20c5d5dd2",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 1
     },
     {
       "id": "D-0014",
       "title": "結果 1 問から点数表の位置を作る scoreTableFocusOfResult（web とアプリの同文の関数）",
       "lens": 1,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/practice/_components/score-problem-list.tsx:140",
         "apps/mobile/src/practice/components/score-problem-list.tsx:154"
@@ -352,20 +352,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "59c622e32",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0015",
       "title": "認証サーバーの失敗の写し（rateLimited / serviceUnavailable + ログ / 操作ごとのコード）の switch",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/sign-in/_actions/sign-in.ts:59",
         "apps/web/src/app/[locale]/(user)/(public)/reset-password/_actions/reset-password.ts:55",
@@ -377,20 +377,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "5a97f44ad",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0016",
       "title": "アプリの済みの印 DoneMark が 2 つ（dojo と lessons）",
       "lens": 1,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/dojo/done-mark.tsx:22",
         "apps/mobile/src/lessons/components/done-mark.tsx:12"
@@ -400,20 +400,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "f6965781f",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0017",
       "title": "アプリの「ログイン中ならユーザー ID、ゲストなら undefined」の式",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "withdrawn",
       "locations": [
         "apps/mobile/src/records/use-account-progress.ts:44",
         "apps/mobile/src/records/use-account-sync.ts:20",
@@ -434,16 +434,17 @@
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": null,
+      "reason": "実装前の確認で外れた。認証のストア（use-auth.ts）は signedIn のときだけ user を入れ、それ以外は必ず undefined にするので、各所の式は不変条件の防御的な書き直しで、食い違っても結果が変わらない。9 箇所のうち 5 箇所は status / account も読むので、フックに出すと useAuth の購読が 2 つになるか行が増える",
       "sitesBefore": null,
-      "sitesAfter": null
+      "sitesAfter": null,
+      "decidedCommit": "181118d3afcd9f351726c0912234a529b4c6cdfd"
     },
     {
       "id": "D-0018",
       "title": "欄ごとの判定の値（correct / incorrect / notJudged）と待ちの形を schema.ts が手書きしている",
       "lens": 4,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/db/schema.ts:1944",
         "apps/web/src/lib/db/schema.ts:2004",
@@ -456,20 +457,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "31fdd20fb",
       "pr": null,
       "issue": null,
-      "reason": "restricted の「DB スキーマ・マイグレーション」に当たる。CHECK の SQL 文字列が変わるとマイグレーションの差分が出るので、drizzle-kit generate で差分が出ないことを確かめる必要がある",
-      "sitesBefore": null,
-      "sitesAfter": null
+      "reason": "人が表で承認: 高・中の実装に含めて進める。CHECK の SQL が変わらないこと（drizzle-kit generate が差分なし）を確かめた。待ちの形の CHECK は MACHI_TYPES と並びが違いマイグレーションが要るので触っていない",
+      "sitesBefore": 7,
+      "sitesAfter": 1
     },
     {
       "id": "D-0019",
       "title": "規約同意の取り方の union の再宣言と、同意の場所の一覧の手書き",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/users/register-username.ts:55",
         "apps/web/src/lib/legal/terms.ts:46",
@@ -480,20 +481,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "17f6af41e",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 2
     },
     {
       "id": "D-0020",
       "title": "features のテストの「日本語の辞書を文字列のキーで引く翻訳関数」の組み立て",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/leaderboard/board-label.test.ts:12",
         "packages/features/src/journey/journey-step.test.ts:8",
@@ -507,20 +508,20 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "9fc9cf85b",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 1
     },
     {
       "id": "D-0021",
       "title": "実 DB の統合テストの @/lib/db を差し替える vi.mock のファクトリ本体",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/practice-problems/facets.integration.test.ts:12",
         "apps/web/src/lib/practice-problems/archive.integration.test.ts:12",
@@ -539,13 +540,13 @@
       "createdRun": "2026-12-19",
       "updatedRun": "2026-12-19",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "refactor/dedupe-2026-12-19",
+      "commit": "d3199eac3",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 10,
+      "sitesAfter": 3
     },
     {
       "id": "D-0022",
