@@ -25,7 +25,9 @@ MAESTRO_LOCALE=en pnpm --filter @mahjong-scoring/mobile maestro english-smoke
 
 ## 端末の外観（`MAESTRO_APPEARANCE`）
 
-アプリの外観（ライト / ダーク）は OS に従うだけで、アプリ内に設定は無い。`scripts/maestro.sh` は
+アプリの外観（ライト / ダーク）は既定で OS に従う（設定の「外観」が「システムに合わせる」のとき）。
+設定でライト / ダークを選ぶと OS より優先されるので、外観を替えたフローは最後に「システムに
+合わせる」へ戻す（戻さないと次の回で `MAESTRO_APPEARANCE` が効かない）。`scripts/maestro.sh` は
 流す前にシミュレーターの外観を `MAESTRO_APPEARANCE`（`light` / `dark`。既定 `light`）に合わせる
 （`xcrun simctl ui <UDID> appearance <値>`。起動中の端末にすぐ効くので、言語と違って再起動しない）。
 
@@ -164,6 +166,8 @@ StoreKit の値（取れなければ購入画面で確かめる旨の案内 `mob
   レッスンの済みマーク（正解・完了の緑）。正誤と待ち牌の選択は `design-surfaces`
 - `appearance` — `carol@`（初段）でホーム・道場・練習一覧・レッスン一覧・点数表・マイページ・
   設定・用語のシートを順に撮る。`MAESTRO_APPEARANCE=dark` と既定のライトで流して見比べる
+- `appearance-setting` — `bob@` で設定の「外観」を「ダーク」にするとその場で切り替わり、起動し直しても
+  ダークのまま。最後に「システムに合わせる」へ戻す（端末の外観は既定のライトで流す）
 - `mypage-site-links` — ゲストのホームに歯車は無く、マイページの「その他」に規約・
   プライバシーポリシー・お問い合わせ・運営者情報が並び（特商法の表記は無い）、プライバシー
   ポリシーが Safari で開く。設定を直接開くと会員限定ゲートが出る

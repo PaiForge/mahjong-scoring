@@ -1,0 +1,69 @@
+# 設定の「外観」の 3 択。端末の外観をライトのまま（MAESTRO_APPEARANCE の既定）流す。
+# 1. 既定は「システムに合わせる」で、端末に合わせてライト
+# 2. 「ダーク」を選ぶと、その場で設定画面ごとダークになる
+# 3. アプリを落として起動し直してもダークのまま（端末に保存される）。ホームを撮る
+# 4. 「システムに合わせる」へ戻すとライトに戻る。後の回で MAESTRO_APPEARANCE が効くよう、
+#    最後は必ずこの状態で終える（`.maestro/README.md`「端末の外観」）
+# 色はスクリーンショットで見る（Maestro は色を検査できない）。手元の web（:3200）と dev seed が要る
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://preferences?item=appearance"
+# 1. 既定: システムに合わせる
+- extendedWaitUntil:
+    visible:
+      id: "appearance-system"
+    timeout: 15000
+- assertVisible:
+    id: "appearance-system"
+    selected: true
+- takeScreenshot: appearance-setting-1-system
+# 2. ダークを選ぶ
+- tapOn:
+    id: "appearance-dark"
+- assertVisible:
+    id: "appearance-dark"
+    selected: true
+- takeScreenshot: appearance-setting-2-dark
+# 3. 起動し直してもダーク
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- takeScreenshot: appearance-setting-3-relaunched-home
+# 4. システムに合わせるへ戻す
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://preferences?item=appearance"
+- extendedWaitUntil:
+    visible:
+      id: "appearance-dark"
+    timeout: 15000
+- assertVisible:
+    id: "appearance-dark"
+    selected: true
+- tapOn:
+    id: "appearance-system"
+- assertVisible:
+    id: "appearance-system"
+    selected: true
+- takeScreenshot: appearance-setting-4-back-to-system

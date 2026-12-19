@@ -18,7 +18,7 @@ export const PREFERENCE_ANCHORS = {
   doubleYakuman: "double-yakuman",
   /** トレーニングで正解したとき自動で次の問題へ進むか */
   autoAdvanceOnCorrect: "auto-advance-on-correct",
-  /** 画面の配色（システムに合わせる / ライト / ダーク）。web だけの設定 */
+  /** 画面の配色（システムに合わせる / ライト / ダーク） */
   appearance: "appearance",
   /** ドラを表示牌ではなくドラそのもので表示するか */
   doraDisplay: "dora-display",
