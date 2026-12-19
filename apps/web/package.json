@@ -11,6 +11,7 @@
     "email:generate": "tsx scripts/generate-email-templates.ts",
     "og:generate": "tsx scripts/generate-og-image.ts",
     "icons:generate": "tsx scripts/generate-icons.ts",
+    "icons:mobile-variants": "tsx scripts/generate-mobile-icon-variants.ts",
     "tiles:generate": "tsx scripts/generate-tiles.ts",
     "certs:generate": "tsx scripts/generate-apple-root-certs.ts",
     "typecheck": "tsc --noEmit --incremental false",
