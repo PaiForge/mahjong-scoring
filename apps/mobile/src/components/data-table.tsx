@@ -8,8 +8,9 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { panelFrame } from "../lib/panel-styles";
-import { borderWidth, colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { borderWidth } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** 表の列 */
 export interface DataTableColumn {
@@ -78,6 +79,7 @@ export function DataTable({
   cellStyle: extraCellStyle,
   frame = "panel",
 }: DataTableProps) {
+  const styles = useStyles();
   const sizeOf = (i: number) => {
     const col = columns[i];
     return col?.width === undefined
@@ -145,56 +147,58 @@ export function DataTable({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: panelFrame,
-  frameless: {
-    borderTopWidth: borderWidth.panel,
-    borderBottomWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    backgroundColor: colors.white,
-  },
-  row: {
-    flexDirection: "row",
-    // セルを行の高さいっぱいに伸ばす（中身はセルの justifyContent で縦中央）。
-    // 伸ばさないとハイライトの塗りが行の途中で切れる
-    alignItems: "stretch",
-  },
-  header: {
-    backgroundColor: colors.surface50,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.panel,
-  },
-  divider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.surface100,
-  },
-  section: {
-    backgroundColor: colors.surface50,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  sectionText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: colors.surface600,
-  },
-  cell: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    justifyContent: "center",
-  },
-  cellDense: {
-    paddingHorizontal: 6,
-    paddingVertical: 8,
-    justifyContent: "center",
-  },
-  headerText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface600,
-  },
-  text: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    frameless: {
+      borderTopWidth: borderWidth.panel,
+      borderBottomWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      backgroundColor: colors.card,
+    },
+    row: {
+      flexDirection: "row",
+      // セルを行の高さいっぱいに伸ばす（中身はセルの justifyContent で縦中央）。
+      // 伸ばさないとハイライトの塗りが行の途中で切れる
+      alignItems: "stretch",
+    },
+    header: {
+      backgroundColor: colors.surface50,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.panel,
+    },
+    divider: {
+      borderTopWidth: 1,
+      borderTopColor: colors.surface100,
+    },
+    section: {
+      backgroundColor: colors.surface50,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    sectionText: {
+      fontSize: 12,
+      fontWeight: "600",
+      color: colors.surface600,
+    },
+    cell: {
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      justifyContent: "center",
+    },
+    cellDense: {
+      paddingHorizontal: 6,
+      paddingVertical: 8,
+      justifyContent: "center",
+    },
+    headerText: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface600,
+    },
+    text: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+  }),
+);

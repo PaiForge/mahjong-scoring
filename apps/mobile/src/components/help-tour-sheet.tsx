@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { BottomSheet } from "./bottom-sheet";
 import { Button } from "./button";
 
@@ -54,6 +55,7 @@ export function HelpTourSheet({
   readonly steps: readonly HelpTourStep[];
   readonly labels: HelpTourLabels;
 }) {
+  const styles = useStyles();
   const [index, setIndex] = useState(0);
   // 開き直したら 1 枚目から（描画中に前回の開閉と比べて戻す）
   const [wasOpen, setWasOpen] = useState(isOpen);
@@ -124,53 +126,55 @@ export function HelpTourSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    flexShrink: 1,
-    gap: 12,
-  },
-  heading: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  stepTitle: {
-    flexShrink: 1,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  progress: {
-    fontSize: 13,
-    fontVariant: ["tabular-nums"],
-    color: colors.surface500,
-  },
-  scroll: {
-    flexGrow: 0,
-    flexShrink: 1,
-  },
-  scrollInner: {
-    gap: 12,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  sample: {
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 12,
-  },
-  actions: {
-    flexDirection: "row",
-    gap: 12,
-    paddingTop: 4,
-  },
-  action: {
-    flex: 1,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      flexShrink: 1,
+      gap: 12,
+    },
+    heading: {
+      flexDirection: "row",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    stepTitle: {
+      flexShrink: 1,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    progress: {
+      fontSize: 13,
+      fontVariant: ["tabular-nums"],
+      color: colors.surface500,
+    },
+    scroll: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    scrollInner: {
+      gap: 12,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    sample: {
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 12,
+    },
+    actions: {
+      flexDirection: "row",
+      gap: 12,
+      paddingTop: 4,
+    },
+    action: {
+      flex: 1,
+    },
+  }),
+);

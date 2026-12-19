@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 画面の代わりに出す全面の知らせ
@@ -22,6 +22,7 @@ export function BlockingNotice({
   /** 操作のボタン（縦に並べる） */
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -41,30 +42,32 @@ export function BlockingNotice({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: "center",
-    backgroundColor: colors.card,
-  },
-  body: {
-    paddingHorizontal: 24,
-    gap: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-    color: colors.surface900,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    textAlign: "center",
-    color: colors.surface600,
-  },
-  actions: {
-    marginTop: 16,
-    gap: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      justifyContent: "center",
+      backgroundColor: colors.card,
+    },
+    body: {
+      paddingHorizontal: 24,
+      gap: 12,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      textAlign: "center",
+      color: colors.surface900,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      textAlign: "center",
+      color: colors.surface600,
+    },
+    actions: {
+      marginTop: 16,
+      gap: 12,
+    },
+  }),
+);

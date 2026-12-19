@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import { Divider } from "./divider";
 import { ChevronRightIcon } from "./icons/icons";
 
@@ -34,6 +34,8 @@ export function AccordionCard({
   onOpenChange,
   children,
 }: AccordionCardProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [openState, setOpenState] = useState(defaultOpen);
   const isOpen = open ?? openState;
   const toggle = () => {
@@ -68,37 +70,39 @@ export function AccordionCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: panelFrame,
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 12,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "90deg" }],
-  },
-  trailing: {
-    marginLeft: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  body: {
-    backgroundColor: colors.surface50,
-  },
-  bodyInner: {
-    padding: 12,
-    gap: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: panelFrameStyle(colors),
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: 12,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      flexShrink: 1,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "90deg" }],
+    },
+    trailing: {
+      marginLeft: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    body: {
+      backgroundColor: colors.surface50,
+    },
+    bodyInner: {
+      padding: 12,
+      gap: 12,
+    },
+  }),
+);

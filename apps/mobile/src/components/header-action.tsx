@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 import { SymbolIcon, type SymbolName } from "./icons/symbol-icon";
 
 /** ヘッダーのボタン 1 つ分（`Screen` が並べる） */
@@ -105,6 +105,7 @@ export function HeaderIconButton({
  * （ガラスの面の上なので地の色を塗らない）。
  */
 export function HeaderButton({ action }: { readonly action: HeaderAction }) {
+  const colors = useColors();
   return (
     <Pressable
       testID={action.testID}

@@ -8,7 +8,8 @@ import {
   type TextInputProps,
 } from "react-native";
 
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { TextLink } from "./text-link";
 
 interface TextFieldProps {
@@ -109,7 +110,7 @@ const KIND_PROPS: Record<
  * ラベル付きの 1 行の入力欄（web の `AuthTextField`）
  * テキスト入力欄
  *
- * 細い枠（`panelFrame` と同じ 1px）で組み、入力中だけ枠を緑にする。文字は 16pt — iOS の web 版で
+ * 細い枠（`panelFrameStyle` と同じ 1px）で組み、入力中だけ枠を主操作の色（`action`）にする。文字は 16pt — iOS の web 版で
  * それ未満だと、入力を始めたときに画面が拡大される。
  */
 export function TextField({
@@ -133,6 +134,8 @@ export function TextField({
   ref,
   testID,
 }: TextFieldProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -192,55 +195,57 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
-  field: {
-    gap: 6,
-  },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface700,
-  },
-  input: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.surface400,
-    borderRadius: radius.sm,
-    backgroundColor: colors.white,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    fontSize: 16,
-    color: colors.surface700,
-  },
-  // 4 行ぶん。iOS の複数行の TextInput は上下の余白を独自に持つので、
-  // paddingTop で 1 行の欄と文字の位置をそろえる
-  multiline: {
-    minHeight: 112,
-    paddingTop: 11,
-    textAlignVertical: "top",
-  },
-  inputError: {
-    borderColor: colors.destructive,
-  },
-  inputFocused: {
-    borderColor: colors.action,
-  },
-  hint: {
-    fontSize: 13,
-    color: colors.mutedForeground,
-  },
-  hintError: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.destructiveStrong,
-  },
-  // TextLink の左の余白ぶん戻し、文字の頭を欄と補足にそろえる
-  hintAction: {
-    alignItems: "flex-start",
-    marginLeft: -8,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    field: {
+      gap: 6,
+    },
+    labelRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    label: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface700,
+    },
+    input: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.surface400,
+      borderRadius: radius.sm,
+      backgroundColor: colors.card,
+      paddingHorizontal: 12,
+      paddingVertical: 11,
+      fontSize: 16,
+      color: colors.surface700,
+    },
+    // 4 行ぶん。iOS の複数行の TextInput は上下の余白を独自に持つので、
+    // paddingTop で 1 行の欄と文字の位置をそろえる
+    multiline: {
+      minHeight: 112,
+      paddingTop: 11,
+      textAlignVertical: "top",
+    },
+    inputError: {
+      borderColor: colors.destructive,
+    },
+    inputFocused: {
+      borderColor: colors.action,
+    },
+    hint: {
+      fontSize: 13,
+      color: colors.mutedForeground,
+    },
+    hintError: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.destructiveStrong,
+    },
+    // TextLink の左の余白ぶん戻し、文字の頭を欄と補足にそろえる
+    hintAction: {
+      alignItems: "flex-start",
+      marginLeft: -8,
+    },
+  }),
+);
