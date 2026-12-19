@@ -1,3 +1,5 @@
 {
-  "CFBundleDisplayName": "麻雀点数計算教室"
+  "ios": {
+    "CFBundleDisplayName": "麻雀点数計算教室"
+  }
 }

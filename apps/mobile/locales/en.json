@@ -1,3 +1,5 @@
 {
-  "CFBundleDisplayName": "Mahjong Scoring"
+  "ios": {
+    "CFBundleDisplayName": "Mahjong Scoring"
+  }
 }

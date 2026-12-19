@@ -95,7 +95,8 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
   `MOBILE_WEB_PAGES` に載せる（web 側のテストが英語で公開済みであることを固定する）
 - 一覧・読み上げの区切りは辞書の `common.listSeparator` で `join` し、`、` をリテラルで書かない
 - 日付は features の書式関数に言語を渡す。時刻の基準は言語に依らず JST
-- ホーム画面の名前は `app.json` の `locales`（`locales/ja.json`・`en.json`）で言語ごとに持つ
+- iOS のホーム画面の名前は `app.json` の `locales`（`locales/ja.json`・`en.json`）で言語ごとに持つ。
+  キーは `ios` の下に置く（理由は `locales/README.md`）
 
 ## app.json の決まり
 
