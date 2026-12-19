@@ -39,6 +39,10 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
   動的に切り替えない。切り替えるなら `collapsable={false}` で常にネイティブの view を持たせる — 平坦化が
   外れると子の view が付け替えられ、同じ commit で開いた `Modal` が iOS で表示に失敗して押せない画面が
   残る（`recorded-challenge.tsx`。疑ったらシミュレーターのログで "Attempt to present" を grep する）
+- 出た時点で読ませる知らせは `useLiveRegion`（`hooks/use-live-region.ts`）、読み上げから隠すのは
+  `hiddenFromAccessibility`（`lib/accessibility-hidden.ts`）の戻り値を展開する。片方の OS にしか効かない
+  props（`accessibilityLiveRegion`・`accessibilityElementsHidden`・`importantForAccessibility`）の直書きは
+  lint が弾く。理由はそれぞれの TSDoc
 
 ### 外観（ライト / ダーク）
 
