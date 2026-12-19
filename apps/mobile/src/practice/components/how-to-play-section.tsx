@@ -5,6 +5,7 @@ import { SectionTitle } from "../../components/section-title";
 import { radius } from "../../lib/theme";
 import { themed } from "../../lib/use-theme";
 import type { PracticeScreens } from "../practice-screens";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /**
  * 練習・模試の説明画面の「問題方式」セクション（web の `HowToPlaySection`）
@@ -35,8 +36,7 @@ export function HowToPlaySection({
       <View
         style={styles.demo}
         pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        {...hiddenFromAccessibility()}
       >
         <Demo />
       </View>

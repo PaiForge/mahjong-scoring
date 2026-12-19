@@ -2,6 +2,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 
 import { radius } from "../lib/theme";
 import { themed } from "../lib/use-theme";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * アバター（web の `UserAvatar`）。画像が無ければ名前の頭文字
@@ -35,8 +36,7 @@ export function UserAvatar({
   return (
     <View
       style={[styles.avatar, styles.fallback, box]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
     >
       <Text style={[styles.initial, { fontSize: Math.round(size * 0.375) }]}>
         {name.charAt(0).toUpperCase()}

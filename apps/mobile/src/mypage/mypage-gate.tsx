@@ -8,6 +8,7 @@ import { TextLink } from "../components/text-link";
 import { RecordCtaCard } from "../home/record-cta-card";
 import { BanNotice } from "./ban-notice";
 import { themed } from "../lib/use-theme";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * マイページの各画面の入口の振り分け
@@ -93,8 +94,7 @@ function RecordCta({ preview }: { readonly preview: ReactNode }) {
         testID="mypage-preview"
         style={styles.preview}
         pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        {...hiddenFromAccessibility()}
       >
         {preview}
       </View>

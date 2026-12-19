@@ -27,6 +27,7 @@ import {
   publishUnreadNotifications,
   useUnreadNotifications,
 } from "../notifications/unread-notifications";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * ホームの未読の通知（ヘッダーのアバターのバッジと、運営からの付与の告知カード）
@@ -108,11 +109,7 @@ function BenefitGrantCard({
   return (
     <View style={styles.card} testID="home-benefit-grant">
       <View style={styles.header}>
-        <View
-          style={styles.icon}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
+        <View style={styles.icon} {...hiddenFromAccessibility()}>
           <GiftIcon size={18} color={colors.successStrong} />
         </View>
         <Text style={styles.heading}>{t("homeGrant.heading")}</Text>

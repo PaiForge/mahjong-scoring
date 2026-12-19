@@ -12,6 +12,7 @@ import { PressableSurface } from "../components/pressable-surface";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { themed, useColors } from "../lib/use-theme";
 import { TehaiHand } from "./tehai-hand";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * 注意書きの「次に解く」（関連問題のカード。web の `RelatedPracticeLinks`）
@@ -103,8 +104,7 @@ function RelatedPracticeCard({
       <View
         style={styles.board}
         pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        {...hiddenFromAccessibility()}
       >
         {board}
       </View>

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { useContentWidth } from "../layout";
 import { themed } from "../lib/use-theme";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /** 枠の線の太さ。端末の縁の絵なので、面の枠（1px）より太い */
 const BEZEL = 3;
@@ -53,8 +54,7 @@ export function DeviceFrame({
     <View
       style={styles.clip}
       pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
     >
       <View style={styles.frame}>
         {scale > 0 && (

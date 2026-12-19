@@ -26,6 +26,7 @@ import { TextLink } from "../components/text-link";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * 通知 1 行（web の `NotificationItem`）
@@ -306,8 +307,7 @@ function NotificationTypeIcon({ type }: { readonly type: string }) {
   const icon = ICONS[appearance.icon];
   return (
     <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
       style={[
         styles.icon,
         { borderColor: border, backgroundColor: background },

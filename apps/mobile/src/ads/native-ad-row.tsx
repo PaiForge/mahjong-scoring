@@ -12,6 +12,7 @@ import {
 import { radius } from "../lib/theme";
 import { nativeAdAccessibilityLabel, openNativeAd } from "./open-native-ad";
 import { isNativeAdPlaceholder } from "./use-native-ads";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * 行リンク型のネイティブ広告（web の `NativeAdRow`）
@@ -49,11 +50,7 @@ function NativeAdRowContent({ creative }: { readonly creative: NativeAdView }) {
             style={styles.image}
           />
         ) : (
-          <Text
-            style={styles.icon}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
+          <Text style={styles.icon} {...hiddenFromAccessibility()}>
             {creative.icon}
           </Text>
         )

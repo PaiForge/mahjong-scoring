@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { countBadgeLabel } from "@mahjong-scoring/features/count-badge";
 
 import { themed } from "../lib/use-theme";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * 未読の通知の件数のバッジ（web のヘッダーのベルの数字）
@@ -23,8 +24,7 @@ export function UnreadCountBadge({
   return (
     <View
       testID="notifications-unread-badge"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
       style={[styles.badge, size === "sm" && styles.badgeSm]}
     >
       <Text style={[styles.label, size === "sm" && styles.labelSm]}>

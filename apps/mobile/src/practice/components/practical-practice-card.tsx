@@ -16,6 +16,7 @@ import { panelFrameStyle } from "../../lib/panel-styles";
 import { radius } from "../../lib/theme";
 import { themed, useColors } from "../../lib/use-theme";
 import { LocaleHai } from "../../components/locale-hai";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /** 三筒で和了するデモから 1 枚抜いた、三筒・六筒待ちの聴牌形（web と同じ） */
 const TENPAI_TILES = splitAgariHai(
@@ -72,11 +73,7 @@ export function PracticalPracticeCard({
       >
         {/* 題名を帯の上に置き、大きさも練習カード（PracticeCard）にそろえる（web と同じ） */}
         <Text style={styles.title}>{title}</Text>
-        <View
-          style={styles.preview}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
+        <View style={styles.preview} {...hiddenFromAccessibility()}>
           <TehaiHand
             tehai={{
               closed: isScore ? DEMO_MENTSU_HAND.closed : TENPAI_TILES,
