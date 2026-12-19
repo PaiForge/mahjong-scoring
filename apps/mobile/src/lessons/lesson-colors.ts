@@ -14,7 +14,8 @@ const AMBER_600 = "#d97706";
  * トークンの写しに留める）。
  *
  * - `background` — 囲みの地。ライトは web の `bg-amber-50/60`、ダークは同じ色相の
- *   暗い側（amber-950 を 60%）。淡い琥珀のままだとダークのカードの中で明るい面だけが浮く
+ *   暗い側で、web の `dark:bg-amber-950/40` と同じ amber-950 を 40%。淡い琥珀のままだと
+ *   ダークのカードの中で明るい面だけが浮く。60% は紺の地の上で茶が強く出るので web に揃えた
  * - `accent` — 印（注意の文字・電球）の琥珀。web は `text-amber-600` に `dark:` を
  *   持たないので、両方の外観で同じ値
  */
@@ -24,7 +25,7 @@ export function lessonColumnColors(scheme: ColorScheme): {
 } {
   return {
     background:
-      scheme === "dark" ? withAlpha("#451a03", 0.6) : withAlpha("#fffbeb", 0.6),
+      scheme === "dark" ? withAlpha("#451a03", 0.4) : withAlpha("#fffbeb", 0.6),
     accent: AMBER_600,
   };
 }
