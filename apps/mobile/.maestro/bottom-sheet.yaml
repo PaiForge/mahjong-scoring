@@ -89,10 +89,23 @@ appId: help.mahjong.score
 - tapOn: "点数表全体を見る"
 - waitForAnimationToEnd
 - takeScreenshot: sheet-reference-open
+# 本文（表の上）を掴んで引き下げる。表は開くと注目セルへ送られ、注目セルが下の方に
+# ある問題（符の多い手）では送られた分だけ最初の引き下げが表を先頭へ戻すのに使われる
+# （OS 標準のシートの振る舞い）。そのときは先頭に戻ったところから同じ向きにもう一度引く
 - swipe:
     start: 50%, 40%
     end: 50%, 95%
 - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "点数早見表"
+    commands:
+      - takeScreenshot: sheet-reference-scrolled-back
+      - swipe:
+          start: 50%, 40%
+          end: 50%, 95%
+      - waitForAnimationToEnd
+- assertNotVisible: "点数早見表"
 - assertVisible:
     id: "result-correct-score"
 - takeScreenshot: sheet-reference-closed
