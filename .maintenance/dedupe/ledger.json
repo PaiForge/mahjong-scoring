@@ -162,7 +162,7 @@
       "title": "運営宛てメールの Resend 送信（未設定のログ・送信・失敗のログ）",
       "lens": 3,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/contact/_actions/send-contact-mail.ts:70",
         "apps/web/src/lib/problem-reports/notify.ts:53",
@@ -171,7 +171,7 @@
       "plan": "operator-mail.ts に sendOperatorMail を足し、3 箇所はそれを呼ぶ（3 → 1）",
       "impact": "4 ファイル。各送信のテストあり",
       "createdRun": "2026-12-10",
-      "updatedRun": "2026-12-10",
+      "updatedRun": "2026-12-19",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-10",
       "commit": "7dab827f5",
@@ -186,7 +186,7 @@
       "title": "保存問題の検索の単一選択の選択肢（フォームと schema の 2 重・種別のリテラル）",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/problem-categories/_components/problem-search-form.tsx:19",
         "apps/web/src/app/admin/problem-categories/_lib/search.ts:93",
@@ -195,7 +195,7 @@
       "plan": "search.ts が選択肢の表を export しフォームと schema が引く。種別は ARCHIVE_KINDS（種別 3 → 1、他 2 → 1）",
       "impact": "3 ファイル。search のテストあり",
       "createdRun": "2026-12-10",
-      "updatedRun": "2026-12-10",
+      "updatedRun": "2026-12-19",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-10",
       "commit": "af9f23abc",
@@ -210,7 +210,7 @@
       "title": "言語を選んで辞書付きで描くテストの Provider と辞書の三項",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/error.test.tsx:14",
         "apps/web/src/app/[locale]/(user)/(protected)/(confirmed)/mypage/error.test.tsx:13",
@@ -224,7 +224,7 @@
       "plan": "intl-render.tsx に言語を受ける Provider と辞書の取得を足す（8 → 1）",
       "impact": "9 ファイル（テストのみ）",
       "createdRun": "2026-12-10",
-      "updatedRun": "2026-12-10",
+      "updatedRun": "2026-12-19",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-10",
       "commit": "d512fe39b",
@@ -239,7 +239,7 @@
       "title": "広告の Action のテストの revalidateAdCreatives のモック",
       "lens": 5,
       "priority": "low",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/ads/_actions/__tests__/create-ad-creative.test.ts:24",
         "apps/web/src/app/admin/ads/_actions/__tests__/move-ad-creative.test.ts:22",
@@ -252,7 +252,7 @@
       "plan": "admin-action-mocks.ts に mockRevalidateAdCreatives と revalidateAdCreatives を足す（7 → 1）",
       "impact": "8 ファイル（テストのみ）",
       "createdRun": "2026-12-10",
-      "updatedRun": "2026-12-10",
+      "updatedRun": "2026-12-19",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-10",
       "commit": "98c496ec6",
@@ -533,11 +533,11 @@
         "apps/mobile/src/lib/table-highlight.ts:1"
       ],
       "reason": "外観はアプリが値だけを web から写して自分の部品で持つ方針（apps/mobile/CLAUDE.md の外観の節）。表現（className と StyleSheet）が別物",
-      "status": "active",
+      "status": "expired",
       "decidedRun": "2026-12-05",
       "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
-      "expiredRun": null,
-      "expiredReason": null
+      "expiredRun": "2026-12-19",
+      "expiredReason": "apps/mobile/src/lib/belt-colors.ts が判断の後で大きく変わった（+73 -9、判断時 59 行）"
     },
     {
       "id": "K-0016",
