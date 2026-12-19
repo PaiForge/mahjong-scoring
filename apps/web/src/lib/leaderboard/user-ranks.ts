@@ -9,12 +9,14 @@ import {
   type PracticeBoard,
 } from "@mahjong-scoring/features/practice-menu-types";
 
-import { LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag } from "../cache-tags";
+import {
+  LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_REVALIDATE_SECONDS,
+  leaderboardBoardCacheTag,
+} from "../cache-tags";
 import { logExternalError } from "../log-error";
 
 import { getQueriesForPeriod } from "./period-queries";
-
-const REVALIDATE_SECONDS = 300; // 5 minutes
 
 /**
  * ユーザーランク情報
@@ -64,7 +66,7 @@ export async function getUserRanks(
         },
         ["user-rank", userId, cacheKey, practiceBoardKey(board)],
         {
-          revalidate: REVALIDATE_SECONDS,
+          revalidate: LEADERBOARD_REVALIDATE_SECONDS,
           tags: [LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag(board)],
         },
       )();

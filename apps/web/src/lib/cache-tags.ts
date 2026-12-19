@@ -16,6 +16,15 @@ import {
 export const LEADERBOARD_CACHE_TAG = "leaderboard";
 
 /**
+ * ランキングのキャッシュを作り直す間隔（秒。5 分）
+ * ランキング再検証間隔
+ *
+ * 一覧と自分の順位で揃える。片方だけ変えると、順位表と本人の順位が別々の時点の
+ * 集計になる。
+ */
+export const LEADERBOARD_REVALIDATE_SECONDS = 300;
+
+/**
  * ランキングのキャッシュの破棄
  * ランキングキャッシュ破棄
  *

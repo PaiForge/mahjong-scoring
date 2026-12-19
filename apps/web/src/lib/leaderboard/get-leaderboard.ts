@@ -7,7 +7,11 @@ import {
 } from "@mahjong-scoring/features/leaderboard/boards";
 import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
 
-import { LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag } from "../cache-tags";
+import {
+  LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_REVALIDATE_SECONDS,
+  leaderboardBoardCacheTag,
+} from "../cache-tags";
 import type { RankedLeaderboardRow } from "../db/leaderboard-queries";
 import { logExternalError } from "../log-error";
 import {
@@ -47,8 +51,6 @@ export const EMPTY_LEADERBOARD: LeaderboardResult = {
   currentUserRank: undefined,
 };
 
-const REVALIDATE_SECONDS = 300; // 5 minutes
-
 /** 全員で共有する、土俵・期間・ページのランキング */
 function getCachedRanking(
   board: PracticeBoard,
@@ -69,7 +71,7 @@ function getCachedRanking(
       String(limit),
     ],
     {
-      revalidate: REVALIDATE_SECONDS,
+      revalidate: LEADERBOARD_REVALIDATE_SECONDS,
       tags: [LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag(board)],
     },
   )();
