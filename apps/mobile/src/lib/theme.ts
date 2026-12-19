@@ -214,15 +214,6 @@ export const THEMES: Readonly<Record<ColorScheme, Theme>> = {
   dark: { scheme: "dark", colors: DARK },
 };
 
-/**
- * ライトのパレット（読み込み時に固定され、外観に追従しない）
- *
- * @deprecated 外観に追従しない。画面では `useColors()` / `themed()`
- * （`lib/use-theme.ts`）、関数の中では引数で受けた `Palette` を使う。
- * 移行が済んだら消す
- */
-export const colors = LIGHT;
-
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /**

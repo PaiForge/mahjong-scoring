@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { type Palette, PALETTES, borderWidth, radius } from "../lib/theme";
+import { type Palette, borderWidth, radius } from "../lib/theme";
 import { themed, useColors } from "../lib/use-theme";
 import { InsetRing } from "./inset-ring";
 
@@ -45,12 +45,9 @@ interface ToggleGroupProps<T extends string> {
  * 文言を要素で渡す呼び出し側（文言にバッジを添えるもの）が、文字とバッジの
  * 色を {@link ToggleGroup} と揃えるために使う。
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
-export function toggleLabelColor(
-  isActive: boolean,
-  colors: Palette = PALETTES.light,
-): string {
+export function toggleLabelColor(isActive: boolean, colors: Palette): string {
   return isActive ? colors.selectedForeground : colors.surface500;
 }
 

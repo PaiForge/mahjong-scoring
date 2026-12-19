@@ -23,6 +23,21 @@
 MAESTRO_LOCALE=en pnpm --filter @mahjong-scoring/mobile maestro english-smoke
 ```
 
+## 端末の外観（`MAESTRO_APPEARANCE`）
+
+アプリの外観（ライト / ダーク）は OS に従うだけで、アプリ内に設定は無い。`scripts/maestro.sh` は
+流す前にシミュレーターの外観を `MAESTRO_APPEARANCE`（`light` / `dark`。既定 `light`）に合わせる
+（`xcrun simctl ui <UDID> appearance <値>`。起動中の端末にすぐ効くので、言語と違って再起動しない）。
+
+- どのフローも外観だけ変えて流せる。フローは文言と `testID` で要素を引くので、外観で書き分けない
+- 既定がライトなので、指定しない使い方は前と同じ。前の回にダークで流した端末もライトに戻る
+- ダークの見て回りは `appearance`。画面の部品ごとの色は `color-roles`・`design-surfaces` を
+  `dark` でも流し、ライトの回と PNG を並べて見る
+
+```sh
+MAESTRO_APPEARANCE=dark pnpm --filter @mahjong-scoring/mobile maestro appearance
+```
+
 ## 英語のフロー
 
 - `english-smoke` — 英語の端末でゲストのホーム（"What to do next"）・練習一覧 → 雀頭の符の説明 →
@@ -147,6 +162,8 @@ StoreKit の値（取れなければ購入画面で確かめる旨の案内 `mob
 - `color-roles` — `bob@` で色の役割（`apps/web/src/app/CLAUDE.md`「色の役割」）を撮る。練習一覧の
   切り替えと絞り込み・タブバー・ランキングの期間の選択中（墨）、順位のチップ（淡緑）、
   レッスンの済みマーク（正解・完了の緑）。正誤と待ち牌の選択は `design-surfaces`
+- `appearance` — `carol@`（初段）でホーム・道場・練習一覧・レッスン一覧・点数表・マイページ・
+  設定・用語のシートを順に撮る。`MAESTRO_APPEARANCE=dark` と既定のライトで流して見比べる
 - `mypage-site-links` — ゲストのホームに歯車は無く、マイページの「その他」に規約・
   プライバシーポリシー・お問い合わせ・運営者情報が並び（特商法の表記は無い）、プライバシー
   ポリシーが Safari で開く。設定を直接開くと会員限定ゲートが出る

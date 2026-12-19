@@ -3,7 +3,7 @@ import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 
 import { rankBeltColors } from "../lib/belt-colors";
 import { panelFrameStyle } from "../lib/panel-styles";
-import { type Theme, THEMES, borderWidth, byScheme } from "../lib/theme";
+import { type Theme, borderWidth, byScheme } from "../lib/theme";
 
 /** 段級位（無級を含む）の帯色一式 */
 interface BeltStyle {
@@ -57,12 +57,9 @@ const unranked = byScheme((colors, scheme): BeltStyle => {
  * その上の文字だけ。初段の黒と無級の灰はダークのカードに埋もれるので、外側に 1px の
  * 明るい縁（`outline`）を添え、縁取りの枠（`border`）も縁と同じ色にする。web と同じ。
  *
- * @param theme 今の外観（`useTheme()`）。省略するとライト
+ * @param theme 今の外観（`useTheme()`）
  */
-export function beltStyle(
-  slug: RankSlug | undefined,
-  theme: Theme = THEMES.light,
-): BeltStyle {
+export function beltStyle(slug: RankSlug | undefined, theme: Theme): BeltStyle {
   if (slug === undefined) return unranked(theme.scheme);
   const belt = rankBeltColors(theme.scheme)[slug];
   return {
@@ -85,11 +82,11 @@ export function beltStyle(
  * ため、級の色は帯が持つ。ダークで縁（`outline`）を持つ帯色（初段の黒・無級の灰）は、
  * 帯も縁の色にする（黒・灰のままではダークのカードに埋もれる）。
  *
- * @param theme 今の外観（`useTheme()`）。省略するとライト
+ * @param theme 今の外観（`useTheme()`）
  */
 export function beltCardFrame(
   slug: RankSlug | undefined,
-  theme: Theme = THEMES.light,
+  theme: Theme,
 ): ViewStyle {
   const belt = beltStyle(slug, theme);
   return {

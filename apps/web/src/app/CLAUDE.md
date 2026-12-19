@@ -109,7 +109,7 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 | 卓         | `table` / `table-edge`                     | 緑 #00562a・#034621 / 紺 #1a3361・#12264d            | 麻雀卓の塗りと縁。上の文字は `text-white`（卓はダークでも濃いまま）               |
 | 面         | `card` / `input`                           | 白 / #131c2e                                         | カード・行・ボタン・メニュー・入力欄の地                                          |
 
-選択中のタイルは `[locale]/(user)/_components/_lib/selection-classes.ts`（アプリは `InsetRing` + `colors.selected`）。
+選択中のタイルは `[locale]/(user)/_components/_lib/selection-classes.ts`（アプリは `InsetRing` + `selectedRing`）。
 選択中の塗り（`bg-selected`）には `ring-1 ring-inset ring-selected-ring` を必ず重ねる。ダークの
 `selected` は地との差が小さく、輪が選択中を示す。輪だけで示す選択中は `border-selected-ring` /
 `ring-selected-ring`。

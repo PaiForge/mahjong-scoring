@@ -30,17 +30,6 @@ export function lessonColumnColors(scheme: ColorScheme): {
 }
 
 /**
- * レッスンの画面だけが使う色（ライト）
- *
- * @deprecated 外観に追従しない。{@link lessonColumnColors} を使う。移行が済んだら消す
- */
-export const lessonColors = {
-  /** コラムの囲みの地（web の `bg-amber-50/60`） */
-  amber50: "rgba(255, 251, 235, 0.6)",
-  amber600: AMBER_600,
-} as const;
-
-/**
  * セクション（カテゴリ）ごとの配色（web の `SECTION_CATEGORY_COLOR_CLASS`）
  * セクション配色
  *
@@ -72,13 +61,3 @@ export function verdictTextColor(colors: Palette): {
     incorrect: colors.destructiveStrong,
   };
 }
-
-/**
- * 正誤の濃い文字色（ライト）
- *
- * @deprecated 外観に追従しない。{@link verdictTextColor} を使う。移行が済んだら消す
- */
-export const verdictTextColors = {
-  correct: "#034621",
-  incorrect: "#7f1d1d",
-} as const;

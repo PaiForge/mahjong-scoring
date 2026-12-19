@@ -10,7 +10,6 @@ import {
 
 import {
   type Palette,
-  PALETTES,
   borderWidth,
   byScheme,
   radius,
@@ -132,12 +131,12 @@ const FONT_SIZE: Record<ButtonSize, number> = {
 /**
  * ボタンの文字色（アイコンの色を合わせるために公開する）
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
 export function buttonForeground(
-  variant: ButtonVariant = "primary",
-  disabled = false,
-  colors: Palette = PALETTES.light,
+  variant: ButtonVariant,
+  disabled: boolean,
+  colors: Palette,
 ): string {
   return disabled ? colors.surface400 : foregroundOf(variant, colors);
 }

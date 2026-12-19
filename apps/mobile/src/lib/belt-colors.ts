@@ -121,10 +121,3 @@ export function rankBeltColors(
 ): Readonly<Record<RankSlug, BeltColors>> {
   return scheme === "dark" ? DARK : LIGHT;
 }
-
-/**
- * 段級位ごとの帯色（ライト）
- *
- * @deprecated 外観に追従しない。{@link rankBeltColors} を使う。移行が済んだら消す
- */
-export const RANK_BELT_COLORS: Readonly<Record<RankSlug, BeltColors>> = LIGHT;

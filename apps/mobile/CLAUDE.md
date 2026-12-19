@@ -18,7 +18,8 @@ TestFlight・外部ログインの設定は `README.md`。部品・フック・�
 
 スマホアプリとして見慣れない形（web のヘッダーとタブバーの帯・グレー + 下線のリンク・中央のモーダル）は、
 OS の部品かネイティブの定石に置き換える。web から写すのは、色・角丸の値（`src/lib/theme.ts`。web の
-`globals.css` と同じ値）、線と影の規則（フラット）、緑の塗り = 押して始める面の記号だけ。
+`globals.css` と同じ値で、ダークの値も web の `:root[data-theme="dark"]` と同じ）、線と影の規則（フラット）、
+主操作の塗り = 押して始める面の記号（ライトは緑、ダークは白群 `#b4c6ff` に紺の文字）だけ。
 
 - 画面の枠は `Screen`（OS のヘッダーを載せる）。画面は `Screen` の props だけを渡し、`Stack.*` を直接
   書かない（lint が強制）。主操作は下端に固定する（`footer`）。サーバーの値を出す画面は `usePullToRefresh` で読み直しを登録する
@@ -29,7 +30,7 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
   ヘルプは `HelpTourSheet`、一覧の絞り込みは `FilterChips`、2〜3 択の切り替えは `ToggleGroup`
 - 短い知らせは `showToast`（出すのは読み流してよい完了だけ）。振動は `lib/haptics.ts` からだけ出す（lint が強制）
 - 線は 1px で、太枠・右下へずらした影・押し込み（押すと面が動く・縮む）・文字の影は使わない。押せる面は
-  `PressableSurface`、ボタンは `Button` / `BeltButton`、表示だけの枠は `panelFrame`、フォーム部品の
+  `PressableSurface`、ボタンは `Button` / `BeltButton`、表示だけの枠は `panelFrameStyle()`、フォーム部品の
   選択中は `InsetRing`、段級位のカードは `beltCardFrame()`、小さな印は `Chip`、区切りは `Divider`。
   影（`floatingShadow`）は中央のダイアログだけ。色・枠の一式を画面側で書かない
 - 本文の文字は 15〜16pt（web の 14px を写さない）
@@ -38,6 +39,27 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
   動的に切り替えない。切り替えるなら `collapsable={false}` で常にネイティブの view を持たせる — 平坦化が
   外れると子の view が付け替えられ、同じ commit で開いた `Modal` が iOS で表示に失敗して押せない画面が
   残る（`recorded-challenge.tsx`。疑ったらシミュレーターのログで "Attempt to present" を grep する）
+
+### 外観（ライト / ダーク）
+
+- 外観は OS に従うだけで、アプリ内に設定を置かない。Apple の HIG が "Avoid offering an app-specific
+  appearance setting." と明記している（設定が 2 か所になり、OS の切り替えに応じないと壊れて見える）。
+  言語も OS に任せており（`lib/app-locale.ts`）、アプリの設定はログイン中だけでゲストが選べない。
+  足すなら `Appearance.setColorScheme()` で、`useTheme()` は変えずに済む（`lib/use-theme.ts` の TSDoc）
+- 色は `useTheme()` / `useColors()` / `themed()`（`lib/use-theme.ts`）で今の外観のパレットから引き、
+  描画用の補助関数は `colors` を引数で受ける。静的な値（`PALETTES` / `THEMES`）を画面から import しない。
+  共有の体裁も関数か hook（`panelFrameStyle(colors)`・`useLinkStyles()`・`beltStyle(slug, theme)` 等）で引く
+- 置き換えの規則は web（`apps/web/src/app/CLAUDE.md`「外観」）と同じで、web の対応ファイルが `dark:` で
+  替えた値に揃える。面の白は `card`、塗りの上の白い文字は `*Foreground`、卓は `table` / `tableEdge`、
+  選択中の地は `selected` に `selectedRing` の縁（`InsetRing`）。牌の裏打ち・点棒・つまみと、卓・帯色・
+  写真・黒い幕の上の白は `colors.white` のまま。Tailwind 既定の色はダークで淡い面を同じ色相の 950、
+  濃い文字を 200 / 300 にし、帯・カテゴリ・順位・ライフの色そのものは変えない。外観で分けるのは
+  `useTheme().scheme` か `themed()` の第 2 引数（web の `dark:` に当たる）
+- `src/lib/color-usage.test.ts` が `colors.white`・`primary*`・hex・`rgba(`・`amber*`・`red500` の直書きを
+  走査で検査する。意図して残すものは、理由をコードのコメントに書いてそのテストの許可リストに
+  ファイルと理由を載せる
+- ダークの見た目は Release ビルドのシミュレーターで `MAESTRO_APPEARANCE=dark` を付けて Maestro を流して確かめる
+  （`.maestro/README.md`）
 
 ## 画面の構成と移り方
 
@@ -111,6 +133,11 @@ JSON にはコメントを書けないので、理由はここに置く。
   （ProductInteraction。web の `lib/mobile-api/app-usage.ts`。用途は Analytics）で、どれもアカウントに
   紐づき、トラッキングしない。サーバーに送るものを足したら両方を直す。API の利用理由（UserDefaults 等）は
   書かない — `pod install` が依存のマニフェストから集めて足す（prebuild 直後のファイルでは空に見える）
+- 外観は OS に従う（`userInterfaceStyle: "automatic"`）。Android の開発ビルドでは `expo-system-ui` が
+  無いとこの値が無視されるので、依存から外さない。`userInterfaceStyle` を変えたらネイティブの再ビルドが
+  要る（JS の更新では効かない）
+- スプラッシュ（`expo-splash-screen`）はダークで紺 `#0b1220` の地に同じ画像（`dark`）。緑のスプラッシュの
+  直後に紺の画面が出ると暗い部屋で眩しい
 
 ## リリースとタグ
 

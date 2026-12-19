@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { type Palette, PALETTES, radius } from "../lib/theme";
+import { type Palette, radius } from "../lib/theme";
 import { useColors } from "../lib/use-theme";
 
 /**
@@ -61,16 +61,6 @@ export function iconTileForegroundColor(
 ): string {
   return tone === "brand" ? colors.brandSubtleForeground : colors.surface600;
 }
-
-/**
- * 地に載せる絵の色（ライト）
- *
- * @deprecated 外観に追従しない。{@link iconTileForegroundColor} を使う。移行が済んだら消す
- */
-export const iconTileForeground: Readonly<Record<IconTileTone, string>> = {
-  neutral: iconTileForegroundColor("neutral", PALETTES.light),
-  brand: iconTileForegroundColor("brand", PALETTES.light),
-};
 
 const styles = StyleSheet.create({
   tile: {

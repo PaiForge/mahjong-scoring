@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { rankBeltColors } from "./belt-colors";
-import { type Palette, PALETTES, byScheme, colors, withAlpha } from "./theme";
+import { type Palette, PALETTES, byScheme, withAlpha } from "./theme";
 
 /**
  * パレットの不変条件
@@ -77,10 +77,6 @@ function contrastRatio(a: string, b: string): number {
 describe("パレット", () => {
   it("ライトとダークは同じ鍵を持つ", () => {
     expect(Object.keys(PALETTES.dark).sort()).toEqual([...KEYS].sort());
-  });
-
-  it("移行用の colors はライトのパレットそのもの", () => {
-    expect(colors).toBe(PALETTES.light);
   });
 
   it.each(KEYS.filter((key) => toKebab(key) in WEB_LIGHT))(
