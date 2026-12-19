@@ -16,15 +16,7 @@ import {
 
 const { mockNotify } = vi.hoisted(() => ({ mockNotify: vi.fn() }));
 
-vi.mock("../db", async () => {
-  const { problemReportsTestDb } = await import("./test-database");
-  return {
-    ...(await import("../db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? problemReportsTestDb()
-      : undefined,
-  };
-});
+vi.mock("../db", async () => await import("./test-database-mock"));
 vi.mock("./notify", () => ({ notifyOperatorOfProblemReport: mockNotify }));
 
 import {

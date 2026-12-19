@@ -11,16 +11,10 @@ import {
   vi,
 } from "vitest";
 
-vi.mock("@/lib/db", async () => {
-  const { problemReportsTestDb } =
-    await import("@/lib/problem-reports/test-database");
-  return {
-    ...(await import("@/lib/db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? problemReportsTestDb()
-      : undefined,
-  };
-});
+vi.mock(
+  "@/lib/db",
+  async () => await import("@/lib/problem-reports/test-database-mock"),
+);
 
 import {
   practiceProblems,

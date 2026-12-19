@@ -15,16 +15,10 @@ import {
 } from "@/lib/practice-problems/test-database";
 import { POST } from "./route";
 
-vi.mock("@/lib/db", async () => {
-  const { practiceProblemsTestDb } =
-    await import("@/lib/practice-problems/test-database");
-  return {
-    ...(await import("@/lib/db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? practiceProblemsTestDb()
-      : undefined,
-  };
-});
+vi.mock(
+  "@/lib/db",
+  async () => await import("@/lib/practice-problems/test-database-mock"),
+);
 vi.mock("@/lib/rate-limit-ip", () => ({
   enforceIpRateLimit: async () => undefined,
 }));

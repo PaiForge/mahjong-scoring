@@ -1,16 +1,10 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/db", async () => {
-  const { practiceProblemsTestDb } =
-    await import("@/lib/practice-problems/test-database");
-  return {
-    ...(await import("@/lib/db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? practiceProblemsTestDb()
-      : undefined,
-  };
-});
+vi.mock(
+  "@/lib/db",
+  async () => await import("@/lib/practice-problems/test-database-mock"),
+);
 
 import {
   eligibleAgariPayload,
