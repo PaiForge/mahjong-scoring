@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
@@ -15,6 +15,7 @@ import { usePlanOffers } from "../../billing/use-plan-offers";
 import { Chip } from "../../components/chip";
 import { CrownIcon, InfinityIcon } from "../../components/icons/icons";
 import { TextLink } from "../../components/text-link";
+import { useLiveRegion } from "../../hooks/use-live-region";
 import { radius } from "../../lib/theme";
 import { themed, useColors } from "../../lib/use-theme";
 import { peekPracticeQuotaAnswer } from "./use-practice-quota";
@@ -101,60 +102,90 @@ function EntryQuota({ menu }: { readonly menu: QuotaMenu }) {
     }, [menu, status]),
   );
 
-  const body = (() => {
+  // 画面に出す文と読ませる文（`message`）を同じ分岐・同じ呼び出しから組み、ずれないようにする。
+  // 読み込み中は読ませず、読み込みが終わった時点で結果を読む。リンクの文言は含めない
+  const { body, message } = ((): {
+    readonly body: ReactNode;
+    readonly message: string | undefined;
+  } => {
     if (state.kind === "loading")
-      return <Text style={styles.text}>{t("loading")}</Text>;
-    if (state.kind === "unavailable")
-      return <Text style={styles.text}>{t("unavailable")}</Text>;
+      return {
+        body: <Text style={styles.text}>{t("loading")}</Text>,
+        message: undefined,
+      };
+    if (state.kind === "unavailable") {
+      const text = t("unavailable");
+      return { body: <Text style={styles.text}>{text}</Text>, message: text };
+    }
     const { quota } = state;
     if (quota.remaining === "unlimited") {
-      if (!hasUnlimitedPractice(quota.benefits))
-        return <Text style={styles.strong}>{t("unlimited")}</Text>;
+      if (!hasUnlimitedPractice(quota.benefits)) {
+        const text = t("unlimited");
+        return {
+          body: <Text style={styles.strong}>{text}</Text>,
+          message: text,
+        };
+      }
+      const text = t("proUnlimited");
       // 運営から付与された Pro（web の VIP の帯と同じ紫の地に金の王冠）
       if (quota.planBadge === "vip")
-        return (
-          <View style={styles.vip} testID={`practice-entry-quota-vip-${menu}`}>
-            <CrownIcon size={14} color={colors.amber300} />
-            <Text style={styles.vipLabel}>{tQuota("vipBadge")}</Text>
-            <InfinityIcon size={16} color={colors.amber100} />
-            <Text style={styles.vipText}>{t("proUnlimited")}</Text>
+        return {
+          body: (
+            <View
+              style={styles.vip}
+              testID={`practice-entry-quota-vip-${menu}`}
+            >
+              <CrownIcon size={14} color={colors.amber300} />
+              <Text style={styles.vipLabel}>{tQuota("vipBadge")}</Text>
+              <InfinityIcon size={16} color={colors.amber100} />
+              <Text style={styles.vipText}>{text}</Text>
+            </View>
+          ),
+          message: text,
+        };
+      return {
+        body: (
+          <View style={styles.pro}>
+            <Chip tone="amber">{tQuota("proBadge")}</Chip>
+            <InfinityIcon size={16} color={colors.surface900} />
+            <Text style={styles.strong}>{text}</Text>
           </View>
-        );
-      return (
-        <View style={styles.pro}>
-          <Chip tone="amber">{tQuota("proBadge")}</Chip>
-          <InfinityIcon size={16} color={colors.surface900} />
-          <Text style={styles.strong}>{t("proUnlimited")}</Text>
-        </View>
-      );
+        ),
+        message: text,
+      };
     }
-    return (
-      <>
-        <Text style={styles.strong}>
-          {quota.remaining === 0
-            ? t("exhausted")
-            : t("remaining", {
-                remaining: quota.remaining,
-                limit: quota.limit,
-              })}
-        </Text>
-        {quota.remaining === 0 && <Text style={styles.text}>{t("reset")}</Text>}
-        {!quota.signedIn && (
-          <TextLink
-            onPress={() => router.push("/sign-in")}
-            testID={`practice-entry-quota-sign-in-${menu}`}
-          >
-            {t("signIn", { limit: PRACTICE_QUOTA_LIMITS[menu].signedIn })}
-          </TextLink>
-        )}
-      </>
-    );
+    const exhausted = quota.remaining === 0;
+    const headline = exhausted
+      ? t("exhausted")
+      : t("remaining", {
+          remaining: quota.remaining,
+          limit: quota.limit,
+        });
+    const reset = exhausted ? t("reset") : undefined;
+    return {
+      body: (
+        <>
+          <Text style={styles.strong}>{headline}</Text>
+          {reset !== undefined && <Text style={styles.text}>{reset}</Text>}
+          {!quota.signedIn && (
+            <TextLink
+              onPress={() => router.push("/sign-in")}
+              testID={`practice-entry-quota-sign-in-${menu}`}
+            >
+              {t("signIn", { limit: PRACTICE_QUOTA_LIMITS[menu].signedIn })}
+            </TextLink>
+          )}
+        </>
+      ),
+      message: reset === undefined ? headline : [headline, reset].join("\n"),
+    };
   })();
+  const liveRegion = useLiveRegion(message);
 
   return (
     <View
       style={styles.root}
-      accessibilityLiveRegion="polite"
+      {...liveRegion}
       testID={`practice-entry-quota-${menu}`}
     >
       {body}

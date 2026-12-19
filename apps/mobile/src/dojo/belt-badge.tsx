@@ -4,6 +4,7 @@ import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 import { BeltIcon } from "../components/icons/icons";
 import { useTheme } from "../lib/use-theme";
 import { beltStyle } from "./belt-style";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 const SIZES = {
   md: { circle: 48, icon: 24 },
@@ -32,8 +33,7 @@ export function BeltBadge({
   const belt = beltStyle(slug, useTheme());
   return (
     <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
       style={[
         styles.circle,
         {

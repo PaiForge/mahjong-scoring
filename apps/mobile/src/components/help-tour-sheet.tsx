@@ -5,6 +5,7 @@ import { radius } from "../lib/theme";
 import { themed } from "../lib/use-theme";
 import { BottomSheet } from "./bottom-sheet";
 import { Button } from "./button";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * ヘルプの 1 枚
@@ -93,8 +94,7 @@ export function HelpTourSheet({
               <View
                 style={styles.sample}
                 pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
+                {...hiddenFromAccessibility()}
               >
                 {step.node}
               </View>

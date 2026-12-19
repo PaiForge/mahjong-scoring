@@ -16,6 +16,7 @@ import {
 import { showToast } from "../components/toast";
 import { borderWidth, radius } from "../lib/theme";
 import { themed, useColors } from "../lib/use-theme";
+import { useLiveRegion } from "../hooks/use-live-region";
 import { useYakuOrder, useYakuOrderStore } from "../hooks/use-yaku-order-store";
 
 /** 並びの index 番目を 1 つ上（-1）か下（+1）の役と入れ替える */
@@ -173,6 +174,12 @@ export function YakuOrderSection({ renderLayout }: YakuOrderSectionProps) {
     [updateDraft],
   );
 
+  const toolbarLabel = isEditing ? t("editingLabel") : t("lockedLabel");
+  // 常に出ているラベルなので、開いただけでは読ませず、鍵を切り替えたときだけ読む
+  const toolbarLabelLiveRegion = useLiveRegion(toolbarLabel, {
+    announceOnMount: false,
+  });
+
   const description = (
     <Text style={styles.description}>{t("description")}</Text>
   );
@@ -200,9 +207,9 @@ export function YakuOrderSection({ renderLayout }: YakuOrderSectionProps) {
         </Pressable>
         <Text
           style={[styles.toolbarLabel, isEditing && styles.toolbarLabelEditing]}
-          accessibilityLiveRegion="polite"
+          {...toolbarLabelLiveRegion}
         >
-          {isEditing ? t("editingLabel") : t("lockedLabel")}
+          {toolbarLabel}
         </Text>
         {isEditing && (
           <>

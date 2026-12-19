@@ -34,6 +34,7 @@ import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
 import { themed, useColors } from "../lib/use-theme";
 import { useFocusRead } from "../lib/use-focus-read";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * ホームの「本日の問題」の節（web のダッシュボードの `DailyProblemSection`）
@@ -115,11 +116,7 @@ function DailyProblemCard({
       <SectionTitle>{t("title")}</SectionTitle>
       <View style={styles.card}>
         {question !== undefined && (
-          <View
-            style={styles.preview}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
+          <View style={styles.preview} {...hiddenFromAccessibility()}>
             <TehaiHand
               tehai={question.tehai}
               agariHai={question.agariHai}

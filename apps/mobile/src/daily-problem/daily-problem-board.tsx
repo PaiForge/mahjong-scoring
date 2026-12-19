@@ -38,6 +38,7 @@ import { Screen, type ScreenHandle } from "../components/screen";
 import { usePullToRefresh } from "../components/screen-refresh";
 import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
+import { useLiveRegion } from "../hooks/use-live-region";
 import { useCloseSession } from "../hooks/use-close-session";
 import {
   useKoTsumoInput,
@@ -335,6 +336,14 @@ function DailyProblemBoard({
     record(false, detailOf(undefined));
   }, [record, detailOf, scrollToTop]);
 
+  // 記録できなかった知らせ。画面に出す文と読ませる文を同じ 1 つの呼び出しから取る
+  const saveProblemNotice = isDailyAnswerSaveProblem(status)
+    ? t(
+        `save.${status}`,
+      ) /* save.failed / save.staleDay / save.anonymous / save.blocked / save.invalidDetail */
+    : undefined;
+  const saveProblemLiveRegion = useLiveRegion(saveProblemNotice);
+
   if (question === undefined) {
     return <Text style={styles.notice}>{t("board.unsupported")}</Text>;
   }
@@ -353,14 +362,8 @@ function DailyProblemBoard({
       )}
       {isDailyAnswerSaveProblem(status) && (
         <SessionColumn gap={0}>
-          <View accessibilityLiveRegion="polite" style={styles.result}>
-            <Text style={styles.notice}>
-              {
-                t(
-                  `save.${status}`,
-                ) /* save.failed / save.staleDay / save.anonymous / save.blocked / save.invalidDetail */
-              }
-            </Text>
+          <View {...saveProblemLiveRegion} style={styles.result}>
+            <Text style={styles.notice}>{saveProblemNotice}</Text>
             {status === "failed" && (
               <TextLink
                 onPress={() => void retry()}

@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { panelFrameStyle } from "../../lib/panel-styles";
 import { themed } from "../../lib/use-theme";
 import { GuideFigure } from "./guide-figure";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /**
  * 練習画面のプレビュー（web の `PracticePreview`）
@@ -29,8 +30,7 @@ export function PracticePreview({
     <GuideFigure caption={caption}>
       <View
         pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        {...hiddenFromAccessibility()}
         style={styles.frame}
       >
         {children}

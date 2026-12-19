@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { CheckIcon } from "../components/icons/icons";
 import { themed, useColors } from "../lib/use-theme";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 const SIZES = {
   sm: { circle: 16, check: 10 },
@@ -33,9 +34,7 @@ export function DoneMark({
       accessible={label !== undefined}
       accessibilityRole={label === undefined ? undefined : "image"}
       accessibilityLabel={label}
-      importantForAccessibility={
-        label === undefined ? "no-hide-descendants" : "auto"
-      }
+      {...hiddenFromAccessibility(label === undefined)}
       style={[
         styles.circle,
         { width: circle, height: circle, borderRadius: circle / 2 },
