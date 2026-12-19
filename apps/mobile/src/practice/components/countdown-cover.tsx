@@ -1,6 +1,8 @@
 import { createContext, use, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { useLiveRegion } from "../../hooks/use-live-region";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 import { themed } from "../../lib/use-theme";
 
 /** 開始前のカウントダウンの値。数えていないとき（トレーニング・始まった後）は null */
@@ -47,6 +49,9 @@ export function CountdownCover({
   const styles = useStyles();
   const value = use(CountdownContext);
   const isCovering = value !== null && value > 0;
+  const liveRegion = useLiveRegion(
+    isCovering && showValue ? String(value) : undefined,
+  );
 
   return (
     <View collapsable={false}>
@@ -54,17 +59,12 @@ export function CountdownCover({
         collapsable={false}
         style={isCovering ? styles.hidden : undefined}
         pointerEvents={isCovering ? "none" : "auto"}
-        accessibilityElementsHidden={isCovering}
-        importantForAccessibility={isCovering ? "no-hide-descendants" : "auto"}
+        {...hiddenFromAccessibility(isCovering)}
       >
         {children}
       </View>
       {isCovering && showValue && (
-        <View
-          style={styles.overlay}
-          pointerEvents="none"
-          accessibilityLiveRegion="polite"
-        >
+        <View style={styles.overlay} pointerEvents="none" {...liveRegion}>
           <Text style={styles.value}>{value}</Text>
         </View>
       )}

@@ -8,6 +8,7 @@ import {
   type TextInputProps,
 } from "react-native";
 
+import { useLiveRegion } from "../hooks/use-live-region";
 import { borderWidth, radius } from "../lib/theme";
 import { themed, useColors } from "../lib/use-theme";
 import { TextLink } from "./text-link";
@@ -137,6 +138,9 @@ export function TextField({
   const styles = useStyles();
   const colors = useColors();
   const [focused, setFocused] = useState(false);
+  // 誤りの文だけを出た時点で読ませる。誤りでない補足（入力の決まり等）は、props も
+  // 展開せず Android でも読ませない
+  const liveRegion = useLiveRegion(error ? hint : undefined);
   return (
     <View style={styles.field}>
       {labelAction === undefined ? (
@@ -178,7 +182,7 @@ export function TextField({
       />
       {hint !== undefined && (
         <Text
-          accessibilityLiveRegion={error ? "polite" : undefined}
+          {...(error ? liveRegion : undefined)}
           style={[styles.hint, error && styles.hintError]}
         >
           {hint}

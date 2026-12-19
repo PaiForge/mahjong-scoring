@@ -22,6 +22,7 @@ import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
 import { SkeletonGroup, SkeletonText } from "../components/skeleton";
 import { showToast } from "../components/toast";
+import { useLiveRegion } from "../hooks/use-live-region";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { themed } from "../lib/use-theme";
 import { BanNotice } from "./ban-notice";
@@ -41,12 +42,17 @@ export function DeletionNoticePanel() {
   const tAccount = useTranslations("settings.account");
   const notice = useDeletionNotice();
   const { status } = useAuth();
-  if (notice === undefined || status === "signedIn") return null;
+  const message =
+    notice === undefined || status === "signedIn"
+      ? undefined
+      : notice === "completed"
+        ? t("successToast")
+        : t("acceptedToast");
+  const liveRegion = useLiveRegion(message);
+  if (message === undefined) return null;
   return (
-    <View style={styles.notice} accessibilityLiveRegion="polite">
-      <Text style={styles.noticeText}>
-        {notice === "completed" ? t("successToast") : t("acceptedToast")}
-      </Text>
+    <View style={styles.notice} {...liveRegion}>
+      <Text style={styles.noticeText}>{message}</Text>
       <TextLink onPress={dismissDeletionNotice}>
         {tAccount("dismissNotice")}
       </TextLink>

@@ -11,6 +11,7 @@ import {
 import { rankHref } from "@mahjong-scoring/features/routes";
 
 import { BottomSheet } from "../../components/bottom-sheet";
+import { useLiveRegion } from "../../hooks/use-live-region";
 import { useOpenFromModal } from "../../hooks/use-open-from-modal";
 import { themed, useTheme } from "../../lib/use-theme";
 import { BeltBadge } from "../../dojo/belt-badge";
@@ -53,6 +54,24 @@ export function RankUpSheet({
   const openFromModal = useOpenFromModal();
   const [closed, setClosed] = useState(false);
   const awarded = highestRank(slugs)?.slug;
+  // 見出しと行ごとの文。画面に出す文と読ませる文を同じ呼び出しから取る
+  // ranks.promotion.title.kyu / ranks.promotion.title.dan
+  const title =
+    awarded === undefined
+      ? undefined
+      : t(`promotion.title.${rankTier(awarded)}`);
+  const messages = slugs.map((slug) => ({
+    slug,
+    text: t(`promotion.message.${rankTier(slug)}`, {
+      rank: t(`names.${slug}`),
+    }),
+  }));
+  // シートが開いている間だけ読ませる（閉じた後に同じ結果で読み直さない）
+  const liveRegion = useLiveRegion(
+    title !== undefined && !closed
+      ? [title, ...messages.map(({ text }) => text)].join("\n")
+      : undefined,
+  );
   if (awarded === undefined) return undefined;
   // 段級位は下から順に取得するので、付与された最上位までは取得済み。
   // その次が次の目標
@@ -63,20 +82,17 @@ export function RankUpSheet({
   return (
     <BottomSheet isOpen={!closed} onClose={close} closeLabel={tCommon("close")}>
       <View style={styles.body} testID="rank-up-sheet">
-        <View style={styles.headline} accessibilityLiveRegion="polite">
+        <View style={styles.headline} {...liveRegion}>
           <BeltBadge slug={awarded} size="lg" />
-          {/* ranks.promotion.title.kyu / ranks.promotion.title.dan */}
           <Text
             accessibilityRole="header"
             style={[styles.title, { color: belt.tintText }]}
           >
-            {t(`promotion.title.${rankTier(awarded)}`)}
+            {title}
           </Text>
-          {slugs.map((slug) => (
+          {messages.map(({ slug, text }) => (
             <Text key={slug} style={styles.message}>
-              {t(`promotion.message.${rankTier(slug)}`, {
-                rank: t(`names.${slug}`),
-              })}
+              {text}
             </Text>
           ))}
         </View>

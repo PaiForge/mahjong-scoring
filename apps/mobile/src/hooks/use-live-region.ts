@@ -16,7 +16,7 @@ const LIVE_REGION_PROPS = { accessibilityLiveRegion: "polite" } as const;
  * （`<View {...useLiveRegion(message)}>`）。`accessibilityLiveRegion` を直書きしない
  * （lint の `local/no-one-sided-accessibility-prop` が止める）。
  *
- * - Android: 戻り値の `accessibilityLiveRegion="polite"` で、view の中身が変わったときに
+ * - Android: 戻り値の `accessibilityLiveRegion: "polite"` で、view の中身が変わったときに
  *   TalkBack が読む。フックは通知を呼ばない。呼ぶと live region と二重に読まれる
  * - iOS: `accessibilityLiveRegion` が効かず、子の文字を OS が拾わないので、読ませる文字列を
  *   呼び出し側が `message` に渡し、effect が
