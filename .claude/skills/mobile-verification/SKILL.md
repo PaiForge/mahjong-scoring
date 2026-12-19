@@ -24,6 +24,10 @@ description: アプリ（apps/mobile）の画面や動きを変えたあと、iO
 - アプリは端末の言語で表示を変えるので、`maestro.sh` はフローを流す前にシミュレーターの言語を
   `MAESTRO_LOCALE`（既定 `ja`）に合わせる。既存のフローは日本語の文言で要素を待つので既定のまま流し、
   英語の画面は `MAESTRO_LOCALE=en` で英語のフローを流す
+- 外観（ライト / ダーク）は OS に従うだけなので、`maestro.sh` はシミュレーターの外観を
+  `MAESTRO_APPEARANCE`（`light` / `dark`。既定 `light`。再起動は要らない）に合わせる。色を変えたら
+  `MAESTRO_APPEARANCE=dark` で `appearance`（主な画面とシートを撮る）と変えた画面のフローを流し、
+  既定のライトの回と PNG を並べて見る。どのフローも外観だけ変えて流せる
 - フローで要素を押すときは `testID` で引く（文字は辞書で変わり、座標は端末で変わる）。
   押す部品に印が無ければ `testID` を足す。OS 標準の戻る（`<`）には testID が無いので、フローで
   戻るときは `.maestro/_back.yaml` の部品を `runFlow` で使う（自前のヘッダーのボタンは
