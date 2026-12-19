@@ -19,10 +19,11 @@ import {
 import { myRecordPracticeHref } from "@mahjong-scoring/features/routes";
 
 import { Divider } from "../components/divider";
-import { IconTile, iconTileForeground } from "../components/icon-tile";
+import { IconTile, iconTileForegroundColor } from "../components/icon-tile";
 import { ChevronRightIcon, PracticeIcon } from "../components/icons/icons";
-import { panelFrame } from "../lib/panel-styles";
-import { colors, radius } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
 
 const BAR_AREA_HEIGHT = 116;
@@ -59,6 +60,7 @@ export function ActivityChart({
   // 軸の月日・内訳の日付は JST のまま、表記をアプリの言語に合わせる
   // （日本語「10/2」「2026年10月2日」・英語「Oct 2」「October 2, 2026」）
   const locale = useAppLocale();
+  const styles = useStyles();
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   // 読み直しで選んだ日が並びから外れたら（日付が変わった）7 日に戻す
   const selected = days.find((day) => day.date === selectedDate);
@@ -74,7 +76,7 @@ export function ActivityChart({
   const expSuffix = t("expSuffix");
 
   return (
-    <View style={[panelFrame, styles.card]} testID="mypage-activity">
+    <View style={styles.card} testID="mypage-activity">
       <View accessibilityLiveRegion="polite">
         <Text style={styles.caption}>
           {selected === undefined
@@ -194,6 +196,8 @@ function BreakdownRow({
   const t = useTranslations("mypage.heatmap");
   const tMenu = useTranslations("practice.practices");
   const router = useRouter();
+  const colors = useColors();
+  const styles = useStyles();
   // 例: practice.practices.machiFu.shortTitle
   const name = tMenu(`${menuTypeToMessageKey(menuType)}.shortTitle`);
   const amount = `${exp} ${t("expSuffix")}`;
@@ -203,7 +207,7 @@ function BreakdownRow({
         <PracticeIcon
           menuType={menuType}
           size={18}
-          color={iconTileForeground.brand}
+          color={iconTileForegroundColor("brand", colors)}
         />
       </IconTile>
       <Text style={styles.rowName} numberOfLines={1}>
@@ -248,98 +252,105 @@ function BreakdownRow({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: 16,
-    gap: 16,
-  },
-  caption: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.surface500,
-  },
-  total: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: "700",
-    color: colors.foreground,
-    fontVariant: ["tabular-nums"],
-  },
-  bars: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  column: {
-    flex: 1,
-    alignItems: "center",
-    gap: 4,
-    // 棒は細いので、列全体で押せるようにする
-    minHeight: 44,
-  },
-  barArea: {
-    height: BAR_AREA_HEIGHT,
-    width: "100%",
-    justifyContent: "flex-end",
-  },
-  bar: {
-    width: "100%",
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-    backgroundColor: colors.primary600,
-  },
-  barMuted: {
-    backgroundColor: colors.surface200,
-  },
-  dateLabel: {
-    fontSize: 12,
-    color: colors.surface500,
-    fontVariant: ["tabular-nums"],
-  },
-  dateSelected: {
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  emptyRow: {
-    minHeight: 44,
-    justifyContent: "center",
-  },
-  muted: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    minHeight: 44,
-    // 押したときの地が文字の少し外まで届くよう、行を左右に広げて内側で戻す。
-    // 押せない行も同じにして、両方の文字の位置をそろえる
-    marginHorizontal: -8,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-  },
-  rowPressable: {
-    borderRadius: radius.md,
-  },
-  rowPressed: {
-    backgroundColor: colors.surface50,
-  },
-  tileSlot: {
-    width: ROW_TILE_SIZE,
-  },
-  chevronSlot: {
-    width: CHEVRON_SIZE,
-  },
-  rowName: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.foreground,
-  },
-  rowExp: {
-    fontSize: 15,
-    color: colors.surface600,
-    fontVariant: ["tabular-nums"],
-  },
-});
+const useStyles = themed((colors, scheme) =>
+  StyleSheet.create({
+    card: {
+      ...panelFrameStyle(colors),
+      padding: 16,
+      gap: 16,
+    },
+    caption: {
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.surface500,
+    },
+    total: {
+      fontSize: 28,
+      lineHeight: 34,
+      fontWeight: "700",
+      color: colors.foreground,
+      fontVariant: ["tabular-nums"],
+    },
+    bars: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    column: {
+      flex: 1,
+      alignItems: "center",
+      gap: 4,
+      // 棒は細いので、列全体で押せるようにする
+      minHeight: 44,
+    },
+    barArea: {
+      height: BAR_AREA_HEIGHT,
+      width: "100%",
+      justifyContent: "flex-end",
+    },
+    bar: {
+      width: "100%",
+      borderTopLeftRadius: 4,
+      borderTopRightRadius: 4,
+      // web のヒートマップの棒（`bg-primary-600 dark:bg-primary-500`。淡い棒は
+      // `bg-surface-200 dark:bg-surface-100`）。ダークは一段明るい緑で地から浮かせる
+      backgroundColor:
+        scheme === "dark" ? colors.primary500 : colors.primary600,
+    },
+    barMuted: {
+      backgroundColor:
+        scheme === "dark" ? colors.surface100 : colors.surface200,
+    },
+    dateLabel: {
+      fontSize: 12,
+      color: colors.surface500,
+      fontVariant: ["tabular-nums"],
+    },
+    dateSelected: {
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    emptyRow: {
+      minHeight: 44,
+      justifyContent: "center",
+    },
+    muted: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.surface500,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      minHeight: 44,
+      // 押したときの地が文字の少し外まで届くよう、行を左右に広げて内側で戻す。
+      // 押せない行も同じにして、両方の文字の位置をそろえる
+      marginHorizontal: -8,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+    },
+    rowPressable: {
+      borderRadius: radius.md,
+    },
+    rowPressed: {
+      backgroundColor: colors.surface50,
+    },
+    tileSlot: {
+      width: ROW_TILE_SIZE,
+    },
+    chevronSlot: {
+      width: CHEVRON_SIZE,
+    },
+    rowName: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.foreground,
+    },
+    rowExp: {
+      fontSize: 15,
+      color: colors.surface600,
+      fontVariant: ["tabular-nums"],
+    },
+  }),
+);

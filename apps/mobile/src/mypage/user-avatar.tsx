@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * アバター（web の `UserAvatar`）。画像が無ければ名前の頭文字
@@ -19,6 +20,7 @@ export function UserAvatar({
   readonly name: string;
   readonly size: number;
 }) {
+  const styles = useStyles();
   const box = { width: size, height: size };
   if (avatarUrl !== undefined) {
     return (
@@ -43,17 +45,19 @@ export function UserAvatar({
   );
 }
 
-const styles = StyleSheet.create({
-  avatar: {
-    borderRadius: radius.full,
-  },
-  fallback: {
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.surface100,
-  },
-  initial: {
-    fontWeight: "700",
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    avatar: {
+      borderRadius: radius.full,
+    },
+    fallback: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surface100,
+    },
+    initial: {
+      fontWeight: "700",
+      color: colors.surface500,
+    },
+  }),
+);

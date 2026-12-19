@@ -14,7 +14,8 @@ import { IAP_AVAILABLE } from "../billing/iap-availability";
 import { Button } from "../components/button";
 import { CloseIcon, GiftIcon } from "../components/icons/icons";
 import { usePullToRefresh } from "../components/screen-refresh";
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
 import { useFocusRead } from "../lib/use-focus-read";
 import {
@@ -79,6 +80,8 @@ function BenefitGrantCard({
   const t = useTranslations("notifications");
   const router = useRouter();
   const locale = useAppLocale();
+  const colors = useColors();
+  const styles = useStyles();
   const message = useMemo(
     () =>
       buildNotificationMessage(
@@ -145,52 +148,54 @@ function BenefitGrantCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 12,
-    padding: 16,
-    borderWidth: borderWidth.panel,
-    borderColor: colors.success,
-    borderRadius: radius.panel,
-    backgroundColor: colors.successSubtle,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  icon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.white,
-  },
-  heading: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.successStrong,
-  },
-  close: {
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: {
-    opacity: 0.5,
-  },
-  message: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: "600",
-    color: colors.foreground,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      gap: 12,
+      padding: 16,
+      borderWidth: borderWidth.panel,
+      borderColor: colors.success,
+      borderRadius: radius.panel,
+      backgroundColor: colors.successSubtle,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    icon: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.card,
+    },
+    heading: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.successStrong,
+    },
+    close: {
+      width: 28,
+      height: 28,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pressed: {
+      opacity: 0.5,
+    },
+    message: {
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: "600",
+      color: colors.foreground,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.surface700,
+    },
+  }),
+);

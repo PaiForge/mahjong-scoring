@@ -4,6 +4,7 @@ import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 import { ChevronRightIcon } from "../components/icons/icons";
 import { PressableSurface } from "../components/pressable-surface";
 import { borderWidth, radius } from "../lib/theme";
+import { useTheme } from "../lib/use-theme";
 import { beltStyle } from "./belt-style";
 
 /**
@@ -26,7 +27,7 @@ export function BeltButton({
   readonly testID?: string;
   readonly children: string;
 }) {
-  const belt = beltStyle(slug);
+  const belt = beltStyle(slug, useTheme());
   return (
     <PressableSurface
       onPress={onPress}

@@ -7,7 +7,7 @@ import { LoadingIndicator } from "../components/load-state";
 import { TextLink } from "../components/text-link";
 import { RecordCtaCard } from "../home/record-cta-card";
 import { BanNotice } from "./ban-notice";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * マイページの各画面の入口の振り分け
@@ -39,6 +39,7 @@ export function MypageGate({
   readonly loading?: ReactNode;
   readonly children: (userId: string) => ReactNode;
 }) {
+  const styles = useStyles();
   const { status, user, account, accountError } = useAuth();
   if (status === "signedOut") return <RecordCta preview={preview} />;
   if (status !== "signedIn" || user === undefined) return loading;
@@ -80,6 +81,7 @@ export function MypageGate({
  * 含む木の祖先で切り替えると iOS で提示に失敗する。`apps/mobile/CLAUDE.md`）。
  */
 function RecordCta({ preview }: { readonly preview: ReactNode }) {
+  const styles = useStyles();
   const [ctaHeight, setCtaHeight] = useState(0);
   if (preview === undefined) return <RecordCtaCard placement="mypage" />;
   return (
@@ -132,6 +134,7 @@ export function MypageLoadFailed({
   readonly message: string;
   readonly onRetry?: () => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("mypage");
   return (
     <View style={styles.failed}>
@@ -146,33 +149,35 @@ export function MypageLoadFailed({
 /** 重ねた案内と見本の端との間 */
 const CTA_INSET = 16;
 
-const styles = StyleSheet.create({
-  // 画面の本文と同じ間隔で子を並べる（Screen の contentStyle の gap が
-  // この View の中には効かないため）
-  content: {
-    gap: 32,
-  },
-  overlaid: {
-    overflow: "hidden",
-  },
-  // 本物の中身と同じ間隔で並べ、淡くして見本だと分かるようにする
-  preview: {
-    gap: 32,
-    opacity: 0.4,
-  },
-  ctaLayer: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: "flex-end",
-    paddingHorizontal: CTA_INSET,
-    paddingBottom: CTA_INSET,
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  failedText: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.destructiveStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    // 画面の本文と同じ間隔で子を並べる（Screen の contentStyle の gap が
+    // この View の中には効かないため）
+    content: {
+      gap: 32,
+    },
+    overlaid: {
+      overflow: "hidden",
+    },
+    // 本物の中身と同じ間隔で並べ、淡くして見本だと分かるようにする
+    preview: {
+      gap: 32,
+      opacity: 0.4,
+    },
+    ctaLayer: {
+      ...StyleSheet.absoluteFill,
+      justifyContent: "flex-end",
+      paddingHorizontal: CTA_INSET,
+      paddingBottom: CTA_INSET,
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    failedText: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.destructiveStrong,
+    },
+  }),
+);

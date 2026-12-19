@@ -9,8 +9,9 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from "../components/skeleton";
-import { panelFrame } from "../lib/panel-styles";
+import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** `ProfileHeading` のアバターの直径 */
 const AVATAR_SIZE = 64;
@@ -77,8 +78,9 @@ export function AccountEntriesSkeleton() {
 
 /** `ProfileHeading`（アバター・名前・@ユーザー名・段級位のピル） */
 function ProfileHeadingSkeleton() {
+  const { frame } = useFrameStyles();
   return (
-    <View style={[panelFrame, styles.headingCard]}>
+    <View style={[frame, styles.headingCard]}>
       <SkeletonBlock style={styles.avatar} />
       <View style={styles.headingTexts}>
         <SkeletonText
@@ -103,8 +105,9 @@ function ProfileHeadingSkeleton() {
  * 週の案内の行と同じ高さ）を置く
  */
 function ActivityChartSkeleton() {
+  const { frame } = useFrameStyles();
   return (
-    <View style={[panelFrame, styles.chart]}>
+    <View style={[frame, styles.chart]}>
       <View>
         <SkeletonText fontSize={13} lineHeight={18} width="30%" />
         <SkeletonText
@@ -142,8 +145,9 @@ function LinkRowsSkeleton({
 }: {
   readonly rows: readonly (string | undefined)[];
 }) {
+  const { frame } = useFrameStyles();
   return (
-    <View style={panelFrame}>
+    <View style={frame}>
       {rows.map((description, index) => (
         <View key={index}>
           {index > 0 && <Divider tone="row" />}
@@ -170,6 +174,11 @@ function LinkRowsSkeleton({
     </View>
   );
 }
+
+/** 本物のカードと同じ枠（外観ごと） */
+const useFrameStyles = themed((colors) =>
+  StyleSheet.create({ frame: panelFrameStyle(colors) }),
+);
 
 const styles = StyleSheet.create({
   // MypageGate の content と同じ間隔

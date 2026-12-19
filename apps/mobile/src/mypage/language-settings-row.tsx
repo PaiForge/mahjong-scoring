@@ -2,7 +2,8 @@ import { Linking, Platform } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { GlobeIcon } from "../components/icons/icons";
-import { IconTile, iconTileForeground } from "../components/icon-tile";
+import { IconTile, iconTileForegroundColor } from "../components/icon-tile";
+import { useColors } from "../lib/use-theme";
 import { LinkRow, LinkRowList } from "../components/link-row";
 
 /**
@@ -30,6 +31,7 @@ import { LinkRow, LinkRowList } from "../components/link-row";
  */
 export function LanguageSettingsRow() {
   const t = useTranslations("mypage.cards.language");
+  const colors = useColors();
   if (Platform.OS !== "ios") return null;
   return (
     <LinkRowList>
@@ -39,7 +41,10 @@ export function LanguageSettingsRow() {
         description={t("summary", { language: t("current") })}
         leading={
           <IconTile>
-            <GlobeIcon size={20} color={iconTileForeground.neutral} />
+            <GlobeIcon
+              size={20}
+              color={iconTileForegroundColor("neutral", colors)}
+            />
           </IconTile>
         }
         onPress={() => void Linking.openSettings()}

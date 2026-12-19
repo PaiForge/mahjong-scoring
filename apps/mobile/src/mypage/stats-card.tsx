@@ -8,9 +8,9 @@ import {
 
 import { HelpIconButton } from "../components/help-icon-button";
 import { InfoModal } from "../components/info-modal";
-import { DELTA_TONE_COLORS } from "../lib/delta-tone-colors";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { deltaToneColors } from "../lib/delta-tone-colors";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 
 /**
  * 統計値のカード（web のマイレコードの `StatsCard`）
@@ -39,9 +39,11 @@ export function StatsCard({
 }) {
   const tCommon = useTranslations("common");
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const colors = useColors();
+  const styles = useStyles();
   const { change, fractionDigits = 0 } = comparison;
   return (
-    <View style={[panelFrame, styles.card]}>
+    <View style={styles.card}>
       <View style={styles.labelRow}>
         <Text style={styles.label}>{label}</Text>
         {info !== undefined && (
@@ -58,7 +60,10 @@ export function StatsCard({
           style={[
             styles.comparison,
             {
-              color: DELTA_TONE_COLORS[signedDeltaTone(change, fractionDigits)],
+              color:
+                deltaToneColors(colors)[
+                  signedDeltaTone(change, fractionDigits)
+                ],
             },
           ]}
         >
@@ -79,29 +84,32 @@ export function StatsCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: colors.surface50,
-  },
-  labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginBottom: 4,
-  },
-  label: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  value: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  comparison: {
-    marginTop: 4,
-    fontSize: 13,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      ...panelFrameStyle(colors),
+      flex: 1,
+      padding: 16,
+      backgroundColor: colors.surface50,
+    },
+    labelRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      marginBottom: 4,
+    },
+    label: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    value: {
+      fontSize: 26,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    comparison: {
+      marginTop: 4,
+      fontSize: 13,
+    },
+  }),
+);

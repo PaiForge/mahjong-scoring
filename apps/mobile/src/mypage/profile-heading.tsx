@@ -4,8 +4,8 @@ import type { MobileMypageResponse } from "@mahjong-scoring/features/mypage/mobi
 import { DOJO_PATH } from "@mahjong-scoring/features/routes";
 
 import { BeltPill } from "../components/belt-pill";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed } from "../lib/use-theme";
 import { UserAvatar } from "./user-avatar";
 import { useGoToTab } from "../hooks/use-go-to-tab";
 
@@ -24,12 +24,13 @@ export function ProfileHeading({
 }: {
   readonly mypage: MobileMypageResponse;
 }) {
+  const styles = useStyles();
   const tRanks = useTranslations("ranks");
   const goToTab = useGoToTab();
   const { profile, rankSlug } = mypage;
   const name = profile.displayName ?? profile.username;
   return (
-    <View style={[panelFrame, styles.card]}>
+    <View style={styles.card}>
       <UserAvatar
         avatarUrl={profile.avatarUrl}
         name={name}
@@ -56,31 +57,34 @@ export function ProfileHeading({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    padding: 16,
-  },
-  texts: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  name: {
-    fontSize: 18,
-    lineHeight: 26,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  username: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-  rank: {
-    flexDirection: "row",
-    marginTop: 6,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      ...panelFrameStyle(colors),
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+      padding: 16,
+    },
+    texts: {
+      flex: 1,
+      minWidth: 0,
+      gap: 2,
+    },
+    name: {
+      fontSize: 18,
+      lineHeight: 26,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    username: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.surface500,
+    },
+    rank: {
+      flexDirection: "row",
+      marginTop: 6,
+    },
+  }),
+);

@@ -15,8 +15,8 @@ import { Button } from "../components/button";
 import { DataTable } from "../components/data-table";
 import { SectionTitle } from "../components/section-title";
 import { showToast } from "../components/toast";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import { LoadingIndicator } from "../components/load-state";
 import { MypageLoadFailed } from "../mypage/mypage-gate";
 import {
@@ -78,6 +78,7 @@ function PlanBody({
   readonly userId: string;
   readonly plan: MobilePlanResponse;
 }) {
+  const styles = useStyles();
   const t = useTranslations("mobilePlan");
   const recording = usePurchaseRecording();
   /**
@@ -141,9 +142,11 @@ function PlanBody({
  * 役目は「閉じないで」の一文だけで、押した場所より下にあれば足りる
  */
 function RecordingNotice() {
+  const colors = useColors();
+  const styles = useStyles();
   const t = useTranslations("mobilePlan");
   return (
-    <View style={[panelFrame, styles.notice]} accessibilityRole="alert">
+    <View style={styles.notice} accessibilityRole="alert">
       <ActivityIndicator color={colors.action} />
       <Text style={styles.noticeText}>{t("recording")}</Text>
     </View>
@@ -159,6 +162,7 @@ function RecordingNotice() {
  * VIP は別のプランではなく、運営から付与された Pro という出どころの印だから。
  */
 function StatusCard({ status }: { readonly status: MobilePlanStatus }) {
+  const styles = useStyles();
   const t = useTranslations("mobilePlan.status");
   const locale = useAppLocale();
   // 期限は web のプラン表示と同じ書式（英語は時刻と「JST」を添える。日本語は年月日）
@@ -186,7 +190,7 @@ function StatusCard({ status }: { readonly status: MobilePlanStatus }) {
   })();
   const badge = planBadgeOf(status);
   return (
-    <View style={[panelFrame, styles.card]} testID="plan-status">
+    <View style={styles.card} testID="plan-status">
       <View style={styles.statusHeadingRow}>
         <Text style={styles.statusHeading}>{heading}</Text>
         {badge === undefined ? null : (
@@ -245,6 +249,8 @@ function Offers({
   readonly purchasing: string | undefined;
   readonly onPurchasingChange: (productId: string | undefined) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const t = useTranslations("mobilePlan.offers");
   const tPlan = useTranslations("mobilePlan");
   const products = useIapProducts(offers);
@@ -279,11 +285,7 @@ function Offers({
       {offers.map(({ key, productId }) => {
         const price = products?.get(productId)?.displayPrice;
         return (
-          <View
-            key={key}
-            style={[panelFrame, styles.card]}
-            testID={`plan-offer-${key}`}
-          >
+          <View key={key} style={styles.card} testID={`plan-offer-${key}`}>
             <Text style={styles.offerTitle}>{t(`${key}.title`)}</Text>
             <Text style={styles.body}>{t(`${key}.description`)}</Text>
             {key === "lifetime" && (
@@ -325,6 +327,7 @@ function Offers({
  * 行の `gap` で本文との間を空ける。
  */
 function Notes({ lineup }: { readonly lineup: PlanLineup }) {
+  const styles = useStyles();
   const t = useTranslations("mobilePlan.notes");
   // 返金（`noRefund`）と請求元（`appleBilling`）は App Store の購入の案内で、
   // App Store で売るビルドだけに出す。偽ストアの画面に Apple の案内を出さない。
@@ -365,6 +368,7 @@ function Restore({
   /** 取引を記録している間、または商品を買っている最中。重ねて送らせない */
   readonly busy: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("mobilePlan");
   const [restoring, setRestoring] = useState(false);
 
@@ -423,6 +427,7 @@ function History({
 }: {
   readonly purchases: readonly MobilePlanPurchase[];
 }) {
+  const styles = useStyles();
   const t = useTranslations("mobilePlan.history");
   // 領収書の在処の案内は web の購入状況と同じ文言
   const tWeb = useTranslations("mypagePlan.history");
@@ -463,82 +468,86 @@ function History({
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  card: {
-    gap: 8,
-    padding: 16,
-  },
-  notice: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 16,
-    backgroundColor: colors.brandSubtle,
-  },
-  noticeText: {
-    flex: 1,
-    fontSize: 15,
-    lineHeight: 23,
-    fontWeight: "600",
-    color: colors.brandSubtleForeground,
-  },
-  statusHeadingRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 8,
-  },
-  statusHeading: {
-    flexShrink: 1,
-    fontSize: 18,
-    lineHeight: 26,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  offers: {
-    gap: 12,
-  },
-  offerTitle: {
-    fontSize: 17,
-    lineHeight: 25,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  price: {
-    fontSize: 22,
-    lineHeight: 30,
-    fontWeight: "700",
-    color: colors.surface900,
-    fontVariant: ["tabular-nums"],
-  },
-  priceLoading: {
-    alignSelf: "flex-start",
-    paddingVertical: 4,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  hint: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface600,
-  },
-  notes: {
-    gap: 6,
-  },
-  noteRow: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  noteText: {
-    flex: 1,
-  },
-  restore: {
-    gap: 8,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    card: {
+      ...panelFrameStyle(colors),
+      gap: 8,
+      padding: 16,
+    },
+    notice: {
+      ...panelFrameStyle(colors),
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 16,
+      backgroundColor: colors.brandSubtle,
+    },
+    noticeText: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: 23,
+      fontWeight: "600",
+      color: colors.brandSubtleForeground,
+    },
+    statusHeadingRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: 8,
+    },
+    statusHeading: {
+      flexShrink: 1,
+      fontSize: 18,
+      lineHeight: 26,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    offers: {
+      gap: 12,
+    },
+    offerTitle: {
+      fontSize: 17,
+      lineHeight: 25,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    price: {
+      fontSize: 22,
+      lineHeight: 30,
+      fontWeight: "700",
+      color: colors.surface900,
+      fontVariant: ["tabular-nums"],
+    },
+    priceLoading: {
+      alignSelf: "flex-start",
+      paddingVertical: 4,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    hint: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface600,
+    },
+    notes: {
+      gap: 6,
+    },
+    noteRow: {
+      flexDirection: "row",
+      gap: 4,
+    },
+    noteText: {
+      flex: 1,
+    },
+    restore: {
+      gap: 8,
+    },
+  }),
+);

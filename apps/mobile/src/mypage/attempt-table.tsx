@@ -3,7 +3,8 @@ import type { ChallengeAttempt } from "@mahjong-scoring/features/my-record/types
 import { formatDate } from "@mahjong-scoring/features/my-record/stats";
 
 import { DataTable, type DataTableColumn } from "../components/data-table";
-import { colors } from "../lib/theme";
+import type { Palette } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
 
 /** 「2026/10/05 23:51」が 14pt で 1 行に収まる幅 */
@@ -15,7 +16,7 @@ const DATE_COLUMN_WIDTH = 140;
  * 0 回は地の文字色、1 回は注意、2 回以上は危険。チャレンジはミス 3 回で
  * 終わるので、2 回は「あと 1 回」の警告に当たる。
  */
-function missColor(incorrectAnswers: number): string {
+function missColor(incorrectAnswers: number, colors: Palette): string {
   if (incorrectAnswers === 0) return colors.foreground;
   if (incorrectAnswers <= 1) return colors.warning;
   return colors.destructive;
@@ -45,6 +46,8 @@ export function AttemptTable({
   readonly emptyMessage: string;
   readonly boardLabelOf?: (attempt: ChallengeAttempt) => string;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const locale = useAppLocale();
   if (attempts.length === 0) {
     return (
@@ -87,7 +90,7 @@ export function AttemptTable({
           style={[
             styles.cell,
             styles.number,
-            { color: missColor(attempt.incorrectAnswers) },
+            { color: missColor(attempt.incorrectAnswers, colors) },
           ]}
         >
           {attempt.incorrectAnswers}
@@ -97,23 +100,25 @@ export function AttemptTable({
   );
 }
 
-const styles = StyleSheet.create({
-  empty: {
-    height: 96,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyText: {
-    fontSize: 15,
-    color: colors.surface500,
-  },
-  cell: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.foreground,
-  },
-  number: {
-    textAlign: "right",
-    fontVariant: ["tabular-nums"],
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    empty: {
+      height: 96,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyText: {
+      fontSize: 15,
+      color: colors.surface500,
+    },
+    cell: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.foreground,
+    },
+    number: {
+      textAlign: "right",
+      fontVariant: ["tabular-nums"],
+    },
+  }),
+);

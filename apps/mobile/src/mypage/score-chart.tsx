@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import type { ChartDataPoint } from "@mahjong-scoring/features/my-record/types";
 
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 
 const CHART_HEIGHT = 200;
 // 左は目盛りの数字（〜32）に縦書きの軸名（web の `yAxisLabel`）の幅を足す
@@ -48,6 +48,8 @@ export function ScoreChart({
   readonly onPreviousLabelPress?: () => void;
 }) {
   const [width, setWidth] = useState(0);
+  const colors = useColors();
+  const styles = useStyles();
 
   if (data.length === 0) {
     return (
@@ -180,6 +182,7 @@ export function ScoreChart({
                 fill={colors.surface400}
               />
             ))}
+            {/* 主系列はブランドの緑（primary500）。web のチャートと同じく外観で変えない */}
             {current.length > 1 && (
               <Polyline
                 points={toPolyline(current)}
@@ -223,6 +226,7 @@ function LegendItem({
   readonly label: string;
   readonly onPress?: () => void;
 }) {
+  const styles = useStyles();
   const content = (
     <>
       <View style={[styles.swatch, { backgroundColor: color }]} />
@@ -246,42 +250,44 @@ function LegendItem({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: 8,
-  },
-  empty: {
-    height: 160,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyText: {
-    fontSize: 15,
-    color: colors.surface500,
-  },
-  legend: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 24,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  swatch: {
-    width: 12,
-    height: 2,
-  },
-  legendText: {
-    fontSize: 13,
-    color: colors.surface600,
-  },
-  legendLink: {
-    fontWeight: "700",
-    color: colors.action,
-  },
-  pressed: {
-    opacity: 0.5,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    container: {
+      gap: 8,
+    },
+    empty: {
+      height: 160,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyText: {
+      fontSize: 15,
+      color: colors.surface500,
+    },
+    legend: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 24,
+    },
+    legendItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    swatch: {
+      width: 12,
+      height: 2,
+    },
+    legendText: {
+      fontSize: 13,
+      color: colors.surface600,
+    },
+    legendLink: {
+      fontWeight: "700",
+      color: colors.action,
+    },
+    pressed: {
+      opacity: 0.5,
+    },
+  }),
+);

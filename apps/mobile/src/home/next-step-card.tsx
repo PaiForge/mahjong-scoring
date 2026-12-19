@@ -18,6 +18,7 @@ import { RankHeadingSkeleton, RankStagesSkeleton } from "../dojo/rank-skeleton";
 import { TextLink } from "../components/text-link";
 import { BeltButton } from "../dojo/belt-button";
 import { beltCardFrame } from "../dojo/belt-style";
+import { useTheme } from "../lib/use-theme";
 import { RankHeading } from "../dojo/rank-heading";
 import { RankStageProgress } from "../dojo/rank-stage-progress";
 import {
@@ -43,6 +44,7 @@ export function NextStepCard({ journey }: { readonly journey: Journey }) {
   const t = useTranslations("dashboard.nextStep");
   const tAll = useTranslations();
   const router = useRouter();
+  const theme = useTheme();
   const { current, nextStep, isFresh } = journey;
   if (current === undefined || nextStep === undefined) return undefined;
 
@@ -57,7 +59,7 @@ export function NextStepCard({ journey }: { readonly journey: Journey }) {
   return (
     <View style={styles.section}>
       <SectionTitle>{t("title")}</SectionTitle>
-      <View style={[styles.card, beltCardFrame(rankSlug)]}>
+      <View style={[styles.card, beltCardFrame(rankSlug, theme)]}>
         <RankHeading rankSlug={rankSlug} status={current.status} />
         <RankStageProgress journey={current} isCurrentRank />
         <View style={styles.actions}>
@@ -94,14 +96,15 @@ export function NextStepCard({ journey }: { readonly journey: Journey }) {
  * 決めずに同じ高さの枠を出す。高さは本物の部品と同じ決め方で組む: 級の見出しは
  * 帯のバッジ（48pt）が行の高さを決め、段の行は `RankStageProgress` の余白と文字、
  * ボタンは `BeltButton` の余白と文字、その下は `TextLink` の余白と文字。帯色は
- * 級が決まっていないときの灰色（`beltCardFrame(undefined)`）。
+ * 級が決まっていないときの灰色（`beltCardFrame(undefined, theme)`）。
  */
 export function NextStepSkeleton() {
   const t = useTranslations("dashboard.nextStep");
+  const theme = useTheme();
   return (
     <View style={styles.section} testID="home-next-step-loading">
       <SectionTitle>{t("title")}</SectionTitle>
-      <SkeletonGroup style={[styles.card, beltCardFrame(undefined)]}>
+      <SkeletonGroup style={[styles.card, beltCardFrame(undefined, theme)]}>
         <RankHeadingSkeleton />
         <RankStagesSkeleton />
         <View style={styles.actions}>

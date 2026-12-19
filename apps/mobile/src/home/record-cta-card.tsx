@@ -7,8 +7,8 @@ import { useTranslations } from "use-intl";
 import { useAuth } from "../auth/use-auth";
 import { Button } from "../components/button";
 import { TextLink } from "../components/text-link";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed } from "../lib/use-theme";
 
 /** 記録の案内を置く画面。文言とボタンの `testID` の接頭辞を決める */
 export type RecordCtaPlacement = "home" | "mypage" | "result" | "lesson";
@@ -126,8 +126,9 @@ function CtaFrame({
   readonly description?: string;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
-    <View style={[panelFrame, styles.card]}>
+    <View style={styles.card}>
       <View style={styles.texts}>
         <Text style={styles.message}>{message}</Text>
         {description !== undefined && (
@@ -139,29 +140,32 @@ function CtaFrame({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 16,
-    padding: 16,
-    backgroundColor: colors.brandSubtle,
-  },
-  texts: {
-    gap: 4,
-  },
-  message: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
-  actions: {
-    gap: 16,
-    alignItems: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      ...panelFrameStyle(colors),
+      gap: 16,
+      padding: 16,
+      backgroundColor: colors.brandSubtle,
+    },
+    texts: {
+      gap: 4,
+    },
+    message: {
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
+    actions: {
+      gap: 16,
+      alignItems: "center",
+    },
+  }),
+);
