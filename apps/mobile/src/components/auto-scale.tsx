@@ -1,5 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { StyleSheet, View, type HostInstance } from "react-native";
 
 interface AutoScaleProps {
   /**
@@ -27,6 +33,15 @@ interface AutoScaleProps {
  * web の `useAutoScale`（中身の自然幅を測って `transform: scale` で縮める）を
  * React Native で行う。中身は折り返さない自然幅のまま描いて測り、左端を軸に
  * 縮める。牌の並びのように折り返すと読めないものに使う。
+ *
+ * 幅は `onLayout` だけでなく、描いた後の `useLayoutEffect` でも読む（New
+ * Architecture では commit の直後に確定した寸法を同期で読める）。iOS の Release
+ * ビルドでは、描いた直後の `onLayout` が JS に届かないことがある（初回起動の紹介で
+ * 実測。`app/onboarding.tsx`。和了形の点数計算の盤面でも Maestro の 6 回に 1 回ほど
+ * 起きた）。`onLayout` は大きさが変わったときにしか呼び直されないので、届かなかった
+ * 行は幅 0 のまま — 透明・高さ 0 で、牌もドラの「?」も消えたまま残っていた。
+ * `offsetWidth` は transform を含まない幅（`onLayout` と同じ）を整数に丸めて返すので、
+ * `onLayout` の小数の値と書き合わないよう、1px 以上ずれたときだけ置き換える。
  */
 export function AutoScale({
   referenceWidth,
@@ -38,6 +53,20 @@ export function AutoScale({
 }: AutoScaleProps) {
   const [available, setAvailable] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
+  const rowRef = useRef<HostInstance>(null);
+  const contentRef = useRef<HostInstance>(null);
+
+  // 中身が替わるたび（出題ごと・親が描き直すたび。`children` は描くたびに新しい
+  // 要素になる）に読み直す。届かなかった `onLayout` は大きさが変わるまで来ないので、
+  // マウントの 1 回だけでは後の変化を取り逃がす。値が同じあいだは state を書かない
+  useLayoutEffect(() => {
+    const row = rowRef.current?.offsetWidth ?? 0;
+    if (row > 0 && Math.abs(row - available) >= 1) setAvailable(row);
+    const content = contentRef.current?.offsetWidth ?? 0;
+    if (content > 0 && Math.abs(content - contentWidth) >= 1) {
+      setContentWidth(content);
+    }
+  }, [available, contentWidth, children]);
 
   const referenceScale =
     available > 0 ? Math.min(maxScale, available / referenceWidth) : 0;
@@ -52,10 +81,12 @@ export function AutoScale({
 
   return (
     <View
+      ref={rowRef}
       style={[styles.row, { height: naturalHeight * referenceScale }]}
       onLayout={(e) => setAvailable(e.nativeEvent.layout.width)}
     >
       <View
+        ref={contentRef}
         onLayout={(e) => setContentWidth(e.nativeEvent.layout.width)}
         style={[
           styles.content,
