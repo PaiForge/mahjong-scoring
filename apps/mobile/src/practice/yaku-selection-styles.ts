@@ -1,7 +1,7 @@
 import type { TextStyle } from "react-native";
 import type { YakuSelectionState } from "@mahjong-scoring/core";
 
-import { type Palette, PALETTES } from "../lib/theme";
+import type { Palette } from "../lib/theme";
 
 /**
  * 役の答え合わせの配色（web の `YAKU_SELECTION_CLASSES`）
@@ -34,12 +34,3 @@ export function yakuSelectionStyles(
     },
   };
 }
-
-/**
- * 役別判定配色（ライト）
- *
- * @deprecated 外観に追従しない。{@link yakuSelectionStyles} を使う。移行が済んだら消す
- */
-export const YAKU_SELECTION_STYLES: Readonly<
-  Record<YakuSelectionState, TextStyle>
-> = yakuSelectionStyles(PALETTES.light);

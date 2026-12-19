@@ -106,13 +106,13 @@ describe.each(SCHEMES)("feedbackFrameStyle（%s）", (scheme) => {
   });
 });
 
-describe("外観の既定", () => {
-  it("パレットを渡さないとライト（移行前の呼び出しは見た目が変わらない）", () => {
-    expect(choiceFeedbackStyle(false, false, false)).toEqual({
+describe("外観", () => {
+  it("ライトの待機中の地は白（面の card）", () => {
+    expect(choiceFeedbackStyle(false, false, false, PALETTES.light)).toEqual({
       borderColor: PALETTES.light.surface300,
       backgroundColor: "#ffffff",
     });
-    expect(feedbackFrameStyle(false, true)).toEqual({
+    expect(feedbackFrameStyle(false, true, PALETTES.light)).toEqual({
       borderColor: PALETTES.light.panel,
       backgroundColor: "#ffffff",
     });
@@ -121,6 +121,8 @@ describe("外観の既定", () => {
   it("ダークの待機中の地はライトと別の色（白のままにしない）", () => {
     expect(
       choiceFeedbackStyle(false, false, false, PALETTES.dark).backgroundColor,
-    ).not.toBe(choiceFeedbackStyle(false, false, false).backgroundColor);
+    ).not.toBe(
+      choiceFeedbackStyle(false, false, false, PALETTES.light).backgroundColor,
+    );
   });
 });

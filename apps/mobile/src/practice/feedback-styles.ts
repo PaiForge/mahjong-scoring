@@ -6,7 +6,7 @@ import {
   frameFeedbackTone,
 } from "@mahjong-scoring/features/practice/feedback-tone";
 
-import { type Palette, PALETTES } from "../lib/theme";
+import type { Palette } from "../lib/theme";
 
 /**
  * パレットごとに表を 1 つだけ作って覚える。同じ外観では同じスタイルの物を返し、
@@ -50,12 +50,12 @@ const frameStylesFor = perPalette(frameStyles);
  *
  * 状態の判定は `frameFeedbackTone`（web と共通）。
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
 export function feedbackFrameStyle(
   showFeedback: boolean,
   lastAnswerCorrect: boolean | undefined,
-  colors: Palette = PALETTES.light,
+  colors: Palette,
 ): ViewStyle {
   return frameStylesFor(colors)[
     frameFeedbackTone(showFeedback, lastAnswerCorrect)
@@ -102,13 +102,13 @@ const choiceStylesFor = perPalette(choiceStyles);
  * 状態の判定（採点待ち → 正解 → 選んだ不正解 → それ以外）は
  * `choiceFeedbackTone`（web と共通）。
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
 export function choiceFeedbackStyle(
   showFeedback: boolean,
   isSelected: boolean,
   isCorrect: boolean,
-  colors: Palette = PALETTES.light,
+  colors: Palette,
 ): ViewStyle {
   return choiceStylesFor(colors)[
     choiceFeedbackTone(showFeedback, isSelected, isCorrect)
@@ -121,7 +121,7 @@ export function choiceFeedbackStyle(
  *
  * カウントダウン中とフィードバック中は押させない。
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
 export function choiceFeedbackProps(
   params: {
@@ -130,7 +130,7 @@ export function choiceFeedbackProps(
     readonly isSelected: boolean;
     readonly isCorrect: boolean;
   },
-  colors: Palette = PALETTES.light,
+  colors: Palette,
 ): { readonly feedbackStyle: ViewStyle; readonly disabled: boolean } {
   const { showFeedback, isCountingDown, isSelected, isCorrect } = params;
   return {

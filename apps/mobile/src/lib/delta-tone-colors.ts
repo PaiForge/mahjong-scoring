@@ -1,6 +1,6 @@
 import type { DeltaTone } from "@mahjong-scoring/features/challenge/signed-delta";
 
-import { type Palette, PALETTES } from "./theme";
+import type { Palette } from "./theme";
 
 /**
  * 増減トーンごとの文字色（web の `DELTA_TONE_CLASSES`）
@@ -17,11 +17,3 @@ export function deltaToneColors(
     flat: colors.surface500,
   };
 }
-
-/**
- * 増減トーン配色（ライト）
- *
- * @deprecated 外観に追従しない。{@link deltaToneColors} を使う。移行が済んだら消す
- */
-export const DELTA_TONE_COLORS: Readonly<Record<DeltaTone, string>> =
-  deltaToneColors(PALETTES.light);

@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { type Palette, byScheme } from "./theme";
+import type { Palette } from "./theme";
 import { themed } from "./use-theme";
 
 function createTableHighlight(colors: Palette) {
@@ -41,10 +41,3 @@ function createTableHighlight(colors: Palette) {
  * （`focus`）を足す。
  */
 export const useTableHighlight = themed(createTableHighlight);
-
-/**
- * 表のハイライト配色（ライト）
- *
- * @deprecated 外観に追従しない。{@link useTableHighlight} を使う。移行が済んだら消す
- */
-export const tableHighlight = byScheme(createTableHighlight)("light");

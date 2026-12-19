@@ -1,6 +1,6 @@
 import type { TextStyle, ViewStyle } from "react-native";
 
-import { type Palette, borderWidth, PALETTES, radius } from "./theme";
+import { type Palette, borderWidth, radius } from "./theme";
 
 /**
  * 押すと詳細へ進むカードの骨格（練習一覧の練習カードとネイティブ広告）
@@ -55,10 +55,3 @@ export function linkCardStyle(colors: Palette) {
     },
   } as const satisfies Readonly<Record<string, ViewStyle | TextStyle>>;
 }
-
-/**
- * リンクカードの骨格（ライト）
- *
- * @deprecated 外観に追従しない。{@link linkCardStyle} を使う。移行が済んだら消す
- */
-export const linkCard = linkCardStyle(PALETTES.light);

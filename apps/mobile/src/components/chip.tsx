@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { type Palette, PALETTES, byScheme, radius } from "../lib/theme";
+import { type Palette, byScheme, radius } from "../lib/theme";
 import { useTheme } from "../lib/use-theme";
 
 /** チップの配色 */
@@ -73,12 +73,9 @@ export function Chip({
 /**
  * チップの文字色（印をチップに添えるときに使う）
  *
- * @param colors 今の外観のパレット（`useColors()`）。省略するとライト
+ * @param colors 今の外観のパレット（`useColors()`）
  */
-export function chipForeground(
-  tone: ChipTone,
-  colors: Palette = PALETTES.light,
-): string {
+export function chipForeground(tone: ChipTone, colors: Palette): string {
   return foregroundOf(tone, colors);
 }
 

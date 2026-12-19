@@ -1,6 +1,6 @@
 import type { NativeStackNavigationOptions } from "expo-router/native-stack";
 
-import { type Palette, PALETTES } from "./theme";
+import type { Palette } from "./theme";
 import { themed } from "./use-theme";
 
 /**
@@ -20,13 +20,6 @@ export function headerTitleStyle(colors: Palette) {
 }
 
 /**
- * 小さい見出しの文字（ライト）
- *
- * @deprecated 外観に追従しない。{@link headerTitleStyle} を使う。移行が済んだら消す
- */
-export const HEADER_TITLE_STYLE = headerTitleStyle(PALETTES.light);
-
-/**
  * タブの入口の見出し（ヘッダーの行の左端）の文字
  *
  * 奥の画面の中央の見出し（17pt）より一回り大きく、ヘッダーの 1 行（44pt）に
@@ -41,13 +34,6 @@ export function headerTabTitleStyle(colors: Palette) {
     color: colors.foreground,
   } as const;
 }
-
-/**
- * タブの入口の見出しの文字（ライト）
- *
- * @deprecated 外観に追従しない。{@link headerTabTitleStyle} を使う。移行が済んだら消す
- */
-export const HEADER_TAB_TITLE_STYLE = headerTabTitleStyle(PALETTES.light);
 
 function createStackScreenOptions(
   colors: Palette,
@@ -83,11 +69,3 @@ function createStackScreenOptions(
  * 色はパレットから引き、外観ごとに 1 つの物を覚える（同じ外観では同じ物を返す）。
  */
 export const useStackScreenOptions = themed(createStackScreenOptions);
-
-/**
- * スタックの既定（ライト）
- *
- * @deprecated 外観に追従しない。{@link useStackScreenOptions} を使う。移行が済んだら消す
- */
-export const stackScreenOptions: NativeStackNavigationOptions =
-  createStackScreenOptions(PALETTES.light);

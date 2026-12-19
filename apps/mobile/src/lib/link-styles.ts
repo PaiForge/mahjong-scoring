@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { type Palette, byScheme } from "./theme";
+import type { Palette } from "./theme";
 import { themed } from "./use-theme";
 
 function createLinkStyles(colors: Palette) {
@@ -55,10 +55,3 @@ function createLinkStyles(colors: Palette) {
  * 色は同じ系統でも面を持たないことで区別する。
  */
 export const useLinkStyles = themed(createLinkStyles);
-
-/**
- * リンクの体裁（ライト）
- *
- * @deprecated 外観に追従しない。{@link useLinkStyles} を使う。移行が済んだら消す
- */
-export const linkStyles = byScheme(createLinkStyles)("light");
