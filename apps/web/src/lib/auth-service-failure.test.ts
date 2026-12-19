@@ -1,10 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthRetryableFetchError } from "@supabase/supabase-js";
 
 import {
+  authOutageErrorOf,
   classifyAuthFailure,
   isAuthServiceFailure,
 } from "./auth-service-failure";
+import { logExternalError } from "./log-error";
+
+vi.mock("./log-error", async () => await import("@/test/log-error-mock"));
+
+beforeEach(() => {
+  vi.mocked(logExternalError).mockClear();
+});
 
 describe("isAuthServiceFailure", () => {
   it.each([
@@ -50,5 +58,29 @@ describe("classifyAuthFailure", () => {
     ["不正な資格情報", { status: 400, code: "invalid_credentials" }],
   ])("%s は受け付けなかった失敗", (_, error) => {
     expect(classifyAuthFailure(error)).toBe("rejected");
+  });
+});
+
+describe("authOutageErrorOf", () => {
+  it("回数制限は記録を残さずに rateLimited を返す", () => {
+    expect(authOutageErrorOf("signIn", { status: 429 })).toBe("rateLimited");
+    expect(logExternalError).not.toHaveBeenCalled();
+  });
+
+  it("認証サーバーが答えられなかった失敗は記録を残して serviceUnavailable を返す", () => {
+    const error = { status: 500 };
+    expect(authOutageErrorOf("signIn", error)).toBe("serviceUnavailable");
+    expect(logExternalError).toHaveBeenCalledWith(
+      "signIn",
+      "the auth server could not answer",
+      error,
+    );
+  });
+
+  it("認証サーバーが受け付けなかった失敗は、呼び出し側が写すので undefined を返す", () => {
+    expect(
+      authOutageErrorOf("signIn", { status: 400, code: "invalid_credentials" }),
+    ).toBeUndefined();
+    expect(logExternalError).not.toHaveBeenCalled();
   });
 });

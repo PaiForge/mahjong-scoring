@@ -39,7 +39,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { classifyAuthFailure } from "@/lib/auth-service-failure";
+import { authOutageErrorOf } from "@/lib/auth-service-failure";
 import { db, type TransactionClient } from "@/lib/db";
 import { lockByKey } from "@/lib/db/advisory-lock";
 import { logExternalError } from "@/lib/log-error";
@@ -226,19 +226,10 @@ export async function registerEmailAccount(
     if (error) {
       if (error.code === "weak_password")
         return { ok: false, error: "password:weak" };
-      switch (classifyAuthFailure(error)) {
-        case "rateLimited":
-          return { ok: false, error: "rateLimited" };
-        case "serviceUnavailable":
-          logExternalError(
-            "email-sign-up",
-            "the auth server could not answer",
-            error,
-          );
-          return { ok: false, error: "serviceUnavailable" };
-        case "rejected":
-          return { ok: false, error: "signUpFailed" };
-      }
+      return {
+        ok: false,
+        error: authOutageErrorOf("email-sign-up", error) ?? "signUpFailed",
+      };
     }
     return { ok: true, userId: data.user?.id };
   });

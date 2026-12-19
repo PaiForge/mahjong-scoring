@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 import { currentLocale } from "@/i18n/current-locale";
 import type { ActionResult } from "@/lib/action-types";
 import { recoveryRedirectTo } from "@/lib/recovery-redirect";
@@ -19,7 +20,7 @@ export type ForgotPasswordError = RateLimitErrorCode;
 export type ForgotPasswordResult = ActionResult<ForgotPasswordError>;
 
 /** アドレスの形。書式は認証サーバーが見る */
-const emailSchema = z.string().min(1).max(254);
+const emailSchema = z.string().min(1).max(EMAIL_MAX_LENGTH);
 
 /**
  * パスワードリセットメール送信 Server Action。

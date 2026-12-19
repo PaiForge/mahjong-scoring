@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
+
 import { localizedHref } from "@/i18n/public-path";
 
 import { Button } from "@/app/[locale]/(user)/_components/button";
@@ -143,7 +145,7 @@ export function EmailCard({
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder={t("newEmailPlaceholder")}
               required
-              maxLength={254}
+              maxLength={EMAIL_MAX_LENGTH}
               autoComplete="email"
               autoFocus
               className={PROFILE_INPUT_CLASS}

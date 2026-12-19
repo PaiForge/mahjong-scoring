@@ -6,7 +6,7 @@ import type { QuizLessonSlug } from "@mahjong-scoring/features/lessons/registry"
 import { Button } from "../../components/button";
 import { TextLink } from "../../components/text-link";
 import { ChapterRelatedLinks } from "./chapter-related-links";
-import { DoneMark } from "./done-mark";
+import { DoneMark } from "../../dojo/done-mark";
 import { NextLessonPreview, nextChapterSlug } from "./next-lesson-preview";
 
 /**

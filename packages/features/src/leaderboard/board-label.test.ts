@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "use-intl";
 import { messages } from "@mahjong-scoring/messages/ja";
+
+import { jaTranslatorOf } from "../test/ja-translator";
 
 import { boardLabel } from "../my-record/board-label";
 import { leaderboardBoardLabel } from "./board-label";
@@ -8,17 +9,8 @@ import { leaderboardBoardLabel } from "./board-label";
 /** キーをそのまま返す翻訳関数 */
 const t = (key: string): string => key;
 
-/** 日本語の辞書全体を引く翻訳関数（アプリと同じ ICU の解釈で引く） */
-const translateJa = createTranslator({ locale: "ja", messages });
-
-/**
- * 文字列のキーで引く形に包んだもの（use-intl の翻訳関数はキーを辞書の型で絞るため、
- * 組み立てたキーを渡す features の関数の引数の型に直接は入らない）
- */
-const tJa = (
-  key: string,
-  values?: Readonly<Record<string, string | number>>,
-): string => String(Reflect.apply(translateJa, undefined, [key, values]));
+/** 日本語の辞書全体を引く翻訳関数 */
+const tJa = jaTranslatorOf(messages);
 
 describe("boardLabel", () => {
   it("設定を持つ練習は短い名にバリアント名を全角の括弧で添える（日本語の出力は従来どおり）", () => {

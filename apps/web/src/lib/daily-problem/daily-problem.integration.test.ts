@@ -13,15 +13,7 @@ import {
   vi,
 } from "vitest";
 
-vi.mock("../db", async () => {
-  const { dailyProblemTestDb } = await import("./test-database");
-  return {
-    ...(await import("../db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? dailyProblemTestDb()
-      : undefined,
-  };
-});
+vi.mock("../db", async () => await import("./test-database-mock"));
 vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 
 import { DEFAULT_RULE_SETTINGS, SCORING_VERSION } from "@mahjong-scoring/core";

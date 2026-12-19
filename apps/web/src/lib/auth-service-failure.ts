@@ -1,5 +1,7 @@
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 
+import { logExternalError } from "./log-error";
+
 /**
  * 認証サーバーが答えられなかった（トークンの正否が分からない）失敗か
  * 認証サーバー障害判定
@@ -87,4 +89,30 @@ export function classifyAuthFailure(error: {
     return "rateLimited";
   if (isAuthServiceFailure(error)) return "serviceUnavailable";
   return "rejected";
+}
+
+/**
+ * 認証サーバーの失敗のうち、操作に依らない 2 つを Server Action の返すコードにする
+ * 認証障害のエラーコード
+ *
+ * 回数制限は `rateLimited`、認証サーバーが答えられなかった失敗は記録を残して
+ * `serviceUnavailable`。認証サーバーが入力を受け付けなかったとき（`rejected`）は
+ * undefined を返し、呼び出し側が操作ごとの失敗のコードに写す
+ * （{@link classifyAuthFailure}）。
+ *
+ * @param tag - 記録に付ける発生箇所（{@link logExternalError}）
+ */
+export function authOutageErrorOf(
+  tag: string,
+  error: { readonly status?: number; readonly code?: string },
+): "rateLimited" | "serviceUnavailable" | undefined {
+  switch (classifyAuthFailure(error)) {
+    case "rateLimited":
+      return "rateLimited";
+    case "serviceUnavailable":
+      logExternalError(tag, "the auth server could not answer", error);
+      return "serviceUnavailable";
+    case "rejected":
+      return undefined;
+  }
 }

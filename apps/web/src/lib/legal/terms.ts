@@ -7,6 +7,8 @@
  * `terms-acceptance.ts`（サーバー専用）。
  */
 
+import { MOBILE_APP_PLATFORMS } from "@mahjong-scoring/features/app-version/mobile-api";
+
 /**
  * 現行の利用規約の版（最後に意味を変えた改定日）
  * 現行規約版
@@ -53,7 +55,10 @@ export type TermsAcceptanceMethod = (typeof TERMS_ACCEPTANCE_METHODS)[number];
  *
  * 申告は偽れるので、権利の判定には使わない。
  */
-export const TERMS_ACCEPTANCE_PLATFORMS = ["web", "ios", "android"] as const;
+export const TERMS_ACCEPTANCE_PLATFORMS = [
+  "web",
+  ...MOBILE_APP_PLATFORMS,
+] as const;
 
 /** 同意を記録した場所（{@link TERMS_ACCEPTANCE_PLATFORMS}） */
 export type TermsAcceptancePlatform =

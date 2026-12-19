@@ -6,6 +6,7 @@ import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
 import { profileExistsByUserId } from "@/lib/db/queries";
 import {
   CURRENT_TERMS_VERSION,
+  type TermsAcceptanceMethod,
   type TermsAcceptancePlatform,
 } from "@/lib/legal/terms";
 import {
@@ -51,9 +52,6 @@ export interface TermsAgreementInput {
   readonly withoutAcceptance: "refuse" | "deem";
 }
 
-/** プロフィールと同じトランザクションで書く同意の記録の取り方 */
-type TermsRecordPlan = "explicit" | "deemed";
-
 /**
  * 申告から、書く同意の取り方か断る理由を決める（DB に触らない）
  *
@@ -64,7 +62,7 @@ type TermsRecordPlan = "explicit" | "deemed";
 function planTermsRecord(
   terms: TermsAgreementInput,
 ):
-  | { readonly plan: TermsRecordPlan }
+  | { readonly plan: TermsAcceptanceMethod }
   | { readonly error: "terms_not_accepted" | "terms_version_mismatch" } {
   if (terms.shownVersion === CURRENT_TERMS_VERSION) return { plan: "explicit" };
   if (terms.withoutAcceptance === "deem") return { plan: "deemed" };

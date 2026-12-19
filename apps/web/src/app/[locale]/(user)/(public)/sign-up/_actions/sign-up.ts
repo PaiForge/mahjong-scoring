@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 import { cookies } from "next/headers";
 
 import type { ActionResult } from "@/lib/action-types";
@@ -36,7 +37,7 @@ export type SignUpResult = ActionResult<SignUpError>;
  * アドレスの形。書式は認証サーバーが見るので、ここは文字列であることと長さの
  * 天井だけ。パスワードは `getPasswordValidationError` が文字列以外を弾く
  */
-const emailSchema = z.string().min(1).max(254);
+const emailSchema = z.string().min(1).max(EMAIL_MAX_LENGTH);
 
 /**
  * メールアドレス/パスワードによるサインアップ Server Action。

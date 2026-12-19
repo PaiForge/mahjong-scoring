@@ -1,23 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "use-intl";
 import { messages } from "@mahjong-scoring/messages/ja";
+
+import { jaTranslatorOf } from "../test/ja-translator";
 
 import { journeyStepHref, journeyStepTitle } from "./journey-step";
 
-/** 日本語の辞書全体を引く翻訳関数（アプリと同じ ICU の解釈で引く） */
-const translateJa = createTranslator({ locale: "ja", messages });
-
-/**
- * 文字列のキーで引く形に包んだもの
- *
- * use-intl の翻訳関数はキーを辞書の型で絞るため、テンプレートリテラルで組んだ
- * キーを渡す features の関数の引数の型に直接は入らない。ここでは同じ関数を
- * 文字列のキーで呼ぶ。
- */
-const tJa = (
-  key: string,
-  values?: Readonly<Record<string, string | number>>,
-): string => String(Reflect.apply(translateJa, undefined, [key, values]));
+/** 日本語の辞書全体を引く翻訳関数 */
+const tJa = jaTranslatorOf(messages);
 
 describe("journeyStepHref", () => {
   it("学ぶ段の一歩はレッスンのページへ送る", () => {

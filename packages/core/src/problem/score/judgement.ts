@@ -17,6 +17,9 @@ import {
   scoreTierForHan,
 } from "../../score/tiers";
 import { setsEqual } from "../shared/set-equal";
+import type { FieldJudgement } from "./field-judgement";
+
+export { FIELD_JUDGEMENTS, type FieldJudgement } from "./field-judgement";
 
 /**
  * 点数の判定
@@ -240,17 +243,6 @@ function judgeHan(
   }
   return userHan === answer.han;
 }
-
-/**
- * 欄ひとつの判定
- * 欄別判定
- *
- * `notJudged` は「採点の対象にしなかった」で、「画面で問わなかった」ではない。
- * 回答フォームは利用者が選んだ翻数で符の欄を出し分けるが、採点の対象かどうかは
- * 正解の区分で決まる。正解が満貫未満なのに 5 翻を選んだ回答は符の欄が無く、
- * 符は `incorrect` になる（正当な誤答）。
- */
-export type FieldJudgement = "correct" | "incorrect" | "notJudged";
 
 /**
  * 欄ごとの判定結果

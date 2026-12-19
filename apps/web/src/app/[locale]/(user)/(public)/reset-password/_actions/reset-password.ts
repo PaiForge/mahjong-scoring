@@ -2,8 +2,7 @@
 
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
-import { classifyAuthFailure } from "@/lib/auth-service-failure";
-import { logExternalError } from "@/lib/log-error";
+import { authOutageErrorOf } from "@/lib/auth-service-failure";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { createClient } from "@/lib/supabase/server";
@@ -52,19 +51,9 @@ export async function resetPassword(
   const { data, error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    switch (classifyAuthFailure(error)) {
-      case "rateLimited":
-        return { error: "rateLimited" };
-      case "serviceUnavailable":
-        logExternalError(
-          "resetPassword",
-          "the auth server could not answer",
-          error,
-        );
-        return { error: "serviceUnavailable" };
-      case "rejected":
-        return { error: "updateFailed" };
-    }
+    return {
+      error: authOutageErrorOf("resetPassword", error) ?? "updateFailed",
+    };
   }
 
   if (data.user.email !== undefined)

@@ -6,10 +6,10 @@ import {
   mulberry32,
 } from "@mahjong-scoring/core";
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "use-intl";
 import { messages } from "@mahjong-scoring/messages/ja";
 
 import { generateOrThrow } from "../test/generate-or-throw";
+import { jaTranslatorOf } from "../test/ja-translator";
 
 import { buildDemoScoreQuestion } from "../board/demo-score-question";
 import { makeScoreQuestionResult } from "./score-question-result.fixture";
@@ -37,28 +37,11 @@ const SCORE_SUMMARY_NAMESPACES = [
   "manganExamChallenge",
 ] as const;
 
-/**
- * 日本語の辞書の名前空間を文字列のキーで引く翻訳関数（アプリと同じ ICU の解釈）
- *
- * use-intl の翻訳関数はキーを辞書の型で絞るため、features の関数の引数の型に
- * 直接は入らない。同じ関数を文字列のキーで呼ぶ形に包む。
- */
-function jaTranslatorOf(
-  namespace: (typeof SCORE_SUMMARY_NAMESPACES)[number],
-): (key: string, values?: Record<string, number>) => string {
-  const translate = createTranslator({
-    locale: "ja",
-    messages: messages[namespace],
-  });
-  return (key, values) =>
-    String(Reflect.apply(translate, undefined, [key, values]));
-}
-
 describe("scoreResultSummary（日本語の辞書）", () => {
   it.each(SCORE_SUMMARY_NAMESPACES)(
     "%s の見出しは従来どおり「・」で結ぶ",
     (namespace) => {
-      const t = jaTranslatorOf(namespace);
+      const t = jaTranslatorOf(messages[namespace]);
       expect(
         scoreResultSummary(
           makeScoreQuestionResult({ han: 2, fu: 30 }),

@@ -1,15 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("../db", async () => {
-  const { practiceProblemsTestDb } = await import("./test-database");
-  return {
-    ...(await import("../db/schema")),
-    db: process.env.BILLING_TEST_DATABASE_URL
-      ? practiceProblemsTestDb()
-      : undefined,
-  };
-});
+vi.mock("../db", async () => await import("./test-database-mock"));
 
 import {
   compareNumbers,
