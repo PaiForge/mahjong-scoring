@@ -3,7 +3,10 @@ import { useTranslations } from "use-intl";
 import type { YakuSelectionState } from "@mahjong-scoring/core";
 
 import { radius } from "../../../lib/theme";
-import { YAKU_SELECTION_STYLES } from "../../yaku-selection-styles";
+import { themed } from "../../../lib/use-theme";
+import { yakuSelectionStyles } from "../../yaku-selection-styles";
+
+const useYakuSelectionStyles = themed(yakuSelectionStyles);
 
 /**
  * 答え合わせの役チップ（web の `YakuChip`）
@@ -26,10 +29,9 @@ export function YakuChip({
   readonly onPress?: () => void;
 }) {
   const t = useTranslations("challenge");
+  const selectionStyles = useYakuSelectionStyles();
   const chip = (
-    <Text style={[styles.chip, YAKU_SELECTION_STYLES[feedbackState]]}>
-      {label}
-    </Text>
+    <Text style={[styles.chip, selectionStyles[feedbackState]]}>{label}</Text>
   );
   if (onPress === undefined) return chip;
   return (

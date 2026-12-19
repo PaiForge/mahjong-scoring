@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 隠せる点数（点数表のセルの中身）
@@ -23,6 +24,7 @@ export function HideableScore({
   readonly accessibilityLabel?: string;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   const content = (
     <View style={[styles.box, hidden && styles.hiddenBox]}>
       <View style={hidden ? styles.invisible : undefined}>{children}</View>
@@ -42,15 +44,17 @@ export function HideableScore({
   );
 }
 
-const styles = StyleSheet.create({
-  box: {
-    borderRadius: radius.sm,
-    paddingHorizontal: 2,
-  },
-  hiddenBox: {
-    backgroundColor: colors.surface200,
-  },
-  invisible: {
-    opacity: 0,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    box: {
+      borderRadius: radius.sm,
+      paddingHorizontal: 2,
+    },
+    hiddenBox: {
+      backgroundColor: colors.surface200,
+    },
+    invisible: {
+      opacity: 0,
+    },
+  }),
+);

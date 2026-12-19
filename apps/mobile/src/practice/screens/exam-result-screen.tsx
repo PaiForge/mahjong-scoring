@@ -22,7 +22,7 @@ import { RotateCcwIcon } from "../../components/icons/icons";
 import { Screen } from "../../components/screen";
 import { useHardwareBack } from "../../hooks/use-hardware-back";
 import { SectionTitle } from "../../components/section-title";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import {
   useFinishGrantedRanks,
   useFinishStatus,
@@ -76,6 +76,8 @@ export function ExamResultScreen({
   readonly slug: PracticeMenuSlug;
   readonly screens: PracticeScreens;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { namespace, timeLimit } = practiceMenuBySlug(slug);
   const { goalCount } = challengeViewSettings(slug);
   const t = useTranslations(namespace);
@@ -102,7 +104,12 @@ export function ExamResultScreen({
   // 並べる（`FooterButtonPair`）
   const retryButton = (variant: "primary" | "secondary") => ({
     label: tc("retryButton"),
-    icon: <RotateCcwIcon size={16} color={buttonForeground(variant)} />,
+    icon: (
+      <RotateCcwIcon
+        size={16}
+        color={buttonForeground(variant, false, colors)}
+      />
+    ),
     onPress: retry,
     testID: "exam-retry",
   });
@@ -172,6 +179,7 @@ function GradingStatus({
 }: {
   readonly attemptId: string | undefined;
 }) {
+  const styles = useStyles();
   const t = useTranslations("examResult.status");
   const status = useFinishStatus(attemptId);
   if (status === undefined || status === "recorded") return undefined;
@@ -189,24 +197,26 @@ function Promotion({ attemptId }: { readonly attemptId: string | undefined }) {
   return <RankUpSheet slugs={granted} />;
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  unavailable: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  status: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  problemList: {
-    gap: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    unavailable: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    status: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    problemList: {
+      gap: 16,
+    },
+  }),
+);

@@ -15,8 +15,8 @@ import {
   type DataTableColumn,
   type DataTableFrame,
 } from "../components/data-table";
-import { tableHighlight } from "../lib/table-highlight";
-import { colors } from "../lib/theme";
+import { useTableHighlight } from "../lib/table-highlight";
+import { themed } from "../lib/use-theme";
 import type { FocusAnchor } from "../components/scroll-into-view";
 import { HideableScore } from "./hideable-score";
 import { TsumoScore } from "./tsumo-score";
@@ -64,6 +64,8 @@ export function NormalScoreTable({
   fuRows = FU_ROWS,
   frame,
 }: NormalScoreTableProps) {
+  const styles = useStyles();
+  const highlightStyles = useTableHighlight();
   const t = useTranslations("scoreTable");
 
   const columns: readonly DataTableColumn[] = [
@@ -85,7 +87,7 @@ export function NormalScoreTable({
         style={[
           styles.fu,
           isFrequent && styles.fuFrequent,
-          highlight?.fu === fu && tableHighlight.headerText,
+          highlight?.fu === fu && highlightStyles.headerText,
         ]}
       >
         {fu}
@@ -146,41 +148,43 @@ export function NormalScoreTable({
       density="dense"
       headerCellStyle={(column) =>
         highlight !== undefined && hanOfColumn(column) === highlight.han
-          ? { cell: tableHighlight.header, text: tableHighlight.headerText }
+          ? { cell: highlightStyles.header, text: highlightStyles.headerText }
           : undefined
       }
       cellStyle={(row, column) => {
         if (highlight === undefined || fuRows[row] !== highlight.fu) {
           return undefined;
         }
-        if (column === 0) return tableHighlight.header;
+        if (column === 0) return highlightStyles.header;
         return hanOfColumn(column) === highlight.han
-          ? tableHighlight.focus
+          ? highlightStyles.focus
           : undefined;
       }}
     />
   );
 }
 
-const styles = StyleSheet.create({
-  fu: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface600,
-  },
-  fuFrequent: {
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  invalid: {
-    fontSize: 14,
-    color: colors.surface400,
-    textAlign: "center",
-  },
-  score: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.foreground,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    fu: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface600,
+    },
+    fuFrequent: {
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    invalid: {
+      fontSize: 14,
+      color: colors.surface400,
+      textAlign: "center",
+    },
+    score: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.foreground,
+      textAlign: "center",
+    },
+  }),
+);

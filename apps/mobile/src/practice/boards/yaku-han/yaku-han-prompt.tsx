@@ -4,7 +4,7 @@ import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
 import { yakuHanStateLabel } from "@mahjong-scoring/features/practice/yaku-han/han-options";
 
 import { Chip } from "../../../components/chip";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 役翻数練習の出題提示（役名と門前/鳴きバッジ。web の `YakuHanPrompt`）
@@ -23,6 +23,7 @@ export function YakuHanPrompt({
   /** 門前で出題されているか（false は鳴き） */
   readonly isMenzen: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("yakuHanChallenge");
   const tYakuNames = useTranslations("yakuNames");
 
@@ -39,18 +40,20 @@ export function YakuHanPrompt({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    alignItems: "center",
-    gap: 12,
-  },
-  badgeRow: {
-    flexDirection: "row",
-  },
-  yakuName: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: colors.surface900,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      alignItems: "center",
+      gap: 12,
+    },
+    badgeRow: {
+      flexDirection: "row",
+    },
+    yakuName: {
+      fontSize: 30,
+      fontWeight: "700",
+      color: colors.surface900,
+      textAlign: "center",
+    },
+  }),
+);

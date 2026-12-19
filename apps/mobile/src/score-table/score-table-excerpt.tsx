@@ -11,7 +11,7 @@ import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid
 import { TableIcon } from "../components/icons/icons";
 import { useFocusAnchor } from "../components/scroll-into-view";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 import { ReferenceLinkButton } from "../practice/components/reference-link-button";
 import { HighScoreTable } from "./high-score-table";
 import { NormalScoreTable } from "./normal-score-table";
@@ -53,6 +53,7 @@ export function ScoreTableExcerpt({
    */
   readonly linkInset?: number;
 }) {
+  const colors = useColors();
   const t = useTranslations("scoreTable");
   const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
   const target = resolveScoreTableFocus(focus);

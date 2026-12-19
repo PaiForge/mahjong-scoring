@@ -11,8 +11,8 @@ import { Button } from "../../components/button";
 import { CheckIcon } from "../../components/icons/icons";
 import { Screen } from "../../components/screen";
 import { TextLink } from "../../components/text-link";
-import { panelFrame } from "../../lib/panel-styles";
-import { colors } from "../../lib/theme";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { themed, useColors } from "../../lib/use-theme";
 
 interface PracticeQuotaPaywallProps {
   /** 練習（ログインしたときの上限を引く） */
@@ -62,6 +62,8 @@ export function PracticeQuotaPaywall({
   backLabel,
   onBackToSetup,
 }: PracticeQuotaPaywallProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practiceQuota.paywall");
   const tPlan = useTranslations("mobilePlan");
   const router = useRouter();
@@ -107,7 +109,7 @@ export function PracticeQuotaPaywall({
         </View>
       )}
 
-      <View style={[panelFrame, styles.perks]}>
+      <View style={[panelFrameStyle(colors), styles.perks]}>
         <Text style={styles.perksTitle}>{t("perksTitle")}</Text>
         <View style={styles.perkList}>
           {PERKS.map((perk) => (
@@ -143,61 +145,63 @@ export function PracticeQuotaPaywall({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  lead: {
-    gap: 16,
-    paddingTop: 16,
-  },
-  title: {
-    textAlign: "center",
-    fontSize: 22,
-    fontWeight: "700",
-    lineHeight: 32,
-    color: colors.surface900,
-  },
-  body: {
-    textAlign: "center",
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  cta: {
-    alignItems: "center",
-    gap: 16,
-  },
-  hint: {
-    textAlign: "center",
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  perks: {
-    backgroundColor: colors.brandSubtle,
-    padding: 20,
-    gap: 20,
-  },
-  perksTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  perkList: {
-    gap: 8,
-  },
-  perk: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  perkText: {
-    flex: 1,
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  footer: {
-    alignItems: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    lead: {
+      gap: 16,
+      paddingTop: 16,
+    },
+    title: {
+      textAlign: "center",
+      fontSize: 22,
+      fontWeight: "700",
+      lineHeight: 32,
+      color: colors.surface900,
+    },
+    body: {
+      textAlign: "center",
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    cta: {
+      alignItems: "center",
+      gap: 16,
+    },
+    hint: {
+      textAlign: "center",
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    perks: {
+      backgroundColor: colors.brandSubtle,
+      padding: 20,
+      gap: 20,
+    },
+    perksTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    perkList: {
+      gap: 8,
+    },
+    perk: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    perkText: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    footer: {
+      alignItems: "center",
+    },
+  }),
+);

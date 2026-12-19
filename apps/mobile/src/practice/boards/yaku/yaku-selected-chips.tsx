@@ -2,6 +2,7 @@ import { useTranslations } from "use-intl";
 
 import { SelectValueBox } from "../../../components/select-value-box";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
+import { useColors } from "../../../lib/use-theme";
 import { feedbackFrameStyle } from "../../feedback-styles";
 
 /**
@@ -29,6 +30,7 @@ export function YakuSelectedChips({
 }) {
   const t = useTranslations("common.yakuPicker");
   const options = useYakuOptions();
+  const colors = useColors();
 
   return (
     <SelectValueBox
@@ -39,7 +41,7 @@ export function YakuSelectedChips({
       onRemove={onRemove}
       frameStyle={
         showFeedback
-          ? feedbackFrameStyle(showFeedback, lastAnswerCorrect)
+          ? feedbackFrameStyle(showFeedback, lastAnswerCorrect, colors)
           : undefined
       }
     />

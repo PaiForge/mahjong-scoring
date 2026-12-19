@@ -38,7 +38,8 @@ import { PreparingScreen } from "./components/preparing-screen";
 import { TextLink } from "../components/text-link";
 import { useCloseSession } from "../hooks/use-close-session";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
-import { colors } from "../lib/theme";
+import { withAlpha } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import {
   acknowledgeAnswer,
   dropActiveChallenge,
@@ -230,6 +231,7 @@ function RecordedSession({
   readonly goalCount: number | undefined;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   const t = useTranslations("challenge.recording");
   const [current, setCurrent] = useState(initial);
   const [grading, setGrading] = useState(false);
@@ -485,6 +487,7 @@ function OfflineScreen({
   readonly variant: string;
   readonly onRetry: () => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("challenge.recording");
   const tMenu = useTranslations(practiceMenuBySlug(slug).namespace);
   const router = useRouter();
@@ -506,42 +509,45 @@ function OfflineScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  fill: {
-    flex: 1,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(255,255,255,0.9)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  reconnectPanel: {
-    gap: 16,
-    alignItems: "center",
-  },
-  reconnectText: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: colors.foreground,
-    textAlign: "center",
-  },
-  offline: {
-    gap: 16,
-    paddingVertical: 24,
-    alignItems: "center",
-  },
-  offlineTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: colors.foreground,
-    textAlign: "center",
-  },
-  offlineMessage: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    fill: {
+      flex: 1,
+    },
+    overlay: {
+      ...StyleSheet.absoluteFill,
+      // 盤面を覆う面の幕。外観の面の色を透かす（ダークで白い膜を掛けない）
+      backgroundColor: withAlpha(colors.card, 0.9),
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+    },
+    reconnectPanel: {
+      gap: 16,
+      alignItems: "center",
+    },
+    reconnectText: {
+      fontSize: 16,
+      lineHeight: 24,
+      color: colors.foreground,
+      textAlign: "center",
+    },
+    offline: {
+      gap: 16,
+      paddingVertical: 24,
+      alignItems: "center",
+    },
+    offlineTitle: {
+      fontSize: 17,
+      fontWeight: "700",
+      color: colors.foreground,
+      textAlign: "center",
+    },
+    offlineMessage: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+      textAlign: "center",
+    },
+  }),
+);

@@ -20,6 +20,8 @@ vi.mock("react-native", () => ({
   View: "View",
   Text: "Text",
   StyleSheet: { create: <T>(styles: T) => styles },
+  // 表示名の検査なので外観はライトに固定する（色は見ない）
+  useColorScheme: () => "light",
 }));
 vi.mock("../../../components/chip", () => ({ Chip: "Chip" }));
 vi.mock("../../components/answer-comparison", () => ({

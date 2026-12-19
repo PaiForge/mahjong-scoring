@@ -5,7 +5,7 @@ import { MENTSU_JANTOU_FU_HELP_SECTIONS } from "@mahjong-scoring/features/practi
 
 import { HeaderIconButton } from "../../../components/header-action";
 import { InfoModal } from "../../../components/info-modal";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 面子と雀頭の符計算のヘルプ
@@ -23,6 +23,7 @@ import { colors } from "../../../lib/theme";
  * 制限時間のあるチャレンジでは使わない（開いている間も時計は止まらない）。
  */
 export function MentsuJantouFuHelp() {
+  const styles = useStyles();
   const t = useTranslations("mentsuJantouFu.help");
   const tCommon = useTranslations("common");
   const [isOpen, setIsOpen] = useState(false);
@@ -54,21 +55,23 @@ export function MentsuJantouFuHelp() {
   );
 }
 
-const styles = StyleSheet.create({
-  sections: {
-    gap: 16,
-  },
-  section: {
-    gap: 4,
-  },
-  heading: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  body: {
-    fontSize: 14,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    sections: {
+      gap: 16,
+    },
+    section: {
+      gap: 4,
+    },
+    heading: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    body: {
+      fontSize: 14,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+  }),
+);

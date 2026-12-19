@@ -12,7 +12,7 @@ import { rankHref } from "@mahjong-scoring/features/routes";
 
 import { BottomSheet } from "../../components/bottom-sheet";
 import { useOpenFromModal } from "../../hooks/use-open-from-modal";
-import { colors } from "../../lib/theme";
+import { themed, useTheme } from "../../lib/use-theme";
 import { BeltBadge } from "../../dojo/belt-badge";
 import { BeltButton } from "../../dojo/belt-button";
 import { beltCardFrame, beltStyle } from "../../dojo/belt-style";
@@ -45,6 +45,8 @@ export function RankUpSheet({
   /** 今回の試験で付与された段級位（サーバーの判定）。空なら何も出さない */
   readonly slugs: readonly RankSlug[];
 }) {
+  const styles = useStyles();
+  const theme = useTheme();
   const t = useTranslations("ranks");
   const tCommon = useTranslations("common");
   const tDojo = useTranslations("dojo");
@@ -55,7 +57,7 @@ export function RankUpSheet({
   // 段級位は下から順に取得するので、付与された最上位までは取得済み。
   // その次が次の目標
   const next = nextRank(RANK_SLUGS.slice(0, RANK_SLUGS.indexOf(awarded) + 1));
-  const belt = beltStyle(awarded);
+  const belt = beltStyle(awarded, theme);
   const close = () => setClosed(true);
 
   return (
@@ -80,7 +82,7 @@ export function RankUpSheet({
         </View>
         {next !== undefined ? (
           <View
-            style={[styles.next, beltCardFrame(next.slug)]}
+            style={[styles.next, beltCardFrame(next.slug, theme)]}
             testID="rank-up-next"
           >
             <Text style={styles.eyebrow}>{tDojo("nextRankTitle")}</Text>
@@ -112,51 +114,53 @@ export function RankUpSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    gap: 20,
-  },
-  headline: {
-    alignItems: "center",
-    gap: 8,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-    marginTop: 4,
-  },
-  message: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: colors.surface700,
-    textAlign: "center",
-  },
-  next: {
-    padding: 16,
-    gap: 12,
-  },
-  eyebrow: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: colors.surface500,
-  },
-  nextHeading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  nextTitle: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  note: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      gap: 20,
+    },
+    headline: {
+      alignItems: "center",
+      gap: 8,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      textAlign: "center",
+      marginTop: 4,
+    },
+    message: {
+      fontSize: 16,
+      fontWeight: "500",
+      color: colors.surface700,
+      textAlign: "center",
+    },
+    next: {
+      padding: 16,
+      gap: 12,
+    },
+    eyebrow: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: colors.surface500,
+    },
+    nextHeading: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    nextTitle: {
+      flex: 1,
+      minWidth: 0,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    note: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+      textAlign: "center",
+    },
+  }),
+);
