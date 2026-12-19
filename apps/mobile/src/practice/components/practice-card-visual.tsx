@@ -12,6 +12,7 @@ import { useFuHanOrder } from "../../hooks/use-display-settings-store";
 import { radius } from "../../lib/theme";
 import { themed } from "../../lib/use-theme";
 import { LocaleHai } from "../../components/locale-hai";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /** 出題があらかじめ示している値のピル（鳴き・翻数）。琥珀色は「前提」の色 */
 function VisualPill({ label }: { readonly label: string }) {
@@ -104,11 +105,7 @@ export function PracticeCardVisual({
 export function CardVisualBand({ children }: { readonly children: ReactNode }) {
   const styles = useStyles();
   return (
-    <View
-      style={styles.band}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={styles.band} {...hiddenFromAccessibility()}>
       {children}
     </View>
   );

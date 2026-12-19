@@ -3,6 +3,7 @@ import type { ColorValue } from "react-native";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 
 import { useColors } from "../../lib/use-theme";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /** アプリが使う記号の名前（OS の記号の名前に依らない呼び名） */
 export type SymbolName =
@@ -98,8 +99,7 @@ export function SymbolIcon({
       fallback={fallback}
       // 記号は飾り。読み上げは押す部品（ボタン・行）の名前で行う（理由は上の TSDoc）
       accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
     />
   );
 }

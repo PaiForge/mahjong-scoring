@@ -9,6 +9,7 @@ import {
 import { borderWidth, radius } from "../lib/theme";
 import { themed } from "../lib/use-theme";
 import type { SelectOption } from "./select-option-list";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 interface SelectValueBoxProps {
   readonly options: readonly SelectOption[];
@@ -65,10 +66,7 @@ export function SelectValueBox({
                 onPress={() => onRemove(v)}
                 disabled={disabled}
                 hitSlop={8}
-                accessibilityElementsHidden={disabled}
-                importantForAccessibility={
-                  disabled ? "no-hide-descendants" : "auto"
-                }
+                {...hiddenFromAccessibility(disabled)}
                 style={disabled ? styles.removeHidden : undefined}
               >
                 <Text style={styles.remove}>{"×"}</Text>

@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { TextLink } from "../../components/text-link";
+import { hiddenFromAccessibility } from "../../lib/accessibility-hidden";
 
 /**
  * 無限訓練の盤面の下端の操作（web の `PracticeFooterActions`）
@@ -32,7 +33,7 @@ export function EndlessFooterActions({
         <View
           style={revealDisabled && styles.disabled}
           pointerEvents={revealDisabled ? "none" : "auto"}
-          accessibilityElementsHidden={revealDisabled}
+          {...hiddenFromAccessibility(revealDisabled)}
         >
           <TextLink onPress={onReveal}>{tt("revealButton")}</TextLink>
         </View>

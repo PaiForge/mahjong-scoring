@@ -18,6 +18,7 @@ import {
   CardVisualBand,
   CardVisualHand,
 } from "../practice/components/practice-card-visual";
+import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 
 /**
  * カード型のネイティブ広告（web の `NativeAdCard`）
@@ -107,8 +108,7 @@ function CreativeVisual({ creative }: { readonly creative: NativeAdView }) {
   return (
     <View
       style={[styles.visual, styles.iconBox]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromAccessibility()}
     >
       <Text style={styles.icon}>{creative.icon}</Text>
     </View>
