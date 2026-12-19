@@ -56,7 +56,7 @@ import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { SITE_URL } from "../../../lib/app-site-url";
 import { InlineTextLink } from "../../../lessons/components/chapter-link";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 
 /** 登録 API がパスワードの規則の失敗に付ける接頭辞（`password:<キー>`） */
@@ -69,6 +69,7 @@ interface SignUpFormError {
 }
 
 export default function SignUpScreen() {
+  const styles = useStyles();
   const t = useTranslations("signUp");
   const tAuth = useTranslations("auth");
   const tPassword = useTranslations("validation.password");
@@ -304,31 +305,33 @@ export default function SignUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  form: {
-    gap: 16,
-  },
-  consent: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  assurance: {
-    fontSize: 13,
-    textAlign: "center",
-    color: colors.mutedForeground,
-  },
-  signInRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    justifyContent: "center",
-  },
-  lead: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    form: {
+      gap: 16,
+    },
+    consent: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    assurance: {
+      fontSize: 13,
+      textAlign: "center",
+      color: colors.mutedForeground,
+    },
+    signInRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      justifyContent: "center",
+    },
+    lead: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+  }),
+);

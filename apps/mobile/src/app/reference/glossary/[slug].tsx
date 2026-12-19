@@ -40,7 +40,7 @@ import {
 } from "../../../components/sheet-screen";
 import { TextLink } from "../../../components/text-link";
 import { useOpenFromModal } from "../../../hooks/use-open-from-modal";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 import { ExampleCard } from "../../../lessons/components/example-card";
 import { MentsuSet, TileSet } from "../../../lessons/components/tile-row";
@@ -72,6 +72,7 @@ import {
  * 用語集の一覧・関連する用語・レッスン本文の用語リンクから開く。
  */
 export default function GlossaryTermScreen() {
+  const styles = useStyles();
   const t = useTranslations("glossary");
   const tCurriculum = useTranslations("learnCurriculum");
   const router = useRouter();
@@ -201,6 +202,7 @@ export default function GlossaryTermScreen() {
  * 補うもので、定義の言い換えは置かない。
  */
 function TermExample({ example }: { readonly example: GlossaryTermExample }) {
+  const styles = useStyles();
   const t = useTranslations("glossary");
   return (
     <ExampleCard gap={8}>
@@ -231,6 +233,7 @@ function TermSection({
   readonly title: string;
   readonly body: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <SectionTitle>{title}</SectionTitle>
@@ -243,29 +246,31 @@ function TermSection({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 40,
-  },
-  section: {
-    gap: 16,
-  },
-  reading: {
-    fontSize: 14,
-    color: colors.surface400,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 26,
-    color: colors.surface700,
-  },
-  caption: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  footnote: {
-    borderTopWidth: 1,
-    borderTopColor: colors.panel,
-    paddingTop: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 40,
+    },
+    section: {
+      gap: 16,
+    },
+    reading: {
+      fontSize: 14,
+      color: colors.surface400,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 26,
+      color: colors.surface700,
+    },
+    caption: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    footnote: {
+      borderTopWidth: 1,
+      borderTopColor: colors.panel,
+      paddingTop: 16,
+    },
+  }),
+);

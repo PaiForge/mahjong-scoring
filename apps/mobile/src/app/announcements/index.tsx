@@ -12,7 +12,7 @@ import { LoadMoreButton } from "../../components/load-more-button";
 import { LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
 import { SectionTitle } from "../../components/section-title";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useAppLocale } from "../../lib/use-app-locale";
 import { useFocusRead } from "../../lib/use-focus-read";
 import { useLoadMore } from "../../lib/use-load-more";
@@ -34,6 +34,7 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  * @flow ホームの「お知らせ」の「すべて見る」 → 一覧 → 各お知らせ
  */
 export default function AnnouncementsScreen() {
+  const styles = useStyles();
   const t = useTranslations("announcements");
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
@@ -43,6 +44,7 @@ export default function AnnouncementsScreen() {
 }
 
 function AnnouncementList() {
+  const styles = useStyles();
   const t = useTranslations("announcements");
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.announcementsIndex);
   const locale = useAppLocale();
@@ -97,15 +99,17 @@ function AnnouncementList() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  empty: {
-    fontSize: 15,
-    color: colors.mutedForeground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    empty: {
+      fontSize: 15,
+      color: colors.mutedForeground,
+    },
+  }),
+);

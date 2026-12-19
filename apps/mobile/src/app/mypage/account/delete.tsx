@@ -26,8 +26,8 @@ import { Button } from "../../../components/button";
 import { ConfirmationModal } from "../../../components/confirmation-modal";
 import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
-import { panelFrame } from "../../../lib/panel-styles";
-import { colors } from "../../../lib/theme";
+import { panelFrameStyle } from "../../../lib/panel-styles";
+import { themed } from "../../../lib/use-theme";
 
 /** 退会の失敗を辞書のキーに写す（`deleteAccount.*`） */
 function deletionErrorKey(
@@ -69,6 +69,7 @@ function deletionErrorKey(
 }
 
 export default function DeleteAccountScreen() {
+  const styles = useStyles();
   const t = useTranslations("deleteAccount");
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -94,7 +95,7 @@ export default function DeleteAccountScreen() {
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
       <SectionTitle>{t("sectionTitle")}</SectionTitle>
       <Text style={styles.warning}>{t("warning")}</Text>
-      <View style={[panelFrame, styles.consequences]}>
+      <View style={[styles.panel, styles.consequences]}>
         {/*
           印は言語に依らない `•`（U+2022）。和文の中黒 `・` は英語の画面に日本語の文字として
           残り、印は訳文ではないので辞書にも置かない（プラン画面・レッスン本文と同じ印）
@@ -133,23 +134,26 @@ export default function DeleteAccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 20,
-  },
-  warning: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.destructiveStrong,
-    fontWeight: "600",
-  },
-  consequences: {
-    padding: 16,
-    gap: 8,
-  },
-  consequence: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    panel: panelFrameStyle(colors),
+    content: {
+      gap: 20,
+    },
+    warning: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.destructiveStrong,
+      fontWeight: "600",
+    },
+    consequences: {
+      padding: 16,
+      gap: 8,
+    },
+    consequence: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+  }),
+);

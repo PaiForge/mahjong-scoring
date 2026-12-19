@@ -10,7 +10,7 @@ import { Screen } from "../../../components/screen";
 import { TenpaiScoreHelpTour } from "../../../practice/endless/tenpai-score/tenpai-score-help";
 import { SectionTitle } from "../../../components/section-title";
 import { useTenpaiScoreSettingsStore } from "../../../hooks/use-score-settings-store";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { useTenpaiScoreStore } from "../../../practice/endless/tenpai-score/use-tenpai-score-store";
 import {
   ScoreSetupForm,
@@ -32,6 +32,7 @@ import {
  * 3. 画面の下端に固定した「開始する」で play 画面へ
  */
 export default function TenpaiScoreSetupPage() {
+  const styles = useStyles();
   const t = useTranslations("tenpaiScore");
   const tp = useTranslations("practice");
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.practiceIntro);
@@ -75,19 +76,21 @@ export default function TenpaiScoreSetupPage() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  section: {
-    gap: 16,
-  },
-  notes: {
-    gap: 2,
-  },
-  note: {
-    fontSize: 12,
-    lineHeight: 20,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    section: {
+      gap: 16,
+    },
+    notes: {
+      gap: 2,
+    },
+    note: {
+      fontSize: 12,
+      lineHeight: 20,
+      color: colors.surface500,
+    },
+  }),
+);
