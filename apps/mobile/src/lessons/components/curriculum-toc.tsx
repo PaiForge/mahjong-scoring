@@ -16,7 +16,7 @@ import { radius, withAlpha } from "../../lib/theme";
 import { themed, useColors } from "../../lib/use-theme";
 import { isLessonPorted } from "../ported-lessons";
 import { SECTION_COLORS } from "../lesson-colors";
-import { DoneMark } from "./done-mark";
+import { DoneMark } from "../../dojo/done-mark";
 import {
   SkeletonBlock,
   SkeletonGroup,

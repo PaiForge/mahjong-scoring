@@ -7,7 +7,7 @@ import {
   useLessonDone,
   useMarkLessonCompleted,
 } from "../../records/use-account-progress";
-import { DoneMark } from "./done-mark";
+import { DoneMark } from "../../dojo/done-mark";
 
 /**
  * 確認問題を持たないレッスンの章末の完了ボタン（web の `ChapterCompleteButton`）
