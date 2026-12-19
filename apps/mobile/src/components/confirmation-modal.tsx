@@ -1,6 +1,7 @@
 import { Modal, StyleSheet, Text, View } from "react-native";
 
-import { borderWidth, colors, floatingShadow, radius } from "../lib/theme";
+import { borderWidth, floatingShadow, radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { Button, type ButtonVariant } from "./button";
 
 interface ConfirmationModalProps {
@@ -36,6 +37,7 @@ export function ConfirmationModal({
   onClose,
   testID,
 }: ConfirmationModalProps) {
+  const styles = useStyles();
   return (
     <Modal
       visible={isOpen}
@@ -74,41 +76,43 @@ export function ConfirmationModal({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  panel: {
-    width: "100%",
-    maxWidth: 400,
-    backgroundColor: colors.card,
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    borderRadius: radius["2xl"],
-    padding: 24,
-    gap: 12,
-    ...floatingShadow,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  message: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.surface600,
-  },
-  actions: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 12,
-  },
-  action: {
-    flex: 1,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.5)",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+    },
+    panel: {
+      width: "100%",
+      maxWidth: 400,
+      backgroundColor: colors.card,
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      borderRadius: radius["2xl"],
+      padding: 24,
+      gap: 12,
+      ...floatingShadow,
+    },
+    title: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    message: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.surface600,
+    },
+    actions: {
+      flexDirection: "row",
+      gap: 12,
+      marginTop: 12,
+    },
+    action: {
+      flex: 1,
+    },
+  }),
+);

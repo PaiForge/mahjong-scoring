@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * フォームの下に出す 1 行の知らせ（失敗の理由・送信の結果）
@@ -15,6 +15,7 @@ export function FormMessage({
   readonly tone: "error" | "success";
   readonly children: string;
 }) {
+  const styles = useStyles();
   return (
     <Text
       accessibilityLiveRegion="polite"
@@ -25,15 +26,17 @@ export function FormMessage({
   );
 }
 
-const styles = StyleSheet.create({
-  text: {
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  error: {
-    color: colors.destructiveStrong,
-  },
-  success: {
-    color: colors.successStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      fontSize: 15,
+      lineHeight: 22,
+    },
+    error: {
+      color: colors.destructiveStrong,
+    },
+    success: {
+      color: colors.successStrong,
+    },
+  }),
+);

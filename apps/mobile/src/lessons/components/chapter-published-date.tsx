@@ -7,7 +7,7 @@ import {
 } from "@mahjong-scoring/features/curriculum/registry";
 import { formatPublishedDate } from "@mahjong-scoring/features/curriculum/published-date";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { useAppLocale } from "../../lib/use-app-locale";
 
 /**
@@ -30,6 +30,7 @@ export function ChapterPublishedDate({
 }: {
   readonly slug: CurriculumChapterSlug;
 }) {
+  const styles = useStyles();
   const t = useTranslations("learnCurriculum.chapter");
   const locale = useAppLocale();
   const chapter = getChapterBySlug(slug);
@@ -44,9 +45,11 @@ export function ChapterPublishedDate({
   );
 }
 
-const styles = StyleSheet.create({
-  published: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    published: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+  }),
+);

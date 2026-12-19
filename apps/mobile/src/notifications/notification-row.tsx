@@ -24,7 +24,7 @@ import {
 import { LinkRow } from "../components/link-row";
 import { TextLink } from "../components/text-link";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
 
 /**
@@ -171,6 +171,8 @@ function ExpandableRow({
   readonly onViewPlan: (() => void) | undefined;
   readonly testID: string;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const t = useTranslations("notifications");
   const [expanded, setExpanded] = useState(false);
   return (
@@ -214,6 +216,7 @@ function ExpandableRow({
 
 /** 未読の印（web の行末の緑の点）。読み上げは行の名前が持つ */
 function UnreadDot() {
+  const styles = useStyles();
   return <View style={styles.dot} />;
 }
 
@@ -234,6 +237,7 @@ function StaticRow({
   readonly trailing: ReactNode;
   readonly plainTitle: boolean;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.staticRow}>
       <View style={styles.side}>{leading}</View>
@@ -249,32 +253,36 @@ function StaticRow({
 }
 
 /** 見た目の系統ごとの色の組（丸の枠・地・記号） */
-const TONE_COLORS: Readonly<
-  Record<
-    NotificationAppearance["tone"],
-    {
-      readonly border: string;
-      readonly background: string;
-      readonly foreground: string;
-    }
-  >
-> = {
-  good: {
-    border: colors.success,
-    background: colors.successSubtle,
-    foreground: colors.successStrong,
-  },
-  revoked: {
-    border: colors.destructive,
-    background: colors.destructiveSubtle,
-    foreground: colors.destructive,
-  },
-  neutral: {
-    border: colors.surface300,
-    background: colors.surface50,
-    foreground: colors.surface600,
-  },
-};
+const useToneColors = themed(
+  (
+    colors,
+  ): Readonly<
+    Record<
+      NotificationAppearance["tone"],
+      {
+        readonly border: string;
+        readonly background: string;
+        readonly foreground: string;
+      }
+    >
+  > => ({
+    good: {
+      border: colors.success,
+      background: colors.successSubtle,
+      foreground: colors.successStrong,
+    },
+    revoked: {
+      border: colors.destructive,
+      background: colors.destructiveSubtle,
+      foreground: colors.destructive,
+    },
+    neutral: {
+      border: colors.surface300,
+      background: colors.surface50,
+      foreground: colors.surface600,
+    },
+  }),
+);
 
 /** 記号ごとのアイコンの描き方（色は系統の記号の色を受け取る） */
 const ICONS: Readonly<
@@ -292,8 +300,9 @@ const ICONS: Readonly<
  * 見た目は web と共有の `notificationAppearance` が決め、ここは色とアイコンを当てるだけ
  */
 function NotificationTypeIcon({ type }: { readonly type: string }) {
+  const styles = useStyles();
   const appearance = notificationAppearance(type);
-  const { border, background, foreground } = TONE_COLORS[appearance.tone];
+  const { border, background, foreground } = useToneColors()[appearance.tone];
   const icon = ICONS[appearance.icon];
   return (
     <View
@@ -309,70 +318,72 @@ function NotificationTypeIcon({ type }: { readonly type: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.action,
-  },
-  icon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // `LinkRow` の枠の中の行と同じ余白・揃え（左右の部品は行の高さの中央）
-  staticRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  side: {
-    minHeight: 20,
-    justifyContent: "center",
-  },
-  body: {
-    flex: 1,
-    minWidth: 0,
-  },
-  staticTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.foreground,
-  },
-  plainTitle: {
-    fontWeight: "400",
-  },
-  description: {
-    marginTop: 2,
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.surface500,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  chevronExpanded: {
-    transform: [{ rotate: "180deg" }],
-  },
-  // 本文の左端を題名にそろえる（行の左余白 16 + アイコン 32 + 間 12）
-  detail: {
-    paddingLeft: 60,
-    paddingRight: 16,
-    paddingBottom: 14,
-    gap: 8,
-  },
-  detailBody: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.foreground,
-  },
-  detailLink: {
-    alignItems: "flex-start",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: colors.action,
+    },
+    icon: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      borderWidth: 2,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // `LinkRow` の枠の中の行と同じ余白・揃え（左右の部品は行の高さの中央）
+    staticRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 14,
+      paddingHorizontal: 16,
+    },
+    side: {
+      minHeight: 20,
+      justifyContent: "center",
+    },
+    body: {
+      flex: 1,
+      minWidth: 0,
+    },
+    staticTitle: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.foreground,
+    },
+    plainTitle: {
+      fontWeight: "400",
+    },
+    description: {
+      marginTop: 2,
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.surface500,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    chevronExpanded: {
+      transform: [{ rotate: "180deg" }],
+    },
+    // 本文の左端を題名にそろえる（行の左余白 16 + アイコン 32 + 間 12）
+    detail: {
+      paddingLeft: 60,
+      paddingRight: 16,
+      paddingBottom: 14,
+      gap: 8,
+    },
+    detailBody: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: colors.foreground,
+    },
+    detailLink: {
+      alignItems: "flex-start",
+    },
+  }),
+);

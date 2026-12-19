@@ -12,7 +12,7 @@ import { chapterHref, practiceHref } from "@mahjong-scoring/features/routes";
 import { Divider } from "../components/divider";
 import { LockClosedIcon } from "../components/icons/icons";
 import { LinkRow, LinkRowList } from "../components/link-row";
-import { colors } from "../lib/theme";
+import { themed, useColors, useTheme } from "../lib/use-theme";
 import { BeltButton } from "./belt-button";
 import { beltCardFrame } from "./belt-style";
 import { DoneMark } from "./done-mark";
@@ -47,10 +47,13 @@ export function RankJourneyCard({
   const tRanks = useTranslations("ranks");
   const tAll = useTranslations();
   const router = useRouter();
+  const theme = useTheme();
+  const colors = useColors();
+  const styles = useStyles();
   const { rank, status, chapters, practices, exam } = journey;
 
   return (
-    <View style={[styles.card, beltCardFrame(rank.slug)]}>
+    <View style={[styles.card, beltCardFrame(rank.slug, theme)]}>
       <RankHeading rankSlug={rank.slug} status={status} />
 
       <View style={styles.progress}>
@@ -148,40 +151,42 @@ export function RankJourneyCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: 16,
-  },
-  progress: {
-    marginTop: 12,
-  },
-  lockedRow: {
-    marginTop: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  lockedNote: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-  expanded: {
-    marginTop: 20,
-    gap: 24,
-  },
-  // 段の見出しは一覧の行の上に添える淡い小見出し（iOS のグループ化された一覧の
-  // 見出しの形）。行の題名（15pt の太字）と同じ濃さにすると、見出しと行の区別が
-  // 付かない。下の行は上下に余白を持つので、見出しとの間は詰める
-  stage: {
-    gap: 4,
-  },
-  // ボタンは行と違って上下の余白を持たないので、見出しとの間を行の段より空ける
-  examStage: {
-    gap: 8,
-  },
-  stageTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      padding: 16,
+    },
+    progress: {
+      marginTop: 12,
+    },
+    lockedRow: {
+      marginTop: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    lockedNote: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+    expanded: {
+      marginTop: 20,
+      gap: 24,
+    },
+    // 段の見出しは一覧の行の上に添える淡い小見出し（iOS のグループ化された一覧の
+    // 見出しの形）。行の題名（15pt の太字）と同じ濃さにすると、見出しと行の区別が
+    // 付かない。下の行は上下に余白を持つので、見出しとの間は詰める
+    stage: {
+      gap: 4,
+    },
+    // ボタンは行と違って上下の余白を持たないので、見出しとの間を行の段より空ける
+    examStage: {
+      gap: 8,
+    },
+    stageTitle: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: colors.surface500,
+    },
+  }),
+);

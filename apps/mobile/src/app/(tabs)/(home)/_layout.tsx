@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { stackScreenOptions } from "../../../lib/stack-options";
+import { useStackScreenOptions } from "../../../lib/stack-options";
 
 /**
  * ホームのタブのスタック
@@ -11,5 +11,6 @@ import { stackScreenOptions } from "../../../lib/stack-options";
  * （`app/(tabs)/_layout.tsx`）。
  */
 export default function HomeTabStack() {
-  return <Stack screenOptions={stackScreenOptions} />;
+  const screenOptions = useStackScreenOptions();
+  return <Stack screenOptions={screenOptions} />;
 }

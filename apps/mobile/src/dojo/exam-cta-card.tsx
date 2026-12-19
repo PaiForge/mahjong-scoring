@@ -12,7 +12,7 @@ import { practiceHref } from "@mahjong-scoring/features/routes";
 
 import { SectionTitle } from "../components/section-title";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
-import { colors } from "../lib/theme";
+import { themed, useTheme } from "../lib/use-theme";
 import { BeltButton } from "./belt-button";
 import { beltCardFrame } from "./belt-style";
 
@@ -39,6 +39,8 @@ export function ExamCtaCard({
 }) {
   const t = useTranslations("ranks");
   const openFromModal = useOpenFromModal();
+  const theme = useTheme();
+  const styles = useStyles();
   const exam = rankRequiringMenu(practiceMenuBySlug(slug).menuType);
   if (!exam) return undefined;
   const rankSlug = exam.rank.slug;
@@ -52,7 +54,7 @@ export function ExamCtaCard({
       </SectionTitle>
       {/* どの級の試験かを上端の帯の色でも示す（web と同じく細い枠 + 上端の帯）。
           既定の緑は使わない — 級名を掲げたカードが緑だと、緑がその級の色に見える */}
-      <View style={[styles.card, beltCardFrame(rankSlug)]}>
+      <View style={[styles.card, beltCardFrame(rankSlug, theme)]}>
         <Text style={styles.lead}>{lead ?? t("examCta.lead")}</Text>
         <Text style={styles.criterion}>
           <Text style={styles.criterionLabel}>
@@ -71,24 +73,26 @@ export function ExamCtaCard({
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  card: {
-    padding: 20,
-    gap: 16,
-  },
-  lead: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface700,
-  },
-  criterion: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-  criterionLabel: {
-    fontWeight: "700",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    card: {
+      padding: 20,
+      gap: 16,
+    },
+    lead: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface700,
+    },
+    criterion: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+    criterionLabel: {
+      fontWeight: "700",
+    },
+  }),
+);

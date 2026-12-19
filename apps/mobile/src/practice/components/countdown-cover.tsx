@@ -1,7 +1,7 @@
 import { createContext, use, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /** 開始前のカウントダウンの値。数えていないとき（トレーニング・始まった後）は null */
 const CountdownContext = createContext<number | null>(null);
@@ -44,6 +44,7 @@ export function CountdownCover({
   readonly children: ReactNode;
   readonly showValue?: boolean;
 }) {
+  const styles = useStyles();
   const value = use(CountdownContext);
   const isCovering = value !== null && value > 0;
 
@@ -71,19 +72,21 @@ export function CountdownCover({
   );
 }
 
-const styles = StyleSheet.create({
-  hidden: {
-    opacity: 0,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  value: {
-    fontSize: 44,
-    fontWeight: "700",
-    color: colors.action,
-    fontVariant: ["tabular-nums"],
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    hidden: {
+      opacity: 0,
+    },
+    overlay: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    value: {
+      fontSize: 44,
+      fontWeight: "700",
+      color: colors.action,
+      fontVariant: ["tabular-nums"],
+    },
+  }),
+);

@@ -9,6 +9,7 @@ import {
   SkeletonText,
 } from "../components/skeleton";
 import { radius } from "../lib/theme";
+import { useTheme } from "../lib/use-theme";
 import { beltCardFrame } from "./belt-style";
 import { RankHeadingSkeleton, RankStagesSkeleton } from "./rank-skeleton";
 
@@ -32,6 +33,7 @@ const EXPANDED_BODY_HEIGHT = 200;
  */
 export function DojoSkeleton() {
   const t = useTranslations("dojo");
+  const theme = useTheme();
   return (
     <View style={styles.page} testID="dojo-loading">
       <SkeletonGroup style={styles.page}>
@@ -40,7 +42,7 @@ export function DojoSkeleton() {
           <SkeletonBlock style={styles.track} />
           <SkeletonText fontSize={12} width="100%" />
         </View>
-        <View style={[styles.card, beltCardFrame(undefined)]}>
+        <View style={[styles.card, beltCardFrame(undefined, theme)]}>
           <RankHeadingSkeleton />
           <RankStagesSkeleton />
           <SkeletonBlock style={styles.expandedBody} />
@@ -50,7 +52,10 @@ export function DojoSkeleton() {
         <SectionTitle>{t("journeyTitle")}</SectionTitle>
         <SkeletonGroup style={styles.section}>
           {RANK_SLUGS.map((slug) => (
-            <View key={slug} style={[styles.card, beltCardFrame(undefined)]}>
+            <View
+              key={slug}
+              style={[styles.card, beltCardFrame(undefined, theme)]}
+            >
               <RankHeadingSkeleton />
               <RankStagesSkeleton />
             </View>

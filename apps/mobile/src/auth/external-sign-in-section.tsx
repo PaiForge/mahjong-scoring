@@ -8,7 +8,8 @@ import { useTranslations } from "use-intl";
 import { Button } from "../components/button";
 import { GoogleLogoIcon } from "../components/icons/icons";
 import { showToast } from "../components/toast";
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed, useTheme } from "../lib/use-theme";
 import { signInWithApple, useAppleSignInAvailable } from "./apple-sign-in";
 import { FormMessage } from "./form-message";
 import { GOOGLE_SIGN_IN_AVAILABLE, signInWithGoogle } from "./google-sign-in";
@@ -25,7 +26,8 @@ type ExternalSignInResult = "signedIn" | "canceled" | "networkError" | "failed";
  * 出せるボタンだけを並べ、1 つも出せない端末では何も出さない。
  * - Apple — iOS だけ。Apple の部品（`AppleAuthenticationButton`）をそのまま使う。
  *   文言・色・ロゴは Apple の決まり（Human Interface Guidelines）で、独自の
- *   ボタンに描き直さない。上に置く（App Store の審査ガイドライン 4.8 は、Google 等の
+ *   ボタンに描き直さない。色はライトで黒、ダークで白（HIG は黒のボタンを暗い地に
+ *   置かないよう求める）。上に置く（App Store の審査ガイドライン 4.8 は、Google 等の
  *   ログインを出すアプリに Apple のログインも同等の選択肢として求める）
  * - Google — ビルドの変数で出すと決めたビルドだけ（`GOOGLE_SIGN_IN_AVAILABLE`）。
  *   押すとアプリ内のブラウザが開く。Google のブランドの決まりに沿い、白地・枠・
@@ -42,6 +44,8 @@ export function ExternalSignInSection({
 }: {
   readonly mode: "signIn" | "signUp";
 }) {
+  const styles = useStyles();
+  const { scheme } = useTheme();
   const t = useTranslations("auth");
   const router = useRouter();
   const leaveAuthFlow = useLeaveAuthFlow();
@@ -95,7 +99,12 @@ export function ExternalSignInSection({
               ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
               : AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
           }
-          buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+          // HIG: 黒のボタンは暗い地に置かない。ダークでは白のボタンにする
+          buttonStyle={
+            scheme === "dark"
+              ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+              : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+          }
           cornerRadius={radius.lg}
           style={styles.appleButton}
           onPress={() => void submit("apple", signInWithApple)}
@@ -126,29 +135,31 @@ export function ExternalSignInSection({
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  appleButton: {
-    height: 52,
-    alignSelf: "stretch",
-  },
-  googleButton: {
-    minHeight: 52,
-  },
-  separator: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  rule: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.panel,
-  },
-  separatorText: {
-    fontSize: 14,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    appleButton: {
+      height: 52,
+      alignSelf: "stretch",
+    },
+    googleButton: {
+      minHeight: 52,
+    },
+    separator: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    rule: {
+      flex: 1,
+      height: 1,
+      backgroundColor: colors.panel,
+    },
+    separatorText: {
+      fontSize: 14,
+      color: colors.surface600,
+    },
+  }),
+);

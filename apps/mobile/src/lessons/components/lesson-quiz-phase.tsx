@@ -24,7 +24,8 @@ import { LightbulbIcon } from "../../components/icons/icons";
 import { useScrollIntoView } from "../../components/scroll-into-view";
 import { SectionTitle } from "../../components/section-title";
 import { TextLink } from "../../components/text-link";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed, useTheme } from "../../lib/use-theme";
 import { useAppLocale } from "../../lib/use-app-locale";
 import { ChoiceButton } from "../../practice/components/choice-button";
 import { JudgementMark } from "../../practice/components/judgement-mark";
@@ -34,7 +35,7 @@ import {
   choiceFeedbackStyle,
   feedbackFrameStyle,
 } from "../../practice/feedback-styles";
-import { lessonColors, verdictTextColors } from "../lesson-colors";
+import { lessonColumnColors, verdictTextColor } from "../lesson-colors";
 import { LessonQuizSteps } from "./lesson-quiz-steps";
 import { MachiTiles, MentsuSet, TileSet } from "./tile-row";
 
@@ -119,6 +120,8 @@ export function LessonQuizPhase({
   readonly onNext: () => void;
   readonly onReviewBody: () => void;
 }) {
+  const styles = useStyles();
+  const { colors, scheme } = useTheme();
   const t = useTranslations("lessons");
   const tLesson = useTranslations(`lessons.${messageKey}`);
   const tScoreTable = useTranslations("scoreTable");
@@ -168,7 +171,11 @@ export function LessonQuizPhase({
       <View
         style={[
           styles.frame,
-          feedbackFrameStyle(isAnswered, isAnswered ? isCorrect : undefined),
+          feedbackFrameStyle(
+            isAnswered,
+            isAnswered ? isCorrect : undefined,
+            colors,
+          ),
         ]}
       >
         <PromptLabel>{t("conditionLabel")}</PromptLabel>
@@ -196,7 +203,10 @@ export function LessonQuizPhase({
             {/* 見出しの「ヒント:」は電球で示し、読み上げにだけ残す。文字は控えめな灰、
                 琥珀は電球だけ（濃い琥珀の文字は警告の色と同じで注意書きに見える） */}
             <View style={styles.hintIcon}>
-              <LightbulbIcon size={16} color={lessonColors.amber600} />
+              <LightbulbIcon
+                size={16}
+                color={lessonColumnColors(scheme).accent}
+              />
             </View>
             <Text style={styles.hintText}>
               {tLesson(`questions.${question.key}.hint`)}
@@ -216,8 +226,8 @@ export function LessonQuizPhase({
                 styles.judgementText,
                 {
                   color: isCorrect
-                    ? verdictTextColors.correct
-                    : verdictTextColors.incorrect,
+                    ? verdictTextColor(colors).correct
+                    : verdictTextColor(colors).incorrect,
                 },
               ]}
             >
@@ -251,6 +261,7 @@ export function LessonQuizPhase({
               isAnswered,
               selected !== undefined && isSameChoice(selected, choice),
               isSameChoice(choice, question.answer),
+              colors,
             )}
           >
             <Text
@@ -284,60 +295,62 @@ export function LessonQuizPhase({
   );
 }
 
-const styles = StyleSheet.create({
-  quiz: {
-    gap: 16,
-  },
-  frame: {
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.xl,
-    padding: 24,
-    gap: 12,
-    alignItems: "center",
-  },
-  condition: {
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-    color: colors.surface900,
-  },
-  hint: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "center",
-    gap: 6,
-  },
-  hintIcon: {
-    marginTop: 1,
-  },
-  hintText: {
-    flexShrink: 1,
-    fontSize: 14,
-    color: colors.mutedForeground,
-  },
-  judgement: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  judgementText: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  explanation: {
-    fontSize: 14,
-    lineHeight: 24,
-    textAlign: "center",
-    color: colors.surface700,
-  },
-  choice: {
-    fontSize: 18,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    color: colors.surface900,
-  },
-  choiceSmall: {
-    fontSize: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    quiz: {
+      gap: 16,
+    },
+    frame: {
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.xl,
+      padding: 24,
+      gap: 12,
+      alignItems: "center",
+    },
+    condition: {
+      fontSize: 20,
+      fontWeight: "700",
+      textAlign: "center",
+      color: colors.surface900,
+    },
+    hint: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      gap: 6,
+    },
+    hintIcon: {
+      marginTop: 1,
+    },
+    hintText: {
+      flexShrink: 1,
+      fontSize: 14,
+      color: colors.mutedForeground,
+    },
+    judgement: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+    },
+    judgementText: {
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    explanation: {
+      fontSize: 14,
+      lineHeight: 24,
+      textAlign: "center",
+      color: colors.surface700,
+    },
+    choice: {
+      fontSize: 18,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
+      color: colors.surface900,
+    },
+    choiceSmall: {
+      fontSize: 16,
+    },
+  }),
+);

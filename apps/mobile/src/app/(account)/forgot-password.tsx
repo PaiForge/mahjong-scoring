@@ -33,9 +33,10 @@ import { Button } from "../../components/button";
 import { Screen } from "../../components/screen";
 import { TextField } from "../../components/text-field";
 import { SITE_URL } from "../../lib/app-site-url";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 export default function ForgotPasswordScreen() {
+  const styles = useStyles();
   const t = useTranslations("forgotPassword");
   const tAuth = useTranslations("auth");
   const router = useRouter();
@@ -119,19 +120,21 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  form: {
-    gap: 16,
-  },
-  sent: {
-    gap: 8,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    form: {
+      gap: 16,
+    },
+    sent: {
+      gap: 8,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+  }),
+);

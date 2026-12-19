@@ -13,7 +13,8 @@ import {
 
 import { TehaiDisplay } from "../../../board/tehai-display";
 import { Grid } from "../../../components/grid";
-import { colors, radius } from "../../../lib/theme";
+import { radius } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { FuItemTiles } from "./fu-item-tiles";
 
@@ -33,9 +34,12 @@ const FADE_HEIGHT = ROWS_MAX_HEIGHT * 0.22;
  *
  * 回答行は 5 要素すべてを並べると説明画面の本題である開始ボタンが画面外へ
  * 押し出されるため、3 要素目の途中で高さを切り、下端を背景（デモの枠の
- * `surface50`）へ溶かして「まだ続く」ことだけを見せる。
+ * `surface50`）へ溶かして「まだ続く」ことだけを見せる。溶かす先の色は今の外観の
+ * `surface50` から引く（ダークで白へ溶けると、暗い枠の中に明るい帯が出る）。
  */
 export function MentsuJantouFuHowToPlay() {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("mentsuJantouFu");
 
   return (
@@ -79,42 +83,44 @@ export function MentsuJantouFuHowToPlay() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 16,
-  },
-  clip: {
-    maxHeight: ROWS_MAX_HEIGHT,
-    overflow: "hidden",
-  },
-  items: {
-    gap: 8,
-  },
-  row: {
-    gap: 10,
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-    padding: 12,
-  },
-  option: {
-    borderWidth: 1,
-    borderColor: colors.surface200,
-    borderRadius: radius.lg,
-    backgroundColor: colors.white,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  optionLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface600,
-  },
-  fade: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 16,
+    },
+    clip: {
+      maxHeight: ROWS_MAX_HEIGHT,
+      overflow: "hidden",
+    },
+    items: {
+      gap: 8,
+    },
+    row: {
+      gap: 10,
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+      padding: 12,
+    },
+    option: {
+      borderWidth: 1,
+      borderColor: colors.surface200,
+      borderRadius: radius.lg,
+      backgroundColor: colors.card,
+      paddingVertical: 10,
+      alignItems: "center",
+    },
+    optionLabel: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface600,
+    },
+    fade: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+    },
+  }),
+);

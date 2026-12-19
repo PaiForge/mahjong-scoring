@@ -7,7 +7,7 @@ import type { JantouFuQuestionResult } from "@mahjong-scoring/features/practice/
 import { useJantouFuBoard } from "@mahjong-scoring/features/practice/jantou-fu/use-jantou-fu-board";
 
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
-import { colors } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
 import { ChoiceButton } from "../../components/choice-button";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
@@ -24,6 +24,7 @@ function KazeContext({
   readonly bakaze: Kazehai;
   readonly jikaze: Kazehai;
 }) {
+  const styles = useStyles();
   const t = useTranslations("jantouFu");
   const tCommon = useTranslations("common");
   // 例: common.kazeNames.ton
@@ -55,6 +56,8 @@ export function JantouFuBoard({
   onRecordResult,
   onPresentQuestion,
 }: RecordingPracticeBoardProps<JantouFuQuestionResult>) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("jantouFu");
   const renfonpaiAs4Fu = useRuleSettingsStore((s) => s.renfonpaiAs4Fu);
   const { question, selectedHai, handleSelect } = useJantouFuBoard({
@@ -84,12 +87,15 @@ export function JantouFuBoard({
             index={i}
             onSelect={handleSelect}
             style={styles.choice}
-            {...choiceFeedbackProps({
-              showFeedback,
-              isCountingDown,
-              isSelected: selectedHai === choice.hai,
-              isCorrect: choice.isCorrect,
-            })}
+            {...choiceFeedbackProps(
+              {
+                showFeedback,
+                isCountingDown,
+                isSelected: selectedHai === choice.hai,
+                isCorrect: choice.isCorrect,
+              },
+              colors,
+            )}
           >
             <LocaleHai hai={choice.hai} size="md" />
           </ChoiceButton>
@@ -99,29 +105,31 @@ export function JantouFuBoard({
   );
 }
 
-const styles = StyleSheet.create({
-  board: {
-    gap: 20,
-  },
-  context: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 24,
-  },
-  contextItem: {
-    alignItems: "center",
-    gap: 4,
-  },
-  contextLabel: {
-    fontSize: 14,
-    color: colors.surface400,
-  },
-  contextValue: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  choice: {
-    paddingVertical: 20,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    board: {
+      gap: 20,
+    },
+    context: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 24,
+    },
+    contextItem: {
+      alignItems: "center",
+      gap: 4,
+    },
+    contextLabel: {
+      fontSize: 14,
+      color: colors.surface400,
+    },
+    contextValue: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    choice: {
+      paddingVertical: 20,
+    },
+  }),
+);

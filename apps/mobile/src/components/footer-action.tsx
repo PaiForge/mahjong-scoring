@@ -1,7 +1,7 @@
 import { createContext, use, useId, useLayoutEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { Button } from "./button";
 
 /**
@@ -97,6 +97,7 @@ export function FooterActionButton({
 }: {
   readonly action: FooterAction;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.root}>
       {action.note !== undefined && (
@@ -115,15 +116,17 @@ export function FooterActionButton({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 8,
-  },
-  note: {
-    minHeight: 16,
-    textAlign: "center",
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 8,
+    },
+    note: {
+      minHeight: 16,
+      textAlign: "center",
+      fontSize: 12,
+      lineHeight: 16,
+      color: colors.surface500,
+    },
+  }),
+);

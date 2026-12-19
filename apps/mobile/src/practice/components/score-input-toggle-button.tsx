@@ -7,7 +7,8 @@ import {
   useDisplaySettingsStore,
   useScoreInput,
 } from "../../hooks/use-display-settings-store";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 
 /**
  * 点数の入力方式の切り替えボタン（web の `ScoreInputToggleButton`）
@@ -36,6 +37,8 @@ export function ScoreInputToggleButton({
 }: {
   readonly disabled?: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practice.scoreInput");
   const scoreInput = useScoreInput();
   const setScoreInput = useDisplaySettingsStore((s) => s.setScoreInput);
@@ -60,21 +63,23 @@ export function ScoreInputToggleButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: borderWidth.panel,
-    borderColor: colors.surface300,
-    borderRadius: radius.md,
-    backgroundColor: colors.white,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    button: {
+      width: 28,
+      height: 28,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: borderWidth.panel,
+      borderColor: colors.surface300,
+      borderRadius: radius.md,
+      backgroundColor: colors.card,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+  }),
+);

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 
 /**
  * 内容のまとまりを区切る淡い実線（web の `Divider` = `border-t border-panel`）
@@ -12,6 +12,7 @@ export function Divider({
 }: {
   readonly tone?: "panel" | "row";
 }) {
+  const colors = useColors();
   return (
     <View
       style={{

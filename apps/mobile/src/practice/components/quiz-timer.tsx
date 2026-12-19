@@ -6,7 +6,7 @@ import {
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
-import { colors } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
 
 interface QuizTimerProps {
   readonly timeRemaining: number;
@@ -27,6 +27,7 @@ export const QuizTimer = memo(function QuizTimerComponent({
   size = 48,
   strokeWidth = 4,
 }: QuizTimerProps) {
+  const colors = useColors();
   const r = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * r;
   const clamped = Math.min(Math.max(progress, 0), 1);

@@ -3,6 +3,8 @@ import { resolveBundledTileImage } from "@pai-forge/mahjong-react-ui/bundled-ima
 import { Stack } from "expo-router";
 import type { NativeStackNavigationOptions } from "expo-router/native-stack";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
+import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { UpdateRequiredOverlay } from "../app-version/update-required-overlay";
@@ -12,7 +14,8 @@ import { ToastHost } from "../components/toast";
 import { WindowOverlay } from "../components/window-overlay";
 import { AppIntlProvider } from "../lib/intl-provider";
 import { useAccountSync } from "../records/use-account-sync";
-import { stackScreenOptions } from "../lib/stack-options";
+import { useStackScreenOptions } from "../lib/stack-options";
+import { useColors } from "../lib/use-theme";
 import { TermLinkProvider } from "../reference/term-sheet";
 
 /**
@@ -39,7 +42,7 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
  * タブ（`(tabs)`。ホーム・道場・練習・レッスン・点数表）を土台に、詳細の画面
  * （練習の説明・レッスン・参照・試験の説明等）をその上へ積むネイティブスタック。
  * 見出しと戻るは各画面が `Screen` で OS のヘッダーに載せる（共通の既定は
- * `stackScreenOptions`）。
+ * `useStackScreenOptions()`）。
  *
  * 詳細の画面はタブの中ではなくここに積む（詳細ではタブバーが隠れる）。同じ
  * 詳細へ複数のタブから入るので、タブの中に積むには共有ルートで同じ画面を
@@ -70,9 +73,27 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
  *
  * トーストと更新必須の覆いは `WindowOverlay` に描く（iOS のネイティブのモーダルの
  * 上に出すため）。
+ *
+ * 外観（ライト / ダーク）と OS が描く部品:
+ * - 外観は OS の設定に従う（`app.json` の `userInterfaceStyle: "automatic"`）。
+ *   変えるとネイティブの再ビルドが要る。Android では `expo-system-ui` が入っていないと
+ *   `userInterfaceStyle` が無視される（開発ビルドでもライトに固定される）ので外せない
+ * - ステータスバーは `style="auto"`（ライトは墨・ダークは白の文字）
+ * - ルートビューの地は `card`（ライトは白・ダークは紺）。`SystemUI.setBackgroundColorAsync`
+ *   で外観が変わるたびに塗り直す。画面の切り替え・モーダルの出入り・キーボードの
+ *   出入りの間に見えるのはこの地で、ネイティブの既定（白）のままだとダークで白く光る
+ * - ヘッダー・タブバー・シート・アラートは OS が描く。こちらは色合い（文字・記号の
+ *   tint と地）だけ渡し、形や透けは OS の外観に任せる
+ * - スプラッシュはダークで紺（`#0b1220`）の地に同じ画像（`app.json` の
+ *   `expo-splash-screen`）。緑のスプラッシュの直後に紺の画面が出ると暗い部屋で眩しい
  */
 export default function RootLayout() {
   usePurchaseSync();
+  const colors = useColors();
+  const screenOptions = useStackScreenOptions();
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.card);
+  }, [colors.card]);
   return (
     <SafeAreaProvider>
       <AppIntlProvider>
@@ -83,7 +104,7 @@ export default function RootLayout() {
         <TileImageProvider resolve={resolveBundledTileImage}>
           {/* 本文の用語リンクはどの画面からでも用語のシートを開く */}
           <TermLinkProvider>
-            <Stack screenOptions={stackScreenOptions}>
+            <Stack screenOptions={screenOptions}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               {/* 解答中の画面と結果。下から全画面で出し、閉じるまで他へ行かせない */}
               <Stack.Screen
@@ -134,7 +155,7 @@ export default function RootLayout() {
           {/* 使えなくなった版では全面を覆う。トーストより上に置く */}
           <UpdateRequiredOverlay />
         </WindowOverlay>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
       </AppIntlProvider>
     </SafeAreaProvider>
   );

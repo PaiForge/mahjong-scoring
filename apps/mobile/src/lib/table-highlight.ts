@@ -1,6 +1,33 @@
 import { StyleSheet } from "react-native";
 
-import { colors } from "./theme";
+import type { Palette } from "./theme";
+import { themed } from "./use-theme";
+
+function createTableHighlight(colors: Palette) {
+  return StyleSheet.create({
+    /** ハイライトされたセル・行の塗り（`bg-brand-subtle`） */
+    cell: {
+      backgroundColor: colors.brandSubtle,
+    },
+    /** ハイライトされた行見出し・列見出しの塗り */
+    header: {
+      backgroundColor: colors.brandSubtle,
+    },
+    /** ハイライトされた行見出し・列見出しの文字色（`text-brand-subtle-foreground`） */
+    headerText: {
+      color: colors.brandSubtleForeground,
+    },
+    /**
+     * 注目している当のセル。行・列のハイライトと交わる 1 マスなので、枠線を
+     * 足して交点だと分かるようにする（`ring-2 ring-inset ring-action`）
+     */
+    focus: {
+      backgroundColor: colors.brandSubtle,
+      borderWidth: 2,
+      borderColor: colors.action,
+    },
+  });
+}
 
 /**
  * 表のハイライト配色（web の `_lib/table-highlight`）
@@ -11,28 +38,6 @@ import { colors } from "./theme";
  * 結果画面の緑・墨の中で浮いて警告のように読めたため緑へ寄せ、琥珀は表の外の
  * 「ここに注目」（コラムの囲み等）に残した（経緯は web の同名ファイル）。
  * 濃さは最も薄い段に取り、強く指したいときは濃さではなく枠線
- * （{@link tableHighlight.focus}）を足す。
+ * （`focus`）を足す。
  */
-export const tableHighlight = StyleSheet.create({
-  /** ハイライトされたセル・行の塗り（`bg-brand-subtle`） */
-  cell: {
-    backgroundColor: colors.brandSubtle,
-  },
-  /** ハイライトされた行見出し・列見出しの塗り */
-  header: {
-    backgroundColor: colors.brandSubtle,
-  },
-  /** ハイライトされた行見出し・列見出しの文字色（`text-brand-subtle-foreground`） */
-  headerText: {
-    color: colors.brandSubtleForeground,
-  },
-  /**
-   * 注目している当のセル。行・列のハイライトと交わる 1 マスなので、枠線を
-   * 足して交点だと分かるようにする（`ring-2 ring-inset ring-action`）
-   */
-  focus: {
-    backgroundColor: colors.brandSubtle,
-    borderWidth: 2,
-    borderColor: colors.action,
-  },
-});
+export const useTableHighlight = themed(createTableHighlight);

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { CheckIcon } from "../components/icons/icons";
-import { colors } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 
 const SIZES = {
   sm: { circle: 16, check: 10 },
@@ -26,6 +26,8 @@ export function DoneMark({
   readonly size?: keyof typeof SIZES;
 }) {
   const { circle, check } = SIZES[size];
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View
       accessible={label !== undefined}
@@ -39,15 +41,17 @@ export function DoneMark({
         { width: circle, height: circle, borderRadius: circle / 2 },
       ]}
     >
-      <CheckIcon size={check} color={colors.white} />
+      <CheckIcon size={check} color={colors.successForeground} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  circle: {
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.success,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    circle: {
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.success,
+    },
+  }),
+);

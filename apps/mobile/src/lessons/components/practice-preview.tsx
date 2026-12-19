@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { panelFrame } from "../../lib/panel-styles";
-import { colors } from "../../lib/theme";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { themed } from "../../lib/use-theme";
 import { GuideFigure } from "./guide-figure";
 
 /**
@@ -24,6 +24,7 @@ export function PracticePreview({
   /** 練習の盤面 */
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <GuideFigure caption={caption}>
       <View
@@ -38,10 +39,12 @@ export function PracticePreview({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    ...panelFrame,
-    backgroundColor: colors.surface50,
-    padding: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      ...panelFrameStyle(colors),
+      backgroundColor: colors.surface50,
+      padding: 16,
+    },
+  }),
+);

@@ -14,8 +14,8 @@ import { yakuHanLabel } from "@mahjong-scoring/features/yaku/yaku-han-label";
 import { buildTenpaneRows } from "@mahjong-scoring/features/curriculum/tenpane-rows";
 
 import { DataTable } from "../../components/data-table";
-import { linkStyles } from "../../lib/link-styles";
-import { colors } from "../../lib/theme";
+import { useLinkStyles } from "../../lib/link-styles";
+import { themed, useColors } from "../../lib/use-theme";
 import { referenceYakuHref } from "../../reference/routes";
 import { TableCaption } from "./guide-text";
 import { MutedCell, PlainCell, RowHeaderCell, StrongCell } from "./table-cells";
@@ -39,6 +39,8 @@ export function FixedFuScoreTable({
   readonly role: Role;
   readonly shape: FixedFuTableShape;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("learnCurriculum.scoreTable");
   const rows = buildFixedFuRows(role, shape);
   const dash = <MutedCell>-</MutedCell>;
@@ -140,6 +142,8 @@ export function TenpaneTable({
  * 役一覧のその役へのリンクで、早見表に載らない状況役（立直）だけは素のテキスト。
  */
 export function YakuNakiComparisonTable() {
+  const styles = useStyles();
+  const linkStyle = useLinkStyles();
   const t = useTranslations("yaku.learn");
   const tYakuNames = useTranslations("yakuNames");
   const router = useRouter();
@@ -171,7 +175,7 @@ export function YakuNakiComparisonTable() {
               key="yaku"
               onPress={() => router.push(referenceYakuHref(entry.name))}
               accessibilityRole="link"
-              style={[styles.yaku, linkStyles.inline]}
+              style={[styles.yaku, linkStyle.inline]}
             >
               {/* 例: yakuNames.riichi */}
               {yakuLabel(entry.name, tYakuNames)}
@@ -198,6 +202,7 @@ export function YakuNakiComparisonTable() {
  * 条件は列を足さず場所の下に小さく添える。
  */
 export function FuChecklistTable() {
+  const styles = useStyles();
   const t = useTranslations("tehaiFu.learn");
   return (
     <DataTable
@@ -220,28 +225,30 @@ export function FuChecklistTable() {
   );
 }
 
-const styles = StyleSheet.create({
-  block: {
-    gap: 8,
-  },
-  yaku: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-  notEstablished: {
-    fontSize: 14,
-    color: colors.surface400,
-  },
-  place: {
-    gap: 2,
-  },
-  placeLabel: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: colors.surface900,
-  },
-  placeCondition: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    block: {
+      gap: 8,
+    },
+    yaku: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+    notEstablished: {
+      fontSize: 14,
+      color: colors.surface400,
+    },
+    place: {
+      gap: 2,
+    },
+    placeLabel: {
+      fontSize: 14,
+      fontWeight: "500",
+      color: colors.surface900,
+    },
+    placeCondition: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+  }),
+);

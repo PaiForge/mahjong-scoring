@@ -13,7 +13,8 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "../../components/icons/icons";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 
 /** 押すとシート（役一覧・点数表）を開く行の処理 */
 interface DetailTableRowLink {
@@ -58,10 +59,12 @@ interface DetailTableRow {
   readonly expansion?: DetailTableRowExpansion;
 }
 
-const TONE_COLOR: Readonly<Record<JudgementVerdict, string>> = {
-  correct: colors.success,
-  incorrect: colors.destructive,
-};
+const useToneColor = themed(
+  (colors): Readonly<Record<JudgementVerdict, string>> => ({
+    correct: colors.success,
+    incorrect: colors.destructive,
+  }),
+);
 
 interface DetailTableProps {
   readonly title?: string;
@@ -132,6 +135,8 @@ function Row({
   readonly chevronSlot: boolean;
   readonly testID?: string;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const body = (
     <>
       <Text style={[styles.text, styles.label, labelStyle]}>{label}</Text>
@@ -234,6 +239,9 @@ export function DetailTable({
   answerLink,
   alignWithChevron = false,
 }: DetailTableProps) {
+  const styles = useStyles();
+  const colors = useColors();
+  const toneColor = useToneColor();
   const chevronSlot =
     alignWithChevron ||
     answerLink !== undefined ||
@@ -249,7 +257,7 @@ export function DetailTable({
             value={row.value}
             labelStyle={styles.rowLabel}
             valueStyle={{
-              color: row.tone ? TONE_COLOR[row.tone] : colors.surface700,
+              color: row.tone ? toneColor[row.tone] : colors.surface700,
             }}
             link={row.link}
             expansion={row.expansion}
@@ -287,78 +295,80 @@ export function DetailTable({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 6,
-  },
-  title: {
-    fontSize: FONT_SIZE,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 44,
-    paddingVertical: 10,
-  },
-  pressableRow: {
-    marginHorizontal: -8,
-    paddingHorizontal: 8,
-    borderRadius: radius.md,
-  },
-  pressed: {
-    backgroundColor: colors.surface100,
-  },
-  chevronSlot: {
-    width: CHEVRON_SIZE,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
-  expanded: {
-    paddingBottom: 8,
-  },
-  rowDivider: {
-    borderTopWidth: borderWidth.panel,
-    borderTopColor: colors.surface200,
-  },
-  totalDivider: {
-    borderTopWidth: borderWidth.panel,
-    borderTopColor: colors.surface300,
-  },
-  text: {
-    fontSize: FONT_SIZE,
-  },
-  label: {
-    flexShrink: 1,
-  },
-  rowLabel: {
-    color: colors.surface700,
-  },
-  valueCell: {
-    flex: 1,
-    alignItems: "flex-end",
-  },
-  value: {
-    textAlign: "right",
-  },
-  totalText: {
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  conclusionLabel: {
-    color: colors.surface600,
-  },
-  conclusionValue: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  note: {
-    textAlign: "right",
-    fontSize: 13,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 6,
+    },
+    title: {
+      fontSize: FONT_SIZE,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      minHeight: 44,
+      paddingVertical: 10,
+    },
+    pressableRow: {
+      marginHorizontal: -8,
+      paddingHorizontal: 8,
+      borderRadius: radius.md,
+    },
+    pressed: {
+      backgroundColor: colors.surface100,
+    },
+    chevronSlot: {
+      width: CHEVRON_SIZE,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "180deg" }],
+    },
+    expanded: {
+      paddingBottom: 8,
+    },
+    rowDivider: {
+      borderTopWidth: borderWidth.panel,
+      borderTopColor: colors.surface200,
+    },
+    totalDivider: {
+      borderTopWidth: borderWidth.panel,
+      borderTopColor: colors.surface300,
+    },
+    text: {
+      fontSize: FONT_SIZE,
+    },
+    label: {
+      flexShrink: 1,
+    },
+    rowLabel: {
+      color: colors.surface700,
+    },
+    valueCell: {
+      flex: 1,
+      alignItems: "flex-end",
+    },
+    value: {
+      textAlign: "right",
+    },
+    totalText: {
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    conclusionLabel: {
+      color: colors.surface600,
+    },
+    conclusionValue: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    note: {
+      textAlign: "right",
+      fontSize: 13,
+      color: colors.surface500,
+    },
+  }),
+);

@@ -1,6 +1,7 @@
 import { StyleSheet, TextInput, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import { SymbolIcon } from "./icons/symbol-icon";
 
 /**
@@ -28,6 +29,8 @@ export function SearchField({
   readonly placeholder: string;
   readonly testID?: string;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.field}>
       <SymbolIcon name="search" size={16} color={colors.surface400} />
@@ -48,20 +51,22 @@ export function SearchField({
   );
 }
 
-const styles = StyleSheet.create({
-  field: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface100,
-    paddingHorizontal: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: colors.foreground,
-    paddingVertical: 10,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    field: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      minHeight: 44,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface100,
+      paddingHorizontal: 12,
+    },
+    input: {
+      flex: 1,
+      fontSize: 16,
+      color: colors.foreground,
+      paddingVertical: 10,
+    },
+  }),
+);

@@ -35,11 +35,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCloseModal } from "../hooks/use-open-from-modal";
 import { backFallbackHref } from "../lib/back-fallback";
 import { MODAL_ROUTE_NAMES } from "../lib/modal-routes";
-import {
-  HEADER_TAB_TITLE_STYLE,
-  HEADER_TITLE_STYLE,
-} from "../lib/stack-options";
-import { borderWidth, colors } from "../lib/theme";
+import { headerTabTitleStyle, headerTitleStyle } from "../lib/stack-options";
+import { borderWidth } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 import {
   contentColumn,
   SESSION_GUTTER,
@@ -284,7 +282,7 @@ type LeftButton =
  * 見出しの位置:
  *
  * タブの入口（ヘッダー左に何も出さない画面）は、見出しをヘッダーの行の左端に
- * 一回り大きく（{@link HEADER_TAB_TITLE_STYLE}）出す。奥の画面は中央の小さな
+ * 一回り大きく（`headerTabTitleStyle`）出す。奥の画面は中央の小さな
  * 見出し。「左寄せ = タブの入口、中央 = 奥の画面」で階層を見分けさせる。
  * 国内で見慣れた形（LINE のタブの見出し）に寄せたもので、見出しと右の操作が
  * 同じ行に並ぶので、右にボタンを足しても段が増えない。
@@ -336,6 +334,9 @@ export function Screen({
   wide = false,
   ref,
 }: ScreenProps) {
+  const styles = useStyles();
+  const headerStyles = useHeaderStyles();
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
@@ -558,14 +559,14 @@ export function Screen({
       {hasHeader ? (
         <>
           <Stack.Title
-            style={tabTitle ? HEADER_TAB_TITLE_STYLE : HEADER_TITLE_STYLE}
+            style={tabTitle ? headerStyles.tabTitle : headerStyles.title}
           >
             {tabTitleInToolbar || tabTitleInBody ? "" : title}
           </Stack.Title>
           {transparentHeader ? (
             <Stack.Header transparent />
           ) : (
-            <Stack.Header transparent={false} style={OPAQUE_HEADER_STYLE} />
+            <Stack.Header transparent={false} style={headerStyles.opaque} />
           )}
           <Stack.Screen.BackButton
             hidden={leftKind !== "os"}
@@ -767,49 +768,61 @@ const NO_SWIPE_OPTIONS = { gestureEnabled: false } as const;
  */
 const HARD_TOP_EDGE_OPTIONS = { scrollEdgeEffects: { top: "hard" } } as const;
 
-const OPAQUE_HEADER_STYLE = { backgroundColor: colors.card } as const;
+/**
+ * OS のヘッダーに渡す見出しの文字と不透明な地（外観ごとに 1 回だけ作る）
+ *
+ * 見出しの文字は `useStackScreenOptions()` が OS のヘッダーに渡すものと同じ値
+ * （渡さないと OS の既定の文字に戻る）。
+ */
+const useHeaderStyles = themed((colors) => ({
+  title: headerTitleStyle(colors),
+  tabTitle: headerTabTitleStyle(colors),
+  opaque: { backgroundColor: colors.card } as const,
+}));
 
-const styles = StyleSheet.create({
-  body: {
-    flex: 1,
-    backgroundColor: colors.card,
-  },
-  content: {
-    paddingHorizontal: 16,
-    gap: SCREEN_CONTENT_GAP,
-  },
-  tabTitle: {
-    ...HEADER_TAB_TITLE_STYLE,
-    // OS はヘッダーの要素を画面の端から 20pt に置く。本文の左端（16pt。
-    // `content` の paddingHorizontal）に揃える
-    marginLeft: -4,
-  },
-  /** 広い窓で本文の先頭に置くタブの入口の見出し（OS の large title と同じ大きさ） */
-  bodyTabTitle: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: "700",
-    color: colors.foreground,
-    // 本文の gap を持たない画面（点数表等）でも、下の部品と詰まらないようにする
-    marginBottom: 8,
-  },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 16,
-    paddingTop: FOOTER_PADDING,
-    backgroundColor: colors.card,
-    borderTopWidth: borderWidth.panel,
-    borderTopColor: colors.panel,
-  },
-  footerAnswerPane: {
-    alignSelf: "flex-end",
-  },
-  titleActionHost: {
-    position: "absolute",
-    width: 0,
-    height: 0,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      flex: 1,
+      backgroundColor: colors.card,
+    },
+    content: {
+      paddingHorizontal: 16,
+      gap: SCREEN_CONTENT_GAP,
+    },
+    tabTitle: {
+      ...headerTabTitleStyle(colors),
+      // OS はヘッダーの要素を画面の端から 20pt に置く。本文の左端（16pt。
+      // `content` の paddingHorizontal）に揃える
+      marginLeft: -4,
+    },
+    /** 広い窓で本文の先頭に置くタブの入口の見出し（OS の large title と同じ大きさ） */
+    bodyTabTitle: {
+      fontSize: 28,
+      lineHeight: 34,
+      fontWeight: "700",
+      color: colors.foreground,
+      // 本文の gap を持たない画面（点数表等）でも、下の部品と詰まらないようにする
+      marginBottom: 8,
+    },
+    footer: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: 16,
+      paddingTop: FOOTER_PADDING,
+      backgroundColor: colors.card,
+      borderTopWidth: borderWidth.panel,
+      borderTopColor: colors.panel,
+    },
+    footerAnswerPane: {
+      alignSelf: "flex-end",
+    },
+    titleActionHost: {
+      position: "absolute",
+      width: 0,
+      height: 0,
+    },
+  }),
+);

@@ -42,7 +42,7 @@ import { Screen } from "../../components/screen";
 import { showToast } from "../../components/toast";
 import { TextField } from "../../components/text-field";
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /** ログインの失敗を辞書のキーに写す（`auth.*`） */
 function signInErrorKey(
@@ -57,6 +57,7 @@ function signInErrorKey(
 }
 
 export default function SignInScreen() {
+  const styles = useStyles();
   const t = useTranslations("auth");
   const router = useRouter();
   const leaveAuthFlow = useLeaveAuthFlow();
@@ -212,30 +213,32 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  form: {
-    gap: 16,
-  },
-  links: {
-    alignItems: "center",
-    gap: 8,
-  },
-  signUpRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    justifyContent: "center",
-  },
-  signUpLead: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-  hint: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    form: {
+      gap: 16,
+    },
+    links: {
+      alignItems: "center",
+      gap: 8,
+    },
+    signUpRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      justifyContent: "center",
+    },
+    signUpLead: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+    hint: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface500,
+    },
+  }),
+);

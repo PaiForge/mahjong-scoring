@@ -5,7 +5,7 @@ import type { CompletedMentsu, HaiKindId } from "@mahjong-scoring/core";
 
 import { FuroTiles } from "../../board/furo-tiles";
 import { AutoScale } from "../../components/auto-scale";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { LocaleHai } from "../../components/locale-hai";
 
 /** 表のセルに並べる牌の大きさ（web の待ちの例と同じ `xs`） */
@@ -25,6 +25,7 @@ export function TileSet({
   readonly tiles: readonly HaiKindId[];
   readonly size?: HaiSize;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       {tiles.map((hai, i) => (
@@ -63,6 +64,7 @@ export function MachiTiles({
   readonly agariHai: HaiKindId;
   readonly size?: HaiSize;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.machi}>
       <TileSet tiles={tiles} size={size} />
@@ -89,19 +91,21 @@ export function CellTiles({ children }: { readonly children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 2,
-  },
-  machi: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  plus: {
-    fontSize: 12,
-    color: colors.surface400,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      gap: 2,
+    },
+    machi: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    plus: {
+      fontSize: 12,
+      color: colors.surface400,
+    },
+  }),
+);

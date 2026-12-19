@@ -15,7 +15,8 @@ import { restoreTehaiQuestion } from "@mahjong-scoring/features/results/parse-qu
 import { AnswerOutcome } from "@mahjong-scoring/features/results/result-schemas";
 
 import { TehaiDisplay } from "../../../board/tehai-display";
-import { colors, radius } from "../../../lib/theme";
+import { type Palette, radius } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { ProblemListAccordion } from "../../components/problem-list-accordion";
 import { FuItemTiles } from "./fu-item-tiles";
 
@@ -27,13 +28,15 @@ function ItemRow({
   readonly item: RestoredItem;
   readonly highlightedTileIndex: number | undefined;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("mentsuJantouFu");
   const tCommon = useTranslations("common");
   const { userFu } = item;
   const outcome = itemOutcome(item);
 
   return (
-    <View style={[styles.item, ITEM_ROW_STYLES[outcome]]}>
+    <View style={[styles.item, itemRowStyle(styles, outcome)]}>
       <FuItemTiles item={item} highlightedTileIndex={highlightedTileIndex} />
       <View style={styles.answers}>
         <View style={styles.answerLine}>
@@ -45,7 +48,10 @@ function ItemRow({
         <View style={styles.answerLine}>
           <Text style={styles.answerLabel}>{t("result.yourAnswer")}</Text>
           <Text
-            style={[styles.answerValue, { color: ITEM_ANSWER_COLORS[outcome] }]}
+            style={[
+              styles.answerValue,
+              { color: itemAnswerColor(colors, outcome) },
+            ]}
           >
             {userFu === undefined
               ? tCommon("timeUp")
@@ -74,6 +80,7 @@ export function MentsuJantouFuProblemList({
 }: {
   readonly results: readonly MentsuJantouFuQuestionResult[];
 }) {
+  const styles = useStyles();
   const t = useTranslations("mentsuJantouFu");
 
   return (
@@ -121,63 +128,74 @@ export function MentsuJantouFuProblemList({
   );
 }
 
-const styles = StyleSheet.create({
-  detail: {
-    gap: 12,
-  },
-  items: {
-    gap: 8,
-  },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: 1,
-    borderRadius: radius.panel,
-    padding: 8,
-  },
-  itemTimeUp: {
-    borderColor: colors.surface300,
-    backgroundColor: colors.surface50,
-  },
-  itemCorrect: {
-    borderColor: colors.success,
-    backgroundColor: colors.successSubtle,
-  },
-  itemWrong: {
-    borderColor: colors.destructive,
-    backgroundColor: colors.destructiveSubtle,
-  },
-  answers: {
-    marginLeft: "auto",
-    flexShrink: 0,
-    alignItems: "flex-end",
-  },
-  answerLine: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 4,
-  },
-  answerLabel: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-  answerValue: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    detail: {
+      gap: 12,
+    },
+    items: {
+      gap: 8,
+    },
+    item: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      borderWidth: 1,
+      borderRadius: radius.panel,
+      padding: 8,
+    },
+    itemTimeUp: {
+      borderColor: colors.surface300,
+      backgroundColor: colors.surface50,
+    },
+    itemCorrect: {
+      borderColor: colors.success,
+      backgroundColor: colors.successSubtle,
+    },
+    itemWrong: {
+      borderColor: colors.destructive,
+      backgroundColor: colors.destructiveSubtle,
+    },
+    answers: {
+      marginLeft: "auto",
+      flexShrink: 0,
+      alignItems: "flex-end",
+    },
+    answerLine: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      gap: 4,
+    },
+    answerLabel: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+    answerValue: {
+      fontSize: 12,
+      fontWeight: "700",
+    },
+  }),
+);
 
 /** 行の枠と地（時間切れは正誤の色を持たない） */
-const ITEM_ROW_STYLES: Readonly<Record<ItemOutcome, ViewStyle>> = {
-  timeUp: styles.itemTimeUp,
-  correct: styles.itemCorrect,
-  wrong: styles.itemWrong,
-};
+function itemRowStyle(
+  styles: ReturnType<typeof useStyles>,
+  outcome: ItemOutcome,
+): ViewStyle {
+  const byOutcome: Readonly<Record<ItemOutcome, ViewStyle>> = {
+    timeUp: styles.itemTimeUp,
+    correct: styles.itemCorrect,
+    wrong: styles.itemWrong,
+  };
+  return byOutcome[outcome];
+}
 
 /** 「あなたの回答」の文字色 */
-const ITEM_ANSWER_COLORS: Readonly<Record<ItemOutcome, string>> = {
-  timeUp: colors.surface500,
-  correct: colors.success,
-  wrong: colors.destructive,
-};
+function itemAnswerColor(colors: Palette, outcome: ItemOutcome): string {
+  const byOutcome: Readonly<Record<ItemOutcome, string>> = {
+    timeUp: colors.surface500,
+    correct: colors.success,
+    wrong: colors.destructive,
+  };
+  return byOutcome[outcome];
+}

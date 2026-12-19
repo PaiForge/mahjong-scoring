@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 import { useQuestionScopedSelection } from "@mahjong-scoring/features/practice/use-question-scoped-selection";
 
 import { Grid } from "../../components/grid";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { choiceFeedbackProps } from "../feedback-styles";
 import { ChoiceButton } from "./choice-button";
 import { QuestionPrompt } from "./question-prompt";
@@ -33,6 +33,8 @@ export const HanChoiceAnswerForm = memo(function HanChoiceAnswerFormComponent({
   columns,
   renderLabel,
 }: HanChoiceAnswerFormProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations(translationNamespace);
   const [selectedIndex, setSelectedIndex] =
     useQuestionScopedSelection<number>(questionIndex);
@@ -51,12 +53,15 @@ export const HanChoiceAnswerForm = memo(function HanChoiceAnswerFormComponent({
       <QuestionPrompt>{t("selectHan")}</QuestionPrompt>
       <Grid columns={columns} gap={8}>
         {options.map((han, index) => {
-          const { feedbackStyle } = choiceFeedbackProps({
-            showFeedback,
-            isCountingDown: false,
-            isSelected: selectedIndex === index,
-            isCorrect: han === correctHan,
-          });
+          const { feedbackStyle } = choiceFeedbackProps(
+            {
+              showFeedback,
+              isCountingDown: false,
+              isSelected: selectedIndex === index,
+              isCorrect: han === correctHan,
+            },
+            colors,
+          );
           return (
             <ChoiceButton
               key={han}
@@ -77,16 +82,18 @@ export const HanChoiceAnswerForm = memo(function HanChoiceAnswerFormComponent({
   );
 });
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  choice: {
-    paddingHorizontal: 4,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    choice: {
+      paddingHorizontal: 4,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+  }),
+);

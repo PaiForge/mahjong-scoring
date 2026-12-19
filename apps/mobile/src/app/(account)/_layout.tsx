@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { stackScreenOptions } from "../../lib/stack-options";
+import { useStackScreenOptions } from "../../lib/stack-options";
 
 /**
  * 認証・プラン・設定のスタック（モーダルの中）
@@ -41,5 +41,6 @@ import { stackScreenOptions } from "../../lib/stack-options";
  * グループ全体が `(account)` の 1 枚になる。
  */
 export default function AccountModalStack() {
-  return <Stack screenOptions={stackScreenOptions} />;
+  const screenOptions = useStackScreenOptions();
+  return <Stack screenOptions={screenOptions} />;
 }

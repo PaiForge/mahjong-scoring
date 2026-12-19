@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import { buildNoYakuResultRows } from "@mahjong-scoring/features/practice/tenpai-score/no-yaku-result-rows";
 
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import {
   CorrectValue,
   ResultAnswerValue,
@@ -24,6 +24,7 @@ import type { NoYakuResultDisplayProps } from "@mahjong-scoring/features/practic
  */
 export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
   const t = useTranslations("tenpaiScore");
+  const styles = useStyles();
   const tScore = useTranslations("agariScore");
   const tYakuNames = useTranslations("yakuNames");
   const tCommon = useTranslations("common");
@@ -60,13 +61,15 @@ export function NoYakuResultDisplay(props: NoYakuResultDisplayProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  detail: {
-    fontSize: 14,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    detail: {
+      fontSize: 14,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+  }),
+);

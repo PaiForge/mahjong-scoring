@@ -8,7 +8,7 @@ import {
 import type { PracticeIconShape } from "@mahjong-scoring/features/practice/practice-icon";
 import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
 
-import { colors } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
 import { SymbolIcon } from "./symbol-icon";
 
 /**
@@ -32,16 +32,18 @@ interface IconProps {
  */
 function Outline({
   size = 20,
-  color = colors.surface700,
+  color,
   children,
 }: IconProps & { readonly children: ReactNode }) {
+  // 既定の色は外観のパレットから引く（引数の既定値では hook を呼べない）
+  const colors = useColors();
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke={color ?? colors.surface700}
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -54,12 +56,18 @@ function Outline({
 /** 塗りのアイコンの外殻 */
 function Filled({
   size = 20,
-  color = colors.surface700,
+  color,
   viewBox = "0 0 24 24",
   children,
 }: IconProps & { readonly viewBox?: string; readonly children: ReactNode }) {
+  const colors = useColors();
   return (
-    <Svg width={size} height={size} viewBox={viewBox} fill={color}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox={viewBox}
+      fill={color ?? colors.surface700}
+    >
       {children}
     </Svg>
   );
@@ -464,14 +472,15 @@ export function GiftIcon(props: IconProps) {
 }
 
 /** チェック（完了の印。web の `CheckIcon` = 線幅 2.5） */
-export function CheckIcon({ size = 20, color = colors.surface700 }: IconProps) {
+export function CheckIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke={color ?? colors.surface700}
       strokeWidth={2.5}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -613,6 +622,7 @@ export function PracticeIcon({
   menuType,
   ...props
 }: IconProps & { readonly menuType: PracticeMenuType }) {
+  const colors = useColors();
   const icon = PRACTICE_ICONS[menuType];
   if (icon.kind === "belt") return <BeltIcon {...props} />;
   const color = props.color ?? colors.surface700;

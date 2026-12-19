@@ -26,7 +26,7 @@ import {
   useAccountProgress,
   useCompletedLessons,
 } from "../../../records/use-account-progress";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import {
   CurriculumProgressBar,
   CurriculumProgressBarSkeleton,
@@ -102,6 +102,7 @@ export default function LessonsTab() {
 
 /** 全レッスンの目次 */
 function AllLessonsIndex() {
+  const styles = useStyles();
   const t = useTranslations("learnCurriculum.index");
   const { pending } = useAccountProgress();
   // 読み終えるまでは完了の印も「次はここから」も出さない（空の記録で描くと、
@@ -171,6 +172,7 @@ function RankLessonsIndex({
   readonly rank: RankDefinition;
   readonly onShowAll: () => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("learnCurriculum.index");
   const tRanks = useTranslations("ranks");
   const { pending } = useAccountProgress();
@@ -233,19 +235,21 @@ function useCompletedLessonsOrNone(
   return pending ? NO_COMPLETED_LESSONS : completed;
 }
 
-const styles = StyleSheet.create({
-  page: {
-    gap: 32,
-  },
-  rankPage: {
-    gap: 24,
-  },
-  showAll: {
-    alignItems: "center",
-  },
-  allCompleted: {
-    fontSize: 14,
-    textAlign: "center",
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    page: {
+      gap: 32,
+    },
+    rankPage: {
+      gap: 24,
+    },
+    showAll: {
+      alignItems: "center",
+    },
+    allCompleted: {
+      fontSize: 14,
+      textAlign: "center",
+      color: colors.surface600,
+    },
+  }),
+);

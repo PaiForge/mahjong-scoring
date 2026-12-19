@@ -31,9 +31,9 @@ import {
   fetchLeaderboardRanks,
   type LeaderboardApiFailure,
 } from "../../leaderboard/leaderboard-api";
-import { panelFrame } from "../../lib/panel-styles";
+import { panelFrameStyle } from "../../lib/panel-styles";
 import { useFocusRead, type FocusReadState } from "../../lib/use-focus-read";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { usePullToRefresh } from "../../components/screen-refresh";
 
 /**
@@ -60,6 +60,7 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  * @flow マイページの「ランキングでの順位」→ 期間を切り替える →（非表示中なら）設定へ
  */
 export default function LeaderboardIndexScreen() {
+  const styles = useStyles();
   const t = useTranslations("leaderboard");
   const [period, setPeriod] = useState<LeaderboardPeriod>("all-time");
   const viewer = useViewer();
@@ -106,6 +107,7 @@ function ViewerRanks({
   readonly viewerId: string | undefined;
   readonly period: LeaderboardPeriod;
 }) {
+  const styles = useStyles();
   const t = useTranslations("leaderboard");
   const tPractice = useTranslations("practice");
   const tRoot = useTranslations();
@@ -140,7 +142,7 @@ function ViewerRanks({
   }
   if (state.kind === "loaded" && state.value.value.viewerHidden) {
     return (
-      <View style={[panelFrame, styles.notice]} testID="leaderboard-hidden">
+      <View style={[styles.panel, styles.notice]} testID="leaderboard-hidden">
         <Text style={styles.noticeText}>{t("viewerHidden")}</Text>
         <TextLink
           onPress={() =>
@@ -163,7 +165,7 @@ function ViewerRanks({
         <SectionTitle>
           {tPractice(`categories.${group.category}.title`)}
         </SectionTitle>
-        <View style={[panelFrame, styles.rows]}>
+        <View style={[styles.panel, styles.rows]}>
           {group.boards.map((board, index) => {
             const key = practiceBoardKey(board);
             return (
@@ -207,6 +209,7 @@ function ranksOf(
 
 /** 行の右に添える本人の順位（無ければ「未挑戦」） */
 function RankMark({ rank }: { readonly rank: number | undefined }) {
+  const styles = useStyles();
   const t = useTranslations("leaderboard");
   if (rank === undefined) {
     return <Text style={styles.notRanked}>{t("notRanked")}</Text>;
@@ -214,58 +217,61 @@ function RankMark({ rank }: { readonly rank: number | undefined }) {
   return <Chip tone="primary">{t("rankLabel", { rank })}</Chip>;
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  intro: {
-    gap: 16,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface500,
-  },
-  section: {
-    gap: 16,
-  },
-  rows: {
-    paddingHorizontal: 16,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    minHeight: 48,
-    paddingVertical: 12,
-  },
-  rowTitle: {
-    flexShrink: 1,
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.surface900,
-  },
-  notRanked: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  notice: {
-    padding: 16,
-    gap: 4,
-    alignItems: "flex-start",
-  },
-  noticeText: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface800,
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  failedText: {
-    fontSize: 15,
-    color: colors.destructiveStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    panel: panelFrameStyle(colors),
+    content: {
+      gap: 32,
+    },
+    intro: {
+      gap: 16,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface500,
+    },
+    section: {
+      gap: 16,
+    },
+    rows: {
+      paddingHorizontal: 16,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      minHeight: 48,
+      paddingVertical: 12,
+    },
+    rowTitle: {
+      flexShrink: 1,
+      fontSize: 15,
+      lineHeight: 21,
+      color: colors.surface900,
+    },
+    notRanked: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    notice: {
+      padding: 16,
+      gap: 4,
+      alignItems: "flex-start",
+    },
+    noticeText: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface800,
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    failedText: {
+      fontSize: 15,
+      color: colors.destructiveStrong,
+    },
+  }),
+);

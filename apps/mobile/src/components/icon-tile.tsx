@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { type Palette, radius } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 
 /**
  * 行の頭に置くアイコンの地（iOS の設定アプリ・blindfold-chess の `ListIcon` と同じ置き方）
@@ -14,7 +15,8 @@ import { colors, radius } from "../lib/theme";
  *   並んだ行の中で主に開いてほしい 1 行（マイレコード。web の `MyPageMenu` と同じ）。
  *   緑の塗りは押して始めるボタンの記号なので、地は塗りにせず淡緑にとどめる
  *
- * 地の色は絵の色と組で決まるので、中の絵には {@link iconTileForeground} の色を渡す。
+ * 地の色は絵の色と組で決まるので、中の絵には {@link iconTileForegroundColor} の色を渡す。
+ * 地も絵もパレットから引くので外観に追従する。
  */
 export function IconTile({
   tone = "neutral",
@@ -26,12 +28,13 @@ export function IconTile({
   readonly size?: number;
   readonly children: ReactNode;
 }) {
+  const colors = useColors();
   return (
     <View
       style={[
         styles.tile,
         { width: size, height: size },
-        { backgroundColor: TILE_BACKGROUND[tone] },
+        { backgroundColor: tileBackground(tone, colors) },
       ]}
     >
       {children}
@@ -42,19 +45,22 @@ export function IconTile({
 /** アイコンの地の種類（{@link IconTile}） */
 export type IconTileTone = "neutral" | "brand";
 
-const TILE_BACKGROUND: Readonly<Record<IconTileTone, string>> = {
-  neutral: colors.surface100,
-  brand: colors.brandSubtle,
-};
+function tileBackground(tone: IconTileTone, colors: Palette): string {
+  return tone === "brand" ? colors.brandSubtle : colors.surface100;
+}
 
 /**
  * 地に載せる絵の色
  * アイコンタイル前景色
+ *
+ * @param colors 今の外観のパレット（`useColors()`）
  */
-export const iconTileForeground: Readonly<Record<IconTileTone, string>> = {
-  neutral: colors.surface600,
-  brand: colors.brandSubtleForeground,
-};
+export function iconTileForegroundColor(
+  tone: IconTileTone,
+  colors: Palette,
+): string {
+  return tone === "brand" ? colors.brandSubtleForeground : colors.surface600;
+}
 
 const styles = StyleSheet.create({
   tile: {

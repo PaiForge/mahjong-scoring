@@ -2,7 +2,7 @@ import { Redirect } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useTranslations } from "use-intl";
 
-import { colors } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
 import { useOnboardingGate } from "../../onboarding/onboarding-status";
 
 /** タブの文字（OS のタブバーに渡せるのは大きさ・太さ・色だけ） */
@@ -23,6 +23,11 @@ const LABEL_STYLE = { fontSize: 11, fontWeight: "600" } as const;
  * タブバーで、地の色・選択中の印の色・ラベルの常時表示をここで決める。
  * アイコンは iOS が SF Symbols（選択中は塗り）、Android が Material Symbols
  * （`expo-symbols` が描く）。
+ *
+ * 色はパレットから引き、外観に追従する。現在地の記号と文字は `selectedRing`
+ * （ダークの `selected` は地との差が小さく、記号・文字の色にすると読めない。
+ * ライトは `selected` と同じ墨）、既定の文字は `mutedForeground`。Android の
+ * 地は `card`、選択中の印は `surface100`。
  *
  * 各タブはそれぞれ 1 画面だけのスタック（`(home)/_layout.tsx` 等）。OS の
  * ヘッダー（左寄せの見出し・透ける帯）はネイティブスタックのもので、タブの入口に
@@ -49,15 +54,16 @@ const LABEL_STYLE = { fontSize: 11, fontWeight: "600" } as const;
 export default function TabsLayout() {
   const t = useTranslations("nav");
   const gate = useOnboardingGate();
+  const colors = useColors();
   if (gate === "wait") return null;
   if (gate === "show") return <Redirect href="/onboarding" />;
   return (
     <NativeTabs
-      tintColor={colors.selected}
+      tintColor={colors.selectedRing}
       minimizeBehavior="onScrollDown"
       labelStyle={{
         default: { ...LABEL_STYLE, color: colors.mutedForeground },
-        selected: { ...LABEL_STYLE, color: colors.selected },
+        selected: { ...LABEL_STYLE, color: colors.selectedRing },
       }}
       // ここから下は Android だけに効く
       backgroundColor={colors.card}

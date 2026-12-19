@@ -28,7 +28,7 @@ import { Chip } from "../components/chip";
 import { FilterChips } from "../components/filter-chips";
 import { useFocusAnchor } from "../components/scroll-into-view";
 import { SectionTitle } from "../components/section-title";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 役の早見表（翻数別の一覧。web の `YakuCheatsheet`）
@@ -67,6 +67,7 @@ export function YakuCheatsheet({
    */
   readonly withNakiFilter?: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("reference.yaku");
   const tYakuNames = useTranslations("yakuNames");
   const [nakiFilter, setNakiFilter] = useState<NakiFilter>(ALL_NAKI_KINDS);
@@ -167,6 +168,7 @@ function YakuExample({
   readonly hand: YakuExampleHand;
   readonly label?: string;
 }) {
+  const styles = useStyles();
   const t = useTranslations("common");
   const tehai = parseTehai(hand.mpsz);
   if (!tehai) return undefined;
@@ -197,6 +199,7 @@ function YakuExampleList({
 }: {
   readonly examples: readonly YakuExampleSet[] | undefined;
 }) {
+  const styles = useStyles();
   const t = useTranslations("reference.yaku");
   if (examples === undefined) return undefined;
 
@@ -241,43 +244,45 @@ function YakuExampleList({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 32,
-  },
-  group: {
-    gap: 12,
-  },
-  cards: {
-    gap: 8,
-  },
-  title: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-    flexShrink: 1,
-  },
-  name: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  nakiHan: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  examples: {
-    gap: 16,
-  },
-  set: {
-    gap: 12,
-  },
-  example: {
-    gap: 4,
-  },
-  label: {
-    fontSize: 12,
-    color: colors.surface400,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 32,
+    },
+    group: {
+      gap: 12,
+    },
+    cards: {
+      gap: 8,
+    },
+    title: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 8,
+      flexShrink: 1,
+    },
+    name: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    nakiHan: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    examples: {
+      gap: 16,
+    },
+    set: {
+      gap: 12,
+    },
+    example: {
+      gap: 4,
+    },
+    label: {
+      fontSize: 12,
+      color: colors.surface400,
+    },
+  }),
+);

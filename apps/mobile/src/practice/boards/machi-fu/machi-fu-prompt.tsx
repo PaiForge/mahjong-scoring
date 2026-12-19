@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type { HaiKindId } from "@mahjong-scoring/core";
 
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { PromptLabel } from "../../components/prompt-label";
 import { LocaleHai } from "../../../components/locale-hai";
 
@@ -23,6 +23,7 @@ export function MachiFuPrompt({
   /** 和了牌 */
   readonly agariHai: HaiKindId;
 }) {
+  const styles = useStyles();
   const t = useTranslations("machiFu");
 
   return (
@@ -46,22 +47,24 @@ export function MachiFuPrompt({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    alignItems: "center",
-    gap: 16,
-  },
-  group: {
-    alignItems: "center",
-    gap: 8,
-  },
-  tiles: {
-    flexDirection: "row",
-    gap: 2,
-  },
-  divider: {
-    alignSelf: "stretch",
-    height: 1,
-    backgroundColor: colors.surface100,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      alignItems: "center",
+      gap: 16,
+    },
+    group: {
+      alignItems: "center",
+      gap: 8,
+    },
+    tiles: {
+      flexDirection: "row",
+      gap: 2,
+    },
+    divider: {
+      alignSelf: "stretch",
+      height: 1,
+      backgroundColor: colors.surface100,
+    },
+  }),
+);

@@ -4,7 +4,7 @@ import { type ScoreQuestion } from "@mahjong-scoring/core";
 import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
 import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import type { RevealedScoreAnswerProps } from "@mahjong-scoring/features/results/revealed-score-answer-props";
 
 /**
@@ -28,6 +28,7 @@ export function RevealedScoreAnswer({
   answer,
   translationNamespace,
 }: RevealedScoreAnswerProps) {
+  const styles = useStyles();
   const t = useTranslations(translationNamespace);
   const formatted = formatScoreAnswer(answer, (key) => t(key), {
     ronSuffix: t("pointSuffix"),
@@ -56,12 +57,14 @@ export function RevealedScoreQuestionAnswer({
   );
 }
 
-const styles = StyleSheet.create({
-  text: {
-    textAlign: "center",
-    fontSize: 16,
-    lineHeight: 20,
-    fontWeight: "700",
-    color: colors.surface800,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      textAlign: "center",
+      fontSize: 16,
+      lineHeight: 20,
+      fontWeight: "700",
+      color: colors.surface800,
+    },
+  }),
+);

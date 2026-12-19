@@ -10,7 +10,8 @@ import {
 import { journeyStageHref } from "@mahjong-scoring/features/routes";
 
 import { ChevronRightIcon } from "../components/icons/icons";
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed, useTheme } from "../lib/use-theme";
 import { beltStyle } from "./belt-style";
 import { DoneMark } from "./done-mark";
 
@@ -34,8 +35,11 @@ export function RankStageProgress({
 }) {
   const t = useTranslations("ranks");
   const router = useRouter();
+  const theme = useTheme();
+  const colors = theme.colors;
+  const styles = useStyles();
   const current = isCurrentRank ? currentStage(journey) : undefined;
-  const belt = beltStyle(journey.rank.slug);
+  const belt = beltStyle(journey.rank.slug, theme);
 
   const cells = buildStageCells(journey, t);
 
@@ -103,61 +107,63 @@ export function RankStageProgress({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  cell: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: "center",
-    gap: 2,
-    paddingHorizontal: 4,
-    paddingVertical: 8,
-  },
-  divided: {
-    borderLeftWidth: 1,
-    borderLeftColor: colors.panel,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  name: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  linkName: {
-    color: colors.action,
-  },
-  valueRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  value: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-  // 列の境目に重ねる矢印。幅 0 の枠から左右へはみ出させ、列の幅を変えない
-  arrowSlot: {
-    width: 0,
-    zIndex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "visible",
-  },
-  arrow: {
-    position: "absolute",
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    cell: {
+      flex: 1,
+      minWidth: 0,
+      alignItems: "center",
+      gap: 2,
+      paddingHorizontal: 4,
+      paddingVertical: 8,
+    },
+    divided: {
+      borderLeftWidth: 1,
+      borderLeftColor: colors.panel,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+    name: {
+      fontSize: 12,
+      fontWeight: "700",
+    },
+    linkName: {
+      color: colors.action,
+    },
+    valueRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    value: {
+      fontSize: 14,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
+    },
+    // 列の境目に重ねる矢印。幅 0 の枠から左右へはみ出させ、列の幅を変えない
+    arrowSlot: {
+      width: 0,
+      zIndex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "visible",
+    },
+    arrow: {
+      position: "absolute",
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: colors.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  }),
+);

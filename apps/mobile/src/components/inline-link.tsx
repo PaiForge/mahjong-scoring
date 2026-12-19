@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { linkStyles } from "../lib/link-styles";
-import { colors } from "../lib/theme";
+import { useLinkStyles } from "../lib/link-styles";
+import { useColors } from "../lib/use-theme";
 import { ChevronRightIcon } from "./icons/icons";
 
 /**
@@ -18,7 +18,7 @@ import { ChevronRightIcon } from "./icons/icons";
  *
  * 表の行の中の語（内訳の役名）は語ではなく行を押せる面にする（`DetailTable`）。
  * 自分の行を持つ文字の操作は {@link TextLink}、文の途中の語は
- * `linkStyles.inline`（折り返すので記号を添えられない）。
+ * `useLinkStyles().inline`（折り返すので記号を添えられない）。
  */
 export function InlineLink({
   onPress,
@@ -38,6 +38,8 @@ export function InlineLink({
   /** Maestro のフローで引く印 */
   readonly testID?: string;
 }) {
+  const links = useLinkStyles();
+  const colors = useColors();
   return (
     <Pressable
       onPress={onPress}
@@ -49,7 +51,7 @@ export function InlineLink({
     >
       {({ pressed }) => (
         <View style={[styles.row, pressed && styles.pressed]}>
-          <Text style={[{ fontSize }, linkStyles.textButton]}>{children}</Text>
+          <Text style={[{ fontSize }, links.textButton]}>{children}</Text>
           <ChevronRightIcon size={fontSize} color={colors.action} />
         </View>
       )}

@@ -5,7 +5,7 @@ import type { HaiKindId } from "@mahjong-scoring/core";
 import { kazeContextLabel } from "@mahjong-scoring/features/board/kaze-context-label";
 import type { JantouFuQuestionResult } from "@mahjong-scoring/features/practice/jantou-fu/types";
 
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { AnswerComparison } from "../../components/answer-comparison";
 import { ProblemListAccordion } from "../../components/problem-list-accordion";
 import { LocaleHai } from "../../../components/locale-hai";
@@ -16,6 +16,7 @@ export function JantouFuProblemList({
 }: {
   readonly results: readonly JantouFuQuestionResult[];
 }) {
+  const styles = useStyles();
   const t = useTranslations("jantouFu");
   const tCommon = useTranslations("common");
 
@@ -54,14 +55,16 @@ export function JantouFuProblemList({
   );
 }
 
-const styles = StyleSheet.create({
-  haiWithFu: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  fu: {
-    fontSize: 14,
-    color: colors.surface600,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    haiWithFu: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    fu: {
+      fontSize: 14,
+      color: colors.surface600,
+    },
+  }),
+);

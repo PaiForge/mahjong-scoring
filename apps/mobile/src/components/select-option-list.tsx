@@ -9,8 +9,10 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed, useTheme } from "../lib/use-theme";
 import { Divider } from "./divider";
+import { InsetRing } from "./inset-ring";
 
 /** 選択肢 1 件 */
 export interface SelectOption {
@@ -37,7 +39,10 @@ interface SelectOptionListProps {
  * 選択肢一覧
  *
  * 枠の中で一覧自身がスクロールし、外側の高さは呼び出し側が決める。行は
- * 細い実線で区切り、選んだ行は薄い緑の地にチェックを付ける。
+ * 細い実線で区切り、選んだ行は淡い選択中の地（`selectedSubtle`）にチェックを付ける。
+ * ダークでは淡い地が面との差を持たないので、選んだ行に `selectedRing` の内側の線を
+ * 重ねる（web の `dark:ring-1 dark:ring-inset dark:ring-selected-ring`）。ライトは
+ * 地とチェックだけで足りるので線を引かない。
  */
 export function SelectOptionList({
   options,
@@ -48,6 +53,8 @@ export function SelectOptionList({
   style,
   ref,
 }: SelectOptionListProps) {
+  const styles = useStyles();
+  const { scheme, colors } = useTheme();
   return (
     <ScrollView
       ref={ref}
@@ -78,6 +85,9 @@ export function SelectOptionList({
                 {option.label}
               </Text>
               {isSelected && <Text style={styles.check}>{"✓"}</Text>}
+              {isSelected && scheme === "dark" && (
+                <InsetRing color={colors.selectedRing} borderRadius={0} />
+              )}
             </Pressable>
           </Fragment>
         );
@@ -86,38 +96,40 @@ export function SelectOptionList({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  rowSelected: {
-    backgroundColor: colors.selectedSubtle,
-  },
-  rowPressed: {
-    backgroundColor: colors.surface50,
-  },
-  label: {
-    fontSize: 14,
-    color: colors.surface700,
-  },
-  labelSelected: {
-    fontWeight: "500",
-    color: colors.foreground,
-  },
-  check: {
-    fontSize: 18,
-    lineHeight: 20,
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    rowSelected: {
+      backgroundColor: colors.selectedSubtle,
+    },
+    rowPressed: {
+      backgroundColor: colors.surface50,
+    },
+    label: {
+      fontSize: 14,
+      color: colors.surface700,
+    },
+    labelSelected: {
+      fontWeight: "500",
+      color: colors.foreground,
+    },
+    check: {
+      fontSize: 18,
+      lineHeight: 20,
+      color: colors.foreground,
+    },
+  }),
+);

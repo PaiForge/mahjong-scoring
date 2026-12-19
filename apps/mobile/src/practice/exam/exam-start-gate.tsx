@@ -22,7 +22,7 @@ import { Button, buttonForeground } from "../../components/button";
 import { PlayIcon } from "../../components/icons/icons";
 import { BeltButton } from "../../dojo/belt-button";
 import { useServerProgressStore } from "../../records/account-sync";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { useGoToTab } from "../../hooks/use-go-to-tab";
 import { TextLink } from "../../components/text-link";
 import { useExamGoal } from "./use-exam-goal";
@@ -35,6 +35,7 @@ function CtaBlock({
   readonly hint: ReactNode;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.block}>
       {children}
@@ -164,6 +165,8 @@ export function ExamStartGate({
   /** 本番を今の画面と置き換えて開く（模試の画面から送るとき） */
   readonly replace?: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("ranks");
   const tc = useTranslations("challenge");
   const tExam = useTranslations("examTraining");
@@ -240,7 +243,10 @@ export function ExamStartGate({
         fullWidth
         disabled={!ready}
         icon={
-          <PlayIcon size={16} color={buttonForeground("primary", !ready)} />
+          <PlayIcon
+            size={16}
+            color={buttonForeground("primary", !ready, colors)}
+          />
         }
         onPress={() =>
           replace
@@ -255,18 +261,20 @@ export function ExamStartGate({
   );
 }
 
-const styles = StyleSheet.create({
-  block: {
-    alignItems: "center",
-    gap: 6,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.surface400,
-    textAlign: "center",
-  },
-  failed: {
-    alignItems: "center",
-    gap: 4,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    block: {
+      alignItems: "center",
+      gap: 6,
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.surface400,
+      textAlign: "center",
+    },
+    failed: {
+      alignItems: "center",
+      gap: 4,
+    },
+  }),
+);

@@ -46,7 +46,7 @@ import {
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
 import { hapticJudgement } from "../lib/haptics";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { useFocusRead } from "../lib/use-focus-read";
 import { QuestionDisplay } from "../practice/components/question-display";
 import { QuestionPrompt } from "../practice/components/question-prompt";
@@ -108,6 +108,7 @@ function AccountDailyProblemScreen({
   readonly userId?: string;
   readonly loading: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("dailyProblem");
   const close = useCloseSession(EXIT_HREF);
   const scrollRef = useRef<ScreenHandle>(null);
@@ -247,6 +248,7 @@ function DailyProblemBoard({
   readonly onClose: () => void;
   readonly onReload: () => Promise<void>;
 }) {
+  const styles = useStyles();
   const t = useTranslations("dailyProblem");
   const tScore = useTranslations("agariScore");
   const tTraining = useTranslations("training");
@@ -459,30 +461,32 @@ function DailyProblemBoard({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  answerSettingsHost: {
-    position: "absolute",
-    width: 0,
-    height: 0,
-  },
-  result: {
-    gap: 16,
-  },
-  answering: {
-    gap: 16,
-  },
-  more: {
-    gap: 16,
-  },
-  home: {
-    alignItems: "center",
-  },
-  notice: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    answerSettingsHost: {
+      position: "absolute",
+      width: 0,
+      height: 0,
+    },
+    result: {
+      gap: 16,
+    },
+    answering: {
+      gap: 16,
+    },
+    more: {
+      gap: 16,
+    },
+    home: {
+      alignItems: "center",
+    },
+    notice: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface500,
+    },
+  }),
+);

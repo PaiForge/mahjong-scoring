@@ -18,7 +18,7 @@ import { FilterChips } from "../../../components/filter-chips";
 import { LinkRow, LinkRowList } from "../../../components/link-row";
 import { Screen } from "../../../components/screen";
 import { SearchField } from "../../../components/search-field";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 import { RelatedReferencesSection } from "../../../reference/related-references-section";
 
@@ -50,6 +50,7 @@ const ALL_CATEGORIES = "all";
  * 「ほかの早見表」から点数表・役一覧へ。
  */
 export default function GlossaryIndexScreen() {
+  const styles = useStyles();
   const t = useTranslations("glossary");
   const router = useRouter();
   const locale = useAppLocale();
@@ -130,27 +131,29 @@ export default function GlossaryIndexScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  filters: {
-    gap: 12,
-  },
-  rows: {
-    gap: 24,
-  },
-  heading: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  kanaRow: {
-    gap: 8,
-  },
-  empty: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    filters: {
+      gap: 12,
+    },
+    rows: {
+      gap: 24,
+    },
+    heading: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    kanaRow: {
+      gap: 8,
+    },
+    empty: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface500,
+    },
+  }),
+);

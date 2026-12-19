@@ -6,7 +6,7 @@ import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { useAuth } from "../../auth/use-auth";
 import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 interface PracticeQuotaRemainingProps {
   /** 今日の残り。無制限（`"unlimited"`）とまだ聞いていない（undefined）は出さない */
@@ -31,6 +31,7 @@ export function PracticeQuotaRemaining({
   remaining,
   showPlanLink,
 }: PracticeQuotaRemainingProps) {
+  const styles = useStyles();
   const t = useTranslations("practiceQuota");
   const router = useRouter();
   const { status } = useAuth();
@@ -53,18 +54,20 @@ export function PracticeQuotaRemaining({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    alignItems: "center",
-    gap: 4,
-  },
-  text: {
-    textAlign: "center",
-    fontSize: 13,
-    color: colors.surface500,
-  },
-  last: {
-    fontWeight: "700",
-    color: colors.warning,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      alignItems: "center",
+      gap: 4,
+    },
+    text: {
+      textAlign: "center",
+      fontSize: 13,
+      color: colors.surface500,
+    },
+    last: {
+      fontWeight: "700",
+      color: colors.warning,
+    },
+  }),
+);

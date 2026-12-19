@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { GlossaryTermView } from "@mahjong-scoring/features/glossary/views";
 
-import { linkStyles } from "../lib/link-styles";
+import { useLinkStyles } from "../lib/link-styles";
 
 /**
  * 用語の名前を詰めて並べたリンク（web の分類インデックス・関連語の並び）
@@ -23,6 +23,7 @@ export function TermLinkList({
   /** 語を押したとき。省略すると用語のページを `push` で開く */
   readonly onOpen?: (term: GlossaryTermView) => void;
 }) {
+  const linkStyle = useLinkStyles();
   const router = useRouter();
   return (
     <View style={styles.list}>
@@ -40,8 +41,8 @@ export function TermLinkList({
             <Text
               style={[
                 styles.text,
-                linkStyles.textButton,
-                pressed && linkStyles.textButtonPressed,
+                linkStyle.textButton,
+                pressed && linkStyle.textButtonPressed,
               ]}
             >
               {term.term}

@@ -1,6 +1,6 @@
 import type { DeltaTone } from "@mahjong-scoring/features/challenge/signed-delta";
 
-import { colors } from "./theme";
+import type { Palette } from "./theme";
 
 /**
  * 増減トーンごとの文字色（web の `DELTA_TONE_CLASSES`）
@@ -8,8 +8,12 @@ import { colors } from "./theme";
  *
  * マイレコードの統計カードと結果画面の記録の節が共有する。
  */
-export const DELTA_TONE_COLORS: Readonly<Record<DeltaTone, string>> = {
-  up: colors.success,
-  down: colors.destructive,
-  flat: colors.surface500,
-};
+export function deltaToneColors(
+  colors: Palette,
+): Readonly<Record<DeltaTone, string>> {
+  return {
+    up: colors.success,
+    down: colors.destructive,
+    flat: colors.surface500,
+  };
+}

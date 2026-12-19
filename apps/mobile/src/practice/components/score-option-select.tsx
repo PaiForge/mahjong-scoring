@@ -5,6 +5,7 @@ import {
 import type { ScoreSelectOption } from "@mahjong-scoring/features/practice/score/score-select-options";
 
 import { SelectField } from "../../components/select-field";
+import { useColors } from "../../lib/use-theme";
 import { feedbackFrameStyle } from "../feedback-styles";
 
 interface ScoreOptionSelectProps {
@@ -47,6 +48,7 @@ export function ScoreOptionSelect({
   feedback,
   testID,
 }: ScoreOptionSelectProps) {
+  const colors = useColors();
   const showsFeedback = showsAnswerFeedback(feedback);
 
   return (
@@ -59,7 +61,7 @@ export function ScoreOptionSelect({
       disabled={disabled}
       frameStyle={
         showsFeedback
-          ? feedbackFrameStyle(true, feedback.lastAnswerCorrect)
+          ? feedbackFrameStyle(true, feedback.lastAnswerCorrect, colors)
           : undefined
       }
       testID={testID}

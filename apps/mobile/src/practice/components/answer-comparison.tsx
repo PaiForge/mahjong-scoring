@@ -3,7 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { buildAnswerComparisonTable } from "@mahjong-scoring/features/practice/answer-comparison-table";
 
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { DetailTable, type DetailTableRowExpansion } from "./detail-table";
 import type { AnswerComparisonProps } from "@mahjong-scoring/features/results/answer-comparison-props";
 
@@ -38,6 +39,7 @@ export function AnswerComparison({
    */
   readonly correctBreakdown?: ReactNode;
 }) {
+  const styles = useStyles();
   const tResult = useTranslations(`${translationNamespace}.result`);
   const tCommon = useTranslations("common");
   const tBreakdown = useTranslations("challenge.scoreBreakdown");
@@ -75,10 +77,12 @@ export function AnswerComparison({
   );
 }
 
-const styles = StyleSheet.create({
-  sunken: {
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    sunken: {
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 12,
+    },
+  }),
+);

@@ -12,8 +12,9 @@ import {
 import { TehaiHand } from "../../board/tehai-hand";
 import { PracticeEntryQuota } from "../quota/practice-entry-quota";
 import { ChevronRightIcon } from "../../components/icons/icons";
-import { panelFrame } from "../../lib/panel-styles";
-import { colors, radius } from "../../lib/theme";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { LocaleHai } from "../../components/locale-hai";
 
 /** 三筒で和了するデモから 1 枚抜いた、三筒・六筒待ちの聴牌形（web と同じ） */
@@ -29,7 +30,7 @@ const WAIT_TILES = [HaiKind.PinZu3, HaiKind.PinZu6] as const;
  * 実戦練習のカード（web の `AgariScorePracticeBanner` / `TenpaiScorePracticeBanner`）
  * 実戦練習カード
  *
- * 終わりのない訓練（和了形の点数計算・聴牌形の点数計算）の入口。卓と同じ濃い緑に出題の
+ * 終わりのない訓練（和了形の点数計算・聴牌形の点数計算）の入口。卓と同じ面（`table`）に出題の
  * 縮図（和了形と「何点？」/ 聴牌形と待ちごとのロン・ツモ）を描き、上に練習名、
  * 下に説明を添える。押すと説明画面へ移動するだけで練習は始まらないので、練習
  * カードと同じ細枠で影を持たない（web と同じ）。
@@ -50,6 +51,8 @@ export function PracticalPracticeCard({
    */
   readonly onOpen?: (href: string) => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practice");
   const router = useRouter();
   const open = onOpen ?? ((target: string) => router.push(target));
@@ -110,71 +113,73 @@ export function PracticalPracticeCard({
   );
 }
 
-const styles = StyleSheet.create({
-  // 2 列の一覧で行の高さまで伸ばし、「詳しく」を下端に寄せる（`linkCard` と同じ）
-  entry: {
-    flexGrow: 1,
-    gap: 8,
-  },
-  card: {
-    ...panelFrame,
-    flexGrow: 1,
-    padding: 20,
-    gap: 16,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  preview: {
-    minHeight: 160,
-    overflow: "hidden",
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary800,
-    padding: 12,
-    justifyContent: "center",
-    gap: 16,
-  },
-  previewText: {
-    textAlign: "center",
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.white,
-  },
-  waits: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 20,
-  },
-  wait: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  waitText: {
-    fontSize: 12,
-    fontWeight: "700",
-    lineHeight: 24,
-    color: colors.white,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface500,
-  },
-  footer: {
-    marginTop: "auto",
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-  },
-  detail: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.action,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    // 2 列の一覧で行の高さまで伸ばし、「詳しく」を下端に寄せる（`linkCardStyle` と同じ）
+    entry: {
+      flexGrow: 1,
+      gap: 8,
+    },
+    card: {
+      ...panelFrameStyle(colors),
+      flexGrow: 1,
+      padding: 20,
+      gap: 16,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    preview: {
+      minHeight: 160,
+      overflow: "hidden",
+      borderRadius: radius.lg,
+      backgroundColor: colors.table,
+      padding: 12,
+      justifyContent: "center",
+      gap: 16,
+    },
+    previewText: {
+      textAlign: "center",
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.white,
+    },
+    waits: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 20,
+    },
+    wait: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    waitText: {
+      fontSize: 12,
+      fontWeight: "700",
+      lineHeight: 24,
+      color: colors.white,
+    },
+    title: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface500,
+    },
+    footer: {
+      marginTop: "auto",
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      alignItems: "center",
+    },
+    detail: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.action,
+    },
+  }),
+);

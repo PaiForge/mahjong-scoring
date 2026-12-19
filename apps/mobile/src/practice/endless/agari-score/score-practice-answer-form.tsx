@@ -14,7 +14,7 @@ import {
   useKoTsumoInput,
   useScoreInput,
 } from "../../../hooks/use-display-settings-store";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { HanFuFields } from "./han-fu-fields";
 import { ScoreField } from "./score-field";
 import { YakuLabelRow, YakuSelect } from "./yaku-select";
@@ -50,6 +50,7 @@ export function ScorePracticeAnswerForm({
   /** 送信ボタンを画面の下端の帯に出す（欄の直下に描かない） */
   readonly submitInFooter?: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
   // ダブル役満を採用したルールでは、翻数・点数の選択肢にダブル役満を足す
@@ -151,17 +152,19 @@ export function ScorePracticeAnswerForm({
   );
 }
 
-const styles = StyleSheet.create({
-  form: {
-    gap: 20,
-  },
-  noYaku: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.action,
-  },
-  noYakuPressed: {
-    color: colors.actionActive,
-    opacity: 0.7,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    form: {
+      gap: 20,
+    },
+    noYaku: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.action,
+    },
+    noYakuPressed: {
+      color: colors.actionActive,
+      opacity: 0.7,
+    },
+  }),
+);

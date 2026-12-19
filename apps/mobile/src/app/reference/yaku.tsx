@@ -8,7 +8,7 @@ import { NativeAdRow } from "../../ads/native-ad-row";
 import { useNativeAds } from "../../ads/use-native-ads";
 import { LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { RelatedReferencesSection } from "../../reference/related-references-section";
 import { YakuCheatsheet } from "../../reference/yaku-cheatsheet";
 
@@ -25,6 +25,7 @@ import { YakuCheatsheet } from "../../reference/yaku-cheatsheet";
  * 一覧の下の「ほかの早見表」から点数表・用語集へ。
  */
 export default function ReferenceYakuScreen() {
+  const styles = useStyles();
   const t = useTranslations("reference.yaku");
   const { yaku } = useLocalSearchParams<{ yaku?: string }>();
   const focused =
@@ -51,17 +52,19 @@ export default function ReferenceYakuScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 24,
-  },
-  note: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.surface500,
-  },
-  related: {
-    // 一覧の間隔（gap 24）にこの分を足し、点数表・用語集と同じ 40 にそろえる
-    marginTop: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 24,
+    },
+    note: {
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.surface500,
+    },
+    related: {
+      // 一覧の間隔（gap 24）にこの分を足し、点数表・用語集と同じ 40 にそろえる
+      marginTop: 16,
+    },
+  }),
+);

@@ -9,7 +9,7 @@ import {
   useScoreInput,
 } from "../../hooks/use-display-settings-store";
 import { useRuleSettingsStore } from "../../hooks/use-rule-settings-store";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import {
   applyScoreTileChoice,
   koTsumoPaymentOfKey,
@@ -50,6 +50,7 @@ export function ScoreAnswerForm({
   allowDoubleYakuman = false,
   fixedRules = false,
 }: ScoreAnswerFormProps) {
+  const styles = useStyles();
   const t = useTranslations(translationNamespace);
   const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
   const storedKoTsumoInput = useKoTsumoInput();
@@ -212,33 +213,35 @@ export function ScoreAnswerForm({
   );
 }
 
-const styles = StyleSheet.create({
-  form: {
-    gap: 16,
-  },
-  koTsumoRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 8,
-  },
-  koTsumoColumn: {
-    flex: 1,
-  },
-  /** 右の列の {@link ScoreLabelRow}（28 のボタンを含む）と同じ高さ・余白にする */
-  plainLabelRow: {
-    minHeight: 28,
-    marginBottom: 8,
-    justifyContent: "center",
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-  slash: {
-    paddingBottom: 14,
-    fontSize: 16,
-    fontWeight: "500",
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    form: {
+      gap: 16,
+    },
+    koTsumoRow: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      gap: 8,
+    },
+    koTsumoColumn: {
+      flex: 1,
+    },
+    /** 右の列の {@link ScoreLabelRow}（28 のボタンを含む）と同じ高さ・余白にする */
+    plainLabelRow: {
+      minHeight: 28,
+      marginBottom: 8,
+      justifyContent: "center",
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+    slash: {
+      paddingBottom: 14,
+      fontSize: 16,
+      fontWeight: "500",
+      color: colors.surface500,
+    },
+  }),
+);

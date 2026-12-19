@@ -10,7 +10,8 @@ import {
 } from "react-native";
 import { useTranslations } from "use-intl";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** 明滅の片道の長さ（ミリ秒） */
 const PULSE_MS = 800;
@@ -66,6 +67,7 @@ export function SkeletonBlock({
   readonly style?: StyleProp<ViewStyle>;
   readonly children?: ReactNode;
 }) {
+  const styles = useStyles();
   return <View style={[styles.block, style]}>{children}</View>;
 }
 
@@ -88,6 +90,7 @@ export function SkeletonText({
   readonly width: ViewStyle["width"];
   readonly style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useStyles();
   return (
     <View style={[styles.line, { width }, style]}>
       <Text style={[styles.hiddenText, { fontSize, lineHeight, fontWeight }]}>
@@ -146,16 +149,18 @@ function useReduceMotion(): boolean | undefined {
   return enabled;
 }
 
-const styles = StyleSheet.create({
-  block: {
-    backgroundColor: colors.surface200,
-    borderRadius: radius.lg,
-  },
-  line: {
-    backgroundColor: colors.surface200,
-    borderRadius: radius.sm,
-  },
-  hiddenText: {
-    color: "transparent",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    block: {
+      backgroundColor: colors.surface200,
+      borderRadius: radius.lg,
+    },
+    line: {
+      backgroundColor: colors.surface200,
+      borderRadius: radius.sm,
+    },
+    hiddenText: {
+      color: "transparent",
+    },
+  }),
+);

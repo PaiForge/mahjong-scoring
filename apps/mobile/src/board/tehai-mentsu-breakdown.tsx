@@ -10,7 +10,7 @@ import { LightbulbIcon, TilesIcon } from "../components/icons/icons";
 import { InfoModal } from "../components/info-modal";
 import { ToggleGroup, toggleLabelColor } from "../components/toggle-group";
 import { useFuHanOrder } from "../hooks/use-display-settings-store";
-import { colors } from "../lib/theme";
+import { useColors } from "../lib/use-theme";
 import { FuroTiles } from "./furo-tiles";
 import { TehaiHand } from "./tehai-hand";
 import { ReferenceLinkButton } from "../practice/components/reference-link-button";
@@ -64,6 +64,7 @@ export function TehaiMentsuBreakdown({
   hint = false,
 }: TehaiMentsuBreakdownProps) {
   const t = useTranslations("common");
+  const colors = useColors();
   const {
     candidates,
     selected,
@@ -82,7 +83,7 @@ export function TehaiMentsuBreakdown({
     const fuHan = fuHanLabel(candidate);
     const isSelected = candidate.key === shown.key;
     // 文字色はセグメントの選択状態に合わせ、バッジは枠と文字を同じ色にする
-    const color = toggleLabelColor(isSelected);
+    const color = toggleLabelColor(isSelected, colors);
     return (
       <View style={styles.segmentLabel}>
         <Text style={[styles.segmentText, { color }]}>{fuHan}</Text>

@@ -1,6 +1,6 @@
 import type { TextStyle, ViewStyle } from "react-native";
 
-import { borderWidth, colors, radius } from "./theme";
+import { type Palette, borderWidth, radius } from "./theme";
 
 /**
  * 押すと詳細へ進むカードの骨格（練習一覧の練習カードとネイティブ広告）
@@ -13,41 +13,45 @@ import { borderWidth, colors, radius } from "./theme";
  * 2 列の一覧（`CollectionGrid`）では、行の中の低いカードを隣の高さまで
  * 伸ばし（`flexGrow`）、下段を下端に寄せる（`marginTop: "auto"`）。行の枠と
  * 「詳しく」の位置がそろう。1 列では伸ばす余りが無いので何も変わらない。
+ *
+ * @param colors 今の外観のパレット（`useColors()`・`themed()` の引数）
  */
-export const linkCard = {
-  card: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-    padding: 20,
-    gap: 16,
-    flexGrow: 1,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  title: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  footer: {
-    marginTop: "auto",
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-  },
-  footerLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.action,
-  },
-} as const satisfies Readonly<Record<string, ViewStyle | TextStyle>>;
+export function linkCardStyle(colors: Palette) {
+  return {
+    card: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+      padding: 20,
+      gap: 16,
+      flexGrow: 1,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+    title: {
+      flex: 1,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    footer: {
+      marginTop: "auto",
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      alignItems: "center",
+    },
+    footerLabel: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.action,
+    },
+  } as const satisfies Readonly<Record<string, ViewStyle | TextStyle>>;
+}

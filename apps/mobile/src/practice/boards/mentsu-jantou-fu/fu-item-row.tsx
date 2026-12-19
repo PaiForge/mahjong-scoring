@@ -13,7 +13,8 @@ import { FU_OPTIONS } from "@mahjong-scoring/features/practice/fu-options";
 
 import { Grid } from "../../../components/grid";
 import { InsetRing } from "../../../components/inset-ring";
-import { colors, radius } from "../../../lib/theme";
+import { type Palette, radius } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { FuItemTiles } from "./fu-item-tiles";
 
 interface FuItemRowProps {
@@ -40,14 +41,17 @@ interface FuItemRowProps {
 }
 
 /** 符ボタン 1 つの配色（web の `FuItemRow` の分岐と同じ順） */
-function optionColors(params: {
-  readonly option: number;
-  readonly fu: number;
-  readonly isSelected: boolean;
-  readonly isCorrect: boolean;
-  readonly showFeedback: boolean;
-  readonly isRevealed: boolean;
-}): {
+function optionColors(
+  params: {
+    readonly option: number;
+    readonly fu: number;
+    readonly isSelected: boolean;
+    readonly isCorrect: boolean;
+    readonly showFeedback: boolean;
+    readonly isRevealed: boolean;
+  },
+  colors: Palette,
+): {
   readonly box: ViewStyle;
   readonly text: TextStyle;
   /** 選択中（答え合わせ前）だけ内側の線を足す（web の `ring-1 ring-inset`） */
@@ -63,7 +67,7 @@ function optionColors(params: {
     text: { color: colors.successStrong },
   };
   const plainColors = {
-    box: { borderColor: colors.surface200, backgroundColor: colors.white },
+    box: { borderColor: colors.surface200, backgroundColor: colors.card },
     text: { color: colors.surface600 },
   };
   // 開示中は選択が無いため、正解の符のボタンを正解色で示す
@@ -79,11 +83,13 @@ function optionColors(params: {
           text: { color: colors.destructiveStrong },
         };
   }
-  // 選んだ（まだ答え合わせ前の）符は選択中の墨。正解の緑と取り違えない
+  // 選んだ（まだ答え合わせ前の）符は選択中の墨。正解の緑と取り違えない。
+  // 枠と内側の線は selectedRing（ダークの selected は地との差が小さく、線にすると
+  // 見えない。ライトは selected と同じ墨）
   if (isSelected) {
     return {
       box: {
-        borderColor: colors.selected,
+        borderColor: colors.selectedRing,
         backgroundColor: colors.selectedSubtle,
       },
       text: { color: colors.foreground },
@@ -110,6 +116,8 @@ export const FuItemRow = memo(function FuItemRowComponent({
   highlightedTileIndex,
   onSelect,
 }: FuItemRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("mentsuJantouFu");
   const isCorrect = showFeedback && !isRevealed && answer === item.fu;
   const isWrong = showFeedback && !isRevealed && answer !== item.fu;
@@ -144,14 +152,17 @@ export const FuItemRow = memo(function FuItemRowComponent({
       {/* 符の選択肢。牌の下に全幅で並べ、タップしやすい大きさにする */}
       <Grid columns={FU_OPTIONS.length} gap={6}>
         {FU_OPTIONS.map((option) => {
-          const { box, text, ring } = optionColors({
-            option,
-            fu: item.fu,
-            isSelected: answer === option,
-            isCorrect,
-            showFeedback,
-            isRevealed,
-          });
+          const { box, text, ring } = optionColors(
+            {
+              option,
+              fu: item.fu,
+              isSelected: answer === option,
+              isCorrect,
+              showFeedback,
+              isRevealed,
+            },
+            colors,
+          );
           return (
             <Pressable
               key={option}
@@ -164,7 +175,10 @@ export const FuItemRow = memo(function FuItemRowComponent({
             >
               <Text style={[styles.optionLabel, text]}>{option}</Text>
               {ring === true && (
-                <InsetRing color={colors.selected} borderRadius={radius.lg} />
+                <InsetRing
+                  color={colors.selectedRing}
+                  borderRadius={radius.lg}
+                />
               )}
             </Pressable>
           );
@@ -174,48 +188,50 @@ export const FuItemRow = memo(function FuItemRowComponent({
   );
 });
 
-const styles = StyleSheet.create({
-  row: {
-    gap: 10,
-    borderWidth: 1,
-    borderRadius: radius.panel,
-    padding: 12,
-  },
-  rowPlain: {
-    borderColor: colors.surface200,
-    backgroundColor: colors.white,
-  },
-  rowCorrect: {
-    borderColor: colors.success,
-    backgroundColor: colors.successSubtle,
-  },
-  rowWrong: {
-    borderColor: colors.destructive,
-    backgroundColor: colors.destructiveSubtle,
-  },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-  },
-  correctAnswer: {
-    marginLeft: "auto",
-    flexShrink: 0,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  option: {
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  optionLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      gap: 10,
+      borderWidth: 1,
+      borderRadius: radius.panel,
+      padding: 12,
+    },
+    rowPlain: {
+      borderColor: colors.surface200,
+      backgroundColor: colors.card,
+    },
+    rowCorrect: {
+      borderColor: colors.success,
+      backgroundColor: colors.successSubtle,
+    },
+    rowWrong: {
+      borderColor: colors.destructive,
+      backgroundColor: colors.destructiveSubtle,
+    },
+    head: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      minWidth: 0,
+    },
+    correctAnswer: {
+      marginLeft: "auto",
+      flexShrink: 0,
+      fontSize: 12,
+      fontWeight: "700",
+    },
+    option: {
+      borderWidth: 1,
+      borderRadius: radius.lg,
+      paddingVertical: 10,
+      alignItems: "center",
+    },
+    optionLabel: {
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    disabled: {
+      opacity: 0.6,
+    },
+  }),
+);

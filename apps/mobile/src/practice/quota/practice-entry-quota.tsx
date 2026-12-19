@@ -15,7 +15,8 @@ import { usePlanOffers } from "../../billing/use-plan-offers";
 import { Chip } from "../../components/chip";
 import { CrownIcon, InfinityIcon } from "../../components/icons/icons";
 import { TextLink } from "../../components/text-link";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { peekPracticeQuotaAnswer } from "./use-practice-quota";
 
 /**
@@ -64,6 +65,7 @@ export function PracticeEntryQuota({ menu }: { readonly menu: QuotaMenu }) {
  * 同じ枠と文言で、続けて残数を読み始めても見た目が変わらない
  */
 function EntryQuotaPending({ menu }: { readonly menu: QuotaMenu }) {
+  const styles = useStyles();
   const t = useTranslations("practiceQuota.entry");
   return (
     <View style={styles.root} testID={`practice-entry-quota-pending-${menu}`}>
@@ -73,6 +75,8 @@ function EntryQuotaPending({ menu }: { readonly menu: QuotaMenu }) {
 }
 
 function EntryQuota({ menu }: { readonly menu: QuotaMenu }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("practiceQuota.entry");
   const tQuota = useTranslations("practiceQuota");
   const router = useRouter();
@@ -158,55 +162,57 @@ function EntryQuota({ menu }: { readonly menu: QuotaMenu }) {
   );
 }
 
-const styles = StyleSheet.create({
-  // 読み込み中から結果へ切り替わるときの高さの跳ねを抑える（web の min-h-16）
-  root: {
-    minHeight: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 4,
-  },
-  text: {
-    textAlign: "center",
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.surface500,
-  },
-  strong: {
-    textAlign: "center",
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  pro: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  vip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.amber300,
-    backgroundColor: colors.vip,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  vipLabel: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "900",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    color: colors.amber100,
-  },
-  vipText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "700",
-    color: colors.amber100,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    // 読み込み中から結果へ切り替わるときの高さの跳ねを抑える（web の min-h-16）
+    root: {
+      minHeight: 48,
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 4,
+    },
+    text: {
+      textAlign: "center",
+      fontSize: 13,
+      lineHeight: 20,
+      color: colors.surface500,
+    },
+    strong: {
+      textAlign: "center",
+      fontSize: 14,
+      lineHeight: 20,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    pro: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    vip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.amber300,
+      backgroundColor: colors.vip,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    vipLabel: {
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "900",
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+      color: colors.amber100,
+    },
+    vipText: {
+      fontSize: 14,
+      lineHeight: 20,
+      fontWeight: "700",
+      color: colors.amber100,
+    },
+  }),
+);

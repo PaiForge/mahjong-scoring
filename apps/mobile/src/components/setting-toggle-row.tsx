@@ -7,18 +7,19 @@ import type { PreferenceAnchor } from "@mahjong-scoring/features/settings/prefer
 import { usePreferenceAnchor } from "../preferences/preference-anchor";
 import { useAppLocale } from "../lib/use-app-locale";
 
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import { Chip } from "./chip";
 import { ChevronRightIcon, LockClosedIcon } from "./icons/icons";
 
 /**
  * 設定項目を並べるカード（web の `SettingsCard`）
  *
- * 細枠の白いカードに項目を縦に積み、項目の間を淡い実線で区切る。
+ * 細枠のカード（面は `card`）に項目を縦に積み、項目の間を淡い実線で区切る。
  * 押せる面ではないので影は持たない。
  */
 export function SettingsCard({ children }: { readonly children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <SettingRows>{children}</SettingRows>
@@ -33,6 +34,7 @@ export function SettingsCard({ children }: { readonly children: ReactNode }) {
  * `false` の子は数えない。
  */
 export function SettingRows({ children }: { readonly children: ReactNode }) {
+  const styles = useStyles();
   const rows = Children.toArray(children);
   return rows.map((child, i) => (
     <Fragment key={i}>
@@ -55,6 +57,7 @@ export function SettingToggleGroup({
 }: {
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.group}>
       <View style={styles.groupRail}>{children}</View>
@@ -144,6 +147,8 @@ export function SettingToggleRow({
   nested = false,
   anchor,
 }: SettingToggleRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const anchorTarget = usePreferenceAnchor(anchor);
   const locale = useAppLocale();
   // 描画の間ずっと同じ値を使う（ref ではなく state の初期化で 1 度だけ作る）
@@ -157,6 +162,8 @@ export function SettingToggleRow({
     }).start();
   }, [checked, position]);
 
+  // 溝の色は描画ごとに作り直すので、外観が変わっても次の描画で追従する。
+  // つまみの白と影は物の色なので外観で変えない
   const trackColor = position.interpolate({
     inputRange: [0, 1],
     outputRange: [colors.surface200, colors.action],
@@ -234,6 +241,8 @@ export function SettingLinkRow({
   description,
   anchor,
 }: SettingLinkRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const anchorTarget = usePreferenceAnchor(anchor);
   const locale = useAppLocale();
   return (
@@ -293,6 +302,8 @@ export function SettingLockedRow({
   testID,
   anchor,
 }: SettingLockedRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const anchorTarget = usePreferenceAnchor(anchor);
   // 読み上げの区切りは言語に依る（日本語「、」・英語「, 」）
   const tCommon = useTranslations("common");
@@ -323,82 +334,84 @@ export function SettingLockedRow({
   );
 }
 
-const styles = StyleSheet.create({
-  card: panelFrame,
-  divider: {
-    height: 1,
-    backgroundColor: colors.surface100,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  nestedRow: {
-    paddingLeft: 16,
-    paddingVertical: 12,
-  },
-  nestedTitle: {
-    fontSize: 14,
-    color: colors.surface600,
-  },
-  group: {
-    backgroundColor: colors.surface50,
-    paddingBottom: 8,
-  },
-  groupRail: {
-    marginLeft: 24,
-    borderLeftWidth: 2,
-    borderLeftColor: colors.surface200,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  // web の `target:bg-brand-subtle`。リンクで指された項目を着地後も示す
-  targeted: {
-    backgroundColor: colors.brandSubtle,
-  },
-  body: {
-    flex: 1,
-    paddingRight: 16,
-  },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  title: {
-    fontSize: 15,
-    fontWeight: "500",
-    color: colors.surface900,
-  },
-  linkTitle: {
-    fontWeight: "600",
-  },
-  description: {
-    marginTop: 4,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.surface500,
-  },
-  track: {
-    width: TRACK_WIDTH,
-    height: TRACK_HEIGHT,
-    borderRadius: TRACK_HEIGHT / 2,
-    padding: THUMB_INSET,
-    flexShrink: 0,
-  },
-  thumb: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-    borderRadius: THUMB_SIZE / 2,
-    backgroundColor: colors.white,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: panelFrameStyle(colors),
+    divider: {
+      height: 1,
+      backgroundColor: colors.surface100,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: 20,
+      paddingVertical: 16,
+    },
+    nestedRow: {
+      paddingLeft: 16,
+      paddingVertical: 12,
+    },
+    nestedTitle: {
+      fontSize: 14,
+      color: colors.surface600,
+    },
+    group: {
+      backgroundColor: colors.surface50,
+      paddingBottom: 8,
+    },
+    groupRail: {
+      marginLeft: 24,
+      borderLeftWidth: 2,
+      borderLeftColor: colors.surface200,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    // web の `target:bg-brand-subtle`。リンクで指された項目を着地後も示す
+    targeted: {
+      backgroundColor: colors.brandSubtle,
+    },
+    body: {
+      flex: 1,
+      paddingRight: 16,
+    },
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    title: {
+      fontSize: 15,
+      fontWeight: "500",
+      color: colors.surface900,
+    },
+    linkTitle: {
+      fontWeight: "600",
+    },
+    description: {
+      marginTop: 4,
+      fontSize: 13,
+      lineHeight: 19,
+      color: colors.surface500,
+    },
+    track: {
+      width: TRACK_WIDTH,
+      height: TRACK_HEIGHT,
+      borderRadius: TRACK_HEIGHT / 2,
+      padding: THUMB_INSET,
+      flexShrink: 0,
+    },
+    thumb: {
+      width: THUMB_SIZE,
+      height: THUMB_SIZE,
+      borderRadius: THUMB_SIZE / 2,
+      backgroundColor: colors.white,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.15,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+  }),
+);

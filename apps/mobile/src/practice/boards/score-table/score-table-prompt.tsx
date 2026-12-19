@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import { orderFuHan } from "@mahjong-scoring/features/settings/fu-han-order";
 
 import { useFuHanOrder } from "../../../hooks/use-display-settings-store";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 
 import { RevealedScoreAnswer } from "../../components/revealed-score-answer";
@@ -23,6 +23,7 @@ export function ScoreTablePrompt({
   fu,
   revealedAnswer,
 }: ScoreTablePromptProps) {
+  const styles = useStyles();
   const t = useTranslations("scoreTableChallenge");
   const fuHanOrder = useFuHanOrder();
 
@@ -61,23 +62,25 @@ export function ScoreTablePrompt({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 16,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 24,
-  },
-  condition: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  fuHan: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 16,
+    },
+    row: {
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 24,
+    },
+    condition: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    fuHan: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+  }),
+);

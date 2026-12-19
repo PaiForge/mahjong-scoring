@@ -8,7 +8,14 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { borderWidth, colors, radius } from "../lib/theme";
+import {
+  type Palette,
+  borderWidth,
+  byScheme,
+  radius,
+  withAlpha,
+} from "../lib/theme";
+import { useTheme } from "../lib/use-theme";
 import { PressableSurface } from "./pressable-surface";
 
 /** 塗り・文字色の系統（web の `ButtonVariant` のうちモバイルで使うもの） */
@@ -46,45 +53,67 @@ interface ButtonFill {
 }
 
 /**
+ * 塗りの上の文字色。塗りのボタン（primary / danger）の文字は塗りと対の
+ * `*Foreground`（ダークでは塗りが明るくなり文字が暗い色に替わるので、白の
+ * 直書きでは読めない）
+ */
+function foregroundOf(variant: ButtonVariant, colors: Palette): string {
+  switch (variant) {
+    case "primary":
+      return colors.actionForeground;
+    case "secondary":
+      return colors.action;
+    case "neutral":
+      return colors.surface700;
+    case "danger":
+      return colors.destructiveForeground;
+  }
+}
+
+/**
  * 塗りのボタン（primary / danger）は枠を塗りと同化させる（透明）。淡色の
  * 細い枠を緑の上に引くと縁だけが白っぽく浮いて見える。幅は他の variant と
  * 同じ 1px を保つ。
  *
- * secondary の枠は押していないときから淡い緑（web の hover の枠）にする。
- * web は hover で緑の枠になるが、タッチの端末には hover が無く、web と同じ
- * `panel` の枠では白いカードの上で縁がほとんど見えない。押している間は枠を
- * 文字と同じ緑まで濃くして、押したことを示す。
+ * secondary の枠は押していないときから web の hover の枠にする（ライトは淡い緑
+ * `primary300`、ダークは主操作の色の半透明 — web の `hover:border-action/50`）。
+ * web は hover で枠の色が付くが、タッチの端末には hover が無く、web と同じ
+ * `panel` の枠ではカードの上で縁がほとんど見えない。押している間は枠を
+ * 文字と同じ色まで濃くして、押したことを示す。
  */
-const FILL: Record<ButtonVariant, ButtonFill> = {
-  primary: {
-    bg: colors.action,
-    fg: colors.actionForeground,
-    border: "transparent",
-    pressedBg: colors.actionActive,
-    pressedBorder: "transparent",
-  },
-  secondary: {
-    bg: colors.card,
-    fg: colors.action,
-    border: colors.primary300,
-    pressedBg: colors.brandSubtle,
-    pressedBorder: colors.action,
-  },
-  neutral: {
-    bg: colors.card,
-    fg: colors.surface700,
-    border: colors.panel,
-    pressedBg: colors.surface200,
-    pressedBorder: colors.surface300,
-  },
-  danger: {
-    bg: colors.destructive,
-    fg: colors.white,
-    border: "transparent",
-    pressedBg: colors.destructiveStrong,
-    pressedBorder: "transparent",
-  },
-};
+const fillsFor = byScheme(
+  (colors, scheme): Readonly<Record<ButtonVariant, ButtonFill>> => ({
+    primary: {
+      bg: colors.action,
+      fg: foregroundOf("primary", colors),
+      border: "transparent",
+      pressedBg: colors.actionActive,
+      pressedBorder: "transparent",
+    },
+    secondary: {
+      bg: colors.card,
+      fg: foregroundOf("secondary", colors),
+      border:
+        scheme === "dark" ? withAlpha(colors.action, 0.5) : colors.primary300,
+      pressedBg: colors.brandSubtle,
+      pressedBorder: colors.action,
+    },
+    neutral: {
+      bg: colors.card,
+      fg: foregroundOf("neutral", colors),
+      border: colors.panel,
+      pressedBg: colors.surface200,
+      pressedBorder: colors.surface300,
+    },
+    danger: {
+      bg: colors.destructive,
+      fg: foregroundOf("danger", colors),
+      border: "transparent",
+      pressedBg: colors.destructiveStrong,
+      pressedBorder: "transparent",
+    },
+  }),
+);
 
 const PADDING: Record<ButtonSize, ViewStyle> = {
   sm: { paddingHorizontal: 16, paddingVertical: 8 },
@@ -99,12 +128,17 @@ const FONT_SIZE: Record<ButtonSize, number> = {
   lg: 16,
 };
 
-/** ボタンの文字色（アイコンの色を合わせるために公開する） */
+/**
+ * ボタンの文字色（アイコンの色を合わせるために公開する）
+ *
+ * @param colors 今の外観のパレット（`useColors()`）
+ */
 export function buttonForeground(
-  variant: ButtonVariant = "primary",
-  disabled = false,
+  variant: ButtonVariant,
+  disabled: boolean,
+  colors: Palette,
 ): string {
-  return disabled ? colors.surface400 : FILL[variant].fg;
+  return disabled ? colors.surface400 : foregroundOf(variant, colors);
 }
 
 /**
@@ -127,7 +161,9 @@ export function Button({
   testID,
   children,
 }: ButtonProps) {
-  const fill = FILL[variant];
+  const theme = useTheme();
+  const fill = fillsFor(theme.scheme)[variant];
+  const foreground = buttonForeground(variant, disabled, theme.colors);
   return (
     <PressableSurface
       onPress={onPress}
@@ -138,7 +174,10 @@ export function Button({
         styles.face,
         PADDING[size],
         disabled
-          ? styles.disabled
+          ? {
+              backgroundColor: theme.colors.surface100,
+              borderColor: theme.colors.surface200,
+            }
           : { backgroundColor: fill.bg, borderColor: fill.border },
         fullWidth && { alignSelf: "stretch" },
         style,
@@ -149,20 +188,13 @@ export function Button({
       }}
     >
       <View style={styles.content}>
-        {loading ? (
-          <ActivityIndicator
-            size="small"
-            color={buttonForeground(variant, disabled)}
-          />
-        ) : (
-          icon
-        )}
+        {loading ? <ActivityIndicator size="small" color={foreground} /> : icon}
         <Text
           style={[
             styles.label,
             {
               fontSize: FONT_SIZE[size],
-              color: buttonForeground(variant, disabled),
+              color: foreground,
             },
           ]}
         >
@@ -187,9 +219,5 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: "700",
-  },
-  disabled: {
-    backgroundColor: colors.surface100,
-    borderColor: colors.surface200,
   },
 });

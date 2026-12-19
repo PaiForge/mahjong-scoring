@@ -21,7 +21,7 @@ import { RotateCcwIcon } from "../../components/icons/icons";
 import { Screen } from "../../components/screen";
 import { useHardwareBack } from "../../hooks/use-hardware-back";
 import { SectionTitle } from "../../components/section-title";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import {
   useFinishComparison,
   useFinishExp,
@@ -94,6 +94,8 @@ export function PracticeResultScreen({
   readonly slug: PracticeMenuSlug;
   readonly screens: PracticeScreens;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { namespace, hasSetup, menuType } = practiceMenuBySlug(slug);
   const t = useTranslations(namespace);
   const tc = useTranslations("challenge");
@@ -109,7 +111,12 @@ export function PracticeResultScreen({
   useHardwareBack(close);
   const retry = {
     label: tc("retryButton"),
-    icon: <RotateCcwIcon size={16} color={buttonForeground("primary")} />,
+    icon: (
+      <RotateCcwIcon
+        size={16}
+        color={buttonForeground("primary", false, colors)}
+      />
+    ),
     onPress: () => router.replace(practicePlayHref(slug, variant)),
     testID: "result-retry",
   };
@@ -200,6 +207,7 @@ function RecordStatus({
 }: {
   readonly attemptId: string | undefined;
 }) {
+  const styles = useStyles();
   const t = useTranslations("challenge.recording.status");
   const status = useFinishStatus(attemptId);
   if (status === undefined) return undefined;
@@ -234,28 +242,30 @@ function RecordedSection({
   );
 }
 
-const styles = StyleSheet.create({
-  recordStatus: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  content: {
-    gap: 32,
-  },
-  variant: {
-    fontSize: 14,
-    color: colors.surface500,
-  },
-  unavailable: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  section: {
-    gap: 16,
-  },
-  problemList: {
-    gap: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    recordStatus: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    content: {
+      gap: 32,
+    },
+    variant: {
+      fontSize: 14,
+      color: colors.surface500,
+    },
+    unavailable: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    section: {
+      gap: 16,
+    },
+    problemList: {
+      gap: 16,
+    },
+  }),
+);

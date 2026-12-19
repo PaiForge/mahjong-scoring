@@ -22,7 +22,7 @@ import {
 } from "../../components/icons/icons";
 import { BeltButton } from "../../dojo/belt-button";
 import { useGoToTab } from "../../hooks/use-go-to-tab";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import {
   useLockedExamMessage,
   useRealExamGate,
@@ -56,6 +56,8 @@ type BlockedGate = Extract<
  * 画面に見えない。補足の文も帯の 1 行に収まらない。
  */
 export function ExamStartFooter({ slug }: { readonly slug: PracticeMenuSlug }) {
+  const styles = useStyles();
+  const colors = useColors();
   const tExam = useTranslations("examTraining");
   const router = useRouter();
   const gate = useRealExamGate(slug);
@@ -71,7 +73,12 @@ export function ExamStartFooter({ slug }: { readonly slug: PracticeMenuSlug }) {
         <Button
           size="lg"
           fullWidth
-          icon={<InfinityIcon size={16} color={buttonForeground("primary")} />}
+          icon={
+            <InfinityIcon
+              size={16}
+              color={buttonForeground("primary", false, colors)}
+            />
+          }
           onPress={startTraining}
           testID="start-training"
         >
@@ -96,7 +103,10 @@ export function ExamStartFooter({ slug }: { readonly slug: PracticeMenuSlug }) {
           size="lg"
           style={styles.half}
           icon={
-            <InfinityIcon size={16} color={buttonForeground(trainingVariant)} />
+            <InfinityIcon
+              size={16}
+              color={buttonForeground(trainingVariant, false, colors)}
+            />
           }
           onPress={startTraining}
           testID="start-training"
@@ -111,7 +121,7 @@ export function ExamStartFooter({ slug }: { readonly slug: PracticeMenuSlug }) {
             icon={
               <PlayIcon
                 size={16}
-                color={buttonForeground("primary", realDisabled)}
+                color={buttonForeground("primary", realDisabled, colors)}
               />
             }
             onPress={() => router.push(practicePlayHref(slug))}
@@ -125,7 +135,10 @@ export function ExamStartFooter({ slug }: { readonly slug: PracticeMenuSlug }) {
             size="lg"
             style={styles.half}
             icon={
-              <LockClosedIcon size={16} color={buttonForeground("secondary")} />
+              <LockClosedIcon
+                size={16}
+                color={buttonForeground("secondary", false, colors)}
+              />
             }
             onPress={() => setBlocked(gate)}
             testID="start-exam-locked"
@@ -151,6 +164,7 @@ function BlockedExamSheet({
   readonly gate: BlockedGate | undefined;
   readonly onClose: () => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("ranks");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -231,34 +245,36 @@ function BlockedExamSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    gap: 8,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-  buttons: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  // 2 つのボタンで行を等分する（文字の幅に依らない）
-  half: {
-    flex: 1,
-    flexBasis: 0,
-  },
-  sheetBody: {
-    gap: 16,
-    paddingBottom: 8,
-  },
-  text: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  actions: {
-    gap: 8,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      gap: 8,
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+    buttons: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    // 2 つのボタンで行を等分する（文字の幅に依らない）
+    half: {
+      flex: 1,
+      flexBasis: 0,
+    },
+    sheetBody: {
+      gap: 16,
+      paddingBottom: 8,
+    },
+    text: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    actions: {
+      gap: 8,
+    },
+  }),
+);

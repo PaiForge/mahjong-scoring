@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 
 import { BeltIcon } from "../components/icons/icons";
+import { useTheme } from "../lib/use-theme";
 import { beltStyle } from "./belt-style";
 
 const SIZES = {
@@ -15,7 +16,9 @@ const SIZES = {
  *
  * 帯色で塗った円に帯アイコンを白抜きで載せる。無級は淡いグレーの円 +
  * グレーの紋章で「まだ色が付いていない」ことを示す。枠は付けない（帯色の
- * 円を別の色で縁取ると、その輪が帯の一部に見える）。
+ * 円を別の色で縁取ると、その輪が帯の一部に見える）。例外はダークの初段の黒と
+ * 無級の灰で、カードの地に埋もれるため明るい 1px の縁（`outline`。web の
+ * `dark:ring-1`）を添える。
  */
 export function BeltBadge({
   slug,
@@ -26,7 +29,7 @@ export function BeltBadge({
   readonly size?: keyof typeof SIZES;
 }) {
   const { circle, icon } = SIZES[size];
-  const belt = beltStyle(slug);
+  const belt = beltStyle(slug, useTheme());
   return (
     <View
       accessibilityElementsHidden
@@ -38,6 +41,10 @@ export function BeltBadge({
           height: circle,
           borderRadius: circle / 2,
           backgroundColor: belt.fill,
+        },
+        belt.outline !== undefined && {
+          borderWidth: 1,
+          borderColor: belt.outline,
         },
       ]}
     >

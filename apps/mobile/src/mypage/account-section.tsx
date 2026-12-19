@@ -22,8 +22,8 @@ import { SectionTitle } from "../components/section-title";
 import { TextLink } from "../components/text-link";
 import { SkeletonGroup, SkeletonText } from "../components/skeleton";
 import { showToast } from "../components/toast";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed } from "../lib/use-theme";
 import { BanNotice } from "./ban-notice";
 
 /**
@@ -36,13 +36,14 @@ import { BanNotice } from "./ban-notice";
  * 捨てる順序に頼らずここでも決める。
  */
 export function DeletionNoticePanel() {
+  const styles = useStyles();
   const t = useTranslations("deleteAccount");
   const tAccount = useTranslations("settings.account");
   const notice = useDeletionNotice();
   const { status } = useAuth();
   if (notice === undefined || status === "signedIn") return null;
   return (
-    <View style={[panelFrame, styles.notice]} accessibilityLiveRegion="polite">
+    <View style={styles.notice} accessibilityLiveRegion="polite">
       <Text style={styles.noticeText}>
         {notice === "completed" ? t("successToast") : t("acceptedToast")}
       </Text>
@@ -64,6 +65,7 @@ export function DeletionNoticePanel() {
  * マイページへ戻る（ゲストに見せるアカウントの中身は無い）。
  */
 export function SignedInAccount() {
+  const styles = useStyles();
   const t = useTranslations("settings.account");
   const tAccount = useTranslations("mypageAccount");
   const tNav = useTranslations("nav");
@@ -106,7 +108,7 @@ export function SignedInAccount() {
       )}
       <View style={styles.section}>
         <SectionTitle>{tAccount("login.title")}</SectionTitle>
-        <View style={[panelFrame, styles.info]}>
+        <View style={styles.info}>
           {account?.profile && (
             <>
               <InfoRow label={t("username")} value={account.profile.username} />
@@ -166,6 +168,7 @@ function InfoRow({
   readonly label: string;
   readonly value: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
@@ -181,6 +184,7 @@ function InfoRow({
  * 15pt・値 15pt の太字）を本物と同じにして高さをそろえる
  */
 function InfoRowSkeleton() {
+  const styles = useStyles();
   return (
     <SkeletonGroup style={styles.infoRow} testID="account-username-loading">
       <SkeletonText fontSize={15} width="25%" />
@@ -189,46 +193,50 @@ function InfoRowSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: {
-    gap: 16,
-  },
-  notice: {
-    padding: 16,
-    gap: 4,
-    alignItems: "flex-start",
-  },
-  noticeText: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface800,
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  failedText: {
-    fontSize: 15,
-    color: colors.destructiveStrong,
-  },
-  info: {
-    paddingHorizontal: 16,
-  },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-  },
-  infoLabel: {
-    fontSize: 15,
-    color: colors.surface600,
-  },
-  infoValue: {
-    flexShrink: 1,
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: {
+      gap: 16,
+    },
+    notice: {
+      ...panelFrameStyle(colors),
+      padding: 16,
+      gap: 4,
+      alignItems: "flex-start",
+    },
+    noticeText: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface800,
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    failedText: {
+      fontSize: 15,
+      color: colors.destructiveStrong,
+    },
+    info: {
+      ...panelFrameStyle(colors),
+      paddingHorizontal: 16,
+    },
+    infoRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 14,
+    },
+    infoLabel: {
+      fontSize: 15,
+      color: colors.surface600,
+    },
+    infoValue: {
+      flexShrink: 1,
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+  }),
+);

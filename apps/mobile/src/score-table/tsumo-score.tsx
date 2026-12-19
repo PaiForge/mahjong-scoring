@@ -9,7 +9,7 @@ import { useTranslations } from "use-intl";
 import type { TsumoPayment } from "@mahjong-scoring/core";
 import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * ツモ点数の2段表示（web の `TsumoScore`）
@@ -33,6 +33,7 @@ export function TsumoScore({
   /** 数字の文字の体裁（色・太さ）。呼び出し側のセルに合わせる */
   readonly textStyle?: StyleProp<TextStyle>;
 }) {
+  const styles = useStyles();
   const t = useTranslations("scoreTable");
   const accessibilityLabel = formatScoreAnswer(payment, t);
   if (payment.type === "koTsumo") {
@@ -60,29 +61,31 @@ export function TsumoScore({
   );
 }
 
-const styles = StyleSheet.create({
-  stack: {
-    alignItems: "stretch",
-  },
-  center: {
-    alignItems: "center",
-  },
-  number: {
-    textAlign: "center",
-    lineHeight: 17,
-  },
-  rule: {
-    height: StyleSheet.hairlineWidth * 2,
-    marginVertical: 2,
-    // 数字と同じ色（点数表の数字の墨）を薄く敷く
-    backgroundColor: colors.foreground,
-    opacity: 0.3,
-  },
-  all: {
-    fontSize: 10,
-    lineHeight: 12,
-    fontWeight: "700",
-    opacity: 0.6,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    stack: {
+      alignItems: "stretch",
+    },
+    center: {
+      alignItems: "center",
+    },
+    number: {
+      textAlign: "center",
+      lineHeight: 17,
+    },
+    rule: {
+      height: StyleSheet.hairlineWidth * 2,
+      marginVertical: 2,
+      // 数字と同じ色（点数表の数字の墨）を薄く敷く
+      backgroundColor: colors.foreground,
+      opacity: 0.3,
+    },
+    all: {
+      fontSize: 10,
+      lineHeight: 12,
+      fontWeight: "700",
+      opacity: 0.6,
+      textAlign: "center",
+    },
+  }),
+);

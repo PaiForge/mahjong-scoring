@@ -8,8 +8,9 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "../../../components/icons/icons";
-import { panelFrame } from "../../../lib/panel-styles";
-import { colors, radius } from "../../../lib/theme";
+import { panelFrameStyle } from "../../../lib/panel-styles";
+import { radius } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { JudgementMark } from "../../components/judgement-mark";
 
 /** 行が自前の枠を持たない面（聴牌形のタブパネル）の中にあるか */
@@ -42,6 +43,7 @@ export function ResultTableFrame({
    */
   readonly embedded?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <EmbeddedContext value={embedded}>
       <View style={embedded ? undefined : styles.frame}>{children}</View>
@@ -134,6 +136,8 @@ export function ResultRow({
    */
   readonly expandedLayout?: "indented" | "flush";
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("agariScore");
   const embedded = useContext(EmbeddedContext);
   const body = (
@@ -198,6 +202,7 @@ export function ResultRow({
  * 未回答セル
  */
 export function ResultUnansweredValue() {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   return <Text style={styles.unanswered}>{t("result.unanswered")}</Text>;
 }
@@ -234,6 +239,8 @@ function JudgedValue({
   readonly value: string;
   readonly isCorrect: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const tCommon = useTranslations("common");
   return (
     <View style={styles.judged}>
@@ -275,6 +282,7 @@ export function CorrectValue({
    */
   readonly emphasis?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <Text style={[styles.correctText, emphasis && styles.correctEmphasis]}>
       {value}
@@ -282,102 +290,104 @@ export function CorrectValue({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: panelFrame,
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 44,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  rowEmbedded: {
-    // 枠の中の本文と左端をそろえつつ、押したときの地は少し外へ広げる
-    paddingHorizontal: 8,
-    marginHorizontal: -8,
-  },
-  pressed: {
-    backgroundColor: colors.surface50,
-  },
-  expanded: {
-    // 項目名より一段字下げし、内訳の行の値の右端は行の値とほぼそろえる
-    paddingLeft: 32,
-    paddingRight: 16,
-    paddingBottom: 4,
-    backgroundColor: colors.surface50,
-  },
-  expandedEmbedded: {
-    paddingLeft: 16,
-    paddingRight: 8,
-    marginBottom: 8,
-    borderRadius: radius.md,
-  },
-  expandedFlush: {
-    // 余白を持たない。左右の余白は中身が決める
-    paddingLeft: 0,
-    paddingRight: 0,
-    paddingBottom: 0,
-  },
-  expandedFlushEmbedded: {
-    paddingLeft: 0,
-    paddingRight: 0,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
-  label: {
-    fontSize: 15,
-    color: colors.surface700,
-  },
-  labelFinal: {
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  values: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: "flex-end",
-    gap: 4,
-  },
-  valueLine: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 8,
-    maxWidth: "100%",
-  },
-  valueSlot: {
-    flexShrink: 1,
-    alignItems: "flex-end",
-  },
-  caption: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-  correctText: {
-    textAlign: "right",
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  correctEmphasis: {
-    fontSize: 18,
-  },
-  answerText: {
-    textAlign: "right",
-    fontSize: 15,
-  },
-  judged: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: 4,
-  },
-  unanswered: {
-    textAlign: "right",
-    fontSize: 15,
-    color: colors.surface400,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      minHeight: 44,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+    },
+    rowEmbedded: {
+      // 枠の中の本文と左端をそろえつつ、押したときの地は少し外へ広げる
+      paddingHorizontal: 8,
+      marginHorizontal: -8,
+    },
+    pressed: {
+      backgroundColor: colors.surface50,
+    },
+    expanded: {
+      // 項目名より一段字下げし、内訳の行の値の右端は行の値とほぼそろえる
+      paddingLeft: 32,
+      paddingRight: 16,
+      paddingBottom: 4,
+      backgroundColor: colors.surface50,
+    },
+    expandedEmbedded: {
+      paddingLeft: 16,
+      paddingRight: 8,
+      marginBottom: 8,
+      borderRadius: radius.md,
+    },
+    expandedFlush: {
+      // 余白を持たない。左右の余白は中身が決める
+      paddingLeft: 0,
+      paddingRight: 0,
+      paddingBottom: 0,
+    },
+    expandedFlushEmbedded: {
+      paddingLeft: 0,
+      paddingRight: 0,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "180deg" }],
+    },
+    label: {
+      fontSize: 15,
+      color: colors.surface700,
+    },
+    labelFinal: {
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    values: {
+      flex: 1,
+      minWidth: 0,
+      alignItems: "flex-end",
+      gap: 4,
+    },
+    valueLine: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+      gap: 8,
+      maxWidth: "100%",
+    },
+    valueSlot: {
+      flexShrink: 1,
+      alignItems: "flex-end",
+    },
+    caption: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+    correctText: {
+      textAlign: "right",
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    correctEmphasis: {
+      fontSize: 18,
+    },
+    answerText: {
+      textAlign: "right",
+      fontSize: 15,
+    },
+    judged: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "flex-end",
+      alignItems: "center",
+      gap: 4,
+    },
+    unanswered: {
+      textAlign: "right",
+      fontSize: 15,
+      color: colors.surface400,
+    },
+  }),
+);

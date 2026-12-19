@@ -6,7 +6,8 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import type { SelectOption } from "./select-option-list";
 
 interface SelectValueBoxProps {
@@ -19,7 +20,7 @@ interface SelectValueBoxProps {
   /** チップの × を押したときの解除。省略すると × を出さない */
   readonly onRemove?: (value: string) => void;
   /**
-   * 枠線と背景（既定: 白地に一段濃い灰の枠）
+   * 枠線と背景（既定: 面（`card`）に一段濃い灰の枠）
    *
    * 回答の正誤を箱の色で示す練習が、フィードバック中だけ差し替える。
    * 渡すと disabled の灰色にも勝つ。
@@ -42,6 +43,7 @@ export function SelectValueBox({
   onRemove,
   frameStyle,
 }: SelectValueBoxProps) {
+  const styles = useStyles();
   const labelOf = (val: string) =>
     options.find((option) => option.value === val)?.label ?? val;
 
@@ -81,53 +83,55 @@ export function SelectValueBox({
   );
 }
 
-const styles = StyleSheet.create({
-  box: {
-    minHeight: 46,
-    width: "100%",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    // RN の alignContent の既定は flex-start（CSS は stretch）で、折り返しを
-    // 許すと 1 行でも最小の高さの上端に寄る。半数役の選択欄と同じく中央に置く
-    alignContent: "center",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.lg,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-  },
-  boxEnabled: {
-    borderColor: colors.surface400,
-    backgroundColor: colors.white,
-  },
-  boxDisabled: {
-    borderColor: colors.surface400,
-    backgroundColor: colors.surface100,
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radius.md,
-    backgroundColor: colors.brandSubtle,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  chipLabel: {
-    fontSize: 14,
-    color: colors.brandSubtleForeground,
-  },
-  remove: {
-    marginLeft: 8,
-    fontSize: 14,
-    color: colors.brandSubtleForeground,
-  },
-  removeHidden: {
-    opacity: 0,
-  },
-  placeholder: {
-    paddingHorizontal: 4,
-    fontSize: 14,
-    color: colors.surface400,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    box: {
+      minHeight: 46,
+      width: "100%",
+      flexDirection: "row",
+      flexWrap: "wrap",
+      // RN の alignContent の既定は flex-start（CSS は stretch）で、折り返しを
+      // 許すと 1 行でも最小の高さの上端に寄る。半数役の選択欄と同じく中央に置く
+      alignContent: "center",
+      alignItems: "center",
+      gap: 8,
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.lg,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+    },
+    boxEnabled: {
+      borderColor: colors.surface400,
+      backgroundColor: colors.card,
+    },
+    boxDisabled: {
+      borderColor: colors.surface400,
+      backgroundColor: colors.surface100,
+    },
+    chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderRadius: radius.md,
+      backgroundColor: colors.brandSubtle,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+    },
+    chipLabel: {
+      fontSize: 14,
+      color: colors.brandSubtleForeground,
+    },
+    remove: {
+      marginLeft: 8,
+      fontSize: 14,
+      color: colors.brandSubtleForeground,
+    },
+    removeHidden: {
+      opacity: 0,
+    },
+    placeholder: {
+      paddingHorizontal: 4,
+      fontSize: 14,
+      color: colors.surface400,
+    },
+  }),
+);

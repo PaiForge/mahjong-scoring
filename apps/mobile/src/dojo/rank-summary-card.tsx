@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
 
+import { useTheme } from "../lib/use-theme";
 import { beltCardFrame } from "./belt-style";
 import { RankHeading } from "./rank-heading";
 
@@ -14,8 +15,9 @@ import { RankHeading } from "./rank-heading";
  * 練習一覧は本人の取得状況を読まない静的なページ）。見出し行から級の詳細へ送る。
  */
 export function RankSummaryCard({ rankSlug }: { readonly rankSlug: RankSlug }) {
+  const theme = useTheme();
   return (
-    <View style={[styles.card, beltCardFrame(rankSlug)]}>
+    <View style={[styles.card, beltCardFrame(rankSlug, theme)]}>
       <RankHeading rankSlug={rankSlug} />
     </View>
   );

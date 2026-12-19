@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@mahjong-scoring/features/curriculum/registry";
 import { chapterHref } from "@mahjong-scoring/features/routes";
 
-import { linkStyles } from "../../lib/link-styles";
+import { useLinkStyles } from "../../lib/link-styles";
 import { isLessonPorted } from "../ported-lessons";
 
 /**
@@ -26,8 +26,9 @@ export function InlineTextLink({
   readonly onPress: () => void;
   readonly children: ReactNode;
 }) {
+  const linkStyle = useLinkStyles();
   return (
-    <Text accessibilityRole="link" onPress={onPress} style={styles.link}>
+    <Text accessibilityRole="link" onPress={onPress} style={linkStyle.inline}>
       {children}
     </Text>
   );
@@ -65,7 +66,3 @@ export function ChapterLink({
  * web は `<br />` を返す。React Native の `<Text>` では改行文字がそのまま改行になる。
  */
 export const richLineBreak = (): string => "\n";
-
-const styles = StyleSheet.create({
-  link: linkStyles.inline,
-});

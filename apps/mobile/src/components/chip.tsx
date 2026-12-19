@@ -1,19 +1,47 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, radius } from "../lib/theme";
+import { type Palette, byScheme, radius } from "../lib/theme";
+import { useTheme } from "../lib/use-theme";
 
 /** チップの配色 */
 export type ChipTone = "primary" | "success" | "amber" | "neutral";
 
-const TONES: Readonly<
-  Record<ChipTone, { readonly bg: string; readonly fg: string }>
-> = {
-  primary: { bg: colors.brandSubtle, fg: colors.brandSubtleForeground },
-  success: { bg: colors.successSubtle, fg: colors.successStrong },
-  amber: { bg: colors.amber100, fg: colors.warningStrong },
-  neutral: { bg: colors.surface100, fg: colors.surface600 },
-};
+/** チップの文字色。地と対で決まる */
+function foregroundOf(tone: ChipTone, colors: Palette): string {
+  switch (tone) {
+    case "primary":
+      return colors.brandSubtleForeground;
+    case "success":
+      return colors.successStrong;
+    case "amber":
+      return colors.warningStrong;
+    case "neutral":
+      return colors.surface600;
+  }
+}
+
+/**
+ * チップの地。`amber` の地（Tailwind 既定の amber-100）はパレットで反転しないので、
+ * ダークでは同じ色相の暗い側（amber-950）に替える（web の `dark:bg-amber-950`）。
+ * 文字（`warningStrong`）はパレットがダークで明るい側に替える
+ */
+const tonesFor = byScheme(
+  (
+    colors,
+    scheme,
+  ): Readonly<
+    Record<ChipTone, { readonly bg: string; readonly fg: string }>
+  > => ({
+    primary: { bg: colors.brandSubtle, fg: foregroundOf("primary", colors) },
+    success: { bg: colors.successSubtle, fg: foregroundOf("success", colors) },
+    amber: {
+      bg: scheme === "dark" ? colors.amber950 : colors.amber100,
+      fg: foregroundOf("amber", colors),
+    },
+    neutral: { bg: colors.surface100, fg: foregroundOf("neutral", colors) },
+  }),
+);
 
 /**
  * 小さなラベルのチップ（web の `rounded-md` の淡い塗りのバッジ）
@@ -33,7 +61,7 @@ export function Chip({
   readonly icon?: ReactNode;
   readonly children: string;
 }) {
-  const { bg, fg } = TONES[tone];
+  const { bg, fg } = tonesFor(useTheme().scheme)[tone];
   return (
     <View style={[styles.chip, { backgroundColor: bg }]}>
       {icon}
@@ -42,9 +70,13 @@ export function Chip({
   );
 }
 
-/** チップの文字色（印をチップに添えるときに使う） */
-export function chipForeground(tone: ChipTone): string {
-  return TONES[tone].fg;
+/**
+ * チップの文字色（印をチップに添えるときに使う）
+ *
+ * @param colors 今の外観のパレット（`useColors()`）
+ */
+export function chipForeground(tone: ChipTone, colors: Palette): string {
+  return foregroundOf(tone, colors);
 }
 
 const styles = StyleSheet.create({

@@ -23,8 +23,8 @@ import {
   fetchLeaderboardVisibility,
   saveLeaderboardVisibility,
 } from "../leaderboard/leaderboard-api";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 import {
   INITIAL_LEADERBOARD_VISIBILITY_STATE,
   canToggleLeaderboardVisibility,
@@ -63,6 +63,8 @@ export function PrivacySettingsSection({
 }
 
 function LeaderboardVisibilityRow({ userId }: { readonly userId: string }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("settings");
   const tLeaderboard = useTranslations("leaderboard");
   const [state, dispatch] = useReducer(
@@ -97,7 +99,7 @@ function LeaderboardVisibilityRow({ userId }: { readonly userId: string }) {
       );
     }
     return (
-      <View style={[panelFrame, styles.placeholder]}>
+      <View style={[styles.frame, styles.placeholder]}>
         <ActivityIndicator color={colors.action} />
       </View>
     );
@@ -134,21 +136,24 @@ function LeaderboardVisibilityRow({ userId }: { readonly userId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    gap: 8,
-  },
-  placeholder: {
-    minHeight: 88,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  failed: {
-    alignItems: "flex-start",
-    gap: 4,
-  },
-  failedText: {
-    fontSize: 15,
-    color: colors.destructiveStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    row: {
+      gap: 8,
+    },
+    placeholder: {
+      minHeight: 88,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    failed: {
+      alignItems: "flex-start",
+      gap: 4,
+    },
+    failedText: {
+      fontSize: 15,
+      color: colors.destructiveStrong,
+    },
+  }),
+);

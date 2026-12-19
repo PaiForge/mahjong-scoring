@@ -6,8 +6,9 @@ import { deriveKoTsumoFromRon } from "@mahjong-scoring/features/curriculum/ko-ts
 
 import { Divider } from "../../components/divider";
 import { ArrowDownIcon } from "../../components/icons/icons";
-import { tableHighlight } from "../../lib/table-highlight";
-import { colors, radius } from "../../lib/theme";
+import { useTableHighlight } from "../../lib/table-highlight";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { TsumoScore } from "./tsumo-score";
 
 /**
@@ -28,6 +29,7 @@ export function DerivationFigure({
   /** 鎖の下に置く答え合わせや一言 */
   readonly footer?: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.figure}>
       <Text style={styles.caption}>{caption}</Text>
@@ -52,17 +54,23 @@ export function DerivationStep({
   /** 導出の結果として強調するか（出発点や途中の項は強調しない） */
   readonly highlighted?: boolean;
 }) {
+  const styles = useStyles();
+  const highlight = useTableHighlight();
   return (
     <View style={styles.step}>
       <Text style={styles.stepLabel}>{label}</Text>
       {typeof children === "number" ? (
-        <Text style={highlighted ? styles.highlighted : styles.stepValue}>
+        <Text
+          style={
+            highlighted
+              ? [styles.highlighted, highlight.cell]
+              : styles.stepValue
+          }
+        >
           {children}
         </Text>
       ) : (
-        <View
-          style={[styles.stepBox, highlighted && styles.stepBoxHighlighted]}
-        >
+        <View style={[styles.stepBox, highlighted && highlight.cell]}>
           {children}
         </View>
       )}
@@ -72,6 +80,8 @@ export function DerivationStep({
 
 /** 鎖のつなぎ目。矢印の下に、そこで何をしたのかを書く */
 export function DerivationArrow({ label }: { readonly label: string }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.step}>
       <ArrowDownIcon size={24} color={colors.surface500} />
@@ -88,6 +98,8 @@ function DerivationResult({
   readonly label: string;
   readonly payment: TsumoPayment;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.resultBlock}>
       <Divider />
@@ -172,66 +184,64 @@ export function OyaAllDiagram({
   );
 }
 
-const styles = StyleSheet.create({
-  figure: {
-    gap: 12,
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.white,
-    padding: 20,
-  },
-  caption: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.6,
-    color: colors.surface400,
-  },
-  chain: {
-    alignItems: "center",
-    gap: 12,
-  },
-  step: {
-    alignItems: "center",
-    gap: 4,
-  },
-  stepLabel: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: colors.surface500,
-  },
-  stepBox: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radius.md,
-  },
-  stepBoxHighlighted: {
-    backgroundColor: tableHighlight.cell.backgroundColor,
-  },
-  stepValue: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  highlighted: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radius.md,
-    overflow: "hidden",
-    backgroundColor: tableHighlight.cell.backgroundColor,
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  resultBlock: {
-    gap: 12,
-  },
-  result: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    figure: {
+      gap: 12,
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.card,
+      padding: 20,
+    },
+    caption: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.6,
+      color: colors.surface400,
+    },
+    chain: {
+      alignItems: "center",
+      gap: 12,
+    },
+    step: {
+      alignItems: "center",
+      gap: 4,
+    },
+    stepLabel: {
+      fontSize: 12,
+      fontWeight: "500",
+      color: colors.surface500,
+    },
+    stepBox: {
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+      borderRadius: radius.md,
+    },
+    stepValue: {
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+      fontSize: 18,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    highlighted: {
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+      borderRadius: radius.md,
+      overflow: "hidden",
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    resultBlock: {
+      gap: 12,
+    },
+    result: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 12,
+    },
+  }),
+);

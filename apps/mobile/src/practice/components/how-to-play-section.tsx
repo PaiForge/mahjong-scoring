@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { SectionTitle } from "../../components/section-title";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import type { PracticeScreens } from "../practice-screens";
 
 /**
@@ -22,6 +23,7 @@ export function HowToPlaySection({
   readonly namespace: string;
   readonly Demo: PracticeScreens["Demo"];
 }) {
+  const styles = useStyles();
   const t = useTranslations(namespace);
   if (Demo === undefined) {
     return <Text style={styles.description}>{t("description")}</Text>;
@@ -42,25 +44,27 @@ export function HowToPlaySection({
   );
 }
 
-const styles = StyleSheet.create({
-  description: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface500,
-  },
-  howToPlay: {
-    gap: 12,
-  },
-  lead: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  demo: {
-    borderWidth: 1,
-    borderColor: colors.panel,
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 16,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    description: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface500,
+    },
+    howToPlay: {
+      gap: 12,
+    },
+    lead: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    demo: {
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 16,
+    },
+  }),
+);

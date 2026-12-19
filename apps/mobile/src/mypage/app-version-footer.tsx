@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 
 import { APP_BUILD_NUMBER, APP_VERSION } from "../app-version/app-version";
 import { formatAppVersion } from "../app-version/app-version-label";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * マイページの末尾のアプリの版（「バージョン 1.2.0 (45)」）
@@ -16,6 +16,7 @@ import { colors } from "../lib/theme";
  * 一部）は何も出さない。長押しで選んでコピーできる（問い合わせに貼れるように）。
  */
 export function AppVersionFooter() {
+  const styles = useStyles();
   const t = useTranslations("mobileApp");
   const label = formatAppVersion(APP_VERSION, APP_BUILD_NUMBER);
   if (label === undefined) return null;
@@ -26,10 +27,12 @@ export function AppVersionFooter() {
   );
 }
 
-const styles = StyleSheet.create({
-  text: {
-    color: colors.mutedForeground,
-    fontSize: 13,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: {
+      color: colors.mutedForeground,
+      fontSize: 13,
+      textAlign: "center",
+    },
+  }),
+);
