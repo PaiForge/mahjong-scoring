@@ -3,7 +3,8 @@ import type { ExpInfo } from "@mahjong-scoring/core";
 import { useTranslations } from "use-intl";
 
 import { Chip } from "../../components/chip";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 獲得した経験値・レベル・レベル内の進み具合（web の `ExpGainDisplay`）
@@ -14,6 +15,7 @@ import { colors, radius } from "../../lib/theme";
  * 付けず、正解・不正解の帯（`ResultScoreBar`）と同じ淡い地に緑で塗る。
  */
 export function ExpGain({ exp }: { readonly exp: ExpInfo }) {
+  const styles = useStyles();
   const t = useTranslations("exp");
   const { earnedExp, level, levelUp, progressPercent } = exp;
 
@@ -39,42 +41,44 @@ export function ExpGain({ exp }: { readonly exp: ExpInfo }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  level: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  earned: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.success,
-  },
-  progress: {
-    gap: 6,
-  },
-  percent: {
-    alignSelf: "flex-end",
-    fontSize: 12,
-    color: colors.surface500,
-  },
-  track: {
-    height: 8,
-    borderRadius: radius.full,
-    overflow: "hidden",
-    backgroundColor: colors.surface100,
-  },
-  fill: {
-    height: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.success,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    level: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    earned: {
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.success,
+    },
+    progress: {
+      gap: 6,
+    },
+    percent: {
+      alignSelf: "flex-end",
+      fontSize: 12,
+      color: colors.surface500,
+    },
+    track: {
+      height: 8,
+      borderRadius: radius.full,
+      overflow: "hidden",
+      backgroundColor: colors.surface100,
+    },
+    fill: {
+      height: 8,
+      borderRadius: radius.full,
+      backgroundColor: colors.success,
+    },
+  }),
+);

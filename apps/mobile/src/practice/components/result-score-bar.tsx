@@ -3,7 +3,8 @@ import { scoreBarFigures } from "@mahjong-scoring/features/results/score-bar";
 import { useTranslations } from "use-intl";
 
 import { InlineLink } from "../../components/inline-link";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { useMistakeReveal } from "./mistake-reveal";
 
 /** 凡例の文字の大きさ。押せる「不正解: N」もこれに合わせる */
@@ -25,6 +26,8 @@ export function ResultScoreBar({
   readonly correct: number;
   readonly total: number;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const tc = useTranslations("challenge");
   const {
     correct: safeCorrect,
@@ -48,7 +51,11 @@ export function ResultScoreBar({
               { flex: safeCorrect, backgroundColor: colors.success },
             ]}
           >
-            <Text style={styles.segmentText}>{safeCorrect}</Text>
+            <Text
+              style={[styles.segmentText, { color: colors.successForeground }]}
+            >
+              {safeCorrect}
+            </Text>
           </View>
         )}
         {incorrect > 0 && (
@@ -58,7 +65,14 @@ export function ResultScoreBar({
               { flex: incorrect, backgroundColor: colors.destructive },
             ]}
           >
-            <Text style={styles.segmentText}>{incorrect}</Text>
+            <Text
+              style={[
+                styles.segmentText,
+                { color: colors.destructiveForeground },
+              ]}
+            >
+              {incorrect}
+            </Text>
           </View>
         )}
       </View>
@@ -101,53 +115,55 @@ export function ResultScoreBar({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 12,
-  },
-  bar: {
-    flexDirection: "row",
-    height: 32,
-    borderRadius: radius.md,
-    overflow: "hidden",
-    backgroundColor: colors.surface100,
-  },
-  segment: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.white,
-  },
-  legend: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  legendItems: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  swatch: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
-  },
-  legendText: {
-    fontSize: LEGEND_FONT_SIZE,
-    color: colors.surface600,
-  },
-  strong: {
-    fontWeight: "600",
-    color: colors.surface800,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 12,
+    },
+    bar: {
+      flexDirection: "row",
+      height: 32,
+      borderRadius: radius.md,
+      overflow: "hidden",
+      backgroundColor: colors.surface100,
+    },
+    segment: {
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // 文字の色は塗り（success / destructive）ごとの *Foreground を描画側で重ねる
+    segmentText: {
+      fontSize: 14,
+      fontWeight: "600",
+    },
+    legend: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    legendItems: {
+      flexDirection: "row",
+      gap: 16,
+    },
+    legendItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    swatch: {
+      width: 12,
+      height: 12,
+      borderRadius: 3,
+    },
+    legendText: {
+      fontSize: LEGEND_FONT_SIZE,
+      color: colors.surface600,
+    },
+    strong: {
+      fontWeight: "600",
+      color: colors.surface800,
+    },
+  }),
+);

@@ -13,7 +13,7 @@ import { SessionColumn } from "../../components/session-panes";
 import { useJudgementHaptics } from "../../hooks/use-judgement-haptics";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { ScoreCounter } from "./score-counter";
 import type { MenuKind } from "@mahjong-scoring/features/practice-menu-types";
 import { HandPresentationNotice } from "./hand-presentation-notice";
@@ -89,6 +89,8 @@ export function TrainingShell({
   scrollRef,
   children,
 }: TrainingShellProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const tt = useTranslations("training");
   const tp = useTranslations("practice");
   const tExam = useTranslations("examTraining");
@@ -174,7 +176,7 @@ export function TrainingShell({
               <Button
                 size="lg"
                 fullWidth
-                icon={<PlayIcon size={16} color={colors.white} />}
+                icon={<PlayIcon size={16} color={colors.actionForeground} />}
                 onPress={() => router.replace(challengeHref)}
               >
                 {tt("challengeButton")}
@@ -190,46 +192,48 @@ export function TrainingShell({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    gap: 32,
-  },
-  actions: {
-    alignItems: "center",
-    gap: 20,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  cta: {
-    gap: 12,
-    alignItems: "center",
-  },
-  examStart: {
-    alignSelf: "stretch",
-  },
-  ctaLead: {
-    marginTop: 20,
-    alignItems: "center",
-    gap: 4,
-  },
-  modeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  mode: {
-    fontSize: 12,
-    color: colors.surface400,
-  },
-  prompt: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.surface400,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    content: {
+      gap: 32,
+    },
+    actions: {
+      alignItems: "center",
+      gap: 20,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    cta: {
+      gap: 12,
+      alignItems: "center",
+    },
+    examStart: {
+      alignSelf: "stretch",
+    },
+    ctaLead: {
+      marginTop: 20,
+      alignItems: "center",
+      gap: 4,
+    },
+    modeRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    mode: {
+      fontSize: 12,
+      color: colors.surface400,
+    },
+    prompt: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.surface400,
+      textAlign: "center",
+    },
+  }),
+);

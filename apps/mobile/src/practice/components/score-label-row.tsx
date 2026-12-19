@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { ScoreInputToggleButton } from "./score-input-toggle-button";
 
 /**
@@ -26,6 +26,7 @@ export function ScoreLabelRow({
   readonly label: string;
   readonly disabled?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -34,17 +35,19 @@ export function ScoreLabelRow({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    marginBottom: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      marginBottom: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+  }),
+);

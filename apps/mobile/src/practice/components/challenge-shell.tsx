@@ -38,7 +38,8 @@ import { SessionColumn } from "../../components/session-panes";
 import { TextLink } from "../../components/text-link";
 import { showToast } from "../../components/toast";
 import { useContentColumnMargin } from "../../layout";
-import { borderWidth, colors } from "../../lib/theme";
+import { borderWidth, withAlpha } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { CountdownProvider } from "./countdown-cover";
 import { QuizTimer } from "./quiz-timer";
 import { ScoreCounter } from "./score-counter";
@@ -75,6 +76,8 @@ export function LifeIndicator({
   readonly remainingLives: number;
   readonly mistakeLimit: number;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.lives}>
       {Array.from({ length: mistakeLimit }, (_, i) => (
@@ -119,6 +122,8 @@ export function ChallengeShell({
   scrollRef,
   children,
 }: ChallengeShellProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const tc = useTranslations("challenge");
   const tq = useTranslations("challenge.quit");
   const closeSession = useCloseSession(exitHref);
@@ -297,63 +302,65 @@ export function ChallengeShell({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  status: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  timerGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  pauseButton: {
-    padding: 6,
-    borderRadius: 10,
-  },
-  pauseButtonPressed: {
-    backgroundColor: colors.surface100,
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-  lives: {
-    flexDirection: "row",
-    gap: 2,
-  },
-  heart: {
-    fontSize: 16,
-  },
-  // 不透明にして盤面を隠す。透けると時計を止めたまま問題を考えられる
-  // （web は盤面をぼかす）
-  // 盤面は画面端まで広がる（BoardBleedProvider。手牌の帯は -16 の余白で
-  // 本文の外へ出る）ので、覆いも同じだけ左右へ広げ、角も丸めない。枠の内側
-  // だけを覆うと、はみ出した帯が覆いの両脇に残る
-  pauseOverlay: {
-    ...StyleSheet.absoluteFill,
-    left: -16,
-    right: -16,
-    backgroundColor: colors.card,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // 押しても大きさを変えず、地の色だけを変える（web の hover と同じ）
-  resumeButton: {
-    borderRadius: 9999,
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderWidth: borderWidth.panel,
-    borderColor: colors.panel,
-    padding: 16,
-  },
-  resumeButtonPressed: {
-    backgroundColor: colors.surface100,
-  },
-  footer: {
-    marginTop: 8,
-    gap: 32,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+    },
+    status: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    timerGroup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    pauseButton: {
+      padding: 6,
+      borderRadius: 10,
+    },
+    pauseButtonPressed: {
+      backgroundColor: colors.surface100,
+    },
+    disabled: {
+      opacity: 0.4,
+    },
+    lives: {
+      flexDirection: "row",
+      gap: 2,
+    },
+    heart: {
+      fontSize: 16,
+    },
+    // 不透明にして盤面を隠す。透けると時計を止めたまま問題を考えられる
+    // （web は盤面をぼかす）
+    // 盤面は画面端まで広がる（BoardBleedProvider。手牌の帯は -16 の余白で
+    // 本文の外へ出る）ので、覆いも同じだけ左右へ広げ、角も丸めない。枠の内側
+    // だけを覆うと、はみ出した帯が覆いの両脇に残る
+    pauseOverlay: {
+      ...StyleSheet.absoluteFill,
+      left: -16,
+      right: -16,
+      backgroundColor: colors.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // 押しても大きさを変えず、地の色だけを変える（web の hover と同じ）
+    resumeButton: {
+      borderRadius: 9999,
+      backgroundColor: withAlpha(colors.card, 0.9),
+      borderWidth: borderWidth.panel,
+      borderColor: colors.panel,
+      padding: 16,
+    },
+    resumeButtonPressed: {
+      backgroundColor: colors.surface100,
+    },
+    footer: {
+      marginTop: 8,
+      gap: 32,
+    },
+  }),
+);

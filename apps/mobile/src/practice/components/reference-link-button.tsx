@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 盤面に添える参照の小さなリンク（web の `ReferenceLinkButton`）
@@ -20,6 +20,7 @@ export function ReferenceLinkButton({
   readonly onPress: () => void;
   readonly expanded?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -38,19 +39,21 @@ export function ReferenceLinkButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.action,
-  },
-  pressed: {
-    color: colors.actionActive,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    button: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.action,
+    },
+    pressed: {
+      color: colors.actionActive,
+    },
+  }),
+);

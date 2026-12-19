@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { panelFrame } from "../../lib/panel-styles";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { themed } from "../../lib/use-theme";
 
 /**
  * トレーニングの答え合わせの資料をまとめる面（web の `AnswerReviewPanel`）
  * 答え合わせ資料の面
  *
  * トレーニング・模試で止まっている間、盤面の末尾に出す「面子分解」の行と
- * 「内訳を確認」「点数表を確認」の入口を 1 枚の白い面（`panelFrame`）に入れ、枠の線で「ここまでが
+ * 「内訳を確認」「点数表を確認」の入口を 1 枚の白い面（`panelFrameStyle`）に入れ、枠の線で「ここまでが
  * 読む資料」の境目を見せる（web と同じ）。web は直下に全幅の「次の問題へ」が
  * 続き、行を狙って下に落ちた指をボタンが受けないよう枠で隔てる。アプリの
  * 「次の問題へ」は画面の下端の帯にある（`TrainingShell`）。
@@ -24,13 +25,16 @@ export function AnswerReviewPanel({
 }: {
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return <View style={styles.panel}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
-  panel: {
-    ...panelFrame,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    panel: {
+      ...panelFrameStyle(colors),
+      paddingHorizontal: 12,
+      paddingVertical: 4,
+    },
+  }),
+);

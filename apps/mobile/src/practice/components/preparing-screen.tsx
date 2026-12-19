@@ -6,7 +6,7 @@ import {
 } from "@mahjong-scoring/features/practice-menu-types";
 
 import { Screen } from "../../components/screen";
-import { colors } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
 
 /**
  * 練習を始める前の準備中の画面
@@ -18,6 +18,7 @@ import { colors } from "../../lib/theme";
  * `EndlessBoardPreparingScreen` を使う。
  */
 export function PreparingScreen({ slug }: { readonly slug: PracticeMenuSlug }) {
+  const colors = useColors();
   const t = useTranslations(practiceMenuBySlug(slug).namespace);
   return (
     <Screen title={t("title")} back backIcon="close">

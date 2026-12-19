@@ -14,7 +14,7 @@ import {
 import { buttonForeground } from "../../components/button";
 import { FooterButtonPair } from "../../components/footer-button-pair";
 import { InfinityIcon, PlayIcon } from "../../components/icons/icons";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 
 /**
  * チャレンジ / トレーニングの開始導線
@@ -40,6 +40,8 @@ export function PracticeStartCta({
   /** チャレンジ・トレーニングのどちらかを押したとき（遷移の前に呼ぶ） */
   readonly onStart?: () => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const challenge = useTranslations("challenge");
   const practice = useTranslations("practice");
@@ -56,7 +58,10 @@ export function PracticeStartCta({
         secondary={{
           label: labels.training,
           icon: (
-            <InfinityIcon size={16} color={buttonForeground("secondary")} />
+            <InfinityIcon
+              size={16}
+              color={buttonForeground("secondary", false, colors)}
+            />
           ),
           onPress: () => {
             onStart?.();
@@ -66,7 +71,12 @@ export function PracticeStartCta({
         }}
         primary={{
           label: labels.challenge,
-          icon: <PlayIcon size={16} color={buttonForeground("primary")} />,
+          icon: (
+            <PlayIcon
+              size={16}
+              color={buttonForeground("primary", false, colors)}
+            />
+          ),
           onPress: () => {
             onStart?.();
             router.push(practicePlayHref(slug, variant));
@@ -78,13 +88,15 @@ export function PracticeStartCta({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    gap: 8,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      gap: 8,
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+  }),
+);

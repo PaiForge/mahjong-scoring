@@ -6,8 +6,9 @@ import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-br
 
 import { ChevronDownIcon } from "../../components/icons/icons";
 import { ToggleGroup } from "../../components/toggle-group";
-import { panelFrame } from "../../lib/panel-styles";
-import { colors, radius } from "../../lib/theme";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 
 /** 切り替えの 1 枠（翻数の内訳 / 符の内訳） */
 export interface BreakdownPanelSection {
@@ -70,6 +71,8 @@ export function BreakdownPanel({
   /** Maestro のフローで引く印。入口に付け、切り替えには `<testID>-tab-<種類>` を付ける */
   readonly testID?: string;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { isOpen, chosenKind, toggle, choose } = useBreakdownPanelState();
 
   const selected =
@@ -111,7 +114,7 @@ export function BreakdownPanel({
           )}
           {/* 内訳の表は合計の線を持つので、答え合わせの表の罫線と紛れない
               よう地の色を変えた面に載せる */}
-          <View style={SURFACE_STYLES[surface]}>{selected.content}</View>
+          <View style={styles[surface]}>{selected.content}</View>
           {action !== undefined && <View style={styles.action}>{action}</View>}
         </View>
       )}
@@ -119,48 +122,45 @@ export function BreakdownPanel({
   );
 }
 
-const styles = StyleSheet.create({
-  trigger: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    borderRadius: radius.md,
-  },
-  pressed: {
-    backgroundColor: colors.surface100,
-  },
-  triggerLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface700,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
-  body: {
-    gap: 12,
-    paddingBottom: 4,
-  },
-  tabs: {
-    alignItems: "center",
-  },
-  action: {
-    alignItems: "flex-end",
-  },
-  raised: {
-    ...panelFrame,
-    padding: 12,
-  },
-  sunken: {
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 12,
-  },
-});
-
-const SURFACE_STYLES = {
-  raised: styles.raised,
-  sunken: styles.sunken,
-} as const;
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    trigger: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      borderRadius: radius.md,
+    },
+    pressed: {
+      backgroundColor: colors.surface100,
+    },
+    triggerLabel: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface700,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "180deg" }],
+    },
+    body: {
+      gap: 12,
+      paddingBottom: 4,
+    },
+    tabs: {
+      alignItems: "center",
+    },
+    action: {
+      alignItems: "flex-end",
+    },
+    raised: {
+      ...panelFrameStyle(colors),
+      padding: 12,
+    },
+    sunken: {
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 12,
+    },
+  }),
+);

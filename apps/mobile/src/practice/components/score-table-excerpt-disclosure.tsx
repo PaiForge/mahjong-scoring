@@ -4,7 +4,8 @@ import { useTranslations } from "use-intl";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 
 import { ChevronDownIcon } from "../../components/icons/icons";
-import { colors, radius } from "../../lib/theme";
+import { radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { ScoreTableExcerpt } from "../../score-table/score-table-excerpt";
 import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
 
@@ -33,6 +34,8 @@ export function ScoreTableExcerptDisclosure({
   /** この問題の正解の位置（親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const t = useTranslations("scoreTable");
   const [isOpen, setIsOpen] = useState(false);
   const [isFullOpen, setIsFullOpen] = useState(false);
@@ -70,27 +73,29 @@ export function ScoreTableExcerptDisclosure({
   );
 }
 
-const styles = StyleSheet.create({
-  trigger: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    borderRadius: radius.md,
-  },
-  pressed: {
-    backgroundColor: colors.surface100,
-  },
-  triggerLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface700,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
-  body: {
-    paddingBottom: 4,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    trigger: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      borderRadius: radius.md,
+    },
+    pressed: {
+      backgroundColor: colors.surface100,
+    },
+    triggerLabel: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface700,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "180deg" }],
+    },
+    body: {
+      paddingBottom: 4,
+    },
+  }),
+);

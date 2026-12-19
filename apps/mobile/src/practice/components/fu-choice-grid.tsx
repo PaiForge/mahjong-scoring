@@ -2,7 +2,7 @@ import { StyleSheet, Text } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { Grid } from "../../components/grid";
-import { colors } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import { choiceFeedbackProps } from "../feedback-styles";
 import { ChoiceButton } from "./choice-button";
 
@@ -31,6 +31,8 @@ export function FuChoiceGrid({
   readonly columns: number;
   readonly translationNamespace: string;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const t = useTranslations(translationNamespace);
   return (
     <Grid columns={columns}>
@@ -40,12 +42,15 @@ export function FuChoiceGrid({
           index={i}
           onSelect={onSelect}
           style={styles.choice}
-          {...choiceFeedbackProps({
-            showFeedback,
-            isCountingDown,
-            isSelected: selectedFu === fu,
-            isCorrect: answer === fu,
-          })}
+          {...choiceFeedbackProps(
+            {
+              showFeedback,
+              isCountingDown,
+              isSelected: selectedFu === fu,
+              isCorrect: answer === fu,
+            },
+            colors,
+          )}
         >
           <Text style={styles.label} numberOfLines={1}>
             {t("fuOption", { value: fu })}
@@ -56,13 +61,15 @@ export function FuChoiceGrid({
   );
 }
 
-const styles = StyleSheet.create({
-  choice: {
-    paddingHorizontal: 8,
-  },
-  label: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    choice: {
+      paddingHorizontal: 8,
+    },
+    label: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+  }),
+);

@@ -16,7 +16,8 @@ import {
 
 import { InsetRing } from "../../components/inset-ring";
 import { SectionTitle } from "../../components/section-title";
-import { borderWidth, colors, radius } from "../../lib/theme";
+import { borderWidth, radius } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 
 /** 出題設定の選択の状態（{@link useVariantSelection}） */
 export type VariantSelection =
@@ -78,6 +79,8 @@ export function VariantOptions({
   readonly variant: string;
   readonly onSelect: (variant: string) => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { namespace, variants } = practiceMenuBySlug(slug);
   // 例: yakuHanChallenge.variants（完成形のキーで grep したときにここへ着地させるための例）
   const tVariants = useTranslations(`${namespace}.variants`);
@@ -104,7 +107,7 @@ export function VariantOptions({
             >
               {isSelected && (
                 <InsetRing
-                  color={colors.selected}
+                  color={colors.selectedRing}
                   borderRadius={radius.panel}
                 />
               )}
@@ -121,42 +124,44 @@ export function VariantOptions({
   );
 }
 
-const styles = StyleSheet.create({
-  settings: {
-    gap: 12,
-  },
-  options: {
-    gap: 8,
-  },
-  // 選択肢のタイルはフォーム部品と同じ一段濃い灰の枠。選択中は枠の内側に
-  // 線を足して、塗りだけに頼らない
-  option: {
-    borderWidth: borderWidth.panel,
-    borderColor: colors.surface300,
-    backgroundColor: colors.white,
-    borderRadius: radius.panel,
-    padding: 16,
-    gap: 4,
-  },
-  optionSelected: {
-    borderColor: colors.selected,
-    backgroundColor: colors.selectedSubtle,
-  },
-  optionPressed: {
-    borderColor: colors.surface400,
-    backgroundColor: colors.surface50,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface800,
-  },
-  labelSelected: {
-    color: colors.foreground,
-  },
-  hint: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    settings: {
+      gap: 12,
+    },
+    options: {
+      gap: 8,
+    },
+    // 選択肢のタイルはフォーム部品と同じ一段濃い灰の枠。選択中は枠と枠の内側の
+    // 線を selectedRing にして、塗りだけに頼らない（ダークの淡い塗りは地との差が小さい）
+    option: {
+      borderWidth: borderWidth.panel,
+      borderColor: colors.surface300,
+      backgroundColor: colors.card,
+      borderRadius: radius.panel,
+      padding: 16,
+      gap: 4,
+    },
+    optionSelected: {
+      borderColor: colors.selectedRing,
+      backgroundColor: colors.selectedSubtle,
+    },
+    optionPressed: {
+      borderColor: colors.surface400,
+      backgroundColor: colors.surface50,
+    },
+    label: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface800,
+    },
+    labelSelected: {
+      color: colors.foreground,
+    },
+    hint: {
+      fontSize: 13,
+      lineHeight: 18,
+      color: colors.surface500,
+    },
+  }),
+);
