@@ -8,6 +8,12 @@
 # 道場・練習一覧・レッスン一覧・点数表・マイページ・設定・用語のシートを順に開いて撮る。
 # 色の役割ごとの見え方は color-roles、正誤と待ち牌の選択は design-surfaces を同じ外観で流す。
 # 手元の web（:3200）と dev seed が要る
+#
+# ログイン後のホームは「次にやること」ではなく「レッスンの続き」で待つ。carol は全段級位を持つので
+# 「次にやること」が出ず、代わりに未完了のレッスンがあれば「レッスンの続き」が出る（ホームの
+# `app/(tabs)/(home)/index.tsx`）。dev seed（`apps/web/scripts/dev-seed/users.ts` の
+# `completedLessonsFor`）は持っている級の前提章だけを完了にするので、前提章でないレッスンが未完了で
+# 残る。seed が carol の完了を全章に広げると、この待ちが落ちる
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -23,7 +29,7 @@ appId: help.mahjong.score
       EMAIL: carol@example.local
       PASSWORD: devpass1
 - extendedWaitUntil:
-    visible: "次にやること"
+    visible: "レッスンの続き"
     timeout: 15000
 - takeScreenshot: appearance-home
 - runFlow:
@@ -57,7 +63,7 @@ appId: help.mahjong.score
 - tapOn:
     id: "tab-home"
 - extendedWaitUntil:
-    visible: "次にやること"
+    visible: "レッスンの続き"
     timeout: 5000
 - tapOn:
     id: "home-mypage"
