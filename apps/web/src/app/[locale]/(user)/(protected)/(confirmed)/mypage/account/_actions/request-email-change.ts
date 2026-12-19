@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 
 import { isApplePrivateRelayEmail } from "@mahjong-scoring/features/account/login-methods";
 
@@ -31,7 +32,7 @@ export type RequestEmailChangeError =
   | "relayAddress"
   | "sendFailed";
 
-const newEmailSchema = z.string().trim().pipe(z.email().max(254));
+const newEmailSchema = z.string().trim().pipe(z.email().max(EMAIL_MAX_LENGTH));
 
 /**
  * メールアドレスの変更を始める Server Action

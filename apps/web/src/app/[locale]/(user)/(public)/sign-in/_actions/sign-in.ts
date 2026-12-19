@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
 import { classifyAuthFailure } from "@/lib/auth-service-failure";
@@ -27,7 +28,7 @@ export type SignInResult = ActionResult<SignInError>;
 
 /** 引数の形。長さの天井は認証サーバーへ送る本文を抑えるためだけのもの */
 const credentialsSchema = z.object({
-  email: z.string().max(254),
+  email: z.string().max(EMAIL_MAX_LENGTH),
   password: z.string().max(1000),
 });
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 import type { ActionResult } from "@/lib/action-types";
 import { classifyAuthFailure } from "@/lib/auth-service-failure";
 import { logExternalError } from "@/lib/log-error";
@@ -22,7 +23,7 @@ export type ResendEmailError =
 export type ResendEmailResult = ActionResult<ResendEmailError>;
 
 /** アドレスの形。書式は認証サーバーが見る */
-const emailSchema = z.string().min(1).max(254);
+const emailSchema = z.string().min(1).max(EMAIL_MAX_LENGTH);
 
 /**
  * 確認メール再送 Server Action。
