@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useLiveRegion } from "../../hooks/use-live-region";
 import { borderWidth, radius } from "../../lib/theme";
 import { themed } from "../../lib/use-theme";
 
@@ -35,12 +36,16 @@ export function CorrectFlash({
     return () => clearTimeout(timer);
   }, [signal]);
 
-  if (signal === 0 || signal === expiredSignal) return undefined;
+  const isShowing = signal !== 0 && signal !== expiredSignal;
+  // 続けて正解したときは同じ文でも読み直すよう、出し直しの番号を signal に渡す
+  const liveRegion = useLiveRegion(isShowing ? label : undefined, { signal });
+
+  if (!isShowing) return undefined;
   return (
     <View
       pointerEvents="none"
       style={[styles.wrap, { top: insets.top + 8 }]}
-      accessibilityLiveRegion="polite"
+      {...liveRegion}
     >
       <View style={styles.pill}>
         <Text style={styles.text}>{label}</Text>

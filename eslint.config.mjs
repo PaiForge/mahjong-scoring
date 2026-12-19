@@ -237,6 +237,50 @@ const noDirectStackElement = {
 };
 
 /**
+ * 読み上げの props のうち、片方の OS にしか効かないものを JSX に直書きさせない
+ *
+ * `accessibilityLiveRegion` は Android だけの指定で、iOS の VoiceOver には出た時点の知らせが
+ * 届かない。`accessibilityElementsHidden`（iOS）と `importantForAccessibility`（Android）は
+ * 対で入れないと、もう片方の OS の読み上げに残る。どれも型としては正しく、テストも画面を
+ * 検査しないので、片方だけの直書きは lint でしか止められない。
+ *
+ * 代わりに、両 OS 分をまとめて返すフック・関数（`useLiveRegion`・`hiddenFromAccessibility`）の
+ * 戻り値を展開させる。JSX 属性だけを見るので、props をオブジェクトで返すそれらの側には
+ * 掛からず、除外の指定が要らない。`no-restricted-syntax` にしないのは、同じファイルに掛かる
+ * 別の設定の同じ規則を置き換えてしまうため。
+ *
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noOneSidedAccessibilityProp = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      liveRegion:
+        "accessibilityLiveRegion は Android 専用。useLiveRegion（hooks/use-live-region.ts）の戻り値を展開する",
+      hidden:
+        "{{name}} は片方の OS にしか効かない。hiddenFromAccessibility（lib/accessibility-hidden.ts）を展開する",
+    },
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.type !== "JSXIdentifier") return;
+        const { name } = node.name;
+        if (name === "accessibilityLiveRegion") {
+          context.report({ node, messageId: "liveRegion" });
+        } else if (
+          name === "accessibilityElementsHidden" ||
+          name === "importantForAccessibility"
+        ) {
+          context.report({ node, messageId: "hidden", data: { name } });
+        }
+      },
+    };
+  },
+};
+
+/**
  * 認証サーバーの `auth.signUp` を、登録の本体の外から呼ばせない
  *
  * メールでの登録は web の `registerEmailAccount`（`apps/web/src/lib/users/email-sign-up.ts`）
@@ -372,6 +416,7 @@ const localPlugin = {
     "no-hand-written-locale-prefix": noHandWrittenLocalePrefix,
     "no-japanese-in-jsx": noJapaneseInJsx,
     "no-direct-stack-element": noDirectStackElement,
+    "no-one-sided-accessibility-prop": noOneSidedAccessibilityProp,
     "no-direct-auth-sign-up": noDirectAuthSignUp,
     "no-window-size": noWindowSize,
     "no-layout-class": noLayoutClass,
@@ -414,6 +459,10 @@ export default [
       "**/*.test.tsx",
     ],
     rules: { "local/no-direct-stack-element": "error" },
+  },
+  {
+    files: ["apps/mobile/src/**/*.tsx"],
+    rules: { "local/no-one-sided-accessibility-prop": "error" },
   },
   {
     files: ["apps/mobile/src/**/*.{ts,tsx}"],

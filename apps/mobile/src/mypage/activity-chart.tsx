@@ -21,6 +21,7 @@ import { myRecordPracticeHref } from "@mahjong-scoring/features/routes";
 import { Divider } from "../components/divider";
 import { IconTile, iconTileForegroundColor } from "../components/icon-tile";
 import { ChevronRightIcon, PracticeIcon } from "../components/icons/icons";
+import { useLiveRegion } from "../hooks/use-live-region";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
 import { themed, useColors } from "../lib/use-theme";
@@ -74,15 +75,22 @@ export function ActivityChart({
   );
   const maxExp = Math.max(0, ...days.map((day) => day.exp));
   const expSuffix = t("expSuffix");
+  const caption =
+    selected === undefined
+      ? t("lastDays", { days: days.length })
+      : formatJstDayKeyLong(selected.date, locale);
+  // 常に出ている表示なので、開いただけでは読ませず、日を選んで変わったときだけ読む
+  const liveRegion = useLiveRegion(
+    [caption, `${total} ${expSuffix}`].join("\n"),
+    {
+      announceOnMount: false,
+    },
+  );
 
   return (
     <View style={styles.card} testID="mypage-activity">
-      <View accessibilityLiveRegion="polite">
-        <Text style={styles.caption}>
-          {selected === undefined
-            ? t("lastDays", { days: days.length })
-            : formatJstDayKeyLong(selected.date, locale)}
-        </Text>
+      <View {...liveRegion}>
+        <Text style={styles.caption}>{caption}</Text>
         <Text style={styles.total} testID="mypage-activity-total">
           {total} {expSuffix}
         </Text>
