@@ -146,12 +146,12 @@ function NativeAdCardSkeleton() {
 }
 
 const useStyles = themed((colors) => {
-  const linkCard = linkCardStyle(colors);
+  const base = linkCardStyle(colors);
   return StyleSheet.create({
-    card: linkCard.card,
-    pressed: linkCard.pressed,
-    header: linkCard.header,
-    title: linkCard.title,
+    card: base.card,
+    pressed: base.pressed,
+    header: base.header,
+    title: base.title,
     body: {
       flexDirection: "row",
       alignItems: "flex-start",
@@ -188,7 +188,7 @@ const useStyles = themed((colors) => {
       height: 24,
       borderRadius: radius.md,
     },
-    footer: linkCard.footer,
-    cta: linkCard.footerLabel,
+    footer: base.footer,
+    cta: base.footerLabel,
   });
 });
