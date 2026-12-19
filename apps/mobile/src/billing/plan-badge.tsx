@@ -1,14 +1,35 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { PlanBadge as PlanBadgeKind } from "@mahjong-scoring/features/billing/plan-badge";
 
-import { colors, radius } from "../lib/theme";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
-const TONES: Readonly<
-  Record<PlanBadgeKind, { readonly bg: string; readonly fg: string }>
-> = {
-  pro: { bg: colors.podiumGold, fg: colors.surface900 },
-  vip: { bg: colors.surface900, fg: colors.white },
-};
+/**
+ * バッジの地と文字（外観ごと）
+ *
+ * ダークでは surface* の段が反転する。Pro の文字は surface50（ダークで濃紺）にして
+ * 金の地の上で墨のまま読ませる（web の `dark:text-surface-50`）。VIP の墨の地
+ * （surface900）はダークで明るい灰に反転し白抜きが読めなくなるので、web の VIP と
+ * 同じ紫（`vip`）の地に金（`amber100`）の文字にする。墨の hex に固定しないのは、
+ * ダークのカードの地に埋もれるため。
+ */
+const useTones = themed(
+  (
+    colors,
+    scheme,
+  ): Readonly<
+    Record<PlanBadgeKind, { readonly bg: string; readonly fg: string }>
+  > => ({
+    pro: {
+      bg: colors.podiumGold,
+      fg: scheme === "dark" ? colors.surface50 : colors.surface900,
+    },
+    vip:
+      scheme === "dark"
+        ? { bg: colors.vip, fg: colors.amber100 }
+        : { bg: colors.surface900, fg: colors.white },
+  }),
+);
 
 /**
  * プランのバッジ（Pro / VIP）
@@ -20,7 +41,8 @@ const TONES: Readonly<
  * 見出しの文言（「Pro（付与）」等。期限を運ぶ）は変えずにこのバッジを足す。
  *
  * 色は web のバッジに揃える: Pro は金の地（`podiumGold`）に墨の文字、VIP は
- * 墨の地（`surface900`）に白抜き。形は同じで、色だけで両者を分ける。枠も影も
+ * 墨の地（`surface900`）に白抜き（ダークは紫の地に金の文字。{@link useTones}）。
+ * 形は同じで、色だけで両者を分ける。枠も影も
  * 持たない（押せない印なので、`Chip` と同じく塗りだけで地から浮かせる）。
  *
  * VIP を出してよいのは本人にだけ見える場所（プラン画面・練習の入口の回数無制限の帯。
@@ -36,7 +58,7 @@ export function PlanBadge({
   /** 見える表記（`mobilePlan.status.badge.pro` / `.vip`） */
   readonly label: string;
 }) {
-  const { bg, fg } = TONES[badge];
+  const { bg, fg } = useTones()[badge];
   return (
     <View
       style={[styles.badge, { backgroundColor: bg }]}
