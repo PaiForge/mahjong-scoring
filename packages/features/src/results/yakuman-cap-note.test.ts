@@ -1,24 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "use-intl";
 import { messages } from "@mahjong-scoring/messages/ja";
+
+import { jaTranslatorOf } from "../test/ja-translator";
 
 import {
   buildYakumanCapNote,
   type YakuBreakdownTranslator,
 } from "./yakuman-cap-note";
 
-/** 日本語の辞書の `challenge.yakuBreakdown`（アプリと同じ ICU の解釈で引く） */
-const translateJa = createTranslator({
-  locale: "ja",
-  messages: messages.challenge.yakuBreakdown,
-});
-
-/**
- * 文字列のキーで引く形に包んだもの（use-intl の翻訳関数はキーを辞書の型で絞るため、
- * features の関数の引数の型に直接は入らない）
- */
-const tJa: YakuBreakdownTranslator = (key, values) =>
-  String(Reflect.apply(translateJa, undefined, [key, values]));
+/** 日本語の辞書の `challenge.yakuBreakdown` を引く翻訳関数 */
+const tJa: YakuBreakdownTranslator = jaTranslatorOf(
+  messages.challenge.yakuBreakdown,
+);
 
 describe("buildYakumanCapNote", () => {
   it("役満 1 つ分の支払いに翻が乗った手は「n翻 → 役満（13翻以上は役満）」（日本語の出力は従来どおり）", () => {

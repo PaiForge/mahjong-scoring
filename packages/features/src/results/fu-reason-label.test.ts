@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator } from "use-intl";
 import {
   formatFuReasonJa,
   generateTotalFuQuestion,
@@ -7,23 +6,12 @@ import {
 } from "@mahjong-scoring/core";
 import { messages } from "@mahjong-scoring/messages/ja";
 
+import { jaTranslatorOf } from "../test/ja-translator";
+
 import { fuReasonLabel, type FuReasonTranslator } from "./fu-reason-label";
 
-/** 日本語の辞書の `challenge.fuBreakdown`（アプリと同じ ICU の解釈で引く） */
-const translateJa = createTranslator({
-  locale: "ja",
-  messages: messages.challenge.fuBreakdown,
-});
-
-/**
- * 文字列のキーで引く形に包んだもの
- *
- * use-intl の翻訳関数はキーを辞書の型で絞るため、テンプレートリテラルで組んだ
- * キーを渡す features の関数の引数の型に直接は入らない（アプリは辞書の型を
- * 宣言していないので文字列で渡せる）。ここでは同じ関数を文字列のキーで呼ぶ。
- */
-const tJa: FuReasonTranslator = (key, values) =>
-  String(Reflect.apply(translateJa, undefined, [key, values]));
+/** 日本語の辞書の `challenge.fuBreakdown` を引く翻訳関数 */
+const tJa: FuReasonTranslator = jaTranslatorOf(messages.challenge.fuBreakdown);
 
 /** core が出せる理由の構造をすべて並べたもの */
 const ALL_SPECS: readonly FuReasonSpec[] = [
