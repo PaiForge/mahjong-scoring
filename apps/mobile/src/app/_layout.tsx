@@ -12,6 +12,7 @@ import { usePurchaseSync } from "../billing/use-purchase-sync";
 import { AppErrorFallback } from "../components/app-error-fallback";
 import { ToastHost } from "../components/toast";
 import { WindowOverlay } from "../components/window-overlay";
+import { useAppearancePreferenceSync } from "../lib/appearance";
 import { AppIntlProvider } from "../lib/intl-provider";
 import { useAccountSync } from "../records/use-account-sync";
 import { useStackScreenOptions } from "../lib/stack-options";
@@ -75,8 +76,9 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
  * 上に出すため）。
  *
  * 外観（ライト / ダーク）と OS が描く部品:
- * - 外観は OS の設定に従う（`app.json` の `userInterfaceStyle: "automatic"`）。
- *   変えるとネイティブの再ビルドが要る。Android では `expo-system-ui` が入っていないと
+ * - 外観の既定は OS の設定に従う（`app.json` の `userInterfaceStyle: "automatic"`）。
+ *   変えるとネイティブの再ビルドが要る。設定で選んだライト / ダークは
+ *   `useAppearancePreferenceSync()` が窓ごと上書きする（`lib/appearance.ts`）。Android では `expo-system-ui` が入っていないと
  *   `userInterfaceStyle` が無視される（開発ビルドでもライトに固定される）ので外せない
  * - ステータスバーは `style="auto"`（ライトは墨・ダークは白の文字）
  * - ルートビューの地は `card`（ライトは白・ダークは紺）。`SystemUI.setBackgroundColorAsync`
@@ -89,6 +91,7 @@ const SHEET_OPTIONS: NativeStackNavigationOptions = {
  */
 export default function RootLayout() {
   usePurchaseSync();
+  useAppearancePreferenceSync();
   const colors = useColors();
   const screenOptions = useStackScreenOptions();
   useEffect(() => {
