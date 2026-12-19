@@ -1,4 +1,4 @@
-import { BottomSheet as NativeBottomSheet, RNHostView } from "@expo/ui";
+import { RNHostView } from "@expo/ui";
 import { presentationSizing } from "@expo/ui/swift-ui/modifiers";
 import type { ReactNode } from "react";
 import {
@@ -12,6 +12,7 @@ import {
 
 import { themed, useColors } from "../lib/use-theme";
 import { CloseIcon } from "./icons/icons";
+import { NativeBottomSheet } from "./native-bottom-sheet";
 
 /**
  * 高い方のシートの高さ（画面の割合）
@@ -98,6 +99,13 @@ interface BottomSheetProps {
  * 中身のスクロールが先頭に戻ってからの引き下げ・閉じるときの動き・幕・
  * 取っ手は、どれも各 OS のものがそのまま出る。iOS の見た目を Android に
  * 寄せるのではなく、それぞれの OS で指が覚えている振る舞いに合わせる。
+ *
+ * Android は半開きを飛ばす（`native-bottom-sheet.android.tsx` で
+ * `ModalBottomSheet` を直接使い、`skipPartiallyExpanded` を常に立てる）。
+ * Material 3 の `ModalBottomSheet` は `skipPartiallyExpanded` が false だと、
+ * 画面の半分より高い中身を半分の高さで開く。`@expo/ui` 58 の共通の部品は
+ * `snapPoints` を省くとそうなり、中身なりのシートが途中で切れて出る。
+ * iOS・web は共通の部品のまま（`native-bottom-sheet.tsx`）。
  *
  * 以前は RN の `Modal` に `PanResponder` と `Animated` で引き下げを自作して
  * いたが、次の 2 点で標準のシートと食い違った:
