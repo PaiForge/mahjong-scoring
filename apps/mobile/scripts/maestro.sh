@@ -3,6 +3,7 @@
 #
 #   scripts/maestro.sh <flow> [-e KEY=VALUE ...]   # .maestro/<flow>.yaml
 #   MAESTRO_LOCALE=en scripts/maestro.sh english-smoke
+#   MAESTRO_APPEARANCE=dark scripts/maestro.sh appearance
 #
 # シミュレーターは SIMULATOR_NAME で引く（省略時の選び方は _simulator.sh）。出力は
 # MAESTRO_OUTPUT_DIR（既定 $TMPDIR/maestro-mahjong-scoring）の <flow>/ に入れ、
@@ -19,6 +20,12 @@
 # launchApp の arguments で -AppleLanguages を渡す方式は採らない。Maestro が iOS でそれを
 # アプリの起動引数として渡す確証が無く、システムの確認の画面（リンクを開く確認・パスワードの
 # 保存）の言語も端末の設定に従うため。
+#
+# 端末の外観は MAESTRO_APPEARANCE（light / dark。既定 light）に合わせてから流す。アプリの
+# 外観は OS に従うだけ（アプリ内に設定を置かない）なので、ダークの画面は端末をダークにして
+# 確かめる。既存のフローを外観だけ変えて流せ、既定がライトなので外観を指定しない使い方は
+# 変わらない（前の回にダークで流した端末もライトに戻す）。`simctl ui appearance` は起動中の
+# 端末にすぐ効くので、言語と違って再起動は要らない。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,6 +38,14 @@ fi
 
 source scripts/_simulator.sh
 LOCALE="${MAESTRO_LOCALE:-ja}"
+APPEARANCE="${MAESTRO_APPEARANCE:-light}"
+case "$APPEARANCE" in
+  light | dark) ;;
+  *)
+    echo "maestro: MAESTRO_APPEARANCE は light か dark（渡された値: ${APPEARANCE}）" >&2
+    exit 1
+    ;;
+esac
 WANT=$(simulator_language_values "$LOCALE") || exit 1
 read -r WANT_LANGUAGE WANT_LOCALE <<<"$WANT"
 
@@ -47,7 +62,8 @@ if [ "$(simulator_language "$UDID")" != "$WANT_LANGUAGE" ] ||
   echo "maestro: 端末の言語を ${LOCALE}（${WANT_LANGUAGE} / ${WANT_LOCALE}）に替えて再起動する"
   set_simulator_language "$UDID" "$LOCALE"
 fi
-echo "maestro: $(simulator_name "$UDID")（${UDID}）・言語 ${LOCALE}"
+xcrun simctl ui "$UDID" appearance "$APPEARANCE"
+echo "maestro: $(simulator_name "$UDID")（${UDID}）・言語 ${LOCALE}・外観 ${APPEARANCE}"
 
 BASE="${MAESTRO_OUTPUT_DIR:-${TMPDIR:-/tmp}/maestro-mahjong-scoring}"
 OUT="$(cd "$(dirname "$BASE")" && pwd)/$(basename "$BASE")/$FLOW"

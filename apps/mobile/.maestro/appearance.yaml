@@ -1,0 +1,91 @@
+# 外観（ライト / ダーク）を見て回る。外観は OS に従うだけなので、端末の外観を
+# `MAESTRO_APPEARANCE`（`scripts/maestro.sh`。既定 light）で替えて同じフローを流し、
+# 2 回分の PNG を並べて見る:
+#
+#   MAESTRO_APPEARANCE=dark pnpm --filter @mahjong-scoring/mobile maestro appearance
+#
+# ログイン中（carol。初段で、帯色の黒がダークのカードに埋もれないかも見られる）で、ホーム・
+# 道場・練習一覧・レッスン一覧・点数表・マイページ・設定・用語のシートを順に開いて撮る。
+# 色の役割ごとの見え方は color-roles、正誤と待ち牌の選択は design-surfaces を同じ外観で流す。
+# 手元の web（:3200）と dev seed が要る
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: carol@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- takeScreenshot: appearance-home
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://dojo"
+- waitForAnimationToEnd
+- takeScreenshot: appearance-dojo
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- waitForAnimationToEnd
+- takeScreenshot: appearance-practice-list
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://lessons"
+- waitForAnimationToEnd
+- takeScreenshot: appearance-lessons
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://score-table"
+- extendedWaitUntil:
+    visible: "点数早見表"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: appearance-score-table
+# マイページはホームのヘッダーから開く
+- tapOn:
+    id: "tab-home"
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 5000
+- tapOn:
+    id: "home-mypage"
+- extendedWaitUntil:
+    visible: "@seed_carol"
+    timeout: 15000
+- takeScreenshot: appearance-mypage
+# 設定はマイページの「設定」の行から開く
+- scrollUntilVisible:
+    element:
+      id: "mypage-menu-settings"
+    direction: DOWN
+- tapOn:
+    id: "mypage-menu-settings"
+- extendedWaitUntil:
+    visible: "麻雀ルール"
+    timeout: 10000
+- takeScreenshot: appearance-preferences
+# 用語のシート（OS のシート。地と線はアプリ、取っ手と幕は OS が描く）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://reference/glossary"
+- scrollUntilVisible:
+    element: "暗刻, アンコー.*"
+    direction: DOWN
+- tapOn: "暗刻, アンコー.*"
+- extendedWaitUntil:
+    visible: "読み: アンコー"
+    timeout: 5000
+- takeScreenshot: appearance-glossary-sheet
