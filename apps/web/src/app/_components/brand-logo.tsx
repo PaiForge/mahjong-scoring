@@ -22,6 +22,13 @@ import { useTranslations } from "next-intl";
  * 小口）だけで輪郭が読めるため。線画に差し替えると同じ理由で潰れる。
  *
  * 装飾なので読み上げ対象外（`alt=""`）。文字側がサイト名を読み上げる。
+ *
+ * ダークでは画像を `brightness(.85)` で落とす。そのままだと牌の白い面が紺の地
+ * （`bg-card` #131c2e）で文字より明るく、視線がマークに取られる。0.85 で面の
+ * 重さが灰色の文字（`surface-500`）と並ぶ。0.8 を下回ると若葉の黄が濁る。
+ * ダーク用の別画像は持たない — 一律に落としても若葉の二色が保てるので、
+ * 画像を 2 枚にしてファビコン等との同期を増やすほどの差が無い。iOS のダーク用
+ * アイコン（`apps/mobile/assets/icon-dark.png`）も同じ値で作っている。
  */
 
 interface BrandLogoProps {
@@ -97,7 +104,7 @@ export function BrandLogo({ size }: BrandLogoProps) {
         // 2026-10 に本番の Chrome で確認済みで、Googlebot 等は踏まないので放置する。
         // preload を外せば消えるが、得られるのはこの 404 が消えることだけ。
         loading="eager"
-        className={`ml-1 h-[1.6em] w-[1.6em] ${MARK_HIDDEN_CLASS}`}
+        className={`ml-1 h-[1.6em] w-[1.6em] dark:brightness-[.85] ${MARK_HIDDEN_CLASS}`}
       />
     </span>
   );
