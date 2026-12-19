@@ -4,7 +4,7 @@ import { isGlossaryTermSlug } from "@mahjong-scoring/features/glossary/registry"
 import { parseTermMarkup } from "@mahjong-scoring/features/glossary/term-markup";
 
 import { useTermLinksEnabled } from "../../hooks/use-display-settings-store";
-import { linkStyles } from "../../lib/link-styles";
+import { useLinkStyles } from "../../lib/link-styles";
 import { useOpenTerm } from "../../reference/term-sheet";
 
 /**
@@ -12,7 +12,7 @@ import { useOpenTerm } from "../../reference/term-sheet";
  * 用語入り本文
  *
  * 辞書の本文の `[[slug|表示語]]` を、押すと用語のシートを開く語にする
- * （本文中の語なので下線を引く — `linkStyles.inline`）。親の `<Text>` の中に
+ * （本文中の語なので下線を引く — `useLinkStyles().inline`）。親の `<Text>` の中に
  * 置くこと。
  *
  * 辞書に無い slug と、設定で用語リンクを切っている読者には表示語だけを
@@ -22,6 +22,7 @@ import { useOpenTerm } from "../../reference/term-sheet";
 export function TermText({ children }: { readonly children: string }) {
   const enabled = useTermLinksEnabled();
   const openTerm = useOpenTerm();
+  const linkStyle = useLinkStyles();
   return (
     <>
       {parseTermMarkup(children).map((token, index) => {
@@ -41,7 +42,7 @@ export function TermText({ children }: { readonly children: string }) {
             key={index}
             onPress={() => openTerm(slug)}
             accessibilityRole="link"
-            style={linkStyles.inline}
+            style={linkStyle.inline}
           >
             {token.label}
           </Text>

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /** 式の 1 片。文字列はそのまま、`sup` は直前の片の右肩に小さく載せる */
 export type FormulaPart = string | { readonly sup: string };
@@ -18,6 +18,7 @@ export function Formula({
 }: {
   readonly lines: readonly (readonly FormulaPart[])[];
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.block}>
       {lines.map((parts, lineIndex) => (
@@ -39,27 +40,29 @@ export function Formula({
   );
 }
 
-const styles = StyleSheet.create({
-  block: {
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 8,
-  },
-  line: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "flex-end",
-    justifyContent: "center",
-  },
-  text: {
-    fontSize: 17,
-    lineHeight: 26,
-    color: colors.surface900,
-  },
-  sup: {
-    fontSize: 11,
-    lineHeight: 26,
-    marginBottom: 9,
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    block: {
+      alignItems: "center",
+      gap: 6,
+      paddingVertical: 8,
+    },
+    line: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "flex-end",
+      justifyContent: "center",
+    },
+    text: {
+      fontSize: 17,
+      lineHeight: 26,
+      color: colors.surface900,
+    },
+    sup: {
+      fontSize: 11,
+      lineHeight: 26,
+      marginBottom: 9,
+      color: colors.surface900,
+    },
+  }),
+);

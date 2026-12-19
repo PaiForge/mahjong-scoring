@@ -16,7 +16,7 @@ import { LinkRowList } from "../components/link-row";
 import { Screen, type ScreenHandle } from "../components/screen";
 import { TextLink } from "../components/text-link";
 import { useLessonDone } from "../records/use-account-progress";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { ChapterCompleteButton } from "./components/chapter-complete-button";
 import { ChapterPublishedDate } from "./components/chapter-published-date";
 import { ChapterRelatedLinks } from "./components/chapter-related-links";
@@ -34,6 +34,7 @@ import { useGoToTab } from "../hooks/use-go-to-tab";
  * レッスンが見つからない（未知の slug・モバイル未移植の章）
  */
 function LessonNotFound() {
+  const styles = useStyles();
   const tn = useTranslations("notFound");
   const t = useTranslations("learnCurriculum");
   const goToTab = useGoToTab();
@@ -83,6 +84,7 @@ function LessonScreenContent({
   readonly slug: CurriculumChapterSlug;
   readonly guide: ReactNode;
 }) {
+  const styles = useStyles();
   const t = useTranslations(chapterNamespace(slug));
   const scrollRef = useRef<ScreenHandle>(null);
   const scrollTop = useCallback(() => {
@@ -132,13 +134,15 @@ function LessonScreenContent({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    gap: 40,
-  },
-  notFound: {
-    fontSize: 14,
-    color: colors.surface500,
-    textAlign: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      gap: 40,
+    },
+    notFound: {
+      fontSize: 14,
+      color: colors.surface500,
+      textAlign: "center",
+    },
+  }),
+);

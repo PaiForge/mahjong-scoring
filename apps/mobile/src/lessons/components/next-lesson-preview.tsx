@@ -12,7 +12,7 @@ import { isQuizLessonSlug } from "@mahjong-scoring/features/lessons/registry";
 import { chapterHref } from "@mahjong-scoring/features/routes";
 
 import { TextLink } from "../../components/text-link";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { isLessonPorted } from "../ported-lessons";
 import { FollowUpPanel } from "./follow-up-panel";
 
@@ -44,6 +44,7 @@ export function NextLessonPreview({
 }: {
   readonly slug: CurriculumChapterSlug;
 }) {
+  const styles = useStyles();
   const t = useTranslations("lessons.nextLesson");
   const tCurriculum = useTranslations("learnCurriculum");
   const tAll = useTranslations();
@@ -86,15 +87,17 @@ export function nextChapterSlug(
     : undefined;
 }
 
-const styles = StyleSheet.create({
-  lessonTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  excerpt: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    lessonTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    excerpt: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+  }),
+);

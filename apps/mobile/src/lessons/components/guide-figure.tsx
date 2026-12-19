@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 教本の図とキャプション（web の `GuideFigure`）
@@ -20,6 +20,7 @@ export function GuideFigure({
   /** 図の本体（練習の画面のプレビュー・表など） */
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.root}>
       {children}
@@ -28,13 +29,15 @@ export function GuideFigure({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    gap: 8,
-  },
-  caption: {
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    root: {
+      gap: 8,
+    },
+    caption: {
+      fontSize: 13,
+      lineHeight: 20,
+      color: colors.surface500,
+    },
+  }),
+);

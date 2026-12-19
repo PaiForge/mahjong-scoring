@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 import { TermText } from "./term-text";
 
 /** 本文の行間（web の `leading-relaxed` を 14px の本文に当てた値） */
@@ -30,6 +30,7 @@ function renderBody(children: ReactNode): ReactNode {
  * 解く。`t.rich` の結果（章へのリンク・改行を含む）はそのまま描く。
  */
 export function GuideParagraph({ children }: { readonly children: ReactNode }) {
+  const styles = useStyles();
   return <Text style={styles.paragraph}>{renderBody(children)}</Text>;
 }
 
@@ -40,6 +41,7 @@ export function GuideParagraph({ children }: { readonly children: ReactNode }) {
  * 本文より一段トーンを落とした補足。「※」のような行頭記号は辞書側が持つ。
  */
 export function GuideNote({ children }: { readonly children: ReactNode }) {
+  const styles = useStyles();
   return <Text style={styles.note}>{renderBody(children)}</Text>;
 }
 
@@ -54,6 +56,7 @@ export function GuideOrderedList({
 }: {
   readonly items: readonly string[];
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.list}>
       {items.map((item, index) => (
@@ -83,6 +86,7 @@ export function GuideBulletList({
 }: {
   readonly items: readonly (string | GuideBulletItem)[];
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.list}>
       {items.map((item, index) =>
@@ -110,6 +114,7 @@ function BulletRow({
   readonly marker: string;
   readonly text: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.listItem}>
       <Text style={styles.listMarker}>{marker}</Text>
@@ -131,6 +136,7 @@ export function GuideSubsectionTitle({
   readonly number?: number;
   readonly children: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.subsection}>
       {number !== undefined && (
@@ -151,72 +157,75 @@ export function GuideSubsectionTitle({
  * 表題
  */
 export function TableCaption({ children }: { readonly children: string }) {
+  const styles = useStyles();
   return <Text style={styles.caption}>{children}</Text>;
 }
 
-const styles = StyleSheet.create({
-  paragraph: {
-    fontSize: 15,
-    lineHeight: RELAXED_LINE_HEIGHT,
-    color: colors.surface700,
-  },
-  note: {
-    fontSize: 15,
-    lineHeight: RELAXED_LINE_HEIGHT,
-    color: colors.surface500,
-  },
-  list: {
-    gap: 4,
-  },
-  listItem: {
-    flexDirection: "row",
-    gap: 8,
-    paddingLeft: 8,
-  },
-  nestedList: {
-    paddingLeft: 24,
-  },
-  listMarker: {
-    minWidth: 16,
-    fontSize: 15,
-    lineHeight: RELAXED_LINE_HEIGHT,
-    color: colors.surface700,
-  },
-  listText: {
-    flex: 1,
-    fontSize: 15,
-    lineHeight: RELAXED_LINE_HEIGHT,
-    color: colors.surface700,
-  },
-  subsection: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-  },
-  badge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.brandSubtle,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badgeText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.brandSubtleForeground,
-  },
-  subsectionText: {
-    flex: 1,
-    paddingTop: 2,
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  caption: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 0.6,
-    color: colors.surface400,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    paragraph: {
+      fontSize: 15,
+      lineHeight: RELAXED_LINE_HEIGHT,
+      color: colors.surface700,
+    },
+    note: {
+      fontSize: 15,
+      lineHeight: RELAXED_LINE_HEIGHT,
+      color: colors.surface500,
+    },
+    list: {
+      gap: 4,
+    },
+    listItem: {
+      flexDirection: "row",
+      gap: 8,
+      paddingLeft: 8,
+    },
+    nestedList: {
+      paddingLeft: 24,
+    },
+    listMarker: {
+      minWidth: 16,
+      fontSize: 15,
+      lineHeight: RELAXED_LINE_HEIGHT,
+      color: colors.surface700,
+    },
+    listText: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: RELAXED_LINE_HEIGHT,
+      color: colors.surface700,
+    },
+    subsection: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 12,
+    },
+    badge: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.brandSubtle,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    badgeText: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.brandSubtleForeground,
+    },
+    subsectionText: {
+      flex: 1,
+      paddingTop: 2,
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    caption: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.6,
+      color: colors.surface400,
+    },
+  }),
+);

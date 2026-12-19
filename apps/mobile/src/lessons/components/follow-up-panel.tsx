@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { panelFrame } from "../../lib/panel-styles";
-import { colors } from "../../lib/theme";
+import { panelFrameStyle } from "../../lib/panel-styles";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 完了画面の続きを入れる枠（「次のレッスン」「昇級試験まで」）
@@ -22,6 +22,7 @@ export function FollowUpPanel({
   readonly testID?: string;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.frame} testID={testID}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -32,21 +33,23 @@ export function FollowUpPanel({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: panelFrame,
-  title: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.panel,
-    backgroundColor: colors.surface50,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-  body: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    gap: 12,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    title: {
+      borderBottomWidth: 1,
+      borderBottomColor: colors.panel,
+      backgroundColor: colors.surface50,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+    body: {
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      gap: 12,
+    },
+  }),
+);

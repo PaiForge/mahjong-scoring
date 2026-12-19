@@ -2,7 +2,8 @@ import { Fragment } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { InsetRing } from "../../components/inset-ring";
-import { borderWidth, colors } from "../../lib/theme";
+import { borderWidth } from "../../lib/theme";
+import { themed, useColors } from "../../lib/use-theme";
 import type { LessonQuizStepsProps } from "@mahjong-scoring/features/lessons/quiz-steps-props";
 
 const CIRCLE_SIZE = 32;
@@ -27,6 +28,8 @@ export function LessonQuizSteps({
   total,
   label,
 }: LessonQuizStepsProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const steps = Array.from({ length: total }, (_, i) => i);
   return (
     <View
@@ -82,47 +85,49 @@ export function LessonQuizSteps({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  line: {
-    flex: 1,
-    height: borderWidth.panel,
-    backgroundColor: colors.surface300,
-  },
-  lineReached: {
-    backgroundColor: colors.success,
-  },
-  circle: {
-    width: CIRCLE_SIZE,
-    height: CIRCLE_SIZE,
-    borderRadius: CIRCLE_SIZE / 2,
-    borderWidth: borderWidth.panel,
-    borderColor: colors.surface300,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  circleDone: {
-    borderColor: colors.success,
-    backgroundColor: colors.success,
-  },
-  circleCurrent: {
-    borderColor: colors.success,
-    backgroundColor: colors.brandSubtle,
-  },
-  number: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    color: colors.surface400,
-  },
-  numberDone: {
-    color: colors.white,
-  },
-  numberCurrent: {
-    color: colors.successStrong,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    line: {
+      flex: 1,
+      height: borderWidth.panel,
+      backgroundColor: colors.surface300,
+    },
+    lineReached: {
+      backgroundColor: colors.success,
+    },
+    circle: {
+      width: CIRCLE_SIZE,
+      height: CIRCLE_SIZE,
+      borderRadius: CIRCLE_SIZE / 2,
+      borderWidth: borderWidth.panel,
+      borderColor: colors.surface300,
+      backgroundColor: colors.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    circleDone: {
+      borderColor: colors.success,
+      backgroundColor: colors.success,
+    },
+    circleCurrent: {
+      borderColor: colors.success,
+      backgroundColor: colors.brandSubtle,
+    },
+    number: {
+      fontSize: 14,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
+      color: colors.surface400,
+    },
+    numberDone: {
+      color: colors.successForeground,
+    },
+    numberCurrent: {
+      color: colors.successStrong,
+    },
+  }),
+);

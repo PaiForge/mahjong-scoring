@@ -23,8 +23,9 @@ import { buildTsumoSplitRows } from "@mahjong-scoring/features/curriculum/tsumo-
 import { HAN_COLS } from "@mahjong-scoring/features/score-table/han-cols";
 
 import { DataTable } from "../../components/data-table";
-import { colors, radius } from "../../lib/theme";
-import { tableHighlight } from "../../lib/table-highlight";
+import { radius } from "../../lib/theme";
+import { useColors } from "../../lib/use-theme";
+import { useTableHighlight } from "../../lib/table-highlight";
 import {
   DerivationArrow,
   DerivationFigure,
@@ -135,6 +136,8 @@ export function FuPairScoreTable({
   readonly winType: WinType;
   readonly caption: string;
 }) {
+  const colors = useColors();
+  const highlight = useTableHighlight();
   const t = useTranslations("learnCurriculum.scoreTable");
   const rows = buildFuPairRows(pair, role, winType);
 
@@ -153,7 +156,7 @@ export function FuPairScoreTable({
     ...cells.map((cell) => (
       <View
         key={cell.han}
-        style={[styles.pairCell, cell.linked && styles.linked]}
+        style={[styles.pairCell, cell.linked && highlight.cell]}
       >
         {renderValue(cell)}
       </View>
@@ -196,6 +199,7 @@ export function OyaRonScoreTable({
   readonly caption: string;
   readonly rows: readonly OyaRonRow[];
 }) {
+  const highlight = useTableHighlight();
   const t = useTranslations("learnCurriculum.scoreTable");
 
   const renderCell = (cell: OyaRonCell): ReactNode => {
@@ -236,7 +240,7 @@ export function OyaRonScoreTable({
               key={cell.han}
               style={[
                 styles.pairCell,
-                cell.kind === "score" && cell.deviates && styles.linked,
+                cell.kind === "score" && cell.deviates && highlight.cell,
               ]}
             >
               {renderCell(cell)}
@@ -287,6 +291,7 @@ export function RonHalvingTable({
   readonly fu: Fu;
   readonly caption: string;
 }) {
+  const colors = useColors();
   const t = useTranslations("learnCurriculum.scoreTable");
   return (
     <View style={styles.block}>
@@ -335,6 +340,7 @@ export function TsumoSplitTable({
   readonly fu: Fu;
   readonly caption: string;
 }) {
+  const colors = useColors();
   const t = useTranslations("learnCurriculum.scoreTable");
   return (
     <View style={styles.block}>
@@ -373,6 +379,7 @@ export function TsumoCarryoverDiagram({
   readonly fu: Fu;
   readonly han: number;
 }) {
+  const colors = useColors();
   const t = useTranslations("tsumoPayments.learn");
   const ko = calculateKoScore(han, fu).tsumo;
   const oya = calculateOyaScore(han, fu).tsumo;
@@ -405,9 +412,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: radius.sm,
     paddingVertical: 2,
-  },
-  linked: {
-    backgroundColor: tableHighlight.cell.backgroundColor,
   },
   note: {
     alignItems: "center",

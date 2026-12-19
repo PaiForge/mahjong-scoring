@@ -16,7 +16,7 @@ import {
 } from "@mahjong-scoring/features/glossary/views";
 
 import { InfoModal } from "../components/info-modal";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import { MentsuSet, TileSet } from "../lessons/components/tile-row";
 
 /** slug の用語を開く。未知の slug なら何もしない */
@@ -107,6 +107,7 @@ export function TermSheetProvider({
 }: {
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   const t = useTranslations("glossary");
   const [activeSlug, setActiveSlug] = useState<string | undefined>(undefined);
   const active =
@@ -156,21 +157,23 @@ export function TermSheetProvider({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    gap: 12,
-  },
-  reading: {
-    fontSize: 13,
-    color: colors.surface400,
-  },
-  definition: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  caption: {
-    fontSize: 13,
-    color: colors.surface500,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      gap: 12,
+    },
+    reading: {
+      fontSize: 13,
+      color: colors.surface400,
+    },
+    definition: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    caption: {
+      fontSize: 13,
+      color: colors.surface500,
+    },
+  }),
+);

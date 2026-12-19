@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useContentWidth } from "../layout";
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** 枠の線の太さ。端末の縁の絵なので、面の枠（1px）より太い */
 const BEZEL = 3;
@@ -44,6 +44,7 @@ export function DeviceFrame({
   readonly width: number;
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
   const screenWidth = useContentWidth();
   const innerWidth = width - 2 * BEZEL;
   const scale =
@@ -76,45 +77,47 @@ export function DeviceFrame({
   );
 }
 
-const styles = StyleSheet.create({
-  clip: {
-    flex: 1,
-    overflow: "hidden",
-  },
-  frame: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    // 下辺と下の角を置き場所の外へ出す
-    bottom: -(CORNER + BEZEL),
-    borderWidth: BEZEL,
-    borderColor: colors.surface800,
-    borderRadius: CORNER,
-    backgroundColor: colors.background,
-    overflow: "hidden",
-  },
-  screen: {
-    transformOrigin: "top left",
-  },
-  header: {
-    // 端末の角の丸みの内側に見出しを収める分だけ上を空ける
-    paddingTop: 28,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.panel,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: colors.foreground,
-  },
-  body: {
-    // 実際の画面の本文の余白（`Screen` の左右 16・上 20）
-    paddingHorizontal: 16,
-    paddingTop: 20,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    clip: {
+      flex: 1,
+      overflow: "hidden",
+    },
+    frame: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      // 下辺と下の角を置き場所の外へ出す
+      bottom: -(CORNER + BEZEL),
+      borderWidth: BEZEL,
+      borderColor: colors.surface800,
+      borderRadius: CORNER,
+      backgroundColor: colors.background,
+      overflow: "hidden",
+    },
+    screen: {
+      transformOrigin: "top left",
+    },
+    header: {
+      // 端末の角の丸みの内側に見出しを収める分だけ上を空ける
+      paddingTop: 28,
+      paddingBottom: 12,
+      paddingHorizontal: 16,
+      alignItems: "center",
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.panel,
+    },
+    title: {
+      fontSize: 17,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    body: {
+      // 実際の画面の本文の余白（`Screen` の左右 16・上 20）
+      paddingHorizontal: 16,
+      paddingTop: 20,
+    },
+  }),
+);

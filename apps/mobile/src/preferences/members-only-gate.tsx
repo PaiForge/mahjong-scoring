@@ -6,8 +6,8 @@ import { useTranslations } from "use-intl";
 import { useAuth } from "../auth/use-auth";
 import { Button } from "../components/button";
 import { TextLink } from "../components/text-link";
-import { panelFrame } from "../lib/panel-styles";
-import { colors } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { themed, useColors } from "../lib/use-theme";
 
 /**
  * 設定の会員限定ゲート（web の `MembersOnlyGate`）
@@ -32,6 +32,8 @@ export function MembersOnlyGate({
 }: {
   readonly children: ReactNode;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { status } = useAuth();
   if (status === "loading") {
     return (
@@ -45,10 +47,11 @@ export function MembersOnlyGate({
 }
 
 function MembersGateCard() {
+  const styles = useStyles();
   const t = useTranslations("settings.membersGate");
   const router = useRouter();
   return (
-    <View style={[panelFrame, styles.card]} testID="preferences-members-gate">
+    <View style={[styles.frame, styles.card]} testID="preferences-members-gate">
       <View style={styles.texts}>
         <Text style={styles.title}>{t("title")}</Text>
         <Text style={styles.description}>{t("description")}</Text>
@@ -70,33 +73,36 @@ function MembersGateCard() {
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    paddingVertical: 48,
-    alignItems: "center",
-  },
-  card: {
-    gap: 16,
-    padding: 16,
-    backgroundColor: colors.brandSubtle,
-  },
-  texts: {
-    gap: 4,
-  },
-  title: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: "600",
-    color: colors.surface900,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
-  actions: {
-    gap: 16,
-    alignItems: "center",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    loading: {
+      paddingVertical: 48,
+      alignItems: "center",
+    },
+    card: {
+      gap: 16,
+      padding: 16,
+      backgroundColor: colors.brandSubtle,
+    },
+    texts: {
+      gap: 4,
+    },
+    title: {
+      fontSize: 16,
+      lineHeight: 24,
+      fontWeight: "600",
+      color: colors.surface900,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
+    actions: {
+      gap: 16,
+      alignItems: "center",
+    },
+  }),
+);
