@@ -22,8 +22,9 @@ import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
 import { TermText } from "../lessons/components/term-text";
 import { TermSheetProvider } from "../reference/term-sheet";
-import { panelFrame } from "../lib/panel-styles";
-import { colors, radius } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
 
 /**
  * 注意書きの置き方
@@ -79,6 +80,8 @@ function TehaiPatternNotes({
   readonly placement?: TehaiPatternNotesPlacement;
 }) {
   const [openedFor, setOpenedFor] = useState<object>();
+  const styles = useStyles();
+  const colors = useColors();
   if (notes.length === 0) return undefined;
   const isOpen = openedFor === question;
   // 形が 1 つなら入口の行が名前を言っているので、面の中では繰り返さない。
@@ -154,7 +157,11 @@ function TehaiPatternNotes({
       </View>
     );
   }
-  return placement === "framed" ? <View style={panelFrame}>{body}</View> : body;
+  return placement === "framed" ? (
+    <View style={styles.frame}>{body}</View>
+  ) : (
+    body
+  );
 }
 
 /**
@@ -227,82 +234,85 @@ export function TenpaiTehaiPatternNotes({
   );
 }
 
-const styles = StyleSheet.create({
-  // 左右の余白は答え合わせの表の枠の内側と同じ。入口の文字の頭を、枠の中の
-  // 「内訳を確認」と揃える
-  root: {
-    paddingHorizontal: 16,
-  },
-  panel: {
-    gap: 12,
-    borderRadius: radius.panel,
-    backgroundColor: colors.surface50,
-    padding: 12,
-    marginBottom: 4,
-  },
-  // 枠の中では、開いた面の下に一覧の行と同じだけの余白を取る
-  panelInFrame: {
-    marginBottom: 16,
-  },
-  trigger: {
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    borderRadius: radius.md,
-    paddingVertical: 4,
-  },
-  pressed: {
-    backgroundColor: colors.surface100,
-  },
-  triggerText: {
-    flex: 1,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 8,
-    rowGap: 4,
-  },
-  triggerLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.surface700,
-  },
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
-  note: {
-    gap: 4,
-  },
-  name: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  summary: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-  row: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 8,
-    rowGap: 4,
-    paddingTop: 4,
-  },
-  tiles: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-  },
-  agariLabel: {
-    fontSize: 15,
-    color: colors.surface500,
-  },
-  rowLabel: {
-    fontSize: 15,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: panelFrameStyle(colors),
+    // 左右の余白は答え合わせの表の枠の内側と同じ。入口の文字の頭を、枠の中の
+    // 「内訳を確認」と揃える
+    root: {
+      paddingHorizontal: 16,
+    },
+    panel: {
+      gap: 12,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface50,
+      padding: 12,
+      marginBottom: 4,
+    },
+    // 枠の中では、開いた面の下に一覧の行と同じだけの余白を取る
+    panelInFrame: {
+      marginBottom: 16,
+    },
+    trigger: {
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+      borderRadius: radius.md,
+      paddingVertical: 4,
+    },
+    pressed: {
+      backgroundColor: colors.surface100,
+    },
+    triggerText: {
+      flex: 1,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: 8,
+      rowGap: 4,
+    },
+    triggerLabel: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: colors.surface700,
+    },
+    chevronOpen: {
+      transform: [{ rotate: "180deg" }],
+    },
+    note: {
+      gap: 4,
+    },
+    name: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    summary: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+    row: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: 8,
+      rowGap: 4,
+      paddingTop: 4,
+    },
+    tiles: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+    },
+    agariLabel: {
+      fontSize: 15,
+      color: colors.surface500,
+    },
+    rowLabel: {
+      fontSize: 15,
+      color: colors.surface700,
+    },
+  }),
+);

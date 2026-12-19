@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 
-import { Button } from "../../../components/button";
+import { Button, buttonForeground } from "../../../components/button";
 import { PlayIcon } from "../../../components/icons/icons";
 import { InfoModal } from "../../../components/info-modal";
 import {
@@ -16,7 +16,7 @@ import { useTrainingSettingsStore } from "../../../hooks/use-training-settings-s
 import { hasPracticeTools } from "@mahjong-scoring/features/billing/plans";
 import { toggleInArray } from "@mahjong-scoring/features/practice/toggle-in-array";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
-import { colors } from "../../../lib/theme";
+import { useColors } from "../../../lib/use-theme";
 import { useAuth } from "../../../auth/use-auth";
 import { IAP_AVAILABLE } from "../../../billing/iap-availability";
 import { usePlan } from "../../../billing/use-plan";
@@ -171,6 +171,7 @@ export function ScoreSetupStartButton({
   onStart,
 }: ScoreSetupStartButtonProps) {
   const t = useTranslations("agariScore");
+  const colors = useColors();
   const router = useRouter();
   const isDisabled = useSettingsStore(
     (s) =>
@@ -189,7 +190,7 @@ export function ScoreSetupStartButton({
       icon={
         <PlayIcon
           size={16}
-          color={isDisabled ? colors.surface400 : colors.white}
+          color={buttonForeground("primary", isDisabled, colors)}
         />
       }
       testID="score-setup-start"

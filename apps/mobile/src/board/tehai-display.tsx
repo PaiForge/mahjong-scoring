@@ -17,7 +17,8 @@ import { SCREEN_CONTENT_PADDING_TOP } from "../components/screen";
 import { TextLink } from "../components/text-link";
 import { useDoraDisplayMode } from "../hooks/use-display-settings-store";
 import { useContentColumnMargin } from "../layout";
-import { borderWidth, colors, radius } from "../lib/theme";
+import { borderWidth, radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 import {
   useBoardBleed,
   useBoardFlushTop,
@@ -60,6 +61,7 @@ function DoraGroup({
   readonly onHelp?: () => void;
   readonly helpLabel?: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.doraGroup}>
       <Text style={styles.doraLabel}>{label}</Text>
@@ -79,7 +81,7 @@ function DoraGroup({
  * 出題盤面の手牌表示
  * 手牌表示
  *
- * web の `TehaiDisplay` の移植。濃い緑の盤面に、上段で手牌の外から来る条件
+ * web の `TehaiDisplay` の移植。麻雀卓の色（`table`。ライトは濃い緑、ダークは紺）の盤面に、上段で手牌の外から来る条件
  * （場・自風・親子・リーチ・ドラ）を 1 行で並べ、下段に手牌を置く。
  * 状況行も折り返さず、手牌と同じ倍率まで縮めて幅に収める。ドラの「?」で
  * ドラの見方（表示牌かドラそのものか）を説明し、設定へ送る。
@@ -92,6 +94,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
   context,
   fullBleed: fullBleedProp,
 }: TehaiDisplayProps) {
+  const styles = useStyles();
   const bleed = useBoardBleed();
   const fullBleed = fullBleedProp ?? bleed;
   // 先頭の盤面はヘッダーの直下に付ける（{@link useBoardFlushTop}）
@@ -205,54 +208,57 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
   );
 });
 
-const styles = StyleSheet.create({
-  frame: {
-    backgroundColor: colors.primary800,
-    borderColor: colors.primary900,
-    paddingVertical: 12,
-  },
-  inset: {
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.xl,
-    paddingHorizontal: 12,
-  },
-  fullBleed: {
-    marginHorizontal: -16,
-    borderTopWidth: borderWidth.panel,
-    borderBottomWidth: borderWidth.panel,
-    paddingHorizontal: 8,
-  },
-  // 上の線はヘッダーの区切り線と重なって 2 本に見えるので引かない
-  flushTop: {
-    marginTop: -SCREEN_CONTENT_PADDING_TOP,
-    borderTopWidth: 0,
-  },
-  infoRow: {
-    marginBottom: 12,
-  },
-  infoContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  infoText: {
-    fontSize: 14,
-    color: colors.white,
-  },
-  oya: {
-    color: "#fde047",
-  },
-  doraGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  doraLabel: {
-    fontSize: 12,
-    color: "rgba(255,255,255,0.7)",
-  },
-  doraTiles: {
-    flexDirection: "row",
-    gap: 2,
-  },
-});
+// 卓は役割の table / tableEdge（ダークは紺）。卓の上の文字（白・親の黄）は外観で替えない
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    frame: {
+      backgroundColor: colors.table,
+      borderColor: colors.tableEdge,
+      paddingVertical: 12,
+    },
+    inset: {
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.xl,
+      paddingHorizontal: 12,
+    },
+    fullBleed: {
+      marginHorizontal: -16,
+      borderTopWidth: borderWidth.panel,
+      borderBottomWidth: borderWidth.panel,
+      paddingHorizontal: 8,
+    },
+    // 上の線はヘッダーの区切り線と重なって 2 本に見えるので引かない
+    flushTop: {
+      marginTop: -SCREEN_CONTENT_PADDING_TOP,
+      borderTopWidth: 0,
+    },
+    infoRow: {
+      marginBottom: 12,
+    },
+    infoContent: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+    },
+    infoText: {
+      fontSize: 14,
+      color: colors.white,
+    },
+    oya: {
+      color: "#fde047",
+    },
+    doraGroup: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    doraLabel: {
+      fontSize: 12,
+      color: "rgba(255,255,255,0.7)",
+    },
+    doraTiles: {
+      flexDirection: "row",
+      gap: 2,
+    },
+  }),
+);

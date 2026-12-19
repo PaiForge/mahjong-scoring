@@ -25,7 +25,8 @@ import {
 
 import { InsetRing } from "../../../components/inset-ring";
 import { PressableSurface } from "../../../components/pressable-surface";
-import { borderWidth, colors, radius } from "../../../lib/theme";
+import { borderWidth, radius, withAlpha } from "../../../lib/theme";
+import { themed, useColors } from "../../../lib/use-theme";
 import { LocaleHai } from "../../../components/locale-hai";
 
 /** マス 1 つの高さ（px）。回答の文字が 3 行まで収まる高さ */
@@ -40,47 +41,55 @@ const AMBER_400 = "#fbbf24";
 const AMBER_300 = "#fcd34d";
 
 /**
- * マスの枠と背景（web の `CELL_CLASSES`）
+ * マスの枠・背景・押している間の塗り・文字の色（web の `CELL_CLASSES`）
  *
  * 回答済みが墨（決めた面。答え合わせ前なので正解の緑にしない）、回答中が琥珀（今触っている面。枠の内側に
  * `InsetRing` を足して 2px で囲む）。同じ列の未回答は琥珀の破線で「回答中に
  * 加われる」ことを示し、他の列の未回答は灰の破線。
+ *
+ * 回答済みの枠は選択中の線の色（selectedRing。ダークの selected は地との差が小さい）。
+ * 琥珀の淡い面はダークで amber-950（加われるマスは 40%。web の `dark:bg-amber-950` /
+ * `dark:bg-amber-950/40`）にし、文字は反転した surface で読ませる。琥珀の線はどちらの
+ * 外観でも同じ。押している間の塗りは web に無い（hover）ので、ダークは同じ色相で
+ * 一段明るい段（amber-900）にする。
  */
-const CELL_STYLES: Readonly<Record<WaitCellState, ViewStyle>> = {
-  answered: {
-    borderColor: colors.selected,
-    backgroundColor: colors.selectedSubtle,
-  },
-  answering: {
-    borderColor: colors.amber500,
-    backgroundColor: colors.amber50,
-  },
-  joinable: {
-    borderColor: AMBER_400,
-    borderStyle: "dashed",
-    backgroundColor: "rgba(255,251,235,0.4)",
-  },
-  unanswered: {
-    borderColor: colors.surface300,
-    borderStyle: "dashed",
-    backgroundColor: colors.surface50,
-  },
-};
-
-/** 押している間の塗り（web の hover。状態の色相のまま一段濃くする） */
-const CELL_PRESSED_STYLES: Readonly<Record<WaitCellState, ViewStyle>> = {
-  answered: { backgroundColor: colors.surface200 },
-  answering: { backgroundColor: colors.amber100 },
-  joinable: { backgroundColor: colors.amber50 },
-  unanswered: { backgroundColor: colors.surface100 },
-};
-
-const CELL_TEXT_COLORS: Readonly<Record<WaitCellState, string>> = {
-  answered: colors.surface900,
-  answering: colors.surface900,
-  joinable: colors.surface700,
-  unanswered: colors.surface400,
-};
+const useCellStyles = themed((colors, scheme) => {
+  const dark = scheme === "dark";
+  const face: Readonly<Record<WaitCellState, ViewStyle>> = {
+    answered: {
+      borderColor: colors.selectedRing,
+      backgroundColor: colors.selectedSubtle,
+    },
+    answering: {
+      borderColor: colors.amber500,
+      backgroundColor: dark ? colors.amber950 : colors.amber50,
+    },
+    joinable: {
+      borderColor: AMBER_400,
+      borderStyle: "dashed",
+      backgroundColor: withAlpha(dark ? colors.amber950 : colors.amber50, 0.4),
+    },
+    unanswered: {
+      borderColor: colors.surface300,
+      borderStyle: "dashed",
+      backgroundColor: colors.surface50,
+    },
+  };
+  /** 押している間の塗り（web の hover。状態の色相のまま一段濃くする） */
+  const pressed: Readonly<Record<WaitCellState, ViewStyle>> = {
+    answered: { backgroundColor: colors.surface200 },
+    answering: { backgroundColor: dark ? colors.amber900 : colors.amber100 },
+    joinable: { backgroundColor: dark ? colors.amber950 : colors.amber50 },
+    unanswered: { backgroundColor: colors.surface100 },
+  };
+  const text: Readonly<Record<WaitCellState, string>> = {
+    answered: colors.surface900,
+    answering: colors.surface900,
+    joinable: colors.surface700,
+    unanswered: colors.surface400,
+  };
+  return { face, pressed, text };
+});
 
 /** n 行ぶんの高さ（行の間隔を含む） */
 function spanHeight(rows: number): number {
@@ -117,6 +126,9 @@ export function WaitCellGrid({
   onToggleCell,
 }: WaitCellGridProps) {
   const t = useTranslations("tenpaiScore.cells");
+  const styles = useStyles();
+  const cellStyles = useCellStyles();
+  const colors = useColors();
   // 選択中のマスは同じ列に限られる（ストアが保証する）ので先頭で列が決まる
   const selectedIsTsumo = selectedCells[0]?.isTsumo;
 
@@ -143,14 +155,14 @@ export function WaitCellGrid({
       onPress={onPress}
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      style={[styles.cell, CELL_STYLES[state], { height }]}
-      pressedStyle={CELL_PRESSED_STYLES[state]}
+      style={[styles.cell, cellStyles.face[state], { height }]}
+      pressedStyle={cellStyles.pressed[state]}
     >
       {state === "answering" && (
         <InsetRing color={colors.amber500} borderRadius={radius.lg} />
       )}
       <Text
-        style={[styles.cellText, { color: CELL_TEXT_COLORS[state] }]}
+        style={[styles.cellText, { color: cellStyles.text[state] }]}
         numberOfLines={3}
         adjustsFontSizeToFit
       >
@@ -178,7 +190,12 @@ export function WaitCellGrid({
     // 背後だけ塗る）
     return (
       <View
-        style={[styles.cell, styles.group, CELL_STYLES.answering, { height }]}
+        style={[
+          styles.cell,
+          styles.group,
+          cellStyles.face.answering,
+          { height },
+        ]}
         accessibilityLabel={label}
       >
         {run.cells.map((member, i) => (
@@ -258,82 +275,84 @@ export function WaitCellGrid({
   );
 }
 
-const styles = StyleSheet.create({
-  grid: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  waitColumn: {
-    width: WAIT_COLUMN_WIDTH,
-  },
-  column: {
-    flex: 1,
-    minWidth: 0,
-  },
-  header: {
-    marginBottom: 8,
-    textAlign: "center",
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-  cells: {
-    gap: ROW_GAP,
-  },
-  waitCell: {
-    height: ROW_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // 高さは呼び出し側が行数から決めて渡す（列を行の高さで揃える）
-  cell: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: borderWidth.panel,
-    borderRadius: radius.lg,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-  },
-  cellText: {
-    textAlign: "center",
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: "700",
-  },
-  group: {
-    overflow: "hidden",
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    alignItems: "stretch",
-  },
-  groupRow: {
-    flex: 1,
-    alignSelf: "stretch",
-  },
-  groupRowPressed: {
-    backgroundColor: colors.amber100,
-  },
-  groupRowDivider: {
-    borderTopWidth: borderWidth.panel,
-    borderStyle: "dashed",
-    borderTopColor: AMBER_300,
-  },
-  groupLabelWrap: {
-    ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
-  },
-  groupLabel: {
-    overflow: "hidden",
-    borderRadius: radius.md,
-    backgroundColor: colors.amber50,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    textAlign: "center",
-    fontSize: 13,
-    lineHeight: 17,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-});
+const useStyles = themed((colors, scheme) =>
+  StyleSheet.create({
+    grid: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    waitColumn: {
+      width: WAIT_COLUMN_WIDTH,
+    },
+    column: {
+      flex: 1,
+      minWidth: 0,
+    },
+    header: {
+      marginBottom: 8,
+      textAlign: "center",
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+    cells: {
+      gap: ROW_GAP,
+    },
+    waitCell: {
+      height: ROW_HEIGHT,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // 高さは呼び出し側が行数から決めて渡す（列を行の高さで揃える）
+    cell: {
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: borderWidth.panel,
+      borderRadius: radius.lg,
+      paddingHorizontal: 6,
+      paddingVertical: 4,
+    },
+    cellText: {
+      textAlign: "center",
+      fontSize: 13,
+      lineHeight: 17,
+      fontWeight: "700",
+    },
+    group: {
+      overflow: "hidden",
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+      alignItems: "stretch",
+    },
+    groupRow: {
+      flex: 1,
+      alignSelf: "stretch",
+    },
+    groupRowPressed: {
+      backgroundColor: scheme === "dark" ? colors.amber900 : colors.amber100,
+    },
+    groupRowDivider: {
+      borderTopWidth: borderWidth.panel,
+      borderStyle: "dashed",
+      borderTopColor: AMBER_300,
+    },
+    groupLabelWrap: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 6,
+    },
+    groupLabel: {
+      overflow: "hidden",
+      borderRadius: radius.md,
+      backgroundColor: scheme === "dark" ? colors.amber950 : colors.amber50,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      textAlign: "center",
+      fontSize: 13,
+      lineHeight: 17,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+  }),
+);

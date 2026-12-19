@@ -12,7 +12,7 @@ import {
   SettingToggleGroup,
   SettingToggleRow,
 } from "../../../components/setting-toggle-row";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 import { SettingCard } from "./setting-card";
 
 /** 「回答する項目」のトグルが読み書きする設定（設定ストアの値と setter） */
@@ -140,6 +140,7 @@ export function TargetYakuCard({
   readonly targetYaku: readonly string[];
   readonly onChange: (names: string[]) => void;
 }) {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   const tPicker = useTranslations("common.yakuPicker");
   const yakuLabelOf = useYakuLabel();
@@ -178,12 +179,14 @@ export function TargetYakuCard({
   );
 }
 
-const styles = StyleSheet.create({
-  note: {
-    fontSize: 12,
-    color: colors.surface500,
-  },
-  clearRow: {
-    alignItems: "flex-end",
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    note: {
+      fontSize: 12,
+      color: colors.surface500,
+    },
+    clearRow: {
+      alignItems: "flex-end",
+    },
+  }),
+);

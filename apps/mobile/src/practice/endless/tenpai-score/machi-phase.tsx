@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import type { HaiKindId, MachiSelectionJudgement } from "@mahjong-scoring/core";
 
 import { useFooterAction } from "../../../components/footer-action";
-import { colors } from "../../../lib/theme";
+import { useColors } from "../../../lib/use-theme";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { MachiPicker } from "./machi-picker";
 
@@ -32,6 +32,7 @@ export function MachiPhase({
   readonly onProceed: () => void;
 }) {
   const t = useTranslations("tenpaiScore");
+  const colors = useColors();
   const handleSubmit = () => {
     scrollToTop();
     onSubmit();

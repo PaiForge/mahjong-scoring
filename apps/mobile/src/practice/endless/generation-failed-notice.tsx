@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 
 import { Button } from "../../components/button";
 import { Screen } from "../../components/screen";
-import { colors } from "../../lib/theme";
+import { themed } from "../../lib/use-theme";
 
 /**
  * 出題条件に合う手牌を作れなかったときの案内（web の `GenerationFailedNotice`）
@@ -23,6 +23,7 @@ export function GenerationFailedNotice({
   readonly related?: boolean;
 }) {
   const t = useTranslations(translationNamespace);
+  const styles = useStyles();
   const tr = useTranslations("tehaiPatterns");
   return (
     <Screen title={t("title")} back backIcon="close" onBack={onBackToSetup}>
@@ -38,16 +39,18 @@ export function GenerationFailedNotice({
   );
 }
 
-const styles = StyleSheet.create({
-  body: {
-    alignItems: "center",
-    gap: 24,
-    paddingVertical: 32,
-  },
-  text: {
-    textAlign: "center",
-    fontSize: 14,
-    lineHeight: 24,
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    body: {
+      alignItems: "center",
+      gap: 24,
+      paddingVertical: 32,
+    },
+    text: {
+      textAlign: "center",
+      fontSize: 14,
+      lineHeight: 24,
+      color: colors.surface700,
+    },
+  }),
+);

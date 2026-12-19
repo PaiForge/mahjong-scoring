@@ -8,7 +8,7 @@ import {
 import type { UseScorePracticeAnswerFormResult } from "@mahjong-scoring/features/practice/score/use-score-practice-answer-form";
 
 import { SelectField } from "../../../components/select-field";
-import { colors } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 /**
  * 回答フォームの翻数と符の欄（web の `HanFuFields`）
@@ -31,6 +31,7 @@ export function HanFuFields({
   readonly allowDoubleYakuman: boolean;
   readonly disabled: boolean;
 }) {
+  const styles = useStyles();
   const t = useTranslations("agariScore");
   const { han, fu, setHan, setFu, isFuRequired } = form;
   const hanOptions = useMemo(
@@ -73,11 +74,13 @@ export function HanFuFields({
   );
 }
 
-const styles = StyleSheet.create({
-  label: {
-    marginBottom: 8,
-    fontSize: 14,
-    fontWeight: "700",
-    color: colors.surface700,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    label: {
+      marginBottom: 8,
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.surface700,
+    },
+  }),
+);
