@@ -9,8 +9,9 @@ import {
   SkeletonGroup,
   SkeletonText,
 } from "../components/skeleton";
-import { colors, radius } from "../lib/theme";
-import { linkCard } from "../lib/link-card-styles";
+import { radius } from "../lib/theme";
+import { themed, useColors } from "../lib/use-theme";
+import { linkCardStyle } from "../lib/link-card-styles";
 import { nativeAdAccessibilityLabel, openNativeAd } from "./open-native-ad";
 import { isNativeAdPlaceholder } from "./use-native-ads";
 import {
@@ -45,6 +46,8 @@ function NativeAdCardContent({
 }: {
   readonly creative: NativeAdView;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const t = useTranslations("nativeAd");
 
   return (
@@ -89,6 +92,7 @@ function NativeAdCardContent({
 
 /** 手牌を持たない広告の左の見た目。画像があれば画像、無ければ絵文字 */
 function CreativeVisual({ creative }: { readonly creative: NativeAdView }) {
+  const styles = useStyles();
   if (creative.imageUrl !== undefined) {
     return (
       <Image
@@ -114,12 +118,13 @@ function CreativeVisual({ creative }: { readonly creative: NativeAdView }) {
 /**
  * 広告カードの読み込み中の形
  *
- * 本物と同じ骨格（`linkCard` の枠・余白・間隔）に、題名の帯と「PR」の
+ * 本物と同じ骨格（`linkCardStyle` の枠・余白・間隔）に、題名の帯と「PR」の
  * チップ（24pt）・80pt の見た目（帯も画像も 80pt）と説明 2 行（15pt / 24pt）・
  * 行き先の文言（14pt）を置く。説明が 3 行までなら見た目の 80pt が高さを
  * 決めるので、本物の広告と同じ高さになる。
  */
 function NativeAdCardSkeleton() {
+  const styles = useStyles();
   return (
     <SkeletonGroup style={styles.card} testID="native-ad-loading">
       <View style={styles.header}>
@@ -140,47 +145,50 @@ function NativeAdCardSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: linkCard.card,
-  pressed: linkCard.pressed,
-  header: linkCard.header,
-  title: linkCard.title,
-  body: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 16,
-  },
-  bodyText: {
-    flex: 1,
-  },
-  description: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.surface600,
-  },
-  visual: {
-    width: 80,
-    height: 80,
-  },
-  iconBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface50,
-  },
-  icon: {
-    fontSize: 36,
-  },
-  // 帯の行の間に文字の行間ぶんの隙間を見せる
-  skeletonLines: {
-    gap: 4,
-  },
-  // 「PR」の Chip と同じ高さ・角丸
-  skeletonChip: {
-    width: 32,
-    height: 24,
-    borderRadius: radius.md,
-  },
-  footer: linkCard.footer,
-  cta: linkCard.footerLabel,
+const useStyles = themed((colors) => {
+  const linkCard = linkCardStyle(colors);
+  return StyleSheet.create({
+    card: linkCard.card,
+    pressed: linkCard.pressed,
+    header: linkCard.header,
+    title: linkCard.title,
+    body: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 16,
+    },
+    bodyText: {
+      flex: 1,
+    },
+    description: {
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface600,
+    },
+    visual: {
+      width: 80,
+      height: 80,
+    },
+    iconBox: {
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface50,
+    },
+    icon: {
+      fontSize: 36,
+    },
+    // 帯の行の間に文字の行間ぶんの隙間を見せる
+    skeletonLines: {
+      gap: 4,
+    },
+    // 「PR」の Chip と同じ高さ・角丸
+    skeletonChip: {
+      width: 32,
+      height: 24,
+      borderRadius: radius.md,
+    },
+    footer: linkCard.footer,
+    cta: linkCard.footerLabel,
+  });
 });
