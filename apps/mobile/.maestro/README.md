@@ -25,7 +25,9 @@ MAESTRO_LOCALE=en pnpm --filter @mahjong-scoring/mobile maestro english-smoke
 
 ## 端末の外観（`MAESTRO_APPEARANCE`）
 
-アプリの外観（ライト / ダーク）は OS に従うだけで、アプリ内に設定は無い。`scripts/maestro.sh` は
+アプリの外観（ライト / ダーク）は既定で OS に従う（設定の「外観」が「システムに合わせる」のとき）。
+設定でライト / ダークを選ぶと OS より優先されるので、外観を替えたフローは最後に「システムに
+合わせる」へ戻す（戻さないと次の回で `MAESTRO_APPEARANCE` が効かない）。`scripts/maestro.sh` は
 流す前にシミュレーターの外観を `MAESTRO_APPEARANCE`（`light` / `dark`。既定 `light`）に合わせる
 （`xcrun simctl ui <UDID> appearance <値>`。起動中の端末にすぐ効くので、言語と違って再起動しない）。
 

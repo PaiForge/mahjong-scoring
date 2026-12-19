@@ -42,10 +42,9 @@ OS の部品かネイティブの定石に置き換える。web から写すの�
 
 ### 外観（ライト / ダーク）
 
-- 外観は OS に従うだけで、アプリ内に設定を置かない。Apple の HIG が "Avoid offering an app-specific
-  appearance setting." と明記している（設定が 2 か所になり、OS の切り替えに応じないと壊れて見える）。
-  言語も OS に任せており（`lib/app-locale.ts`）、アプリの設定はログイン中だけでゲストが選べない。
-  足すなら `Appearance.setColorScheme()` で、`useTheme()` は変えずに済む（`lib/use-theme.ts` の TSDoc）
+- 外観は設定の「表示」で「システムに合わせる / ライト / ダーク」から選べる（web と同じ 3 択。既定は
+  システム）。選んだ値は `Appearance.setColorScheme()` で窓ごと上書きするので、OS の部品も
+  `useTheme()` も追従する（`lib/appearance.ts`）。設定はログイン中だけ開けるので、ゲストは OS に従う
 - 色は `useTheme()` / `useColors()` / `themed()`（`lib/use-theme.ts`）で今の外観のパレットから引き、
   描画用の補助関数は `colors` を引数で受ける。静的な値（`PALETTES` / `THEMES`）を画面から import しない。
   共有の体裁も関数か hook（`panelFrameStyle(colors)`・`useLinkStyles()`・`beltStyle(slug, theme)` 等）で引く
@@ -134,7 +133,7 @@ JSON にはコメントを書けないので、理由はここに置く。
   （ProductInteraction。web の `lib/mobile-api/app-usage.ts`。用途は Analytics）で、どれもアカウントに
   紐づき、トラッキングしない。サーバーに送るものを足したら両方を直す。API の利用理由（UserDefaults 等）は
   書かない — `pod install` が依存のマニフェストから集めて足す（prebuild 直後のファイルでは空に見える）
-- 外観は OS に従う（`userInterfaceStyle: "automatic"`）。Android の開発ビルドでは `expo-system-ui` が
+- 外観の既定は OS に従う（`userInterfaceStyle: "automatic"`。設定で選んだ外観は JS から上書きする）。Android の開発ビルドでは `expo-system-ui` が
   無いとこの値が無視されるので、依存から外さない。`userInterfaceStyle` を変えたらネイティブの再ビルドが
   要る（JS の更新では効かない）
 - スプラッシュ（`expo-splash-screen`）はダークで紺 `#0b1220` の地に同じ画像（`dark`）。緑のスプラッシュの

@@ -23,16 +23,16 @@ import {
  *   更新を第三者のネイティブ実装に縛る。色を props で渡す箇所は結局 hook が要る
  * - 外観が変わったら JS を読み直す — 解答中の状態を失う
  *
- * 外観は OS の設定に従うだけで、アプリ内に外観の設定を置かない。Apple の HIG が
- * "Avoid offering an app-specific appearance setting." と明記している（設定が 2 か所に
- * なり、OS の切り替えに応じないと壊れて見える）。言語も OS に任せている
- * （`lib/app-locale.ts`）。アプリの設定はログイン中だけ使える場所にあり、ゲストが
- * 選べない。Android は In-app の 3 択を推奨するが既定は System default なので、
- * OS に従うだけでも既定の振る舞いは同じ。
+ * 外観は既定で OS の設定に従い、設定で「ライト / ダーク」を選ぶと
+ * `Appearance.setColorScheme()` で窓ごと上書きする（`lib/appearance.ts`）。上書き中も
+ * `useColorScheme()` がその値を返すので、{@link useTheme} 以下は設定の有無を知らない。
  *
- * アプリ内の設定を足すときは `Appearance.setColorScheme()` を呼ぶ。ネイティブの
- * 部品ごと外観が上書きされ、`useColorScheme()` もその値を返すので、
- * {@link useTheme} 以下は変えずに済む。
+ * @design アプリ内に外観の設定を置く
+ * Apple の HIG は "Avoid offering an app-specific appearance setting." とするが、
+ * web が同じ 3 択を持っており、OS とは別にこのアプリだけ明るさを変えたい人がいるので
+ * 置く。HIG の懸念（OS の切り替えに応じないと壊れて見える）は、既定を
+ * 「システムに合わせる」にして、選んだ人だけが上書きすることで避ける。Android は
+ * In-app の 3 択（既定 System default）を推奨しており、それと同じ形になる。
  *
  * OS がダークのときだけダーク。`light`・`unspecified`・`null`（取れない）はライト。
  */

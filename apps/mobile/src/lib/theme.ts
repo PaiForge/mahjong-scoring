@@ -26,7 +26,7 @@
  * Node（vitest）でも読めるよう react-native を import しない。
  */
 
-/** 外観。OS の設定（`useColorScheme()`）に従う */
+/** 外観。`useColorScheme()` の値（OS の設定か、設定で選んだ上書き）に従う */
 export type ColorScheme = "light" | "dark";
 
 const LIGHT = {
