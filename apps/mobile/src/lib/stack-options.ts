@@ -1,6 +1,6 @@
 import type { NativeStackNavigationOptions } from "expo-router/native-stack";
 
-import type { Palette } from "./theme";
+import type { ColorScheme, Palette } from "./theme";
 import { themed } from "./use-theme";
 
 /**
@@ -37,10 +37,12 @@ export function headerTabTitleStyle(colors: Palette) {
 
 function createStackScreenOptions(
   colors: Palette,
+  scheme: ColorScheme,
 ): NativeStackNavigationOptions {
   return {
     title: "",
     contentStyle: { backgroundColor: colors.card },
+    headerUserInterfaceStyle: scheme,
     headerTintColor: colors.foreground,
     headerTitleStyle: headerTitleStyle(colors),
     headerBackButtonDisplayMode: "minimal",
@@ -57,6 +59,12 @@ function createStackScreenOptions(
  *
  * - 地の色は `card`（ライトは白・ダークは紺）。画面の切り替えの間に OS の既定の
  *   地が見えない
+ * - iOS のヘッダーの外観（`headerUserInterfaceStyle`）は今の外観を渡す。渡さないと
+ *   ネイティブスタックは React Navigation のテーマの `dark` から決め、アプリは
+ *   テーマを渡していない（既定の `DefaultTheme` は `dark: false`）ので、ヘッダー
+ *   （`UINavigationBar`）の `overrideUserInterfaceStyle` が常にライトになる。
+ *   OS がダークでも、ヘッダーのボタンのガラスが明るく描かれ、OS の戻るの記号が
+ *   暗くなる（ステータスバー・タブバーはダークに追従するので、ヘッダーだけ浮く）
  * - ヘッダーの文字と OS の戻る（`<`）は墨（`colors.foreground`）。アクセントの
  *   緑は押して始める面の記号なので、ヘッダーの操作には使わない
  * - 戻るは記号だけ（`minimal`）。前の画面の見出しを横に出すと、日本語の長い
