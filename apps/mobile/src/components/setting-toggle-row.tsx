@@ -11,6 +11,7 @@ import { panelFrameStyle } from "../lib/panel-styles";
 import { themed, useColors } from "../lib/use-theme";
 import { Chip } from "./chip";
 import { ChevronRightIcon, LockClosedIcon } from "./icons/icons";
+import { ToggleGroup, type ToggleOption } from "./toggle-group";
 
 /**
  * 設定項目を並べるカード（web の `SettingsCard`）
@@ -217,6 +218,68 @@ export function SettingToggleRow({
   );
 }
 
+interface SettingChoiceRowProps<T extends string> {
+  readonly title: string;
+  /** 補足説明。辞書の改行はつないでスマホの幅で折り返す（{@link joinDescriptionLines}） */
+  readonly description?: string;
+  readonly options: readonly ToggleOption<T>[];
+  readonly selected: T;
+  readonly onSelect: (value: T) => void;
+  /** Maestro のフローで引く印。選択肢ごとに `<testID>-<値>` が付く（`ToggleGroup`） */
+  readonly testID?: string;
+  /**
+   * 設定画面の項目（web の要素の id）。`/preferences?item=` で指されたら
+   * その行まで送り、淡緑の地で示す（`PreferenceAnchorProvider`）
+   */
+  readonly anchor?: PreferenceAnchor;
+}
+
+/**
+ * 2〜3 択の設定の行（web の外観の行 `AppearanceRow`）
+ * 設定選択行
+ *
+ * 2 値のスイッチでは表せない設定（「システムに合わせる / ライト / ダーク」）を、
+ * 見出し・説明の下に `ToggleGroup` を置いて選ばせる。選択肢の文言はスマホの幅で
+ * 見出しの右に並ばないので、スイッチの位置ではなく下の段に置く。行そのものは
+ * 押せる面ではない（押すのは選択肢）。
+ */
+export function SettingChoiceRow<T extends string>({
+  title,
+  description,
+  options,
+  selected,
+  onSelect,
+  testID,
+  anchor,
+}: SettingChoiceRowProps<T>) {
+  const styles = useStyles();
+  const anchorTarget = usePreferenceAnchor(anchor);
+  const locale = useAppLocale();
+  return (
+    <View
+      ref={anchorTarget?.ref}
+      onLayout={anchorTarget?.onLayout}
+      style={[styles.choiceRow, anchorTarget !== undefined && styles.targeted]}
+    >
+      <Text style={styles.title}>{title}</Text>
+      {description !== undefined && (
+        <Text style={styles.description}>
+          {joinDescriptionLines(description, locale)}
+        </Text>
+      )}
+      <View style={styles.choices}>
+        <ToggleGroup
+          groups={[options]}
+          selected={selected}
+          onSelect={onSelect}
+          accessibilityLabel={title}
+          testID={testID}
+        />
+      </View>
+    </View>
+  );
+}
+
 interface SettingLinkRowProps {
   readonly onPress: () => void;
   readonly title: string;
@@ -347,6 +410,15 @@ const useStyles = themed((colors) =>
       justifyContent: "space-between",
       paddingHorizontal: 20,
       paddingVertical: 16,
+    },
+    choiceRow: {
+      paddingHorizontal: 20,
+      paddingVertical: 16,
+    },
+    // 溝は選択肢の文言の幅に詰め、行の左端に揃える
+    choices: {
+      marginTop: 12,
+      flexDirection: "row",
     },
     nestedRow: {
       paddingLeft: 16,
