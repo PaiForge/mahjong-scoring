@@ -9,8 +9,9 @@ import { refreshAccount, useAuth } from "../auth/use-auth";
 import { TextLink } from "../components/text-link";
 import { SITE_URL } from "../lib/app-site-url";
 import { useAppLocale } from "../lib/use-app-locale";
-import { panelFrame } from "../lib/panel-styles";
-import { colors, radius } from "../lib/theme";
+import { panelFrameStyle } from "../lib/panel-styles";
+import { radius } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /** 理由を読んだ結果。読めなければ理由の行を出さない（知らせ自体は出す） */
 type ReasonState =
@@ -36,6 +37,7 @@ type ReasonState =
  * いつもの画面へ戻す。
  */
 export function BanNotice() {
+  const styles = useStyles();
   const t = useTranslations("banned");
   const tFooter = useTranslations("footer");
   const locale = useAppLocale();
@@ -66,7 +68,7 @@ export function BanNotice() {
   );
 
   return (
-    <View style={[panelFrame, styles.card]} testID="ban-notice">
+    <View style={styles.card} testID="ban-notice">
       <Text style={styles.title} accessibilityRole="header">
         {t("title")}
       </Text>
@@ -93,35 +95,38 @@ export function BanNotice() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 8,
-    padding: 16,
-  },
-  title: {
-    fontSize: 17,
-    lineHeight: 25,
-    fontWeight: "700",
-    color: colors.surface900,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.surface700,
-  },
-  // web の `bg-destructive-subtle text-destructive-strong` の帯
-  reason: {
-    borderRadius: radius.lg,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.destructiveStrong,
-    backgroundColor: colors.destructiveSubtle,
-    overflow: "hidden",
-  },
-  link: {
-    alignItems: "flex-start",
-    marginLeft: -8,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      ...panelFrameStyle(colors),
+      gap: 8,
+      padding: 16,
+    },
+    title: {
+      fontSize: 17,
+      lineHeight: 25,
+      fontWeight: "700",
+      color: colors.surface900,
+    },
+    body: {
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.surface700,
+    },
+    // web の `bg-destructive-subtle text-destructive-strong` の帯
+    reason: {
+      borderRadius: radius.lg,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 15,
+      lineHeight: 23,
+      color: colors.destructiveStrong,
+      backgroundColor: colors.destructiveSubtle,
+      overflow: "hidden",
+    },
+    link: {
+      alignItems: "flex-start",
+      marginLeft: -8,
+    },
+  }),
+);
