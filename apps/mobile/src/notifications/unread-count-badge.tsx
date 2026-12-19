@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { countBadgeLabel } from "@mahjong-scoring/features/count-badge";
 
-import { colors } from "../lib/theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 未読の通知の件数のバッジ（web のヘッダーのベルの数字）
@@ -19,6 +19,7 @@ export function UnreadCountBadge({
   readonly count: number;
   readonly size?: "sm" | "md";
 }) {
+  const styles = useStyles();
   return (
     <View
       testID="notifications-unread-badge"
@@ -33,32 +34,34 @@ export function UnreadCountBadge({
   );
 }
 
-const styles = StyleSheet.create({
-  badge: {
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.destructive,
-  },
-  // 地（ヘッダーのガラス・アバター）から切り離す白い縁。状態の印なので 2px
-  badgeSm: {
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: colors.white,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: colors.white,
-    fontVariant: ["tabular-nums"],
-  },
-  labelSm: {
-    fontSize: 10,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    badge: {
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: 6,
+      borderRadius: 10,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.destructive,
+    },
+    // 地（ヘッダーのガラス・アバター）から切り離す面の色（card）の縁。状態の印なので 2px
+    badgeSm: {
+      minWidth: 18,
+      height: 18,
+      paddingHorizontal: 4,
+      borderRadius: 9,
+      borderWidth: 2,
+      borderColor: colors.card,
+    },
+    label: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.destructiveForeground,
+      fontVariant: ["tabular-nums"],
+    },
+    labelSm: {
+      fontSize: 10,
+    },
+  }),
+);
