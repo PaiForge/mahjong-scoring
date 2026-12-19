@@ -12,7 +12,7 @@ import {
 } from "@mahjong-scoring/features/results/score-question-result";
 import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-cap-note";
 import {
-  scoreTableFocusOf,
+  scoreTableFocusOfResult,
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
 import { ScoreTableExcerpt } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-excerpt";
@@ -134,16 +134,6 @@ export function ScoreProblemList({
       }}
     />
   );
-}
-
-/** 結果 1 問の正解の和了（親子・ロンツモ・翻・符）を点数表の位置にする */
-function scoreTableFocusOfResult(result: ScoreQuestionResult): ScoreTableFocus {
-  return scoreTableFocusOf({
-    isOya: result.isOya,
-    isTsumo: result.isTsumo,
-    han: result.han,
-    fu: result.fu,
-  });
 }
 
 /**

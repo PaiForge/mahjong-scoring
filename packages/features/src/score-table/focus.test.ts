@@ -5,6 +5,7 @@ import {
   parseScoreTableFocusFromParams,
   resolveScoreTableFocus,
   scoreTableFocusOfQuestion,
+  scoreTableFocusOfResult,
 } from "./focus";
 
 describe("parseScoreTableFocusFromParams", () => {
@@ -231,5 +232,19 @@ describe("scoreTableFocusOfQuestion", () => {
       han: 6,
       fu: undefined,
     });
+  });
+});
+
+describe("scoreTableFocusOfResult", () => {
+  it("結果の親子・和了方・翻・符をそのまま点数表の位置にする", () => {
+    expect(
+      scoreTableFocusOfResult({ isOya: true, isTsumo: false, han: 2, fu: 30 }),
+    ).toEqual({ role: "oya", winType: "ron", han: 2, fu: 30 });
+  });
+
+  it("表の行に無い符は外す", () => {
+    expect(
+      scoreTableFocusOfResult({ isOya: false, isTsumo: true, han: 5, fu: 0 }),
+    ).toEqual({ role: "ko", winType: "tsumo", han: 5, fu: undefined });
   });
 });

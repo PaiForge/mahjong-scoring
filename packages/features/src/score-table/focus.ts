@@ -9,6 +9,8 @@ import {
 } from "@mahjong-scoring/core";
 import type { Fu, Role, ScoreQuestion, WinType } from "@mahjong-scoring/core";
 
+import type { ScoreQuestionResult } from "../results/score-question-result";
+
 import { HAN_COLS } from "./han-cols";
 import type { ScoreTableViewMode } from "./score-grid";
 
@@ -166,5 +168,23 @@ export function scoreTableFocusOfQuestion(
     isTsumo: question.isTsumo,
     han: question.answer.han,
     fu: question.answer.fu,
+  });
+}
+
+/**
+ * 点数計算の結果 1 問から、その正解の点数表のハイライト位置を組み立てる
+ * 結果の点数表位置生成
+ *
+ * 結果の一覧（web とアプリ）が、正解の点数を押したときに同じセルに着地するよう、
+ * 変換をここに 1 つだけ持つ（{@link scoreTableFocusOf}）。
+ */
+export function scoreTableFocusOfResult(
+  result: Pick<ScoreQuestionResult, "isOya" | "isTsumo" | "han" | "fu">,
+): ScoreTableFocus {
+  return scoreTableFocusOf({
+    isOya: result.isOya,
+    isTsumo: result.isTsumo,
+    han: result.han,
+    fu: result.fu,
   });
 }
