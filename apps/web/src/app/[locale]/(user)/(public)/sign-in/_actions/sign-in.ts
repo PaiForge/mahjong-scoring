@@ -4,8 +4,7 @@ import { z } from "zod";
 import { EMAIL_MAX_LENGTH } from "@mahjong-scoring/features/account/email";
 import type { ActionResult } from "@/lib/action-types";
 import { logActivityEvent } from "@/lib/activity-log";
-import { classifyAuthFailure } from "@/lib/auth-service-failure";
-import { logExternalError } from "@/lib/log-error";
+import { authOutageErrorOf } from "@/lib/auth-service-failure";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import type { RateLimitErrorCode } from "@/lib/rate-limit-ip";
 import { createClient } from "@/lib/supabase/server";
@@ -57,15 +56,9 @@ export async function signIn(
 
   if (error) {
     // 回数制限・認証サーバーが答えられなかった失敗は、資格情報の誤りと言わない
-    switch (classifyAuthFailure(error)) {
-      case "rateLimited":
-        return { error: "rateLimited" };
-      case "serviceUnavailable":
-        logExternalError("signIn", "the auth server could not answer", error);
-        return { error: "serviceUnavailable" };
-      case "rejected":
-        return { error: "invalidCredentials" };
-    }
+    return {
+      error: authOutageErrorOf("signIn", error) ?? "invalidCredentials",
+    };
   }
 
   logActivityEvent({ userId: data.user.id, action: "login" });
