@@ -21,6 +21,7 @@ import { Divider } from "../components/divider";
 import { ChevronDownIcon } from "../components/icons/icons";
 import { LocaleHai } from "../components/locale-hai";
 import { TermText } from "../lessons/components/term-text";
+import { TehaiPatternGuideLink } from "../lessons/patterns/tehai-pattern-guide-link";
 import { TermSheetProvider } from "../reference/term-sheet";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
@@ -63,6 +64,10 @@ export type TehaiPatternNotesPlacement = "plain" | "divided" | "framed";
  * 全画面のモーダル（解答中・結果）の中で、ルートの用語リンクが開く用語の画面は
  * その上に出せないので、開いた面を `TermSheetProvider`（その場のシートで語の意味だけを
  * 見せる）で包む。用語の画面へ進む導線は置かない（盤面を離れさせない）。
+ *
+ * 解説を持つ形（features の `TEHAI_PATTERN_GUIDES`）には、説明の下に「この形の解説を
+ * 読む」を添える（`TehaiPatternGuideLink`。web と同じく開いた面の中に置き、入口の
+ * 行からは直接送らない）。押すと解説の本文をその場のシートで読ませ、盤面を離れない。
  */
 function TehaiPatternNotes({
   title,
@@ -141,6 +146,7 @@ function TehaiPatternNotes({
                     <Text style={styles.rowLabel}>{row.label}</Text>
                   </View>
                 ))}
+                <TehaiPatternGuideLink patternKey={note.key} />
               </View>
             ))}
             {children}
