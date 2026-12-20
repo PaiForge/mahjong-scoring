@@ -107,10 +107,13 @@ export function ScoreTilePicker({
         <div
           role="group"
           aria-label={t("bands")}
-          className="grid grid-cols-2 overflow-hidden rounded-lg border border-surface-400"
+          className="grid grid-cols-2 rounded-lg border border-surface-400"
         >
           {SCORE_BANDS.map((b, index) => {
             const isActive = b === band;
+            // 角丸は外枠で切り抜かず、ボタン自身に外枠の内側の半径（lg − 枠 1px）を
+            // 持たせる。切り抜くと選択中の内側の輪（ダークでは明るい）が角で途切れ、
+            // 角だけ枠が薄く見える
             return (
               <button
                 key={b}
@@ -119,7 +122,9 @@ export function ScoreTilePicker({
                 disabled={disabled}
                 onClick={() => setChosenBand(b)}
                 className={`min-h-11 px-2 text-sm font-bold transition-colors ${FOCUS_RING_CLASSES} focus-visible:ring-offset-0 focus-visible:ring-inset ${
-                  index > 0 ? "border-l border-surface-400" : ""
+                  index > 0
+                    ? "rounded-r-[calc(var(--radius-lg)-1px)] border-l border-surface-400"
+                    : "rounded-l-[calc(var(--radius-lg)-1px)]"
                 } ${
                   isActive
                     ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring"
