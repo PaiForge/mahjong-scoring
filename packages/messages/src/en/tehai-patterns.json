@@ -3,6 +3,7 @@
   "tsumo": "Tsumo",
   "ron": "Ron",
   "readGuide": "Read the full guide",
+  "viewGuidePage": "Open the guide page",
   "patterns": {
     "machi-nijuu-kaishaku": {
       "name": "The wait can be read more than one way",
