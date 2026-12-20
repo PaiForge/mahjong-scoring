@@ -1,9 +1,8 @@
-# 答え合わせの注意書きから、その形の解説をその場のシートで読む。Pro（bob。回数制限なし）で
+# 答え合わせの注意書きから、その形の解説の要点をその場のシートで読む。Pro（bob。回数制限なし）で
 # 和了形の点数計算を門前の面子手に絞って開き（`?lesson=menzen-mentsu-score`。「平和に
 # ならない順子手」が出やすい）、「わからない」を、注意書きの中に「この形の解説を読む」が
-# 出る問題まで繰り返す。押すと解説のシートが盤面の上に開き、閉じると同じ答え合わせに戻る。
-# 本文の用語（下線の語）は段落の中の入れ子の `Text` でフローからは押せないので、用語の
-# シートが解説のシートの上に開くことは、フローが止まった画面で語を手で押して確かめる
+# 出る問題まで繰り返す。押すと要点（定義と符の表）のシートが盤面の上に開き、閉じると同じ
+# 答え合わせに戻る。もう一度開いて「解説ページを見る」を押すと、盤面を閉じて解説の画面へ移る
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -71,13 +70,11 @@ appId: help.mahjong.score
 - tapOn:
     id: "tehai-pattern-guide-link-pinfu-kuzure"
 - extendedWaitUntil:
-    visible: "どんな形か"
+    visible:
+      id: "tehai-pattern-guide-digest"
     timeout: 10000
+- assertVisible: "解説ページを見る"
 - takeScreenshot: tehai-pattern-guide-sheet
-- scrollUntilVisible:
-    element: "すべての組み合わせで確かめる"
-    direction: DOWN
-- takeScreenshot: tehai-pattern-guide-sheet-table
 - tapOn:
     id: "bottom-sheet-close"
 - waitForAnimationToEnd
@@ -86,3 +83,13 @@ appId: help.mahjong.score
     id: "tehai-pattern-guide-link-pinfu-kuzure"
 - assertVisible: "次の問題へ"
 - takeScreenshot: tehai-pattern-guide-sheet-closed
+# 全文へは要点のシートの中から進む。盤面を閉じて解説の画面が出る
+- tapOn:
+    id: "tehai-pattern-guide-link-pinfu-kuzure"
+- tapOn:
+    id: "tehai-pattern-guide-view-page"
+- extendedWaitUntil:
+    visible: "どんな形か"
+    timeout: 10000
+- assertNotVisible: "次の問題へ"
+- takeScreenshot: tehai-pattern-guide-from-sheet

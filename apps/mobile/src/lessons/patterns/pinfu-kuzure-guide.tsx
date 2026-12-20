@@ -1,4 +1,5 @@
 import { useTranslations } from "use-intl";
+import { stripTermMarkup } from "@mahjong-scoring/features/glossary/term-markup";
 import {
   PINFU_KUZURE_KANCHAN_EXAMPLE,
   PINFU_KUZURE_YAKUHAI_JANTOU_EXAMPLE,
@@ -127,5 +128,23 @@ export function PinfuKuzureGuide() {
         <GuideParagraph>{t("useBody2")}</GuideParagraph>
       </GuideSection>
     </GuideBody>
+  );
+}
+
+/**
+ * 「平和にならない順子手」の解説の要点（web の `tehaiPatternGuideDigest`）
+ *
+ * 答え合わせから開くシートの中身。定義と「ツモ 30 符・ロン 40 符」の結論、その
+ * 根拠の表だけを本文から抜く。用語のマークアップは解いて地の文にする — 用語の
+ * リンクを残すと、要点のシートの上に用語のシートが重なる。
+ */
+export function PinfuKuzureDigest() {
+  const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
+  return (
+    <GuideStack gap={16}>
+      <GuideParagraph>{stripTermMarkup(t("definitionBody1"))}</GuideParagraph>
+      <GuideParagraph>{stripTermMarkup(t("definitionBody2"))}</GuideParagraph>
+      <PinfuKuzureFuTable />
+    </GuideStack>
   );
 }

@@ -6,11 +6,17 @@ import {
   type TehaiPatternGuideKey,
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
-import { PinfuKuzureGuide } from "./pinfu-kuzure-guide";
+import { PinfuKuzureDigest, PinfuKuzureGuide } from "./pinfu-kuzure-guide";
 
-/** アプリの解説 1 件（本文と、あわせて読むレッスン） */
+/** アプリの解説 1 件（本文・要点と、あわせて読むレッスン） */
 interface TehaiPatternGuideContent {
+  /** 解説の画面に出す全文 */
   readonly render: () => ReactNode;
+  /**
+   * 答え合わせから開くシートに出す要点。その場で確かめれば足りる部分だけを
+   * 本文から抜き、短く保つ（全文はシートの「解説ページを見る」に任せる）
+   */
+  readonly renderDigest: () => ReactNode;
   /** 本文の下に行リンクで並べるレッスン（web の同じページと同じ並び） */
   readonly relatedLessons: readonly CurriculumChapterSlug[];
 }
@@ -28,6 +34,7 @@ const TEHAI_PATTERN_GUIDE_CONTENTS: Readonly<
 > = {
   "pinfu-kuzure": {
     render: () => <PinfuKuzureGuide />,
+    renderDigest: () => <PinfuKuzureDigest />,
     relatedLessons: ["pinfu-score", "menzen-mentsu-score", "machi-fu"],
   },
 };

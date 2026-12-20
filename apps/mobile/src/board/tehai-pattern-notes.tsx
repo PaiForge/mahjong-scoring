@@ -67,7 +67,8 @@ export type TehaiPatternNotesPlacement = "plain" | "divided" | "framed";
  *
  * 解説を持つ形（features の `TEHAI_PATTERN_GUIDES`）には、説明の下に「この形の解説を
  * 読む」を添える（`TehaiPatternGuideLink`。web と同じく開いた面の中に置き、入口の
- * 行からは直接送らない）。押すと解説の本文をその場のシートで読ませ、盤面を離れない。
+ * 行からは直接送らない）。押すと解説の要点（定義と表）をその場のシートで見せ、全文の
+ * 画面へはそのシートの中から進む（盤面を離れるのは自分で選んだときだけ）。
  */
 function TehaiPatternNotes({
   title,
