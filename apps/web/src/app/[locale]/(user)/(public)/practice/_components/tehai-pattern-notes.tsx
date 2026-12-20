@@ -1,6 +1,7 @@
 "use client";
 
 import { RelatedPracticeLinks } from "./related-practice-links";
+import { useTehaiPatternGuideModal } from "./tehai-pattern-guide-modal-provider";
 import type { ReactNode } from "react";
 
 import { useId, useMemo, useState } from "react";
@@ -15,7 +16,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { glossaryLinkTarget } from "@/app/[locale]/(user)/_components/glossary/_lib/glossary-link-target";
 import { TermText } from "@/app/[locale]/(user)/_components/glossary/term-text";
-import { LocaleNavLink } from "@/app/[locale]/(user)/_components/locale-nav-link";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import {
   isTehaiPatternGuideKey,
@@ -63,10 +63,10 @@ import {
  * 押しても盤面を離れずに意味を確かめられる。用語集に無い語（片和了り・高め）は張らない。
  *
  * 解説ページを持つ形（`tehai-patterns/guides.ts`）には、説明の下に「この形の解説を読む」を
- * 置く。入口の 1 行から直接ページへ送らず、開いた面の中に置くのは、用語のリンクが
- * モーダルを挟むのと同じ理由 — 短い説明で足りる人は盤面に残り、トレーニングを
- * 中断してでも読みたい人だけが自分で離れる。解説ページをその言語で出していない
- * ときは置かない。
+ * 置く。押すと解説のモーダル（`TehaiPatternGuideModalProvider`）が要点を出し、
+ * ページへはそのモーダルの中から進む。用語のリンクと同じ扱いで、要点で足りる人は
+ * 盤面に残り、トレーニングを中断してでも読みたい人だけが自分で離れる。解説ページを
+ * その言語で出していないときは置かない。
  *
  * @param question - 開閉を結び付ける出題。別の出題に変わると閉じる
  * @param flush - 左右の余白を持たない（枠の無い並びに置くとき）
@@ -178,7 +178,14 @@ function TehaiPatternNotes({
   );
 }
 
-/** 解説ページへのリンク。ページを持たない形・その言語で出していないときは描かない */
+/**
+ * 解説へのリンク
+ *
+ * 用語リンク（`TermLink`）と同じ作り: 常に本物の `<a href>` を描き、解説の
+ * モーダルを持つプロバイダが上にいるときだけ左クリックを奪ってモーダルを開く。
+ * 修飾キー付きのクリックや中クリックは奪わない（新しいタブで開ける）。
+ * ページを持たない形・その言語で出していないときは描かない。
+ */
 function TehaiPatternGuideLink({
   patternKey,
   locale,
@@ -188,21 +195,30 @@ function TehaiPatternGuideLink({
   readonly locale: string;
   readonly label: string;
 }) {
+  const modal = useTehaiPatternGuideModal();
   if (!isTehaiPatternGuideKey(patternKey)) return undefined;
   const navTarget = glossaryLinkTarget(
     tehaiPatternGuideHref(patternKey),
     locale,
   );
   if (navTarget.crossLocale) return undefined;
+  const opensModal = modal?.hasGuide(patternKey) ?? false;
   return (
     <p className="pt-1 text-sm">
-      <LocaleNavLink
-        navTarget={navTarget}
-        linkKind="plain"
+      <a
+        href={navTarget.href}
         className={TEXT_LINK_CLASSES}
+        onClick={(event) => {
+          if (!opensModal) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+          if (event.button !== 0) return;
+          event.preventDefault();
+          modal?.openGuide(patternKey);
+        }}
       >
         {label}
-      </LocaleNavLink>
+      </a>
     </p>
   );
 }

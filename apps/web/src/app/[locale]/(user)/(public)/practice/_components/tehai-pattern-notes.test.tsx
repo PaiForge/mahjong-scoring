@@ -11,6 +11,7 @@ import {
 } from "@mahjong-scoring/core";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import { toScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
+import { TehaiPatternGuideModalProvider } from "./tehai-pattern-guide-modal-provider";
 import {
   AgariTehaiPatternNotes,
   ScoreResultTehaiPatternNotes,
@@ -59,7 +60,7 @@ function entry() {
 }
 
 describe("AgariTehaiPatternNotes", () => {
-  it("解説ページを持つ形では、開いた面に解説ページへのリンクを置く", () => {
+  it("解説ページを持つ形では、開いた面に解説へのリンクを置く（モーダルの無い画面ではページへの素のリンク）", () => {
     render(
       <AgariTehaiPatternNotes question={agari("234456m567p22678s", "7s")} />,
     );
@@ -69,6 +70,33 @@ describe("AgariTehaiPatternNotes", () => {
     fireEvent.click(entry());
     expect(
       screen.getByRole("link", { name: "readGuide" }).getAttribute("href"),
+    ).toBe("/lessons/patterns/pinfu-kuzure");
+  });
+
+  it("解説のモーダルを持つ画面では、リンクはページへ送らずに要点のモーダルを開く", () => {
+    render(
+      <TehaiPatternGuideModalProvider
+        guides={{
+          "pinfu-kuzure": {
+            title: "guide-title",
+            digest: <p>guide-digest</p>,
+            href: "/lessons/patterns/pinfu-kuzure",
+          },
+        }}
+        viewPageLabel="view-page"
+        closeLabel="close"
+      >
+        <AgariTehaiPatternNotes question={agari("234456m567p22678s", "7s")} />
+      </TehaiPatternGuideModalProvider>,
+    );
+    fireEvent.click(entry());
+    expect(screen.queryByText("guide-digest")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "readGuide" }));
+    expect(screen.getByRole("dialog", { name: "guide-title" })).toBeTruthy();
+    expect(screen.getByText("guide-digest")).toBeTruthy();
+    // ページへはモーダルの中から進む
+    expect(
+      screen.getByRole("link", { name: "view-page" }).getAttribute("href"),
     ).toBe("/lessons/patterns/pinfu-kuzure");
   });
 
