@@ -59,6 +59,27 @@ function entry() {
 }
 
 describe("AgariTehaiPatternNotes", () => {
+  it("解説ページを持つ形では、開いた面に解説ページへのリンクを置く", () => {
+    render(
+      <AgariTehaiPatternNotes question={agari("234456m567p22678s", "7s")} />,
+    );
+    expect(entry().textContent).toContain("patterns.pinfu-kuzure.name");
+    // 閉じている間は置かない（入口の行から直接ページへ送らない）
+    expect(screen.queryByRole("link", { name: "readGuide" })).toBeNull();
+    fireEvent.click(entry());
+    expect(
+      screen.getByRole("link", { name: "readGuide" }).getAttribute("href"),
+    ).toBe("/lessons/patterns/pinfu-kuzure");
+  });
+
+  it("解説ページを持たない形では、解説ページへのリンクを置かない", () => {
+    render(
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+    );
+    fireEvent.click(entry());
+    expect(screen.queryByRole("link", { name: "readGuide" })).toBeNull();
+  });
+
   it("パターンに当たる問題では、閉じた入口の行に形の名前だけを出す", () => {
     render(
       <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
