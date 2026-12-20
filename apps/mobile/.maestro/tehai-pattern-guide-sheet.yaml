@@ -1,0 +1,95 @@
+# 答え合わせの注意書きから、その形の解説の要点をその場のシートで読む。Pro（bob。回数制限なし）で
+# 和了形の点数計算を門前の面子手に絞って開き（`?lesson=menzen-mentsu-score`。「平和に
+# ならない順子手」が出やすい）、「わからない」を、注意書きの中に「この形の解説を読む」が
+# 出る問題まで繰り返す。押すと要点（定義と符の表）のシートが盤面の上に開き、閉じると同じ
+# 答え合わせに戻る。もう一度開いて「解説ページを見る」を押すと、盤面を閉じて解説の画面へ移る
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play?lesson=menzen-mentsu-score"
+- tapOn:
+    text: "Not Now|今はしない"
+    optional: true
+- scrollUntilVisible:
+    element: "わからない"
+    direction: DOWN
+    timeout: 20000
+- repeat:
+    times: 40
+    while:
+      notVisible:
+        id: "tehai-pattern-guide-link-pinfu-kuzure"
+    commands:
+      - tapOn:
+          text: "次の問題へ"
+          optional: true
+      - scrollUntilVisible:
+          element: "わからない"
+          direction: DOWN
+      - tapOn: "わからない"
+      - waitForAnimationToEnd
+      - scrollUntilVisible:
+          element:
+            id: "tehai-pattern-notes"
+          direction: DOWN
+          timeout: 3000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "tehai-pattern-notes"
+          commands:
+            - tapOn:
+                id: "tehai-pattern-notes"
+            - scrollUntilVisible:
+                element:
+                  id: "tehai-pattern-guide-link-pinfu-kuzure"
+                direction: DOWN
+                timeout: 3000
+                optional: true
+- assertVisible:
+    id: "tehai-pattern-guide-link-pinfu-kuzure"
+- takeScreenshot: tehai-pattern-guide-link
+- tapOn:
+    id: "tehai-pattern-guide-link-pinfu-kuzure"
+- extendedWaitUntil:
+    visible:
+      id: "tehai-pattern-guide-digest"
+    timeout: 10000
+- assertVisible: "解説ページを見る"
+- takeScreenshot: tehai-pattern-guide-sheet
+- tapOn:
+    id: "bottom-sheet-close"
+- waitForAnimationToEnd
+# 閉じると同じ問題の答え合わせに戻る（盤面を失わない）
+- assertVisible:
+    id: "tehai-pattern-guide-link-pinfu-kuzure"
+- assertVisible: "次の問題へ"
+- takeScreenshot: tehai-pattern-guide-sheet-closed
+# 全文へは要点のシートの中から進む。盤面を閉じて解説の画面が出る
+- tapOn:
+    id: "tehai-pattern-guide-link-pinfu-kuzure"
+- tapOn:
+    id: "tehai-pattern-guide-view-page"
+- extendedWaitUntil:
+    visible: "どんな形か"
+    timeout: 10000
+- assertNotVisible: "次の問題へ"
+- takeScreenshot: tehai-pattern-guide-from-sheet

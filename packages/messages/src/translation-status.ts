@@ -235,10 +235,14 @@ export const EN_EXCLUDED_NAMESPACES = [
  * （ランキング・公開プロフィールは英語で出さない）が変わるまで訳さない。公開しない
  * 画面の訳文は検査もレビューも受けずに腐るため、「一般提供までに全名前空間を完訳」の
  * 明示の例外にする。
+ *
+ * `tehaiPatternGuides` は手牌パターンの解説ページ（`/lessons/patterns/<key>`）と
+ * `/lessons` の目次のその一覧の名前空間。日本語だけで始め、英語のページを出すときに訳す。
  */
 export const EN_PENDING_NAMESPACES = [
   "publicProfile",
   "report",
+  "tehaiPatternGuides",
 ] as const satisfies readonly MessageNamespace[];
 
 /**

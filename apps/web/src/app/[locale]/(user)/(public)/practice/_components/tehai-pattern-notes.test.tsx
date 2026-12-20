@@ -11,6 +11,7 @@ import {
 } from "@mahjong-scoring/core";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import { toScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
+import { TehaiPatternGuideModalProvider } from "./tehai-pattern-guide-modal-provider";
 import {
   AgariTehaiPatternNotes,
   ScoreResultTehaiPatternNotes,
@@ -59,6 +60,54 @@ function entry() {
 }
 
 describe("AgariTehaiPatternNotes", () => {
+  it("解説ページを持つ形では、開いた面に解説へのリンクを置く（モーダルの無い画面ではページへの素のリンク）", () => {
+    render(
+      <AgariTehaiPatternNotes question={agari("234456m567p22678s", "7s")} />,
+    );
+    expect(entry().textContent).toContain("patterns.pinfu-kuzure.name");
+    // 閉じている間は置かない（入口の行から直接ページへ送らない）
+    expect(screen.queryByRole("link", { name: "readGuide" })).toBeNull();
+    fireEvent.click(entry());
+    expect(
+      screen.getByRole("link", { name: "readGuide" }).getAttribute("href"),
+    ).toBe("/lessons/patterns/pinfu-kuzure");
+  });
+
+  it("解説のモーダルを持つ画面では、リンクはページへ送らずに要点のモーダルを開く", () => {
+    render(
+      <TehaiPatternGuideModalProvider
+        guides={{
+          "pinfu-kuzure": {
+            title: "guide-title",
+            digest: <p>guide-digest</p>,
+            href: "/lessons/patterns/pinfu-kuzure",
+          },
+        }}
+        viewPageLabel="view-page"
+        closeLabel="close"
+      >
+        <AgariTehaiPatternNotes question={agari("234456m567p22678s", "7s")} />
+      </TehaiPatternGuideModalProvider>,
+    );
+    fireEvent.click(entry());
+    expect(screen.queryByText("guide-digest")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "readGuide" }));
+    expect(screen.getByRole("dialog", { name: "guide-title" })).toBeTruthy();
+    expect(screen.getByText("guide-digest")).toBeTruthy();
+    // ページへはモーダルの中から進む
+    expect(
+      screen.getByRole("link", { name: "view-page" }).getAttribute("href"),
+    ).toBe("/lessons/patterns/pinfu-kuzure");
+  });
+
+  it("解説ページを持たない形では、解説ページへのリンクを置かない", () => {
+    render(
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+    );
+    fireEvent.click(entry());
+    expect(screen.queryByRole("link", { name: "readGuide" })).toBeNull();
+  });
+
   it("パターンに当たる問題では、閉じた入口の行に形の名前だけを出す", () => {
     render(
       <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,

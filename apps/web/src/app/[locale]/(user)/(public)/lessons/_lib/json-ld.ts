@@ -15,8 +15,8 @@ import { chapterHref } from "@mahjong-scoring/features/routes";
 import type { CurriculumChapterSlug } from "@mahjong-scoring/features/curriculum/registry";
 
 /**
- * 教本の章の JSON-LD（Article）を組み立てる
- * 章の構造化データ
+ * レッスン配下の読み物の JSON-LD（Article）を組み立てる
+ * 読み物の構造化データ
  *
  * Article は常緑の解説ページではリッチリザルトを出さない。入れる価値は
  * 発行元と公開日をエンティティとして明示すること（E-E-A-T と鮮度）と、
@@ -33,29 +33,29 @@ import type { CurriculumChapterSlug } from "@mahjong-scoring/features/curriculum
  * 公開日やビルド時刻で代用しない）。その言語の公開日が無い（翻訳の公開日を
  * まだ記録していない）ときは `publishedAt` を渡さず、`datePublished` を出さない。
  *
- * @param params.slug 章のスラッグ
- * @param params.headline 章タイトル（h1 と同じ文字列）
- * @param params.description 章の説明（meta description と同じ）
- * @param params.publishedAt その言語のページの公開日（`chapterPublishedAtFor`）。無ければ省く
+ * @param params.path ページのロケール非依存のパス（`/lessons/<slug>`）
+ * @param params.headline ページのタイトル（h1 と同じ文字列）
+ * @param params.description ページの説明（meta description と同じ）
+ * @param params.publishedAt その言語のページの公開日。無ければ省く
  * @param params.operatorName 運営事業者名（辞書 `company.name.value`）
  * @param params.locale ページの言語（省略時は日本語）
  */
-export function buildLearnArticleSchema({
-  slug,
+export function buildArticleSchema({
+  path,
   headline,
   description,
   publishedAt,
   operatorName,
   locale = DEFAULT_LOCALE,
 }: {
-  readonly slug: CurriculumChapterSlug;
+  readonly path: string;
   readonly headline: string;
   readonly description: string;
   readonly publishedAt?: string;
   readonly operatorName: string;
   readonly locale?: SupportedLocale;
 }) {
-  const url = `${SITE_URL}${localizedHref(chapterHref(slug), locale)}`;
+  const url = `${SITE_URL}${localizedHref(path, locale)}`;
   const identity = siteIdentity(locale);
   const organization = buildOrganizationSchema(operatorName, locale);
   return {
@@ -73,4 +73,22 @@ export function buildLearnArticleSchema({
     publisher: organization,
     isPartOf: buildWebSiteRef(),
   };
+}
+
+/**
+ * 教本の章の JSON-LD（Article）を組み立てる
+ * 章の構造化データ
+ *
+ * 中身は {@link buildArticleSchema}。章のパスを slug から組むだけ。
+ * `publishedAt` にはその言語のページの公開日（`chapterPublishedAtFor`）を渡す。
+ *
+ * @param params.slug 章のスラッグ
+ */
+export function buildLearnArticleSchema({
+  slug,
+  ...rest
+}: Omit<Parameters<typeof buildArticleSchema>[0], "path"> & {
+  readonly slug: CurriculumChapterSlug;
+}) {
+  return buildArticleSchema({ path: chapterHref(slug), ...rest });
 }

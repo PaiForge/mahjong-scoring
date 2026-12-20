@@ -6,6 +6,7 @@ import {
   PRACTICE_SITEMAP_PATHS,
   RANK_SITEMAP_PATHS,
   STATIC_SITEMAP_ROUTE_DEFS,
+  TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES,
 } from "@/app/_lib/sitemap-routes";
 import { SITE_URL } from "@/config";
 import { EN_PUBLISHED_PATHS, getPublication } from "@/i18n/route-policy";
@@ -30,6 +31,9 @@ function japaneseLocs(): string[] {
   return [
     ...STATIC_SITEMAP_ROUTE_DEFS.map((route) => `${SITE_URL}${route.url}`),
     ...LEARN_SITEMAP_ENTRIES.map((entry) => `${SITE_URL}${entry.path}`),
+    ...TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES.map(
+      (entry) => `${SITE_URL}${entry.path}`,
+    ),
     ...PRACTICE_SITEMAP_PATHS.map((path) => `${SITE_URL}${path}`),
     ...GLOSSARY_SITEMAP_PATHS.map((path) => `${SITE_URL}${path}`),
     ...RANK_SITEMAP_PATHS.map((path) => `${SITE_URL}${path}`),

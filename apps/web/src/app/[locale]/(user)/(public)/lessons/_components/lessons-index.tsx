@@ -40,6 +40,12 @@ interface LessonsIndexProps {
   >;
   /** 級で絞った目次の「すべてのレッスンを見る」の張る先（この言語の `/lessons`） */
   readonly allLessonsTarget: NavTarget;
+  /**
+   * 全体の目次の末尾、順路のセクションの下に置く面（サーバーで描いた要素）。
+   * 順路に属さない読み物の一覧（手牌パターンの解説）を置く。級で絞った目次には
+   * 出さない — その級の前提レッスンだけを見せる面で、順路の外のページは混ぜない
+   */
+  readonly afterSections?: ReactNode;
 }
 
 /**
@@ -114,13 +120,18 @@ function useScopedProgress(lessonSlugs: readonly string[]) {
   return useLessonProgress() ?? guest;
 }
 
-function FullLessonsIndex({ rows, adsAfterSection }: LessonsIndexProps) {
+function FullLessonsIndex({
+  rows,
+  adsAfterSection,
+  afterSections,
+}: LessonsIndexProps) {
   const lessonSlugs = useMemo(() => publishedLessonSlugs(rows), [rows]);
   return (
     <LessonProgressScope lessonSlugs={lessonSlugs}>
       <FullLessonsIndexBody
         rows={rows}
         adsAfterSection={adsAfterSection}
+        afterSections={afterSections}
         lessonSlugs={lessonSlugs}
       />
     </LessonProgressScope>
@@ -130,8 +141,9 @@ function FullLessonsIndex({ rows, adsAfterSection }: LessonsIndexProps) {
 function FullLessonsIndexBody({
   rows,
   adsAfterSection,
+  afterSections,
   lessonSlugs,
-}: Pick<LessonsIndexProps, "rows" | "adsAfterSection"> & {
+}: Pick<LessonsIndexProps, "rows" | "adsAfterSection" | "afterSections"> & {
   readonly lessonSlugs: readonly string[];
 }) {
   const t = useTranslations("learnCurriculum.index");
@@ -173,6 +185,8 @@ function FullLessonsIndexBody({
           {t("allCompletedMessage")}
         </p>
       )}
+
+      {afterSections}
     </div>
   );
 }

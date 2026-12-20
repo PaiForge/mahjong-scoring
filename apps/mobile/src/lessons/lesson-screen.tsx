@@ -32,8 +32,11 @@ import { useGoToTab } from "../hooks/use-go-to-tab";
 
 /**
  * レッスンが見つからない（未知の slug・モバイル未移植の章）
+ *
+ * 手牌パターンの解説（`/lessons/patterns/<key>`）の、解説を持たないキーと辞書の
+ * 無い言語でも同じ画面を出す。
  */
-function LessonNotFound() {
+export function LessonNotFound() {
   const styles = useStyles();
   const tn = useTranslations("notFound");
   const t = useTranslations("learnCurriculum");

@@ -22,6 +22,10 @@ import { practiceHref } from "@mahjong-scoring/features/routes";
 import { rankHref } from "@mahjong-scoring/features/routes";
 import { RANK_SLUGS } from "@mahjong-scoring/features/ranks/registry";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
+import {
+  tehaiPatternGuideHref,
+  TEHAI_PATTERN_GUIDES,
+} from "@mahjong-scoring/features/tehai-patterns/guides";
 
 /**
  * sitemap の静的ルート定義
@@ -80,6 +84,19 @@ export const LEARN_SITEMAP_ENTRIES: readonly {
   lastModified: chapter.publishedAt,
 }));
 
+/**
+ * 手牌パターンの解説ページの sitemap 項目（`/lessons/patterns/<key>` と公開日）
+ *
+ * 章と同じく `lastModified` はレジストリの `publishedAt`（実データ）。
+ */
+export const TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES: readonly {
+  readonly path: string;
+  readonly lastModified: string;
+}[] = TEHAI_PATTERN_GUIDES.map((guide) => ({
+  path: tehaiPatternGuideHref(guide.key),
+  lastModified: guide.publishedAt,
+}));
+
 /** レッスン（章）ページのパス一覧（`/lessons/<slug>`） */
 const LEARN_SITEMAP_PATHS: readonly string[] = LEARN_SITEMAP_ENTRIES.map(
   (entry) => entry.path,
@@ -118,5 +135,6 @@ export const RANK_SITEMAP_PATHS: readonly string[] = RANK_SLUGS.map(rankHref);
 export const INDEXABLE_PATHS: readonly string[] = [
   ...STATIC_SITEMAP_ROUTE_DEFS.map((route) => route.url || "/"),
   ...LEARN_SITEMAP_PATHS,
+  ...TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES.map((entry) => entry.path),
   ...PRACTICE_SITEMAP_PATHS,
 ];

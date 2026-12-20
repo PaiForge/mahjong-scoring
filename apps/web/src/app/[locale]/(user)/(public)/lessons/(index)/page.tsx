@@ -34,6 +34,10 @@
  * リンク（`<a hrefLang="ja">`）にし、英語の存在しない URL を作らない。
  * 「次はここから」と進捗の分母は英語で出しているレッスンだけから数える。
  *
+ * 順路のセクションの下に、手牌パターンの解説ページの一覧（`TehaiPatternGuideList`）を
+ * 別の見出しで置く。順路に属さず完了も持たないページで、ここに並べるのは、
+ * 好きな順に読める入口と、クローラーが辿れる静的なリンクを用意するため。
+ *
  * 行は `#chapter-<slug>` で指せる。章の抜粋（練習の説明ページ等）の
  * 「目次へ」がその位置へ着地させるのに使う。
  */
@@ -60,6 +64,7 @@ import { getTranslations } from "next-intl/server";
 
 import { chapterRowsFor } from "../_components/curriculum-toc";
 import { LessonsIndex } from "../_components/lessons-index";
+import { TehaiPatternGuideList } from "../patterns/_components/tehai-pattern-guide-list";
 
 export async function generateMetadata({
   params,
@@ -111,6 +116,7 @@ export default async function LearnIndexPage({
         rows={rows}
         adsAfterSection={adsAfterSection}
         allLessonsTarget={resolveNavTargetFor(LESSONS_PATH, locale)}
+        afterSections={<TehaiPatternGuideList locale={locale} />}
       />
     </ContentContainer>
   );

@@ -7,6 +7,7 @@ import {
   PRACTICE_SITEMAP_PATHS,
   RANK_SITEMAP_PATHS,
   STATIC_SITEMAP_ROUTE_DEFS,
+  TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES,
 } from "@/app/_lib/sitemap-routes";
 import { SITE_URL } from "@/config";
 import { absoluteUrlOf, localizedHref } from "@/i18n/public-path";
@@ -61,6 +62,15 @@ const LEARN_SOURCES: readonly SitemapSource[] = LEARN_SITEMAP_ENTRIES.map(
     priority: 0.8,
   }),
 );
+
+/** 手牌パターンの解説ページ（章と同じ読み物なので、章と同じ重み） */
+const TEHAI_PATTERN_GUIDE_SOURCES: readonly SitemapSource[] =
+  TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES.map(({ path, lastModified }) => ({
+    path,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
 
 const PRACTICE_SOURCES: readonly SitemapSource[] = PRACTICE_SITEMAP_PATHS.map(
   (path) => ({ path, changeFrequency: "monthly", priority: 0.8 }),
@@ -142,6 +152,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const japanese: readonly SitemapSource[] = [
     ...STATIC_SOURCES,
     ...LEARN_SOURCES,
+    ...TEHAI_PATTERN_GUIDE_SOURCES,
     ...PRACTICE_SOURCES,
     ...GLOSSARY_SOURCES,
     ...RANK_SOURCES,

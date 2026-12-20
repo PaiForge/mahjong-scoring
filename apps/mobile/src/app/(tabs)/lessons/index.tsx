@@ -32,6 +32,7 @@ import {
   CurriculumProgressBarSkeleton,
   CurriculumToc,
 } from "../../../lessons/components/curriculum-toc";
+import { TehaiPatternGuideList } from "../../../lessons/patterns/tehai-pattern-guide-list";
 import {
   countPortedCompleted,
   isLessonPorted,
@@ -63,7 +64,8 @@ interface LessonsTabNavigation {
  * レッスン（章）を並べ、完了の印・「次はここから」を出す（web の `/lessons`）。
  * 完了は端末に記録したもの。モバイルに本文を移植していないレッスンも並びに残すが
  * 開けず、進捗の分母と「次はここから」の候補から外す。セクションの切れ目に
- * 広告の行を間隔を広げながら置く（web と同じ）。
+ * 広告の行を間隔を広げながら置く（web と同じ）。末尾には、順路とは別枠の
+ * 手牌パターンの解説の一覧（`TehaiPatternGuideList`。級で絞った目次には出さない）。
  *
  * `?rank=<級>` で開くと、その級の前提レッスンだけに絞った目次になる（web と同じ。
  * ホーム・道場の級の進み具合の「学ぶ」の行き先）。進捗バーと「次はここから」も
@@ -72,7 +74,8 @@ interface LessonsTabNavigation {
  * （タブバーの「レッスン」はいつでも全体の目次の入口）。
  *
  * @flow
- * レッスンの行を押すと `/lessons/<slug>` を開く。
+ * レッスンの行を押すと `/lessons/<slug>`、手牌パターンの解説の行を押すと
+ * `/lessons/patterns/<key>` を開く。
  */
 export default function LessonsTab() {
   const { rank: rankParam } = useLocalSearchParams<{ rank?: string }>();
@@ -154,6 +157,9 @@ function AllLessonsIndex() {
         {!pending && allCompleted && (
           <Text style={styles.allCompleted}>{t("allCompletedMessage")}</Text>
         )}
+
+        {/* 順路の外の読み物。進捗の分母にも「次はここから」にも数えない */}
+        <TehaiPatternGuideList />
       </View>
     </Screen>
   );

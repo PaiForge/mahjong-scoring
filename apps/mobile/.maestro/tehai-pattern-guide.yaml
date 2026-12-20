@@ -1,0 +1,70 @@
+# 手牌パターンの解説（/lessons/patterns/<key>）。ゲストでレッスンの目次の末尾の一覧
+# （「形で覚える点数計算」）から「平和にならない順子手」を開き、本文（定義・牌姿の例・
+# 雀頭と待ちの組み合わせの表）と「あわせて読む」を撮って、レッスンへ進めることを見る。
+# 解説を持たないキーを直接開くと「ページが見つかりません」になることも見る。
+# 手元の web（:3200）が要る（目次の広告の読み込み）
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://lessons"
+- scrollUntilVisible:
+    element:
+      id: "tehai-pattern-guide-pinfu-kuzure"
+    direction: DOWN
+    # 目次の末尾までスクロールするので既定の 20 秒では届かない
+    timeout: 60000
+- assertVisible: "形で覚える点数計算"
+- takeScreenshot: tehai-pattern-guide-toc
+- tapOn:
+    id: "tehai-pattern-guide-pinfu-kuzure"
+- extendedWaitUntil:
+    visible: "どんな形か"
+    timeout: 10000
+- takeScreenshot: tehai-pattern-guide-top
+- scrollUntilVisible:
+    element: "雀頭が役牌のとき"
+    direction: DOWN
+- swipe:
+    direction: UP
+    duration: 600
+- takeScreenshot: tehai-pattern-guide-examples
+- scrollUntilVisible:
+    element: "すべての組み合わせで確かめる"
+    direction: DOWN
+- swipe:
+    direction: UP
+    duration: 600
+- takeScreenshot: tehai-pattern-guide-table
+- scrollUntilVisible:
+    element:
+      id: "pattern-guide-lesson-pinfu-score"
+    direction: DOWN
+    timeout: 60000
+- scrollUntilVisible:
+    element: ".*公開"
+    direction: DOWN
+- takeScreenshot: tehai-pattern-guide-related
+- tapOn:
+    id: "pattern-guide-lesson-pinfu-score"
+- extendedWaitUntil:
+    visible: "平和での点数計算"
+    timeout: 10000
+- takeScreenshot: tehai-pattern-guide-lesson
+# 解説を持たない形は「見つかりません」（アプリが落ちない・レッスンとして開かない）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://lessons/patterns/kata-agari"
+- extendedWaitUntil:
+    visible: "ページが見つかりません"
+    timeout: 10000
+- takeScreenshot: tehai-pattern-guide-not-found
