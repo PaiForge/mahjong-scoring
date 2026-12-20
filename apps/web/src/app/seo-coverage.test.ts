@@ -136,6 +136,14 @@ function declaresCanonical(source: string, urlPath: string): boolean {
       String.raw`createLearnMetadata\(\s*"${slug}"\s*[,)]`,
     ).test(source);
   }
+  const patternMatch = /^\/lessons\/patterns\/([^/]+)$/.exec(urlPath);
+  if (patternMatch) {
+    // 章と同じく、第 1 引数は自分のキーの文字列そのものに限る
+    const key = escapeRegExp(patternMatch[1]);
+    return new RegExp(
+      String.raw`createTehaiPatternGuideMetadata\(\s*"${key}"\s*[,)]`,
+    ).test(source);
+  }
   // 練習の説明ページ: URL はレジストリの basePath（/exam 配下の昇級試験を含む）
   // から引くため、/practice/ 前置きの正規表現ではなく basePath の逆引きで判定する
   const practiceSlug = PRACTICE_MENU_SLUGS.find(
