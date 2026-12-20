@@ -1,0 +1,20 @@
+# Gitignored files copied into each worktree Claude Code creates
+# (claude --worktree / EnterWorktree). Same syntax as .gitignore; only files
+# that BOTH match a pattern here AND are gitignored get copied.
+#
+# Claude Code does not read this file for a worktree an agent makes with a
+# plain `git worktree add`. For those, the PostToolUse hook
+# scripts/claude-worktree/seed.mjs applies this file by the same rule.
+#
+# MUST NOT list .claude/settings.local.json (or any local permission
+# override): a copy would keep a permission alive inside the worktree after
+# it is revoked in the main checkout — revocation never propagates to copies.
+
+# Next.js dev/build and the scripts under apps/web/scripts read the env set
+# from here. The local Supabase stack is shared with the main checkout, so the
+# connection strings stay as they are. The one value that differs per worktree
+# is NEXT_PUBLIC_SITE_URL, when the dev server runs on a port other than 3200.
+# Leave the copy as it is and override the value in the environment, which
+# Next.js puts ahead of .env.local: `pnpm --filter web dev:3201` does that for
+# port 3201.
+/apps/web/.env.local
