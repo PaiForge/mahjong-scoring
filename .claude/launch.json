@@ -9,6 +9,13 @@
       "url": "http://mahjong.localhost:3200"
     },
     {
+      "name": "web-3201",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "web", "dev:3201"],
+      "port": 3201,
+      "url": "http://mahjong.localhost:3201"
+    },
+    {
       "name": "mobile-web",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

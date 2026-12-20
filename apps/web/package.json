@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3200",
+    "dev:3201": "NEXT_PUBLIC_SITE_URL=http://mahjong.localhost:3201 next dev --turbopack -p 3201",
     "prebuild": "tsx scripts/prebuild-db.ts",
     "build": "next build",
     "start": "next start",
