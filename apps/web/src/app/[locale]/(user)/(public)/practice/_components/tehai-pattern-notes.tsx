@@ -12,7 +12,15 @@ import {
   restoreAgariTehaiPatternQuestion,
   type ScoreQuestionResult,
 } from "@mahjong-scoring/features/results/score-question-result";
+import { useLocale, useTranslations } from "next-intl";
+import { glossaryLinkTarget } from "@/app/[locale]/(user)/_components/glossary/_lib/glossary-link-target";
 import { TermText } from "@/app/[locale]/(user)/_components/glossary/term-text";
+import { LocaleNavLink } from "@/app/[locale]/(user)/_components/locale-nav-link";
+import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import {
+  isTehaiPatternGuideKey,
+  tehaiPatternGuideHref,
+} from "@mahjong-scoring/features/tehai-patterns/guides";
 import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import {
   useAgariTehaiPatternNotes,
@@ -54,6 +62,12 @@ import {
  * 置く画面の入口のレイアウト（`TehaiPatternTermsLayout`）が用語のモーダルを持つので、
  * 押しても盤面を離れずに意味を確かめられる。用語集に無い語（片和了り・高め）は張らない。
  *
+ * 解説ページを持つ形（`tehai-patterns/guides.ts`）には、説明の下に「この形の解説を読む」を
+ * 置く。入口の 1 行から直接ページへ送らず、開いた面の中に置くのは、用語のリンクが
+ * モーダルを挟むのと同じ理由 — 短い説明で足りる人は盤面に残り、トレーニングを
+ * 中断してでも読みたい人だけが自分で離れる。解説ページをその言語で出していない
+ * ときは置かない。
+ *
  * @param question - 開閉を結び付ける出題。別の出題に変わると閉じる
  * @param flush - 左右の余白を持たない（枠の無い並びに置くとき）
  */
@@ -69,6 +83,8 @@ function TehaiPatternNotes({
   readonly flush?: boolean;
 }) {
   const [openedFor, setOpenedFor] = useState<object | undefined>(undefined);
+  const t = useTranslations("tehaiPatterns");
+  const locale = useLocale();
   const isOpen = openedFor === question;
   const panelId = useId();
   if (notes.length === 0) return undefined;
@@ -147,6 +163,11 @@ function TehaiPatternNotes({
                     ))}
                   </ul>
                 )}
+                <TehaiPatternGuideLink
+                  patternKey={note.key}
+                  locale={locale}
+                  label={t("readGuide")}
+                />
               </li>
             ))}
           </ul>
@@ -154,6 +175,35 @@ function TehaiPatternNotes({
         </div>
       )}
     </div>
+  );
+}
+
+/** 解説ページへのリンク。ページを持たない形・その言語で出していないときは描かない */
+function TehaiPatternGuideLink({
+  patternKey,
+  locale,
+  label,
+}: {
+  readonly patternKey: TehaiPatternNotesModel["notes"][number]["key"];
+  readonly locale: string;
+  readonly label: string;
+}) {
+  if (!isTehaiPatternGuideKey(patternKey)) return undefined;
+  const navTarget = glossaryLinkTarget(
+    tehaiPatternGuideHref(patternKey),
+    locale,
+  );
+  if (navTarget.crossLocale) return undefined;
+  return (
+    <p className="pt-1 text-sm">
+      <LocaleNavLink
+        navTarget={navTarget}
+        linkKind="plain"
+        className={TEXT_LINK_CLASSES}
+      >
+        {label}
+      </LocaleNavLink>
+    </p>
   );
 }
 
