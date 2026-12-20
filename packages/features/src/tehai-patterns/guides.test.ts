@@ -5,6 +5,7 @@ import {
   isTehaiPatternGuideKey,
   tehaiPatternGuideHref,
   tehaiPatternGuideOf,
+  tehaiPatternGuidesIn,
   TEHAI_PATTERN_GUIDES,
 } from "./guides";
 
@@ -31,5 +32,10 @@ describe("手牌パターンの解説ページのレジストリ", () => {
       "/lessons/patterns/pinfu-kuzure",
     );
     expect(tehaiPatternGuideOf("pinfu-kuzure").key).toBe("pinfu-kuzure");
+  });
+
+  it("日本語では全件、辞書を訳していない英語では 1 件も返さない", () => {
+    expect(tehaiPatternGuidesIn("ja")).toEqual(TEHAI_PATTERN_GUIDES);
+    expect(tehaiPatternGuidesIn("en")).toEqual([]);
   });
 });

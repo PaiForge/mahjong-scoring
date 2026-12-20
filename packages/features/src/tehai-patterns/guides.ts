@@ -1,4 +1,7 @@
 import type { TehaiPatternKey } from "@mahjong-scoring/core";
+import { EN_TRANSLATED_NAMESPACES } from "@mahjong-scoring/messages/translation-status";
+
+import type { SupportedLocale } from "../i18n/locales";
 
 /**
  * 手牌パターンの解説ページのレジストリ
@@ -48,6 +51,31 @@ export interface TehaiPatternGuide {
 /** 解説ページの一覧（目次に並べる順） */
 export const TEHAI_PATTERN_GUIDES: readonly TehaiPatternGuide[] =
   TEHAI_PATTERN_GUIDE_REGISTRY;
+
+/** 解説ページの辞書の名前空間 */
+const GUIDE_NAMESPACE = "tehaiPatternGuides";
+
+/**
+ * その言語の辞書で読める解説ページの一覧（目次に並べる順）
+ * 言語別の解説ページ一覧
+ *
+ * アプリ（Expo）が、目次の一覧・答え合わせのリンク・お知らせのリンクの開き先を
+ * 出し分けるのに使う。アプリは同梱の辞書をそのまま描くので、判定は辞書の
+ * 翻訳の進み具合（英語は `EN_TRANSLATED_NAMESPACES`）で行う。辞書に無い言語では
+ * 空を返し、訳して名前空間を完訳へ移せば何も書き換えずに現れる。
+ *
+ * web はこれを使わない。web の出し分けはルートの公開状態（`resolveNavTargetFor`）で、
+ * 辞書が訳されていてもページを公開するまでは出さない。
+ *
+ * @param locale - アプリの言語
+ */
+export function tehaiPatternGuidesIn(
+  locale: SupportedLocale,
+): readonly TehaiPatternGuide[] {
+  if (locale === "ja") return TEHAI_PATTERN_GUIDES;
+  const translated: readonly string[] = EN_TRANSLATED_NAMESPACES;
+  return translated.includes(GUIDE_NAMESPACE) ? TEHAI_PATTERN_GUIDES : [];
+}
 
 /** `/lessons` の目次で、解説ページの一覧に着地させるアンカー */
 export const TEHAI_PATTERN_GUIDES_ANCHOR = "patterns";
