@@ -16,7 +16,11 @@ import type { ScorePracticeModeFlags } from "./score/generator-options";
 import type { PracticeQuotaSource } from "../quota/use-practice-quota-control";
 import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
-import { loadPracticeQuestions, questionIdentity } from "./yaku-practice";
+import {
+  YAKU_PRACTICE_SEEN_LIMIT,
+  loadPracticeQuestions,
+  questionIdentity,
+} from "./yaku-practice";
 
 export interface PracticeSheetProps {
   name: string;
@@ -92,7 +96,7 @@ export function useYakuPractice(
       if (!active) return;
       if (!remaining) throw new Error("Unknown quota");
       setQuota(remaining);
-      if (!remaining.allowed || seen.length >= 100) return;
+      if (!remaining.allowed || seen.length >= YAKU_PRACTICE_SEEN_LIMIT) return;
       const batch = await loadPracticeQuestions(site, name, rules, seen);
       if (active) setQuestions(batch);
     }
@@ -106,7 +110,7 @@ export function useYakuPractice(
 
   const count = Math.min(
     questions.length,
-    100 - seen.length,
+    YAKU_PRACTICE_SEEN_LIMIT - seen.length,
     quota?.remaining === "unlimited" ? 3 : (quota?.remaining ?? 0),
   );
   async function next() {

@@ -13,6 +13,15 @@ import { ruleConfigOfSettings } from "../daily-problem/question";
 import { resolveYakuCheatsheetName } from "../yaku/examples";
 import { agariArchiveRequestOf } from "./archive/archive-request";
 
+/**
+ * 1 回の役の練習で出題済みとして持てる問題の数の上限
+ *
+ * 出題済みの同一性は次の問題を取る要求（`POST /api/yaku-practice`）の `excluded`
+ * に載せる。サーバーはこの数までしか受け取らないので、クライアントはここで
+ * 練習を打ち切る。片方だけ下げると、要求が検証で弾かれるようになる。
+ */
+export const YAKU_PRACTICE_SEEN_LIMIT = 100;
+
 /** 役牌は早見表の一項目に複数の保存IDが対応する。翻訳後の表示名には依存しない。 */
 export function practiceYakuIds(name: string): ScoreYakuId[] {
   return Object.keys(SCORE_YAKU_NAME_MAP)

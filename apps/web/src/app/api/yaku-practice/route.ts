@@ -5,6 +5,7 @@ import {
   SCORING_VERSION,
   isScoreYakuId,
 } from "@mahjong-scoring/core";
+import { YAKU_PRACTICE_SEEN_LIMIT } from "@mahjong-scoring/features/practice/yaku-practice";
 import { and, eq, sql, arrayOverlaps, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -23,7 +24,7 @@ import {
 
 const input = z.object({
   ids: z.array(z.string().refine(isScoreYakuId)).min(1).max(16),
-  excluded: z.array(z.string().max(1024)).max(100),
+  excluded: z.array(z.string().max(1024)).max(YAKU_PRACTICE_SEEN_LIMIT),
 });
 
 /** 匿名でも使える生成素材。利用者や保存元の列は返さない。
