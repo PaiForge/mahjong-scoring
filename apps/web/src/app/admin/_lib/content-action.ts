@@ -5,7 +5,8 @@ import type { TransactionClient } from "../../../lib/db";
  * 利用者以外を対象にした管理者の操作の種類（`moderation_actions.action` の値）
  * コンテンツ操作種別
  *
- * 広告・お知らせ・トラッキング ID の Server Action と 1 対 1。利用者を対象にした
+ * 広告・お知らせ・トラッキング ID・本日の問題・問題の報告の Server Action と
+ * 1 対 1。利用者を対象にした
  * 操作は `admin/users/_lib/moderation.ts` の `ModerationActionKind`。どちらも
  * 監査ログの絞り込み（`audit-log/page.tsx`）の選択肢と同じ文字列。
  */
@@ -25,6 +26,8 @@ export const ContentActionKind = {
   UpdateAnnouncement: "update_announcement",
   DeleteAnnouncement: "delete_announcement",
   SetDailyProblemVisibility: "set_daily_problem_visibility",
+  /** 同じ問題への未対応の報告をまとめて閉じた */
+  CloseProblemReport: "close_problem_report",
 } as const;
 export type ContentActionKind =
   (typeof ContentActionKind)[keyof typeof ContentActionKind];
@@ -39,6 +42,8 @@ export type ContentActionKind =
  *   鍵にするので、改題すると同じ束を鍵で追えなくなる（行の id は metadata に残す）
  * - `ad_network_setting` — {@link adNetworkSettingKey} の形（`amazon_jp:web`）
  * - `announcement` — お知らせの id
+ * - `practice_problem` — 問題の id（`practice_problems.id`）。問題の報告を閉じる
+ *   操作の対象は報告ではなく問題で、閉じた報告の id は metadata に残す
  */
 export const ContentActionTargetType = {
   AdCreative: "ad_creative",
@@ -46,6 +51,7 @@ export const ContentActionTargetType = {
   AdNetworkSetting: "ad_network_setting",
   Announcement: "announcement",
   DailyProblem: "daily_problem",
+  PracticeProblem: "practice_problem",
 } as const;
 export type ContentActionTargetType =
   (typeof ContentActionTargetType)[keyof typeof ContentActionTargetType];

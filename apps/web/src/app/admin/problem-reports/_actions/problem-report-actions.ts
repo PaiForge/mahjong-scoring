@@ -5,11 +5,16 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import type { ActionResult } from "@/lib/action-types";
-import { db, moderationActions, problemReports } from "@/lib/db";
+import { db, problemReports } from "@/lib/db";
 import { logExternalError } from "@/lib/log-error";
 import { ProblemReportStatus } from "@/lib/problem-reports/status";
 
 import { requireAdminActor } from "../../_lib/auth";
+import {
+  ContentActionKind,
+  ContentActionTargetType,
+  recordContentAction,
+} from "../../_lib/content-action";
 import {
   CLOSED_PROBLEM_REPORT_STATUSES,
   PROBLEM_REPORT_RESOLUTION_NOTE_MAX_LENGTH,
@@ -20,16 +25,6 @@ import { closeOpenProblemReports } from "../_lib/close-problem-reports";
 /** 問題の報告を閉じる操作の失敗理由 */
 export type CloseProblemReportError =
   "unauthorized" | "invalidInput" | "notFound" | "failed";
-
-/**
- * 監査ログ（`moderation_actions`）に残す操作の種類と対象の種別
- *
- * 対象は報告ではなく問題（`target_key` = `practice_problems.id`）。まとめて閉じた
- * 報告の id・状態・メモは metadata に入れる（`reason` 列は利用者への操作の理由で、
- * 利用者以外への操作は `recordContentAction` と同じく metadata に持つ）。
- */
-const AUDIT_ACTION = "close_problem_report";
-const AUDIT_TARGET_TYPE = "practice_problem";
 
 const inputSchema = z.object({
   id: z.uuid(),
@@ -92,11 +87,14 @@ export async function closeProblemReportAction(
         actorId: actor.actorId,
         now: new Date(),
       });
-      await tx.insert(moderationActions).values({
+      // 対象は報告ではなく問題。まとめて閉じた報告の id・状態・メモは metadata に入れる
+      await recordContentAction(tx, {
         actorId: actor.actorId,
-        action: AUDIT_ACTION,
-        targetType: AUDIT_TARGET_TYPE,
-        targetKey: report.problemId,
+        action: ContentActionKind.CloseProblemReport,
+        target: {
+          type: ContentActionTargetType.PracticeProblem,
+          key: report.problemId,
+        },
         ipAddress: actor.ipAddress,
         metadata: {
           reportId: input.id,
