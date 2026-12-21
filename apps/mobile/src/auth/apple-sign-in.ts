@@ -13,18 +13,8 @@ import {
 
 import { isAuthNetworkError } from "./auth-error-status";
 import { callMobileApi } from "./api-client";
+import type { ExternalSignInResult } from "./external-sign-in-result";
 import { supabase } from "./supabase-client";
-
-/**
- * Apple でのログインの結果
- *
- * - `signedIn` — ログインした（初めての Apple ID なら、このときアカウントができる）
- * - `canceled` — 本人が Apple のシートを閉じた。何も伝えない
- * - `networkError` — 認証サーバーに届かなかった
- * - `failed` — それ以外の失敗
- */
-export type AppleSignInResult =
-  "signedIn" | "canceled" | "networkError" | "failed";
 
 /**
  * この端末で Apple のネイティブのログインを出せるかを読む（iOS だけ）
@@ -63,7 +53,7 @@ export function useAppleSignInAvailable(): boolean {
  *
  * 氏名は求めない。表示名は使っておらず、要らない情報を受け取らない。
  */
-export async function signInWithApple(): Promise<AppleSignInResult> {
+export async function signInWithApple(): Promise<ExternalSignInResult> {
   if (!supabase) return "failed";
   const rawNonce = randomUUID();
   const hashedNonce = await digestStringAsync(

@@ -11,13 +11,11 @@ import { showToast } from "../components/toast";
 import { radius } from "../lib/theme";
 import { themed, useTheme } from "../lib/use-theme";
 import { signInWithApple, useAppleSignInAvailable } from "./apple-sign-in";
+import type { ExternalSignInResult } from "./external-sign-in-result";
 import { FormMessage } from "./form-message";
 import { GOOGLE_SIGN_IN_AVAILABLE, signInWithGoogle } from "./google-sign-in";
 import { refreshAccount } from "./use-auth";
 import { useLeaveAuthFlow } from "./use-leave-auth-flow";
-
-/** Apple・Google のログインに共通する結果 */
-type ExternalSignInResult = "signedIn" | "canceled" | "networkError" | "failed";
 
 /**
  * Apple・Google のログインのボタンと、メールのフォームとの区切り
