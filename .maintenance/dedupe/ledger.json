@@ -5,9 +5,9 @@
   "nextFindingId": 2,
   "nextKeptId": 31,
   "scan": {
-    "lastFullScanAt": "2026-12-19T21:03:48+09:00",
-    "lastFullScanCommit": "181118d3afcd9f351726c0912234a529b4c6cdfd",
-    "lastScanCommit": "181118d3afcd9f351726c0912234a529b4c6cdfd"
+    "lastFullScanAt": "2026-12-22T08:08:00+09:00",
+    "lastFullScanCommit": "1598bfdf296f68448c5ef46b5541c707fa32a9b7",
+    "lastScanCommit": "1598bfdf296f68448c5ef46b5541c707fa32a9b7"
   },
   "reconciledPrs": [
     28
@@ -577,7 +577,7 @@
       "title": "問題の報告を閉じる操作が recordContentAction を使わず監査ログを直接 INSERT している",
       "lens": 3,
       "priority": "high",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/problem-reports/_actions/problem-report-actions.ts:95",
         "apps/web/src/app/admin/_lib/content-action.ts:85",
@@ -588,20 +588,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "74ab855b1",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0024",
       "title": "Stripe の Checkout Session を line_items 付きで取り直す呼び出し",
       "lens": 3,
       "priority": "high",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/billing/webhook-handlers.ts:38",
         "apps/web/src/lib/billing/checkout.ts:186",
@@ -613,20 +613,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "492ac717b",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0025",
       "title": "お知らせ 1 件のパス /announcements/<slug> の手組み（announcementHref の取りこぼし）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/sitemap.ts:145",
         "apps/web/src/app/[locale]/(user)/(public)/announcements/_components/announcement-text-list.tsx:136",
@@ -639,20 +639,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "33ab3f3a9",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0026",
       "title": "副底・ツモ符・門前ロン符と符の切り上げを features の pinfu-kuzure が再定義している",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/tehai-patterns/pinfu-kuzure.ts:75",
         "packages/features/src/tehai-patterns/pinfu-kuzure.ts:127",
@@ -663,20 +663,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "f607b853f",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0027",
       "title": "役の練習の出題済みの上限 100（クライアントの打ち切りとサーバーの zod）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/practice/use-yaku-practice.ts:95",
         "packages/features/src/practice/use-yaku-practice.ts:109",
@@ -687,20 +687,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "0def30b22",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0028",
       "title": "「ミス上限か目標到達で挑戦を終える」判定をサーバーの transitions が書き直している",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/challenge/transitions.ts:74",
         "apps/web/src/lib/challenge/transitions.ts:119",
@@ -712,20 +712,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "f03fd955f",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0029",
       "title": "表示設定の値の並び（点数の入力方式・子ツモの入力方式・ドラ表示・符翻の順）が型・保存値の検証・zod に別々にある",
       "lens": 4,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/settings/score-input.ts:27",
         "packages/features/src/settings/ko-tsumo-input.ts:30",
@@ -739,20 +739,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "741c93c13",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 10,
+      "sitesAfter": 4
     },
     {
       "id": "D-0030",
       "title": "アプリの外部ログインの結果の union が 3 つ",
       "lens": 4,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/auth/google-sign-in.ts:17",
         "apps/mobile/src/auth/apple-sign-in.ts:26",
@@ -763,20 +763,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "8f0adfd9c",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0031",
       "title": "昇級試験の紹介ページの包み（受験ゲートのリンク + PracticeIntroContent + ExamConditions）",
       "lens": 1,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/exam/pinfu/page.tsx:50",
         "apps/web/src/app/[locale]/(user)/(public)/exam/mangan/page.tsx:52",
@@ -790,20 +790,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "3d7b5d050",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 1
     },
     {
       "id": "D-0032",
       "title": "Stripe の「文字列 ID か展開されたオブジェクト」から ID を取る式（idOf の取りこぼし）",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/billing/purchases.ts:45",
         "apps/web/src/lib/billing/webhook-handlers.ts:70",
@@ -815,20 +815,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "e1fd6f7b4",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0033",
       "title": "アプリから web のページを言語に合わせて開く式",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/app/(account)/sign-up/index.tsx:190",
         "apps/mobile/src/app/(account)/sign-up/index.tsx:201",
@@ -841,20 +841,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "006b9d231",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 5,
+      "sitesAfter": 1
     },
     {
       "id": "D-0034",
       "title": "課金テストを許可する user_id 一覧の parse（Apple と Google）",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/billing/apple/env.ts:103",
         "apps/web/src/lib/billing/google/env.ts:99"
@@ -864,20 +864,20 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "b0155a65d",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0035",
       "title": "JST の長い日付表記の書式定義（章の公開日の英語・法務ページの最終更新日）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/curriculum/published-date.ts:11",
         "apps/web/src/app/[locale]/(user)/(public)/_components/legal-article.tsx:160",
@@ -888,13 +888,13 @@
       "createdRun": "2026-12-22",
       "updatedRun": "2026-12-22",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-22",
+      "commit": "91cc2ed2c",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0036",
