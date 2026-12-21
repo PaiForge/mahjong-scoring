@@ -1,4 +1,10 @@
-import { HaiKind } from "@mahjong-scoring/core";
+import {
+  FUTEI_FU,
+  HaiKind,
+  MENZEN_RON_AGARI_FU,
+  TSUMO_AGARI_FU,
+  mentsuTehaiFu,
+} from "@mahjong-scoring/core";
 
 import { buildDemoTehai } from "../board/demo-tehai";
 
@@ -72,13 +78,6 @@ export const PINFU_KUZURE_KANCHAN_EXAMPLE = {
   isTsumo: false,
 } as const;
 
-/** 副底 */
-const FUTEI = 20;
-/** ツモの符 */
-const TSUMO_FU = 2;
-/** 門前ロンの加符 */
-const MENZEN_RON_FU = 10;
-
 /**
  * 雀頭の種類（符の付き方で分けたもの）
  *
@@ -124,8 +123,6 @@ const MACHI_FU: Readonly<Record<PinfuKuzureMachi, number>> = {
   other: 2,
 };
 
-const roundUpFu = (fu: number) => Math.ceil(fu / 10) * 10;
-
 /**
  * 平和にならない門前の順子手の、雀頭と待ちの組み合わせをすべて並べる
  * 平和にならない順子手の符の網羅
@@ -143,8 +140,8 @@ export function pinfuKuzureFuRows(): readonly PinfuKuzureFuRow[] {
       const addedFu = JANTOU_FU[jantou] + MACHI_FU[machi];
       // 雀頭にも待ちにも符が付かない組は平和
       if (addedFu === 0) return [];
-      const tsumoTotal = FUTEI + TSUMO_FU + addedFu;
-      const ronTotal = FUTEI + MENZEN_RON_FU + addedFu;
+      const tsumoTotal = FUTEI_FU + TSUMO_AGARI_FU + addedFu;
+      const ronTotal = FUTEI_FU + MENZEN_RON_AGARI_FU + addedFu;
       return [
         {
           jantou,
@@ -152,8 +149,8 @@ export function pinfuKuzureFuRows(): readonly PinfuKuzureFuRow[] {
           addedFu,
           tsumoTotal,
           ronTotal,
-          tsumoFu: roundUpFu(tsumoTotal),
-          ronFu: roundUpFu(ronTotal),
+          tsumoFu: mentsuTehaiFu(addedFu, { winType: "tsumo", isMenzen: true }),
+          ronFu: mentsuTehaiFu(addedFu, { winType: "ron", isMenzen: true }),
         },
       ];
     }),
