@@ -4,6 +4,8 @@ import {
   type PlanKey,
 } from "@mahjong-scoring/features/billing/plans";
 
+import { parseUserIdAllowlist } from "../user-id-allowlist";
+
 /**
  * App Store のアプリ内課金の環境変数
  * アプリ内課金環境変数
@@ -101,11 +103,5 @@ export function readAppleAppId(): number | undefined {
  * 空集合（Sandbox の取引は誰にも記録しない）。
  */
 export function readAppleSandboxUserIds(): ReadonlySet<string> {
-  const value = process.env.APPLE_IAP_SANDBOX_USER_IDS ?? "";
-  return new Set(
-    value
-      .split(",")
-      .map((id) => id.trim().toLowerCase())
-      .filter((id) => id.length > 0),
-  );
+  return parseUserIdAllowlist(process.env.APPLE_IAP_SANDBOX_USER_IDS);
 }
