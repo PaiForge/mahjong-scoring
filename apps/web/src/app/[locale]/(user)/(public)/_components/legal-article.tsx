@@ -13,10 +13,9 @@ import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { localizedHref } from "@/i18n/public-path";
 import {
   DEFAULT_LOCALE,
-  INTL_LOCALE_TAGS,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
-import { JST_TIME_ZONE } from "@mahjong-scoring/features/jst";
+import { formatJstDateLong } from "@mahjong-scoring/features/jst";
 
 /**
  * 規約系ページ（利用規約・プライバシーポリシー）の本文部品
@@ -157,10 +156,7 @@ export async function LegalLastUpdated({
   readonly locale: SupportedLocale;
 }) {
   const t = await getTranslations({ locale, namespace: LEGAL_NAMESPACE });
-  const formatted = new Intl.DateTimeFormat(INTL_LOCALE_TAGS[locale], {
-    dateStyle: "long",
-    timeZone: JST_TIME_ZONE,
-  }).format(new Date(date));
+  const formatted = formatJstDateLong(new Date(date), locale);
 
   return (
     <p className="text-right text-sm text-surface-500">

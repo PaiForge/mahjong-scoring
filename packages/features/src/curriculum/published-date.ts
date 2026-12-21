@@ -1,19 +1,5 @@
-import { DEFAULT_LOCALE, type SupportedLocale } from "../i18n/locales";
-import { JST_TIME_ZONE, formatJstDayKeyLong, jstDayStartIso } from "../jst";
-
-/**
- * 英語の公開日の書式（`April 2, 2026`）
- *
- * `jst.ts` の書式（`formatJstDayKeyLong`）は日本語専用のまま置き、英語の書式は
- * 章の公開日の表記にしか使わないのでここに持つ。暦は日本語と同じく JST で切る
- * （端末のタイムゾーンで日付がずれないように）。
- */
-const EN_PUBLISHED_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  timeZone: JST_TIME_ZONE,
-});
+import type { SupportedLocale } from "../i18n/locales";
+import { formatJstDayKeyLong } from "../jst";
 
 /**
  * 章の公開日（ISO 8601 の日付）を、ページの言語の表記にする
@@ -23,6 +9,8 @@ const EN_PUBLISHED_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
  * - `en` — `2026-04-02` → `April 2, 2026`
  *
  * 曜日や時刻は出さない（章の鮮度を示すだけで、時刻の情報は持っていない）。
+ * 書式と暦の切り方（JST。端末のタイムゾーンで日付がずれないように）は
+ * `jst.ts` の `formatJstDayKeyLong` が持つ。
  * web とモバイルのレッスンが同じ表記を出すためここに置く。モバイルは
  * 日本語だけなので言語を渡さない（既定の日本語になる）。
  *
@@ -36,6 +24,5 @@ export function formatPublishedDate(
   isoDate: string,
   locale: SupportedLocale,
 ): string {
-  if (locale === DEFAULT_LOCALE) return formatJstDayKeyLong(isoDate, locale);
-  return EN_PUBLISHED_DATE_FORMAT.format(new Date(jstDayStartIso(isoDate)));
+  return formatJstDayKeyLong(isoDate, locale);
 }
