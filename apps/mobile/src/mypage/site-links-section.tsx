@@ -1,14 +1,11 @@
-import { Linking, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { useRouter } from "expo-router";
-import {
-  type MobileWebPage,
-  webLocalePath,
-} from "@mahjong-scoring/features/i18n/web-locale-path";
+import { type MobileWebPage } from "@mahjong-scoring/features/i18n/web-locale-path";
 
 import { LinkRow, LinkRowList } from "../components/link-row";
 import { SectionTitle } from "../components/section-title";
-import { SITE_URL } from "../lib/app-site-url";
+import { openWebPage } from "../lib/open-web-page";
 import { useAppLocale } from "../lib/use-app-locale";
 
 /**
@@ -71,9 +68,7 @@ export function SiteLinksSection() {
           <LinkRow
             key={key}
             title={t(key)}
-            onPress={() =>
-              void Linking.openURL(`${SITE_URL}${webLocalePath(path, locale)}`)
-            }
+            onPress={() => openWebPage(path, locale)}
             testID={`site-link-${key}`}
           />
         ))}

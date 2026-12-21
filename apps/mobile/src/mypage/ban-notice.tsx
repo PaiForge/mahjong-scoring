@@ -1,13 +1,12 @@
 import { useCallback, useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslations } from "use-intl";
-import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 
 import { fetchBanNotice } from "../auth/account-api";
 import { refreshAccount, useAuth } from "../auth/use-auth";
 import { TextLink } from "../components/text-link";
-import { SITE_URL } from "../lib/app-site-url";
+import { openWebPage } from "../lib/open-web-page";
 import { useAppLocale } from "../lib/use-app-locale";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
@@ -81,11 +80,7 @@ export function BanNotice() {
       <Text style={styles.body}>{t("contact")}</Text>
       <View style={styles.link}>
         <TextLink
-          onPress={() =>
-            void Linking.openURL(
-              `${SITE_URL}${webLocalePath("/contact", locale)}`,
-            )
-          }
+          onPress={() => openWebPage("/contact", locale)}
           testID="ban-notice-contact"
         >
           {tFooter("contact")}
