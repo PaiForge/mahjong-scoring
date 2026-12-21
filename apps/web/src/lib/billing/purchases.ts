@@ -26,6 +26,7 @@ import { isPurchaseKind } from "@mahjong-scoring/features/billing/plans";
 import { buildPurchaseRow } from "./purchase-row";
 import { PurchaseRevokeReason, isPurchaseRevokeReason } from "./revoke-reason";
 import { getStripe } from "./stripe";
+import { stripeIdOf } from "./stripe-objects";
 
 /** 記録を見送った理由。予約のない決済には現在のプラン定義を推測して付けない。 */
 export type PurchaseIgnoredReason =
@@ -41,12 +42,6 @@ export type RecordPurchaseResult =
   | { readonly outcome: "recorded" | "refunded"; readonly purchaseId: string }
   | { readonly outcome: "duplicate" }
   | { readonly outcome: "ignored"; readonly reason: PurchaseIgnoredReason };
-
-function idOf(
-  value: string | { readonly id: string } | null | undefined,
-): string | undefined {
-  return typeof value === "string" ? value : value?.id;
-}
 
 /**
  * Stripe の現在の Checkout Session から購入を記録する。
@@ -76,10 +71,10 @@ export async function recordPurchaseFromCheckoutSession(
   const lineItem = session.line_items?.data[0];
   if (!lineItem?.price?.id)
     return { outcome: "ignored", reason: "missingLineItems" };
-  const paymentIntentId = idOf(session.payment_intent);
+  const paymentIntentId = stripeIdOf(session.payment_intent);
   if (!paymentIntentId)
     return { outcome: "ignored", reason: "missingPaymentIntent" };
-  const customerId = idOf(session.customer);
+  const customerId = stripeIdOf(session.customer);
   if (!customerId) return { outcome: "ignored", reason: "unknownCustomer" };
 
   // 新しく作った行の通知。トランザクションが成功してから書く

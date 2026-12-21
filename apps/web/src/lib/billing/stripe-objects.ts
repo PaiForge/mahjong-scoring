@@ -21,3 +21,17 @@ export function retrieveCheckoutSession(
     expand: ["line_items"],
   });
 }
+
+/**
+ * Stripe の参照フィールドから id を取る
+ * Stripe参照ID取得
+ *
+ * Stripe の参照（`payment_intent`・`customer` 等）は、展開していなければ id の
+ * 文字列、展開していればオブジェクトで返る。どちらで届いても id にする。
+ * 参照が無ければ undefined。
+ */
+export function stripeIdOf(
+  value: string | { readonly id: string } | null | undefined,
+): string | undefined {
+  return typeof value === "string" ? value : value?.id;
+}
