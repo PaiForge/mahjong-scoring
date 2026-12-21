@@ -11,6 +11,7 @@ import {
 } from "./purchases";
 import { PurchaseRevokeReason } from "./revoke-reason";
 import { getStripe } from "./stripe";
+import { retrieveCheckoutSession } from "./stripe-objects";
 
 /**
  * Stripe Webhook の各イベントの処理
@@ -35,9 +36,7 @@ import { getStripe } from "./stripe";
 export async function handleCheckoutSessionCompleted(
   sessionId: string,
 ): Promise<RecordPurchaseResult> {
-  const session = await getStripe().checkout.sessions.retrieve(sessionId, {
-    expand: ["line_items"],
-  });
+  const session = await retrieveCheckoutSession(sessionId);
   const result = await recordPurchaseFromCheckoutSession(session);
   if (result.outcome === "ignored") {
     logExternalError(

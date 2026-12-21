@@ -21,6 +21,7 @@ import {
 } from "@mahjong-scoring/features/billing/plans";
 import { recordPurchaseFromCheckoutSession } from "./purchases";
 import { getStripe } from "./stripe";
+import { retrieveCheckoutSession } from "./stripe-objects";
 import { logExternalError } from "@/lib/log-error";
 import {
   DEFAULT_LOCALE,
@@ -183,10 +184,7 @@ async function reserveAndActivate(
       return { error: "checkoutExpired" } as const;
     }
     const session = attempt.stripeCheckoutSessionId
-      ? await stripe.checkout.sessions.retrieve(
-          attempt.stripeCheckoutSessionId,
-          { expand: ["line_items"] },
-        )
+      ? await retrieveCheckoutSession(attempt.stripeCheckoutSessionId)
       : await stripe.checkout.sessions.create(
           checkoutSessionParams(attempt, customerId),
           { idempotencyKey: `checkout:${attempt.id}` },
@@ -282,9 +280,7 @@ async function expireOrRetrieveSession(
       error,
     );
   }
-  return stripe.checkout.sessions.retrieve(sessionId, {
-    expand: ["line_items"],
-  });
+  return retrieveCheckoutSession(sessionId);
 }
 
 async function settle(tx: TransactionClient, id: string): Promise<void> {
