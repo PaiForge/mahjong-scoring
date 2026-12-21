@@ -12,6 +12,7 @@ import {
   ANNOUNCEMENT_LIST_DATE_OPTIONS,
   formatPublishedDate,
 } from "@mahjong-scoring/features/announcements/format";
+import { announcementHref } from "@mahjong-scoring/features/routes";
 
 /**
  * 行の詳細ページへの張り方
@@ -133,7 +134,7 @@ export function AnnouncementTextList({
           return (
             <li key={announcement.id}>
               <Link
-                href={`/announcements/${announcement.slug}`}
+                href={announcementHref(announcement.slug)}
                 className={ROW_LINK_CLASSES}
               >
                 {rowBody(announcement, locale, pinnedLabel, announcement.title)}
@@ -143,7 +144,7 @@ export function AnnouncementTextList({
           );
         }
         const target = detailLink.targetFor(
-          `/announcements/${announcement.slug}`,
+          announcementHref(announcement.slug),
         );
         const title = target.crossLocale ? (
           <>

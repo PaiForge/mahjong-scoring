@@ -10,6 +10,7 @@ import {
   TEHAI_PATTERN_GUIDE_SITEMAP_ENTRIES,
 } from "@/app/_lib/sitemap-routes";
 import { SITE_URL } from "@/config";
+import { announcementHref } from "@mahjong-scoring/features/routes";
 import { absoluteUrlOf, localizedHref } from "@/i18n/public-path";
 import { EN_PUBLISHED_PATHS, getPublication } from "@/i18n/route-policy";
 import { getIndexableAlternates } from "@/i18n/seo-alternates";
@@ -142,7 +143,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const announcementSources: readonly SitemapSource[] = announcementSlugs.map(
     ({ slug, publishedAt }) => ({
-      path: `/announcements/${slug}`,
+      path: announcementHref(slug),
       lastModified: publishedAt ?? undefined,
       changeFrequency: "monthly",
       priority: 0.4,

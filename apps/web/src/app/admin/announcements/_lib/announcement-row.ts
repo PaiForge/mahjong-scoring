@@ -4,7 +4,10 @@ import { revalidateLocalizedPaths } from "@/i18n/revalidate-localized-paths";
 import { parseJstDateTimeLocal } from "@mahjong-scoring/features/jst";
 
 import type { AnnouncementInput } from "./validation";
-import { ANNOUNCEMENTS_PATH } from "@mahjong-scoring/features/routes";
+import {
+  ANNOUNCEMENTS_PATH,
+  announcementHref,
+} from "@mahjong-scoring/features/routes";
 
 /**
  * お知らせ行を組み立てるのに必要な、入力値以外の文脈
@@ -99,7 +102,6 @@ export function toAnnouncementRow(
  * @param slug - 作成・更新・削除したお知らせの slug
  */
 export function revalidateAnnouncementPaths(slug: string): void {
-  const detailPath = `/announcements/${slug}`;
   revalidatePath("/admin/announcements");
-  revalidateLocalizedPaths([ANNOUNCEMENTS_PATH, detailPath]);
+  revalidateLocalizedPaths([ANNOUNCEMENTS_PATH, announcementHref(slug)]);
 }
