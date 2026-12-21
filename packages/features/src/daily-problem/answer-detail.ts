@@ -4,6 +4,8 @@ import {
   type ScoreYakuId,
 } from "@mahjong-scoring/core/core/yaku-names";
 import type { RuleSettings } from "@mahjong-scoring/core/rules/settings";
+import { KO_TSUMO_INPUT_MODES } from "../settings/ko-tsumo-input";
+import { SCORE_INPUT_MODES } from "../settings/score-input";
 
 const positiveInteger = z.number().int().positive().max(2147483647);
 
@@ -44,8 +46,8 @@ export const dailyAnswerClientSchema = z
     scoringVersion: positiveInteger.max(32767),
     build: z.string().min(1).max(256).optional(),
     ruleSettings: answerRuleSettingsSchema,
-    scoreInput: z.enum(["tiles", "select"]),
-    koTsumoInput: z.enum(["combined", "split"]),
+    scoreInput: z.enum(SCORE_INPUT_MODES),
+    koTsumoInput: z.enum(KO_TSUMO_INPUT_MODES),
   })
   .refine(
     (value) =>

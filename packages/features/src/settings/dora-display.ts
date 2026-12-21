@@ -10,7 +10,10 @@ import type { HaiKindId } from "@mahjong-scoring/core";
  * - `indicator` — 実際の麻雀と同じく表示牌を出す（既定）
  * - `actual` — 表示牌から 1 つ進めた「ドラそのもの」を出す
  */
-export type DoraDisplayMode = "indicator" | "actual";
+export type DoraDisplayMode = (typeof DORA_DISPLAY_MODES)[number];
+
+/** 選べるドラの表示。保存値の検証がこの並びを引く */
+export const DORA_DISPLAY_MODES = ["indicator", "actual"] as const;
 
 /** 実際の麻雀と同じ見え方を既定にする */
 export const DEFAULT_DORA_DISPLAY_MODE: DoraDisplayMode = "indicator";
