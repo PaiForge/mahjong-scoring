@@ -27,12 +27,9 @@
 import { PRACTICE_SLUG } from "@mahjong-scoring/features/practice-menu-types";
 import type { Metadata } from "next";
 import { createPracticeMetadata } from "@/app/[locale]/(user)/(public)/practice/_lib/metadata";
-import { PracticeIntroContent } from "@/app/[locale]/(user)/(public)/practice/_components/practice-intro-content";
-import { ExamConditions } from "../_components/exam-conditions";
+import { ExamIntroContent } from "../_components/exam-intro-content";
 import { PinfuExamHowToPlay } from "./_components/pinfu-exam-how-to-play";
 import { prepareRouteLocale } from "@/i18n/route-locale";
-import { ExamGateLinksProvider } from "../_components/exam-gate-links";
-import { resolveExamGateLinks } from "../_lib/exam-gate-links";
 
 export async function generateMetadata({
   params,
@@ -45,15 +42,12 @@ export default async function PinfuExamPage({
   params,
 }: PageProps<"/[locale]/exam/pinfu">) {
   const locale = await prepareRouteLocale(params, "/exam/pinfu");
-  // 開始導線の受験ゲートが、登録・道場をこの言語で張れるようにする
   return (
-    <ExamGateLinksProvider links={resolveExamGateLinks(locale)}>
-      <PracticeIntroContent
-        namespace="pinfuExamChallenge"
-        slug={PRACTICE_SLUG.pinfuExam}
-        howToPlay={<PinfuExamHowToPlay />}
-        notice={<ExamConditions slug={PRACTICE_SLUG.pinfuExam} />}
-      />
-    </ExamGateLinksProvider>
+    <ExamIntroContent
+      locale={locale}
+      namespace="pinfuExamChallenge"
+      slug={PRACTICE_SLUG.pinfuExam}
+      howToPlay={<PinfuExamHowToPlay />}
+    />
   );
 }

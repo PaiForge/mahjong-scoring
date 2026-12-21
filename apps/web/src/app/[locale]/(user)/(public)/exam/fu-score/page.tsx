@@ -27,12 +27,9 @@
 import { PRACTICE_SLUG } from "@mahjong-scoring/features/practice-menu-types";
 import type { Metadata } from "next";
 import { createPracticeMetadata } from "@/app/[locale]/(user)/(public)/practice/_lib/metadata";
-import { PracticeIntroContent } from "@/app/[locale]/(user)/(public)/practice/_components/practice-intro-content";
-import { ExamConditions } from "../_components/exam-conditions";
+import { ExamIntroContent } from "../_components/exam-intro-content";
 import { FuScoreExamHowToPlay } from "./_components/fu-score-exam-how-to-play";
 import { prepareRouteLocale } from "@/i18n/route-locale";
-import { ExamGateLinksProvider } from "../_components/exam-gate-links";
-import { resolveExamGateLinks } from "../_lib/exam-gate-links";
 
 export async function generateMetadata({
   params,
@@ -45,15 +42,12 @@ export default async function FuScoreExamPage({
   params,
 }: PageProps<"/[locale]/exam/fu-score">) {
   const locale = await prepareRouteLocale(params, "/exam/fu-score");
-  // 開始導線の受験ゲートが、登録・道場をこの言語で張れるようにする
   return (
-    <ExamGateLinksProvider links={resolveExamGateLinks(locale)}>
-      <PracticeIntroContent
-        namespace="fuScoreExamChallenge"
-        slug={PRACTICE_SLUG.fuScoreExam}
-        howToPlay={<FuScoreExamHowToPlay />}
-        notice={<ExamConditions slug={PRACTICE_SLUG.fuScoreExam} />}
-      />
-    </ExamGateLinksProvider>
+    <ExamIntroContent
+      locale={locale}
+      namespace="fuScoreExamChallenge"
+      slug={PRACTICE_SLUG.fuScoreExam}
+      howToPlay={<FuScoreExamHowToPlay />}
+    />
   );
 }
