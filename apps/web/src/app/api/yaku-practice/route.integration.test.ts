@@ -6,6 +6,7 @@ import {
 } from "@mahjong-scoring/core";
 import {
   agariInput,
+  kiriageOnlyWithRenfonpaiAgariPayload,
   suuankouTankiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { archivePracticeProblem } from "@/lib/practice-problems/archive";
@@ -22,16 +23,24 @@ vi.mock(
 vi.mock("@/lib/rate-limit-ip", () => ({
   enforceIpRateLimit: async () => undefined,
 }));
-function request(ids: string[], excluded: string[] = []) {
+function query(condition: Record<string, unknown>, excluded: string[] = []) {
   return POST(
     new Request("http://localhost/api/yaku-practice", {
       method: "POST",
-      body: JSON.stringify({ ids, excluded }),
+      body: JSON.stringify({ ...condition, excluded }),
     }),
   );
 }
+function request(ids: string[], excluded: string[] = []) {
+  return query({ ids }, excluded);
+}
 it("未知の役IDは拒否する", async () => {
   expect((await request(["unknown"])).status).toBe(400);
+});
+it("条件の無い要求、扱わない符・待ちの形は拒否する", async () => {
+  expect((await query({})).status).toBe(400);
+  expect((await query({ fu: 32 })).status).toBe(400);
+  expect((await query({ machi: "Nobetan" })).status).toBe(400);
 });
 describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
   "役別出題（PostgreSQL）",
@@ -50,6 +59,22 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
           await request(["Suuankou"], [archiveIdentityInput(parsed.value)])
         ).json(),
       ).toEqual([]);
+    });
+    it("合計符と待ちの形で検索し、満貫以上の手を符の検索に出さない", async () => {
+      // 3 翻 50 符の嵌張ロン。先のテストが保存した四暗刻単騎は役満
+      const row = agariInput(kiriageOnlyWithRenfonpaiAgariPayload());
+      expect((await archivePracticeProblem(row, "ios")).ok).toBe(true);
+      const rows = async (condition: Record<string, unknown>) =>
+        await (await query(condition)).json();
+      expect(await rows({ fu: 50 })).toEqual([row]);
+      expect(await rows({ machi: "Kanchan" })).toEqual([row]);
+      expect(await rows({ fu: 50, machi: "Kanchan" })).toEqual([row]);
+      expect(await rows({ fu: 50, machi: "Ryanmen" })).toEqual([]);
+      expect(await rows({ fu: 40 })).toEqual([]);
+      const yakuman = await rows({ ids: ["Suuankou"] });
+      expect(yakuman).toHaveLength(1);
+      for (const fu of [20, 25, 30, 40, 60, 70, 80, 90, 100, 110])
+        expect(await rows({ fu })).toEqual([]);
     });
   },
 );
