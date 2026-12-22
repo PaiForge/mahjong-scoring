@@ -263,6 +263,19 @@ export type {
   TenpaiScoreGeneratorOptions,
 } from "./problem/tenpai-score/types";
 
+// === Problem: Yaku Contrast（役の成立例と非成立例） ===
+export {
+  CONTRAST_YAKU_IDS,
+  generateYakuNonExample,
+  isContrastYakuId,
+  yakuContrastOfAgari,
+} from "./problem/yaku-contrast/generator";
+export type {
+  ContrastYakuId,
+  YakuContrast,
+  YakuNonExampleOptions,
+} from "./problem/yaku-contrast/generator";
+
 // === Problem: Archive（出題した問題の保存形式） ===
 export {
   ARCHIVE_KINDS,
