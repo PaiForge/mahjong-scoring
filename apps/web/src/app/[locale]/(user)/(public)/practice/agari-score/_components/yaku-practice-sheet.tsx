@@ -15,7 +15,10 @@ import {
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { practiceTopicLabel } from "@mahjong-scoring/features/practice/yaku-practice";
+import {
+  practiceContrastYaku,
+  practiceTopicLabel,
+} from "@mahjong-scoring/features/practice/yaku-practice";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
 import { clientNavTarget } from "@/i18n/translated-publications";
 import { buildSignInHref } from "@/lib/redirect";
@@ -25,6 +28,7 @@ import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
 import { source, refreshAgariQuota } from "../../_hooks/use-practice-quota";
 
 import { AgariQuestionPanel } from "./agari-question-panel";
+import { YakuContrastNote } from "./yaku-contrast-note";
 
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
@@ -77,9 +81,8 @@ export function YakuPracticeSheet({
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
-  const title = t("title", {
-    name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
-  });
+  const name = practiceTopicLabel(topic, t, useTranslations("yakuNames"));
+  const title = t("title", { name });
   const entry = useYakuPracticeEntry(
     topic,
     close,
@@ -95,6 +98,10 @@ export function YakuPracticeSheet({
       () => (
         <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
           <h3 className="font-bold">{title}</h3>
+          {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
+          {practiceContrastYaku(topic) && entry.session.count > 0 && (
+            <p className="text-sm">{t("mixed", { name })}</p>
+          )}
           <Controls session={entry.session} next={entry.begin} />
         </div>
       ),
@@ -211,6 +218,7 @@ function YakuPracticeBoard({
             questionSeq={questionSeq}
             handleSubmit={session.submit}
           >
+            <YakuContrastNote topic={start.topic} question={currentQuestion} />
             {complete && (
               <div role="status" className="space-y-3 text-center font-bold">
                 <p>{t("result", { total: size, correct: stats.correct })}</p>

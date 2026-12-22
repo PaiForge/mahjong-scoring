@@ -9,7 +9,10 @@ import {
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { practiceTopicLabel } from "@mahjong-scoring/features/practice/yaku-practice";
+import {
+  practiceContrastYaku,
+  practiceTopicLabel,
+} from "@mahjong-scoring/features/practice/yaku-practice";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { Button } from "../../../components/button";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
@@ -21,6 +24,7 @@ import {
 } from "../../quota/use-practice-quota";
 
 import { AgariQuestionPanel } from "./agari-question-panel";
+import { YakuContrastNote } from "./yaku-contrast-note";
 
 import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SessionColumn } from "../../../components/session-panes";
@@ -40,9 +44,8 @@ export function YakuPracticeSheet({
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
-  const title = t("title", {
-    name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
-  });
+  const name = practiceTopicLabel(topic, t, useTranslations("yakuNames"));
+  const title = t("title", { name });
   const entry = useYakuPracticeEntry(
     topic,
     close,
@@ -58,6 +61,10 @@ export function YakuPracticeSheet({
       () => (
         <View style={{ marginTop: 12, gap: 12 }}>
           <Text style={{ fontWeight: "700" }}>{title}</Text>
+          {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
+          {practiceContrastYaku(topic) && entry.session.count > 0 && (
+            <Text style={{ fontSize: 13 }}>{t("mixed", { name })}</Text>
+          )}
           <Controls session={entry.session} close={close} next={entry.begin} />
         </View>
       ),
@@ -182,6 +189,9 @@ export function YakuPracticeBoard({
         handleSubmit={session.submit}
       />
       <SessionColumn gap={24}>
+        {isAnswered && (
+          <YakuContrastNote topic={start.topic} question={currentQuestion} />
+        )}
         {complete && (
           <View style={{ gap: 12 }}>
             <Text
