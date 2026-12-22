@@ -12,6 +12,13 @@
       "title": "{name}で点数計算",
       "fuTopic": "合計{fu}符",
       "machiTopic": "{machi, select, Ryanmen {両面待ち} Shanpon {双碰待ち} Kanchan {嵌張待ち} Penchan {辺張待ち} Tanki {単騎待ち} other {待ち}}",
+      "lessonTopics": {
+        "machi-fu": "符の付く待ち",
+        "chiitoitsu-score": "七対子",
+        "pinfu-score": "平和",
+        "menzen-mentsu-score": "門前の面子手",
+        "furo-score": "鳴いた手"
+      },
       "start": "{count}問練習する",
       "more": "さらに{count}問",
       "remaining": "和了形の無料枠は今日あと{count}問。出題ごとに1問使います。",

@@ -12,6 +12,13 @@
       "title": "Scoring practice · {name}",
       "fuTopic": "{fu} fu total",
       "machiTopic": "{machi, select, Ryanmen {Two-sided wait} Shanpon {Pair wait} Kanchan {Closed wait} Penchan {Edge wait} Tanki {Single-tile wait} other {Wait}}",
+      "lessonTopics": {
+        "machi-fu": "Waits that add fu",
+        "chiitoitsu-score": "Seven pairs",
+        "pinfu-score": "Pinfu",
+        "menzen-mentsu-score": "Closed standard hands",
+        "furo-score": "Open hands"
+      },
       "start": "Practice ({count})",
       "more": "Practice more ({count})",
       "remaining": "Winning hand practice remaining today: {count}. Each question uses one attempt.",

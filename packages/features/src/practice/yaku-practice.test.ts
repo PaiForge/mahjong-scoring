@@ -5,8 +5,11 @@ import {
   kiriageOnlyWithRenfonpaiAgariPayload,
   suuankouTankiAgariPayload,
 } from "../problem-facets/test-fixtures";
+import { messages } from "@mahjong-scoring/messages/ja";
+import { LESSON_PROBLEM_CONDITIONS } from "./score/lesson-practices";
 import {
   fuBreakdownPracticeTopics,
+  practiceConditionOf,
   practiceCandidates,
   practiceQueryOf,
   practiceTopicLabel,
@@ -81,6 +84,32 @@ describe("役別の出題", () => {
       expect(candidates({ machi: "Ryanmen" })).toHaveLength(0);
     });
 
+    it("章の題材は、条件を持つ章だけが条件になり、章の条件で絞る", () => {
+      expect(practiceQueryOf({ kind: "lesson", slug: "machi-fu" })).toEqual({
+        lesson: "machi-fu",
+      });
+      expect(
+        practiceQueryOf({ kind: "lesson", slug: "jantou-fu" }),
+      ).toBeUndefined();
+      expect(practiceConditionOf({ lesson: "unknown" })).toBeUndefined();
+      expect(practiceConditionOf({})).toBeUndefined();
+      // 3 翻 50 符の門前の嵌張ロン: 待ちの符・門前の面子手に入り、鳴いた手・平和に入らない
+      expect(candidates({ lesson: "machi-fu" })).toHaveLength(1);
+      expect(candidates({ lesson: "menzen-mentsu-score" })).toHaveLength(1);
+      expect(candidates({ lesson: "furo-score" })).toHaveLength(0);
+      expect(candidates({ lesson: "pinfu-score" })).toHaveLength(0);
+      expect(candidates({ lesson: "jantou-fu" })).toHaveLength(0);
+    });
+
+    it("章の題材は満貫以上の手を出さない", () => {
+      const rules = {
+        ...DEFAULT_RULE_SETTINGS,
+        renfonpaiAs4Fu: true,
+        kiriageMangan: true,
+      };
+      expect(candidates({ lesson: "machi-fu" }, rules)).toHaveLength(0);
+    });
+
     it("符の内訳の題材は、満貫未満の合計符と、符の付く待ちの形だけ", () => {
       const topics = (
         scoreLevel: "Normal" | "Mangan",
@@ -100,6 +129,13 @@ describe("役別の出題", () => {
         { kind: "machi", machi: "Tanki" },
       ]);
       expect(topics("Mangan")).toEqual([]);
+    });
+
+    it("条件を持つ章は、どれも題材の名前を辞書に持つ", () => {
+      for (const slug of Object.keys(LESSON_PROBLEM_CONDITIONS))
+        expect(messages.reference.yaku.practice.lessonTopics).toHaveProperty([
+          slug,
+        ]);
     });
 
     it("符の題材の名前は辞書の合計符のキーで引く", () => {

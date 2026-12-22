@@ -18,9 +18,15 @@ import {
   calculateMachiFu,
 } from "@mahjong-scoring/core/score/machi-fu";
 import { ruleConfigOfSettings } from "../daily-problem/question";
+import type { CurriculumChapterSlug } from "../curriculum/registry";
+import {
+  facetRowMatches,
+  type FacetCondition,
+} from "../problem-facets/categories";
 import { resolveYakuCheatsheetName } from "../yaku/examples";
 import { yakuLabel } from "../yaku/yaku-labels";
 import { agariArchiveRequestOf } from "./archive/archive-request";
+import { lessonProblemCondition } from "./score/lesson-practices";
 
 /** 役牌は早見表の一項目に複数の保存IDが対応する。翻訳後の表示名には依存しない。 */
 export function practiceYakuIds(name: string): ScoreYakuId[] {
@@ -51,7 +57,9 @@ export function questionIdentity(question: ScoreQuestion) {
 export type PracticeTopic =
   | { readonly kind: "yaku"; readonly name: string }
   | { readonly kind: "fu"; readonly fu: number }
-  | { readonly kind: "machi"; readonly machi: MachiType };
+  | { readonly kind: "machi"; readonly machi: MachiType }
+  /** レッスンの章の内容（条件は `LESSON_PROBLEM_CONDITIONS`。章の slug が紐付けの ID） */
+  | { readonly kind: "lesson"; readonly slug: CurriculumChapterSlug };
 
 /** {@link fuBreakdownPracticeTopics} が出題から読む項目（`ScoreQuestion` はそのまま渡せる） */
 export type FuBreakdownPracticeQuestion = Pick<ScoreQuestion, "machiType"> & {
@@ -88,6 +96,8 @@ export function practiceTopicKey(topic: PracticeTopic): string {
       return `fu-${topic.fu}`;
     case "machi":
       return `machi-${topic.machi}`;
+    case "lesson":
+      return `lesson-${topic.slug}`;
   }
 }
 
@@ -104,6 +114,45 @@ export interface PracticeQuery {
   readonly fu?: number;
   /** 採用された解釈の待ちの形 */
   readonly machi?: MachiType;
+  /** レッスンの章の slug。その章の条件（`LESSON_PROBLEM_CONDITIONS`）を足す */
+  readonly lesson?: string;
+}
+
+/**
+ * 候補の条件を、保存問題の属性に対する条件にする。条件にならない要求は undefined
+ * 復習候補条件の属性条件化
+ *
+ * サーバーの絞り込み（属性の表への SQL）と端末の再確認（{@link practiceQueryMatches}）が
+ * 同じ条件を使うよう、ここ 1 か所で組む。項目が 1 つも無い要求と、条件を持たない章は
+ * 条件にしない（保存問題を無条件に配る・出すことになる）。
+ *
+ * @design 符の題材は満貫未満に限る
+ * 満貫以上は符が点数に効かず、答え方の設定によっては符を問わない。「30 符の問題」として
+ * 出しても符を確かめる練習にならない。切り上げ満貫を有効にした端末では 30 符 4 翻が
+ * 満貫になるため、端末のルールで組み立て直した和了でも確かめる。
+ */
+export function practiceConditionOf(
+  query: PracticeQuery,
+): FacetCondition | undefined {
+  const { ids, fu, machi, lesson } = query;
+  const lessonCondition = lessonProblemCondition(lesson);
+  if (lesson !== undefined && !lessonCondition) return undefined;
+  if (
+    ids === undefined &&
+    fu === undefined &&
+    machi === undefined &&
+    !lessonCondition
+  )
+    return undefined;
+  return {
+    ...(ids && { yakuAny: ids }),
+    ...(fu !== undefined && {
+      fuEq: fu,
+      scoreLevelIn: [ScoreLevel.Normal],
+    }),
+    ...(machi !== undefined && { machiIn: [machi] }),
+    ...lessonCondition,
+  };
 }
 
 /**
@@ -126,31 +175,36 @@ export function practiceQueryOf(
       return MACHI_TYPES.includes(topic.machi)
         ? { machi: topic.machi }
         : undefined;
+    case "lesson":
+      return lessonProblemCondition(topic.slug)
+        ? { lesson: topic.slug }
+        : undefined;
   }
 }
 
 /**
- * 組み立て直した和了が条件を満たすか
+ * 組み立て直した和了が条件を満たすか（分類と同じ判定 `facetRowMatches` を通す）
  * 復習候補判定
- *
- * @design 符の題材は満貫未満に限る
- * 満貫以上は符が点数に効かず、答え方の設定によっては符を問わない。「30 符の問題」として
- * 出しても符を確かめる練習にならないので、サーバーの絞り込みとここの両方で外す。
- * 切り上げ満貫を有効にした端末では 30 符 4 翻が満貫になるため、端末のルールでも確かめる。
  */
 export function practiceQueryMatches(
   query: PracticeQuery,
   { answer, facets }: ScoreFacts,
 ): boolean {
-  const { ids, fu, machi } = query;
-  if (ids && !answer.yaku.some(({ id }) => ids.includes(id))) return false;
-  if (
-    fu !== undefined &&
-    (answer.fu !== fu || answer.scoreLevel !== ScoreLevel.Normal)
-  )
-    return false;
-  if (machi !== undefined && facets.machi !== machi) return false;
-  return true;
+  const condition = practiceConditionOf(query);
+  if (!condition) return false;
+  return facetRowMatches(
+    condition,
+    { isMenzen: facets.isMenzen },
+    {
+      result: "scored",
+      yaku: answer.yaku.map(({ id }) => id),
+      fu: answer.fu,
+      han: answer.han,
+      machi: facets.machi,
+      isTsumo: facets.isTsumo,
+      scoreLevel: answer.scoreLevel,
+    },
+  );
 }
 
 /** 属性は標準ルールの索引なので、端末のルールで再採点して同じ条件を確かめる。
@@ -201,14 +255,14 @@ export async function loadPracticeQuestions(
   return practiceCandidates(await response.json(), query, rules, excluded);
 }
 
-/** `reference.yaku.practice` の辞書を引く関数（題材の名前に使う 2 キーだけ） */
+/** `reference.yaku.practice` の辞書を引く関数（題材の名前に使うキーだけ） */
 type TopicTranslator = (
-  key: "fuTopic" | "machiTopic",
+  key: "fuTopic" | "machiTopic" | `lessonTopics.${CurriculumChapterSlug}`,
   values: Record<string, string | number>,
 ) => string;
 
 /**
- * 題材の名前（「断么九」「合計30符」「嵌張待ち」）。シートと盤面の見出しに入れる
+ * 題材の名前（「断么九」「合計30符」「嵌張待ち」「門前の面子手」）。シートと盤面の見出しに入れる
  * 復習題材名
  *
  * 符は「合計」を付け、符の内訳の 1 行（個々の加符）と読み違えないようにする。
@@ -228,5 +282,7 @@ export function practiceTopicLabel(
       return t("fuTopic", { fu: topic.fu });
     case "machi":
       return t("machiTopic", { machi: topic.machi });
+    case "lesson":
+      return t(`lessonTopics.${topic.slug}`, {});
   }
 }
