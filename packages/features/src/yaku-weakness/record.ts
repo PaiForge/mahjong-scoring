@@ -97,6 +97,34 @@ export function yakuAnswerRecordOfNames(
 }
 
 /**
+ * 記録から、出題のときに名前を見せていた役を除く
+ * 題材の役の除外
+ *
+ * @design 役の名前を見せた出題では、その役の結果を数えない
+ * 「断么九の問題」と断って出す練習では、分かっていなくても断么九を選べる。数えると、
+ * 復習を 2〜3 問解いただけで見落としの割合が下がり、苦手な役から消える。見落とし・
+ * 誤選択も同じ役なら除く（片方だけ残すと、割合がどちらかへ偏る）。同じ手に付いている
+ * ほかの役は、見せていないので数える。
+ *
+ * @returns 除いた後に役が 1 つも残らなければ undefined（送らない）
+ */
+export function omitPromptedYaku(
+  record: YakuAnswerRecord,
+  prompted: readonly ScoreYakuId[],
+): YakuAnswerRecord | undefined {
+  const rest = (ids: readonly ScoreYakuId[]) =>
+    ids.filter((id) => !prompted.includes(id));
+  const omitted: YakuAnswerRecord = {
+    correct: rest(record.correct),
+    missed: rest(record.missed),
+    wrong: rest(record.wrong),
+  };
+  return yakuAnswerRecordSchema.safeParse(omitted).success
+    ? omitted
+    : undefined;
+}
+
+/**
  * 点数計算の出題と、役の回答から記録を作る
  * 点数計算の役の解答記録
  *

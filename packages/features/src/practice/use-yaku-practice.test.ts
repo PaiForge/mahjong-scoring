@@ -15,7 +15,10 @@ const mode = {
   exactHan: true,
   requireFuForMangan: true,
 };
-function setup(left: number) {
+function setup(
+  left: number,
+  onYakuAnswered?: Parameters<typeof useYakuPractice>[8],
+) {
   const answer = (allowed: boolean) => ({
     allowed,
     remaining: left,
@@ -51,6 +54,8 @@ function setup(left: number) {
       source,
       async () => {},
       mode,
+      undefined,
+      onYakuAnswered,
     ),
   );
   return { source, result };
@@ -195,3 +200,25 @@ it("中断・解答後も同じ入口から新しい盤面を開始できる", a
     expect(source.ask).toHaveBeenCalledTimes(i);
   }
 });
+
+it.each(["next", "launch"] as const)(
+  "%s で始めた練習は、題材の役を記録に渡さず、ほかの役の結果だけを渡す",
+  async (how) => {
+    const onYakuAnswered = vi.fn();
+    const { result } = setup(3, onYakuAnswered);
+    await waitFor(() => expect(result.current.count).toBe(3));
+    const start = await act(async () => result.current[how]());
+    const board = start ? start.useBoard.getState() : result.current.board;
+    const answer = (yakus: string[]) => ({
+      han: 13,
+      fu: undefined,
+      score: 32000,
+      yakus,
+    });
+    act(() => board.submitAnswer(answer(["四暗刻", "平和"]), mode));
+    expect(onYakuAnswered).toHaveBeenCalledTimes(1);
+    const record = onYakuAnswered.mock.calls[0]![0];
+    expect(record.wrong).toEqual(["Pinfu"]);
+    expect([...record.correct, ...record.missed]).not.toContain("Suuankou");
+  },
+);

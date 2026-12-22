@@ -17,6 +17,7 @@ import { LESSON_PROBLEM_CONDITIONS } from "./score/lesson-practices";
 import {
   fuBreakdownPracticeTopics,
   practiceConditionOf,
+  promptedYakuIds,
   practiceCandidates,
   practiceContrastOf,
   practiceContrastYaku,
@@ -109,6 +110,20 @@ describe("役別の出題", () => {
       expect(candidates({ lesson: "furo-score" })).toHaveLength(0);
       expect(candidates({ lesson: "pinfu-score" })).toHaveLength(0);
       expect(candidates({ lesson: "jantou-fu" })).toHaveLength(0);
+    });
+
+    it("役の題材と、役を条件に持つ章だけが役を明かす", () => {
+      expect(promptedYakuIds({ kind: "yaku", name: "断么九" })).toEqual([
+        "Tanyao",
+      ]);
+      expect(promptedYakuIds({ kind: "yaku", name: "役牌" })).toEqual(
+        expect.arrayContaining(["Ton", "Haku"]),
+      );
+      expect(promptedYakuIds({ kind: "lesson", slug: "pinfu-score" })).toEqual([
+        "Pinfu",
+      ]);
+      expect(promptedYakuIds({ kind: "lesson", slug: "machi-fu" })).toEqual([]);
+      expect(promptedYakuIds({ kind: "fu", fu: 40 })).toEqual([]);
     });
 
     it("章の題材は満貫以上の手を出さない", () => {

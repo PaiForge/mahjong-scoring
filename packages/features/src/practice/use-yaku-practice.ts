@@ -1,4 +1,7 @@
-import type { YakuAnswerRecord } from "../yaku-weakness/record";
+import {
+  omitPromptedYaku,
+  type YakuAnswerRecord,
+} from "../yaku-weakness/record";
 import {
   createContext,
   createElement,
@@ -22,6 +25,7 @@ import {
   fuBreakdownPracticeTopics,
   practiceTopicKey,
   loadPracticeQuestions,
+  promptedYakuIds,
   questionIdentity,
   withYakuNonExample,
   type PracticeTopic,
@@ -81,10 +85,19 @@ export function useYakuPractice(
   const [topic] = useState(initialTopic);
   const [rules] = useState(() => start?.rules ?? getRules());
   const [mode] = useState(answerMode);
+  // 題材の名前で答えが分かる役は、苦手な役の記録に数えない
+  const [reportYaku] = useState(
+    () =>
+      onYakuAnswered &&
+      ((record: YakuAnswerRecord) => {
+        const rest = omitPromptedYaku(record, promptedYakuIds(topic));
+        if (rest) onYakuAnswered(rest);
+      }),
+  );
   const [useStore] = useState(
     () =>
       start?.useBoard ??
-      createAgariScoreStore(() => rules, undefined, onYakuAnswered),
+      createAgariScoreStore(() => rules, undefined, reportYaku),
   );
   const board = useStore();
   const [questions, setQuestions] = useState<ScoreQuestion[]>(
@@ -176,7 +189,7 @@ export function useYakuPractice(
         const useBoard = createAgariScoreStore(
           () => rules,
           undefined,
-          onYakuAnswered,
+          reportYaku,
         );
         useBoard.getState().setQuestion(question);
         setQuestions([]);

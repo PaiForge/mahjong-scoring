@@ -197,6 +197,18 @@ export function practiceQueryOf(
 }
 
 /**
+ * 題材の名前が答えを明かす役（役の題材と、役を条件に持つ章）
+ * 題材が明かす役
+ *
+ * 苦手な役の記録から除く（`omitPromptedYaku`）。符・待ちの題材は役を明かさない。
+ */
+export function promptedYakuIds(topic: PracticeTopic): readonly ScoreYakuId[] {
+  const query = practiceQueryOf(topic);
+  const condition = query && practiceConditionOf(query);
+  return [...(condition?.yakuAny ?? []), ...(condition?.yakuAll ?? [])];
+}
+
+/**
  * 組み立て直した和了が条件を満たすか（分類と同じ判定 `facetRowMatches` を通す）
  * 復習候補判定
  */

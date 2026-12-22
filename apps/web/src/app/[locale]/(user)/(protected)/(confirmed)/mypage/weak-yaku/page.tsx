@@ -164,6 +164,7 @@ export default async function WeakYakuPage({
               </li>
               <li>{t("criteriaWrong", { minWrong: MIN_WRONG })}</li>
               <li>{t("criteriaScoreOnly")}</li>
+              <li>{t("criteriaPrompted")}</li>
             </ul>
           </section>
 
