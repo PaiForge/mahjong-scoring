@@ -16,10 +16,14 @@ import type { ScorePracticeModeFlags } from "./score/generator-options";
 import type { PracticeQuotaSource } from "../quota/use-practice-quota-control";
 import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
-import { loadPracticeQuestions, questionIdentity } from "./yaku-practice";
+import {
+  loadPracticeQuestions,
+  questionIdentity,
+  type PracticeTopic,
+} from "./yaku-practice";
 
 export interface PracticeSheetProps {
-  name: string;
+  topic: PracticeTopic;
   close: () => void;
   children: (entry: ReactNode) => ReactNode;
 }
@@ -33,7 +37,7 @@ export const YakuPracticeContext = createContext<{
 
 /** 1問目の許可を取ってから盤面へ渡す。遷移先で再取得・再消費しない。 */
 export interface YakuPracticeStart {
-  name: string;
+  topic: PracticeTopic;
   mode: ScorePracticeModeFlags;
   rules: RuleSettings;
   useBoard: ReturnType<typeof createAgariScoreStore>;
@@ -47,7 +51,7 @@ export interface YakuPracticeStart {
  * 共有ゲートの表示状態は残数照会だけで更新し、消費先は常に和了形とする。
  * 先読み・再描画・自動送りでは消費せず、明示操作の直後に1問だけ許可を取る。 */
 export function useYakuPractice(
-  name: string,
+  initialTopic: PracticeTopic,
   origin: ScoreQuestion | undefined,
   site: string,
   getRules: () => RuleSettings,
@@ -56,6 +60,8 @@ export function useYakuPractice(
   answerMode: ScorePracticeModeFlags,
   start?: YakuPracticeStart,
 ) {
+  // 置く側が描画のたびに作る題材で、候補の取得をやり直さない
+  const [topic] = useState(initialTopic);
   const [rules] = useState(() => start?.rules ?? getRules());
   const [mode] = useState(answerMode);
   const [useStore] = useState(
@@ -93,7 +99,7 @@ export function useYakuPractice(
       if (!remaining) throw new Error("Unknown quota");
       setQuota(remaining);
       if (!remaining.allowed || seen.length >= 100) return;
-      const batch = await loadPracticeQuestions(site, name, rules, seen);
+      const batch = await loadPracticeQuestions(site, topic, rules, seen);
       if (active) setQuestions(batch);
     }
     void prepare().catch(() => {
@@ -102,7 +108,7 @@ export function useYakuPractice(
     return () => {
       active = false;
     };
-  }, [preparing, seen, name, rules, site, source, retry]);
+  }, [preparing, seen, topic, rules, site, source, retry]);
 
   const count = Math.min(
     questions.length,
@@ -148,7 +154,7 @@ export function useYakuPractice(
       board.setQuestion(question);
       if (!index)
         return {
-          name,
+          topic,
           mode,
           rules,
           useBoard: useStore,
@@ -187,7 +193,7 @@ export function useYakuPractice(
 
 /** シートを閉じてから遅れて届いた許可で別画面へ移動しない。 */
 export function useYakuPracticeEntry(
-  name: string,
+  topic: PracticeTopic,
   close: () => void,
   launch: ((start: YakuPracticeStart) => void) | null,
   site: string,
@@ -198,7 +204,7 @@ export function useYakuPracticeEntry(
   const practice = useContext(YakuPracticeContext)!;
 
   const session = useYakuPractice(
-    name,
+    topic,
     practice.origin,
     site,
     getRules,

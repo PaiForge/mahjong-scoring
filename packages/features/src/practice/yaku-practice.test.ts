@@ -2,12 +2,16 @@ import { describe, it, expect } from "vitest";
 import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import {
   agariInput,
+  kiriageOnlyWithRenfonpaiAgariPayload,
   suuankouTankiAgariPayload,
 } from "../problem-facets/test-fixtures";
 import {
   practiceCandidates,
+  practiceQueryOf,
+  practiceTopicLabel,
   practiceYakuIds,
   questionIdentity,
+  type PracticeQuery,
 } from "./yaku-practice";
 
 describe("役別の出題", () => {
@@ -21,7 +25,7 @@ describe("役別の出題", () => {
     const candidates = (name: string, exclude: string[] = []) =>
       practiceCandidates(
         [null, row, row],
-        practiceYakuIds(name),
+        { ids: practiceYakuIds(name) },
         DEFAULT_RULE_SETTINGS,
         exclude,
       );
@@ -31,5 +35,61 @@ describe("役別の出題", () => {
     expect(candidates("四暗刻", questions.map(questionIdentity))).toHaveLength(
       0,
     );
+  });
+
+  describe("符・待ちの題材", () => {
+    // 3 翻 50 符の嵌張ロン。連風牌 4 符の端末では 60 符になる
+    const kanchan50 = agariInput(kiriageOnlyWithRenfonpaiAgariPayload());
+    const candidates = (query: PracticeQuery, rules = DEFAULT_RULE_SETTINGS) =>
+      practiceCandidates([row, kanchan50], query, rules, []);
+
+    it("題材から条件を作り、扱わない値では作らない", () => {
+      expect(practiceQueryOf({ kind: "yaku", name: "断么九" })).toEqual({
+        ids: ["Tanyao"],
+      });
+      expect(practiceQueryOf({ kind: "yaku", name: "ドラ" })).toBeUndefined();
+      expect(practiceQueryOf({ kind: "fu", fu: 30 })).toEqual({ fu: 30 });
+      expect(practiceQueryOf({ kind: "fu", fu: 32 })).toBeUndefined();
+      expect(practiceQueryOf({ kind: "machi", machi: "Kanchan" })).toEqual({
+        machi: "Kanchan",
+      });
+    });
+
+    it("合計符が一致する満貫未満の手だけを出す", () => {
+      expect(candidates({ fu: 50 })).toHaveLength(1);
+      expect(candidates({ fu: 40 })).toHaveLength(0);
+    });
+
+    it("端末のルールで合計符が変わる手は、元の符の題材から外す", () => {
+      const rules = { ...DEFAULT_RULE_SETTINGS, renfonpaiAs4Fu: true };
+      expect(candidates({ fu: 50 }, rules)).toHaveLength(0);
+      expect(candidates({ fu: 60 }, rules)).toHaveLength(1);
+    });
+
+    it("満貫以上の手は符の題材に出さない", () => {
+      const rules = {
+        ...DEFAULT_RULE_SETTINGS,
+        renfonpaiAs4Fu: true,
+        kiriageMangan: true,
+      };
+      expect(candidates({ fu: 60 }, rules)).toHaveLength(0);
+    });
+
+    it("採用された解釈の待ちの形で絞る", () => {
+      expect(candidates({ machi: "Kanchan" })).toHaveLength(1);
+      expect(candidates({ machi: "Ryanmen" })).toHaveLength(0);
+    });
+
+    it("符の題材の名前は辞書の合計符のキーで引く", () => {
+      const t = (key: string, values: Record<string, string | number>) =>
+        key + JSON.stringify(values);
+      const tYaku = (key: string) => key;
+      expect(practiceTopicLabel({ kind: "fu", fu: 30 }, t, tYaku)).toBe(
+        'fuTopic{"fu":30}',
+      );
+      expect(
+        practiceTopicLabel({ kind: "machi", machi: "Kanchan" }, t, tYaku),
+      ).toBe('machiTopic{"machi":"Kanchan"}');
+    });
   });
 });

@@ -8,7 +8,7 @@ import {
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
+import { practiceTopicLabel } from "@mahjong-scoring/features/practice/yaku-practice";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { Button } from "../../../components/button";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
@@ -31,17 +31,17 @@ import { useJudgementHaptics } from "../../../hooks/use-judgement-haptics";
 
 import { LaunchContext } from "./yaku-practice-host";
 export function YakuPracticeSheet({
-  name,
+  topic,
   close,
   children,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
   const title = t("title", {
-    name: yakuLabel(name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
   });
   const { session, begin, visible } = useYakuPracticeEntry(
-    name,
+    topic,
     close,
     useContext(LaunchContext),
     SITE_URL,
@@ -120,10 +120,10 @@ export function YakuPracticeBoard({
   const colors = useColors();
   const t = useTranslations("reference.yaku.practice");
   const title = t("title", {
-    name: yakuLabel(start.name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(start.topic, t, useTranslations("yakuNames")),
   });
   const session = useYakuPractice(
-    start.name,
+    start.topic,
     undefined,
     SITE_URL,
     useRuleSettingsStore.getState,

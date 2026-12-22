@@ -10,6 +10,8 @@
   "yaku": {
     "practice": {
       "title": "{name}で点数計算",
+      "fuTopic": "合計{fu}符",
+      "machiTopic": "{machi, select, Ryanmen {両面待ち} Shanpon {双碰待ち} Kanchan {嵌張待ち} Penchan {辺張待ち} Tanki {単騎待ち} other {待ち}}",
       "start": "{count}問練習する",
       "more": "さらに{count}問",
       "remaining": "和了形の無料枠は今日あと{count}問。出題ごとに1問使います。",

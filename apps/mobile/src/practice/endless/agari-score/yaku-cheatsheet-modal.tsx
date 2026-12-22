@@ -41,7 +41,7 @@ export function YakuCheatsheetModal({
         (practice && focusedYakuName ? (
           <practice.Sheet
             key={focusedYakuName}
-            name={focusedYakuName}
+            topic={{ kind: "yaku", name: focusedYakuName }}
             close={onClose}
           >
             {reference}

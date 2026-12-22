@@ -14,7 +14,7 @@ import {
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
+import { practiceTopicLabel } from "@mahjong-scoring/features/practice/yaku-practice";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
 import { clientNavTarget } from "@/i18n/translated-publications";
 import { buildSignInHref } from "@/lib/redirect";
@@ -68,17 +68,17 @@ export function YakuPracticeHost({ children }: { children: ReactNode }) {
   );
 }
 export function YakuPracticeSheet({
-  name,
+  topic,
   close,
   children,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
   const title = t("title", {
-    name: yakuLabel(name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
   });
   const { session, begin, visible } = useYakuPracticeEntry(
-    name,
+    topic,
     close,
     useContext(LaunchContext),
     "",
@@ -159,10 +159,10 @@ function YakuPracticeBoard({
 }) {
   const t = useTranslations("reference.yaku.practice");
   const title = t("title", {
-    name: yakuLabel(start.name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(start.topic, t, useTranslations("yakuNames")),
   });
   const session = useYakuPractice(
-    start.name,
+    start.topic,
     undefined,
     "",
     useRuleSettingsStore.getState,

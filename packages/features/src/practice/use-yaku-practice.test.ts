@@ -44,7 +44,7 @@ function setup(left: number) {
   );
   const { result } = renderHook(() =>
     useYakuPractice(
-      "四暗刻",
+      { kind: "yaku", name: "四暗刻" },
       undefined,
       "",
       () => DEFAULT_RULE_SETTINGS,
@@ -132,7 +132,7 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
   if (!start) throw new Error("開始失敗");
   const { result: play } = renderHook(() =>
     useYakuPractice(
-      start.name,
+      start.topic,
       undefined,
       "",
       () => DEFAULT_RULE_SETTINGS,
