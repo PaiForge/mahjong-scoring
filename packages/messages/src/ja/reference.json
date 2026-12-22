@@ -19,6 +19,20 @@
         "menzen-mentsu-score": "門前の面子手",
         "furo-score": "鳴いた手"
       },
+      "mixed": "{name}が付かない手も混ざります。",
+      "contrast": {
+        "holds": "この手は{name}が付きます。",
+        "absent": "この手は{name}が付きません。",
+        "otherHolds": "{tiles}で和了れば付きます。",
+        "otherAbsent": "{tiles}で和了ると付きません。",
+        "conditions": {
+          "Pinfu": "{name}は、順子4組・役牌でない雀頭・両面待ちがそろった門前の手に付きます。",
+          "Tanyao": "{name}は、么九牌（1・9・字牌）を1枚も使わない手に付きます。",
+          "Iipeikou": "{name}は、同じ色・同じ数の順子が2組ある門前の手に付きます。",
+          "SanshokuDoujun": "{name}は、萬子・筒子・索子に同じ数の順子がそろった手に付きます。",
+          "Ikkitsuukan": "{name}は、同じ色の123・456・789がそろった手に付きます。"
+        }
+      },
       "start": "{count}問練習する",
       "more": "さらに{count}問",
       "remaining": "和了形の無料枠は今日あと{count}問。出題ごとに1問使います。",

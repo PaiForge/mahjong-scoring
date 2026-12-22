@@ -19,6 +19,7 @@ import { createAgariScoreStore } from "./score/use-agari-score-store";
 import {
   loadPracticeQuestions,
   questionIdentity,
+  withYakuNonExample,
   type PracticeTopic,
 } from "./yaku-practice";
 
@@ -111,7 +112,8 @@ export function useYakuPractice(
       setQuota(remaining);
       if (!remaining.allowed || seen.length >= 100) return;
       const batch = await loadPracticeQuestions(site, topic, rules, seen);
-      if (active) setQuestions(batch);
+      // 対照役の題材は、付く手の並びに付かない手を 1 問混ぜる
+      if (active) setQuestions(withYakuNonExample(batch, topic, rules));
     }
     void prepare()
       .catch(() => {

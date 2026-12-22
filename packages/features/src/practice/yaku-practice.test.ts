@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
+import {
+  CONTRAST_YAKU_IDS,
+  DEFAULT_RULE_SETTINGS,
+  extractScoreFacts,
+  generateValidScoreQuestion,
+  mulberry32,
+  type ScoreQuestion,
+} from "@mahjong-scoring/core";
 import {
   agariInput,
   kiriageOnlyWithRenfonpaiAgariPayload,
@@ -11,6 +18,9 @@ import {
   fuBreakdownPracticeTopics,
   practiceConditionOf,
   practiceCandidates,
+  practiceContrastOf,
+  practiceContrastYaku,
+  withYakuNonExample,
   practiceQueryOf,
   practiceTopicLabel,
   practiceYakuIds,
@@ -149,5 +159,124 @@ describe("役別の出題", () => {
         practiceTopicLabel({ kind: "machi", machi: "Kanchan" }, t, tYaku),
       ).toBe('machiTopic{"machi":"Kanchan"}');
     });
+  });
+});
+
+describe("成立例に混ぜる非成立例", () => {
+  const tanyao = { kind: "yaku", name: "断么九" } as const;
+  const positives = (count: number): ScoreQuestion[] =>
+    Array.from({ length: count }, (_, i) => {
+      const question = generateValidScoreQuestion({
+        requiredYaku: ["断么九"],
+        rng: mulberry32(i + 1),
+      });
+      if (!question) throw new Error("generation failed");
+      return question;
+    });
+  const hasTanyao = (question: ScoreQuestion) =>
+    extractScoreFacts(question)?.answer.yaku.some(
+      ({ id }) => id === "Tanyao",
+    ) ?? false;
+
+  it("対照役は、早見表の項目が役 ID 1 つに対応する役だけ", () => {
+    expect(practiceContrastYaku(tanyao)).toBe("Tanyao");
+    expect(
+      practiceContrastYaku({ kind: "yaku", name: "役牌" }),
+    ).toBeUndefined();
+    expect(
+      practiceContrastYaku({ kind: "yaku", name: "対々和" }),
+    ).toBeUndefined();
+    expect(practiceContrastYaku({ kind: "fu", fu: 30 })).toBeUndefined();
+    expect(
+      practiceContrastYaku({ kind: "lesson", slug: "pinfu-score" }),
+    ).toBeUndefined();
+  });
+
+  it("対照役のどれも、早見表の項目から引ける", () => {
+    const names = ["平和", "断么九", "一盃口", "三色同順", "一気通貫"];
+    expect(
+      names.map((name) => practiceContrastYaku({ kind: "yaku", name })),
+    ).toEqual([...CONTRAST_YAKU_IDS]);
+  });
+
+  it("3 問のうち 1 問を付かない手にし、問題数は増やさない", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const mixed = withYakuNonExample(
+        positives(3),
+        tanyao,
+        DEFAULT_RULE_SETTINGS,
+        mulberry32(seed),
+      );
+      expect(mixed).toHaveLength(3);
+      expect(mixed.filter((q) => !hasTanyao(q))).toHaveLength(1);
+    }
+  });
+
+  it("付かない手の位置は回によって変わる", () => {
+    const positions = new Set(
+      Array.from({ length: 40 }, (_, i) =>
+        withYakuNonExample(
+          positives(3),
+          tanyao,
+          DEFAULT_RULE_SETTINGS,
+          mulberry32(i + 1),
+        ).findIndex((q) => !hasTanyao(q)),
+      ),
+    );
+    expect([...positions].sort()).toEqual([0, 1, 2]);
+  });
+
+  it("付く手が 3 問に満たなければ、足して並べる", () => {
+    const mixed = withYakuNonExample(
+      positives(1),
+      tanyao,
+      DEFAULT_RULE_SETTINGS,
+      mulberry32(1),
+    );
+    expect(mixed).toHaveLength(2);
+    expect(mixed.filter(hasTanyao)).toHaveLength(1);
+  });
+
+  it("付く手が無いとき・対照役でない題材には混ぜない", () => {
+    expect(withYakuNonExample([], tanyao, DEFAULT_RULE_SETTINGS)).toEqual([]);
+    const questions = positives(2);
+    expect(
+      withYakuNonExample(
+        questions,
+        { kind: "yaku", name: "対々和" },
+        DEFAULT_RULE_SETTINGS,
+      ),
+    ).toEqual(questions);
+    expect(
+      withYakuNonExample(
+        questions,
+        { kind: "fu", fu: 30 },
+        DEFAULT_RULE_SETTINGS,
+      ),
+    ).toEqual(questions);
+  });
+
+  it("出題から、役が付いているかを導く（付く手にも付かない手にも）", () => {
+    const mixed = withYakuNonExample(
+      positives(2),
+      tanyao,
+      DEFAULT_RULE_SETTINGS,
+      mulberry32(3),
+    );
+    for (const question of mixed) {
+      const contrast = practiceContrastOf(tanyao, question);
+      expect(contrast?.holds).toBe(hasTanyao(question));
+      if (!contrast?.holds)
+        expect(contrast?.otherWaits.length).toBeGreaterThan(0);
+    }
+    expect(
+      practiceContrastOf({ kind: "fu", fu: 30 }, mixed[0]!),
+    ).toBeUndefined();
+  });
+
+  it("説明の辞書キーは対照役を網羅する", () => {
+    expect(
+      Object.keys(messages.reference.yaku.practice.contrast.conditions).sort(),
+    ).toEqual([...CONTRAST_YAKU_IDS].sort());
   });
 });

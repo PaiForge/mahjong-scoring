@@ -2,15 +2,20 @@ import {
   archiveIdentityInput,
   extractScoreFacts,
   FU_VALUES,
+  generateYakuNonExample,
+  isContrastYakuId,
   isScoreYakuId,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
   SCORE_YAKU_NAME_MAP,
+  yakuContrastOfAgari,
+  type ContrastYakuId,
   type MachiType,
   type RuleSettings,
   type ScoreFacts,
   type ScoreQuestion,
   type ScoreYakuId,
+  type YakuContrast,
 } from "@mahjong-scoring/core";
 import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
 import {
@@ -232,9 +237,81 @@ export function practiceCandidates(
     if (!facts || !practiceQueryMatches(query, facts)) continue;
     seen.add(key);
     questions.push(result.value);
-    if (questions.length === 3) break;
+    if (questions.length === BATCH_SIZE) break;
   }
   return questions;
+}
+
+/** 1 回に出す問題の数（候補の API が返す上限と同じ） */
+const BATCH_SIZE = 3;
+
+/**
+ * 題材が、成立する手と成立しない手を見比べる役（core の対照役）ならその役 ID
+ * 題材の対照役
+ *
+ * 早見表の項目が役 ID 1 つに対応する役だけ（役牌は 1 項目に複数の役 ID が対応し、
+ * 対照役でもない）。
+ */
+export function practiceContrastYaku(
+  topic: PracticeTopic,
+): ContrastYakuId | undefined {
+  if (topic.kind !== "yaku") return undefined;
+  const [id, ...rest] = practiceYakuIds(topic.name);
+  return id !== undefined && rest.length === 0 && isContrastYakuId(id)
+    ? id
+    : undefined;
+}
+
+/**
+ * 役が付く保存問題の並びに、役が付かない手（非成立例）を 1 問混ぜる
+ * 非成立例の混入
+ *
+ * 対照役の題材だけ。非成立例は保存問題には無い（属性の索引で「付きそうで付かない」を
+ * 引けない）ので、端末のルールで生成する（core の `generateYakuNonExample`）。保存や
+ * API の変更は要らず、ストアに出ている版のアプリは従来どおり付く手だけを出す。
+ *
+ * 位置は乱数で決め、何問目が付かない手かを読めないようにする。1 回の問題数は変えず、
+ * あふれた保存問題は次の回の候補に残る（出題済みにしない）。
+ *
+ * @design 付く手が 1 問も無いときは混ぜない
+ * 付かない手だけの練習は見比べる相手が無く、「◯◯で点数計算」の見出しとも合わない。
+ * 入口も出ない（候補が無いときと同じ）。
+ *
+ * @param rng 位置と生成の乱数。既定: Math.random
+ */
+export function withYakuNonExample(
+  questions: readonly ScoreQuestion[],
+  topic: PracticeTopic,
+  rules: RuleSettings,
+  rng: () => number = Math.random,
+): ScoreQuestion[] {
+  const yaku = practiceContrastYaku(topic);
+  if (!yaku || questions.length === 0) return [...questions];
+  const nonExample = generateYakuNonExample(yaku, {
+    ruleConfig: ruleConfigOfSettings(rules),
+    rng,
+  });
+  if (!nonExample) return [...questions];
+  const index = Math.floor(rng() * Math.min(questions.length + 1, BATCH_SIZE));
+  return [
+    ...questions.slice(0, index),
+    nonExample,
+    ...questions.slice(index),
+  ].slice(0, BATCH_SIZE);
+}
+
+/**
+ * 出題中の和了に題材の役が付いているかと、待ちが変わると逆になる和了牌
+ * 出題の役の対照
+ *
+ * 対照役の題材でだけ返す。答え合わせの「この手は◯◯が付く／付かない」の説明に使う。
+ */
+export function practiceContrastOf(
+  topic: PracticeTopic,
+  question: Readonly<ScoreQuestion>,
+): YakuContrast | undefined {
+  const yaku = practiceContrastYaku(topic);
+  return yaku && yakuContrastOfAgari(question, yaku);
 }
 
 export async function loadPracticeQuestions(
