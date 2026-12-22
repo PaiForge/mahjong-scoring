@@ -8,8 +8,7 @@
  * | 集計（GET。応答は `YakuAnswerSummary`） | ページがサーバーで読む | `/api/mobile/v1/yaku-answers` |
  * | 全消去（POST。成功は 204） | Server Action | `/api/mobile/v1/yaku-answers/clear` |
  *
- * 記録は取りこぼしてよい送信（出題した問題の保存と同じ送信キュー・同じ読み替え。
- * `practice/archive/mobile-api.ts` の `archiveSendOutcomeOf`）。未ログインは web の API が
+ * 記録は解答時に一度だけ送信する。未ログインは web の API が
  * 何も保存せずに 204、アプリは通信しない。記録は本人にしか返さない。
  */
 import { z } from "zod";

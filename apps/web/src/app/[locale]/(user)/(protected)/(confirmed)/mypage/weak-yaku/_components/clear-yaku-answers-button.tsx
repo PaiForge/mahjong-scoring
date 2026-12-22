@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 
+import { waitForYakuAnswers } from "@/app/[locale]/(user)/(public)/practice/_lib/yaku-answer-record";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { ConfirmationModal } from "@/app/[locale]/(user)/_components/confirmation-modal";
 
@@ -23,6 +24,7 @@ export function ClearYakuAnswersButton() {
   function handleConfirm() {
     setIsOpen(false);
     startTransition(async () => {
+      await waitForYakuAnswers();
       const result = await clearYakuAnswersAction();
       if ("error" in result) {
         toast.error(t("clearFailed"));

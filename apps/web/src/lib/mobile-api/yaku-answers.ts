@@ -10,7 +10,7 @@ import {
   YAKU_ANSWER_BODY_MAX_BYTES,
 } from "../yaku-answers/store";
 
-import { authorizeMobileRequest } from "./auth";
+import { authorizeMobileProfileRequest } from "./auth";
 import { mobilePlatformOf } from "./platform";
 import {
   mobileInvalidRequest,
@@ -25,13 +25,13 @@ import {
  * 役の解答記録API（アプリ向け）
  *
  * web の `POST /api/yaku-answers` と同じ本体（`recordYakuAnswer`）を呼ぶ。枠のキーも同じ。
- * ユーザー名を決める前でも記録する（記録は本人にしか見せず、他の利用者の情報も返さない）。
+ * ユーザー名を決めた利用者だけ記録する。
  * 由来は要求の `X-App-Platform`（申告。由来の記録以外には使わない）。
  */
 export async function handleRecordYakuAnswer(
   request: Request,
 ): Promise<Response> {
-  const auth = await authorizeMobileRequest(request, "recordYakuAnswer");
+  const auth = await authorizeMobileProfileRequest(request, "recordYakuAnswer");
   if (!auth.ok) return auth.response;
   const body = await readJsonBody(request, YAKU_ANSWER_BODY_MAX_BYTES);
   const result = await recordYakuAnswer(
@@ -57,7 +57,10 @@ export async function handleRecordYakuAnswer(
 export async function handleReadYakuAnswers(
   request: Request,
 ): Promise<Response> {
-  const auth = await authorizeMobileRequest(request, "readMobileYakuAnswers");
+  const auth = await authorizeMobileProfileRequest(
+    request,
+    "readMobileYakuAnswers",
+  );
   if (!auth.ok) return auth.response;
   try {
     return mobileJson<YakuAnswerSummary>(
@@ -82,7 +85,7 @@ export async function handleReadYakuAnswers(
 export async function handleClearYakuAnswers(
   request: Request,
 ): Promise<Response> {
-  const auth = await authorizeMobileRequest(request, "clearYakuAnswers");
+  const auth = await authorizeMobileProfileRequest(request, "clearYakuAnswers");
   if (!auth.ok) return auth.response;
   try {
     await clearYakuAnswers(auth.user.id);
