@@ -17,6 +17,7 @@ import { AppIntlProvider } from "../lib/intl-provider";
 import { useAccountSync } from "../records/use-account-sync";
 import { useStackScreenOptions } from "../lib/stack-options";
 import { useColors } from "../lib/use-theme";
+import { YakuPracticeHost } from "../practice/endless/agari-score/yaku-practice-host";
 import { TermLinkProvider } from "../reference/term-sheet";
 
 /**
@@ -107,48 +108,55 @@ export default function RootLayout() {
         <TileImageProvider resolve={resolveBundledTileImage}>
           {/* 本文の用語リンクはどの画面からでも用語のシートを開く */}
           <TermLinkProvider>
-            <Stack screenOptions={screenOptions}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              {/* 解答中の画面と結果。下から全画面で出し、閉じるまで他へ行かせない */}
-              <Stack.Screen
-                name="(session)"
-                options={{
-                  headerShown: false,
-                  presentation: "fullScreenModal",
-                }}
-              />
-              {/* 認証・プラン・設定。中にスタックを持つモーダル */}
-              <Stack.Screen
-                name="(account)"
-                options={{ headerShown: false, presentation: "modal" }}
-              />
-              {/* 詳細のシート（半分 → 全画面）。見出しはシートの中身が持つ */}
-              <Stack.Screen
-                name="reference/glossary/[slug]"
-                options={SHEET_OPTIONS}
-              />
-              <Stack.Screen
-                name="announcements/[slug]"
-                options={SHEET_OPTIONS}
-              />
-              <Stack.Screen name="dojo/ranks/[slug]" options={SHEET_OPTIONS} />
-              {/* 初回の紹介。自前の枠で全画面に出す。スライドを横に送るので、
+            {/* 解説・レッスンから始める練習の受け渡し。始める側（解答中の画面・レッスン）と
+                盤面（`(session)/practice/yaku-practice`）の両方を包む位置に置く */}
+            <YakuPracticeHost>
+              <Stack screenOptions={screenOptions}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                {/* 解答中の画面と結果。下から全画面で出し、閉じるまで他へ行かせない */}
+                <Stack.Screen
+                  name="(session)"
+                  options={{
+                    headerShown: false,
+                    presentation: "fullScreenModal",
+                  }}
+                />
+                {/* 認証・プラン・設定。中にスタックを持つモーダル */}
+                <Stack.Screen
+                  name="(account)"
+                  options={{ headerShown: false, presentation: "modal" }}
+                />
+                {/* 詳細のシート（半分 → 全画面）。見出しはシートの中身が持つ */}
+                <Stack.Screen
+                  name="reference/glossary/[slug]"
+                  options={SHEET_OPTIONS}
+                />
+                <Stack.Screen
+                  name="announcements/[slug]"
+                  options={SHEET_OPTIONS}
+                />
+                <Stack.Screen
+                  name="dojo/ranks/[slug]"
+                  options={SHEET_OPTIONS}
+                />
+                {/* 初回の紹介。自前の枠で全画面に出す。スライドを横に送るので、
                   端からの戻るスワイプは切る（マイページから見返すときに下の画面がある） */}
-              <Stack.Screen
-                name="onboarding"
-                options={{
-                  headerShown: false,
-                  animation: "fade",
-                  gestureEnabled: false,
-                }}
-              />
-              {/* Google のログインの戻り先（Android だけが通る）。何も描かずにすぐ戻るので、
+                <Stack.Screen
+                  name="onboarding"
+                  options={{
+                    headerShown: false,
+                    animation: "fade",
+                    gestureEnabled: false,
+                  }}
+                />
+                {/* Google のログインの戻り先（Android だけが通る）。何も描かずにすぐ戻るので、
                   ヘッダーも動きも出さない */}
-              <Stack.Screen
-                name="auth-callback"
-                options={{ headerShown: false, animation: "none" }}
-              />
-            </Stack>
+                <Stack.Screen
+                  name="auth-callback"
+                  options={{ headerShown: false, animation: "none" }}
+                />
+              </Stack>
+            </YakuPracticeHost>
           </TermLinkProvider>
         </TileImageProvider>
         {/* ネイティブのモーダルより上に描く（iOS はモーダルがルートの view より上に出る） */}

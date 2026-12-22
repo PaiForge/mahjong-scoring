@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
   useYakuPracticeEntry,
+  practiceEntryContent,
   useYakuPractice,
   type PracticeSheetProps,
   type YakuPracticeStart,
@@ -34,13 +35,15 @@ export function YakuPracticeSheet({
   topic,
   close,
   children,
+  fallback,
+  pending,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
   const title = t("title", {
     name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
   });
-  const { session, begin, visible } = useYakuPracticeEntry(
+  const entry = useYakuPracticeEntry(
     topic,
     close,
     useContext(LaunchContext),
@@ -49,15 +52,16 @@ export function YakuPracticeSheet({
     practiceQuotaSource,
     refreshAgariQuota,
   );
-  const controls = visible && (
-    <Controls session={session} close={close} next={begin} />
-  );
   return children(
-    controls && (
-      <View style={{ marginTop: 12, gap: 12 }}>
-        <Text style={{ fontWeight: "700" }}>{title}</Text>
-        {controls}
-      </View>
+    practiceEntryContent(
+      entry,
+      () => (
+        <View style={{ marginTop: 12, gap: 12 }}>
+          <Text style={{ fontWeight: "700" }}>{title}</Text>
+          <Controls session={entry.session} close={close} next={entry.begin} />
+        </View>
+      ),
+      { fallback, pending },
     ),
   );
 }
@@ -163,7 +167,7 @@ export function YakuPracticeBoard({
           <EndlessNextButton onPress={session.next} disabled={busy} />
         ) : complete ? (
           <Button fullWidth size="lg" onPress={close}>
-            {t("back")}
+            {t(start.topic.kind === "lesson" ? "backToLesson" : "back")}
           </Button>
         ) : undefined
       }

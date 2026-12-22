@@ -10,6 +10,7 @@ import {
 import { useTranslations } from "next-intl";
 import {
   useYakuPracticeEntry,
+  practiceEntryContent,
   useYakuPractice,
   type PracticeSheetProps,
   type YakuPracticeStart,
@@ -71,13 +72,15 @@ export function YakuPracticeSheet({
   topic,
   close,
   children,
+  fallback,
+  pending,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
   const title = t("title", {
     name: practiceTopicLabel(topic, t, useTranslations("yakuNames")),
   });
-  const { session, begin, visible } = useYakuPracticeEntry(
+  const entry = useYakuPracticeEntry(
     topic,
     close,
     useContext(LaunchContext),
@@ -86,13 +89,16 @@ export function YakuPracticeSheet({
     source,
     refreshAgariQuota,
   );
-  const controls = visible && <Controls session={session} next={begin} />;
   return children(
-    controls && (
-      <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
-        <h3 className="font-bold">{title}</h3>
-        {controls}
-      </div>
+    practiceEntryContent(
+      entry,
+      () => (
+        <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
+          <h3 className="font-bold">{title}</h3>
+          <Controls session={entry.session} next={entry.begin} />
+        </div>
+      ),
+      { fallback, pending },
     ),
   );
 }
@@ -172,6 +178,7 @@ function YakuPracticeBoard({
     start,
   );
   const { board, index, size, mode, complete } = session;
+  const backKey = start.topic.kind === "lesson" ? "backToLesson" : "back";
   const {
     currentQuestion,
     isAnswered,
@@ -232,7 +239,7 @@ function YakuPracticeBoard({
                   ))}
                 </ol>
                 <Button fullWidth size="lg" onClick={close}>
-                  {t("back")}
+                  {t(backKey)}
                 </Button>
               </div>
             )}
@@ -254,7 +261,7 @@ function YakuPracticeBoard({
                   {t("reveal")}
                 </PracticeFooterAction>
                 <PracticeFooterAction onClick={close}>
-                  {t("back")}
+                  {t(backKey)}
                 </PracticeFooterAction>
               </PracticeFooterActions>
             </>

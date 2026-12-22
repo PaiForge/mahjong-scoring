@@ -26,6 +26,15 @@ export interface PracticeSheetProps {
   topic: PracticeTopic;
   close: () => void;
   children: (entry: ReactNode) => ReactNode;
+  /**
+   * 候補が無い・取得できないときに、入口の代わりに出すもの（レッスンの章末の、
+   * 和了形の点数計算へ送る従来のボタン）。渡すと、候補の有無が分かるまでは
+   * `pending` を出し、分かってから入口かこれのどちらかを出す（先に出して差し替えると、
+   * 押そうとしたボタンが別の動きのボタンに変わる）。`null` は「代わりは無いが待つ」。
+   */
+  fallback?: ReactNode;
+  /** `fallback` を渡したとき、候補の有無が分かるまで出すもの */
+  pending?: ReactNode;
 }
 
 /** 実践の結果だけが入口を提供する。子の結果は再び null に戻して入れ子を防ぐ。 */
@@ -81,6 +90,8 @@ export function useYakuPractice(
   const [size, setSize] = useState(start?.size ?? 0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 最初の候補の取得（成否を問わず）が終わったか
+  const [ready, setReady] = useState(false);
   const [retry, setRetry] = useState(0);
   const lock = useRef(false);
   // 次の問題の許可が取れた時だけ直前の判定を確定する。開示は誤答と区別する。
@@ -102,9 +113,13 @@ export function useYakuPractice(
       const batch = await loadPracticeQuestions(site, topic, rules, seen);
       if (active) setQuestions(batch);
     }
-    void prepare().catch(() => {
-      if (active) setFailed(true);
-    });
+    void prepare()
+      .catch(() => {
+        if (active) setFailed(true);
+      })
+      .finally(() => {
+        if (active) setReady(true);
+      });
     return () => {
       active = false;
     };
@@ -180,6 +195,7 @@ export function useYakuPractice(
     quota,
     busy,
     failed,
+    ready,
     count,
     mode,
     next,
@@ -231,4 +247,26 @@ export function useYakuPracticeEntry(
     !!launch &&
     (session.failed || session.quota?.remaining === 0 || session.count > 0);
   return { session, begin, visible };
+}
+
+/**
+ * シートが出すものを決める（入口・代わりのもの・待ちの表示）
+ * 入口の出し分け
+ *
+ * `fallback` を渡さない置き場所（役一覧・符の内訳）は、出せるときだけ入口を出す。
+ * 渡した置き場所は、候補の有無が分かるまで `pending`、分かったら候補があって取得にも
+ * 成功したときだけ入口、それ以外は `fallback`（再試行のボタンは出さない。代わりの
+ * ボタンが常に使えるため）。無料枠を使い切ったときは入口の側がその案内を出す。
+ */
+export function practiceEntryContent(
+  {
+    session,
+    visible,
+  }: Pick<ReturnType<typeof useYakuPracticeEntry>, "session" | "visible">,
+  entry: () => ReactNode,
+  { fallback, pending }: Pick<PracticeSheetProps, "fallback" | "pending">,
+): ReactNode {
+  if (fallback === undefined) return visible ? entry() : null;
+  if (!session.ready) return pending ?? null;
+  return visible && !session.failed ? entry() : fallback;
 }

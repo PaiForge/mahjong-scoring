@@ -26,6 +26,7 @@
       "next": "Next question",
       "reveal": "Show answer",
       "back": "Back to original answer",
+      "backToLesson": "Back to lesson",
       "result": "{correct} of {total} correct",
       "retry": "Unable to load. Try again",
       "plan": "View Pro plan",
