@@ -1,6 +1,7 @@
 import type { YakuAnswerRecord } from "../yaku-weakness/record";
 import {
   createContext,
+  createElement,
   useContext,
   useEffect,
   useRef,
@@ -18,6 +19,8 @@ import type { PracticeQuotaSource } from "../quota/use-practice-quota-control";
 import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
 import {
+  fuBreakdownPracticeTopics,
+  practiceTopicKey,
   loadPracticeQuestions,
   questionIdentity,
   withYakuNonExample,
@@ -298,4 +301,31 @@ export function practiceEntryContent(
   if (fallback === undefined) return visible ? entry() : null;
   if (!session.ready) return pending ?? null;
   return visible && !session.failed ? entry() : fallback;
+}
+
+/**
+ * 符の内訳の下で、表示中の和了を除いて合計符・待ちの練習を用意する。
+ * 聴牌形では選択したマスごとに和了が違うため、親の盤面からは元問が渡らない。
+ */
+export function FuPracticeEntries({
+  question,
+}: {
+  readonly question: ScoreQuestion;
+}) {
+  const practice = useContext(YakuPracticeContext);
+  if (!practice) return null;
+  const topics = fuBreakdownPracticeTopics(question);
+  if (!topics.length) return null;
+  return createElement(YakuPracticeContext.Provider, {
+    key: questionIdentity(question),
+    value: { ...practice, origin: question },
+    children: topics.map((topic) =>
+      createElement(practice.Sheet, {
+        key: practiceTopicKey(topic),
+        topic,
+        close: () => {},
+        children: (entry) => entry,
+      }),
+    ),
+  });
 }

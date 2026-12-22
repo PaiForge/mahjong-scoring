@@ -11,7 +11,7 @@ import { useYakuCheatsheetModal } from "../../use-yaku-cheatsheet-modal";
 import { useFuHanOrder } from "../../../hooks/use-display-settings-store";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
 import { useResultRowExpansion } from "@mahjong-scoring/features/results/use-result-row-expansion";
-import { FuPracticeEntries } from "./fu-practice-entries";
+import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { useResultBreakdownSections } from "./use-result-breakdown-sections";
 import {
   CorrectValue,

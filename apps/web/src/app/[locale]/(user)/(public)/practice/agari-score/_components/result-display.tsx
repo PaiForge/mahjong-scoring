@@ -12,7 +12,7 @@ import { useYakuCheatsheetState } from "@mahjong-scoring/features/yaku/use-yaku-
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
 import { useIsCompactViewport } from "@/app/_hooks/use-is-compact-viewport";
-import { FuPracticeEntries } from "./fu-practice-entries";
+import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { ResultListLayout } from "./result-list-layout";
 import { ResultTableLayout } from "./result-table-layout";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";

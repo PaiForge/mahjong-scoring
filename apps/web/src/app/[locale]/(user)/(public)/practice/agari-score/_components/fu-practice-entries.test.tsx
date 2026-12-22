@@ -7,7 +7,19 @@ import {
   kiriageOnlyWithRenfonpaiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { YakuPracticeHost, YakuPracticeSheet } from "./yaku-practice-sheet";
-import { FuPracticeEntries } from "./fu-practice-entries";
+import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import {
+  practiceCandidates,
+  questionIdentity,
+} from "@mahjong-scoring/features/practice/yaku-practice";
+import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
+
+const original = practiceCandidates(
+  [agariInput({ ...kiriageOnlyWithRenfonpaiAgariPayload(), doraMarkers: [1] })],
+  { machi: "Kanchan" },
+  DEFAULT_RULE_SETTINGS,
+  [],
+)[0]!;
 import { source } from "../../_hooks/use-practice-quota";
 
 vi.mock(
@@ -40,7 +52,8 @@ function stubCandidates() {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: { body: string }) => {
-      const { excluded: _excluded, ...query } = JSON.parse(init.body);
+      const { excluded, ...query } = JSON.parse(init.body);
+      expect(excluded).toEqual([questionIdentity(original)]);
       queries.push(query);
       return Response.json([
         agariInput(kiriageOnlyWithRenfonpaiAgariPayload()),
@@ -68,12 +81,7 @@ it("満貫未満で符の付く待ちの和了は、合計符と待ちの形の�
   });
   vi.stubGlobal("scrollTo", vi.fn());
   const queries = stubCandidates();
-  renderEntries({
-    question: {
-      answer: { fu: 50, scoreLevel: "Normal" },
-      machiType: "Kanchan",
-    },
-  });
+  renderEntries({ question: original });
   const starts = await screen.findAllByRole("button", { name: "start" });
   expect(starts).toHaveLength(2);
   expect(queries).toEqual(
@@ -91,7 +99,8 @@ it("満貫以上の和了と符の付かない待ちでは入口を出さず、�
   const queries = stubCandidates();
   renderEntries({
     question: {
-      answer: { fu: 30, scoreLevel: "Mangan" },
+      ...original,
+      answer: { ...original.answer, fu: 30, scoreLevel: "Mangan" },
       machiType: "Ryanmen",
     },
   });
@@ -101,13 +110,6 @@ it("満貫以上の和了と符の付かない待ちでは入口を出さず、�
 });
 
 it("練習の受け皿が無い答え合わせ（結果ページなど）では何も出さない", () => {
-  const { container } = render(
-    <FuPracticeEntries
-      question={{
-        answer: { fu: 50, scoreLevel: "Normal" },
-        machiType: "Kanchan",
-      }}
-    />,
-  );
+  const { container } = render(<FuPracticeEntries question={original} />);
   expect(container.textContent).toBe("");
 });
