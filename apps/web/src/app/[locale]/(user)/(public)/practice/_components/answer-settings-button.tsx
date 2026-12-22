@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FOCUS_RING_CLASSES } from "@/app/_components/_lib/link-classes";
-import { ModalShell } from "@/app/_components/modal-shell";
+import { ModalShell, SheetDragRow } from "@/app/_components/modal-shell";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { AdjustmentsIcon } from "@/app/[locale]/(user)/_components/icons/adjustments-icon";
 import { ModalCloseButton } from "@/app/[locale]/(user)/_components/modal-close-button";
@@ -85,11 +85,11 @@ export function AnswerSettingsButton({
       >
         <AdjustmentsIcon className="size-4" />
       </button>
-      <ModalShell isOpen={isOpen} onClose={close} label={title}>
-        <div className="flex items-center justify-between gap-3">
+      <ModalShell isOpen={isOpen} onClose={close} label={title} sheet>
+        <SheetDragRow className="flex items-center justify-between gap-3">
           <h3 className="text-xl font-bold text-surface-900">{title}</h3>
           <ModalCloseButton onClick={close} label={tCommon("close")} />
-        </div>
+        </SheetDragRow>
         <div className="space-y-3">
           <div className="overflow-hidden rounded-panel border border-panel bg-card">
             <AnswerItemsToggles

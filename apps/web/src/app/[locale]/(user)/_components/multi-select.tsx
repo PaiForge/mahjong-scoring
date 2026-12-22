@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { ModalShell } from "@/app/_components/modal-shell";
+import { ModalShell, SheetDragRow } from "@/app/_components/modal-shell";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { ModalCloseButton } from "@/app/[locale]/(user)/_components/modal-close-button";
 import { SelectOptionList, type SelectOption } from "./select-option-list";
@@ -71,9 +71,10 @@ export function MultiSelect({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         label={labels.title}
+        sheet
       >
         <div className="flex h-[70vh] flex-col md:h-96">
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <SheetDragRow className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg font-bold text-surface-900">
               {labels.title}
             </h3>
@@ -81,7 +82,7 @@ export function MultiSelect({
               onClick={() => setIsModalOpen(false)}
               label={labels.close}
             />
-          </div>
+          </SheetDragRow>
           <SelectOptionList
             options={options}
             value={value}

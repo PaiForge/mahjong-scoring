@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
  * 切り替わる幅（`md:hidden`）と同じ境目にして、「スマホの枠で見ている間は
  * スマホの形」をそろえる。
  */
-const COMPACT_VIEWPORT_QUERY = "(width < 48rem)";
+export const COMPACT_VIEWPORT_QUERY = "(width < 48rem)";
 
 function subscribe(onChange: () => void) {
   const media = window.matchMedia(COMPACT_VIEWPORT_QUERY);
