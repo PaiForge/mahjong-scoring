@@ -11,7 +11,7 @@ import {
 import { YAKU_ANSWER_RECORD_LIMIT } from "@mahjong-scoring/features/yaku-weakness/record";
 import { eq } from "drizzle-orm";
 
-import { yakuAnswerRecords } from "../db/schema";
+import { accountDeletions, yakuAnswerRecords } from "../db/schema";
 
 import {
   clearYakuAnswers,
@@ -97,6 +97,38 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
       expect(summary.yaku.find(({ id }) => id === "Tanyao")?.expected).toBe(1);
       // 他の利用者の行は、古くても消さない
       expect((await getYakuAnswerSummary(BOB)).answers).toBe(1);
+    });
+
+    it("並行保存でも保存行は上限を超えない", async () => {
+      const db = yakuAnswersTestDb();
+      await db
+        .insert(yakuAnswerRecords)
+        .values(
+          Array.from({ length: YAKU_ANSWER_RECORD_LIMIT }, () => ({
+            ...miss,
+            userId: ALICE,
+            source: "web",
+          })),
+        );
+      const results = await Promise.all(
+        Array.from({ length: 8 }, () => recordYakuAnswer(ALICE, hit, "ios")),
+      );
+      expect(results.every((r) => r.ok)).toBe(true);
+      expect(await db.select().from(yakuAnswerRecords)).toHaveLength(
+        YAKU_ANSWER_RECORD_LIMIT,
+      );
+      expect(
+        (await getYakuAnswerSummary(ALICE)).yaku.find((t) => t.id === "Pinfu")
+          ?.wrong,
+      ).toBe(8);
+    });
+
+    it("退会受付済みなら遅れて届いた解答を保存しない", async () => {
+      await yakuAnswersTestDb()
+        .insert(accountDeletions)
+        .values({ userId: ALICE });
+      expect(await recordYakuAnswer(ALICE, hit, "web")).toEqual({ ok: true });
+      expect((await getYakuAnswerSummary(ALICE)).answers).toBe(0);
     });
 
     it("全消去は本人の記録だけを消し、何度呼んでもよい", async () => {

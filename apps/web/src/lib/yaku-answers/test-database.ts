@@ -5,11 +5,15 @@ import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
  * 役の解答記録テストDB
  *
  * この実行だけの専用スキーマ（{@link createIsolatedSchemaTestDb}。接続先・環境変数は
- * そちら）に `yaku_answer_records` の DDL だけを流す。このモジュールはテスト専用。
+ * そちら）に `yaku_answer_records` と退会確認の DDL を流す。このモジュールはテスト専用。
  */
 const testDb = createIsolatedSchemaTestDb({
   prefix: "yaku_answers",
-  migrations: ["20261222102512_create_yaku_answer_records.sql"],
+  migrations: [
+    "20261008085348_create_account_deletions.sql",
+    "20261008222040_add_apple_refresh_tokens.sql",
+    "20261222102512_create_yaku_answer_records.sql",
+  ],
 });
 
 /** テスト用スキーマへの接続 */
@@ -24,7 +28,7 @@ export async function setupYakuAnswersTestDb() {
 
 /** 行を空にする（テストの間で使う） */
 export async function clearYakuAnswersTestDb() {
-  await testDb.clear(["yaku_answer_records"]);
+  await testDb.clear(["yaku_answer_records", "account_deletions"]);
 }
 
 /** この実行が作ったスキーマだけを破棄して接続を閉じる */

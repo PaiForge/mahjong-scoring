@@ -11,6 +11,8 @@ import {
 import { isAnswerYakuId } from "@mahjong-scoring/core";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
+import { lockAccountForWrite } from "../users/account-write-lock";
+import { lockByKey } from "../db/advisory-lock";
 import { db, yakuAnswerRecords } from "../db";
 import { logExternalError } from "../log-error";
 import type { PracticeProblemSource } from "../practice-problems/source";
@@ -59,6 +61,9 @@ export async function recordYakuAnswer(
   if (!record) return { ok: false, error: "invalid" };
   try {
     await db.transaction(async (tx) => {
+      // 退会受付との共有ロックを先に取り、同じ人の保存・全消去だけ直列化する。
+      if (!(await lockAccountForWrite(tx, userId))) return;
+      await lockByKey(tx, "yaku-answers", userId);
       await tx.insert(yakuAnswerRecords).values({
         userId,
         correct: [...record.correct],
@@ -123,7 +128,10 @@ export async function getYakuAnswerSummary(
  * 役の解答記録の全消去
  */
 export async function clearYakuAnswers(userId: string): Promise<void> {
-  await db
-    .delete(yakuAnswerRecords)
-    .where(eq(yakuAnswerRecords.userId, userId));
+  await db.transaction(async (tx) => {
+    await lockByKey(tx, "yaku-answers", userId);
+    await tx
+      .delete(yakuAnswerRecords)
+      .where(eq(yakuAnswerRecords.userId, userId));
+  });
 }
