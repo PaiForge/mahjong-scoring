@@ -140,7 +140,15 @@ export function practiceConditionOf(
   query: PracticeQuery,
 ): FacetCondition | undefined {
   const { ids, fu, machi, lesson } = query;
+  if (machi !== undefined && calculateMachiFu(machi) !== 2) return undefined;
   const lessonCondition = lessonProblemCondition(lesson);
+  // 章の待ちと単独指定の待ちを AND で結ぶ。矛盾する条件では出題しない。
+  if (
+    machi &&
+    lessonCondition?.machiIn &&
+    !lessonCondition.machiIn.includes(machi)
+  )
+    return undefined;
   if (lesson !== undefined && !lessonCondition) return undefined;
   if (
     ids === undefined &&
@@ -155,8 +163,8 @@ export function practiceConditionOf(
       fuEq: fu,
       scoreLevelIn: [ScoreLevel.Normal],
     }),
-    ...(machi !== undefined && { machiIn: [machi] }),
     ...lessonCondition,
+    ...(machi !== undefined && { machiIn: [machi] }),
   };
 }
 
@@ -177,7 +185,8 @@ export function practiceQueryOf(
         ? { fu: topic.fu }
         : undefined;
     case "machi":
-      return MACHI_TYPES.includes(topic.machi)
+      return MACHI_TYPES.includes(topic.machi) &&
+        calculateMachiFu(topic.machi) === 2
         ? { machi: topic.machi }
         : undefined;
     case "lesson":

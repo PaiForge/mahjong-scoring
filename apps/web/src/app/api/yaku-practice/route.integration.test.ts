@@ -40,6 +40,8 @@ it("未知の役IDは拒否する", async () => {
 it("条件の無い要求、扱わない符・待ちの形、条件を持たない章は拒否する", async () => {
   expect((await query({})).status).toBe(400);
   expect((await query({ fu: 32 })).status).toBe(400);
+  for (const machi of ["Ryanmen", "Shanpon"])
+    expect((await query({ machi })).status).toBe(400);
   expect((await query({ machi: "Nobetan" })).status).toBe(400);
   expect((await query({ lesson: "jantou-fu" })).status).toBe(400);
 });
@@ -70,7 +72,7 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
       expect(await rows({ fu: 50 })).toEqual([row]);
       expect(await rows({ machi: "Kanchan" })).toEqual([row]);
       expect(await rows({ fu: 50, machi: "Kanchan" })).toEqual([row]);
-      expect(await rows({ fu: 50, machi: "Ryanmen" })).toEqual([]);
+      expect(await rows({ lesson: "machi-fu", machi: "Penchan" })).toEqual([]);
       expect(await rows({ fu: 40 })).toEqual([]);
       // 門前の嵌張ロン。章の条件は満貫未満に限るので、役満の単騎は待ちの符の章に出ない
       expect(await rows({ lesson: "machi-fu" })).toEqual([row]);
