@@ -162,6 +162,7 @@ export type {
   YakuSelectionState,
   YakuSelectionJudgement,
 } from "./problem/score/types";
+export type { YakuJudgementSource } from "./problem/score/judgement";
 export { sumYakuHan } from "./problem/score/yaku-han";
 export {
   parseTehai,
