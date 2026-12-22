@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import type { CurriculumChapterSlug } from "@mahjong-scoring/features/curriculum/registry";
-import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
 
-import { useAgariScoreSettingsStore } from "../../hooks/use-score-settings-store";
-import { YakuPracticeSheet } from "../../practice/endless/agari-score/yaku-practice-sheet";
-import { useSavedAnswerMode } from "../../practice/endless/answer-settings";
+import { PracticeTopicEntry } from "../../practice/endless/agari-score/practice-topic-entry";
 
 /**
  * レッスンの章末の、章の内容の問題をその場で解く入口（web の `LessonPracticeEntry`）
@@ -30,16 +27,7 @@ export function LessonPracticeEntry({
   readonly slug: CurriculumChapterSlug;
   readonly fallback?: ReactNode;
 }) {
-  const mode = useSavedAnswerMode(useAgariScoreSettingsStore);
   return (
-    <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet, mode }}>
-      <YakuPracticeSheet
-        topic={{ kind: "lesson", slug }}
-        close={() => {}}
-        fallback={fallback || null}
-      >
-        {(entry) => entry}
-      </YakuPracticeSheet>
-    </YakuPracticeContext.Provider>
+    <PracticeTopicEntry topic={{ kind: "lesson", slug }} fallback={fallback} />
   );
 }
