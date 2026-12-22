@@ -90,3 +90,57 @@ describe("和了形の点数計算のストアの採用通知", () => {
     expect(store.getState().currentQuestion).toBeDefined();
   });
 });
+
+describe("和了形の点数計算のストアの役の解答の通知", () => {
+  const answer = { han: 1, fu: 30, score: { type: "ron", score: 1000 } };
+  function answered(requireYaku: boolean, yakus: string[]) {
+    const onYakuAnswered = vi.fn();
+    const store = createAgariScoreStore(
+      () => DEFAULT_RULE_SETTINGS,
+      undefined,
+      onYakuAnswered,
+    );
+    store.getState().generateNewQuestion();
+    const question = store.getState().currentQuestion;
+    if (!question) throw new Error("Missing question");
+    store.getState().submitAnswer(
+      // 点数の値は通知に関係しない
+      { ...answer, yakus } as never,
+      {
+        requireYaku,
+        requireHanFu: false,
+        exactHan: false,
+        requireFuForMangan: false,
+      },
+    );
+    return { onYakuAnswered, question };
+  }
+
+  it("役を答える設定の解答は、役ごとの結果を 1 回通知する", () => {
+    const { onYakuAnswered, question } = answered(true, []);
+
+    expect(onYakuAnswered).toHaveBeenCalledTimes(1);
+    const [record] = onYakuAnswered.mock.calls[0] ?? [];
+    // 何も選ばなければ、成立役（ドラを除く）がすべて見落としになる
+    expect(record.correct).toEqual([]);
+    expect(record.wrong).toEqual([]);
+    expect(record.missed.length).toBeGreaterThan(0);
+    expect(record.missed.length).toBeLessThanOrEqual(
+      question.yakuDetails.length,
+    );
+  });
+
+  it("点数だけを答える設定の解答と「わからない」では通知しない", () => {
+    expect(answered(false, []).onYakuAnswered).not.toHaveBeenCalled();
+
+    const onYakuAnswered = vi.fn();
+    const store = createAgariScoreStore(
+      () => DEFAULT_RULE_SETTINGS,
+      undefined,
+      onYakuAnswered,
+    );
+    store.getState().generateNewQuestion();
+    store.getState().revealAnswer();
+    expect(onYakuAnswered).not.toHaveBeenCalled();
+  });
+});

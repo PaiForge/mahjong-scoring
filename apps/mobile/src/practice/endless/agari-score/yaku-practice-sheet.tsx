@@ -1,3 +1,4 @@
+import { recordYakuAnswer } from "../yaku-answer-record";
 import { useContext, useEffect, useRef } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
@@ -54,6 +55,7 @@ export function YakuPracticeSheet({
     useRuleSettingsStore.getState,
     practiceQuotaSource,
     refreshAgariQuota,
+    recordYakuAnswer,
   );
   return children(
     practiceEntryContent(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HaiKind } from "@mahjong-scoring/core";
+import { generateYakuQuestionInRange, HaiKind } from "@mahjong-scoring/core";
 import {
   analyzeYakuWeakness,
   tallyYakuAnswers,
@@ -193,5 +193,18 @@ describe("集計の応答の検証", () => {
     });
     expect(parseYakuAnswerSummary({ answers: -1, yaku: [] })).toBeUndefined();
     expect(parseYakuAnswerSummary(undefined)).toBeUndefined();
+  });
+});
+
+describe("役の練習の出題との対応", () => {
+  it("出題の成立役の名前は、すべて記録の役 ID に写る", () => {
+    for (let i = 0; i < 300; i++) {
+      const question = generateYakuQuestionInRange("all");
+      if (!question) continue;
+      const record = yakuAnswerRecordOfNames(question.correctYakuNames, []);
+      expect(record?.missed).toHaveLength(
+        new Set(question.correctYakuNames).size,
+      );
+    }
   });
 });

@@ -1,4 +1,5 @@
 "use client";
+import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import {
   useContext,
   useEffect,
@@ -91,6 +92,7 @@ export function YakuPracticeSheet({
     useRuleSettingsStore.getState,
     source,
     refreshAgariQuota,
+    recordYakuAnswer,
   );
   return children(
     practiceEntryContent(

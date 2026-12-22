@@ -1,3 +1,4 @@
+import type { YakuAnswerRecord } from "../yaku-weakness/record";
 import {
   createContext,
   useContext,
@@ -69,13 +70,16 @@ export function useYakuPractice(
   refresh: () => Promise<void>,
   answerMode: ScorePracticeModeFlags,
   start?: YakuPracticeStart,
+  onYakuAnswered?: (record: YakuAnswerRecord) => void,
 ) {
   // 置く側が描画のたびに作る題材で、候補の取得をやり直さない
   const [topic] = useState(initialTopic);
   const [rules] = useState(() => start?.rules ?? getRules());
   const [mode] = useState(answerMode);
   const [useStore] = useState(
-    () => start?.useBoard ?? createAgariScoreStore(() => rules),
+    () =>
+      start?.useBoard ??
+      createAgariScoreStore(() => rules, undefined, onYakuAnswered),
   );
   const board = useStore();
   const [questions, setQuestions] = useState<ScoreQuestion[]>(
@@ -218,6 +222,7 @@ export function useYakuPracticeEntry(
   getRules: () => RuleSettings,
   source: PracticeQuotaSource,
   refresh: () => Promise<void>,
+  onYakuAnswered?: (record: YakuAnswerRecord) => void,
 ) {
   const practice = useContext(YakuPracticeContext)!;
 
@@ -229,6 +234,8 @@ export function useYakuPracticeEntry(
     source,
     refresh,
     practice.mode,
+    undefined,
+    onYakuAnswered,
   );
   const live = useRef(true);
   useEffect(() => {
