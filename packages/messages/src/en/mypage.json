@@ -143,6 +143,7 @@
     "criteriaMissed": "Missed: the yaku applied at least {minExpected} times and you did not select it {rate}% of the time or more",
     "criteriaWrong": "Picked by mistake: you selected a yaku that did not apply on at least {minWrong} hands. Multiple value tiles on the same hand count only once.",
     "criteriaScoreOnly": "Answers where you only gave the score are not counted, because they do not show which yaku you missed. Rank exams and the daily problem are not counted either.",
+    "criteriaPrompted": "When a practice names a yaku up front (such as yaku-specific practice), that yaku is not counted. Other yaku in the same hand are.",
     "recordTitle": "About the record",
     "recordWhat": "We save which yaku you selected correctly, missed or selected by mistake, along with the time and platform (web, iOS or Android). We do not save your hand or score answer in this history.",
     "recordLimit": "Records older than your last {limit} answers are deleted automatically. Only you can see your record.",

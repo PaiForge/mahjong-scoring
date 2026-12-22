@@ -7,6 +7,7 @@ import {
 } from "./analysis";
 import { parseYakuAnswerSummary } from "./mobile-api";
 import {
+  omitPromptedYaku,
   parseYakuAnswerRecord,
   yakuAnswerRecordOfNames,
   yakuAnswerRecordOfScore,
@@ -38,6 +39,27 @@ describe("役の解答の記録", () => {
       missed: ["Ton"],
       wrong: ["Nan"],
     });
+  });
+
+  it("出題で名前を見せた役は、どの結果からも除き、ほかの役は残す", () => {
+    const record: YakuAnswerRecord = {
+      correct: ["Tanyao"],
+      missed: ["Pinfu"],
+      wrong: ["Iipeikou"],
+    };
+    expect(omitPromptedYaku(record, ["Tanyao"])).toEqual({
+      ...record,
+      correct: [],
+    });
+    expect(omitPromptedYaku(record, ["Pinfu", "Iipeikou"])).toEqual({
+      ...record,
+      missed: [],
+      wrong: [],
+    });
+    expect(omitPromptedYaku(record, [])).toEqual(record);
+    expect(
+      omitPromptedYaku(record, ["Tanyao", "Pinfu", "Iipeikou"]),
+    ).toBeUndefined();
   });
 
   it("記録する役が無ければ作らない", () => {

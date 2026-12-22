@@ -179,6 +179,7 @@ function Analysis({
           {t("criteriaWrong", { minWrong: MIN_WRONG })}
         </Text>
         <Text style={styles.body}>{t("criteriaScoreOnly")}</Text>
+        <Text style={styles.body}>{t("criteriaPrompted")}</Text>
       </View>
 
       <View style={styles.section}>
