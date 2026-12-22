@@ -142,6 +142,21 @@ describe("苦手な役の分析", () => {
     ]);
   });
 
+  it("複数の役牌がある手も、成立・見落とし・誤選択の各項目で一度だけ数える", () => {
+    const summary = tallyYakuAnswers([
+      ...repeat(9, tanyaoHit),
+      {
+        correct: ["Ton"],
+        missed: ["Haku", "Hatsu"],
+        wrong: ["Nan", "Chun", "Sha"],
+      },
+    ]);
+    expect(summary.yakuhai).toEqual({ expected: 1, missed: 1, wrong: 1 });
+    expect(analyzeYakuWeakness(parseYakuAnswerSummary(summary)!).weak).toEqual(
+      [],
+    );
+  });
+
   it("役牌は風・三元牌をまとめて 1 項目にし、早見表に無い役は挙げない", () => {
     const analysis = analyzeYakuWeakness(
       tallyYakuAnswers([

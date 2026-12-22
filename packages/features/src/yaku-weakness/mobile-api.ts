@@ -27,6 +27,9 @@ export const MOBILE_YAKU_ANSWERS_CLEAR_API_PATH = `${MOBILE_YAKU_ANSWERS_API_PAT
 const count = z.number().int().min(0);
 const summarySchema = z.object({
   answers: count,
+  yakuhai: z
+    .object({ expected: count, missed: count, wrong: count })
+    .optional(),
   yaku: z.array(
     z.object({
       id: z.string(),
@@ -51,6 +54,7 @@ export function parseYakuAnswerSummary(
   if (!parsed.success) return undefined;
   return {
     answers: parsed.data.answers,
+    ...(parsed.data.yakuhai && { yakuhai: parsed.data.yakuhai }),
     yaku: parsed.data.yaku.flatMap(({ id, ...counts }) =>
       isAnswerYakuId(id) ? [{ id, ...counts }] : [],
     ),

@@ -1,6 +1,7 @@
 import {
   isAnswerYakuId,
   SCORE_YAKU_NAME_MAP,
+  YAKUHAI_ENTRY_NAME,
   type ScoreYakuId,
 } from "@mahjong-scoring/core";
 import { resolveYakuCheatsheetName } from "../yaku/examples";
@@ -29,6 +30,8 @@ export interface YakuAnswerSummary {
   readonly answers: number;
   /** 1 回以上現れた役だけ */
   readonly yaku: readonly YakuTally[];
+  /** 役牌が複数ある手も 1 問として数える。旧サーバーには無い。 */
+  readonly yakuhai?: Omit<YakuTally, "id">;
 }
 
 /** 記録の列を役ごとに数える */
@@ -43,7 +46,14 @@ export function tallyYakuAnswers(
     const current = tallies.get(id) ?? { id, expected: 0, missed: 0, wrong: 0 };
     tallies.set(id, { ...current, [field]: current[field] + 1 });
   };
+  const yakuhai = { expected: 0, missed: 0, wrong: 0 };
+  const isYakuhai = (id: ScoreYakuId) =>
+    SCORE_YAKU_NAME_MAP[id].startsWith(YAKUHAI_ENTRY_NAME);
   for (const record of records) {
+    const missed = record.missed.some(isYakuhai);
+    if (missed || record.correct.some(isYakuhai)) yakuhai.expected++;
+    if (missed) yakuhai.missed++;
+    if (record.wrong.some(isYakuhai)) yakuhai.wrong++;
     for (const id of record.correct) bump(id, "expected");
     for (const id of record.missed) {
       bump(id, "expected");
@@ -51,7 +61,11 @@ export function tallyYakuAnswers(
     }
     for (const id of record.wrong) bump(id, "wrong");
   }
-  return { answers: records.length, yaku: [...tallies.values()] };
+  return {
+    answers: records.length,
+    yaku: [...tallies.values()],
+    ...(yakuhai.expected || yakuhai.wrong ? { yakuhai } : {}),
+  };
 }
 
 /**
@@ -139,6 +153,7 @@ export function analyzeYakuWeakness(
       wrong: group.wrong + tally.wrong,
     });
   }
+  if (summary.yakuhai) groups.set(YAKUHAI_ENTRY_NAME, summary.yakuhai);
   const rate = (item: { expected: number; missed: number }) =>
     item.expected === 0 ? 0 : item.missed / item.expected;
   const weak = [...groups.entries()]
