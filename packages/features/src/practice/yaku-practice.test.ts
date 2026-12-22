@@ -199,42 +199,23 @@ describe("成立例に混ぜる非成立例", () => {
     ).toEqual([...CONTRAST_YAKU_IDS]);
   });
 
-  it("3 問のうち 1 問を付かない手にし、問題数は増やさない", () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const mixed = withYakuNonExample(
-        positives(3),
-        tanyao,
-        DEFAULT_RULE_SETTINGS,
-        mulberry32(seed),
-      );
-      expect(mixed).toHaveLength(3);
-      expect(mixed.filter((q) => !hasTanyao(q))).toHaveLength(1);
-    }
-  });
-
-  it("付かない手の位置は回によって変わる", () => {
-    const positions = new Set(
-      Array.from({ length: 40 }, (_, i) =>
-        withYakuNonExample(
-          positives(3),
+  it("問題数を保ち、非成立例の数を固定しない", () => {
+    for (const size of [1, 3]) {
+      const counts = new Set<number>();
+      for (let seed = 1; seed <= 60; seed++) {
+        const mixed = withYakuNonExample(
+          positives(size),
           tanyao,
           DEFAULT_RULE_SETTINGS,
-          mulberry32(i + 1),
-        ).findIndex((q) => !hasTanyao(q)),
-      ),
-    );
-    expect([...positions].sort()).toEqual([0, 1, 2]);
-  });
-
-  it("付く手が 3 問に満たなければ、足して並べる", () => {
-    const mixed = withYakuNonExample(
-      positives(1),
-      tanyao,
-      DEFAULT_RULE_SETTINGS,
-      mulberry32(1),
-    );
-    expect(mixed).toHaveLength(2);
-    expect(mixed.filter(hasTanyao)).toHaveLength(1);
+          mulberry32(seed),
+        );
+        expect(mixed).toHaveLength(size);
+        counts.add(mixed.filter((q) => !hasTanyao(q)).length);
+      }
+      expect(counts.has(0)).toBe(true);
+      expect(counts.has(1)).toBe(true);
+      if (size === 3) expect(counts.has(2)).toBe(true);
+    }
   });
 
   it("付く手が無いとき・対照役でない題材には混ぜない", () => {

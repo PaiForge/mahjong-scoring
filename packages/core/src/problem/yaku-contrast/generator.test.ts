@@ -117,6 +117,43 @@ describe("yakuContrastOfAgari", () => {
     })._unsafeUnwrap();
   }
 
+  it("役なしでロンできない待ちは別の和了牌として説明しない", () => {
+    const h = HaiKind;
+    const tehai = finalizeTehai14(
+      [
+        h.ManZu2,
+        h.ManZu3,
+        h.ManZu4,
+        h.PinZu5,
+        h.PinZu5,
+        h.PinZu5,
+        h.SouZu6,
+        h.SouZu7,
+        h.SouZu8,
+        h.SouZu2,
+        h.SouZu3,
+        h.SouZu4,
+        h.PinZu6,
+        h.PinZu6,
+      ],
+      [],
+    )!;
+    const question = buildScoreQuestion({
+      tehai,
+      agariHai: h.ManZu4,
+      isTsumo: false,
+      jikaze: h.Nan,
+      bakaze: h.Ton,
+      doraMarkers: [h.Haku],
+      ruleConfig: {},
+    })._unsafeUnwrap();
+    expect(yakuContrastOfAgari(question, "Tanyao")).toEqual({
+      yaku: "Tanyao",
+      holds: true,
+      otherWaits: [],
+    });
+  });
+
   it("付く和了には、付かなくなる和了牌を返す", () => {
     expect(yakuContrastOfAgari(agari(HaiKind.ManZu4), "Tanyao")).toEqual({
       yaku: "Tanyao",

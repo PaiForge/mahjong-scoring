@@ -19,7 +19,7 @@
         "menzen-mentsu-score": "門前の面子手",
         "furo-score": "鳴いた手"
       },
-      "mixed": "{name}が付かない手も混ざります。",
+      "mixed": "{name}が付かない手も出ることがあります。",
       "contrast": {
         "holds": "この手は{name}が付きます。",
         "absent": "この手は{name}が付きません。",

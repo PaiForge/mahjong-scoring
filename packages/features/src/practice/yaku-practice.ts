@@ -263,21 +263,15 @@ export function practiceContrastYaku(
 }
 
 /**
- * 役が付く保存問題の並びに、役が付かない手（非成立例）を 1 問混ぜる
+ * 役が付く保存問題の並びに、役が付かない手（非成立例）を混ぜる
  * 非成立例の混入
  *
  * 対照役の題材だけ。非成立例は保存問題には無い（属性の索引で「付きそうで付かない」を
  * 引けない）ので、端末のルールで生成する（core の `generateYakuNonExample`）。保存や
  * API の変更は要らず、ストアに出ている版のアプリは従来どおり付く手だけを出す。
  *
- * 位置は乱数で決め、何問目が付かない手かを読めないようにする。1 回の問題数は変えず、
- * あふれた保存問題は次の回の候補に残る（出題済みにしない）。
- *
- * @design 付く手が 1 問も無いときは混ぜない
- * 付かない手だけの練習は見比べる相手が無く、「◯◯で点数計算」の見出しとも合わない。
- * 入口も出ない（候補が無いときと同じ）。
- *
- * @param rng 位置と生成の乱数。既定: Math.random
+ * 回答済みの手から次の正否が確定しないよう、各問を独立に抽選する。
+ * 保存問題が無いときは入口を出さず、生成に失敗したら元の問題を使う。
  */
 export function withYakuNonExample(
   questions: readonly ScoreQuestion[],
@@ -287,17 +281,14 @@ export function withYakuNonExample(
 ): ScoreQuestion[] {
   const yaku = practiceContrastYaku(topic);
   if (!yaku || questions.length === 0) return [...questions];
-  const nonExample = generateYakuNonExample(yaku, {
-    ruleConfig: ruleConfigOfSettings(rules),
-    rng,
-  });
-  if (!nonExample) return [...questions];
-  const index = Math.floor(rng() * Math.min(questions.length + 1, BATCH_SIZE));
-  return [
-    ...questions.slice(0, index),
-    nonExample,
-    ...questions.slice(index),
-  ].slice(0, BATCH_SIZE);
+  const ruleConfig = ruleConfigOfSettings(rules);
+  return questions
+    .slice(0, BATCH_SIZE)
+    .map((question) =>
+      rng() < 1 / 3
+        ? (generateYakuNonExample(yaku, { ruleConfig, rng }) ?? question)
+        : question,
+    );
 }
 
 /**

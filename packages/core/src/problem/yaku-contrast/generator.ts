@@ -81,7 +81,7 @@ export interface YakuContrast {
    * 同じ聴牌形・同じ和了方法で、役の有無がこの和了と逆になる和了牌（牌種 ID の昇順）
    *
    * 付かない和了なら「この牌で和了れば付く」牌、付く和了なら「この牌で和了ると
-   * 付かない」牌。ロンで役が無く和了れない待ちは、付かない側に数える。
+   * 付かない」牌。役なしでロンできない待ちは除く。
    */
   readonly otherWaits: readonly HaiKindId[];
 }
@@ -109,7 +109,16 @@ function splitWaits(
   const absent: HaiKindId[] = [];
   for (const wait of tenpai.waits) {
     const scored = isTsumo ? wait.tsumo : wait.ron;
-    (scored && holdsYaku(scored, yaku) ? present : absent).push(wait.agariHai);
+    if (!scored) continue;
+    // 二盃口を一盃口の成立例とも非成立例とも説明しない。
+    if (
+      yaku === "Iipeikou" &&
+      scored.yakuDetails.some(
+        ({ name }) => scoreYakuIdOfName(name) === "Ryanpeikou",
+      )
+    )
+      continue;
+    (holdsYaku(scored, yaku) ? present : absent).push(wait.agariHai);
   }
   return { present, absent };
 }

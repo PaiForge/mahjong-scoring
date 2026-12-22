@@ -19,7 +19,7 @@
         "menzen-mentsu-score": "Closed standard hands",
         "furo-score": "Open hands"
       },
-      "mixed": "Some hands will not have {name}.",
+      "mixed": "Some hands may not have {name}.",
       "contrast": {
         "holds": "This hand has {name}.",
         "absent": "This hand does not have {name}.",
