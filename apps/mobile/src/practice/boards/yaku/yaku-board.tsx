@@ -1,3 +1,4 @@
+import { recordYakuAnswer } from "../../endless/yaku-answer-record";
 import { ScrollView } from "react-native";
 import { useTranslations } from "use-intl";
 import type { YakuRange } from "@mahjong-scoring/core";
@@ -57,6 +58,7 @@ export function YakuBoard({
     onAnswer,
     onRecordResult,
     onPresentQuestion,
+    onYakuAnswered: recordYakuAnswer,
   });
   const listHeight = useYakuListHeight();
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { GlossaryTermModalProvider } from "@/app/[locale]/(user)/_components/glossary/glossary-term-modal-provider";
@@ -36,6 +36,8 @@ import { buildLearnArticleSchema } from "../_lib/json-ld";
 import { chapterNamespace } from "@mahjong-scoring/features/curriculum/chapter-namespace";
 import { formatPublishedDate } from "@mahjong-scoring/features/curriculum/published-date";
 import { LESSON_SCROLL_ANCHOR_ID } from "../_lib/scroll-anchor";
+import { lessonProblemCondition } from "@mahjong-scoring/features/practice/score/lesson-practices";
+import { YakuPracticeHost } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/yaku-practice-sheet";
 import { ChapterCompleteButton } from "./chapter-complete-button";
 import { ChapterNav } from "./chapter-nav";
 import { ChapterRelatedLinks } from "./chapter-related-links";
@@ -193,55 +195,61 @@ export async function LearnPageLayout({
     </>
   );
 
-  return (
-    <ContentContainer
-      // 確認問題の画面は練習と同じく本文の先頭を画面の最上部に送るので、
-      // カード領域をスクロール先にして画面を埋める
-      id={quizLesson ? LESSON_SCROLL_ANCHOR_ID : undefined}
-      fillViewport={quizLesson !== undefined}
-      breadcrumb={[
-        { label: tLearn("pageTitle"), href: LESSONS_PATH },
-        { label: t("pageTitle") },
-      ]}
-    >
-      {chapter && (
-        <JsonLd
-          data={buildLearnArticleSchema({
-            slug,
-            headline: t("pageTitle"),
-            description: t("pageDescription"),
-            publishedAt,
-            operatorName: tCompany("name.value"),
-            locale,
-          })}
-        />
-      )}
-      <PageTitle>{t("pageTitle")}</PageTitle>
+  // 章末からその場で解く練習の受け皿。練習中はページ全体を隠して盤面に替え、
+  // 終えると元のスクロール位置へ戻す（条件を持つ章だけ。`LessonPracticeEntry`）
+  const Frame = lessonProblemCondition(slug) ? YakuPracticeHost : Fragment;
 
-      {quizLesson ? (
-        <LessonView
-          slug={quizLesson.slug}
-          messageKey={quizLesson.messageKey}
-          next={await nextStepAfter(quizLesson.slug, locale)}
-          signInHref={chapterSignInHref(quizLesson.slug, locale)}
-          signUpTarget={resolveNavTargetFor(SIGN_UP_PATH, locale)}
-          homeHref={localizedHref("/", locale)}
-          locale={locale}
-          explanation={body}
-          related={<ChapterRelatedLinks slug={slug} locale={locale} />}
-          footer={footer}
-        />
-      ) : (
-        <div className="space-y-10">
-          {body}
-          {interactive && chapter && !isColumnChapter(chapter) && (
-            <ChapterCompleteButton slug={slug} locale={locale} />
-          )}
-          <ChapterRelatedLinks slug={slug} locale={locale} />
-          {footer}
-        </div>
-      )}
-    </ContentContainer>
+  return (
+    <Frame>
+      <ContentContainer
+        // 確認問題の画面は練習と同じく本文の先頭を画面の最上部に送るので、
+        // カード領域をスクロール先にして画面を埋める
+        id={quizLesson ? LESSON_SCROLL_ANCHOR_ID : undefined}
+        fillViewport={quizLesson !== undefined}
+        breadcrumb={[
+          { label: tLearn("pageTitle"), href: LESSONS_PATH },
+          { label: t("pageTitle") },
+        ]}
+      >
+        {chapter && (
+          <JsonLd
+            data={buildLearnArticleSchema({
+              slug,
+              headline: t("pageTitle"),
+              description: t("pageDescription"),
+              publishedAt,
+              operatorName: tCompany("name.value"),
+              locale,
+            })}
+          />
+        )}
+        <PageTitle>{t("pageTitle")}</PageTitle>
+
+        {quizLesson ? (
+          <LessonView
+            slug={quizLesson.slug}
+            messageKey={quizLesson.messageKey}
+            next={await nextStepAfter(quizLesson.slug, locale)}
+            signInHref={chapterSignInHref(quizLesson.slug, locale)}
+            signUpTarget={resolveNavTargetFor(SIGN_UP_PATH, locale)}
+            homeHref={localizedHref("/", locale)}
+            locale={locale}
+            explanation={body}
+            related={<ChapterRelatedLinks slug={slug} locale={locale} />}
+            footer={footer}
+          />
+        ) : (
+          <div className="space-y-10">
+            {body}
+            {interactive && chapter && !isColumnChapter(chapter) && (
+              <ChapterCompleteButton slug={slug} locale={locale} />
+            )}
+            <ChapterRelatedLinks slug={slug} locale={locale} />
+            {footer}
+          </div>
+        )}
+      </ContentContainer>
+    </Frame>
   );
 }
 

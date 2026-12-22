@@ -41,6 +41,7 @@ export function ResultListLayout({
   rows,
   answer,
   fuDetails,
+  fuPractice,
   hanDisplay,
   scoreTableFocus,
   onOpenYakuList,
@@ -55,6 +56,7 @@ export function ResultListLayout({
     hanDisplay,
     onOpenYakuList,
     fuDetails,
+    fuPractice,
     placement: "row",
   });
 

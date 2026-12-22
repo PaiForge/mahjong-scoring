@@ -44,7 +44,7 @@ function setup(left: number) {
   );
   const { result } = renderHook(() =>
     useYakuPractice(
-      "四暗刻",
+      { kind: "yaku", name: "四暗刻" },
       undefined,
       "",
       () => DEFAULT_RULE_SETTINGS,
@@ -128,11 +128,11 @@ it("開始の応答だけが失われても同じ問題で再消費せず、次�
 it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し直さない", async () => {
   const { source, result } = setup(3);
   await waitFor(() => expect(result.current.count).toBe(3));
-  const start = await act(async () => result.current.next());
+  const start = await act(async () => result.current.launch());
   if (!start) throw new Error("開始失敗");
   const { result: play } = renderHook(() =>
     useYakuPractice(
-      start.name,
+      start.topic,
       undefined,
       "",
       () => DEFAULT_RULE_SETTINGS,
@@ -143,7 +143,7 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
     ),
   );
   expect(play.current.board.currentQuestion).toBe(
-    result.current.board.currentQuestion,
+    start.useBoard.getState().currentQuestion,
   );
   expect(play.current.mode).toEqual(mode);
   expect(source.ask).toHaveBeenCalledTimes(1);
@@ -180,4 +180,18 @@ it("回答と開示を順番に残し、追加練習では正誤と進捗をリ�
   expect(result.current.index).toBe(1);
   expect(result.current.verdicts).toEqual([]);
   expect(result.current.board.stats.total).toBe(0);
+});
+
+it("中断・解答後も同じ入口から新しい盤面を開始できる", async () => {
+  const { result, source } = setup(5);
+  for (let i = 1; i <= 3; i++) {
+    await waitFor(() => expect(result.current.count).toBeGreaterThan(0));
+    await act(async () => {
+      const start = await result.current.launch();
+      expect(start?.useBoard.getState().isAnswered).toBe(false);
+      if (i === 2) start?.useBoard.getState().revealAnswer();
+    });
+    expect(result.current.index).toBe(0);
+    expect(source.ask).toHaveBeenCalledTimes(i);
+  }
 });

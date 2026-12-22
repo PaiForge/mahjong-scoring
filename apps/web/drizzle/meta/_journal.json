@@ -393,6 +393,13 @@
       "when": 1797238047370,
       "tag": "20261214084727_move_yaku_records_to_all_variant",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797935112041,
+      "tag": "20261222102512_create_yaku_answer_records",
+      "breakpoints": true
     }
   ]
 }

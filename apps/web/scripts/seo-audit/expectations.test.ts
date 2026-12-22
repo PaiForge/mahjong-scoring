@@ -193,6 +193,7 @@ describe("監査の期待値とアプリの公開状態", () => {
       "/mypage/plan",
       "/mypage/profile/edit",
       "/mypage/setup-username",
+      "/mypage/weak-yaku",
       "/preferences",
       "/preferences/yaku-order",
     ];

@@ -1,14 +1,19 @@
+import { recordYakuAnswer } from "../yaku-answer-record";
 import { useContext, useEffect, useRef } from "react";
 import { View, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
   useYakuPracticeEntry,
+  practiceEntryContent,
   useYakuPractice,
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
+import {
+  practiceContrastYaku,
+  practiceTopicLabel,
+} from "@mahjong-scoring/features/practice/yaku-practice";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
 import { Button } from "../../../components/button";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
@@ -20,6 +25,7 @@ import {
 } from "../../quota/use-practice-quota";
 
 import { AgariQuestionPanel } from "./agari-question-panel";
+import { YakuContrastNote } from "./yaku-contrast-note";
 
 import { Screen, type ScreenHandle } from "../../../components/screen";
 import { SessionColumn } from "../../../components/session-panes";
@@ -31,33 +37,45 @@ import { useJudgementHaptics } from "../../../hooks/use-judgement-haptics";
 
 import { LaunchContext } from "./yaku-practice-host";
 export function YakuPracticeSheet({
-  name,
+  topic,
   close,
   children,
+  fallback,
+  pending,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
-  const title = t("title", {
-    name: yakuLabel(name, useTranslations("yakuNames")),
-  });
-  const { session, begin, visible } = useYakuPracticeEntry(
-    name,
+  const colors = useColors();
+  const name = practiceTopicLabel(topic, t, useTranslations("yakuNames"));
+  const title = t("title", { name });
+  const entry = useYakuPracticeEntry(
+    topic,
     close,
     useContext(LaunchContext),
     SITE_URL,
     useRuleSettingsStore.getState,
     practiceQuotaSource,
     refreshAgariQuota,
-  );
-  const controls = visible && (
-    <Controls session={session} close={close} next={begin} />
+    recordYakuAnswer,
   );
   return children(
-    controls && (
-      <View style={{ marginTop: 12, gap: 12 }}>
-        <Text style={{ fontWeight: "700" }}>{title}</Text>
-        {controls}
-      </View>
+    practiceEntryContent(
+      entry,
+      () => (
+        <View style={{ marginTop: 12, gap: 12 }}>
+          <Text style={{ fontWeight: "700", color: colors.foreground }}>
+            {title}
+          </Text>
+          {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
+          {practiceContrastYaku(topic) && entry.session.count > 0 && (
+            <Text style={{ fontSize: 13, color: colors.surface600 }}>
+              {t("mixed", { name })}
+            </Text>
+          )}
+          <Controls session={entry.session} close={close} next={entry.begin} />
+        </View>
+      ),
+      { fallback, pending },
     ),
   );
 }
@@ -78,7 +96,7 @@ function Controls({
     <Button onPress={count ? next : retry}>{t("retry")}</Button>
   ) : quota?.remaining === 0 ? (
     <View style={{ gap: 8 }}>
-      <Text>{t("exhausted")}</Text>
+      <Text style={{ color: colors.foreground }}>{t("exhausted")}</Text>
       <Button
         onPress={() => {
           close();
@@ -120,10 +138,10 @@ export function YakuPracticeBoard({
   const colors = useColors();
   const t = useTranslations("reference.yaku.practice");
   const title = t("title", {
-    name: yakuLabel(start.name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(start.topic, t, useTranslations("yakuNames")),
   });
   const session = useYakuPractice(
-    start.name,
+    start.topic,
     undefined,
     SITE_URL,
     useRuleSettingsStore.getState,
@@ -163,7 +181,7 @@ export function YakuPracticeBoard({
           <EndlessNextButton onPress={session.next} disabled={busy} />
         ) : complete ? (
           <Button fullWidth size="lg" onPress={close}>
-            {t("back")}
+            {t(start.backKey ?? "back")}
           </Button>
         ) : undefined
       }
@@ -178,6 +196,9 @@ export function YakuPracticeBoard({
         handleSubmit={session.submit}
       />
       <SessionColumn gap={24}>
+        {isAnswered && (
+          <YakuContrastNote topic={start.topic} question={currentQuestion} />
+        )}
         {complete && (
           <View style={{ gap: 12 }}>
             <Text

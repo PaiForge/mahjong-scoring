@@ -11,6 +11,7 @@ import { useYakuCheatsheetModal } from "../../use-yaku-cheatsheet-modal";
 import { useFuHanOrder } from "../../../hooks/use-display-settings-store";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
 import { useResultRowExpansion } from "@mahjong-scoring/features/results/use-result-row-expansion";
+import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { useResultBreakdownSections } from "./use-result-breakdown-sections";
 import {
   CorrectValue,
@@ -116,6 +117,7 @@ export function ResultDisplay({
     hanDisplay,
     onOpenYakuList: openYakuCheatsheet,
     fuDetails: question.fuDetails,
+    fuPractice: <FuPracticeEntries question={question} />,
   });
 
   // 開いている行の中身（翻数・符の内訳と点数表）。行ごとに別々に開閉する

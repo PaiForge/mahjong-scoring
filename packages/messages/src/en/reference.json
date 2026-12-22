@@ -10,6 +10,29 @@
   "yaku": {
     "practice": {
       "title": "Scoring practice · {name}",
+      "fuTopic": "{fu} fu total",
+      "machiTopic": "{machi, select, Ryanmen {Two-sided wait} Shanpon {Pair wait} Kanchan {Closed wait} Penchan {Edge wait} Tanki {Single-tile wait} other {Wait}}",
+      "lessonTopics": {
+        "machi-fu": "Waits that add fu",
+        "chiitoitsu-score": "Seven pairs",
+        "pinfu-score": "Pinfu",
+        "menzen-mentsu-score": "Closed standard hands",
+        "furo-score": "Open hands"
+      },
+      "mixed": "Some hands may not have {name}.",
+      "contrast": {
+        "holds": "This hand has {name}.",
+        "absent": "This hand does not have {name}.",
+        "otherHolds": "Winning on {tiles} would give it.",
+        "otherAbsent": "Winning on {tiles} would lose it.",
+        "conditions": {
+          "Pinfu": "{name} needs a closed hand with four sequences, a pair that is not a value tile, and a two-sided wait.",
+          "Tanyao": "{name} needs a hand with no terminals (1, 9) and no honor tiles.",
+          "Iipeikou": "{name} needs a closed hand with two identical sequences in the same suit.",
+          "SanshokuDoujun": "{name} needs the same sequence in all three suits.",
+          "Ikkitsuukan": "{name} needs 123, 456 and 789 in the same suit."
+        }
+      },
       "start": "Practice ({count})",
       "more": "Practice more ({count})",
       "remaining": "Winning hand practice remaining today: {count}. Each question uses one attempt.",
@@ -17,6 +40,8 @@
       "next": "Next question",
       "reveal": "Show answer",
       "back": "Back to original answer",
+      "backToAnalysis": "Back to yaku review",
+      "backToLesson": "Back to lesson",
       "result": "{correct} of {total} correct",
       "retry": "Unable to load. Try again",
       "plan": "View Pro plan",

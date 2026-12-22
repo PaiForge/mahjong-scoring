@@ -170,6 +170,7 @@ const EN_MEMBER_PATHS = [
   "/mypage/plan",
   "/mypage/profile/edit",
   "/mypage/setup-username",
+  "/mypage/weak-yaku",
   // 個人設定
   "/preferences",
   "/preferences/yaku-order",
@@ -229,7 +230,7 @@ const EN_CONTACT_FLOW_PATHS = ["/contact/confirm", "/contact/success"] as const;
  * - 練習・昇級試験の play / training / result（{@link PRACTICE_SUBPAGES}）と、
  *   和了形・聴牌形の `/play`
  * - 道場 `/dojo` と段級位の詳細 `/dojo/ranks/[slug]`（テンプレート）
- * - 会員の画面 18 ページ（{@link EN_MEMBER_PATHS}）: 認証（ログイン・登録・
+ * - 会員の画面 19 ページ（{@link EN_MEMBER_PATHS}）: 認証（ログイン・登録・
  *   メール確認待ち・パスワードの再設定・BAN 通知）・ダッシュボード・マイページ・設定
  * - お問い合わせの確認・完了（{@link EN_CONTACT_FLOW_PATHS}）
  * - お知らせの一覧 `/announcements` と詳細 `/announcements/[slug]`（テンプレート）

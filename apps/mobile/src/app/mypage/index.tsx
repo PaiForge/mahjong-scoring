@@ -8,6 +8,7 @@ import {
   MYPAGE_ACCOUNT_PATH,
   MYPAGE_NOTIFICATIONS_PATH,
   MYPAGE_PLAN_PATH,
+  MYPAGE_WEAK_YAKU_PATH,
   MY_RECORD_PATH,
   PREFERENCES_PATH,
 } from "@mahjong-scoring/features/routes";
@@ -16,6 +17,7 @@ import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import {
   BellIcon,
   ChartIcon,
+  LightbulbIcon,
   SettingsIcon,
   StarIcon,
   TrophyIcon,
@@ -245,6 +247,20 @@ function MypageMenu({
           </IconTile>
         }
         onPress={() => router.push(MY_RECORD_PATH)}
+      />
+      <LinkRow
+        testID="mypage-menu-weak-yaku"
+        title={t("cards.weakYaku.title")}
+        description={t("cards.weakYaku.summary")}
+        leading={
+          <IconTile tone="neutral">
+            <LightbulbIcon
+              size={20}
+              color={iconTileForegroundColor("neutral", colors)}
+            />
+          </IconTile>
+        }
+        onPress={() => router.push(MYPAGE_WEAK_YAKU_PATH)}
       />
       <LinkRow
         testID="mypage-menu-ranks"

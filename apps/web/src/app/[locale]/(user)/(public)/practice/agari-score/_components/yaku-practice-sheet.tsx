@@ -1,4 +1,6 @@
 "use client";
+import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import {
   useContext,
   useEffect,
@@ -10,11 +12,15 @@ import {
 import { useTranslations } from "next-intl";
 import {
   useYakuPracticeEntry,
+  practiceEntryContent,
   useYakuPractice,
   type PracticeSheetProps,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
+import {
+  practiceContrastYaku,
+  practiceTopicLabel,
+} from "@mahjong-scoring/features/practice/yaku-practice";
 import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
 import { clientNavTarget } from "@/i18n/translated-publications";
 import { buildSignInHref } from "@/lib/redirect";
@@ -24,6 +30,7 @@ import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
 import { source, refreshAgariQuota } from "../../_hooks/use-practice-quota";
 
 import { AgariQuestionPanel } from "./agari-question-panel";
+import { YakuContrastNote } from "./yaku-contrast-note";
 
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
@@ -68,31 +75,40 @@ export function YakuPracticeHost({ children }: { children: ReactNode }) {
   );
 }
 export function YakuPracticeSheet({
-  name,
+  topic,
   close,
   children,
+  fallback,
+  pending,
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
-  const title = t("title", {
-    name: yakuLabel(name, useTranslations("yakuNames")),
-  });
-  const { session, begin, visible } = useYakuPracticeEntry(
-    name,
+  const name = practiceTopicLabel(topic, t, useTranslations("yakuNames"));
+  const title = t("title", { name });
+  const entry = useYakuPracticeEntry(
+    topic,
     close,
     useContext(LaunchContext),
     "",
     useRuleSettingsStore.getState,
     source,
     refreshAgariQuota,
+    recordYakuAnswer,
   );
-  const controls = visible && <Controls session={session} next={begin} />;
   return children(
-    controls && (
-      <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
-        <h3 className="font-bold">{title}</h3>
-        {controls}
-      </div>
+    practiceEntryContent(
+      entry,
+      () => (
+        <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
+          <h3 className="font-bold">{title}</h3>
+          {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
+          {practiceContrastYaku(topic) && entry.session.count > 0 && (
+            <p className="text-sm">{t("mixed", { name })}</p>
+          )}
+          <Controls session={entry.session} next={entry.begin} />
+        </div>
+      ),
+      { fallback, pending },
     ),
   );
 }
@@ -114,7 +130,7 @@ function Controls({
     <div className="space-y-2 text-center text-sm">
       <p>{t("exhausted")}</p>
       <a
-        className="text-action underline"
+        className={TEXT_LINK_CLASSES}
         href={
           clientNavTarget(
             quota.signedIn
@@ -159,10 +175,10 @@ function YakuPracticeBoard({
 }) {
   const t = useTranslations("reference.yaku.practice");
   const title = t("title", {
-    name: yakuLabel(start.name, useTranslations("yakuNames")),
+    name: practiceTopicLabel(start.topic, t, useTranslations("yakuNames")),
   });
   const session = useYakuPractice(
-    start.name,
+    start.topic,
     undefined,
     "",
     useRuleSettingsStore.getState,
@@ -172,6 +188,7 @@ function YakuPracticeBoard({
     start,
   );
   const { board, index, size, mode, complete } = session;
+  const backKey = start.backKey ?? "back";
   const {
     currentQuestion,
     isAnswered,
@@ -204,6 +221,7 @@ function YakuPracticeBoard({
             questionSeq={questionSeq}
             handleSubmit={session.submit}
           >
+            <YakuContrastNote topic={start.topic} question={currentQuestion} />
             {complete && (
               <div role="status" className="space-y-3 text-center font-bold">
                 <p>{t("result", { total: size, correct: stats.correct })}</p>
@@ -232,7 +250,7 @@ function YakuPracticeBoard({
                   ))}
                 </ol>
                 <Button fullWidth size="lg" onClick={close}>
-                  {t("back")}
+                  {t(backKey)}
                 </Button>
               </div>
             )}
@@ -254,7 +272,7 @@ function YakuPracticeBoard({
                   {t("reveal")}
                 </PracticeFooterAction>
                 <PracticeFooterAction onClick={close}>
-                  {t("back")}
+                  {t(backKey)}
                 </PracticeFooterAction>
               </PracticeFooterActions>
             </>

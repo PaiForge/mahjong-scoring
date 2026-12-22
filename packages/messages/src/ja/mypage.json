@@ -15,6 +15,10 @@
       "title": "マイレコード",
       "summary": "チャレンジモードの成績を確認できます"
     },
+    "weakYaku": {
+      "title": "苦手な役",
+      "summary": "見落としや選び間違いの多い役と、その復習"
+    },
     "ranks": {
       "title": "ランキングでの順位",
       "summary": "練習ごとの、web のランキングでのあなたの順位"
@@ -121,5 +125,35 @@
   "preview": {
     "name": "あなたの名前",
     "username": "your_name"
+  },
+  "weakYaku": {
+    "pageTitle": "苦手な役",
+    "intro": "役を選んで答えた解答から、見落としや選び間違いの多い役を挙げます。対象は直近 {limit} 回分です。",
+    "answers": "いまの記録: {count} 回分",
+    "weakTitle": "苦手な役",
+    "notEnough": "あと {remaining} 回答えると分析できます（{min} 回分の記録から判定します）。",
+    "notEnoughHint": "和了形の点数計算（役を答える設定）・役別の練習・役の練習の解答が記録されます。",
+    "startPractice": "役の練習へ",
+    "none": "苦手と判定した役はありません。",
+    "missed": "成立した {expected} 回のうち、{missed} 回見落としました。",
+    "wrong": "{wrong} 問で、付いていない役を選びました。",
+    "noProblems": "いま出せる問題がありません。",
+    "openReference": "役の一覧で確かめる",
+    "criteriaTitle": "判定のしかた",
+    "criteriaMissed": "見落とし: その役が {minExpected} 回以上成立していて、{rate}% 以上で選べなかった役",
+    "criteriaWrong": "選び間違い: {minWrong} 問以上で、付いていないのに選んだ役（役牌は複数選んでも 1 問と数えます）",
+    "criteriaScoreOnly": "点数だけを答えた解答は数えません（どの役を見落としたかが分からないため）。昇級試験と本日の問題も数えません。",
+    "recordTitle": "記録について",
+    "recordWhat": "保存するのは、解答ごとの「選べた役・見落とした役・誤って選んだ役」と日時、利用環境（Web・iOS・Android）です。手牌や点数の回答は保存しません。",
+    "recordLimit": "直近 {limit} 回分を超えた古い記録は自動で消えます。記録はあなただけが見られます。",
+    "clear": "記録を消す",
+    "clearConfirmTitle": "記録をすべて消しますか？",
+    "clearConfirmMessage": "苦手な役の分析が最初からになります。消した記録は元に戻せません。",
+    "clearConfirm": "消す",
+    "clearCancel": "キャンセル",
+    "cleared": "記録を消しました",
+    "clearFailed": "記録を消せませんでした。時間をおいてもう一度お試しください。",
+    "loadFailed": "記録を読み込めませんでした。",
+    "retry": "もう一度読み込む"
   }
 }

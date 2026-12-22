@@ -32,6 +32,7 @@ export function ResultTableLayout({
   rows,
   answer,
   fuDetails,
+  fuPractice,
   hanDisplay,
   onOpenYakuList,
   onOpenScoreTable,
@@ -48,6 +49,7 @@ export function ResultTableLayout({
     onOpenScoreTable: () => onOpenScoreTable(true),
     onOpenYakuList,
     fuDetails,
+    fuPractice,
   });
 
   const breakdownPanel = useBreakdownPanelState();

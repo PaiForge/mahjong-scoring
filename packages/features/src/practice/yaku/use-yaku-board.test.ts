@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createElement } from "react";
+import { QuestionHostProvider, type QuestionHost } from "../use-question-host";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { isYakuQuestionInRange, type YakuRange } from "@mahjong-scoring/core";
@@ -65,5 +67,57 @@ describe("useYakuBoard", () => {
     act(() => onAnswer.mock.calls[0][1]());
     expect(result.current.selectedYaku.size).toBe(0);
     expect(result.current.questionIndex).toBe(1);
+  });
+});
+
+it("サーバーが受理した解答だけを採点後の正解で記録する", () => {
+  const question = {
+    ...render().result.current.question!,
+    correctYakuNames: [],
+  };
+  const grade = vi
+    .fn<QuestionHost["grade"]>()
+    .mockReturnValueOnce(false)
+    .mockReturnValue(true);
+  const onYakuAnswered = vi.fn();
+  const { result } = renderHook(
+    () =>
+      useYakuBoard({
+        range: "all",
+        showFeedback: false,
+        onAnswer: vi.fn(),
+        onYakuAnswered,
+      }),
+    {
+      wrapper: ({ children }) =>
+        createElement(QuestionHostProvider, {
+          children,
+          value: {
+            question,
+            grade,
+            advance: vi.fn(),
+            registerUnanswered: vi.fn(),
+          },
+        }),
+    },
+  );
+  act(() => result.current.handleToggleYaku("平和"));
+  act(() => {
+    result.current.handleSubmit();
+    result.current.handleSubmit();
+    result.current.handleSubmit();
+  });
+  expect(grade).toHaveBeenCalledTimes(2);
+  expect(onYakuAnswered).not.toHaveBeenCalled();
+  act(() =>
+    grade.mock.calls[1]![1]({
+      ...question,
+      correctYakuNames: ["平和", "断么九"],
+    }),
+  );
+  expect(onYakuAnswered).toHaveBeenCalledWith({
+    correct: ["Pinfu"],
+    missed: ["Tanyao"],
+    wrong: [],
   });
 });
