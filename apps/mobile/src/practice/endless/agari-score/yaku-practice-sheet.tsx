@@ -45,6 +45,7 @@ export function YakuPracticeSheet({
 }: PracticeSheetProps) {
   const t = useTranslations("reference.yaku.practice");
 
+  const colors = useColors();
   const name = practiceTopicLabel(topic, t, useTranslations("yakuNames"));
   const title = t("title", { name });
   const entry = useYakuPracticeEntry(
@@ -62,10 +63,14 @@ export function YakuPracticeSheet({
       entry,
       () => (
         <View style={{ marginTop: 12, gap: 12 }}>
-          <Text style={{ fontWeight: "700" }}>{title}</Text>
+          <Text style={{ fontWeight: "700", color: colors.foreground }}>
+            {title}
+          </Text>
           {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
           {practiceContrastYaku(topic) && entry.session.count > 0 && (
-            <Text style={{ fontSize: 13 }}>{t("mixed", { name })}</Text>
+            <Text style={{ fontSize: 13, color: colors.surface600 }}>
+              {t("mixed", { name })}
+            </Text>
           )}
           <Controls session={entry.session} close={close} next={entry.begin} />
         </View>
@@ -91,7 +96,7 @@ function Controls({
     <Button onPress={count ? next : retry}>{t("retry")}</Button>
   ) : quota?.remaining === 0 ? (
     <View style={{ gap: 8 }}>
-      <Text>{t("exhausted")}</Text>
+      <Text style={{ color: colors.foreground }}>{t("exhausted")}</Text>
       <Button
         onPress={() => {
           close();
@@ -176,7 +181,7 @@ export function YakuPracticeBoard({
           <EndlessNextButton onPress={session.next} disabled={busy} />
         ) : complete ? (
           <Button fullWidth size="lg" onPress={close}>
-            {t(start.topic.kind === "lesson" ? "backToLesson" : "back")}
+            {t(start.backKey ?? "back")}
           </Button>
         ) : undefined
       }

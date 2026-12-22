@@ -1,4 +1,5 @@
 "use client";
+import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import {
   useContext,
@@ -129,7 +130,7 @@ function Controls({
     <div className="space-y-2 text-center text-sm">
       <p>{t("exhausted")}</p>
       <a
-        className="text-action underline"
+        className={TEXT_LINK_CLASSES}
         href={
           clientNavTarget(
             quota.signedIn
@@ -187,7 +188,7 @@ function YakuPracticeBoard({
     start,
   );
   const { board, index, size, mode, complete } = session;
-  const backKey = start.topic.kind === "lesson" ? "backToLesson" : "back";
+  const backKey = start.backKey ?? "back";
   const {
     currentQuestion,
     isAnswered,

@@ -53,6 +53,7 @@ export function PracticeTopicEntry({
     <YakuPracticeContext.Provider
       value={{
         Sheet: YakuPracticeSheet,
+        fromAnalysis: topic.kind === "yaku",
         mode: {
           requireYaku: forceYaku || savedRequireYaku,
           requireHanFu,

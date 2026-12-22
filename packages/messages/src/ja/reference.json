@@ -40,6 +40,7 @@
       "next": "次の問題へ",
       "reveal": "わからない",
       "back": "元の解答に戻る",
+      "backToAnalysis": "苦手な役に戻る",
       "backToLesson": "レッスンに戻る",
       "result": "{total}問中{correct}問正解",
       "retry": "取得できませんでした。再試行",

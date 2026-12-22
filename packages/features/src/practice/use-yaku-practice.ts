@@ -43,12 +43,14 @@ export interface PracticeSheetProps {
 export const YakuPracticeContext = createContext<{
   Sheet: ComponentType<PracticeSheetProps>;
   origin?: ScoreQuestion;
+  fromAnalysis?: boolean;
   mode: ScorePracticeModeFlags;
 } | null>(null);
 
 /** 1問目の許可を取ってから盤面へ渡す。遷移先で再取得・再消費しない。 */
 export interface YakuPracticeStart {
   topic: PracticeTopic;
+  backKey?: "backToLesson" | "backToAnalysis" | "back";
   mode: ScorePracticeModeFlags;
   rules: RuleSettings;
   useBoard: ReturnType<typeof createAgariScoreStore>;
@@ -136,7 +138,7 @@ export function useYakuPractice(
     100 - seen.length,
     quota?.remaining === "unlimited" ? 3 : (quota?.remaining ?? 0),
   );
-  async function next() {
+  async function advance(launch: boolean) {
     const question = questions[0];
     if (!question || !count || lock.current || (!board.isAnswered && index > 0))
       return;
@@ -166,6 +168,28 @@ export function useYakuPractice(
           : Math.min(target, position + answer.remaining);
       const nextSeen = [...seen, questionIdentity(question)];
       const remaining = answer ? questions.slice(1) : [];
+      if (launch) {
+        // 元のページはマウントしたまま。盤面の進行状態は入口から切り離す。
+        const useBoard = createAgariScoreStore(
+          () => rules,
+          undefined,
+          onYakuAnswered,
+        );
+        useBoard.getState().setQuestion(question);
+        setQuestions([]);
+        setReady(false);
+        setRetry((v) => v + 1);
+        return {
+          topic,
+          mode,
+          rules,
+          useBoard,
+          questions: remaining,
+          seen: nextSeen,
+          size: nextSize,
+          quota: answer,
+        };
+      }
       setSize(nextSize);
       setIndex(position);
       setPrevious(preparing ? [] : verdicts);
@@ -173,17 +197,6 @@ export function useYakuPractice(
       setSeen(nextSeen);
       setQuestions(remaining);
       board.setQuestion(question);
-      if (!index)
-        return {
-          topic,
-          mode,
-          rules,
-          useBoard: useStore,
-          questions: remaining,
-          seen: nextSeen,
-          size: nextSize,
-          quota: answer,
-        };
     } catch {
       setFailed(true);
     } finally {
@@ -204,7 +217,8 @@ export function useYakuPractice(
     ready,
     count,
     mode,
-    next,
+    next: () => advance(false),
+    launch: () => advance(true),
     submit: (answer: UserAnswer) => board.submitAnswer(answer, mode),
     retry: () => {
       setFailed(false);
@@ -246,10 +260,16 @@ export function useYakuPracticeEntry(
   }, []);
   async function begin() {
     if (!launch) return;
-    const start = await session.next();
+    const start = await session.launch();
     if (start && live.current) {
       close();
-      launch(start);
+      const backKey =
+        topic.kind === "lesson"
+          ? "backToLesson"
+          : practice.fromAnalysis
+            ? "backToAnalysis"
+            : "back";
+      launch({ ...start, backKey });
     }
   }
   const visible =

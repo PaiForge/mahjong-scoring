@@ -35,7 +35,13 @@ export function PracticeTopicEntry({
   const saved = useSavedAnswerMode(useAgariScoreSettingsStore);
   const mode = requireYaku ? { ...saved, requireYaku: true } : saved;
   return (
-    <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet, mode }}>
+    <YakuPracticeContext.Provider
+      value={{
+        Sheet: YakuPracticeSheet,
+        fromAnalysis: topic.kind === "yaku",
+        mode,
+      }}
+    >
       <YakuPracticeSheet
         topic={topic}
         close={() => {}}
