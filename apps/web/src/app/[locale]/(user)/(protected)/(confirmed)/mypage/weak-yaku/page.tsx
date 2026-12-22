@@ -6,7 +6,6 @@ import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/loca
 import { LinkButton } from "@/app/[locale]/(user)/_components/link-button";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { PracticeTopicEntry } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/practice-topic-entry";
-import { YakuPracticeHost } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/yaku-practice-sheet";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 import { createPrivateMetadata } from "@/app/_lib/metadata";
@@ -32,6 +31,7 @@ import { confirmedGuardOptions } from "../../_lib/guard-options";
 import { MypageSubpageLayout } from "../_components/mypage-subpage-layout";
 
 import { ClearYakuAnswersButton } from "./_components/clear-yaku-answers-button";
+import { WeakYakuPracticeHost } from "./_components/weak-yaku-practice-host";
 
 /**
  * 苦手な役
@@ -45,7 +45,7 @@ import { ClearYakuAnswersButton } from "./_components/clear-yaku-answers-button"
  * @flow
  * マイページの「苦手な役」→ このページ。役ごとの「練習する」で、役別の練習（保存問題から
  * その役の手を 3 問。無料枠は和了形の点数計算と共有）をページを離れずに解き、終えると
- * 同じ位置へ戻る。復習なので、保存した設定によらず役を答えさせる。
+ * 同じ位置へ戻り、集計を読み直す。復習なので、保存した設定によらず役を答えさせる。
  * 解答が 10 回に満たないうちは、あと何回で分析できるかと、役の練習への入口を出す。
  */
 export async function generateMetadata({
@@ -74,7 +74,7 @@ export default async function WeakYakuPage({
   const referenceHref = resolveNavTargetFor(REFERENCE_YAKU_PATH, locale).href;
 
   return (
-    <YakuPracticeHost>
+    <WeakYakuPracticeHost>
       <MypageSubpageLayout title={t("pageTitle")}>
         <div className="space-y-8">
           <div className="space-y-1">
@@ -180,6 +180,6 @@ export default async function WeakYakuPage({
           </section>
         </div>
       </MypageSubpageLayout>
-    </YakuPracticeHost>
+    </WeakYakuPracticeHost>
   );
 }

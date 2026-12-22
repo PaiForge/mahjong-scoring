@@ -45,8 +45,19 @@ const LaunchContext = createContext<
   ((start: YakuPracticeStart) => void) | null
 >(null);
 
-/** 元の盤面はマウントしたまま残し、解説の展開状態とスクロール位置を保つ。 */
-export function YakuPracticeHost({ children }: { children: ReactNode }) {
+/**
+ * 元の盤面はマウントしたまま残し、解説の展開状態とスクロール位置を保つ。
+ *
+ * @param onReturn 練習を閉じて元のページに戻ったときに呼ぶ（元のページは
+ *   マウントしたままなので、練習で変わる値を出すページはここで読み直す）
+ */
+export function YakuPracticeHost({
+  children,
+  onReturn,
+}: {
+  children: ReactNode;
+  onReturn?: () => void;
+}) {
   const [start, setStart] = useState<YakuPracticeStart>();
   const scroll = useRef(0);
   useEffect(() => {
@@ -54,10 +65,11 @@ export function YakuPracticeHost({ children }: { children: ReactNode }) {
     function restore() {
       setStart(undefined);
       requestAnimationFrame(() => window.scrollTo(0, scroll.current));
+      onReturn?.();
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [start]);
+  }, [start, onReturn]);
   function launch(value: YakuPracticeStart) {
     scroll.current = window.scrollY;
     window.history.pushState({ yakuPractice: true }, "");

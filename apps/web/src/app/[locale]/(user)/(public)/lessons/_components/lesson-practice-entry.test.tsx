@@ -31,9 +31,9 @@ const quota = {
   allowed: true,
   benefits: [],
 };
-function renderEntry() {
+function renderEntry(onReturn?: () => void) {
   return render(
-    <YakuPracticeHost>
+    <YakuPracticeHost onReturn={onReturn}>
       <p>レッスンの本文</p>
       <LessonPracticeEntry
         slug="machi-fu"
@@ -55,7 +55,8 @@ it("候補があれば章の条件で入口を出し、押すまで無料枠を�
     Response.json([agariInput(kiriageOnlyWithRenfonpaiAgariPayload())]),
   );
   vi.stubGlobal("fetch", fetched);
-  renderEntry();
+  const onReturn = vi.fn();
+  renderEntry(onReturn);
   expect(screen.getByText("読み込み中")).toBeDefined();
   const start = await screen.findByRole("button", { name: "start" });
   expect(screen.queryByText("従来のボタン")).toBeNull();
@@ -68,10 +69,12 @@ it("候補があれば章の条件で入口を出し、押すまで無料枠を�
     expect(screen.getByText("レッスンの本文").closest("[hidden]")).toBeTruthy(),
   );
   expect(source.ask).toHaveBeenCalledTimes(1);
+  expect(onReturn).not.toHaveBeenCalled();
   fireEvent.click(await screen.findByRole("button", { name: "backToLesson" }));
   await waitFor(() =>
     expect(screen.getByText("レッスンの本文").closest("[hidden]")).toBeNull(),
   );
+  expect(onReturn).toHaveBeenCalledTimes(1);
 });
 
 it("候補が無いときは従来のボタンに替える", async () => {
