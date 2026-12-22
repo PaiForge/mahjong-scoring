@@ -6,7 +6,7 @@
  * | --- | --- | --- |
  * | 記録（POST。本文は `YakuAnswerRecord`、成功は 204） | `/api/yaku-answers` | `/api/mobile/v1/yaku-answers` |
  * | 集計（GET。応答は `YakuAnswerSummary`） | ページがサーバーで読む | `/api/mobile/v1/yaku-answers` |
- * | 全消去（DELETE。成功は 204） | Server Action | `/api/mobile/v1/yaku-answers` |
+ * | 全消去（POST。成功は 204） | Server Action | `/api/mobile/v1/yaku-answers/clear` |
  *
  * 記録は取りこぼしてよい送信（出題した問題の保存と同じ送信キュー・同じ読み替え。
  * `practice/archive/mobile-api.ts` の `archiveSendOutcomeOf`）。未ログインは web の API が
@@ -19,8 +19,11 @@ import type { YakuAnswerSummary } from "./analysis";
 /** 役の解答を記録する web の API のパス（cookie 認証・Origin 検証） */
 export const YAKU_ANSWERS_API_PATH = "/api/yaku-answers";
 
-/** 役の解答の記録・集計・全消去のアプリ向け API のパス（Bearer 認証） */
+/** 役の解答の記録（POST）と集計（GET）のアプリ向け API のパス（Bearer 認証） */
 export const MOBILE_YAKU_ANSWERS_API_PATH = "/api/mobile/v1/yaku-answers";
+
+/** 本人の記録をすべて消すアプリ向け API のパス（POST。Bearer 認証） */
+export const MOBILE_YAKU_ANSWERS_CLEAR_API_PATH = `${MOBILE_YAKU_ANSWERS_API_PATH}/clear`;
 
 const count = z.number().int().min(0);
 const summarySchema = z.object({

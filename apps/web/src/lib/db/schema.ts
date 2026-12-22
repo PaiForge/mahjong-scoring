@@ -2250,3 +2250,78 @@ export const termsAcceptances = pgTable(
 
 export type TermsAcceptance = typeof termsAcceptances.$inferSelect;
 export type NewTermsAcceptance = typeof termsAcceptances.$inferInsert;
+
+/**
+ * 役の解答の記録 — 役を選んで答えた 1 回の解答 × 利用者
+ * 役の解答記録
+ *
+ * @description
+ * ログイン済みの利用者が、役を選んで答える練習（和了形の点数計算の役を答える設定・
+ * 役別の練習・役の練習）で解答するたびに 1 行。持つのは役ごとの結果だけ:
+ * 選べた役（`correct`）・見落とした役（`missed`）・誤って選んだ役（`wrong`）。
+ * マイページの「苦手な役」の分析（features の `yaku-weakness/analysis.ts`）だけが読む。
+ * 記録は本人にしか見せない（管理画面にも出さない）。書くのも読むのもサーバー
+ * （直 DB 接続）だけで、クライアントからは読み書きさせない（RLS を有効にして
+ * ポリシーを置かない）。受付は `lib/yaku-answers/`。
+ *
+ * @design 盤面・点数の回答・正誤の総合を持たない
+ * 分析に要るのは役ごとの結果だけ。盤面を結び付けると、保存問題の掃除と退会の工程に
+ * 連動が増え、利用者に「何を保存しているか」を説明する範囲も広がる。判定は端末が
+ * 行ったものをそのまま受ける — 見るのは本人だけで、偽って得をする相手がいない
+ * （サーバーは役 ID の形だけを検証する）。
+ *
+ * @design 利用者ごとに新しい 200 件だけ残す（`YAKU_ANSWER_RECORD_LIMIT`）
+ * 保存のたびに、その利用者の古い行を消す。苦手の判定を最近の解答に限り、行数を
+ * 利用者数 × 200 で頭打ちにする。本人はマイページから全件を消せる。
+ *
+ * @design 役 ID は文字列の配列で、DB 側で enum 化しない
+ * 役の追加はコード側（core の `SCORE_YAKU_NAME_MAP`。キーは追加だけ）で完結させる。
+ * 形（英字で始まる英数字）と件数だけを CHECK で制約する。
+ *
+ * @design `user_id` → auth.users の FK は Supabase SQL で定義（CASCADE）
+ * 退会の工程（`lib/users/delete-account.ts`）は auth.users をソフトデリートするので
+ * CASCADE は発火しない。行は退会の工程が明示的に消す。
+ */
+export const yakuAnswerRecords = pgTable(
+  "yaku_answer_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** auth.users(id) への外部キー（Supabase SQL で定義） */
+    userId: uuid("user_id").notNull(),
+    /** 成立していて、選べた役の ID */
+    correct: text("correct").array().notNull(),
+    /** 成立していたが、選ばなかった役の ID（見落とし） */
+    missed: text("missed").array().notNull(),
+    /** 成立していないのに選んだ役の ID（誤選択） */
+    wrong: text("wrong").array().notNull(),
+    /** 届いた入口（`PRACTICE_PROBLEM_SOURCES`） */
+    source: text("source").notNull(),
+    /** 解答を受け付けた日時 */
+    answeredAt: timestamp("answered_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // 利用者ごとの新しい順の読み出しと、古い行の削除に使う
+    index("idx_yaku_answer_records_user_answered").on(
+      table.userId,
+      table.answeredAt,
+    ),
+    check(
+      "yaku_answer_records_chk_source",
+      sql`${table.source} IN (${sqlInList(PRACTICE_PROBLEM_SOURCES)})`,
+    ),
+    // 1 回の解答に並ぶ役は 3 つの列を合わせて 1 つ以上・各列 20 以下。
+    // 役 ID の形は英字で始まる英数字（中身の妥当性は受付の検証が見る）
+    check(
+      "yaku_answer_records_chk_yaku",
+      sql`cardinality(${table.correct}) <= 20
+        AND cardinality(${table.missed}) <= 20
+        AND cardinality(${table.wrong}) <= 20
+        AND cardinality(${table.correct}) + cardinality(${table.missed}) + cardinality(${table.wrong}) >= 1
+        AND array_to_string(${table.correct} || ${table.missed} || ${table.wrong}, ',') ~ '^[A-Za-z][A-Za-z0-9]*(,[A-Za-z][A-Za-z0-9]*)*$'`,
+    ),
+  ],
+).enableRLS();
+
+export type YakuAnswerRecordRow = typeof yakuAnswerRecords.$inferSelect;

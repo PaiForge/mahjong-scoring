@@ -90,18 +90,21 @@ describe("generateChallengeQuestion の役の選択", () => {
   it.each([
     ["one_han", "one-han"],
     ["two_han_plus", "two-han-plus"],
-  ] as const)("バリアント %s の出題範囲に収まる問題を出す", (variant, range) => {
-    for (let i = 0; i < 20; i++) {
-      const question = generateChallengeQuestion("yaku", variant, {
-        renfonpaiAs4Fu: false,
-      });
-      expect(question && "correctYakuNames" in question).toBe(true);
-      if (!question || !("correctYakuNames" in question)) return;
-      expect(isYakuQuestionInRange(question.correctYakuNames, range)).toBe(
-        true,
-      );
-    }
-  });
+  ] as const)(
+    "バリアント %s の出題範囲に収まる問題を出す",
+    (variant, range) => {
+      for (let i = 0; i < 20; i++) {
+        const question = generateChallengeQuestion("yaku", variant, {
+          renfonpaiAs4Fu: false,
+        });
+        expect(question && "correctYakuNames" in question).toBe(true);
+        if (!question || !("correctYakuNames" in question)) return;
+        expect(isYakuQuestionInRange(question.correctYakuNames, range)).toBe(
+          true,
+        );
+      }
+    },
+  );
 });
 
 describe("askedChallengeQuestions", () => {

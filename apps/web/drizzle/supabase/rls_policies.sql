@@ -356,3 +356,13 @@ ALTER TABLE "app_usage" ENABLE ROW LEVEL SECURITY;
 -- 同じく、ポリシーを置かずに RLS だけ有効にし、GRANT も足さない。作成
 -- マイグレーションでも有効化する。
 ALTER TABLE "terms_acceptances" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- yaku_answer_records
+-- =============================================================================
+-- 役の解答の記録。書くのは解答の受付、読むのはマイページの「苦手な役」、消すのは
+-- 本人の操作と退会の工程で、どれもサーバー（直 DB 接続）だけ。記録は本人にしか
+-- 見せないので、クライアントには読み書きさせない。practice_problems と同じく、
+-- ポリシーを置かずに RLS だけ有効にし、GRANT も足さない。作成マイグレーションでも
+-- 有効化する。
+ALTER TABLE "yaku_answer_records" ENABLE ROW LEVEL SECURITY;

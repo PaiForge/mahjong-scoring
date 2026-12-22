@@ -563,3 +563,25 @@ END;
 $$;
 
 REVOKE ALL ON TABLE public.terms_acceptances FROM anon, authenticated;
+
+-- =============================================================================
+-- yaku_answer_records
+-- =============================================================================
+-- 役の解答の記録（1 行 = 役を選んで答えた 1 回の解答）。サーバーだけが読み書きする
+-- （rls_policies.sql 参照）。退会はソフトデリートで CASCADE しないので、退会の工程
+-- （delete-account.ts）が明示的に消す。auth.users を物理削除したときだけ CASCADE で消える。
+
+-- FK constraint: yaku_answer_records.user_id → auth.users(id) ON DELETE CASCADE
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'yaku_answer_records_user_id_fkey'
+  ) THEN
+    ALTER TABLE public.yaku_answer_records
+      ADD CONSTRAINT yaku_answer_records_user_id_fkey
+      FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON TABLE public.yaku_answer_records FROM anon, authenticated;
