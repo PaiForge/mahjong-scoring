@@ -79,7 +79,7 @@ const EN_NOINDEX_EXACT_PATHS = [
   "/daily-problem",
 ];
 
-/** 英語で出すが索引させない会員の画面（認証・ダッシュボード・マイページ・設定の 18 ページ） */
+/** 英語で出すが索引させない会員の画面（認証・ダッシュボード・マイページ・設定の 19 ページ） */
 const EN_MEMBER_PATHS = [
   "/sign-in",
   "/sign-up",
@@ -96,6 +96,7 @@ const EN_MEMBER_PATHS = [
   "/mypage/notifications",
   "/mypage/plan",
   "/mypage/profile/edit",
+  "/mypage/weak-yaku",
   "/mypage/setup-username",
   "/preferences",
   "/preferences/yaku-order",
@@ -130,8 +131,8 @@ describe("getTranslatedPublication", () => {
     ).toBe("published-noindex");
   });
 
-  it("会員の画面（認証・ダッシュボード・マイページ・設定）18 ページは出すが索引させない", () => {
-    expect(EN_MEMBER_PATHS).toHaveLength(18);
+  it("会員の画面（認証・ダッシュボード・マイページ・設定）19 ページは出すが索引させない", () => {
+    expect(EN_MEMBER_PATHS).toHaveLength(19);
     for (const path of EN_MEMBER_PATHS) {
       expect(getTranslatedPublication(path, "en"), path).toBe(
         "published-noindex",

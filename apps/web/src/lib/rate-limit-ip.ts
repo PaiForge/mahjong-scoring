@@ -234,9 +234,10 @@ export const IP_RATE_LIMITS = {
   // /api/mobile/v1/yaku-answers が同じ枠を使う）。役を選んで答えるたびに 1 回飛ぶ。
   // 役の練習のチャレンジは 1 分に十数問を解くので、出題の保存の倍にする
   recordYakuAnswer: { maxRequests: 240, windowMs: 600_000 },
-  // アプリの「苦手な役」の読み取りと全消去。画面を開くたびに読む
+  // アプリの「苦手な役」の読み取り。画面を開くたびに読む
   readMobileYakuAnswers: { maxRequests: 60, windowMs: 600_000 },
-  clearMobileYakuAnswers: { maxRequests: 10, windowMs: 600_000 },
+  // 役の解答の記録の全消去（web の Server Action とアプリの API が同じ枠を使う）
+  clearYakuAnswers: { maxRequests: 10, windowMs: 600_000 },
 } as const;
 
 /**

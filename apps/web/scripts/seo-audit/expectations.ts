@@ -197,6 +197,7 @@ const EN_MEMBER_NOINDEX_PATHS: readonly string[] = [
   "/mypage/plan",
   "/mypage/profile/edit",
   "/mypage/setup-username",
+  "/mypage/weak-yaku",
   "/preferences",
   "/preferences/yaku-order",
 ];

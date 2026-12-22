@@ -205,6 +205,7 @@ describe("英語は許可リストで公開する", () => {
       "/mypage/plan",
       "/mypage/profile/edit",
       "/mypage/setup-username",
+      "/mypage/weak-yaku",
       "/preferences",
       "/preferences/yaku-order",
       "/contact/confirm",

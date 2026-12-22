@@ -12,6 +12,7 @@ import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import {
   MYPAGE_NOTIFICATIONS_PATH,
   MYPAGE_PLAN_PATH,
+  MYPAGE_WEAK_YAKU_PATH,
   MY_RECORD_PATH,
 } from "@mahjong-scoring/features/routes";
 
@@ -23,8 +24,20 @@ function PlanIcon() {
   );
 }
 
+/** 「苦手な役」の行のアイコン（的）。この一覧でしか使わない */
+function TargetIcon() {
+  return (
+    <OutlineIcon className="size-5">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </OutlineIcon>
+  );
+}
+
 const items = [
   { key: "challenges", href: MY_RECORD_PATH, icon: ChartIcon },
+  { key: "weakYaku", href: MYPAGE_WEAK_YAKU_PATH, icon: TargetIcon },
   { key: "plan", href: MYPAGE_PLAN_PATH, icon: PlanIcon },
   { key: "notifications", href: MYPAGE_NOTIFICATIONS_PATH, icon: BellIcon },
   { key: "account", href: "/mypage/account", icon: UserIcon },

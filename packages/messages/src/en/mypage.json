@@ -15,6 +15,10 @@
       "title": "My Records",
       "summary": "See your results in Challenge mode"
     },
+    "weakYaku": {
+      "title": "Weak yaku",
+      "summary": "Yaku you often miss or pick by mistake, and practice for them"
+    },
     "ranks": {
       "title": "Leaderboard positions",
       "summary": "Your position on the web leaderboard for each practice"
@@ -121,5 +125,35 @@
   "preview": {
     "name": "Your name",
     "username": "your_name"
+  },
+  "weakYaku": {
+    "pageTitle": "Weak yaku",
+    "intro": "Yaku you often miss or pick by mistake, based on answers where you selected yaku. Covers your last {limit} answers.",
+    "answers": "Answers recorded so far: {count}",
+    "weakTitle": "Weak yaku",
+    "notEnough": "Answers needed before the analysis appears: {remaining} more (it needs {min} recorded answers).",
+    "notEnoughHint": "Answers are recorded in winning hand scoring (with the yaku setting on), yaku-specific practice, and yaku practice.",
+    "startPractice": "Go to yaku practice",
+    "none": "No weak yaku found.",
+    "missed": "Missed {missed} of the {expected} times it applied.",
+    "wrong": "Times picked on hands where it did not apply: {wrong}.",
+    "noProblems": "No problems are available right now.",
+    "openReference": "Check it in the yaku list",
+    "criteriaTitle": "How it is judged",
+    "criteriaMissed": "Missed: the yaku applied at least {minExpected} times and you did not select it {rate}% of the time or more",
+    "criteriaWrong": "Picked by mistake: you selected the yaku {minWrong} or more times on hands where it did not apply",
+    "criteriaScoreOnly": "Answers where you only gave the score are not counted, because they do not show which yaku you missed. Rank exams and the daily problem are not counted either.",
+    "recordTitle": "About the record",
+    "recordWhat": "For each answer, only the yaku you got, missed, and picked by mistake are saved, along with the time. Hands and score answers are not saved.",
+    "recordLimit": "Records older than your last {limit} answers are deleted automatically. Only you can see your record.",
+    "clear": "Delete record",
+    "clearConfirmTitle": "Delete the whole record?",
+    "clearConfirmMessage": "The weak yaku analysis starts over. Deleted records cannot be restored.",
+    "clearConfirm": "Delete",
+    "clearCancel": "Cancel",
+    "cleared": "Record deleted",
+    "clearFailed": "Could not delete the record. Please try again later.",
+    "loadFailed": "Could not load the record.",
+    "retry": "Reload"
   }
 }

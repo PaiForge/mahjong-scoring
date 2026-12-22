@@ -6,6 +6,7 @@ import { NOTIFICATION_TYPES } from "@mahjong-scoring/features/notifications/type
 import { PRACTICE_MENU_SLUGS } from "@mahjong-scoring/features/practice-menu-types";
 import {
   MYPAGE_NOTIFICATIONS_PATH,
+  MYPAGE_WEAK_YAKU_PATH,
   MYPAGE_PLAN_PATH,
   MY_RECORD_PATH,
   PRACTICE_PATH,
@@ -34,6 +35,7 @@ describe("マイページ・設定から同じ言語で張る行き先は英語�
     `${MY_RECORD_PATH}/results`,
     MYPAGE_PLAN_PATH,
     MYPAGE_NOTIFICATIONS_PATH,
+    MYPAGE_WEAK_YAKU_PATH,
     YAKU_ORDER_PATH,
     PRACTICE_PATH,
   ];

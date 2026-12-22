@@ -82,14 +82,14 @@ export async function handleReadYakuAnswers(
 export async function handleClearYakuAnswers(
   request: Request,
 ): Promise<Response> {
-  const auth = await authorizeMobileRequest(request, "clearMobileYakuAnswers");
+  const auth = await authorizeMobileRequest(request, "clearYakuAnswers");
   if (!auth.ok) return auth.response;
   try {
     await clearYakuAnswers(auth.user.id);
     return mobileNoContent();
   } catch (error) {
     return mobileServerError(
-      "clearMobileYakuAnswers",
+      "clearYakuAnswers",
       "役の解答の記録の消去に失敗",
       error,
     );
