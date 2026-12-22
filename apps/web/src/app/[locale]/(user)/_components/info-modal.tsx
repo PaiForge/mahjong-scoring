@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 
 import { Button } from "./button";
 import { ModalCloseButton } from "./modal-close-button";
-import { ModalShell } from "@/app/_components/modal-shell";
+import {
+  ModalShell,
+  SECTIONED_PANEL_CLASS,
+  SheetDragRow,
+} from "@/app/_components/modal-shell";
 
 interface InfoModalProps {
   readonly isOpen: boolean;
@@ -23,13 +27,6 @@ interface InfoModalProps {
    */
   readonly footnote?: ReactNode;
 }
-
-/**
- * パネルの体裁。ModalShell の既定と同じ見た目で、見出し・本文・ボタンを縦に積む。
- * 画面の高さを超える分は本文の段（overflow-y-auto）が受ける
- */
-const PANEL_CLASS =
-  "flex max-h-[calc(100dvh-2rem)] flex-col gap-6 rounded-2xl border border-panel bg-card p-6 shadow-xl";
 
 /**
  * 情報表示モーダル
@@ -63,12 +60,13 @@ export function InfoModal({
       isOpen={isOpen}
       onClose={onClose}
       label={title}
-      panelClassName={PANEL_CLASS}
+      panelClassName={SECTIONED_PANEL_CLASS}
+      sheet
     >
-      <div className="flex items-center justify-between gap-3">
+      <SheetDragRow className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-surface-900">{title}</h3>
         <ModalCloseButton onClick={onClose} label={closeLabel} />
-      </div>
+      </SheetDragRow>
       <div className="-mx-6 -mb-2 min-h-0 overflow-y-auto px-6 pb-2 text-sm leading-relaxed text-surface-700">
         {children}
       </div>

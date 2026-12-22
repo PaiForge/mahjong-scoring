@@ -6,6 +6,11 @@ import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 
 import { useIsClient } from "../_hooks/use-is-client";
+import {
+  SHEET_DRAG_AREA_CLASSES,
+  SHEET_DRAG_AREA_PROPS,
+  useSheetDrag,
+} from "../_hooks/use-sheet-drag";
 
 interface ModalShellProps {
   readonly isOpen: boolean;
@@ -37,6 +42,15 @@ interface ModalShellProps {
    * ここで明示的に持ち出す。
    */
   readonly skin?: "plain";
+  /**
+   * スマホ幅で、下端から出て引き下げで閉じられるシートにするか（既定: false）
+   *
+   * 説明・早見表・ヘルプツアー・選択肢の一覧のように「閉じても何も失わない」
+   * モーダル（× を置くモーダルと同じ範囲）だけに付ける。確認モーダルと入力を
+   * 持つダイアログは、指のひと払いで取り消し・入力の消失が起きるので付けない。
+   * 見出しの行は {@link SheetDragRow} で描き、そこからも引き下げられるようにする。
+   */
+  readonly sheet?: boolean;
 }
 
 /**
@@ -53,11 +67,92 @@ const DEFAULT_PANEL_CLASS =
   "max-h-[calc(100dvh-2rem)] space-y-6 overflow-y-auto rounded-2xl border border-panel bg-card p-6 shadow-xl";
 
 /**
+ * 見出し・本文・ボタンを縦に積み、本文だけをスクロールさせるモーダルのパネル
+ *
+ * 見た目は既定のパネルと同じ。本文の段に `min-h-0 overflow-y-auto` を付けて使う。
+ */
+export const SECTIONED_PANEL_CLASS =
+  "flex max-h-[calc(100dvh-2rem)] flex-col gap-6 rounded-2xl border border-panel bg-card p-6 shadow-xl";
+
+/**
+ * スマホ幅でシートにするときにパネルへ重ねるクラス
+ *
+ * 全幅で下端に付け、上だけを丸める。高さは画面の 85% までにして元の画面を上に
+ * 残し、別のページへ移ったのではなく一時的に重ねたものだと分かるようにする
+ * （アプリの `BottomSheet` と同じ割合）。
+ */
+const SHEET_PANEL_CLASS =
+  "relative max-md:mx-0 max-md:max-h-[85dvh] max-md:max-w-none max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:starting:translate-y-full";
+
+/** 引き下げの戻り・送り出しと、開くときのせり上がり */
+const SHEET_TRANSITION_CLASS =
+  "max-md:transition-transform max-md:duration-200 max-md:ease-out motion-reduce:transition-none";
+
+interface SheetDragRowProps {
+  readonly className: string;
+  readonly children: ReactNode;
+}
+
+/**
+ * シートを引き下げられる見出しの行
+ * 見出し行
+ *
+ * `sheet` を付けた {@link ModalShell} の見出しと × を包む。スマホ幅より広い画面では
+ * ただの行になる。
+ */
+export function SheetDragRow({ className, children }: SheetDragRowProps) {
+  return (
+    <div
+      {...SHEET_DRAG_AREA_PROPS}
+      className={`${SHEET_DRAG_AREA_CLASSES} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface SheetPanelProps {
+  readonly className: string;
+  readonly onClose: () => void;
+  readonly children: ReactNode;
+}
+
+/**
+ * 引き下げで閉じられるパネル
+ * シートパネル
+ *
+ * 開いている間だけマウントされ、引き下げの位置は閉じるたびに捨てられる。
+ */
+function SheetPanel({ className, onClose, children }: SheetPanelProps) {
+  const { handlers, style, isDragging } = useSheetDrag(onClose);
+
+  return (
+    <div
+      className={`${className} ${SHEET_PANEL_CLASS} ${isDragging ? "" : SHEET_TRANSITION_CLASS}`}
+      style={style}
+      onClick={(e) => e.stopPropagation()}
+      {...handlers}
+    >
+      {/* つまみ。上の余白に重ねて置き、中身の並びには加えない */}
+      <div
+        {...SHEET_DRAG_AREA_PROPS}
+        aria-hidden
+        className={`absolute inset-x-0 top-0 flex h-6 justify-center pt-1.5 md:hidden ${SHEET_DRAG_AREA_CLASSES}`}
+      >
+        <span className="h-1 w-9 rounded-full bg-surface-300" />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
  * モーダル共通シェル
  * モーダルシェル
  *
  * オーバーレイ・中央寄せパネル・Escape キーでの閉鎖・背景スクロールロックを
  * 一元化する。コンテンツ（見出し・本文・ボタン行）は children で受け取る。
+ * `sheet` を付けると、スマホ幅でだけ下端のシートになる。
  *
  * 描画は `document.body` へポータルする。呼び出し元の位置に置いたままだと、
  * オーバーレイが `position: fixed` でも「その場所の兄弟要素」として扱われ、
@@ -76,6 +171,7 @@ export function ModalShell({
   panelClassName = DEFAULT_PANEL_CLASS,
   widthClassName = "max-w-md",
   skin,
+  sheet = false,
 }: ModalShellProps) {
   // ポータル先の document.body はサーバーには無いので、クライアントに乗るまで待つ。
   const isClient = useIsClient();
@@ -99,10 +195,14 @@ export function ModalShell({
 
   if (!isOpen || !isClient) return undefined;
 
+  const panelClasses = `mx-4 w-full ${widthClassName} ${panelClassName}`;
+
   return createPortal(
     <div
       data-skin={skin}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 ${
+        sheet ? "max-md:items-end" : ""
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -110,12 +210,15 @@ export function ModalShell({
       aria-describedby={describedBy}
       aria-label={label}
     >
-      <div
-        className={`mx-4 w-full ${widthClassName} ${panelClassName}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
-      </div>
+      {sheet ? (
+        <SheetPanel className={panelClasses} onClose={onClose}>
+          {children}
+        </SheetPanel>
+      ) : (
+        <div className={panelClasses} onClick={(e) => e.stopPropagation()}>
+          {children}
+        </div>
+      )}
     </div>,
     document.body,
   );
