@@ -193,8 +193,8 @@ export function createAgariScoreStore(
     },
 
     submitAnswer: (answer: UserAnswer, mode: ScorePracticeModeFlags) => {
-      const { currentQuestion, stats } = get();
-      if (!currentQuestion) return;
+      const { currentQuestion, stats, isAnswered } = get();
+      if (!currentQuestion || isAnswered) return;
 
       const result = judgeAnswer(currentQuestion, answer, {
         ...mode,

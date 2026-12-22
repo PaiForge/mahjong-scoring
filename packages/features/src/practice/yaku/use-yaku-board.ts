@@ -4,7 +4,7 @@ import {
   yakuAnswerRecordOfNames,
   type YakuAnswerRecord,
 } from "../../yaku-weakness/record";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { generateYakuQuestionInRange } from "@mahjong-scoring/core";
 import type { YakuQuestion, YakuRange } from "@mahjong-scoring/core";
 import type { RecordingPracticeBoardProps } from "../board-props";
@@ -90,8 +90,22 @@ export function useYakuBoard({
   useRegisterAdvance(question === undefined ? undefined : advanceQuestion);
   usePresentQuestion(question, toUnansweredResult, onPresentQuestion);
 
+  const submitted = useRef<YakuQuestion | undefined>(undefined);
   const gradeAndRecord = useGradeAndRecord(toResult, {
-    onRecordResult,
+    onRecordResult(result) {
+      onRecordResult?.(result);
+      // サーバー採点では回答前の正解は空。受理された採点結果だけを記録する。
+      if (!onYakuAnswered || !result.selectedYakuNames) return;
+      try {
+        const record = yakuAnswerRecordOfNames(
+          result.correctYakuNames,
+          result.selectedYakuNames,
+        );
+        if (record) onYakuAnswered(record);
+      } catch (error) {
+        console.warn("onYakuAnswered failed", error);
+      }
+    },
     onAnswer,
     advance: advanceQuestion,
   });
@@ -117,20 +131,11 @@ export function useYakuBoard({
 
   const handleSubmit = useCallback(() => {
     if (!question || showFeedback || selectedYaku.size === 0) return;
-    const selected = [...selectedYaku];
-    gradeAndRecord(question, selected);
-    if (onYakuAnswered === undefined) return;
-    try {
-      const record = yakuAnswerRecordOfNames(
-        question.correctYakuNames,
-        selected,
-      );
-      if (record) onYakuAnswered(record);
-    } catch (error) {
-      // 通知の失敗で練習を止めない（採点は済んでいる）
-      console.warn("onYakuAnswered failed", error);
-    }
-  }, [question, selectedYaku, showFeedback, gradeAndRecord, onYakuAnswered]);
+    if (submitted.current === question) return;
+    submitted.current = question;
+    if (!gradeAndRecord(question, [...selectedYaku]))
+      submitted.current = undefined;
+  }, [question, selectedYaku, showFeedback, gradeAndRecord]);
 
   return {
     question,
