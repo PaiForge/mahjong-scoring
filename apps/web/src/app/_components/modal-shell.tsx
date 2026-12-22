@@ -44,9 +44,13 @@ interface ModalShellProps {
  *
  * 地に置かれた面は影を持たないが、モーダルは画面の上に浮く層なので
  * 細線に柔らかい影を添えてオーバーレイから離す。
+ *
+ * 高さは上下 1rem ずつを残して画面に収め、はみ出す分はパネルごとスクロール
+ * させる。背景のスクロールは止めてあるので、上限が無いと画面より高い中身の
+ * 上下に届かなくなる。
  */
 const DEFAULT_PANEL_CLASS =
-  "space-y-6 rounded-2xl border border-panel bg-card p-6 shadow-xl";
+  "max-h-[calc(100dvh-2rem)] space-y-6 overflow-y-auto rounded-2xl border border-panel bg-card p-6 shadow-xl";
 
 /**
  * モーダル共通シェル
