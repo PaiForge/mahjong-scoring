@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { FuDetail, ScoreQuestion } from "@mahjong-scoring/core";
 import {
@@ -34,6 +35,7 @@ export function useResultBreakdownSections({
   onOpenScoreTable,
   onOpenYakuList,
   fuDetails,
+  fuPractice,
   placement = "panel",
 }: {
   readonly tabs: readonly ScoreResultBreakdownTab[];
@@ -44,6 +46,8 @@ export function useResultBreakdownSections({
   readonly onOpenYakuList: (yakuName?: string) => void;
   /** 出題の符の内訳（符の行の文言を辞書で引き直すため） */
   readonly fuDetails?: readonly FuDetail[];
+  /** 符の内訳の表の下に置くもの（合計符・待ちの形の練習の入口） */
+  readonly fuPractice?: ReactNode;
   /**
    * 内訳を置く場所（既定 `panel`）。`panel` は表の下の展開エリア（デスクトップ幅）、
    * `row` は押した行のすぐ下（スマホ幅）
@@ -58,18 +62,28 @@ export function useResultBreakdownSections({
       kind,
       tabLabel,
       content: (
-        <ResultBreakdownTable
-          items={labelScoreResultBreakdownItems(kind, table.items, fuDetails, {
-            tYakuNames,
-            tFuReason,
-          })}
-          total={table.total}
-          suffix={table.suffix}
-          roundedTotal={table.roundedTotal}
-          totals={placement === "row" ? "whenRounded" : "always"}
-          onOpenScoreTable={placement === "row" ? undefined : onOpenScoreTable}
-          onOpenYakuList={table.opensYakuList ? onOpenYakuList : undefined}
-        />
+        <>
+          <ResultBreakdownTable
+            items={labelScoreResultBreakdownItems(
+              kind,
+              table.items,
+              fuDetails,
+              {
+                tYakuNames,
+                tFuReason,
+              },
+            )}
+            total={table.total}
+            suffix={table.suffix}
+            roundedTotal={table.roundedTotal}
+            totals={placement === "row" ? "whenRounded" : "always"}
+            onOpenScoreTable={
+              placement === "row" ? undefined : onOpenScoreTable
+            }
+            onOpenYakuList={table.opensYakuList ? onOpenYakuList : undefined}
+          />
+          {kind === "fu" && fuPractice}
+        </>
       ),
     }),
   );

@@ -6,6 +6,7 @@ import {
   suuankouTankiAgariPayload,
 } from "../problem-facets/test-fixtures";
 import {
+  fuBreakdownPracticeTopics,
   practiceCandidates,
   practiceQueryOf,
   practiceTopicLabel,
@@ -78,6 +79,27 @@ describe("役別の出題", () => {
     it("採用された解釈の待ちの形で絞る", () => {
       expect(candidates({ machi: "Kanchan" })).toHaveLength(1);
       expect(candidates({ machi: "Ryanmen" })).toHaveLength(0);
+    });
+
+    it("符の内訳の題材は、満貫未満の合計符と、符の付く待ちの形だけ", () => {
+      const topics = (
+        scoreLevel: "Normal" | "Mangan",
+        machiType?: "Kanchan" | "Ryanmen" | "Shanpon" | "Tanki",
+      ) =>
+        fuBreakdownPracticeTopics({
+          answer: { fu: 40, scoreLevel },
+          machiType,
+        });
+      expect(topics("Normal", "Kanchan")).toEqual([
+        { kind: "fu", fu: 40 },
+        { kind: "machi", machi: "Kanchan" },
+      ]);
+      expect(topics("Normal", "Ryanmen")).toEqual([{ kind: "fu", fu: 40 }]);
+      expect(topics("Normal", "Shanpon")).toEqual([{ kind: "fu", fu: 40 }]);
+      expect(topics("Mangan", "Tanki")).toEqual([
+        { kind: "machi", machi: "Tanki" },
+      ]);
+      expect(topics("Mangan")).toEqual([]);
     });
 
     it("符の題材の名前は辞書の合計符のキーで引く", () => {

@@ -39,6 +39,8 @@ export interface ResultLayoutProps {
   readonly onOpenYakuList: (yakuName?: string) => void;
   /** 点数表の全体を開く。`highlight` が真なら正解のセルをハイライトする */
   readonly onOpenScoreTable: (highlight: boolean) => void;
+  /** 符の内訳の表の下に置くもの（合計符・待ちの形の練習の入口） */
+  readonly fuPractice?: ReactNode;
   /** 面の末尾、内訳の入口の下に区切って置くもの（`ResultDisplay` の `notes`） */
   readonly notes?: ReactNode;
 }

@@ -13,7 +13,10 @@ import {
   type ScoreYakuId,
 } from "@mahjong-scoring/core";
 import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
-import { MACHI_TYPES } from "@mahjong-scoring/core/score/machi-fu";
+import {
+  MACHI_TYPES,
+  calculateMachiFu,
+} from "@mahjong-scoring/core/score/machi-fu";
 import { ruleConfigOfSettings } from "../daily-problem/question";
 import { resolveYakuCheatsheetName } from "../yaku/examples";
 import { yakuLabel } from "../yaku/yaku-labels";
@@ -49,6 +52,44 @@ export type PracticeTopic =
   | { readonly kind: "yaku"; readonly name: string }
   | { readonly kind: "fu"; readonly fu: number }
   | { readonly kind: "machi"; readonly machi: MachiType };
+
+/** {@link fuBreakdownPracticeTopics} が出題から読む項目（`ScoreQuestion` はそのまま渡せる） */
+export type FuBreakdownPracticeQuestion = Pick<ScoreQuestion, "machiType"> & {
+  readonly answer: Pick<ScoreQuestion["answer"], "fu" | "scoreLevel">;
+};
+
+/**
+ * 符の内訳から復習できる題材（合計符、待ちの形の順）
+ * 符内訳の復習題材
+ *
+ * 合計符は満貫未満の和了だけ（{@link practiceQueryMatches} と同じ理由）。待ちの形は
+ * 符が付く待ち（嵌張・辺張・単騎）だけ — 符の内訳に行が出る待ちで、内訳を読んで
+ * 間違いに気づく要素に絞る。待ちの形を持たない和了（七対子・国士無双、待ちの形を
+ * 保存していない出題）は待ちの題材を出さない。
+ */
+export function fuBreakdownPracticeTopics(
+  question: FuBreakdownPracticeQuestion,
+): PracticeTopic[] {
+  const { answer, machiType } = question;
+  const topics: PracticeTopic[] = [];
+  if (answer.scoreLevel === ScoreLevel.Normal)
+    topics.push({ kind: "fu", fu: answer.fu });
+  if (machiType !== undefined && calculateMachiFu(machiType) > 0)
+    topics.push({ kind: "machi", machi: machiType });
+  return topics;
+}
+
+/** 題材を React の key・testID に使う文字列にする */
+export function practiceTopicKey(topic: PracticeTopic): string {
+  switch (topic.kind) {
+    case "yaku":
+      return `yaku-${topic.name}`;
+    case "fu":
+      return `fu-${topic.fu}`;
+    case "machi":
+      return `machi-${topic.machi}`;
+  }
+}
 
 /**
  * 候補の API（`/api/yaku-practice`）へ送る条件。指定した項目を AND で結ぶ
