@@ -101,15 +101,13 @@ describe.skipIf(!process.env.BILLING_TEST_DATABASE_URL)(
 
     it("並行保存でも保存行は上限を超えない", async () => {
       const db = yakuAnswersTestDb();
-      await db
-        .insert(yakuAnswerRecords)
-        .values(
-          Array.from({ length: YAKU_ANSWER_RECORD_LIMIT }, () => ({
-            ...miss,
-            userId: ALICE,
-            source: "web",
-          })),
-        );
+      await db.insert(yakuAnswerRecords).values(
+        Array.from({ length: YAKU_ANSWER_RECORD_LIMIT }, () => ({
+          ...miss,
+          userId: ALICE,
+          source: "web",
+        })),
+      );
       const results = await Promise.all(
         Array.from({ length: 8 }, () => recordYakuAnswer(ALICE, hit, "ios")),
       );
