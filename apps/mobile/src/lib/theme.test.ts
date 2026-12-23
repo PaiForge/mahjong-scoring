@@ -11,7 +11,9 @@ import { type Palette, PALETTES, byScheme, withAlpha } from "./theme";
  * - web と同じ名前・同じ値: web の `globals.css` を文字列で読み、ライトは `@theme`、
  *   ダークは `@theme` に `:root[data-theme="dark"]` の上書きを重ねた値と突き合わせる
  *   （取り出し方は web の `theme-contrast.test.ts` と同じ）。パレットの鍵は kebab に
- *   直して引く（`mutedForeground` → `muted-foreground`、`surface500` → `surface-500`）
+ *   直して引く（`mutedForeground` → `muted-foreground`、`surface500` → `surface-500`）。
+ *   `globals.css` はこのパッケージの外にあり、turbo はそれだけが変わってもこのテストを
+ *   回し直さないので、`apps/mobile/turbo.json` の `test` の `inputs` に足してある
  * - web に無い名前（Tailwind 既定の色・`white`・`vip`）は両方の外観で同じ値。一律に
  *   反転すると文字と面の両方に使う名前が片方で壊れるので、ダークで別の色が要る
  *   箇所は使う側が外観で分ける
