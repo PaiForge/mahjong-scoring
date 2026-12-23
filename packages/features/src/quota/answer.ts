@@ -31,7 +31,7 @@ import { PRACTICE_QUOTA_LIMITS, type QuotaMenu } from "./limits";
  * `interface` ではなく `type` なのは `ActionResult` の `Record<string, unknown>`
  * 制約を満たすため（interface は暗黙のインデックスシグネチャを持たない）。
  */
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- ActionResult の Record<string, unknown> 制約を満たすため（interface は暗黙のインデックスシグネチャを持たない）
+// oxlint-disable-next-line typescript/consistent-type-definitions -- ActionResult の Record<string, unknown> 制約を満たすため（interface は暗黙のインデックスシグネチャを持たない）
 export type BeginPracticeQuestionResult = {
   readonly allowed: boolean;
   readonly remaining: number | "unlimited";

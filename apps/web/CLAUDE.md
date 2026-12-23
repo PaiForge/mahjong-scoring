@@ -3,7 +3,7 @@
 画面の規約（共通 UI・色・ローディング境界）は `src/app/CLAUDE.md`。ここには DB・認証・
 Supabase・デプロイ・スクリプトの規約を置く。コーディング規約（TSDoc・命名・Result 型）は
 https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657e212ddaa/coding-standards.md
-（ドメインロジックや TSDoc を書くときに読む。ESLint が多くを強制する）。
+（ドメインロジックや TSDoc を書くときに読む。Oxlint が多くを強制する）。
 
 ## Next.js Proxy（旧 Middleware）
 

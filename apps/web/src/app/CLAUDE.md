@@ -36,7 +36,7 @@ web の App Router 配下だけに関わる規約。用語はルートの `CLAUD
 
 新しい共通コンポーネントは原則 `[locale]/(user)/_components/` に置く。`app/_components/` へ足すのは
 管理画面からも使うときだけ。`app/_components/` と `admin/` から `[locale]/(user)/_components/` を
-import しない（依存の向きを一方向に保つ。ルートの `eslint.config.mjs` が弾く）。
+import しない（依存の向きを一方向に保つ。`packages/lint-config/index.js` が弾く）。
 
 `<html>` を持つルートレイアウトは `[locale]/layout.tsx`（ユーザー向け。`lang` は URL の言語）と
 `admin/layout.tsx`（管理画面）の 2 つ。`app/layout.tsx` は素通しで、`app/not-found.tsx`（どの言語の
@@ -233,7 +233,7 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 
 ## 文言
 
-UI に日本語をベタ書きしない（JSX への直書きは ESLint の `local/no-japanese-in-jsx` が弾く）。辞書は `packages/messages/src/ja/<名前空間>.json`
+UI に日本語をベタ書きしない（JSX への直書きは Oxlint の `local/no-japanese-in-jsx` が弾く）。辞書は `packages/messages/src/ja/<名前空間>.json`
 （規約は `packages/messages/CLAUDE.md`）。`next start` の HTML をボタンの文言で grep しても描画の確認に
 ならない — クライアント用の名前空間の辞書が全ページの RSC ペイロードに丸ごと載る
 （`src/i18n/client-messages.ts`）ため、どのページでも当たる。描画の有無は ICU の引数が埋まった形
@@ -247,7 +247,7 @@ UI に日本語をベタ書きしない（JSX への直書きは ESLint の `loc
   他の `/en/...` は proxy が 404 + noindex を返す。page / layout の入口は
   `prepareRouteLocale(params, path)` で言語を確定させる（未公開なら 404）
 - リンク・hreflang・sitemap・言語切替は公開状態の表から組む（`localizedHref` / `resolvePublishedHref`）。
-  `/en` を手で付けない（ESLint の `local/no-hand-written-locale-prefix` が弾く）
+  `/en` を手で付けない（Oxlint の `local/no-hand-written-locale-prefix` が弾く）
 
 ## Feature Documentation
 

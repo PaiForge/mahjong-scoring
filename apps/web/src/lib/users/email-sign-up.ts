@@ -7,7 +7,7 @@
  * {@link findDiscardableRegistrations}）を物理削除してから、認証サーバーの
  * `signUp` を呼ぶ。確認された後のアカウントのパスワードとメタデータは、
  * いちばん新しい登録のものになる。`auth.signUp` を呼んでよいのはこの関数だけ
- * （ESLint が他の場所を弾く）。
+ * （Oxlint が他の場所を弾く）。
  *
  * @design 作り直す理由
  *
@@ -214,7 +214,7 @@ export async function registerEmailAccount(
       return { ok: false, error: "signUpFailed" };
     }
 
-    // `auth.signUp` を呼んでよい唯一の場所（ESLint の `no-restricted-syntax`）
+    // `auth.signUp` を呼んでよい唯一の場所（Oxlint の `local/no-direct-auth-sign-up`）
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

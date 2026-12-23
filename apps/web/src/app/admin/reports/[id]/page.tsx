@@ -50,7 +50,7 @@ async function ProfileRows({
       <InfoRow label={t("avatar")}>
         {profile.avatarUrl ? (
           // 管理画面だけで見る通報の証拠。next/image の最適化を通す必要は無い
-          // eslint-disable-next-line @next/next/no-img-element
+          // oxlint-disable-next-line nextjs/no-img-element
           <img
             src={profile.avatarUrl}
             alt=""

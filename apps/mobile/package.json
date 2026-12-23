@@ -13,7 +13,7 @@
     "maestro": "scripts/maestro.sh",
     "testflight": "scripts/testflight.sh",
     "testflight:status": "scripts/testflight-status.sh",
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../oxlint.config.mts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

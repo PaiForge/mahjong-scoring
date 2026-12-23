@@ -29,6 +29,7 @@ export function DateRangePicker({
   labels,
 }: DateRangePickerProps) {
   // 既定値・上限・プリセットで同じ「今日」を使うため、ここで1回だけ解決する
+  // oxlint-disable-next-line react/purity -- 使うのは日付までで、描き直しで時刻がずれても表示は変わらない
   const now = new Date();
 
   const [, setParams] = useQueryStates(

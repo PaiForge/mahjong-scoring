@@ -167,7 +167,7 @@ export function buildDemoScoreQuestion(
 ): ScoreQuestion {
   const { hand = DEMO_MENTSU_HAND, yakuDetails = [], ...rest } = options;
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- 描画専用のデモ出題。正解（answer）とルール設定を持たない形を ScoreQuestion に型付けするための意図的な断定（上の TSDoc 参照）
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- 描画専用のデモ出題。正解（answer）とルール設定を持たない形を ScoreQuestion に型付けするための意図的な断定（上の TSDoc 参照）
   return {
     tehai: buildDemoTehai(hand.closed),
     agariHai: hand.agariHai,

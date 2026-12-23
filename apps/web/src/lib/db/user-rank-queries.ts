@@ -13,7 +13,7 @@ import { rankingOrderSql } from "./ranking-order";
 // User's ranked row (rank + full profile data for "your rank" display)
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- db.execute<T> constrains T to Record<string, unknown>, incompatible with interface index signatures
+// oxlint-disable-next-line typescript/consistent-type-definitions -- db.execute<T> constrains T to Record<string, unknown>, incompatible with interface index signatures
 type RawRankedRow = {
   readonly user_id: string;
   readonly username: string;

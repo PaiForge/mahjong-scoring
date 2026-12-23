@@ -73,7 +73,7 @@ const IAP_PRODUCTS = {
  *
  * 和文の空白・句読点とかな（U+3000〜U+30FF）、CJK 統合漢字（拡張 A を含む U+3400〜U+9FFF）、
  * 互換漢字（U+F900〜U+FAFF）、全角・半角形（U+FF00〜U+FFEF）。範囲は符号位置で組む
- * （和文の空白を文字のまま書くと ESLint の no-irregular-whitespace が落とす）。
+ * （和文の空白を文字のまま書くと Oxlint の no-irregular-whitespace が落とす）。
  */
 const JAPANESE_RANGES: ReadonlyArray<readonly [number, number]> = [
   [0x3000, 0x30ff],

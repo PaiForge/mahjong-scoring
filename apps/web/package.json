@@ -8,7 +8,7 @@
     "prebuild": "tsx scripts/prebuild-db.ts",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../oxlint.config.mts",
     "email:generate": "tsx scripts/generate-email-templates.ts",
     "og:generate": "tsx scripts/generate-og-image.ts",
     "icons:generate": "tsx scripts/generate-icons.ts",

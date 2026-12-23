@@ -72,7 +72,7 @@ export function PendingLessonSync({ userId }: PendingLessonSyncProps) {
           ).map((item) => item.slug)
         : [],
     // attempt を依存に含めて、再試行のときに預かりを読み直す
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- attempt は読み直しの合図
+    // oxlint-disable-next-line react/exhaustive-deps -- attempt は読み直しの合図
     [isClient, userId, attempt],
   );
 

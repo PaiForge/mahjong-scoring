@@ -19,6 +19,6 @@ export default function Image({
   readonly src: string;
   readonly alt: string;
 }) {
-  // eslint-disable-next-line @next/next/no-img-element
+  // oxlint-disable-next-line nextjs/no-img-element
   return <img src={src} alt={alt} />;
 }

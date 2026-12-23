@@ -33,7 +33,7 @@ export function sanitizeInternalRedirect(value: unknown): string | undefined {
   if (value.includes("\\")) return undefined;
   // 制御文字（NUL/BEL/CRLF 等）は CRLF インジェクションや URL 正規化攻撃の
   // バイパスに利用されるため、ここで明示的に検出して拒否する。
-  // eslint-disable-next-line no-control-regex -- intentional control-char detection for security
+  // oxlint-disable-next-line no-control-regex -- intentional control-char detection for security
   if (/[\u0000-\u001F\u007F]/.test(value)) return undefined;
   const lower = value.toLowerCase();
   if (lower.includes("http:") || lower.includes("https:")) return undefined;
