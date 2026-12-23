@@ -58,8 +58,18 @@
         "$TURBO_ROOT$/packages/lint-config/package.json"
       ]
     },
-    "typecheck": {},
+    // 何も実行しないタスク（どのパッケージにも "transit" の script は無い）。キャッシュキーの
+    // ためにある。タスクのキーに入るのは自分のパッケージのファイルと、依存するタスクのキーだけで、
+    // import している workspace のパッケージのソースは入らない。これを挟まないと、packages/features を
+    // 変えても web の型チェック・テストのキーが変わらず、前の成功が再生される
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
     "test": {
+      "dependsOn": ["transit"],
       "env": [
         "CHALLENGE_TEST_DATABASE_URL",
         "BILLING_TEST_DATABASE_URL",
