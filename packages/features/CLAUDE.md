@@ -8,7 +8,7 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 
 - **React・zustand・use-intl に触れてよいのは `use-*.ts` だけ。** それ以外の純粋なモジュールは
   サーバーコンポーネントからも Node のテストからも読める状態に保つ。純粋なモジュールから
-  `use-*.ts` を import することも禁止。どちらも ESLint（ルートの `eslint.config.mjs`）が弾く。
+  `use-*.ts` を import することも禁止。どちらも Oxlint（`packages/lint-config`）が弾く。
   このため `use-rule-settings-store.ts` のようにフックではなくファクトリ（`createRuleSettingsStore`）
   を export するファイルも `use-` で始まる
 - 辞書を引くフックは next-intl ではなく use-intl の `useTranslations` を使う。next-intl の
@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 - web 固有のもの（DOM・Next・next-intl・Tailwind）は置かない。パスは両プラットフォームにある
   遷移先だけ `routes.ts` に置き、一覧の絞り込みやアンカーは web に残す
 - アプリ（Static Hermes）でも動くため、`toSorted` / `Object.groupBy` 等の Hermes に無い組み込みは
-  ESLint が弾く（理由と一覧は `eslint.config.mjs`）
+  Oxlint が弾く（理由と一覧は `packages/lint-config/index.js`）
 - アプリ向け API（`/api/mobile/v1/*`）の応答の形は `*/mobile-api.ts` の契約で決める。項目を足すときは
   省略可能にする — ストアに出ている版のアプリが古い形のまま読む
 - 練習の種類・バリアント・辞書キーの対応はレジストリ（`practice-menu-types.ts` の

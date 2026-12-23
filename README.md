@@ -11,7 +11,7 @@
 - `packages/core` — UI 非依存の共有ドメインロジック
 - `packages/features` — web とモバイルで共有するアプリのロジック
 - `packages/messages` — i18n 辞書（web とモバイルで共有）
-- `packages/eslint-config` — 共有 ESLint 設定
+- `packages/lint-config` — 共有の Oxlint 設定と独自の規則
 
 ## セットアップ
 
@@ -27,6 +27,9 @@
 > volta pin node@24
 > volta install pnpm@10
 > ```
+
+> [!NOTE]
+> TypeScript 7 は `tsserver` を同梱しないため、エディタの「Use Workspace Version」は使えません。TypeScript 7 用の拡張を使ってください。
 
 ### クローン
 

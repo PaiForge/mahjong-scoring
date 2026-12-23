@@ -16,7 +16,7 @@ import { errorOf } from "./api-failure";
  *
  * @description
  * 登録は web のアプリ向け API（`/api/mobile/v1/sign-up`）を通す。アプリから
- * 認証サーバーの `signUp` を直接呼ばない（ESLint が弾く）。web の登録と同じ
+ * 認証サーバーの `signUp` を直接呼ばない（Oxlint が弾く）。web の登録と同じ
  * 本体が、同じアドレスの確認されないまま残った登録を作り直し、アドレス単位の
  * 回数の上限を数える。確認メールにはアプリで入力する確認コードが載る。
  *

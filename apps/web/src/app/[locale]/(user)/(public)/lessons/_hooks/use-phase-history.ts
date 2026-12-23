@@ -97,7 +97,7 @@ export function usePhaseHistory<P extends string>(
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
     // phases は呼び出し側の定数。マウント時に一度だけ張る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   // 今いる項目には常に今の段階を書いておく（描画のたびに確かめる）。
@@ -129,7 +129,7 @@ export function usePhaseHistory<P extends string>(
     }
     window.scrollTo(0, target);
     // anchorId は呼び出し側の定数
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [phase]);
 
   const push = useCallback((next: P) => {

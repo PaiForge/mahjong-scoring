@@ -18,7 +18,7 @@
 - 手牌がアプリに入る入口で必ず理牌する: 問題の生成（`finalizeTehai14` / `finalizeTehai13`）、
   MPSZ の読み込み（`parseTehai` / `parseHais`）、コードに書いた手牌（`buildDemoTehai` /
   `defineDemoHand`）、テストで手牌を組み立てる関数。表示側（`TehaiHand`）は受け取った順に並べる
-- `(a, b) => a - b` を `sort` / `toSorted` に渡すことは ESLint（ルートの `eslint.config.mjs`）が
+- `(a, b) => a - b` を `sort` / `toSorted` に渡すことは Oxlint（`packages/lint-config`）が
   弾く。牌かどうかを lint で見分けられないため。数値は `compareNumbers` で並べる
 - 問題・採点・解説のデータは理牌済みのまま持つ。練習の盤面の**表示だけ**を
   `packages/features/src/board/hand-presentation.ts`（上下の向きと並びの置換）で変えられる。
@@ -35,4 +35,4 @@
 - `core/score-table-math.ts` は点数表の算術（符・翻 → 区分と支払い）。練習の「点数計算」
   （`problem/score/`、features の `practice/score-calculation/`）とは別物
 - アプリ（Static Hermes）でも動くため、`toSorted` / `Object.groupBy` 等の Hermes に無い組み込みは
-  ESLint が弾く（理由と一覧は `eslint.config.mjs`）
+  Oxlint が弾く（理由と一覧は `packages/lint-config/index.js`）

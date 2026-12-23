@@ -24,7 +24,7 @@
 // - `src/**/use-*.ts`: フック・ストアのファイル。features で React・zustand・use-intl に
 //   触れてよいのはこの層だけで、テストは jsdom + testing-library で描画を介すので
 //   ミュータントごとの再実行が重く、描画やモックに対するテストは殺しても品質の証拠に
-//   なりにくい。それ以外のファイルが純粋であることはルートの `eslint.config.mjs` が
+//   なりにくい。それ以外のファイルが純粋であることは `packages/lint-config/index.js` が
 //   同じ glob（`packages/features/src/**/use-*.ts`）を境界にして保証しているので、
 //   対象の定義を新しく作らずその境界に合わせる。境界の glob を変えるときはここも揃える
 // - `src/glossary/terms/**`・`src/account/reserved-usernames.ts`: 中身がデータの定義

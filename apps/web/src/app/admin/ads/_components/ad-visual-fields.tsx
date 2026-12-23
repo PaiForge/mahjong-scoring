@@ -68,7 +68,7 @@ export function AdVisualFields({
             {imageUrl !== "" && (
               // 管理画面のプレビュー。next/image を通すと remotePatterns に
               // 合わない URL（検証前の値）で落ちるため素の img で出す
-              // eslint-disable-next-line @next/next/no-img-element
+              // oxlint-disable-next-line nextjs/no-img-element
               <img
                 src={imageUrl}
                 alt=""

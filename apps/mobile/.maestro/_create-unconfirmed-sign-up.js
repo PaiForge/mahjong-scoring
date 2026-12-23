@@ -1,4 +1,3 @@
-/* global http, output -- Maestro の runScript が渡す */
 // 部品: 手元の web のアプリ向け API で、確認の済んでいない登録を 1 件作る。
 // output.unconfirmedEmail に毎回違うアドレスを入れる（パスワードは devpass1）
 const email = `verify-code-${Date.now()}@example.local`;

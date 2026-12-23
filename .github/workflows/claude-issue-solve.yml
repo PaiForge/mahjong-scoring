@@ -221,7 +221,7 @@ jobs:
           # merge nobody reads line by line, and from there it runs with
           # GITHUB_TOKEN on every later invocation. Same list as the nightly
           # workflow's guard, deliberately.
-          if printf '%s\n' "$changed" | grep -E '^(\.github/|\.claude/|\.husky/|\.npmrc$|\.gitmodules$|docs/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$|packages/eslint-config/)|(^|/)(package\.json|vercel\.json|eslint\.config\.[cm]?[jt]s|\.prettierrc[^/]*|\.prettierignore)$'; then
+          if printf '%s\n' "$changed" | grep -E '^(\.github/|\.claude/|\.husky/|\.npmrc$|\.gitmodules$|docs/|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.gitignore$|\.gitattributes$|packages/lint-config/)|(^|/)(package\.json|vercel\.json|oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.jsonc?|\.prettierrc[^/]*|\.prettierignore)$'; then
             echo "::error::protected path touched; not opening a PR"
             exit 1
           fi

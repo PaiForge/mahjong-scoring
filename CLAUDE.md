@@ -4,7 +4,7 @@
 
 ここには、どの作業にも効くことだけを置く。場所ごとの規約はそのディレクトリの `CLAUDE.md`
 （`apps/web`・`apps/web/src/app`・`apps/mobile`・`packages/core`・`packages/features`・
-`packages/messages`・`packages/eslint-config`・`scripts/claude-cloud`）にあり、そこのファイルを読むと
+`packages/messages`・`packages/lint-config`・`scripts/claude-cloud`）にあり、そこのファイルを読むと
 読み込まれる。機能ごとの方針はその機能の入口の TSDoc にある。
 
 `.ignore` が `pnpm-lock.yaml` と `apps/web/drizzle/meta/` を Grep の対象から外している。見たいときは
@@ -34,7 +34,7 @@
 
 ルートの `SPEC*.md` は機能を作るための作業メモで、`.gitignore` 済みのため作者のマシンにしか無い。
 
-- コード・コメント・TSDoc から参照しない（他の読者には壊れたリンク。コメントは ESLint が弾く）。
+- コード・コメント・TSDoc から参照しない（他の読者には壊れたリンク。コメントは Oxlint が弾く）。
   説明はコメント自身が全文を持つ
 - 機能を完成させるブランチで削除する。コードから再導出できない内容（採らなかった選択肢とその理由、
   外部プラットフォームの挙動）は該当コードの TSDoc へ、未実装のフェーズは issue へ移し、手順書・

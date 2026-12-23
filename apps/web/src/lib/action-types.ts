@@ -19,6 +19,6 @@
  */
 export type ActionResult<
   E extends string,
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- 交差の単位元として使う（成功時に追加フィールドを持たないアクションの既定）
+  // oxlint-disable-next-line typescript/no-empty-object-type -- 交差の単位元として使う（成功時に追加フィールドを持たないアクションの既定）
   T extends Record<string, unknown> = {},
 > = ({ success: true } & T) | { error: E };

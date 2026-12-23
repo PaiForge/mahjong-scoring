@@ -60,7 +60,7 @@ export function useAutoScale(
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [...deps, maxScale, referenceWidth]);
 
   return { wrapperRef, contentRef, scale, referenceScale };

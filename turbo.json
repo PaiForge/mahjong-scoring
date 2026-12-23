@@ -48,7 +48,16 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {},
+    // 設定はルートと packages/lint-config にあり、どちらも各パッケージの外なので、
+    // キャッシュキーに入るよう明示する（無いと、設定を変えても前の結果が再生される）
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/oxlint.config.mts",
+        "$TURBO_ROOT$/packages/lint-config/*.js",
+        "$TURBO_ROOT$/packages/lint-config/package.json"
+      ]
+    },
     "typecheck": {},
     "test": {
       "env": [
