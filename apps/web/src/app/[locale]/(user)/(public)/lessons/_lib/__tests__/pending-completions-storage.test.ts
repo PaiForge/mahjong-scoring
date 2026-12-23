@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PENDING_LESSON_COMPLETION_TTL_MS } from "@mahjong-scoring/features/lessons/pending-completions";

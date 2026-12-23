@@ -3,10 +3,33 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   test: {
-    // scripts/ も含めるのは、コミット済みの生成物（Supabase の認証メール
-    // テンプレート）が定義とズレていないかを生成側の隣で検査するため。
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
-    environment: "jsdom",
+    // 環境は拡張子で分ける。jsdom の起動は 1 ファイルごとに掛かり、全部を jsdom にすると
+    // テスト全体の時間の 6 割を占める。`.test.ts` のほとんどはサーバー側か純粋な
+    // ロジックで、DOM を使わない。
+    //
+    // 描画しなくてもブラウザで動くコード（フック・設定ストア・Web Storage）を見る
+    // `.test.ts` は、先頭に `// @vitest-environment jsdom` を書く。node には localStorage が
+    // 無く、`safeLocalStorage` は失敗を黙って捨てるので、書き忘れてもテストが通ることがある。
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          // scripts/ も含めるのは、コミット済みの生成物（Supabase の認証メール
+          // テンプレート）が定義とズレていないかを生成側の隣で検査するため。
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["src/**/*.test.tsx"],
+        },
+      },
+    ],
     setupFiles: ["src/test/setup.ts"],
     globals: true,
     server: {
