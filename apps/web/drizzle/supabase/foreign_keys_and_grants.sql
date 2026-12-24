@@ -585,3 +585,25 @@ END;
 $$;
 
 REVOKE ALL ON TABLE public.yaku_answer_records FROM anon, authenticated;
+
+-- =============================================================================
+-- user_activity_days
+-- =============================================================================
+-- 利用した日の記録（1 行 = 1 人が何かの機能を使った 1 日）。サーバーだけが読み書きする
+-- （rls_policies.sql 参照）。退会はソフトデリートで CASCADE しないので、退会の工程
+-- （delete-account.ts）が明示的に消す。auth.users を物理削除したときだけ CASCADE で消える。
+
+-- FK constraint: user_activity_days.user_id → auth.users(id) ON DELETE CASCADE
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'user_activity_days_user_id_fkey'
+  ) THEN
+    ALTER TABLE public.user_activity_days
+      ADD CONSTRAINT user_activity_days_user_id_fkey
+      FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON TABLE public.user_activity_days FROM anon, authenticated;

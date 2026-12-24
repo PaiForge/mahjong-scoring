@@ -16,6 +16,7 @@ import {
 import { jstDayKey } from "@mahjong-scoring/features/jst";
 import type { QuotaMenu } from "@mahjong-scoring/features/quota/limits";
 
+import { recordActivityDay } from "../activity-days/record";
 import { consumeUserQuota } from "./consume-user-quota";
 import {
   failOpenUsage,
@@ -101,6 +102,8 @@ async function readPlanBadge(
  * 出題開始（ログイン済み）
  *
  * Pro（`unlimited_practice`）か販売していない間は消費せず無制限で通す。
+ * 始めてよいと答えたら、その日の利用として記録する（`recordActivityDay`。回数を
+ * 消費しない人の練習は、ここ以外に本人の行を残さない）。
  *
  * @design DB の失敗は許可して通す
  *
@@ -117,9 +120,11 @@ export async function beginUserQuota(
   proOnSale: boolean,
 ): Promise<BeginPracticeQuestionResult> {
   const audience = await readUserAudience(userId, now);
-  return quotaAnswer(proOnSale, audience, menu, (limit) =>
+  const answer = await quotaAnswer(proOnSale, audience, menu, (limit) =>
     consumeOrFailOpen(userId, menu, now, limit),
   );
+  if (answer.allowed) recordActivityDay(userId, now);
+  return answer;
 }
 
 /**

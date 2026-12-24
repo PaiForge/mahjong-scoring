@@ -12,6 +12,13 @@
     "newUsersPeriodTotal": "期間内の新規ユーザー数",
     "newUsers": "新規ユーザー",
     "dailyTrends": "新規ユーザーの日次推移",
+    "activeUsersPeriodTotal": "期間内のアクティブユーザー数",
+    "activeUsersDailyAverage": "1 日あたりの平均",
+    "activeUsers": "アクティブユーザー",
+    "activeUsersDailyTrends": "アクティブユーザーの日次推移",
+    "activeUsersDescription": "ログインして、練習（和了形・聴牌形の点数計算、役を選んで答える練習）・チャレンジ・昇級試験・レッスンの完了・本日の問題のどれかを使った人数です。1 人は 1 日に 1 回だけ数えます。ページを開いただけの利用と、未ログインの利用は含みません。",
+    "activeUsersRecordsSince": "記録の開始日は {date} です。それより前の日は、グラフと平均に含めていません。",
+    "activeUsersNoRecords": "まだ記録がありません。",
     "noData": "データがありません"
   },
   "lessonStats": {

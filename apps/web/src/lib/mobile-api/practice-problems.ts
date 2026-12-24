@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordActivityDay } from "../activity-days/record";
 import {
   archivePracticeProblem,
   isPracticeProblemArchiveDisabled,
@@ -27,7 +28,8 @@ import {
  *    枠のキーは web の入口と同じ `archivePracticeProblem`）
  * 3. 本文を実際の長さで上限まで読み、検証を通らなければ 400 `invalidRequest`
  * 4. 保存できたら（新規でも既存でも）本文なしの 204。DB の失敗は 500 `serverError`
- *    （記録は `archivePracticeProblem` が済ませるので、ここではログを出さない）
+ *    （記録は `archivePracticeProblem` が済ませるので、ここではログを出さない）。
+ *    保存できたら、その日の利用として記録する（`recordActivityDay`）
  *
  * ユーザー名を決める前（プロフィール未作成）でも保存する。盤面は利用者に
  * 紐づけないので、ユーザー名の有無で扱いを変える理由が無い。
@@ -53,6 +55,7 @@ export async function handleArchivePracticeProblem(
       ? mobileInvalidRequest()
       : mobileServerErrorLogged();
   }
+  recordActivityDay(auth.user.id);
   return mobileNoContent();
 }
 

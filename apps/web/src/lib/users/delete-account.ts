@@ -23,6 +23,7 @@ import {
   stripeCustomers,
   termsAcceptances,
   yakuAnswerRecords,
+  userActivityDays,
   userExp,
   userRanks,
   userBlocks,
@@ -310,6 +311,9 @@ async function deleteAccountData(userId: string): Promise<void> {
     await tx
       .delete(yakuAnswerRecords)
       .where(eq(yakuAnswerRecords.userId, userId));
+    await tx
+      .delete(userActivityDays)
+      .where(eq(userActivityDays.userId, userId));
     await tx
       .delete(termsAcceptances)
       .where(eq(termsAcceptances.userId, userId));

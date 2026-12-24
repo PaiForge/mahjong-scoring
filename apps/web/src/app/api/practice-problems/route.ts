@@ -1,3 +1,4 @@
+import { recordActivityDay } from "@/lib/activity-days/record";
 import { authorizeApiRequest } from "@/lib/api-auth";
 import { jsonPrivate } from "@/lib/api-response";
 import {
@@ -27,7 +28,8 @@ import { readJsonBody } from "@/lib/request-body";
  *    枠を増やせる。アプリの入口と同じキーで数える
  * 4. 本文を実際の長さで上限まで読む（超過・JSON でなければ 400）
  * 5. 検証を通らなければ 400、DB の失敗は 500、保存できたら（新規でも既存でも）
- *    本文なしの 204
+ *    本文なしの 204。保存できたら、その日の利用として記録する（`recordActivityDay`。
+ *    盤面は利用者に紐づけないので、誰が練習したかはここでしか残らない）
  */
 export async function POST(request: Request): Promise<Response> {
   if (isPracticeProblemArchiveDisabled()) return noContent();
@@ -50,6 +52,7 @@ export async function POST(request: Request): Promise<Response> {
       ? jsonPrivate({ error: "invalidRequest" }, { status: 400 })
       : jsonPrivate({ error: "serverError" }, { status: 500 });
   }
+  recordActivityDay(auth.user.id);
   return noContent();
 }
 
