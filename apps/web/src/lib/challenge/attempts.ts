@@ -6,6 +6,7 @@ import { getUserRankSlugs } from "../db/rank-queries";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { gradeExamRun } from "../db/rank-evaluation";
 import { saveChallengeResult } from "../db/save-challenge-result";
+import { recordActivityDay } from "../activity-days/record";
 import { logExternalError } from "../log-error";
 import { lockAccountForWrite } from "../users/account-write-lock";
 import type {
@@ -67,6 +68,7 @@ export interface BeginAttemptOptions {
 
 /**
  * 認証済み本人の挑戦を開始する。出題と条件をDBに固定する。
+ * 新しく始めたら、その日の利用として記録する（`recordActivityDay`）。
  *
  * 省略できる項目（冪等にする挑戦 ID・時計）は {@link BeginAttemptOptions}。
  */
@@ -109,7 +111,10 @@ export async function beginAttempt(
     return inserted;
   });
   if (row === "deleting") return undefined;
-  if (row) return attemptEntry(row.id, state);
+  if (row) {
+    recordActivityDay(userId, new Date(clock()));
+    return attemptEntry(row.id, state);
+  }
   // 同じ ID の並行した開始に先を越された。勝った側の挑戦を返す
   const raced = id === undefined ? undefined : await readOwnAttempt(userId, id);
   return raced ? resumableEntry(raced, request) : undefined;

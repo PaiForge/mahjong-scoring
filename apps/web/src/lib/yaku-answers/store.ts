@@ -11,6 +11,7 @@ import {
 import { isAnswerYakuId } from "@mahjong-scoring/core";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
+import { recordActivityDay } from "../activity-days/record";
 import { lockAccountForWrite } from "../users/account-write-lock";
 import { lockByKey } from "../db/advisory-lock";
 import { db, yakuAnswerRecords } from "../db";
@@ -44,6 +45,7 @@ export type RecordYakuAnswerResult =
  *
  * 1. 本文を検証する（features の `parseYakuAnswerRecord`。web とアプリの送信側と同じ形）
  * 2. 1 行足し、同じトランザクションで新しい `YAKU_ANSWER_RECORD_LIMIT` 件より古い行を消す
+ * 3. その日の利用として記録する（`recordActivityDay`）
  *
  * 判定は端末が行ったものをそのまま受ける（盤面を受け取らないので、サーバーで
  * 採点し直せない。見るのは本人だけ）。同じ解答の再送は別の行になるため、送信側は再送しない。
@@ -85,6 +87,7 @@ export async function recordYakuAnswer(
           ),
         );
     });
+    recordActivityDay(userId);
     return { ok: true };
   } catch (error) {
     logExternalError("recordYakuAnswer", "役の解答の記録に失敗", error);

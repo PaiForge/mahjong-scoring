@@ -5,6 +5,7 @@ import {
   type CurriculumChapterSlug,
 } from "@mahjong-scoring/features/curriculum/registry";
 
+import { recordActivityDay } from "../activity-days/record";
 import { lessonCompletions } from "../db/schema";
 import { writeAsAccount } from "../users/account-write-lock";
 
@@ -34,6 +35,7 @@ export function partitionLessonSlugs(slugs: readonly string[]): {
  * 退会を受け付けた後には書かない（入口の確認を通った後に退会が受け付け
  * られても、`writeAsAccount` が直列にする）。そのとき false を返す。
  * 画面のキャッシュを捨てるのは呼び出し側（web の Server Action）の役目。
+ * 書いたら、その日の利用として記録する（`recordActivityDay`）。
  */
 export async function recordLessonCompletions(
   userId: string,
@@ -46,5 +48,6 @@ export async function recordLessonCompletions(
       .values(slugs.map((lessonSlug) => ({ userId, lessonSlug })))
       .onConflictDoNothing(),
   );
+  if (written) recordActivityDay(userId);
   return written;
 }
