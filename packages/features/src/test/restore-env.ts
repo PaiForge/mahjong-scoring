@@ -1,5 +1,9 @@
 import { afterAll } from "vitest";
 
+// このパッケージは web とモバイルの両方で動くので、本番コードから Node の API が見えない
+// よう `@types/node` を入れていない。テストは Node で走るので、ここだけで宣言する。
+declare const process: { env: Record<string, string | undefined> };
+
 /**
  * テストファイルが書き換えた環境変数を、ファイルの終わりに元へ戻す
  * 環境変数の後始末
