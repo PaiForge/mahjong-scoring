@@ -45,7 +45,13 @@
       "result": "{correct} of {total} correct",
       "retry": "Unable to load. Try again",
       "plan": "View Pro plan",
-      "login": "Sign in"
+      "login": "Sign in",
+      "rows": {
+        "start": "Practice ({count}): {name}",
+        "remaining": "Free winning hand questions left today: {count}",
+        "failed": "Unable to load questions",
+        "retry": "Try again"
+      }
     },
     "title": "Yaku List",
     "description": "A quick reference of each yaku's han (closed, and reduced when open) with example hands.",

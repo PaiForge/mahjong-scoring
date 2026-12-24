@@ -13,6 +13,7 @@ import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
 import { useIsCompactViewport } from "@/app/_hooks/use-is-compact-viewport";
 import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { PracticeEntryRows } from "./practice-entry-rows";
 import { ResultListLayout } from "./result-list-layout";
 import { ResultTableLayout } from "./result-table-layout";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";
@@ -116,7 +117,9 @@ export function ResultDisplay({
         rows={rows}
         answer={answer}
         fuDetails={question.fuDetails}
-        fuPractice={<FuPracticeEntries question={question} />}
+        fuPractice={
+          <FuPracticeEntries question={question} Rows={PracticeEntryRows} />
+        }
         hanDisplay={hanDisplay}
         scoreTableFocus={scoreTableFocus}
         onOpenYakuList={openYakuList}

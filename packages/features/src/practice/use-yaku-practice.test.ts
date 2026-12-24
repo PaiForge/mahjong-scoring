@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { renderHook, act, waitFor } from "@testing-library/react";
-import { it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import {
   agariInput,
   suuankouTankiAgariPayload,
 } from "../problem-facets/test-fixtures";
-import { useYakuPractice } from "./use-yaku-practice";
+import { resolvePracticeEntryList, useYakuPractice } from "./use-yaku-practice";
 
 afterEach(() => vi.unstubAllGlobals());
 const mode = {
@@ -161,6 +161,31 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
   expect(source.ask).toHaveBeenCalledTimes(2);
 });
 
+it("盤面で使った分が、元の入口の残りにも反映される", async () => {
+  const { source, result } = setup(5);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  const start = await act(async () => result.current.launch());
+  if (!start) throw new Error("開始失敗");
+  await waitFor(() => expect(result.current.quota?.remaining).toBe(4));
+  const { result: play } = renderHook(() =>
+    useYakuPractice(
+      start.topic,
+      undefined,
+      "",
+      () => DEFAULT_RULE_SETTINGS,
+      source,
+      async () => {},
+      start.mode,
+      start,
+    ),
+  );
+  act(() => play.current.board.revealAnswer());
+  await act(async () => {
+    await play.current.next();
+  });
+  expect(result.current.quota?.remaining).toBe(3);
+});
+
 it("回答と開示を順番に残し、追加練習では正誤と進捗をリセットする", async () => {
   const { result } = setup(6);
   await waitFor(() => expect(result.current.count).toBe(3));
@@ -222,3 +247,86 @@ it.each(["next", "launch"] as const)(
     expect([...record.correct, ...record.missed]).not.toContain("Suuankou");
   },
 );
+
+describe("resolvePracticeEntryList", () => {
+  type Entry = Parameters<typeof resolvePracticeEntryList>[0][number];
+  function entry(
+    fu: number,
+    session: Partial<Omit<Entry["session"], "quota">> & {
+      readonly remaining?: number | "unlimited";
+    },
+  ): Entry {
+    const { remaining, ...rest } = session;
+    const count = rest.count ?? 0;
+    const failed = rest.failed ?? false;
+    return {
+      topic: { kind: "fu", fu },
+      begin: vi.fn(async () => {}),
+      visible: failed || remaining === 0 || count > 0,
+      session: {
+        ready: true,
+        busy: false,
+        retry: vi.fn(),
+        ...rest,
+        count,
+        failed,
+        quota:
+          remaining === undefined ? undefined : { remaining, signedIn: true },
+      } as Entry["session"],
+    };
+  }
+  it("残りは題材ごとに照会した値の少ないほうを 1 つだけ出す", () => {
+    const list = resolvePracticeEntryList([
+      entry(30, { count: 3, remaining: 4 }),
+      entry(40, { count: 3, remaining: 7 }),
+    ]);
+    expect(list?.rows.map(({ count }) => count)).toEqual([3, 3]);
+    expect(list?.remaining).toBe(4);
+    expect(list?.notice).toBeUndefined();
+  });
+  it("回数制限の無い人には残りを出さない", () => {
+    const list = resolvePracticeEntryList([
+      entry(30, { count: 3, remaining: "unlimited" }),
+    ]);
+    expect(list?.rows).toHaveLength(1);
+    expect(list?.remaining).toBeUndefined();
+  });
+  it("候補がそろうまでと、出せる候補が無いときは何も出さない", () => {
+    expect(
+      resolvePracticeEntryList([
+        entry(30, { count: 3, remaining: 7 }),
+        entry(40, { ready: false }),
+      ]),
+    ).toBeUndefined();
+    expect(
+      resolvePracticeEntryList([entry(30, { remaining: 7 })]),
+    ).toBeUndefined();
+  });
+  it("片方で使い切りが分かれば、古い残りを持つ行も出さない", () => {
+    const list = resolvePracticeEntryList([
+      entry(30, { remaining: 0 }),
+      entry(40, { count: 3, remaining: 7 }),
+    ]);
+    expect(list?.rows).toEqual([]);
+    expect(list?.remaining).toBeUndefined();
+    expect(list?.notice).toEqual({ kind: "exhausted", signedIn: true });
+  });
+  it("片方だけ取得に失敗したら、取れた行を残し、失敗した題材だけを取り直す", () => {
+    const ok = entry(30, { count: 3, remaining: 7 });
+    const failed = entry(40, { failed: true });
+    const list = resolvePracticeEntryList([ok, failed]);
+    expect(list?.rows.map(({ topic }) => topic)).toEqual([ok.topic]);
+    if (list?.notice?.kind !== "failed") throw new Error("失敗の断りが無い");
+    list.notice.retry();
+    expect(failed.session.retry).toHaveBeenCalledTimes(1);
+    expect(ok.session.retry).not.toHaveBeenCalled();
+  });
+  it("どれかの行が許可を待つ間は全体を待ちにする", () => {
+    expect(
+      resolvePracticeEntryList([
+        entry(30, { count: 3, remaining: 7, busy: true }),
+        entry(40, { count: 3, remaining: 7 }),
+      ])?.busy,
+    ).toBe(true);
+  });
+});
