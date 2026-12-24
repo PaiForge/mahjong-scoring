@@ -2325,3 +2325,54 @@ export const yakuAnswerRecords = pgTable(
 ).enableRLS();
 
 export type YakuAnswerRecordRow = typeof yakuAnswerRecords.$inferSelect;
+
+/**
+ * 利用した日の記録 — 1 行 = 1 人が何かの機能を使った 1 日（JST）
+ * 利用日記録
+ *
+ * @description
+ * ログイン済みの利用者が、練習・チャレンジ・レッスン・本日の問題のどれかを使った日を
+ * 1 人 1 日 1 行で持つ。管理画面のアクティブユーザー（日ごとの人数・期間内の人数）だけが
+ * 読む。書くのは `lib/activity-days/record.ts` だけで、どの操作を「使った」と数えるかの
+ * 一覧もそこにある。
+ *
+ * @design 既存の表から数えず、専用の表に書く
+ * 利用の大半を占める和了形・聴牌形の点数計算は、利用者ごとの行をどこにも残さない:
+ * 保存問題（`practice_problems`）は保存者の ID を持たず、回数の表
+ * （`practice_quota_usage`）は回数無制限の人では増えない。チャレンジの成績・レッスンの
+ * 完了・本日の問題の解答だけを数えると、練習だけを使う人が全員「使っていない」になる。
+ *
+ * @design 持つのは「誰が・どの日に」だけ。何を何回使ったかは持たない
+ * 人数を数えるのに要るのはこの 2 つだけ。機能ごとの内訳や回数を持つと、1 問ごとの
+ * 書き込みが要り（今は 1 人 1 日 1 回）、利用者に「何を保存しているか」を説明する
+ * 範囲も広がる。
+ *
+ * @design 記録を始める前の日は埋めない（行が無い = 未記録）
+ * チャレンジの成績などから過去の日を埋めると、練習だけの人を数えない日と数える日が
+ * 同じグラフに並び、記録の開始が利用の増加に見える。読む側は最初の行の日より前を
+ * 「0 人」ではなく「不明」として扱う。
+ *
+ * @design `day` は JST の日付
+ * 回数制限・本日の問題と同じ境界（`@mahjong-scoring/features/jst`）。
+ *
+ * @design `user_id` → auth.users の FK は Supabase SQL で定義（CASCADE）
+ * 退会の工程（`lib/users/delete-account.ts`）は auth.users をソフトデリートするので
+ * CASCADE は発火しない。行は退会の工程が明示的に消す — 退会した人は過去の日の人数からも
+ * 抜ける。
+ */
+export const userActivityDays = pgTable(
+  "user_activity_days",
+  {
+    /** auth.users(id) への外部キー（Supabase SQL で定義） */
+    userId: uuid("user_id").notNull(),
+    /** JST の日付 */
+    day: date("day").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day] }),
+    // 期間（日付の範囲）での読み出しに使う。主キーは user_id が先頭で効かない
+    index("idx_user_activity_days_day").on(table.day),
+  ],
+).enableRLS();
+
+export type UserActivityDay = typeof userActivityDays.$inferSelect;

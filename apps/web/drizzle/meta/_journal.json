@@ -400,6 +400,13 @@
       "when": 1797935112041,
       "tag": "20261222102512_create_yaku_answer_records",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798152280654,
+      "tag": "20261224224440_create_user_activity_days",
+      "breakpoints": true
     }
   ]
 }

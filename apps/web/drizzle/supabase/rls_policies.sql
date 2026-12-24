@@ -366,3 +366,12 @@ ALTER TABLE "terms_acceptances" ENABLE ROW LEVEL SECURITY;
 -- ポリシーを置かずに RLS だけ有効にし、GRANT も足さない。作成マイグレーションでも
 -- 有効化する。
 ALTER TABLE "yaku_answer_records" ENABLE ROW LEVEL SECURITY;
+
+-- =============================================================================
+-- user_activity_days
+-- =============================================================================
+-- 利用した日の記録。書くのは各機能の入口、読むのは管理画面のアクティブユーザー、
+-- 消すのは退会の工程で、どれもサーバー（直 DB 接続）だけ。クライアントには
+-- 読み書きさせない。practice_problems と同じく、ポリシーを置かずに RLS だけ有効にし、
+-- GRANT も足さない。作成マイグレーションでも有効化する。
+ALTER TABLE "user_activity_days" ENABLE ROW LEVEL SECURITY;

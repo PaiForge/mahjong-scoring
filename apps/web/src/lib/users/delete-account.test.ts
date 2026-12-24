@@ -161,6 +161,7 @@ import {
   notifications,
   purchases,
   termsAcceptances,
+  userActivityDays,
   userBlocks,
   yakuAnswerRecords,
 } from "../db/schema";
@@ -240,6 +241,7 @@ describe("requestAccountDeletion", () => {
       appUsage,
       termsAcceptances,
       yakuAnswerRecords,
+      userActivityDays,
     ])
       expect(mocks.dataDeletes).toHaveBeenCalledWith(table);
   });
