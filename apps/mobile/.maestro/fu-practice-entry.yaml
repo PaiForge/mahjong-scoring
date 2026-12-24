@@ -1,0 +1,72 @@
+# 無料の会員（grace。1 日 5 問）で和了形の点数計算の符の内訳を開き、その下の練習の入口を確かめる。入口は題材ごとの
+# 1 行（「合計40符の手を3問練習」）で、無料枠の残りは行の下に 1 回だけ出る。行を押すと
+# その題材の盤面が開き、閉じると元の答え合わせに同じ入口が残っている。
+# 候補は手元の web（:3200）が手元の DB の問題から返すので、web を立てておく。
+# ゲストは 1 日 1 問で、盤面を開いた時点で使い切るため会員で流す。流すたびに枠を 2 問ほど
+# 使うので、使い切った日は別の無料の会員に替える
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: grace@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+# 符の内訳を持つ問題（満貫未満）が出るまで次へ送る
+- repeat:
+    times: 10
+    while:
+      notVisible:
+        id: "result-correct-fu"
+    commands:
+      - tapOn:
+          text: "次の問題へ"
+          optional: true
+      - scrollUntilVisible:
+          element: "わからない"
+          direction: DOWN
+      - tapOn: "わからない"
+      - waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*あなたの回答.*"
+    direction: UP
+- tapOn:
+    id: "result-correct-fu"
+- extendedWaitUntil:
+    visible:
+      id: "practice-entry-fu-.*"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "和了形の無料枠 今日あと.*"
+    direction: DOWN
+- takeScreenshot: fu-practice-entry-rows
+- tapOn:
+    id: "practice-entry-fu-.*"
+- extendedWaitUntil:
+    visible: "合計.*符で点数計算 · 1/.*"
+    timeout: 15000
+- takeScreenshot: fu-practice-entry-board
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible:
+      id: "practice-entry-fu-.*"
+    timeout: 15000
+- takeScreenshot: fu-practice-entry-back
