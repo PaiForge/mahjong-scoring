@@ -6,6 +6,7 @@ import {
   agariInput,
   kiriageOnlyWithRenfonpaiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
+import { PracticeEntryRows } from "./practice-entry-rows";
 import { YakuPracticeHost, YakuPracticeSheet } from "./yaku-practice-sheet";
 import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import {
@@ -62,12 +63,14 @@ function stubCandidates() {
   );
   return queries;
 }
-function renderEntries(question: Parameters<typeof FuPracticeEntries>[0]) {
+function renderEntries(
+  question: Pick<Parameters<typeof FuPracticeEntries>[0], "question">,
+) {
   return render(
     <YakuPracticeHost>
       <p>元の解説</p>
       <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet, mode }}>
-        <FuPracticeEntries {...question} />
+        <FuPracticeEntries {...question} Rows={PracticeEntryRows} />
       </YakuPracticeContext.Provider>
     </YakuPracticeHost>,
   );
@@ -82,8 +85,9 @@ it("満貫未満で符の付く待ちの和了は、合計符と待ちの形の�
   vi.stubGlobal("scrollTo", vi.fn());
   const queries = stubCandidates();
   renderEntries({ question: original });
-  const starts = await screen.findAllByRole("button", { name: "start" });
+  const starts = await screen.findAllByRole("button", { name: "rows.start" });
   expect(starts).toHaveLength(2);
+  expect(screen.getAllByText("rows.remaining")).toHaveLength(1);
   expect(queries).toEqual(
     expect.arrayContaining([{ fu: 50 }, { machi: "Kanchan" }]),
   );
@@ -105,11 +109,47 @@ it("満貫以上の和了と符の付かない待ちでは入口を出さず、�
     },
   });
   await waitFor(() => expect(screen.getByText("元の解説")).toBeDefined());
-  expect(screen.queryByRole("button", { name: "start" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "rows.start" })).toBeNull();
   expect(queries).toEqual([]);
 });
 
+it("無料枠を使い切ったら行を出さず、断りとプランへのリンクを 1 回だけ出す", async () => {
+  vi.mocked(source.peek).mockResolvedValue({
+    ...quota,
+    allowed: false,
+    remaining: 0,
+  });
+  const queries = stubCandidates();
+  renderEntries({ question: original });
+  expect(await screen.findAllByText("exhausted")).toHaveLength(1);
+  expect(screen.getAllByRole("link", { name: "plan" })).toHaveLength(1);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(queries).toEqual([]);
+});
+
+it("どちらの候補も取得できなければ断りを 1 回だけ出し、再試行で両方の行が出る", async () => {
+  vi.mocked(source.peek).mockResolvedValue(quota);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new Error("offline");
+    }),
+  );
+  renderEntries({ question: original });
+  expect(await screen.findAllByText("rows.failed")).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "rows.start" })).toBeNull();
+  const queries = stubCandidates();
+  fireEvent.click(screen.getByRole("button", { name: "rows.retry" }));
+  expect(
+    await screen.findAllByRole("button", { name: "rows.start" }),
+  ).toHaveLength(2);
+  expect(screen.queryByText("rows.failed")).toBeNull();
+  expect(queries).toHaveLength(2);
+});
+
 it("練習の受け皿が無い答え合わせ（結果ページなど）では何も出さない", () => {
-  const { container } = render(<FuPracticeEntries question={original} />);
+  const { container } = render(
+    <FuPracticeEntries question={original} Rows={PracticeEntryRows} />,
+  );
   expect(container.textContent).toBe("");
 });

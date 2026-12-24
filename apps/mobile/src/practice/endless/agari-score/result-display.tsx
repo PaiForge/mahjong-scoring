@@ -22,6 +22,7 @@ import {
   ResultUnansweredValue,
 } from "./result-table-frame";
 import { ScoreTableExcerpt } from "../../../score-table/score-table-excerpt";
+import { PracticeEntryRows } from "./practice-entry-rows";
 import { ScoreTableModal } from "./score-table-modal";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreTableModal } from "@mahjong-scoring/features/score-table/use-score-table-modal";
@@ -117,7 +118,9 @@ export function ResultDisplay({
     hanDisplay,
     onOpenYakuList: openYakuCheatsheet,
     fuDetails: question.fuDetails,
-    fuPractice: <FuPracticeEntries question={question} />,
+    fuPractice: (
+      <FuPracticeEntries question={question} Rows={PracticeEntryRows} />
+    ),
   });
 
   // 開いている行の中身（翻数・符の内訳と点数表）。行ごとに別々に開閉する

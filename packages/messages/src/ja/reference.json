@@ -45,7 +45,13 @@
       "result": "{total}問中{correct}問正解",
       "retry": "取得できませんでした。再試行",
       "plan": "Proプランを見る",
-      "login": "ログインする"
+      "login": "ログインする",
+      "rows": {
+        "start": "{name}の手を{count}問練習",
+        "remaining": "和了形の無料枠 今日あと{count}問",
+        "failed": "問題を取得できませんでした",
+        "retry": "再試行"
+      }
     },
     "title": "役一覧",
     "description": "各役の翻数（門前・食い下がり）と手牌の例をまとめた早見表です",

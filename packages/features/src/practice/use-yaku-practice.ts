@@ -23,7 +23,6 @@ import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
 import {
   fuBreakdownPracticeTopics,
-  practiceTopicKey,
   loadPracticeQuestions,
   promptedYakuIds,
   questionIdentity,
@@ -298,7 +297,7 @@ export function useYakuPracticeEntry(
  * シートが出すものを決める（入口・代わりのもの・待ちの表示）
  * 入口の出し分け
  *
- * `fallback` を渡さない置き場所（役一覧・符の内訳）は、出せるときだけ入口を出す。
+ * `fallback` を渡さない置き場所（役一覧）は、出せるときだけ入口を出す。
  * 渡した置き場所は、候補の有無が分かるまで `pending`、分かったら候補があって取得にも
  * 成功したときだけ入口、それ以外は `fallback`（再試行のボタンは出さない。代わりの
  * ボタンが常に使えるため）。無料枠を使い切ったときは入口の側がその案内を出す。
@@ -316,29 +315,164 @@ export function practiceEntryContent(
   return visible && !session.failed ? entry() : fallback;
 }
 
+/** 入口を用意するのに要る、アプリごとの口（{@link useYakuPracticeEntry} の引数と同じもの） */
+export interface PracticeEntryPorts {
+  /** 練習の盤面を開く。受け皿の無い画面では `null` */
+  readonly launch: ((start: YakuPracticeStart) => void) | null;
+  readonly site: string;
+  readonly getRules: () => RuleSettings;
+  readonly source: PracticeQuotaSource;
+  readonly refresh: () => Promise<void>;
+  readonly onYakuAnswered?: (record: YakuAnswerRecord) => void;
+}
+
+/** 練習を始める 1 行 */
+export interface PracticeEntryRow {
+  readonly topic: PracticeTopic;
+  /** 続けて解ける問題数（無料枠の残りが少なければ減る） */
+  readonly count: number;
+  readonly begin: () => Promise<void>;
+}
+
+/** 並べた入口に出すもの一式 */
+export interface PracticeEntryList {
+  readonly rows: readonly PracticeEntryRow[];
+  /** どれかの行が 1 問目の許可を待っている。待つ間はほかの行も押せなくする */
+  readonly busy: boolean;
+  /** 無料枠の残り。回数制限の無い人と、行が 1 つも無いときは undefined */
+  readonly remaining?: number;
+  /** 行の下に 1 回だけ出す断り */
+  readonly notice?:
+    | { readonly kind: "exhausted"; readonly signedIn: boolean }
+    | { readonly kind: "failed"; readonly retry: () => void };
+}
+
+type TopicEntry = ReturnType<typeof useYakuPracticeEntry> & {
+  readonly topic: PracticeTopic;
+};
+
+/**
+ * 題材ごとに用意した入口を、行と 1 つの断りにまとめる
+ * 入口の一覧
+ *
+ * 無料枠はどの題材で始めても同じ枠から引くので、残り・使い切り・取得の失敗を題材の
+ * 数だけ繰り返さない。残りは題材ごとに照会した時刻が違い、先に使った分が片方にしか
+ * 反映されていないことがあるため、少ないほうを採る。
+ *
+ * 全部の題材の候補がそろうまでは何も出さない。先に届いた行から出すと、後の行が
+ * 割り込んで、押そうとした行がずれる。
+ *
+ * @returns 出すものが無ければ undefined
+ */
+export function resolvePracticeEntryList(
+  entries: readonly TopicEntry[],
+): PracticeEntryList | undefined {
+  if (!entries.some(({ visible }) => visible)) return undefined;
+  if (!entries.every(({ session }) => session.ready)) return undefined;
+  const busy = entries.some(({ session }) => session.busy);
+  const spent = entries.find(({ session }) => session.quota?.remaining === 0);
+  if (spent) {
+    return {
+      rows: [],
+      busy,
+      notice: {
+        kind: "exhausted",
+        signedIn: spent.session.quota?.signedIn ?? false,
+      },
+    };
+  }
+  const startable = entries.filter(({ session }) => session.count > 0);
+  const failed = entries.filter(({ session }) => session.failed);
+  const remainings = entries.flatMap(({ session }) =>
+    typeof session.quota?.remaining === "number"
+      ? [session.quota.remaining]
+      : [],
+  );
+  return {
+    rows: startable.map(({ topic, session, begin }) => ({
+      topic,
+      count: session.count,
+      begin,
+    })),
+    busy,
+    remaining:
+      startable.length > 0 && remainings.length > 0
+        ? Math.min(...remainings)
+        : undefined,
+    notice:
+      failed.length > 0
+        ? {
+            kind: "failed",
+            retry: () => {
+              for (const { session } of failed) session.retry();
+            },
+          }
+        : undefined,
+  };
+}
+
+/**
+ * 並べた題材の入口をまとめて用意し、一覧にして渡す
+ * 入口の一覧の用意
+ *
+ * 題材の数だけフックが要るが、数は問題によって変わる。題材 1 つを 1 段の入れ子に
+ * して、どの段もフックを 1 回ずつ呼ぶ形にする。
+ */
+export function PracticeEntryCollector({
+  topics: [topic, ...rest],
+  ports,
+  collected = [],
+  children,
+}: {
+  readonly topics: readonly [PracticeTopic, ...PracticeTopic[]];
+  readonly ports: PracticeEntryPorts;
+  readonly collected?: readonly TopicEntry[];
+  readonly children: (list: PracticeEntryList | undefined) => ReactNode;
+}): ReactNode {
+  const entry = useYakuPracticeEntry(
+    topic,
+    () => {},
+    ports.launch,
+    ports.site,
+    ports.getRules,
+    ports.source,
+    ports.refresh,
+    ports.onYakuAnswered,
+  );
+  const entries = [...collected, { ...entry, topic }];
+  const [next, ...others] = rest;
+  return next === undefined
+    ? children(resolvePracticeEntryList(entries))
+    : createElement(PracticeEntryCollector, {
+        topics: [next, ...others],
+        ports,
+        collected: entries,
+        children,
+      });
+}
+
 /**
  * 符の内訳の下で、表示中の和了を除いて合計符・待ちの練習を用意する。
  * 聴牌形では選択したマスごとに和了が違うため、親の盤面からは元問が渡らない。
+ *
+ * @param Rows 入口の一覧を描くアプリごとの部品
  */
 export function FuPracticeEntries({
   question,
+  Rows,
 }: {
   readonly question: ScoreQuestion;
+  readonly Rows: ComponentType<{
+    readonly topics: readonly [PracticeTopic, ...PracticeTopic[]];
+  }>;
 }) {
   const practice = useContext(YakuPracticeContext);
   if (!practice) return null;
-  const topics = fuBreakdownPracticeTopics(question);
-  if (!topics.length) return null;
+  const [topic, ...rest] = fuBreakdownPracticeTopics(question);
+  if (topic === undefined) return null;
   return createElement(YakuPracticeContext.Provider, {
     key: questionIdentity(question),
     value: { ...practice, origin: question },
-    children: topics.map((topic) =>
-      createElement(practice.Sheet, {
-        key: practiceTopicKey(topic),
-        topic,
-        close: () => {},
-        children: (entry) => entry,
-      }),
-    ),
+    children: createElement(Rows, { topics: [topic, ...rest] }),
   });
 }

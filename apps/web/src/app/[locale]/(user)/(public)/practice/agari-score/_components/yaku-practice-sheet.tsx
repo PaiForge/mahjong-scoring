@@ -1,14 +1,6 @@
 "use client";
-import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
-import {
-  useContext,
-  useEffect,
-  useRef,
-  createContext,
-  useState,
-  type ReactNode,
-} from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   useYakuPracticeEntry,
@@ -21,16 +13,14 @@ import {
   practiceContrastYaku,
   practiceTopicLabel,
 } from "@mahjong-scoring/features/practice/yaku-practice";
-import { PLAN_PAGE_HREF } from "@mahjong-scoring/features/billing/plans";
-import { clientNavTarget } from "@/i18n/translated-publications";
-import { buildSignInHref } from "@/lib/redirect";
-import { usePageLocale } from "../../_hooks/use-page-locale";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
 import { source, refreshAgariQuota } from "../../_hooks/use-practice-quota";
 
 import { AgariQuestionPanel } from "./agari-question-panel";
+import { QuotaExhaustedLink } from "./quota-exhausted-link";
 import { YakuContrastNote } from "./yaku-contrast-note";
+import { LaunchContext } from "./yaku-practice-launch-context";
 
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
@@ -40,10 +30,6 @@ import {
 } from "../../_components/practice-footer-actions";
 import { JudgementMark } from "../../_components/judgement-mark";
 import { ScoreCounter } from "../../_components/score-counter";
-
-const LaunchContext = createContext<
-  ((start: YakuPracticeStart) => void) | null
->(null);
 
 /**
  * 元の盤面はマウントしたまま残し、解説の展開状態とスクロール位置を保つ。
@@ -133,7 +119,6 @@ function Controls({
 }) {
   const t = useTranslations("reference.yaku.practice");
   const { index, complete, quota, busy, failed, count, retry } = session;
-  const locale = usePageLocale();
   return failed ? (
     <Button fullWidth onClick={count ? next : retry}>
       {t("retry")}
@@ -141,21 +126,7 @@ function Controls({
   ) : quota?.remaining === 0 ? (
     <div className="space-y-2 text-center text-sm">
       <p>{t("exhausted")}</p>
-      <a
-        className={TEXT_LINK_CLASSES}
-        href={
-          clientNavTarget(
-            quota.signedIn
-              ? PLAN_PAGE_HREF
-              : buildSignInHref(
-                  window.location.pathname + window.location.search,
-                ),
-            locale,
-          ).href
-        }
-      >
-        {quota.signedIn ? t("plan") : t("login")}
-      </a>
+      <QuotaExhaustedLink signedIn={quota.signedIn} />
     </div>
   ) : count > 0 ? (
     <div className="space-y-2 text-center text-sm">
