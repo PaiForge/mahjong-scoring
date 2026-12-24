@@ -161,6 +161,31 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
   expect(source.ask).toHaveBeenCalledTimes(2);
 });
 
+it("盤面で使った分が、元の入口の残りにも反映される", async () => {
+  const { source, result } = setup(5);
+  await waitFor(() => expect(result.current.count).toBe(3));
+  const start = await act(async () => result.current.launch());
+  if (!start) throw new Error("開始失敗");
+  await waitFor(() => expect(result.current.quota?.remaining).toBe(4));
+  const { result: play } = renderHook(() =>
+    useYakuPractice(
+      start.topic,
+      undefined,
+      "",
+      () => DEFAULT_RULE_SETTINGS,
+      source,
+      async () => {},
+      start.mode,
+      start,
+    ),
+  );
+  act(() => play.current.board.revealAnswer());
+  await act(async () => {
+    await play.current.next();
+  });
+  expect(result.current.quota?.remaining).toBe(3);
+});
+
 it("回答と開示を順番に残し、追加練習では正誤と進捗をリセットする", async () => {
   const { result } = setup(6);
   await waitFor(() => expect(result.current.count).toBe(3));

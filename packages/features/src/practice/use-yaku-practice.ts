@@ -64,6 +64,8 @@ export interface YakuPracticeStart {
   seen: string[];
   size: number;
   quota?: BeginPracticeQuestionResult;
+  /** 盤面で 1 問使うたびに、マウントしたままの入口へ残りを知らせる。戻ったときに古い残りを見せない */
+  onQuota?: (quota: BeginPracticeQuestionResult) => void;
 }
 
 /** 親と別の採点ストアを使う。上限拒否で親の解説が消えないように
@@ -173,6 +175,7 @@ export function useYakuPractice(
       }
       const answer = outcome.kind === "answer" ? outcome.answer : undefined;
       setQuota(answer);
+      if (answer) start?.onQuota?.(answer);
       if (answer && !answer.allowed) return;
       const position = preparing ? 1 : index + 1;
       const target = preparing ? count : size;
@@ -203,6 +206,7 @@ export function useYakuPractice(
           seen: nextSeen,
           size: nextSize,
           quota: answer,
+          onQuota: setQuota,
         };
       }
       setSize(nextSize);
