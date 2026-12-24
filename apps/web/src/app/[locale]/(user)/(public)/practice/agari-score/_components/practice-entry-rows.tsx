@@ -66,7 +66,7 @@ function Rows({ list }: { readonly list: PracticeEntryList }) {
   return (
     <div className="mt-3 text-sm">
       {rows.length > 0 && (
-        <ul className="divide-y divide-surface-200 border-y border-surface-200">
+        <ul className="divide-y divide-surface-200 border-t border-surface-200">
           {rows.map(({ topic, count, begin }) => (
             <li key={practiceTopicKey(topic)}>
               <button
@@ -86,12 +86,12 @@ function Rows({ list }: { readonly list: PracticeEntryList }) {
         </ul>
       )}
       {remaining !== undefined && (
-        <p className="mt-1.5 text-right text-xs text-surface-500">
+        <p className="py-1.5 text-right text-xs text-surface-500">
           {t("rows.remaining", { count: remaining })}
         </p>
       )}
       {notice && (
-        <p className="mt-1.5 flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-surface-700">
+        <p className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-surface-200 py-2 text-xs text-surface-700">
           {notice.kind === "exhausted" ? (
             <>
               {t("exhausted")}

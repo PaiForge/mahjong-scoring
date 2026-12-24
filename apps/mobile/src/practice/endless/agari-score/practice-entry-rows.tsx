@@ -95,14 +95,12 @@ function Rows({ list }: { readonly list: PracticeEntryList }) {
         </View>
       ))}
       {remaining !== undefined && (
-        <View style={styles.divider}>
-          <Text style={styles.remaining}>
-            {t("rows.remaining", { count: remaining })}
-          </Text>
-        </View>
+        <Text style={styles.remaining}>
+          {t("rows.remaining", { count: remaining })}
+        </Text>
       )}
       {notice && (
-        <View style={styles.notice}>
+        <View style={[styles.divider, styles.notice]}>
           <Text style={styles.noticeText}>
             {notice.kind === "exhausted" ? t("exhausted") : t("rows.failed")}
           </Text>
@@ -145,7 +143,7 @@ const useStyles = themed((colors) =>
     busy: { opacity: 0.6 },
     label: { flex: 1, fontSize: 15, color: colors.surface700 },
     remaining: {
-      paddingTop: 6,
+      paddingVertical: 6,
       textAlign: "right",
       fontSize: 13,
       color: colors.surface500,
@@ -158,6 +156,6 @@ const useStyles = themed((colors) =>
       justifyContent: "space-between",
       columnGap: 12,
     },
-    noticeText: { flexShrink: 1, fontSize: 15, color: colors.surface700 },
+    noticeText: { flexShrink: 1, fontSize: 13, color: colors.surface700 },
   }),
 );
