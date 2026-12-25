@@ -53,7 +53,6 @@ import {
 import { QuestionDisplay } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/question-display";
 import { ResultDisplay } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/result-display";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/yaku-practice-sheet";
 import { ScorePracticeAnswerForm } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/score-practice-answer-form";
 import { ScoreAnswerFormSkeleton } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board-skeleton";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
@@ -349,7 +348,6 @@ export function DailyProblemBoard({
             <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
             <YakuPracticeContext.Provider
               value={{
-                Sheet: YakuPracticeSheet,
                 origin: question,
                 mode: answerMode,
               }}

@@ -4,9 +4,12 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   useYakuPracticeEntry,
+  isPracticeBlocked,
   practiceEntryContent,
   useYakuPractice,
   type PracticeSheetProps,
+  type YakuPracticeBlocked,
+  type YakuPracticeLaunch,
   type YakuPracticeStart,
 } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import {
@@ -24,6 +27,7 @@ import { LaunchContext } from "./yaku-practice-launch-context";
 
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
+import { PracticeQuotaPaywall } from "../../_components/practice-quota-paywall";
 import {
   PracticeFooterAction,
   PracticeFooterActions,
@@ -44,38 +48,83 @@ export function YakuPracticeHost({
   children: ReactNode;
   onReturn?: () => void;
 }) {
-  const [start, setStart] = useState<YakuPracticeStart>();
+  const [opened, setOpened] = useState<YakuPracticeLaunch>();
   const scroll = useRef(0);
   useEffect(() => {
-    if (!start) return;
+    if (!opened) return;
     function restore() {
-      setStart(undefined);
+      setOpened(undefined);
       requestAnimationFrame(() => window.scrollTo(0, scroll.current));
       onReturn?.();
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [start, onReturn]);
-  function launch(value: YakuPracticeStart) {
+  }, [opened, onReturn]);
+  function launch(value: YakuPracticeLaunch) {
     scroll.current = window.scrollY;
     window.history.pushState({ yakuPractice: true }, "");
-    setStart(value);
+    setOpened(value);
   }
+  const close = () => window.history.back();
   return (
     <LaunchContext.Provider value={launch}>
-      <div hidden={!!start} className={start ? undefined : "contents"}>
+      <div hidden={!!opened} className={opened ? undefined : "contents"}>
         {children}
       </div>
-      {start && (
-        <YakuPracticeBoard start={start} close={() => window.history.back()} />
-      )}
+      {opened &&
+        (isPracticeBlocked(opened) ? (
+          <YakuPracticePaywall blocked={opened} close={close} />
+        ) : (
+          <YakuPracticeBoard start={opened} close={close} />
+        ))}
     </LaunchContext.Provider>
   );
 }
+
+/**
+ * 盤面の代わりに開く無料枠切れの案内。通常の練習のペイウォールと同じ画面で、
+ * 末尾のリンクだけ元のページへ戻す
+ */
+function YakuPracticePaywall({
+  blocked,
+  close,
+}: {
+  readonly blocked: YakuPracticeBlocked;
+  readonly close: () => void;
+}) {
+  const t = useTranslations("reference.yaku.practice");
+  const name = practiceTopicLabel(
+    blocked.topic,
+    t,
+    useTranslations("yakuNames"),
+  );
+  const top = useRef<HTMLDivElement>(null);
+  // 内訳の位置までスクロールした状態で開くので、案内の先頭を見せる
+  useEffect(() => {
+    top.current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView?.({ block: "start" });
+  }, []);
+  return (
+    <div ref={top} tabIndex={-1} className="outline-none">
+      <PracticeQuotaPaywall
+        menu="agari-score"
+        title={t("title", { name })}
+        limit={blocked.limit}
+        signedIn={blocked.signedIn}
+        backLabel={t(blocked.backKey ?? "back")}
+        onBackToSetup={close}
+      />
+    </div>
+  );
+}
+
+/**
+ * 練習を始めること自体が目的の場所（苦手な役のページ・レッスンの末尾）に置く、
+ * 見出しとボタンの入口。答え合わせの中では 1 行の入口（`PracticeEntryRows`）を使う
+ * 練習入口シート
+ */
 export function YakuPracticeSheet({
   topic,
-  close,
-  children,
   fallback,
   pending,
 }: PracticeSheetProps) {
@@ -85,7 +134,7 @@ export function YakuPracticeSheet({
   const title = t("title", { name });
   const entry = useYakuPracticeEntry(
     topic,
-    close,
+    () => {},
     useContext(LaunchContext),
     "",
     useRuleSettingsStore.getState,
@@ -93,21 +142,19 @@ export function YakuPracticeSheet({
     refreshAgariQuota,
     recordYakuAnswer,
   );
-  return children(
-    practiceEntryContent(
-      entry,
-      () => (
-        <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
-          <h3 className="font-bold">{title}</h3>
-          {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
-          {practiceContrastYaku(topic) && entry.session.count > 0 && (
-            <p className="text-sm">{t("mixed", { name })}</p>
-          )}
-          <Controls session={entry.session} next={entry.begin} />
-        </div>
-      ),
-      { fallback, pending },
+  return practiceEntryContent(
+    entry,
+    () => (
+      <div className="mt-4 space-y-3 rounded-xl bg-surface-50 p-4 text-center">
+        <h3 className="font-bold">{title}</h3>
+        {/* 付く手だけが出ると思って解くと、付かない手を見落とす。始める前に断る */}
+        {practiceContrastYaku(topic) && entry.session.count > 0 && (
+          <p className="text-sm">{t("mixed", { name })}</p>
+        )}
+        <Controls session={entry.session} next={entry.begin} />
+      </div>
     ),
+    { fallback, pending },
   );
 }
 function Controls({
@@ -119,15 +166,15 @@ function Controls({
 }) {
   const t = useTranslations("reference.yaku.practice");
   const { index, complete, quota, busy, failed, count, retry } = session;
-  return failed ? (
-    <Button fullWidth onClick={count ? next : retry}>
-      {t("retry")}
-    </Button>
-  ) : quota?.remaining === 0 ? (
+  return quota?.remaining === 0 ? (
     <div className="space-y-2 text-center text-sm">
       <p>{t("exhausted")}</p>
       <QuotaExhaustedLink signedIn={quota.signedIn} />
     </div>
+  ) : failed ? (
+    <Button fullWidth onClick={count ? next : retry}>
+      {t("retry")}
+    </Button>
   ) : count > 0 ? (
     <div className="space-y-2 text-center text-sm">
       <Button

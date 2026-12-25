@@ -37,18 +37,11 @@ export function PracticeTopicEntry({
   return (
     <YakuPracticeContext.Provider
       value={{
-        Sheet: YakuPracticeSheet,
         fromAnalysis: topic.kind === "yaku",
         mode,
       }}
     >
-      <YakuPracticeSheet
-        topic={topic}
-        close={() => {}}
-        fallback={fallback || null}
-      >
-        {(entry) => entry}
-      </YakuPracticeSheet>
+      <YakuPracticeSheet topic={topic} fallback={fallback || null} />
     </YakuPracticeContext.Provider>
   );
 }

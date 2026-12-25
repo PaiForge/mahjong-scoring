@@ -32,31 +32,30 @@ import {
 
 export interface PracticeSheetProps {
   topic: PracticeTopic;
-  close: () => void;
-  children: (entry: ReactNode) => ReactNode;
   /**
    * 候補が無い・取得できないときに、入口の代わりに出すもの（レッスンの章末の、
-   * 和了形の点数計算へ送る従来のボタン）。渡すと、候補の有無が分かるまでは
-   * `pending` を出し、分かってから入口かこれのどちらかを出す（先に出して差し替えると、
-   * 押そうとしたボタンが別の動きのボタンに変わる）。`null` は「代わりは無いが待つ」。
+   * 和了形の点数計算へ送る従来のボタン）。候補の有無が分かるまでは `pending` を
+   * 出し、分かってから入口かこれのどちらかを出す（先に出して差し替えると、
+   * 押そうとしたボタンが別の動きのボタンに変わる）。
    */
-  fallback?: ReactNode;
-  /** `fallback` を渡したとき、候補の有無が分かるまで出すもの */
+  fallback: ReactNode;
+  /** 候補の有無が分かるまで出すもの */
   pending?: ReactNode;
 }
 
 /** 実践の結果だけが入口を提供する。子の結果は再び null に戻して入れ子を防ぐ。 */
 export const YakuPracticeContext = createContext<{
-  Sheet: ComponentType<PracticeSheetProps>;
   origin?: ScoreQuestion;
   fromAnalysis?: boolean;
   mode: ScorePracticeModeFlags;
 } | null>(null);
 
+type PracticeBackKey = "backToLesson" | "backToAnalysis" | "back";
+
 /** 1問目の許可を取ってから盤面へ渡す。遷移先で再取得・再消費しない。 */
 export interface YakuPracticeStart {
   topic: PracticeTopic;
-  backKey?: "backToLesson" | "backToAnalysis" | "back";
+  backKey?: PracticeBackKey;
   mode: ScorePracticeModeFlags;
   rules: RuleSettings;
   useBoard: ReturnType<typeof createAgariScoreStore>;
@@ -64,9 +63,39 @@ export interface YakuPracticeStart {
   seen: string[];
   size: number;
   quota?: BeginPracticeQuestionResult;
-  /** 盤面で 1 問使うたびに、マウントしたままの入口へ残りを知らせる。戻ったときに古い残りを見せない */
-  onQuota?: (quota: BeginPracticeQuestionResult) => void;
 }
+
+/**
+ * 1 問目の許可を求めたら無料枠を使い切っていた。盤面の代わりに案内（ペイウォール）を開く
+ * 無料枠切れの練習
+ */
+export interface YakuPracticeBlocked {
+  readonly topic: PracticeTopic;
+  readonly backKey?: PracticeBackKey;
+  /** 使い切った 1 日の上限 */
+  readonly limit: number;
+  readonly signedIn: boolean;
+}
+
+/** 入口を押した結果、受け皿が元のページの代わりに開くもの */
+export type YakuPracticeLaunch = YakuPracticeStart | YakuPracticeBlocked;
+
+/** 盤面ではなく、無料枠切れの案内を開くか */
+export function isPracticeBlocked(
+  value: YakuPracticeLaunch,
+): value is YakuPracticeBlocked {
+  return "limit" in value;
+}
+
+/**
+ * 出している入口と盤面の、残りの受け取り口
+ * 無料枠の残りの共有
+ *
+ * 入口は題材ごとに残りを持ち、元の画面はマウントしたまま練習の後ろに隠れる。符の内訳と
+ * 役一覧のように別の場所の入口から解いても同じ枠が減るので、消費の返事を全部に配り、
+ * 戻ったときに解けない問題数を行に出さない。
+ */
+const quotaListeners = new Set<(quota: BeginPracticeQuestionResult) => void>();
 
 /** 親と別の採点ストアを使う。上限拒否で親の解説が消えないように
  * 共有ゲートの表示状態は残数照会だけで更新し、消費先は常に和了形とする。
@@ -107,6 +136,12 @@ export function useYakuPractice(
   const [quota, setQuota] = useState<BeginPracticeQuestionResult | undefined>(
     start?.quota,
   );
+  useEffect(() => {
+    quotaListeners.add(setQuota);
+    return () => {
+      quotaListeners.delete(setQuota);
+    };
+  }, []);
   const [seen, setSeen] = useState(
     () => start?.seen ?? (origin ? [questionIdentity(origin)] : []),
   );
@@ -133,7 +168,9 @@ export function useYakuPractice(
       if (!active) return;
       if (!remaining) throw new Error("Unknown quota");
       setQuota(remaining);
-      if (!remaining.allowed || seen.length >= 100) return;
+      // 解き終えた後は、次を始められないなら候補も要らない。入口では使い切って
+      // いても取る（候補のある題材だけを出し、押したときに案内を開くため）
+      if ((complete && !remaining.allowed) || seen.length >= 100) return;
       const batch = await loadPracticeQuestions(site, topic, rules, seen);
       // 対照役の題材は、付く手の並びに付かない手を確率で混ぜる
       if (active) setQuestions(withYakuNonExample(batch, topic, rules));
@@ -148,16 +185,26 @@ export function useYakuPractice(
     return () => {
       active = false;
     };
-  }, [preparing, seen, topic, rules, site, source, retry]);
+  }, [preparing, complete, seen, topic, rules, site, source, retry]);
 
+  // 無料枠を考えずに続けて出せる数
+  const available = Math.min(questions.length, 100 - seen.length);
   const count = Math.min(
-    questions.length,
-    100 - seen.length,
-    quota?.remaining === "unlimited" ? 3 : (quota?.remaining ?? 0),
+    available,
+    quota?.remaining === "unlimited" ? available : (quota?.remaining ?? 0),
   );
-  async function advance(launch: boolean) {
+  async function advance(
+    launch: boolean,
+  ): Promise<YakuPracticeLaunch | undefined> {
     const question = questions[0];
-    if (!question || !count || lock.current || (!board.isAnswered && index > 0))
+    // 入口は手元の残りが 0 でも許可を聞く。ログイン・購入・日付の変わり目で枠が
+    // 戻っていれば始まり、本当に使い切っていれば消費されずに断られる
+    if (
+      !question ||
+      (!launch && !count) ||
+      lock.current ||
+      (!board.isAnswered && index > 0)
+    )
       return;
     lock.current = true;
     setBusy(true);
@@ -175,10 +222,14 @@ export function useYakuPractice(
       }
       const answer = outcome.kind === "answer" ? outcome.answer : undefined;
       setQuota(answer);
-      if (answer) start?.onQuota?.(answer);
-      if (answer && !answer.allowed) return;
+      if (answer) for (const listen of quotaListeners) listen(answer);
+      if (answer && !answer.allowed) {
+        return launch && typeof answer.limit === "number"
+          ? { topic, limit: answer.limit, signedIn: answer.signedIn }
+          : undefined;
+      }
       const position = preparing ? 1 : index + 1;
-      const target = preparing ? count : size;
+      const target = preparing ? available : size;
       const nextSize = !answer
         ? position
         : answer.remaining === "unlimited"
@@ -206,7 +257,6 @@ export function useYakuPractice(
           seen: nextSeen,
           size: nextSize,
           quota: answer,
-          onQuota: setQuota,
         };
       }
       setSize(nextSize);
@@ -235,6 +285,7 @@ export function useYakuPractice(
     failed,
     ready,
     count,
+    available,
     mode,
     next: () => advance(false),
     launch: () => advance(true),
@@ -250,7 +301,7 @@ export function useYakuPractice(
 export function useYakuPracticeEntry(
   topic: PracticeTopic,
   close: () => void,
-  launch: ((start: YakuPracticeStart) => void) | null,
+  launch: ((value: YakuPracticeLaunch) => void) | null,
   site: string,
   getRules: () => RuleSettings,
   source: PracticeQuotaSource,
@@ -279,8 +330,8 @@ export function useYakuPracticeEntry(
   }, []);
   async function begin() {
     if (!launch) return;
-    const start = await session.launch();
-    if (start && live.current) {
+    const opened = await session.launch();
+    if (opened && live.current) {
       close();
       const backKey =
         topic.kind === "lesson"
@@ -288,7 +339,7 @@ export function useYakuPracticeEntry(
           : practice.fromAnalysis
             ? "backToAnalysis"
             : "back";
-      launch({ ...start, backKey });
+      launch({ ...opened, backKey });
     }
   }
   const visible =
@@ -301,10 +352,9 @@ export function useYakuPracticeEntry(
  * シートが出すものを決める（入口・代わりのもの・待ちの表示）
  * 入口の出し分け
  *
- * `fallback` を渡さない置き場所（役一覧）は、出せるときだけ入口を出す。
- * 渡した置き場所は、候補の有無が分かるまで `pending`、分かったら候補があって取得にも
- * 成功したときだけ入口、それ以外は `fallback`（再試行のボタンは出さない。代わりの
- * ボタンが常に使えるため）。無料枠を使い切ったときは入口の側がその案内を出す。
+ * 候補の有無が分かるまで `pending`、分かったら候補があって取得にも成功したときだけ
+ * 入口、それ以外は `fallback`（再試行のボタンは出さない。代わりのボタンが常に
+ * 使えるため）。無料枠を使い切ったときは、候補によらず入口の側がその案内を出す。
  */
 export function practiceEntryContent(
   {
@@ -314,15 +364,17 @@ export function practiceEntryContent(
   entry: () => ReactNode,
   { fallback, pending }: Pick<PracticeSheetProps, "fallback" | "pending">,
 ): ReactNode {
-  if (fallback === undefined) return visible ? entry() : null;
   if (!session.ready) return pending ?? null;
-  return visible && !session.failed ? entry() : fallback;
+  const spent = session.quota?.remaining === 0;
+  return visible && (spent || !session.failed) ? entry() : fallback;
 }
 
 /** 入口を用意するのに要る、アプリごとの口（{@link useYakuPracticeEntry} の引数と同じもの） */
 export interface PracticeEntryPorts {
   /** 練習の盤面を開く。受け皿の無い画面では `null` */
-  readonly launch: ((start: YakuPracticeStart) => void) | null;
+  readonly launch: ((value: YakuPracticeLaunch) => void) | null;
+  /** 盤面や案内を開く直前に呼ぶ（入口を置いた役一覧のモーダルを閉じる） */
+  readonly onLaunch?: () => void;
   readonly site: string;
   readonly getRules: () => RuleSettings;
   readonly source: PracticeQuotaSource;
@@ -333,7 +385,10 @@ export interface PracticeEntryPorts {
 /** 練習を始める 1 行 */
 export interface PracticeEntryRow {
   readonly topic: PracticeTopic;
-  /** 続けて解ける問題数（無料枠の残りが少なければ減る） */
+  /**
+   * 続けて解ける問題数。無料枠の残りが少なければ減る。使い切っていれば候補の数
+   * （押すと案内が開き、枠が戻っていればその数を解ける）
+   */
   readonly count: number;
   readonly begin: () => Promise<void>;
 }
@@ -343,12 +398,8 @@ export interface PracticeEntryList {
   readonly rows: readonly PracticeEntryRow[];
   /** どれかの行が 1 問目の許可を待っている。待つ間はほかの行も押せなくする */
   readonly busy: boolean;
-  /** 無料枠の残り。回数制限の無い人と、行が 1 つも無いときは undefined */
-  readonly remaining?: number;
-  /** 行の下に 1 回だけ出す断り */
-  readonly notice?:
-    | { readonly kind: "exhausted"; readonly signedIn: boolean }
-    | { readonly kind: "failed"; readonly retry: () => void };
+  /** 取得に失敗した題材だけを取り直す。失敗が無ければ undefined */
+  readonly retry?: () => void;
 }
 
 type TopicEntry = ReturnType<typeof useYakuPracticeEntry> & {
@@ -356,15 +407,17 @@ type TopicEntry = ReturnType<typeof useYakuPracticeEntry> & {
 };
 
 /**
- * 題材ごとに用意した入口を、行と 1 つの断りにまとめる
+ * 題材ごとに用意した入口を、行と 1 つの失敗の断りにまとめる
  * 入口の一覧
- *
- * 無料枠はどの題材で始めても同じ枠から引くので、残り・使い切り・取得の失敗を題材の
- * 数だけ繰り返さない。残りは題材ごとに照会した時刻が違い、先に使った分が片方にしか
- * 反映されていないことがあるため、少ないほうを採る。
  *
  * 全部の題材の候補がそろうまでは何も出さない。先に届いた行から出すと、後の行が
  * 割り込んで、押そうとした行がずれる。
+ *
+ * @design 無料枠の残りも、使い切ったことも出さない
+ *
+ * 内訳や役の説明を読んでいる人には、始める前の残数は雑音になる。残りが少なければ
+ * 行の問題数が減り、使い切っていれば行を押したときに通常の練習と同じ案内
+ * （ペイウォール）が開く。練習の中では解答のたびに残りを出す。
  *
  * @returns 出すものが無ければ undefined
  */
@@ -373,43 +426,20 @@ export function resolvePracticeEntryList(
 ): PracticeEntryList | undefined {
   if (!entries.some(({ visible }) => visible)) return undefined;
   if (!entries.every(({ session }) => session.ready)) return undefined;
-  const busy = entries.some(({ session }) => session.busy);
-  const spent = entries.find(({ session }) => session.quota?.remaining === 0);
-  if (spent) {
-    return {
-      rows: [],
-      busy,
-      notice: {
-        kind: "exhausted",
-        signedIn: spent.session.quota?.signedIn ?? false,
-      },
-    };
-  }
-  const startable = entries.filter(({ session }) => session.count > 0);
+  const rows = entries.flatMap(({ topic, session, begin }) => {
+    const count =
+      session.quota?.remaining === 0 ? session.available : session.count;
+    return count > 0 ? [{ topic, count, begin }] : [];
+  });
   const failed = entries.filter(({ session }) => session.failed);
-  const remainings = entries.flatMap(({ session }) =>
-    typeof session.quota?.remaining === "number"
-      ? [session.quota.remaining]
-      : [],
-  );
+  if (rows.length === 0 && failed.length === 0) return undefined;
   return {
-    rows: startable.map(({ topic, session, begin }) => ({
-      topic,
-      count: session.count,
-      begin,
-    })),
-    busy,
-    remaining:
-      startable.length > 0 && remainings.length > 0
-        ? Math.min(...remainings)
-        : undefined,
-    notice:
+    rows,
+    busy: entries.some(({ session }) => session.busy),
+    retry:
       failed.length > 0
-        ? {
-            kind: "failed",
-            retry: () => {
-              for (const { session } of failed) session.retry();
-            },
+        ? () => {
+            for (const { session } of failed) session.retry();
           }
         : undefined,
   };
@@ -435,7 +465,7 @@ export function PracticeEntryCollector({
 }): ReactNode {
   const entry = useYakuPracticeEntry(
     topic,
-    () => {},
+    ports.onLaunch ?? (() => {}),
     ports.launch,
     ports.site,
     ports.getRules,

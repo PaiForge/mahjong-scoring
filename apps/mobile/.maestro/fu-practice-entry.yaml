@@ -1,5 +1,5 @@
 # 無料の会員（grace。1 日 5 問）で和了形の点数計算の符の内訳を開き、その下の練習の入口を確かめる。入口は題材ごとの
-# 1 行（「合計40符の手を3問練習」）で、無料枠の残りは行の下に 1 回だけ出る。行を押すと
+# 1 行（「合計40符の手を3問練習」）で、無料枠の残りは出さない。行を押すと
 # その題材の盤面が開き、閉じると元の答え合わせに同じ入口が残っている。
 # 候補は手元の web（:3200）が手元の DB の問題から返すので、web を立てておく。
 # ゲストは 1 日 1 問で、盤面を開いた時点で使い切るため会員で流す。流すたびに枠を 2 問ほど
@@ -54,8 +54,10 @@ appId: help.mahjong.score
       id: "practice-entry-fu-.*"
     timeout: 15000
 - scrollUntilVisible:
-    element: "和了形の無料枠 今日あと.*"
+    element:
+      id: "practice-entry-fu-.*"
     direction: DOWN
+- assertNotVisible: ".*無料枠.*"
 - takeScreenshot: fu-practice-entry-rows
 - tapOn:
     id: "practice-entry-fu-.*"

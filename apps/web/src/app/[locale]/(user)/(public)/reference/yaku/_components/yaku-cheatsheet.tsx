@@ -72,12 +72,13 @@ interface YakuCheatsheetProps {
    * 答え合わせからモーダルで開いたときに、正解だった役へ視線を誘導する。
    */
   readonly markedYakuNames?: readonly string[];
+  /** `focusedYakuName` の役の例の下に出す、その役の練習の入口 */
+  readonly practiceEntry?: ReactNode;
   /**
    * 表示直後に開いて、そこまでスクロールする役名
    *
    * 答え合わせで役をタップして開いたときに、その役へ直接着地させる。
    */
-  readonly practiceEntry?: ReactNode;
   readonly focusedYakuName?: string;
   /**
    * 翻数のまとまりの末尾に混ぜる広告（並び順どおり。描画済みの要素）

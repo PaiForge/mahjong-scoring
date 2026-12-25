@@ -52,7 +52,6 @@ export function PracticeTopicEntry({
   return (
     <YakuPracticeContext.Provider
       value={{
-        Sheet: YakuPracticeSheet,
         fromAnalysis: topic.kind === "yaku",
         mode: {
           requireYaku: forceYaku || savedRequireYaku,
@@ -64,12 +63,9 @@ export function PracticeTopicEntry({
     >
       <YakuPracticeSheet
         topic={topic}
-        close={() => {}}
         fallback={fallback ?? null}
         pending={pending}
-      >
-        {(entry) => entry}
-      </YakuPracticeSheet>
+      />
     </YakuPracticeContext.Provider>
   );
 }
