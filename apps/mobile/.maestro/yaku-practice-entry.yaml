@@ -1,0 +1,71 @@
+# 翻数の内訳の役を押して開く役一覧のシートで、役の例の下の練習の入口を確かめる。入口は符の内訳の下と
+# 同じ 1 行（「断么九の手を3問練習」）で、無料枠の残りは出さない。押すとシートが閉じてその役の
+# 盤面が開き、閉じると元の答え合わせに戻る。候補は手元の web（:3200）が返す。
+# 役一覧に載る役（立直・門前清自摸和以外）が付く問題まで送るので、回数制限の無い会員（bob）で流す
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- repeat:
+    times: 12
+    while:
+      notVisible: "(断么九|平和|役牌|一盃口|対々和|混一色|七対子).*"
+    commands:
+      - tapOn:
+          text: "次の問題へ"
+          optional: true
+      - scrollUntilVisible:
+          element: "わからない"
+          direction: DOWN
+      - tapOn: "わからない"
+      - waitForAnimationToEnd
+      - scrollUntilVisible:
+          element:
+            id: "result-correct-han"
+          direction: UP
+      - tapOn:
+          id: "result-correct-han"
+      - waitForAnimationToEnd
+- tapOn: "(断么九|平和|役牌|一盃口|対々和|混一色|七対子).*"
+- extendedWaitUntil:
+    visible: "役一覧"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "practice-entry-yaku-.*"
+    direction: DOWN
+- assertNotVisible: ".*無料枠.*"
+- takeScreenshot: yaku-practice-entry-row
+- tapOn:
+    id: "practice-entry-yaku-.*"
+- extendedWaitUntil:
+    visible: ".*で点数計算 · 1/.*"
+    timeout: 15000
+- takeScreenshot: yaku-practice-entry-board
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible:
+      id: "result-correct-han"
+    timeout: 15000
