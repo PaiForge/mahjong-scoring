@@ -30,6 +30,10 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
   落ちる場所）は同ファイルの TSDoc。和了形・聴牌形の点数計算（`agari-score` / `tenpai-score`）は
   終わりの無い訓練なのでレジストリに載らず、結果ページも持たない（web は練習一覧のバナー
   `practical-practice-banners.tsx` から参照する）
+- 解説から始める 3 問の練習（「◯◯の手を3問練習」。役・合計符・待ちなどの題材別）の決まりは
+  `practice/use-yaku-practice.ts` の TSDoc: 入口を出す場所・出さない場所（練習の中では出さない）は
+  `YakuPracticeContext`、無料枠の見せ方は `resolvePracticeEntryList`。題材の選び方は
+  `practice/yaku-practice.ts` の `PracticeTopic`
 - チャレンジの記録・自己ベスト・ランキングは `(menu_type, leaderboard_key)` の土俵ごとに引く。
   `leaderboard_key` はレジストリの `variants` に列挙したバリアント（設定の無い練習は
   `DEFAULT_VARIANT`）で、URL の `?variant=`・辞書キー（`<namespace>.variants.<key>`）と同じ文字列を
