@@ -1,12 +1,11 @@
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 
 export default function Loading() {
   return (
     <div className="space-y-6" aria-hidden="true">
       <SkeletonBar className="h-5 w-28" />
       <div className="flex flex-wrap items-center gap-3">
-        <AdminPageTitlePlaceholder width="w-48" />
+        <SkeletonBar className="h-7 w-48" />
         <SkeletonBar className="h-6 w-16" />
         <SkeletonBar className="h-6 w-20" />
       </div>

@@ -2,7 +2,6 @@ import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { TableHead } from "@/app/admin/_components/table-head";
 import { ANNOUNCEMENT_TABLE_COLUMNS } from "../_lib/table-columns";
@@ -43,8 +42,7 @@ export default async function AdminAnnouncementsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <AdminPageTitle>{t("listTitle")}</AdminPageTitle>
+      <div className="flex justify-end">
         <Link href="/admin/announcements/new" className={adminButtonClasses()}>
           {t("new")}
         </Link>

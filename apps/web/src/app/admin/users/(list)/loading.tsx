@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import {
   LogFilterSkeleton,
   TableSkeleton,
@@ -18,7 +17,6 @@ import { USER_TABLE_COLUMNS } from "../_lib/table-columns";
 export default function Loading() {
   return (
     <div className="space-y-6">
-      <AdminPageTitlePlaceholder width="w-32" />
       <LogFilterSkeleton fields={1} />
       <TableSkeleton columns={USER_TABLE_COLUMNS.length} />
     </div>

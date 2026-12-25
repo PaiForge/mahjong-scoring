@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { AdminKpiGridSkeleton } from "@/app/admin/_components/admin-kpi-grid";
 import { DateRangePickerSkeleton } from "@/app/admin/_components/date-range-picker-skeleton";
 import { TableSkeleton } from "@/app/admin/_components/table-skeleton";
@@ -19,7 +18,6 @@ import { PRACTICE_PROBLEM_SOURCES } from "@/lib/practice-problems/source";
 export default function AdminPracticeProblemStatsLoading() {
   return (
     <>
-      <AdminPageTitlePlaceholder width="w-48" className="mb-2" />
       <div className="mb-4 space-y-1">
         <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />
         <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />

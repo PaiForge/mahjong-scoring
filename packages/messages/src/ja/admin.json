@@ -724,6 +724,7 @@
     }
   },
   "userDetail": {
+    "title": "ユーザーの詳細",
     "backToList": "← ユーザー一覧",
     "permanent": "無期限",
     "account": {
@@ -812,8 +813,6 @@
     "stats": "統計",
     "management": "運営・管理",
     "logs": "ログ・履歴",
-    "workspace": "運営ワークスペース",
-    "backToSite": "サイトを開く",
     "skipToContent": "本文へ移動",
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
@@ -846,7 +845,7 @@
     },
     "elapsed": "{hours} 時間経過",
     "backToList": "← 通報一覧へ",
-    "detailTitle": "通報: @{username}",
+    "detailTitle": "通報の詳細",
     "report": {
       "title": "通報の内容",
       "reason": "理由",
@@ -950,7 +949,7 @@
       "revealed": "正解を表示した後"
     },
     "backToList": "← 問題の報告一覧へ",
-    "detailTitle": "問題の報告",
+    "detailTitle": "問題の報告の詳細",
     "report": {
       "title": "報告の内容",
       "reason": "理由",

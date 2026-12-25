@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { formatAdminDate } from "@/app/admin/_lib/format-date";
 import { buildProfileMap } from "@/app/admin/_lib/log-query-helpers";
@@ -83,8 +82,6 @@ export default async function AdminUsersPage({
 
   return (
     <div className="space-y-6">
-      <AdminPageTitle>{t("users")}</AdminPageTitle>
-
       <UserSearchForm query={query} totalCount={totalCount} />
 
       <div className="admin-table">

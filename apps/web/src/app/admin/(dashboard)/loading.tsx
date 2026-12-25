@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { DateRangePickerSkeleton } from "@/app/admin/_components/date-range-picker-skeleton";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 
@@ -19,7 +18,6 @@ import { SkeletonBar } from "@/app/_components/skeleton-bar";
 export default function AdminDashboardLoading() {
   return (
     <>
-      <AdminPageTitlePlaceholder width="w-40" className="mb-2" />
       <SkeletonBar className="mb-6 h-5 w-2/3 max-w-md" tone={100} />
 
       <div className="space-y-6">

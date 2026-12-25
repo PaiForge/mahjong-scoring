@@ -12,6 +12,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "../globals.css";
 import { AdminNavigation } from "./_components/admin-navigation";
 import { AdminShell } from "./_components/admin-shell";
+import { AdminTopbarTitle } from "./_components/admin-topbar-title";
 import { NavOpenCountBadge } from "./_components/nav-open-count-badge";
 import { countOpenProblemReports } from "./problem-reports/_lib/queries";
 import { countOpenReports } from "./reports/_lib/queries";
@@ -158,24 +159,7 @@ export default async function AdminLayout({
                       <AdminNavigation groups={groups} label={t("title")} />
                     </>
                   }
-                  topbarStart={
-                    <span className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="size-1.5 rounded-full bg-primary-600"
-                      />
-                      {t("navigation.workspace")}
-                    </span>
-                  }
-                  topbarEnd={
-                    <Link
-                      href="/"
-                      className="font-medium text-primary-700 hover:underline"
-                    >
-                      {t("navigation.backToSite")}{" "}
-                      <span aria-hidden="true">↗</span>
-                    </Link>
-                  }
+                  title={<AdminTopbarTitle />}
                 >
                   <main id="admin-main" tabIndex={-1} className="admin-main">
                     <NuqsAdapter>{children}</NuqsAdapter>

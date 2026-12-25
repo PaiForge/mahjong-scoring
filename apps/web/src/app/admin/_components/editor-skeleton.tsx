@@ -1,5 +1,4 @@
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
-import { AdminPageTitlePlaceholder } from "./admin-page-title";
 
 function Field({ multiline = false }: { readonly multiline?: boolean }) {
   return (
@@ -16,7 +15,6 @@ function Field({ multiline = false }: { readonly multiline?: boolean }) {
 export function AnnouncementEditorSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <AdminPageTitlePlaceholder />
       <div className="admin-panel max-w-3xl space-y-5 p-5 sm:p-7">
         <div className="flex flex-wrap gap-4">
           <div className="min-w-0 flex-1">
@@ -49,7 +47,6 @@ export function AnnouncementEditorSkeleton() {
 export function AdEditorSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <AdminPageTitlePlaceholder />
       <div className="admin-panel max-w-3xl space-y-5 p-5 sm:p-7">
         <div>
           <SkeletonBar className="mb-1 h-5 w-24" tone={100} />

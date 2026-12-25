@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { AdminKpiGridSkeleton } from "@/app/admin/_components/admin-kpi-grid";
 import { DateRangePickerSkeleton } from "@/app/admin/_components/date-range-picker-skeleton";
 import { TableSkeleton } from "@/app/admin/_components/table-skeleton";
@@ -24,7 +23,6 @@ const LISTED_PRACTICE_COUNT = PRACTICE_MENU_TYPES.filter(
 export default function AdminChallengeStatsLoading() {
   return (
     <>
-      <AdminPageTitlePlaceholder width="w-48" className="mb-2" />
       <div className="mb-6 space-y-1">
         <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />
         <SkeletonBar className="h-5 w-2/3 max-w-md" tone={100} />

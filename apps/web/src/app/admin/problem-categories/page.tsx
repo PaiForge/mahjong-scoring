@@ -9,7 +9,6 @@ import {
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { HashAnchorScroll } from "@/app/_components/hash-anchor-scroll";
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { AdminPaginationNav } from "@/app/admin/_components/admin-pagination-nav";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { countProblemFacetCoverage } from "@/lib/practice-problems/facets";
@@ -174,7 +173,6 @@ export default async function AdminProblemCategoriesPage({
 
   return (
     <>
-      <AdminPageTitle className="mb-2">{t("title")}</AdminPageTitle>
       <p className="mb-6 text-sm text-surface-600">{t("description")}</p>
 
       <div className="space-y-6">

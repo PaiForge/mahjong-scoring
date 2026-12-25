@@ -44,7 +44,8 @@ import しない（依存の向きを一方向に保つ。`packages/lint-config/
 
 管理画面（`data-skin="plain"`）は別のビジュアル言語。ページ送りも `AdminPaginationNav` を持ち、
 ボタン・入力欄・状態チップは `admin/_lib/` の `adminButtonClasses()` / `ADMIN_INPUT_CLASSES` /
-`adminChipClasses()` に集約しており、ページ側で一式を直接書かない。
+`adminChipClasses()` に集約しており、ページ側で一式を直接書かない。ページ見出し（h2）は上端の帯が
+`admin/_lib/page-titles.ts` から URL で引いて出すので、ページ側では描かない（ページを足したらそこに足す）。
 
 ### 主なコンポーネント
 
@@ -56,7 +57,7 @@ import しない（依存の向きを一方向に保つ。`packages/lint-config/
 - `DataTable` / `DataTableHeaderCell` — データテーブルの外枠と見出しセル。表を作るときは直接 `<table>` を書かない
 - `LinkRow` / `LinkRowList` — 読む・見るためのリンク 1 行とその枠。ボタン（緑や帯色の塗り）は「押して始める面」（練習・試験・登録）の記号なので、ページを読みに行くだけ / 一覧を見に行くだけの導線はカードにせずこれを使う
 - `SkeletonBar` — 読み込み中のプレースホルダ矩形。`animate-pulse` と背景色を直接書かない。角丸は `radius`（md / lg / xl / full）で指定し、`className` に `rounded*` を書かない
-- `PageTitlePlaceholder` / `AdminPageTitlePlaceholder` — 読み込み中の見出し。`PageTitle` / `AdminPageTitle` と同じ箱にグレー帯（`PageTitleSkeleton`）を置く。スケルトンで `PageTitle` に `PageTitleSkeleton` を入れない — 空の h1 が本物より先に初期 HTML へ出る
+- `PageTitlePlaceholder` — 読み込み中の見出し。`PageTitle` と同じ箱にグレー帯（`PageTitleSkeleton`）を置く。スケルトンで `PageTitle` に `PageTitleSkeleton` を入れない — 空の h1 が本物より先に初期 HTML へ出る
 - `SectionTitleSkeleton` — 見出しのプレースホルダ。矩形で代用せずこれを使う（`SectionTitle` 自身を描画するため実物と高さ・形が一致する）
 - `icons/OutlineIcon` — 線画アイコンの svg 外殻。新しい線画アイコンはこれを使う
 - `ModalCloseButton` — モーダルの見出しの右に置く × の閉じるボタン。説明・早見表・ヘルプツアー・選択肢の一覧のような「閉じても何も失わない」モーダルに下端のボタンと併設する。× をモーダルごとに書き起こさない。確認モーダルと入力を持つダイアログには置かない（× がキャンセルか分かりにくく、入力が消える）

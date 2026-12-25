@@ -1,5 +1,4 @@
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import {
   LogFilterSkeleton,
   TableSkeleton,
@@ -15,10 +14,7 @@ import {
 export default function AdminChallengeResultsLoading() {
   return (
     <div className="space-y-6">
-      <div>
-        <AdminPageTitlePlaceholder width="w-40" className="mb-2" />
-        <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />
-      </div>
+      <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />
       <LogFilterSkeleton fields={3} />
       <SkeletonBar className="h-5 w-24" tone={100} />
       <TableSkeleton columns={9} />

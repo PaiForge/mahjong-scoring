@@ -1,6 +1,3 @@
-import { getTranslations } from "next-intl/server";
-
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { isSupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
@@ -14,11 +11,9 @@ export default async function NewAnnouncementPage({ searchParams }: Props) {
   await requireAdminPage();
 
   const { slug, locale } = await searchParams;
-  const t = await getTranslations("admin.announcements");
 
   return (
     <div className="space-y-6">
-      <AdminPageTitle>{t("createTitle")}</AdminPageTitle>
       <AnnouncementForm
         mode="create"
         defaultSlug={slug}

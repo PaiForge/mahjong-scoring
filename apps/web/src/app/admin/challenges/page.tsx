@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { createSearchParamsCache, parseAsStringLiteral } from "nuqs/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { AdminTabs } from "@/app/admin/_components/admin-tabs";
 import { AdminDateRangePicker } from "@/app/admin/_components/admin-date-range-picker";
 import { AdminKpiGrid } from "@/app/admin/_components/admin-kpi-grid";
@@ -86,7 +85,6 @@ export default async function AdminChallengeStatsPage({
 
   return (
     <>
-      <AdminPageTitle className="mb-2">{t("title")}</AdminPageTitle>
       <p className="mb-6 text-sm text-surface-600">{t("description")}</p>
 
       <div className="space-y-6">
