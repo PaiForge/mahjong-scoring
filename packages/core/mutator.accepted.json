@@ -68,7 +68,7 @@
     "where": "src/problem/tenpai-score/judgement.ts:109:35 \"tsumo\" -> \"\""
   },
   "1k1pvrbh7i8": {
-    "reason": "equivalent: riichi-mahjong 1.1.1 の calculateScoreForTehai は役の無い手を NoYakuError の Err で返すため、han === 0 の Ok は来ない（手前の !score?.detail で undefined になる）",
+    "reason": "equivalent: riichi-mahjong 1.1.3 の calculateScoreForTehai は役の無い手を NoYakuError の Err で返すため、han === 0 の Ok は来ない（手前の !score?.detail で undefined になる）",
     "where": "src/problem/total-fu/generator.ts:159:7 score.han === 0 -> false"
   },
   "1lsg1i4niq4": {
@@ -188,7 +188,7 @@
     "where": "src/problem/score/judgement.ts:235:7 userHan >= MANGAN_MIN_HAN -> userHan < MANGAN_MIN_HAN"
   },
   "fl3n8whri5": {
-    "reason": "equivalent: riichi-mahjong 1.1.1 の calculateScoreForTehai は役の無い手を NoYakuError の Err で返すため、han === 0 の Ok は来ない（calculateFuSource が undefined を返し、手前の !score?.detail で undefined になる）",
+    "reason": "equivalent: riichi-mahjong 1.1.3 の calculateScoreForTehai は役の無い手を NoYakuError の Err で返すため、han === 0 の Ok は来ない（calculateFuSource が undefined を返し、手前の !score?.detail で undefined になる）",
     "where": "src/problem/total-fu/generator.ts:77:25 score.han === 0 -> false"
   },
   "gbsxib17gt": {

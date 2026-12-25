@@ -57,8 +57,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/messages
       '@pai-forge/mahjong-react-ui':
-        specifier: ^0.7.0
-        version: 0.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.8.0
+        version: 0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))
@@ -187,8 +187,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/messages
       '@pai-forge/mahjong-react-ui':
-        specifier: ^0.7.0
-        version: 0.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.8.0
+        version: 0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@supabase/ssr':
         specifier: ^0.12.4
         version: 0.12.4(@supabase/supabase-js@2.112.2)
@@ -317,8 +317,8 @@ importers:
   packages/core:
     dependencies:
       '@pai-forge/riichi-mahjong':
-        specifier: ^1.1.1
-        version: 1.1.1
+        specifier: ^1.1.3
+        version: 1.1.3
       neverthrow:
         specifier: ^8.2.0
         version: 8.2.0
@@ -2480,15 +2480,15 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pai-forge/mahjong-react-ui@0.7.0':
-    resolution: {integrity: sha512-8IqaBlHOU++iP6+hF0V1GHHrGNfwr84TvK3AiwCi/91wPZC5aG4qq8AVKubIrYP+LvmW1yhAP6vcDAeP3fgwAA==}
+  '@pai-forge/mahjong-react-ui@0.8.0':
+    resolution: {integrity: sha512-qHdIiek/WX9wRkFM/OrW1rBGVA8IZ3VidGYgwhTeofQ7J3bh6ZFmiB5ygG63y1aZLA7EGLF8bo4cyqmtDwhwQg==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@pai-forge/riichi-mahjong@1.1.1':
-    resolution: {integrity: sha512-tX1YVwcvDF7ubVu07pUhgOGPoDlQ7yEhEBIo/jYBJyDSvSugmXo77GdBX3cvPnAGMWCnIfeC6+3DtH2+Mw+ZEQ==}
+  '@pai-forge/riichi-mahjong@1.1.3':
+    resolution: {integrity: sha512-IvmfrY767M1fu5G68ZZ3lsuWb5+P86KA025/1cVogx0OYSd2kPzGuD+clk37tyI5C28+hoWNTZnnZwoDTqyNaA==}
     engines: {node: '>=20.0.0'}
 
   '@parcel/watcher-android-arm64@2.6.0':
@@ -3547,9 +3547,6 @@ packages:
 
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
-
-  ajv@8.20.0:
-    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
   anser@1.4.10:
     resolution: {integrity: sha512-hCv9AqTQ8ycjpSd3upOJd7vFwW1JaoYQ7tpham03GJ1ca8/65rqn0RpaWpItOAd6ylW9wAw6luXYPJIyPFVOww==}
@@ -4628,9 +4625,6 @@ packages:
   fast-sha256@1.3.0:
     resolution: {integrity: sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==}
 
-  fast-uri@3.1.9:
-    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
-
   fb-dotslash@0.5.8:
     resolution: {integrity: sha512-XHYLKk9J4BupDxi9bSEhkfss0m+Vr9ChTrjhf9l2iw3jB5C7BnY4GVPoMcqbrTutsKJso6yj2nAB6BI/F2oZaA==}
     engines: {node: '>=20'}
@@ -5000,9 +4994,6 @@ packages:
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
-
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
@@ -8699,14 +8690,13 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
 
-  '@pai-forge/mahjong-react-ui@0.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@pai-forge/mahjong-react-ui@0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@pai-forge/riichi-mahjong': 1.1.1
-      ajv: 8.20.0
+      '@pai-forge/riichi-mahjong': 1.1.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@pai-forge/riichi-mahjong@1.1.1':
+  '@pai-forge/riichi-mahjong@1.1.3':
     dependencies:
       neverthrow: 8.2.0
 
@@ -9594,13 +9584,6 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
-
-  ajv@8.20.0:
-    dependencies:
-      fast-deep-equal: 3.1.3
-      fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
-      require-from-string: 2.0.2
 
   anser@1.4.10: {}
 
@@ -10755,8 +10738,6 @@ snapshots:
 
   fast-sha256@1.3.0: {}
 
-  fast-uri@3.1.9: {}
-
   fb-dotslash@0.5.8: {}
 
   fb-watchman@2.0.2:
@@ -11131,8 +11112,6 @@ snapshots:
   json-buffer@3.0.1: {}
 
   json-schema-traverse@0.4.1: {}
-
-  json-schema-traverse@1.0.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
