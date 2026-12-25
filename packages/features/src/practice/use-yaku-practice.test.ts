@@ -196,6 +196,37 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
   expect(source.ask).toHaveBeenCalledTimes(2);
 });
 
+it("別の入口で使った分が、出している入口の問題数にも反映される", async () => {
+  const { source, result } = setup(3);
+  const { result: other } = renderHook(() =>
+    useYakuPractice(
+      { kind: "fu", fu: 30 },
+      undefined,
+      "",
+      () => DEFAULT_RULE_SETTINGS,
+      source,
+      async () => {},
+      mode,
+    ),
+  );
+  await waitFor(() => expect(result.current.count).toBe(3));
+  await waitFor(() => expect(other.current.quota?.remaining).toBe(3));
+  await act(async () => {
+    source.ask.mockResolvedValueOnce({
+      kind: "answer",
+      answer: {
+        allowed: true,
+        remaining: 1,
+        limit: 5,
+        signedIn: true,
+        benefits: [],
+      },
+    });
+    await result.current.next();
+  });
+  expect(other.current.quota?.remaining).toBe(1);
+});
+
 it("盤面で使った分が、元の入口の残りにも反映される", async () => {
   const { source, result } = setup(5);
   await waitFor(() => expect(result.current.count).toBe(3));

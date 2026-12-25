@@ -63,8 +63,6 @@ export interface YakuPracticeStart {
   seen: string[];
   size: number;
   quota?: BeginPracticeQuestionResult;
-  /** 盤面で 1 問使うたびに、マウントしたままの入口へ残りを知らせる。戻ったときに古い残りを見せない */
-  onQuota?: (quota: BeginPracticeQuestionResult) => void;
 }
 
 /**
@@ -88,6 +86,16 @@ export function isPracticeBlocked(
 ): value is YakuPracticeBlocked {
   return "limit" in value;
 }
+
+/**
+ * 出している入口と盤面の、残りの受け取り口
+ * 無料枠の残りの共有
+ *
+ * 入口は題材ごとに残りを持ち、元の画面はマウントしたまま練習の後ろに隠れる。符の内訳と
+ * 役一覧のように別の場所の入口から解いても同じ枠が減るので、消費の返事を全部に配り、
+ * 戻ったときに解けない問題数を行に出さない。
+ */
+const quotaListeners = new Set<(quota: BeginPracticeQuestionResult) => void>();
 
 /** 親と別の採点ストアを使う。上限拒否で親の解説が消えないように
  * 共有ゲートの表示状態は残数照会だけで更新し、消費先は常に和了形とする。
@@ -128,6 +136,12 @@ export function useYakuPractice(
   const [quota, setQuota] = useState<BeginPracticeQuestionResult | undefined>(
     start?.quota,
   );
+  useEffect(() => {
+    quotaListeners.add(setQuota);
+    return () => {
+      quotaListeners.delete(setQuota);
+    };
+  }, []);
   const [seen, setSeen] = useState(
     () => start?.seen ?? (origin ? [questionIdentity(origin)] : []),
   );
@@ -208,7 +222,7 @@ export function useYakuPractice(
       }
       const answer = outcome.kind === "answer" ? outcome.answer : undefined;
       setQuota(answer);
-      if (answer) start?.onQuota?.(answer);
+      if (answer) for (const listen of quotaListeners) listen(answer);
       if (answer && !answer.allowed) {
         return launch && typeof answer.limit === "number"
           ? { topic, limit: answer.limit, signedIn: answer.signedIn }
@@ -243,7 +257,6 @@ export function useYakuPractice(
           seen: nextSeen,
           size: nextSize,
           quota: answer,
-          onQuota: setQuota,
         };
       }
       setSize(nextSize);
