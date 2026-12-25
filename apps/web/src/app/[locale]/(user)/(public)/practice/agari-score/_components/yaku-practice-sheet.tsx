@@ -27,6 +27,11 @@ import { LaunchContext } from "./yaku-practice-launch-context";
 
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
+import { useScrollToElement } from "../../_hooks/use-scroll-to-element";
+import {
+  scrollToAnchor,
+  TOPIC_PRACTICE_SCROLL_ANCHOR_ID,
+} from "../../_lib/scroll-anchor";
 import { PracticeQuotaPaywall } from "../../_components/practice-quota-paywall";
 import {
   PracticeFooterAction,
@@ -99,15 +104,16 @@ function YakuPracticePaywall({
     useTranslations("yakuNames"),
   );
   const top = useRef<HTMLDivElement>(null);
-  // 内訳の位置までスクロールした状態で開くので、案内の先頭を見せる
+  // 内訳の位置までスクロールした状態で開くので、案内の本文を先頭に見せる
+  useScrollToElement(TOPIC_PRACTICE_SCROLL_ANCHOR_ID);
   useEffect(() => {
     top.current?.focus({ preventScroll: true });
-    top.current?.scrollIntoView?.({ block: "start" });
   }, []);
   return (
     <div ref={top} tabIndex={-1} className="outline-none">
       <PracticeQuotaPaywall
         menu="agari-score"
+        anchorId={TOPIC_PRACTICE_SCROLL_ANCHOR_ID}
         title={t("title", { name })}
         limit={blocked.limit}
         signedIn={blocked.signedIn}
@@ -230,14 +236,21 @@ function YakuPracticeBoard({
 
   const score = useTranslations("agariScore");
   const top = useRef<HTMLDivElement>(null);
+  // 通常の練習と同じく、見出しは画面の外へ送って盤面を先頭に見せる。開いたときは
+  // すぐに、解答・次の問題で表示が替わったときは滑らかに送る
+  useScrollToElement(TOPIC_PRACTICE_SCROLL_ANCHOR_ID);
+  const shown = `${questionSeq}:${isAnswered}`;
+  const lastShown = useRef(shown);
   useEffect(() => {
     top.current?.focus({ preventScroll: true });
-    top.current?.scrollIntoView?.({ block: "start" });
-  }, [questionSeq, isAnswered]);
+    if (lastShown.current === shown) return;
+    lastShown.current = shown;
+    scrollToAnchor(TOPIC_PRACTICE_SCROLL_ANCHOR_ID);
+  }, [shown]);
   if (!currentQuestion) return null;
   return (
     <div ref={top} tabIndex={-1} className="outline-none">
-      <ContentContainer fillViewport>
+      <ContentContainer id={TOPIC_PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
         <PageTitle>
           {title} · {index}/{size}
         </PageTitle>
