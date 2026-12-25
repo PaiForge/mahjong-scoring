@@ -36,6 +36,8 @@ interface PracticeQuotaPaywallProps {
   readonly signedIn: boolean;
   /** 末尾の戻るリンクの文言。省略時は「練習に戻る」（模試は試験の説明へ戻る） */
   readonly backLabel?: ReactNode;
+  /** スクロール先の id。元の盤面を残したまま重ねて開くときだけ、別の id を渡す */
+  readonly anchorId?: string;
   readonly onBackToSetup: () => void;
 }
 
@@ -63,6 +65,7 @@ export function PracticeQuotaPaywall({
   limit,
   signedIn,
   backLabel,
+  anchorId = PRACTICE_SCROLL_ANCHOR_ID,
   onBackToSetup,
 }: PracticeQuotaPaywallProps) {
   const t = useTranslations("practiceQuota.paywall");
@@ -80,7 +83,7 @@ export function PracticeQuotaPaywall({
   const japaneseOnly = tNav("japaneseOnly");
 
   return (
-    <ContentContainer id={PRACTICE_SCROLL_ANCHOR_ID} fillViewport>
+    <ContentContainer id={anchorId} fillViewport>
       <PageTitle>{title}</PageTitle>
 
       <div className="space-y-8 py-6">
