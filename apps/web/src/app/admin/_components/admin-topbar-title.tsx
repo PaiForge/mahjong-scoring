@@ -21,5 +21,5 @@ export function AdminTopbarTitle() {
   const t = useTranslations("admin");
   const key = adminPageTitleKey(usePathname());
   if (!key) return null;
-  return <h2 className="text-lg font-bold text-surface-900">{t(key)}</h2>;
+  return <h2 className="text-lg font-medium text-surface-900">{t(key)}</h2>;
 }
