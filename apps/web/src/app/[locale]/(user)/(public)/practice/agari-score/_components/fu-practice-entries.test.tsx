@@ -7,7 +7,7 @@ import {
   kiriageOnlyWithRenfonpaiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { PracticeEntryRows } from "./practice-entry-rows";
-import { YakuPracticeHost, YakuPracticeSheet } from "./yaku-practice-sheet";
+import { YakuPracticeHost } from "./yaku-practice-sheet";
 import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import {
   practiceCandidates,
@@ -28,6 +28,7 @@ vi.mock(
   async () => await import("../../_lib/yaku-names-intl-mock"),
 );
 vi.mock("use-intl", async () => await import("@/test/intl-mock"));
+vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 vi.mock("../../_hooks/use-practice-quota", () => ({
   refreshAgariQuota: vi.fn(),
   source: { peek: vi.fn(), ask: vi.fn() },
@@ -69,7 +70,7 @@ function renderEntries(
   return render(
     <YakuPracticeHost>
       <p>元の解説</p>
-      <YakuPracticeContext.Provider value={{ Sheet: YakuPracticeSheet, mode }}>
+      <YakuPracticeContext.Provider value={{ mode }}>
         <FuPracticeEntries {...question} Rows={PracticeEntryRows} />
       </YakuPracticeContext.Provider>
     </YakuPracticeHost>,
@@ -87,7 +88,6 @@ it("満貫未満で符の付く待ちの和了は、合計符と待ちの形の�
   renderEntries({ question: original });
   const starts = await screen.findAllByRole("button", { name: "rows.start" });
   expect(starts).toHaveLength(2);
-  expect(screen.getAllByText("rows.remaining")).toHaveLength(1);
   expect(queries).toEqual(
     expect.arrayContaining([{ fu: 50 }, { machi: "Kanchan" }]),
   );
@@ -113,18 +113,26 @@ it("満貫以上の和了と符の付かない待ちでは入口を出さず、�
   expect(queries).toEqual([]);
 });
 
-it("無料枠を使い切ったら行を出さず、断りとプランへのリンクを 1 回だけ出す", async () => {
-  vi.mocked(source.peek).mockResolvedValue({
-    ...quota,
-    allowed: false,
-    remaining: 0,
-  });
-  const queries = stubCandidates();
+it("無料枠を使い切っていても行を残し、押すと盤面の代わりに案内を開いて元の解説へ戻れる", async () => {
+  const spent = { ...quota, allowed: false, remaining: 0 };
+  vi.mocked(source.peek).mockResolvedValue(spent);
+  vi.mocked(source.ask).mockResolvedValue({ kind: "answer", answer: spent });
+  vi.stubGlobal("scrollTo", vi.fn());
+  stubCandidates();
   renderEntries({ question: original });
-  expect(await screen.findAllByText("exhausted")).toHaveLength(1);
-  expect(screen.getAllByRole("link", { name: "plan" })).toHaveLength(1);
-  expect(screen.queryByRole("button")).toBeNull();
-  expect(queries).toEqual([]);
+  const starts = await screen.findAllByRole("button", { name: "rows.start" });
+  expect(starts).toHaveLength(2);
+  expect(screen.queryByText("exhausted")).toBeNull();
+  fireEvent.click(starts[0]!);
+  // 会員には料金ページ、戻るリンクは元の解答へ
+  expect(await screen.findByText("bodySignedIn")).toBeDefined();
+  expect(screen.getByRole("link", { name: "planCta" })).toBeDefined();
+  expect(screen.getByText("元の解説").closest("[hidden]")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "back" }));
+  await waitFor(() =>
+    expect(screen.getByText("元の解説").closest("[hidden]")).toBeNull(),
+  );
+  expect(screen.getAllByRole("button", { name: "rows.start" })).toHaveLength(2);
 });
 
 it("どちらの候補も取得できなければ断りを 1 回だけ出し、再試行で両方の行が出る", async () => {

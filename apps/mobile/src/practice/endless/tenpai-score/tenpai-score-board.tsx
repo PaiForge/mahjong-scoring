@@ -1,5 +1,4 @@
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet } from "../agari-score/yaku-practice-sheet";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -234,9 +233,7 @@ function TenpaiScoreBoardInner({
         )}
 
         {phase === "result" && (
-          <YakuPracticeContext.Provider
-            value={{ Sheet: YakuPracticeSheet, mode: modeFlags }}
-          >
+          <YakuPracticeContext.Provider value={{ mode: modeFlags }}>
             <TenpaiScoreResult
               key={questionSeq}
               question={currentQuestion}

@@ -1,8 +1,9 @@
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { useContext, type ReactNode } from "react";
+import { useContext } from "react";
 import { useTranslations } from "use-intl";
 
 import { YakuCheatsheet } from "../../../reference/yaku-cheatsheet";
+import { PracticeEntryRows } from "./practice-entry-rows";
 import { ReferenceModal } from "./reference-modal";
 
 /**
@@ -11,7 +12,8 @@ import { ReferenceModal } from "./reference-modal";
  *
  * 答え合わせから出題ループを離脱せずに「その役がどんな形か」を確かめる
  * ための導線。点数表のシートと対になる。成立していた役には一覧内で印を
- * 付け、役を押して開いたときはその役まで送る。
+ * 付け、役を押して開いたときはその役まで送る。答え合わせの中では、着地した役の
+ * 例の下に、その役の練習の入口を 1 行出す。
  */
 export function YakuCheatsheetModal({
   isOpen,
@@ -28,27 +30,24 @@ export function YakuCheatsheetModal({
 }) {
   const t = useTranslations("reference.yaku");
   const practice = useContext(YakuPracticeContext);
-  const reference = (entry?: ReactNode) => (
-    <YakuCheatsheet
-      practiceEntry={entry}
-      markedYakuNames={markedYakuNames}
-      focusedYakuName={focusedYakuName}
-    />
-  );
   return (
     <ReferenceModal isOpen={isOpen} onClose={onClose} title={t("title")}>
-      {isOpen &&
-        (practice && focusedYakuName ? (
-          <practice.Sheet
-            key={focusedYakuName}
-            topic={{ kind: "yaku", name: focusedYakuName }}
-            close={onClose}
-          >
-            {reference}
-          </practice.Sheet>
-        ) : (
-          reference()
-        ))}
+      {isOpen && (
+        <YakuCheatsheet
+          practiceEntry={
+            practice &&
+            focusedYakuName && (
+              <PracticeEntryRows
+                key={focusedYakuName}
+                topics={[{ kind: "yaku", name: focusedYakuName }]}
+                onLaunch={onClose}
+              />
+            )
+          }
+          markedYakuNames={markedYakuNames}
+          focusedYakuName={focusedYakuName}
+        />
+      )}
     </ReferenceModal>
   );
 }

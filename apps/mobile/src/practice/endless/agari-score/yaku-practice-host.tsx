@@ -6,21 +6,21 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "expo-router";
-import type { YakuPracticeStart } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import type { YakuPracticeLaunch } from "@mahjong-scoring/features/practice/use-yaku-practice";
 export const LaunchContext = createContext<
-  ((start: YakuPracticeStart) => void) | null
+  ((value: YakuPracticeLaunch) => void) | null
 >(null);
 const PendingContext = createContext<{
-  value?: YakuPracticeStart;
+  value?: YakuPracticeLaunch;
   clear: () => void;
 } | null>(null);
 
 /** Expo の履歴には問題や回答を載せず、このスタック内で一度だけ受け渡す。 */
 export function YakuPracticeHost({ children }: { children: ReactNode }) {
-  const [value, setValue] = useState<YakuPracticeStart>();
+  const [value, setValue] = useState<YakuPracticeLaunch>();
   const router = useRouter();
-  function launch(start: YakuPracticeStart) {
-    setValue(start);
+  function launch(next: YakuPracticeLaunch) {
+    setValue(next);
     router.push("/practice/yaku-practice");
   }
   return (
@@ -33,11 +33,11 @@ export function YakuPracticeHost({ children }: { children: ReactNode }) {
     </LaunchContext.Provider>
   );
 }
-export function usePracticeStart() {
+export function usePracticeLaunch() {
   const pending = useContext(PendingContext);
-  const [start] = useState(pending?.value);
+  const [launched] = useState(pending?.value);
   useEffect(() => {
-    if (start && pending?.value === start) pending.clear();
-  }, [pending, start]);
-  return start;
+    if (launched && pending?.value === launched) pending.clear();
+  }, [pending, launched]);
+  return launched;
 }

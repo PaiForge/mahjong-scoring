@@ -6,7 +6,12 @@ import {
   agariInput,
   suuankouTankiAgariPayload,
 } from "../problem-facets/test-fixtures";
-import { resolvePracticeEntryList, useYakuPractice } from "./use-yaku-practice";
+import {
+  isPracticeBlocked,
+  resolvePracticeEntryList,
+  useYakuPractice,
+  type YakuPracticeLaunch,
+} from "./use-yaku-practice";
 
 afterEach(() => vi.unstubAllGlobals());
 const mode = {
@@ -60,6 +65,11 @@ function setup(
   );
   return { source, result };
 }
+/** 盤面が開いたはずの結果。断られていたらテストを落とす */
+function started(launched: YakuPracticeLaunch | undefined) {
+  if (!launched || isPracticeBlocked(launched)) throw new Error("開始失敗");
+  return launched;
+}
 it("残り1問では開始の連打をまとめ、開示や完了では消費しない", async () => {
   const { source, result } = setup(1);
   await waitFor(() => expect(result.current.count).toBe(1));
@@ -74,11 +84,37 @@ it("残り1問では開始の連打をまとめ、開示や完了では消費し
   expect(result.current.count).toBe(0);
   expect(source.ask).toHaveBeenCalledTimes(1);
 });
-it("残り0問なら候補も取得しない", async () => {
+it("使い切っていても入口の候補は用意し、押したら消費も出題もせず案内に渡す値を返す", async () => {
   const { source, result } = setup(0);
-  await waitFor(() => expect(result.current.quota?.allowed).toBe(false));
-  expect(fetch).not.toHaveBeenCalled();
-  expect(source.ask).not.toHaveBeenCalled();
+  await waitFor(() => expect(result.current.available).toBe(3));
+  expect(result.current.count).toBe(0);
+  const launched = await act(async () => result.current.launch());
+  expect(launched).toEqual({
+    topic: { kind: "yaku", name: "四暗刻" },
+    limit: 5,
+    signedIn: true,
+  });
+  expect(source.ask).toHaveBeenCalledTimes(1);
+  expect(result.current.board.currentQuestion).toBeUndefined();
+  expect(result.current.available).toBe(3);
+});
+
+it("使い切った後に枠が戻っていれば、同じ入口からそのまま始まる", async () => {
+  const { source, result } = setup(0);
+  await waitFor(() => expect(result.current.available).toBe(3));
+  source.ask.mockResolvedValueOnce({
+    kind: "answer",
+    answer: {
+      allowed: true,
+      remaining: 4,
+      limit: 5,
+      signedIn: true,
+      benefits: [],
+    },
+  });
+  const start = started(await act(async () => result.current.launch()));
+  expect(start.size).toBe(3);
+  expect(start.useBoard.getState().currentQuestion).toBeDefined();
 });
 
 it("3問を順に開示し、完了後の候補照会では消費も再出題もしない", async () => {
@@ -133,8 +169,7 @@ it("開始の応答だけが失われても同じ問題で再消費せず、次�
 it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し直さない", async () => {
   const { source, result } = setup(3);
   await waitFor(() => expect(result.current.count).toBe(3));
-  const start = await act(async () => result.current.launch());
-  if (!start) throw new Error("開始失敗");
+  const start = started(await act(async () => result.current.launch()));
   const { result: play } = renderHook(() =>
     useYakuPractice(
       start.topic,
@@ -164,8 +199,7 @@ it("開始済みの1問目と答え方を引き継ぎ、画面遷移で消費し
 it("盤面で使った分が、元の入口の残りにも反映される", async () => {
   const { source, result } = setup(5);
   await waitFor(() => expect(result.current.count).toBe(3));
-  const start = await act(async () => result.current.launch());
-  if (!start) throw new Error("開始失敗");
+  const start = started(await act(async () => result.current.launch()));
   await waitFor(() => expect(result.current.quota?.remaining).toBe(4));
   const { result: play } = renderHook(() =>
     useYakuPractice(
@@ -217,9 +251,9 @@ it("中断・解答後も同じ入口から新しい盤面を開始できる", a
   for (let i = 1; i <= 3; i++) {
     await waitFor(() => expect(result.current.count).toBeGreaterThan(0));
     await act(async () => {
-      const start = await result.current.launch();
-      expect(start?.useBoard.getState().isAnswered).toBe(false);
-      if (i === 2) start?.useBoard.getState().revealAnswer();
+      const start = started(await result.current.launch());
+      expect(start.useBoard.getState().isAnswered).toBe(false);
+      if (i === 2) start.useBoard.getState().revealAnswer();
     });
     expect(result.current.index).toBe(0);
     expect(source.ask).toHaveBeenCalledTimes(i);
@@ -232,8 +266,11 @@ it.each(["next", "launch"] as const)(
     const onYakuAnswered = vi.fn();
     const { result } = setup(3, onYakuAnswered);
     await waitFor(() => expect(result.current.count).toBe(3));
-    const start = await act(async () => result.current[how]());
-    const board = start ? start.useBoard.getState() : result.current.board;
+    const launched = await act(async () => result.current[how]());
+    const board =
+      how === "launch"
+        ? started(launched).useBoard.getState()
+        : result.current.board;
     const answer = (yakus: string[]) => ({
       han: 13,
       fu: undefined,
@@ -275,22 +312,6 @@ describe("resolvePracticeEntryList", () => {
       } as Entry["session"],
     };
   }
-  it("残りは題材ごとに照会した値の少ないほうを 1 つだけ出す", () => {
-    const list = resolvePracticeEntryList([
-      entry(30, { count: 3, remaining: 4 }),
-      entry(40, { count: 3, remaining: 7 }),
-    ]);
-    expect(list?.rows.map(({ count }) => count)).toEqual([3, 3]);
-    expect(list?.remaining).toBe(4);
-    expect(list?.notice).toBeUndefined();
-  });
-  it("回数制限の無い人には残りを出さない", () => {
-    const list = resolvePracticeEntryList([
-      entry(30, { count: 3, remaining: "unlimited" }),
-    ]);
-    expect(list?.rows).toHaveLength(1);
-    expect(list?.remaining).toBeUndefined();
-  });
   it("候補がそろうまでと、出せる候補が無いときは何も出さない", () => {
     expect(
       resolvePracticeEntryList([
@@ -302,22 +323,24 @@ describe("resolvePracticeEntryList", () => {
       resolvePracticeEntryList([entry(30, { remaining: 7 })]),
     ).toBeUndefined();
   });
-  it("片方で使い切りが分かれば、古い残りを持つ行も出さない", () => {
+  it("使い切っても行を残し、候補の無い題材の行は出さない", () => {
     const list = resolvePracticeEntryList([
-      entry(30, { remaining: 0 }),
-      entry(40, { count: 3, remaining: 7 }),
+      entry(30, { remaining: 0, available: 2 }),
+      entry(40, { remaining: 0, available: 0 }),
     ]);
-    expect(list?.rows).toEqual([]);
-    expect(list?.remaining).toBeUndefined();
-    expect(list?.notice).toEqual({ kind: "exhausted", signedIn: true });
+    expect(list?.rows.map(({ topic, count }) => [topic, count])).toEqual([
+      [{ kind: "fu", fu: 30 }, 2],
+    ]);
+    expect(
+      resolvePracticeEntryList([entry(30, { remaining: 0, available: 0 })]),
+    ).toBeUndefined();
   });
   it("片方だけ取得に失敗したら、取れた行を残し、失敗した題材だけを取り直す", () => {
     const ok = entry(30, { count: 3, remaining: 7 });
     const failed = entry(40, { failed: true });
     const list = resolvePracticeEntryList([ok, failed]);
     expect(list?.rows.map(({ topic }) => topic)).toEqual([ok.topic]);
-    if (list?.notice?.kind !== "failed") throw new Error("失敗の断りが無い");
-    list.notice.retry();
+    list?.retry?.();
     expect(failed.session.retry).toHaveBeenCalledTimes(1);
     expect(ok.session.retry).not.toHaveBeenCalled();
   });

@@ -7,7 +7,7 @@ import {
   suuankouTankiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { useState } from "react";
-import { YakuPracticeHost, YakuPracticeSheet } from "./yaku-practice-sheet";
+import { YakuPracticeHost } from "./yaku-practice-sheet";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";
 import { source } from "../../_hooks/use-practice-quota";
 
@@ -49,7 +49,6 @@ it("早見表から最終の1問を開き、残り0でも解説と戻る操作�
         <p>元の解説</p>
         <YakuPracticeContext.Provider
           value={{
-            Sheet: YakuPracticeSheet,
             mode: {
               requireYaku: true,
               requireHanFu: true,
@@ -72,7 +71,7 @@ it("早見表から最終の1問を開き、残り0でも解説と戻る操作�
     );
   }
   render(<Origin />);
-  fireEvent.click(await screen.findByRole("button", { name: "start" }));
+  fireEvent.click(await screen.findByRole("button", { name: "rows.start" }));
   const reveal = await screen.findByRole("button", { name: "reveal" });
   expect(reveal.closest('[role="dialog"]')).toBeNull();
   expect(screen.getByText("元の解説").closest("[hidden]")).toBeTruthy();
@@ -147,7 +146,7 @@ it("本日の問題の翻数内訳から同じ回答設定で練習し、途中�
     screen.getByRole("button", { name: "3form.options.hanSuffix" }),
   );
   fireEvent.click(screen.getByRole("button", { name: "役牌 白" }));
-  fireEvent.click(await screen.findByRole("button", { name: "start" }));
+  fireEvent.click(await screen.findByRole("button", { name: "rows.start" }));
   await screen.findByRole("button", { name: "reveal" });
   const form = screen
     .getByRole("button", { name: "form.buttons.answer" })

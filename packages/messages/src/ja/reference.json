@@ -48,7 +48,6 @@
       "login": "ログインする",
       "rows": {
         "start": "{name}の手を{count}問練習",
-        "remaining": "和了形の無料枠 今日あと{count}問",
         "failed": "問題を取得できませんでした",
         "retry": "再試行"
       }

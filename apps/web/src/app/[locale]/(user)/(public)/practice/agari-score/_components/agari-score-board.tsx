@@ -2,7 +2,7 @@
 
 import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet, YakuPracticeHost } from "./yaku-practice-sheet";
+import { YakuPracticeHost } from "./yaku-practice-sheet";
 import { useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
@@ -300,7 +300,7 @@ function AgariScoreBoardInner() {
           「終了する」がボタンの下に隠れないようにする */}
         <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
           <YakuPracticeContext.Provider
-            value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
+            value={{ mode, origin: currentQuestion }}
           >
             <AgariQuestionPanel
               currentQuestion={currentQuestion}
