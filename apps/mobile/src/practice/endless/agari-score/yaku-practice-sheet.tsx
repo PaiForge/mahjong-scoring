@@ -197,7 +197,18 @@ export function YakuPracticeBoard({
   const score = useTranslations("agariScore");
   const ref = useRef<ScreenHandle>(null);
   useJudgementHaptics(stats.correct, stats.total - stats.correct);
+  // 表示が切り替わったときだけ先頭へ戻し、開いた直後には送らない。iOS では開いた時点で
+  // ヘッダーの高さが推定値のままで、`Screen` がそれで計算した先頭が実際の先頭とずれ、
+  // 手牌の上に余白が残る
+  const shown = useRef({ questionSeq, isAnswered });
   useEffect(() => {
+    const previous = shown.current;
+    if (
+      previous.questionSeq === questionSeq &&
+      previous.isAnswered === isAnswered
+    )
+      return;
+    shown.current = { questionSeq, isAnswered };
     ref.current?.scrollToTop();
   }, [questionSeq, isAnswered]);
   if (!currentQuestion) return null;
