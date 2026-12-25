@@ -1,0 +1,115 @@
+# 聴牌形の点数計算のマスの段階で、画面の下端の帯のボタンが入れ替わること。`bob@`（Pro。
+# 回数制限に掛からない）で、既定の答え方（点数だけ）で開く。
+# 1. マスを選ぶ前は「回答する」（押せない）。マスを選ぶと「選んだマスに当てはめる」に替わり、
+#    点数を選ぶまで押せない。選択を解くと「回答する」に戻る
+# 2. 全マスを当てはめ終えると「回答する」が押せるようになる。当てはめるときは 2 回続けて
+#    押し、最後のマスの 2 回目が、同じ位置に替わって出た「回答する」を押して答え合わせまで
+#    進めないこと（`CellsPhase` の SUBMIT_GUARD_MS）を確かめる
+# 3. 「回答する」を押すと答え合わせへ進む
+# 出題はランダムで待ちの数も変わるので、マスは「当てはめる」が出ている間だけ繰り返して埋める
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: bob@example.local
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/tenpai-score/play"
+- extendedWaitUntil:
+    visible:
+      id: "machi-submit"
+    timeout: 15000
+# 待ちは当てなくてよい（外しても点数計算へ進める）
+- scrollUntilVisible:
+    element:
+      id: "machi-tile-.*"
+    direction: DOWN
+- tapOn:
+    id: "machi-tile-.*"
+    index: 0
+- tapOn:
+    id: "machi-submit"
+- extendedWaitUntil:
+    visible:
+      id: "machi-proceed"
+    timeout: 5000
+- tapOn:
+    id: "machi-proceed"
+# 1. マスを選ぶと帯のボタンが替わる
+- extendedWaitUntil:
+    visible:
+      id: "cells-submit"
+      enabled: false
+    timeout: 5000
+- assertNotVisible:
+    id: "score-answer-submit"
+- takeScreenshot: tenpai-assign-footer-unselected
+- tapOn:
+    text: "未回答"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "score-answer-submit"
+      enabled: false
+    timeout: 5000
+- assertNotVisible:
+    id: "cells-submit"
+- assertVisible: "選んだマスに当てはめる"
+- tapOn:
+    text: "回答中"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "cells-submit"
+      enabled: false
+    timeout: 5000
+- tapOn:
+    text: "未回答"
+    index: 0
+# 2. 全マスを 2 回押しで当てはめる
+- repeat:
+    while:
+      visible:
+        id: "score-answer-submit"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "score-tiles-[0-9].*"
+          direction: DOWN
+      - tapOn:
+          id: "score-tiles-[0-9].*"
+          index: 0
+      - assertVisible:
+          id: "score-answer-submit"
+          enabled: true
+      - takeScreenshot: tenpai-assign-footer-filled
+      - doubleTapOn:
+          id: "score-answer-submit"
+      - waitForAnimationToEnd
+- assertVisible:
+    id: "cells-submit"
+    enabled: true
+- assertNotVisible:
+    id: "endless-next"
+- takeScreenshot: tenpai-assign-footer-all-assigned
+# 3. 答え合わせへ進む
+- tapOn:
+    id: "cells-submit"
+- extendedWaitUntil:
+    visible:
+      id: "endless-next"
+    timeout: 5000
+- takeScreenshot: tenpai-assign-footer-result

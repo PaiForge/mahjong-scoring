@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type {
@@ -21,14 +22,28 @@ import { ScorePracticeAnswerForm } from "../agari-score/score-practice-answer-fo
 import { WaitCellGrid } from "./wait-cell-grid";
 
 /**
+ * 最後のマスを当てはめてから、帯の「回答する」を受け付けるまでの時間（ms）
+ *
+ * 「選んだマスに当てはめる」と「回答する」は帯の同じ位置で入れ替わるので、
+ * 当てはめるつもりの連打の 2 回目が答え合わせまで進めてしまう。連打の間隔より
+ * 長く、文言が替わったのを見て押し直すのにかかる時間より短い値にする。
+ */
+const SUBMIT_GUARD_MS = 500;
+
+/**
  * 待ち × ツモ/ロン のマスに点数を当てはめる段階（`cells`。web の `TenpaiCellsPhase`）
  * マス回答の段階
  *
  * 当てはめると表の塊が組み変わり、回答欄も入れ替わる。押した位置に
  * 留まると表もボタンも画面外になるので、盤面の先頭へ戻す。
  *
- * 1 問の答えを送る「回答する」は画面の下端の帯に出す（`useFooterAction`）。
- * 選んだマスへの「当てはめる」は回答欄 1 つに添える操作なので、欄の直下のまま。
+ * 画面の下端の帯は、マスを選んでいる間は「選んだマスに当てはめる」、選んで
+ * いなければ 1 問の答えを送る「回答する」を同じ位置に出す。「回答する」はマスを
+ * 選んでいる間は押させない（入力の途中で古い回答のまま答え合わせに進まない
+ * ため）ので、帯に置いたままにすると、入力を終えた人に見える
+ * のが押せないボタンだけになり、画面の外にある「当てはめる」を押し忘れる。
+ * 入力が揃ったら「当てはめる」まで自動でスクロールする案は採らない — 役は空でも
+ * 揃ったとみなすので、役を選ぶ前や入力を直している途中に画面が動く。
  */
 export function CellsPhase({
   question,
@@ -65,7 +80,9 @@ export function CellsPhase({
   const { remaining, selectedIsTsumo, isSelecting, prefill } =
     resolveCellsPhaseView(question, selectedCells, cellAnswers);
 
+  const lastAssignedAt = useRef(0);
   const handleAssignScore = (answer: UserAnswer) => {
+    lastAssignedAt.current = Date.now();
     scrollToTop();
     onAssign({ kind: "score", answer });
   };
@@ -74,25 +91,31 @@ export function CellsPhase({
     onAssign({ kind: "noYaku" });
   };
   const handleSubmit = () => {
+    if (Date.now() - lastAssignedAt.current < SUBMIT_GUARD_MS) return;
     scrollToTop();
     onSubmit();
   };
 
-  // 「回答する」はマスを選んでいる間も押させない（入力の途中で古い回答のまま
-  // 答え合わせに進まないため）。押せない理由をボタンの上に添える（押せるときも
-  // 行の高さを残し、帯の丈を変えない）
-  useFooterAction({
-    label: t("cells.submit"),
-    onPress: handleSubmit,
-    disabled: remaining > 0 || isSelecting,
-    note:
-      remaining > 0
-        ? t("cells.remaining", { count: remaining })
-        : isSelecting
-          ? t("cells.selecting")
-          : "",
-    testID: "cells-submit",
-  });
+  // 帯のボタンの上に添える一言。どちらのボタンにも同じものを添え、何も無いときも
+  // 行の高さを残す（帯の丈を変えない）
+  const footerNote =
+    remaining > 0
+      ? t("cells.remaining", { count: remaining })
+      : isSelecting
+        ? t("cells.selecting")
+        : "";
+  // マスを選んでいる間は登録を外し、回答欄が「選んだマスに当てはめる」を帯に出す
+  useFooterAction(
+    isSelecting
+      ? undefined
+      : {
+          label: t("cells.submit"),
+          onPress: handleSubmit,
+          disabled: remaining > 0,
+          note: footerNote,
+          testID: "cells-submit",
+        },
+  );
 
   return (
     <View style={styles.stage}>
@@ -129,6 +152,9 @@ export function CellsPhase({
               exactHan={exactHan}
               requireFuForMangan={requireFuForMangan}
               submitLabel={t("cells.assign")}
+              // 隠れている列の欄は帯に登録しない
+              submitInFooter={isShown}
+              footerNote={footerNote}
               prefill={isShown ? prefill : undefined}
               // 「役なし」はロンにしか無い回答なので、ロンの欄にだけ出す
               reserveYakuRow
