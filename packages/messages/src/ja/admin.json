@@ -6,20 +6,95 @@
     "from": "開始日",
     "to": "終了日",
     "presets": "期間のプリセット",
+    "today": "本日",
+    "yesterday": "昨日",
     "past7days": "過去7日",
     "past28days": "過去28日",
     "past90days": "過去90日",
-    "newUsersPeriodTotal": "期間内の新規ユーザー数",
-    "newUsers": "新規ユーザー",
-    "dailyTrends": "新規ユーザーの日次推移",
-    "activeUsersPeriodTotal": "期間内のアクティブユーザー数",
-    "activeUsersDailyAverage": "1 日あたりの平均",
+    "noData": "データがありません",
+    "viewSwitch": "表示の切り替え",
+    "byPeriod": "期間別",
+    "summary": "サマリー",
+    "summaryNote": "今の時点の累計です。アクティブユーザーだけは、直近 28 日に使った人数です。",
+    "comparedWith": "増減は、直前の同じ日数（{from} ~ {to}）との比較です。",
+    "comparedWithToday": "本日は途中のため、少なめに出ます。",
+    "thisPeriod": "選択した期間",
+    "previousPeriod": "直前の期間",
+    "noComparison": "比較できる直前の期間の数がありません",
+    "relatedPages": "関連するページ",
+    "averagePerDay": "{average} / 日",
     "activeUsers": "アクティブユーザー",
-    "activeUsersDailyTrends": "アクティブユーザーの日次推移",
+    "activeUsersDaily": "アクティブユーザーの日次推移",
     "activeUsersDescription": "ログインして、練習（和了形・聴牌形の点数計算、役を選んで答える練習）・チャレンジ・昇級試験・レッスンの完了・本日の問題のどれかを使った人数です。1 人は 1 日に 1 回だけ数えます。ページを開いただけの利用と、未ログインの利用は含みません。",
     "activeUsersRecordsSince": "記録の開始日は {date} です。それより前の日は、グラフと平均に含めていません。",
     "activeUsersNoRecords": "まだ記録がありません。",
-    "noData": "データがありません"
+    "newUsers": "新規ユーザー",
+    "newUsersDaily": "新規ユーザーの日次推移",
+    "newProBuyers": "新規 Pro 購入者",
+    "newProBuyersDaily": "新規 Pro 購入者の日次推移",
+    "newProBuyersDescription": "初めて Pro を購入した人数です。2 回目以降の購入、返金された購入、テストの購入、運営が付与した VIP は含みません。",
+    "engagement": {
+      "title": "利用の頻度",
+      "stickiness": "定着率",
+      "stickinessNote": "1 日あたりの平均人数 ÷ 期間内の人数。全員が毎日使うと 100% です。",
+      "frequency": "使った日数",
+      "frequencyBuckets": {
+        "d1": "1 日",
+        "d2to3": "2〜3 日",
+        "d4to7": "4〜7 日",
+        "d8plus": "8 日以上"
+      },
+      "lifecycle": "新規・継続・復帰",
+      "lifecycleKinds": {
+        "new": "新規",
+        "retained": "継続",
+        "returned": "復帰",
+        "churned": "離脱"
+      },
+      "lifecycleNote": "新規は期間内に登録した人、継続は直前の期間も使った人、復帰は直前の期間に使っていない人です。離脱は直前の期間だけ使った人で、期間内の人数には入りません。",
+      "lifecycleUnavailable": "直前の期間に記録の無い日があるため、表示できません。",
+      "topUsers": "よく使っている人",
+      "table": {
+        "user": "ユーザー",
+        "days": "使った日数",
+        "expEarned": "獲得 EXP",
+        "lastDay": "最後に使った日"
+      },
+      "noUsername": "ユーザー名未設定"
+    },
+    "breakdown": {
+      "byProgress": "登録の進み具合",
+      "byProgressNote": "登録した時点ではなく、今の状態です。",
+      "byPlatform": "登録した場所",
+      "byPlatformNote": "登録を終えた人だけを数えます。「記録なし」は、場所の記録を始める前に登録した人と、退会した人です。",
+      "byPlatformSummaryNote": "登録を終えた人だけを数えます。「記録なし」は、場所の記録を始める前に登録した人です。",
+      "byMethod": "登録した方法",
+      "progress": {
+        "completed": "登録完了",
+        "noUsername": "ユーザー名未設定",
+        "emailUnconfirmed": "メール未確認"
+      },
+      "platform": {
+        "web": "web",
+        "ios": "iOS アプリ",
+        "android": "Android アプリ",
+        "unrecorded": "記録なし"
+      },
+      "method": {
+        "email": "メール",
+        "google": "Google",
+        "apple": "Apple",
+        "unknown": "不明"
+      }
+    },
+    "summaryView": {
+      "recentlyActive": "人が直近 28 日に使用",
+      "users": "登録ユーザー",
+      "usersNote": "人（退会した人を除く）",
+      "pro": "Pro 購入者",
+      "proActive": "人の購入が有効",
+      "proEver": "これまでに購入した人: {count} 人"
+    }
   },
   "lessonStats": {
     "navLabel": "レッスン完了状況",
