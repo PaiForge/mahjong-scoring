@@ -2,7 +2,11 @@
 
 import { parseAsString, useQueryStates } from "nuqs";
 
-import { daysAgo, today } from "@/app/admin/_lib/dashboard/date-utils";
+import {
+  daysAgo,
+  today,
+  yesterday,
+} from "@/app/admin/_lib/dashboard/date-utils";
 import { ADMIN_INPUT_CLASSES } from "../_lib/input-classes";
 
 interface DateRangePickerProps {
@@ -12,6 +16,8 @@ interface DateRangePickerProps {
     readonly from: string;
     readonly to: string;
     readonly presets: string;
+    readonly today: string;
+    readonly yesterday: string;
     readonly past7days: string;
     readonly past28days: string;
     readonly past90days: string;
@@ -22,6 +28,15 @@ interface DateRangePickerProps {
  * ダッシュボードの集計期間を選ぶ日付レンジピッカー。
  * 期間は URL クエリ（from / to）に保持し、サーバー側で再集計する。
  * 期間ピッカー
+ *
+ * @design 既定値と同じ日付も URL に残す（`clearOnDefault: false`）
+ * 統計のページは既定の期間をプロセスの起動時に 1 回だけ計算する。「本日」を選んだ
+ * ときに既定値と同じだからと URL から省くと、日をまたいで動いているプロセスは
+ * 起動した日を「今日」として読む。
+ *
+ * @design 「本日」と「昨日」を別に置く
+ * 本日はまだ終わっていないので、前日と比べると少なく出る。1 日分を公平に比べられる
+ * 最後の日が昨日。
  */
 export function DateRangePicker({
   startDate,
@@ -37,13 +52,15 @@ export function DateRangePicker({
       from: parseAsString.withDefault(daysAgo(28, now)),
       to: parseAsString.withDefault(today(now)),
     },
-    { shallow: false },
+    { shallow: false, clearOnDefault: false },
   );
 
   const presets = [
-    { label: labels.past7days, days: 7 },
-    { label: labels.past28days, days: 28 },
-    { label: labels.past90days, days: 90 },
+    { label: labels.today, from: today(now), to: today(now) },
+    { label: labels.yesterday, from: yesterday(now), to: yesterday(now) },
+    { label: labels.past7days, from: daysAgo(7, now), to: today(now) },
+    { label: labels.past28days, from: daysAgo(28, now), to: today(now) },
+    { label: labels.past90days, from: daysAgo(90, now), to: today(now) },
   ] as const;
 
   return (
@@ -78,18 +95,16 @@ export function DateRangePicker({
       <div
         role="group"
         aria-label={labels.presets}
-        className="flex rounded-lg border border-surface-300 bg-white p-0.5"
+        className="flex flex-wrap rounded-lg border border-surface-300 bg-white p-0.5"
       >
         {presets.map((preset) => {
-          const presetFrom = daysAgo(preset.days, now);
-          const presetTo = today(now);
-          const isActive = startDate === presetFrom && endDate === presetTo;
+          const isActive = startDate === preset.from && endDate === preset.to;
 
           return (
             <button
-              key={preset.days}
+              key={preset.label}
               type="button"
-              onClick={() => setParams({ from: presetFrom, to: presetTo })}
+              onClick={() => setParams({ from: preset.from, to: preset.to })}
               aria-pressed={isActive}
               className={`h-8 w-20 rounded-md text-xs font-medium transition-colors ${
                 isActive
