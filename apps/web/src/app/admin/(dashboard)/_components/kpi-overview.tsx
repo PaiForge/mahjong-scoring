@@ -120,7 +120,8 @@ interface ChartPoint {
  * @design グラフは 1 つの指標だけを描く
  * 指標どうしは桁が違う（登録は数人、利用は数十人）。同じ軸に重ねると小さい方が
  * 平らな線になる。代わりに、同じ指標の直前の期間を破線で重ねる。2 つの期間は
- * 同じ長さなので、N 日目どうしを合わせる。
+ * 同じ長さなので、N 日目どうしを合わせる。線は動かさずに描く — カードを切り替えると
+ * 前の指標の形から変形していき、その間は実際と違う値に見える。
  */
 export function KpiOverview({ metrics, labels }: KpiOverviewProps) {
   const [selectedKey, setSelectedKey] = useQueryState("kpi", parseAsString);
@@ -242,6 +243,7 @@ export function KpiOverview({ metrics, labels }: KpiOverviewProps) {
               <Line
                 type="monotone"
                 dataKey="previous"
+                isAnimationActive={false}
                 name={labels.previousPeriod}
                 legendType="plainline"
                 stroke={PREVIOUS_STROKE}
@@ -253,6 +255,7 @@ export function KpiOverview({ metrics, labels }: KpiOverviewProps) {
               <Line
                 type="monotone"
                 dataKey="current"
+                isAnimationActive={false}
                 name={labels.thisPeriod}
                 legendType="plainline"
                 stroke={CHART_PRIMARY_STROKE}

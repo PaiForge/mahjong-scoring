@@ -56,6 +56,7 @@ export async function DashboardByPeriod({
       ? undefined
       : t("averagePerDay", {
           average: averagePerDay.toLocaleString("ja-JP", {
+            minimumFractionDigits: 1,
             maximumFractionDigits: 1,
           }),
         });
