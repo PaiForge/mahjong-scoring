@@ -14,7 +14,7 @@
     "mutation": "mutator"
   },
   "dependencies": {
-    "@pai-forge/riichi-mahjong": "^1.1.1",
+    "@pai-forge/riichi-mahjong": "^1.1.3",
     "neverthrow": "^8.2.0"
   },
   "devDependencies": {

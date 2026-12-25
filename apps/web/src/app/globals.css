@@ -424,7 +424,11 @@
     0 1px 2px rgba(0, 0, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
+/* 裏向きの牌の角丸も、影と同じくここで決める。ライブラリの HaiBack は rounded-sm
+ * （ライブラリの中では 4px）を付けるが、このアプリは --radius-sm を 8px に
+ * 取り直しているので、そのままだと表の牌（インラインの 4px）と角が揃わない。 */
 .shadow-hai-back {
+  border-radius: 4px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
