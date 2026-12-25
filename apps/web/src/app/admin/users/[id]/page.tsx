@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { HashAnchorScroll } from "@/app/_components/hash-anchor-scroll";
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
+import { AdminRecordName } from "@/app/admin/_components/admin-record-name";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { getOptionalUser } from "@/lib/auth";
 import { planStatusOf } from "@/lib/billing/plan-status";
@@ -56,14 +56,17 @@ export default async function AdminUserDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/users" className={`text-sm ${TEXT_LINK_CLASSES}`}>
+      <Link
+        href="/admin/users"
+        className={`inline-block text-sm ${TEXT_LINK_CLASSES}`}
+      >
         {t("backToList")}
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <AdminPageTitle>
+        <AdminRecordName>
           {profile?.username ?? authUser.email ?? authUser.id}
-        </AdminPageTitle>
+        </AdminRecordName>
         <StatusBadge status={status} />
         <PlanChip plan={plan} />
       </div>

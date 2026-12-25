@@ -40,7 +40,6 @@ export default async function AdminAuditLogPage({
 
   return (
     <AdminLogPageLayout
-      title={t("auditLog")}
       basePath="/admin/audit-log"
       actionFilter={actionFilter}
       userFilter={userFilter}

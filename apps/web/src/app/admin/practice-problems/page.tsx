@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { createSearchParamsCache } from "nuqs/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { DailyTrendChart } from "@/app/admin/_components/daily-trend-chart";
 import { AdminDateRangePicker } from "@/app/admin/_components/admin-date-range-picker";
 import { AdminKpiGrid } from "@/app/admin/_components/admin-kpi-grid";
@@ -120,7 +119,6 @@ export default async function AdminPracticeProblemStatsPage({
 
   return (
     <>
-      <AdminPageTitle className="mb-2">{t("title")}</AdminPageTitle>
       <p className="mb-4 text-sm text-surface-600">{t("description")}</p>
       <p className="mb-6 flex items-center gap-2 text-sm text-surface-600">
         <span>{t("collection.label")}</span>

@@ -1,10 +1,8 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 
 import { toJstDateTimeLocal } from "@mahjong-scoring/features/jst";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { announcements, db } from "@/lib/db";
 import { AnnouncementStatus } from "@/lib/announcement-status";
@@ -22,7 +20,6 @@ export default async function EditAnnouncementPage({ params }: Props) {
   await requireAdminPage();
 
   const { id } = await params;
-  const t = await getTranslations("admin.announcements");
 
   const [announcement] = await db
     .select()
@@ -36,8 +33,7 @@ export default async function EditAnnouncementPage({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <AdminPageTitle>{t("editTitle")}</AdminPageTitle>
+      <div className="flex justify-end">
         <DeleteAnnouncementButton announcementId={announcement.id} />
       </div>
       <AnnouncementForm

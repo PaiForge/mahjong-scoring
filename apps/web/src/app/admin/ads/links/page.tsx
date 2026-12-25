@@ -15,7 +15,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { isAdSlot, platformForSlot } from "@/lib/ads/registry";
@@ -56,7 +55,6 @@ export default async function AdminAdLinksPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <AdminPageTitle>{t("links.title")}</AdminPageTitle>
         <p className="text-sm text-surface-500">{t("links.description")}</p>
         <Link href="/admin/ads" className={`text-sm ${TEXT_LINK_CLASSES}`}>
           {t("links.back")}

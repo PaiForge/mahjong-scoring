@@ -6,7 +6,6 @@ import {
   parseAsString,
 } from "nuqs/server";
 
-import { AdminPageTitle } from "./admin-page-title";
 import { TableEmptyRow } from "./table-empty-row";
 import { TableHead } from "./table-head";
 import { AdminPaginationNav } from "@/app/admin/_components/admin-pagination-nav";
@@ -32,8 +31,6 @@ interface ColumnDef {
 
 /** 管理画面ログページ共通レイアウトの Props */
 interface AdminLogPageLayoutProps {
-  /** ページタイトル（i18n 済み文字列） */
-  readonly title: string;
   /** ページネーションリンクのベースパス（例: `/admin/activity-log`） */
   readonly basePath: string;
   /** 現在のアクションフィルタ値 */
@@ -71,7 +68,6 @@ interface AdminLogPageLayoutProps {
  * 共通構造を提供するサーバーコンポーネント。
  */
 export function AdminLogPageLayout({
-  title,
   basePath,
   actionFilter,
   userFilter,
@@ -94,8 +90,6 @@ export function AdminLogPageLayout({
 
   return (
     <div className="space-y-6">
-      <AdminPageTitle>{title}</AdminPageTitle>
-
       {/* フィルタ。狭い画面では折り返す — select・入力・ボタンはどれも
           縮まないので、1 行に並べたままだとページごと横に流れる */}
       <form className="admin-filter flex flex-wrap items-end gap-4">

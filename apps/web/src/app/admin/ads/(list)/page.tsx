@@ -24,7 +24,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createSearchParamsCache, parseAsStringLiteral } from "nuqs/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { AdminTabs } from "@/app/admin/_components/admin-tabs";
 import { HashAnchorScroll } from "@/app/_components/hash-anchor-scroll";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
@@ -83,7 +82,6 @@ export default async function AdminAdsPage({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <AdminPageTitle>{t("listTitle")}</AdminPageTitle>
         <p className="text-sm text-surface-500">{t("listDescription")}</p>
         <Link
           href="/admin/ads/links"

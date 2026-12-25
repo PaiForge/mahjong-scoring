@@ -8,10 +8,8 @@ const PERSISTENT_SIDEBAR_QUERY = "(min-width: 1024px)";
 interface AdminShellProps {
   /** サイドバーの中身（ブランドとナビ）。サーバーで描いて渡す */
   readonly sidebar: ReactNode;
-  /** 上端の帯の左側（メニューボタンの右に並ぶ） */
-  readonly topbarStart: ReactNode;
-  /** 上端の帯の右側 */
-  readonly topbarEnd: ReactNode;
+  /** 上端の帯に出すページ見出し（メニューボタンの右に並ぶ） */
+  readonly title: ReactNode;
   readonly labels: {
     readonly openMenu: string;
     readonly closeMenu: string;
@@ -38,8 +36,7 @@ interface AdminShellProps {
  */
 export function AdminShell({
   sidebar,
-  topbarStart,
-  topbarEnd,
+  title,
   labels,
   children,
 }: AdminShellProps) {
@@ -128,31 +125,28 @@ export function AdminShell({
       </aside>
       <div className="admin-content">
         <header className="admin-topbar">
-          <span className="flex items-center gap-3">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              aria-label={labels.openMenu}
-              aria-expanded={open}
-              aria-controls="admin-sidebar"
-              className="admin-menu-button"
-              onClick={() => setOpen(true)}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-label={labels.openMenu}
+            aria-expanded={open}
+            aria-controls="admin-sidebar"
+            className="admin-menu-button"
+            onClick={() => setOpen(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              className="size-5"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                className="size-5"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-            {topbarStart}
-          </span>
-          {topbarEnd}
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          {title}
         </header>
         {children}
       </div>

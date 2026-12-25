@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { createSearchParamsCache } from "nuqs/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { DailyTrendChart } from "@/app/admin/_components/daily-trend-chart";
 import { AdminDateRangePicker } from "@/app/admin/_components/admin-date-range-picker";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
@@ -75,7 +74,6 @@ export default async function AdminDashboardPage({
 
   return (
     <>
-      <AdminPageTitle className="mb-2">{t("dashboard")}</AdminPageTitle>
       <p className="mb-6 text-sm text-surface-600">
         {t("dashboardDescription")}
       </p>

@@ -37,7 +37,6 @@ export default async function AdminActivityLogPage({
 
   return (
     <AdminLogPageLayout
-      title={t("activityLog")}
       basePath="/admin/activity-log"
       actionFilter={actionFilter}
       userFilter={userFilter}

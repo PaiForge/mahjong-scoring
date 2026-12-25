@@ -13,7 +13,6 @@ import {
 } from "@mahjong-scoring/features/practice-menu-types";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { AdminPaginationNav } from "@/app/admin/_components/admin-pagination-nav";
 import { TableEmptyRow } from "@/app/admin/_components/table-empty-row";
 import { TableHead } from "@/app/admin/_components/table-head";
@@ -170,10 +169,7 @@ export default async function AdminChallengeResultsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <AdminPageTitle className="mb-2">{t("title")}</AdminPageTitle>
-        <p className="text-sm text-surface-600">{t("description")}</p>
-      </div>
+      <p className="text-sm text-surface-600">{t("description")}</p>
 
       <ChallengeResultFilters
         current={{
