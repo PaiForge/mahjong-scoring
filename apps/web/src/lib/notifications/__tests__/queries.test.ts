@@ -24,6 +24,8 @@ import {
 } from "../queries";
 
 const OWN_ROWS = { op: "eq", args: ["user_id", "u1"] };
+/** お知らせの未読は「あなた宛て」に含めない */
+const PERSONAL = { op: "ne", args: ["type", "announcement"] };
 const UNREAD = { op: "isNull", args: ["read_at"] };
 const NOW = new Date("2026-10-02T00:00:00Z");
 
@@ -57,7 +59,7 @@ describe("listNotifications", () => {
 
     expect(rowsChain.where).toHaveBeenCalledWith({
       op: "and",
-      args: [OWN_ROWS],
+      args: [OWN_ROWS, PERSONAL],
     });
     expect(rowsChain.limit).toHaveBeenCalledWith(20);
     expect(rowsChain.offset).toHaveBeenCalledWith(20);
@@ -126,7 +128,7 @@ describe("countUnreadNotifications", () => {
     expect(await countUnreadNotifications("u1")).toBe(4);
     expect(chain.where).toHaveBeenCalledWith({
       op: "and",
-      args: [OWN_ROWS, UNREAD],
+      args: [OWN_ROWS, PERSONAL, UNREAD],
     });
   });
 
@@ -148,7 +150,7 @@ describe("markNotificationRead", () => {
     expect(chain.set).toHaveBeenCalledWith({ readAt: NOW });
     expect(chain.where).toHaveBeenCalledWith({
       op: "and",
-      args: [OWN_ROWS, { op: "eq", args: ["id", "n1"] }, UNREAD],
+      args: [OWN_ROWS, PERSONAL, { op: "eq", args: ["id", "n1"] }, UNREAD],
     });
   });
 });
@@ -163,7 +165,7 @@ describe("markAllNotificationsRead", () => {
     expect(chain.set).toHaveBeenCalledWith({ readAt: NOW });
     expect(chain.where).toHaveBeenCalledWith({
       op: "and",
-      args: [OWN_ROWS, UNREAD],
+      args: [OWN_ROWS, PERSONAL, UNREAD],
     });
   });
 });

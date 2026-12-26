@@ -7,12 +7,18 @@ const queries = vi.hoisted(() => ({
   getPublishedAnnouncementExact: vi.fn(),
   getPublishedAnnouncementsExact: vi.fn(),
   getPublishedAnnouncementsPaginated: vi.fn(),
+  publishedAnnouncementSlugs: vi.fn(),
+  publishedAnnouncementSlugsExact: vi.fn(),
 }));
 
 vi.mock("../queries", () => queries);
 
-const { countAnnouncementsFor, findAnnouncementFor, listAnnouncementsFor } =
-  await import("../locale-queries");
+const {
+  countAnnouncementsFor,
+  findAnnouncementFor,
+  listAnnouncementsFor,
+  listedAnnouncementSlugsFor,
+} = await import("../locale-queries");
 
 beforeEach(() => {
   for (const mock of Object.values(queries)) {
@@ -46,6 +52,12 @@ describe("日本語は従来の fallback 付きのクエリを使う", () => {
     );
     expect(queries.getPublishedAnnouncementExact).not.toHaveBeenCalled();
   });
+
+  it("未読を絞る slug も、どの言語で公開したものでも含む", () => {
+    listedAnnouncementSlugsFor("ja");
+    expect(queries.publishedAnnouncementSlugs).toHaveBeenCalledWith();
+    expect(queries.publishedAnnouncementSlugsExact).not.toHaveBeenCalled();
+  });
 });
 
 describe("英語はその言語の行だけを引き、日本語で埋めない", () => {
@@ -75,5 +87,11 @@ describe("英語はその言語の行だけを引き、日本語で埋めない"
       "en",
     );
     expect(queries.getPublishedAnnouncement).not.toHaveBeenCalled();
+  });
+
+  it("未読を絞る slug も、英語で公開したものだけ", () => {
+    listedAnnouncementSlugsFor("en");
+    expect(queries.publishedAnnouncementSlugsExact).toHaveBeenCalledWith("en");
+    expect(queries.publishedAnnouncementSlugs).not.toHaveBeenCalled();
   });
 });

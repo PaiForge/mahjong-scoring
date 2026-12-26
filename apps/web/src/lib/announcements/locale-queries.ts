@@ -28,6 +28,8 @@ import {
   getPublishedAnnouncementExact,
   getPublishedAnnouncementsExact,
   getPublishedAnnouncementsPaginated,
+  publishedAnnouncementSlugs,
+  publishedAnnouncementSlugsExact,
 } from "./queries";
 
 /**
@@ -63,6 +65,21 @@ export function listAnnouncementsFor(
   return locale === DEFAULT_LOCALE
     ? getPublishedAnnouncementsPaginated(locale, limit, offset)
     : getPublishedAnnouncementsExact(locale, limit, offset);
+}
+
+/**
+ * その言語の一覧に並ぶ slug を引く副問い合わせ
+ *
+ * {@link listAnnouncementsFor} と同じ母集団。お知らせの未読を数えるときに使い、
+ * 画面の一覧に並ばないお知らせ（英語で公開していないもの等）の未読でベルが
+ * 点いたままになるのを防ぐ。
+ *
+ * @param locale - 画面の言語
+ */
+export function listedAnnouncementSlugsFor(locale: SupportedLocale) {
+  return locale === DEFAULT_LOCALE
+    ? publishedAnnouncementSlugs()
+    : publishedAnnouncementSlugsExact(locale);
 }
 
 /**
