@@ -116,8 +116,8 @@ appId: help.mahjong.score
 # LinkRow は題名と説明で 1 要素なので正規表現で引く
 - assertVisible: ".*My Records.*"
 - takeScreenshot: 06-mypage
-# 07 Pro プラン（mypage.cards.plan.title・mobilePlan。Pro プラン = Pro plan、購入を復元 =
-# Restore Purchases は訳語表の語）。iOS だけの画面
+# 07 Pro プラン（mypage.cards.plan.title・mobilePlan。Pro プラン = Pro plan は
+# 訳語表の語。bob は Pro が有効なので「購入を復元」は出ない）。iOS だけの画面
 - scrollUntilVisible:
     element:
       id: "mypage-menu-plan"
@@ -134,11 +134,11 @@ appId: help.mahjong.score
 - takeScreenshot: 07-plan
 - scrollUntilVisible:
     element:
-      id: "plan-restore"
+      id: "plan-history"
     direction: DOWN
-- assertVisible: ".*Restore Purchases.*"
+- assertVisible: "Purchase history"
 - assertNotVisible: ".*[、-ヿ一-鿿（）].*"
-- takeScreenshot: 07-plan-restore
+- takeScreenshot: 07-plan-history
 # 08 設定（settings.pageTitle / rulesSectionTitle）。マイページの「Settings」の行から開く
 # プランはマイページの上に出たモーダルなので × で閉じる
 - tapOn:
