@@ -2,7 +2,7 @@
 # アバターに未読の件数のバッジが出て、先頭に付与の告知カードが出る。カードの × で既読にすると
 # カードとバッジが消え、マイページの「通知」の行も元の位置（各機能の行）に戻る。
 # 既読にした状態は dev seed（`pnpm --filter web db:seed:dev`）を流し直すと戻る。
-# iOS だけ（Android は通知を扱わない）
+# iOS だけ（Android は「あなた宛て」の通知を扱わない）
 appId: help.mahjong.score
 ---
 - clearKeychain
