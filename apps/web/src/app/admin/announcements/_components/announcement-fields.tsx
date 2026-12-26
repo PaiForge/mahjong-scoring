@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { SUPPORTED_LOCALES } from "@mahjong-scoring/features/i18n/locales";
 import { AnnouncementStatus } from "@/lib/announcement-status";
+import type { MemberNoticeState } from "../_lib/member-notice";
 import { ANNOUNCEMENT_LIMITS } from "../_lib/validation";
 import { ADMIN_INPUT_CLASSES } from "../../_lib/input-classes";
 
@@ -104,26 +105,36 @@ export function AnnouncementBodyFields({
 }
 
 /**
- * 公開の欄（状態・公開日時・ピン留め）
+ * 公開の欄（状態・公開日時・ピン留め・会員の未読）
  * 公開の欄
  *
  * 公開日時は JST の壁時計のまま持ち、瞬間への変換はサーバーに任せる
  * （ブラウザで `new Date()` に通すと端末のタイムゾーンで読まれる）。
+ *
+ * 「会員の通知に未読として表示する」は公開状態を選んだときだけ出す（下書きには
+ * 付けられない）。1 つのお知らせに 1 度しか送れないので、送信済みなら代わりに
+ * その旨を出す。
  */
 export function AnnouncementPublishFields({
   status,
   publishedAtLocal,
   pinned,
+  memberNotice,
+  notifyMembers,
   onStatusChange,
   onPublishedAtChange,
   onPinnedChange,
+  onNotifyMembersChange,
 }: {
   readonly status: string;
   readonly publishedAtLocal: string;
   readonly pinned: boolean;
+  readonly memberNotice: MemberNoticeState;
+  readonly notifyMembers: boolean;
   readonly onStatusChange: (value: string) => void;
   readonly onPublishedAtChange: (value: string) => void;
   readonly onPinnedChange: (value: boolean) => void;
+  readonly onNotifyMembersChange: (value: boolean) => void;
 }) {
   const t = useTranslations("admin.announcements");
   return (
@@ -163,6 +174,30 @@ export function AnnouncementPublishFields({
         {t("pinned")}
         <span className="text-xs text-surface-400">{t("pinnedHint")}</span>
       </label>
+
+      {status === AnnouncementStatus.Published &&
+        (memberNotice === "sent" ? (
+          <p className="text-sm text-surface-500">{t("notifyMembersSent")}</p>
+        ) : (
+          <div>
+            <label className="flex items-center gap-2 text-sm text-surface-700">
+              <input
+                type="checkbox"
+                checked={notifyMembers}
+                onChange={(e) => onNotifyMembersChange(e.target.checked)}
+                aria-describedby="notify-members-hint"
+                className="size-4 rounded border-surface-300"
+              />
+              {t("notifyMembers")}
+            </label>
+            <p
+              id="notify-members-hint"
+              className="mt-1 pl-6 text-xs text-surface-500"
+            >
+              {t("notifyMembersHint")}
+            </p>
+          </div>
+        ))}
     </>
   );
 }

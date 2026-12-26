@@ -8,6 +8,7 @@ import { announcements, db } from "@/lib/db";
 import { AnnouncementStatus } from "@/lib/announcement-status";
 
 import { AnnouncementForm } from "../../_components/announcement-form";
+import { getMemberNoticeState } from "../../_lib/member-notice";
 import { DeleteAnnouncementButton } from "../../_components/delete-announcement-button";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +52,7 @@ export default async function EditAnnouncementPage({ params }: Props) {
           pinned: announcement.pinnedAt !== null,
         }}
         lockSlug
+        memberNotice={await getMemberNoticeState(announcement.slug)}
       />
     </div>
   );

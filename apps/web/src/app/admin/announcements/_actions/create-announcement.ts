@@ -4,6 +4,7 @@ import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
 import type { ActionResult } from "@/lib/action-types";
 import { announcements, db } from "@/lib/db";
 import { logExternalError } from "@/lib/log-error";
+import { notifyMembersOnce } from "@/lib/notifications/announcements";
 import { requireAdminActor } from "@/app/admin/_lib/auth";
 import {
   ContentActionKind,
@@ -19,6 +20,7 @@ import {
   type AnnouncementInput,
   type AnnouncementValidationError,
   parseAnnouncementInput,
+  shouldNotifyMembers,
   validateAnnouncement,
 } from "../_lib/validation";
 
@@ -33,7 +35,9 @@ export type CreateAnnouncementError =
  * お知らせを作成する
  * お知らせ作成
  *
- * 行の INSERT と監査ログ（作った行の値を `after` に）を 1 つのトランザクションで書く。
+ * 行の INSERT・会員への未読の配布（フォームで求めたとき）・監査ログ（作った行の値を
+ * `after`、未読を付けた人数を `notifiedMembers` に）を 1 つのトランザクションで書く。
+ * 配布に失敗したら保存ごと取り消す — 公開だけ済むと、送れていないことに気づけない。
  * slug とロケールの重複は `errorDuplicate`、それ以外の DB の失敗はログに残して
  * `errorSaveFailed` を返す（例外を Server Action の外へ投げると、フォームの
  * startTransition から画面全体の error boundary に落ちる）。
@@ -64,12 +68,18 @@ export async function createAnnouncement(
         // 新規作成なので、引き継ぐピン留め時刻は無い
         .values(toAnnouncementRow(input, { now, currentPinnedAt: null }))
         .returning();
+      const notifiedMembers = shouldNotifyMembers(input)
+        ? await notifyMembersOnce(tx, row)
+        : undefined;
       await recordContentAction(tx, {
         actorId: admin.actorId,
         action: ContentActionKind.CreateAnnouncement,
         target: { type: ContentActionTargetType.Announcement, key: row.id },
         ipAddress: admin.ipAddress,
-        metadata: { after: row },
+        metadata: {
+          after: row,
+          ...(notifiedMembers !== undefined && { notifiedMembers }),
+        },
       });
       return row;
     });

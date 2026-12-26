@@ -21,6 +21,11 @@ export interface AnnouncementInput {
    */
   readonly publishedAt: string | null;
   readonly pinned: boolean;
+  /**
+   * 会員全員の通知に未読として付けるか。公開状態で保存するときだけ効き、
+   * 送信済みのお知らせには何もしない（`notifyMembersOnce`）
+   */
+  readonly notifyMembers: boolean;
 }
 
 /**
@@ -68,6 +73,7 @@ const announcementInputSchema = z.object({
   status: z.string().max(50),
   publishedAt: z.string().max(100).nullable(),
   pinned: z.boolean(),
+  notifyMembers: z.boolean(),
 });
 
 /**
@@ -116,4 +122,15 @@ export function validateAnnouncement(
     return "errorPublishedAtInvalid";
   }
   return undefined;
+}
+
+/**
+ * この保存で会員に未読を付けるか
+ * 未読配布の要否
+ *
+ * 下書きには付けない。お知らせのタブに並ばず、開いて消せないため。フォームも
+ * 公開状態のときだけチェックを出すが、Server Action は外から任意の値で呼べる。
+ */
+export function shouldNotifyMembers(data: AnnouncementInput): boolean {
+  return data.notifyMembers && data.status === AnnouncementStatus.Published;
 }
