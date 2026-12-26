@@ -53,7 +53,7 @@ export function MypageSkeleton() {
           t("cards.ranks.summary"),
           ...(IAP_AVAILABLE
             ? [t("cards.plan.summary"), t("cards.notifications.summary")]
-            : []),
+            : [t("cards.notifications.summaryAnnouncementsOnly")]),
         ]}
       />
     </SkeletonGroup>

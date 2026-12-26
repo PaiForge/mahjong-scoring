@@ -21,7 +21,7 @@ import { UNPORTED_LESSON_SLUGS } from "../../../lessons/ported-lessons";
 import { useColors } from "../../../lib/use-theme";
 import { UserAvatar } from "../../../mypage/user-avatar";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
-import { useUnreadNotifications } from "../../../notifications/unread-notifications";
+import { useUnreadTotal } from "../../../notifications/use-unread-total";
 import { useAccountProgress } from "../../../records/use-account-progress";
 
 /**
@@ -66,10 +66,10 @@ const ENTRY_SIZE = 28;
  *   設定した人にはアイコンの代わりにその画像を出す（スマホアプリで見慣れた
  *   形）。画像の無い人は頭文字ではなく人型のアイコンのまま — `/me` は表示名を
  *   持たず、マイページの見出しの頭文字と食い違うため
- * - ログイン中の iOS では、未読の通知の件数をヘッダーのアバターにバッジで重ね、
- *   未読の「運営から Pro が付与された」通知があれば先頭にそのカードを出す
- *   （`HomeNotifications`。通知はマイページの奥にあり、付与に気づかれなかった。
- *   web はヘッダーに通知のベルを常に出す）
+ * - ログイン中は、未読の件数（あなた宛ての通知 + お知らせ。Android はお知らせだけ）を
+ *   ヘッダーのアバターにバッジで重ねる。iOS では、未読の「運営から Pro が付与された」
+ *   通知があれば先頭にそのカードも出す（`HomeNotifications`。通知はマイページの奥に
+ *   あり、付与に気づかれなかった。web はヘッダーに通知のベルを常に出す）
  * - ゲストにも開く画面なので、記録が残らない人（ゲスト・ユーザー名を
  *   決めていない人）には「次にやること」の下に記録の案内を出す
  *   （`RecordCtaCard`）。今することを先に置き、案内はその後
@@ -89,10 +89,9 @@ export default function HomeScreen() {
   const tNotifications = useTranslations("notifications");
   const router = useRouter();
   const { status, user } = useAuth();
-  const unread = useUnreadNotifications(
+  const unreadCount = useUnreadTotal(
     status === "signedIn" ? user?.id : undefined,
   );
-  const unreadCount = unread?.unreadCount ?? 0;
   const { input, pending } = useAccountProgress();
   const { journey, nextChapter, showAgariScorePractice } = useMemo(
     () =>

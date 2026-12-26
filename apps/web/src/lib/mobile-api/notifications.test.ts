@@ -4,14 +4,23 @@ import {
   mockAuthorizeMobileRequest,
 } from "@/test/mobile-auth-mock";
 
-const { mockList, mockCountUnread, mockMarkOne, mockMarkAll } = vi.hoisted(
-  () => ({
-    mockList: vi.fn(),
-    mockCountUnread: vi.fn(),
-    mockMarkOne: vi.fn(),
-    mockMarkAll: vi.fn(),
-  }),
-);
+const {
+  mockList,
+  mockCountUnread,
+  mockMarkOne,
+  mockMarkAll,
+  mockListUnreadAnnouncements,
+  mockMarkAnnouncement,
+  mockMarkAllAnnouncements,
+} = vi.hoisted(() => ({
+  mockList: vi.fn(),
+  mockCountUnread: vi.fn(),
+  mockMarkOne: vi.fn(),
+  mockMarkAll: vi.fn(),
+  mockListUnreadAnnouncements: vi.fn(),
+  mockMarkAnnouncement: vi.fn(),
+  mockMarkAllAnnouncements: vi.fn(),
+}));
 
 vi.mock("./auth", async () => await import("@/test/mobile-auth-mock"));
 vi.mock("../notifications/queries", () => ({
@@ -20,11 +29,17 @@ vi.mock("../notifications/queries", () => ({
   markNotificationRead: mockMarkOne,
   markAllNotificationsRead: mockMarkAll,
 }));
+vi.mock("../notifications/announcements", () => ({
+  listUnreadAnnouncementSlugs: mockListUnreadAnnouncements,
+  markAnnouncementRead: mockMarkAnnouncement,
+  markAllAnnouncementsRead: mockMarkAllAnnouncements,
+}));
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 
 import {
   handleMarkNotificationsRead,
   handleReadNotifications,
+  handleReadUnreadAnnouncements,
 } from "./notifications";
 import { postJsonRequest } from "@/test/request";
 
@@ -38,6 +53,9 @@ beforeEach(() => {
   mockCountUnread.mockResolvedValue(0);
   mockMarkOne.mockResolvedValue(undefined);
   mockMarkAll.mockResolvedValue(undefined);
+  mockListUnreadAnnouncements.mockResolvedValue([]);
+  mockMarkAnnouncement.mockResolvedValue(true);
+  mockMarkAllAnnouncements.mockResolvedValue(undefined);
 });
 
 /** ユーザー名を決める前の認証の結果 */
@@ -146,6 +164,52 @@ describe("handleReadNotifications", () => {
   });
 });
 
+describe("handleReadUnreadAnnouncements", () => {
+  const ANNOUNCEMENTS_URL = `${URL_BASE}/announcements`;
+
+  it("本人の未読のお知らせの slug を返す", async () => {
+    mockListUnreadAnnouncements.mockResolvedValue(["maintenance"]);
+
+    const response = await handleReadUnreadAnnouncements(
+      new Request(`${ANNOUNCEMENTS_URL}?locale=en`),
+    );
+
+    expect(mockListUnreadAnnouncements).toHaveBeenCalledWith("me", "en");
+    expect(await response.json()).toEqual({ unreadSlugs: ["maintenance"] });
+  });
+
+  it.each(["", "?locale=xx"])(
+    "言語の指定が無い・未対応（%s）なら ja",
+    async (query) => {
+      await handleReadUnreadAnnouncements(
+        new Request(`${ANNOUNCEMENTS_URL}${query}`),
+      );
+
+      expect(mockListUnreadAnnouncements).toHaveBeenCalledWith("me", "ja");
+    },
+  );
+
+  it("ユーザー名を決める前は読まずに 409 usernameRequired", async () => {
+    withoutUsername();
+
+    const response = await handleReadUnreadAnnouncements(
+      new Request(ANNOUNCEMENTS_URL),
+    );
+
+    expect(response.status).toBe(409);
+    expect(mockListUnreadAnnouncements).not.toHaveBeenCalled();
+  });
+
+  it("回数制限の枠は通知の一覧と分ける", async () => {
+    await handleReadUnreadAnnouncements(new Request(ANNOUNCEMENTS_URL));
+
+    expect(mockAuthorizeMobileRequest).toHaveBeenCalledWith(
+      expect.any(Request),
+      "readMobileUnreadAnnouncements",
+    );
+  });
+});
+
 describe("handleMarkNotificationsRead", () => {
   it("id を送ると本人のその 1 件を既読にする", async () => {
     const response = await handleMarkNotificationsRead(
@@ -162,6 +226,40 @@ describe("handleMarkNotificationsRead", () => {
 
     expect(mockMarkAll).toHaveBeenCalledWith("me");
     expect(mockMarkOne).not.toHaveBeenCalled();
+    // ストアに出ている版のアプリが送る。お知らせの未読はその版の画面に無い
+    expect(mockMarkAllAnnouncements).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ success: true });
+  });
+
+  it("announcement を送るとその slug のお知らせを既読にする", async () => {
+    const response = await handleMarkNotificationsRead(
+      postRead({ announcement: "maintenance" }),
+    );
+
+    expect(mockMarkAnnouncement).toHaveBeenCalledWith("me", "maintenance");
+    expect(mockMarkAll).not.toHaveBeenCalled();
+    expect(await response.json()).toEqual({ success: true });
+  });
+
+  it("最長の slug も本文の上限に収まる", async () => {
+    const slug = "a".repeat(255);
+
+    const response = await handleMarkNotificationsRead(
+      postRead({ announcement: slug }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockMarkAnnouncement).toHaveBeenCalledWith("me", slug);
+  });
+
+  it.each([
+    [{ allAnnouncements: true, locale: "en" }, "en"],
+    [{ allAnnouncements: true }, "ja"],
+  ])("%j は %s の一覧のお知らせをすべて既読にする", async (body, locale) => {
+    const response = await handleMarkNotificationsRead(postRead(body));
+
+    expect(mockMarkAllAnnouncements).toHaveBeenCalledWith("me", locale);
+    expect(mockMarkAll).not.toHaveBeenCalled();
     expect(await response.json()).toEqual({ success: true });
   });
 
@@ -178,12 +276,17 @@ describe("handleMarkNotificationsRead", () => {
     ["UUID でない id", { id: "not-a-uuid" }],
     ["all が true でない", { all: false }],
     ["空の本文", {}],
+    ["空の slug", { announcement: "" }],
+    ["長すぎる slug", { announcement: "a".repeat(256) }],
+    ["未対応の言語", { allAnnouncements: true, locale: "xx" }],
   ])("%s は既読にせずに 400", async (_, body) => {
     const response = await handleMarkNotificationsRead(postRead(body));
 
     expect(response.status).toBe(400);
     expect(mockMarkOne).not.toHaveBeenCalled();
     expect(mockMarkAll).not.toHaveBeenCalled();
+    expect(mockMarkAnnouncement).not.toHaveBeenCalled();
+    expect(mockMarkAllAnnouncements).not.toHaveBeenCalled();
   });
 
   it("ユーザー名を決める前は既読にせずに 409 usernameRequired", async () => {

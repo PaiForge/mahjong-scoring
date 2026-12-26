@@ -5,6 +5,7 @@ import {
   SUPPORTED_LOCALES,
   isSupportedLocale,
   pickByLocale,
+  supportedLocaleOrDefault,
 } from "./locales";
 
 describe("SUPPORTED_LOCALES", () => {
@@ -30,6 +31,19 @@ describe("isSupportedLocale", () => {
     "%s は対応ロケールではない（言語タグの正規化はしない）",
     (value) => {
       expect(isSupportedLocale(value)).toBe(false);
+    },
+  );
+});
+
+describe("supportedLocaleOrDefault", () => {
+  it.each(["ja", "en"])("%s はそのまま返す", (value) => {
+    expect(supportedLocaleOrDefault(value)).toBe(value);
+  });
+
+  it.each([null, undefined, "", "fr", "ja-JP"])(
+    "無い値・未対応の値（%j）は既定の言語にする",
+    (value) => {
+      expect(supportedLocaleOrDefault(value)).toBe(DEFAULT_LOCALE);
     },
   );
 });

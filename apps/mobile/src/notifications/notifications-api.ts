@@ -1,10 +1,14 @@
 import {
   MOBILE_NOTIFICATIONS_READ_API_PATH,
   mobileNotificationsApiUrl,
+  mobileUnreadAnnouncementsApiUrl,
   parseMobileNotificationsResponse,
+  parseMobileUnreadAnnouncementsResponse,
   type MobileNotificationsReadRequest,
   type MobileNotificationsResponse,
+  type MobileUnreadAnnouncementsResponse,
 } from "@mahjong-scoring/features/notifications/mobile-api";
+import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
 import { callMobileApi, type ApiFailure } from "../auth/api-client";
 import { readMobileApi } from "../auth/request-mobile-api";
@@ -35,7 +39,27 @@ export function fetchNotifications(
 }
 
 /**
- * 通知を既読にする（1 件か、未読のすべて）
+ * まだ読んでいないお知らせの slug を読む
+ * 未読お知らせ取得
+ *
+ * お知らせの一覧（公開の記事。`announcements-api.ts`）とは別に、本人の名義で読む。
+ *
+ * @param locale - アプリの言語（`useAppLocale()`）。その言語の一覧に並ぶものだけが返る
+ */
+export function fetchUnreadAnnouncements(
+  userId: string,
+  locale: SupportedLocale,
+): Promise<MypageApiResult<MobileUnreadAnnouncementsResponse>> {
+  return readMobileApi(
+    mobileUnreadAnnouncementsApiUrl(locale),
+    { asUser: userId },
+    parseMobileUnreadAnnouncementsResponse,
+    mypageFailureOf,
+  );
+}
+
+/**
+ * 通知・お知らせを既読にする（1 件か、未読のすべて）
  * 通知既読化
  *
  * 既読にしたユーザーの名義でだけ送る（`asUser`）。

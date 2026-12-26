@@ -17,13 +17,18 @@ import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
  * errorDuplicate、それ以外の DB の失敗は errorSaveFailed）を固定する。
  */
 
-const { mockRevalidateAnnouncementPaths, DUPLICATE } = vi.hoisted(() => ({
-  mockRevalidateAnnouncementPaths: vi.fn(),
-  DUPLICATE: new Error("duplicate"),
-}));
+const { mockRevalidateAnnouncementPaths, mockNotifyMembersOnce, DUPLICATE } =
+  vi.hoisted(() => ({
+    mockRevalidateAnnouncementPaths: vi.fn(),
+    mockNotifyMembersOnce: vi.fn(),
+    DUPLICATE: new Error("duplicate"),
+  }));
 
 vi.mock("next/cache", async () => await import("@/test/admin-action-mocks"));
 vi.mock("@/lib/db", () => import("@/test/admin-action-db-mock"));
+vi.mock("@/lib/notifications/announcements", () => ({
+  notifyMembersOnce: mockNotifyMembersOnce,
+}));
 vi.mock("@/lib/db/extract-pg-error-code", () => ({
   isUniqueViolation: (error: unknown) => error === DUPLICATE,
 }));
@@ -51,6 +56,15 @@ const INPUT = {
   status: "draft",
   publishedAt: null,
   pinned: false,
+  notifyMembers: false,
+};
+
+/** 公開状態で、会員の未読も求めた入力 */
+const PUBLISH_AND_NOTIFY = {
+  ...INPUT,
+  status: "published",
+  publishedAt: "2026-12-26T09:00",
+  notifyMembers: true,
 };
 
 const ROW = { id: "ann-1", slug: "hello", title: "題", content: "# 本文" };
@@ -87,6 +101,37 @@ describe("createAnnouncement", () => {
       metadata: { after: ROW },
     });
     expect(mockRevalidateAnnouncementPaths).toHaveBeenCalledWith("hello");
+  });
+
+  it("公開して未読を求めたら、同じトランザクションで会員へ配り、人数を監査ログに残す", async () => {
+    mockNotifyMembersOnce.mockResolvedValue(12);
+
+    await createAnnouncement(PUBLISH_AND_NOTIFY);
+
+    expect(mockNotifyMembersOnce).toHaveBeenCalledWith(tx, ROW);
+    expect(mockRecordContentAction).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        metadata: { after: ROW, notifiedMembers: 12 },
+      }),
+    );
+  });
+
+  it.each([
+    ["未読を求めていない公開", { ...PUBLISH_AND_NOTIFY, notifyMembers: false }],
+    ["下書き", { ...INPUT, notifyMembers: true }],
+  ])("%sでは配らない", async (_, input) => {
+    await createAnnouncement(input);
+    expect(mockNotifyMembersOnce).not.toHaveBeenCalled();
+  });
+
+  it("配布に失敗したら保存も失敗にする", async () => {
+    mockNotifyMembersOnce.mockRejectedValue(new Error("connection lost"));
+
+    expect(await createAnnouncement(PUBLISH_AND_NOTIFY)).toEqual({
+      error: "errorSaveFailed",
+    });
+    expect(mockRevalidateAnnouncementPaths).not.toHaveBeenCalled();
   });
 
   it("slug の重複は errorDuplicate", async () => {

@@ -16,13 +16,18 @@ import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
  * slug の重複は errorDuplicate に落ちることを固定する。
  */
 
-const { mockRevalidateAnnouncementPaths, DUPLICATE } = vi.hoisted(() => ({
-  mockRevalidateAnnouncementPaths: vi.fn(),
-  DUPLICATE: new Error("duplicate"),
-}));
+const { mockRevalidateAnnouncementPaths, mockNotifyMembersOnce, DUPLICATE } =
+  vi.hoisted(() => ({
+    mockRevalidateAnnouncementPaths: vi.fn(),
+    mockNotifyMembersOnce: vi.fn(),
+    DUPLICATE: new Error("duplicate"),
+  }));
 
 vi.mock("next/cache", async () => await import("@/test/admin-action-mocks"));
 vi.mock("@/lib/db", () => import("@/test/admin-action-db-mock"));
+vi.mock("@/lib/notifications/announcements", () => ({
+  notifyMembersOnce: mockNotifyMembersOnce,
+}));
 vi.mock("@/lib/db/extract-pg-error-code", () => ({
   isUniqueViolation: (error: unknown) => error === DUPLICATE,
 }));
@@ -51,6 +56,7 @@ const INPUT = {
   status: "draft",
   publishedAt: null,
   pinned: false,
+  notifyMembers: false,
 };
 
 const BEFORE = {
@@ -98,6 +104,33 @@ describe("updateAnnouncement", () => {
     });
     expect(tx.update).not.toHaveBeenCalled();
     expect(mockRecordContentAction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["配った人数を監査ログに残す", 12, { notifiedMembers: 12 }],
+    ["送信済みで配らなかったら人数を残さない", undefined, {}],
+  ])("公開して未読を求めたら、%s", async (_, notified, recorded) => {
+    mockNotifyMembersOnce.mockResolvedValue(notified);
+
+    await updateAnnouncement(BEFORE.id, {
+      ...INPUT,
+      status: "published",
+      publishedAt: "2026-12-26T09:00",
+      notifyMembers: true,
+    });
+
+    expect(mockNotifyMembersOnce).toHaveBeenCalledWith(tx, AFTER);
+    expect(mockRecordContentAction).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        metadata: { before: BEFORE, after: AFTER, ...recorded },
+      }),
+    );
+  });
+
+  it("下書きのままなら配らない", async () => {
+    await updateAnnouncement(BEFORE.id, { ...INPUT, notifyMembers: true });
+    expect(mockNotifyMembersOnce).not.toHaveBeenCalled();
   });
 
   it("slug の重複は errorDuplicate", async () => {

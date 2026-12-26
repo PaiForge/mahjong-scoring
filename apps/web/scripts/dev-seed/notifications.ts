@@ -2,7 +2,7 @@
  * ローカル開発用のサイト内通知の投入
  * 通知シード
  *
- * ヘッダーのベル（未読数）と `/mypage/notifications` の一覧（アプリは iOS の
+ * ヘッダーのベル（未読数）と `/mypage/notifications` の 2 つのタブ（アプリは
  * マイページの「通知」の行と同じパスの画面）を、ログインするだけで確認できる
  * よう、購入・付与のシードから導いた通知を入れる。アプリが本番で書くのと
  * 同じ種別・同じ対象（購入行・付与行）・同じ metadata にするため、文面の分岐
@@ -11,8 +11,10 @@
  * - bob   — 古いパスの購入完了（既読）と期限切れ（未読）、いまのパスの購入完了（未読）
  * - carol — 買い切りの購入完了（未読）
  * - dave  — 付与（未読）
+ * - alice・bob — お知らせ 2 件が未読（{@link UNREAD_ANNOUNCEMENT_SLUGS}）。alice は
+ *   あなた宛ての通知が無く、お知らせだけが未読の状態を見られる
  *
- * 購入・付与のシードの **後** に走らせる（対象の行の id が要る）。宣言した状態へ
+ * 購入・付与・お知らせのシードの **後** に走らせる（対象の行の id が要る）。宣言した状態へ
  * 消して入れ直す（購入と同じ方針）。シードユーザーで既読にしても次の実行で戻る。
  *
  * 期限切れの通知は本来 cron（`/api/cron/notify-plan-expiry`）が書くが、bob の
@@ -25,12 +27,25 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { NotificationType } from "@mahjong-scoring/features/notifications/types";
 
 import {
+  announcements,
   benefitGrants,
   notifications,
   purchases,
   type NewNotification,
 } from "../../src/lib/db/schema";
-import { NotificationTargetType } from "../../src/lib/notifications/types";
+import {
+  ANNOUNCEMENT_NOTIFICATION_TYPE,
+  NotificationTargetType,
+} from "../../src/lib/notifications/types";
+
+/** お知らせの未読を持たせるシードユーザー */
+const ANNOUNCEMENT_READER_USERNAMES: ReadonlySet<string> = new Set([
+  "seed_alice",
+  "seed_bob",
+]);
+
+/** 未読にするお知らせの slug（お知らせのシードが入れるもの） */
+const UNREAD_ANNOUNCEMENT_SLUGS = ["dev-formatting", "dev-new-lesson"];
 
 /** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
 export interface NotificationSeedUser {
@@ -39,7 +54,7 @@ export interface NotificationSeedUser {
 }
 
 /**
- * シードユーザーへの通知を、購入・付与の行から導いて入れ直す
+ * シードユーザーへの通知を、購入・付与・お知らせの行から導いて入れ直す
  * 通知再投入
  *
  * @returns 投入した行数
@@ -52,12 +67,19 @@ export async function reseedNotifications(
   const userIds = users.map((user) => user.userId);
   if (userIds.length === 0) return 0;
 
-  const [purchaseRows, grantRows] = await Promise.all([
+  const [purchaseRows, grantRows, announcementRows] = await Promise.all([
     db.select().from(purchases).where(inArray(purchases.userId, userIds)),
     db
       .select()
       .from(benefitGrants)
       .where(inArray(benefitGrants.userId, userIds)),
+    db
+      .select({
+        id: announcements.id,
+        publishedAt: announcements.publishedAt,
+      })
+      .from(announcements)
+      .where(inArray(announcements.slug, UNREAD_ANNOUNCEMENT_SLUGS)),
   ]);
 
   const rows: NewNotification[] = [];
@@ -111,6 +133,19 @@ export async function reseedNotifications(
       },
       createdAt: grant.createdAt,
     });
+  }
+
+  for (const user of users) {
+    if (!ANNOUNCEMENT_READER_USERNAMES.has(user.username)) continue;
+    for (const announcement of announcementRows) {
+      rows.push({
+        userId: user.userId,
+        type: ANNOUNCEMENT_NOTIFICATION_TYPE,
+        targetType: NotificationTargetType.Announcement,
+        targetId: announcement.id,
+        createdAt: announcement.publishedAt ?? now,
+      });
+    }
   }
 
   await db.transaction(async (tx) => {

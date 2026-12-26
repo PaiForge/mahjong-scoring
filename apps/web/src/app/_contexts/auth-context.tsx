@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import type { Session, SupabaseClient, User } from "@supabase/supabase-js";
 import { signOutAction } from "@/app/_actions/sign-out";
 import { whenPageIdle } from "@/app/_lib/page-idle";
@@ -114,6 +115,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const [profile, setProfile] = useState<ViewerProfile | undefined>(undefined);
   const [isProfileLoading, setIsProfileLoading] = useState(true);
   const router = useRouter();
+  const locale = useLocale();
 
   const loadUser = useCallback(async (): Promise<User | null> => {
     const supabase = await loadSupabaseClient();
@@ -136,9 +138,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    const currentProfile = await fetchViewerProfile();
+    const currentProfile = await fetchViewerProfile(locale);
     startTransition(() => setProfile(currentProfile));
-  }, []);
+  }, [locale]);
 
   const refreshUser = useCallback(async () => {
     const currentUser = await loadUser();

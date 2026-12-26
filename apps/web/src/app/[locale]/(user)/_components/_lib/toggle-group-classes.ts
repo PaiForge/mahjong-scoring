@@ -31,18 +31,43 @@ const TOGGLE_ITEM_METRICS_CLASSES =
   "whitespace-nowrap rounded-sm px-2 py-1 text-xs font-bold sm:px-3";
 
 /**
- * 選択肢1つ分
+ * 選択中・それ以外の色（選択肢の寸法によらず同じ）
  *
  * 選択中は塗り（`bg-selected`）に内側の輪（`selected-ring`）を重ねる。ライトでは
  * 輪は塗りと同じ墨で見えないが、ダークでは塗りが紺を一段上げた暗い地になり、
  * 塗りだけでは地との差が小さいので明るい輪で選択中を示す。
+ */
+function toggleStateClasses(isActive: boolean): string {
+  return isActive
+    ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring"
+    : "text-surface-500 hover:bg-surface-100 hover:text-foreground";
+}
+
+/**
+ * 選択肢1つ分
  *
  * @param isActive - 選択中かどうか
  */
 export function toggleItemClasses(isActive: boolean): string {
-  return `${TOGGLE_ITEM_METRICS_CLASSES} transition-colors ${
-    isActive
-      ? "bg-selected text-selected-foreground ring-1 ring-inset ring-selected-ring"
-      : "text-surface-500 hover:bg-surface-100 hover:text-foreground"
-  }`;
+  return `${TOGGLE_ITEM_METRICS_CLASSES} transition-colors ${toggleStateClasses(isActive)}`;
+}
+
+/**
+ * 画面を切り替えるタブ1つ分の寸法（幅いっぱいに等分し、高さは 44px）
+ *
+ * 色を含めない。読み込み中の灰色の箱と共有する。
+ */
+export const TOGGLE_TAB_METRICS_CLASSES =
+  "flex min-h-11 flex-1 items-center justify-center rounded-md px-4 text-sm font-bold";
+
+/**
+ * 画面を切り替えるタブ1つ分
+ *
+ * 表示を絞り込む {@link toggleItemClasses} と違い、面ごと入れ替える大きな切り替え
+ * （練習の「基礎練習 / 実戦練習」、通知の「あなた宛て / お知らせ」）に使う。
+ *
+ * @param isActive - 選択中かどうか
+ */
+export function toggleTabClasses(isActive: boolean): string {
+  return `${TOGGLE_TAB_METRICS_CLASSES} transition-colors ${toggleStateClasses(isActive)}`;
 }

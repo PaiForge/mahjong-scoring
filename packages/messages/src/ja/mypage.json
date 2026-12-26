@@ -33,7 +33,8 @@
     },
     "notifications": {
       "title": "通知",
-      "summary": "Pro プランの購入や期限切れなどのお知らせ"
+      "summary": "あなた宛ての通知と運営からのお知らせ",
+      "summaryAnnouncementsOnly": "運営からのお知らせ"
     },
     "account": {
       "title": "アカウント",

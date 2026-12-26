@@ -55,6 +55,10 @@
  *   1 件と、本文の書式（見出し・リンク・箇条書き・引用・コード・表）を一通り使った
  *   「書式の見本」があり、web とアプリの描き方を見比べられる。管理画面で書いた手元の
  *   お知らせ（`dev-` 以外）には触れない
+ * - サイト内通知（`dev-seed/notifications.ts`）: 購入・付与から導いた「あなた宛て」の通知と、
+ *   alice・bob のお知らせの未読 2 件。ヘッダーのベルの件数と、通知ページの 2 つのタブ
+ *   （bob は両方が未読、alice はお知らせだけが未読、dave はあなた宛てだけが未読）を
+ *   見比べられる
  * - 保存問題（`dev-seed/practice-problems.ts`）: 本日の問題の候補になる和了形の盤面
  *   （`practice_problems`。前日以前に保存した扱い）。手元の DB でもダッシュボードの
  *   本日の問題が出る。同じ盤面があれば入れず、消して入れ直さない（本日の問題に使った
@@ -177,10 +181,16 @@ async function main() {
   const granted = await reseedBenefitGrants(db, scored);
   console.log(`  benefit_grants ${granted} 件（dave: 60 日の付与 / 購入なし）`);
 
+  console.log("dev-seed: お知らせを投入します...");
+  const announced = await reseedAnnouncements(db);
+  console.log(
+    `  announcements ${announced} 件（slug が dev- のもの。ピン留め 1 件と書式の見本を含む）`,
+  );
+
   console.log("dev-seed: サイト内通知を投入します...");
   const notified = await reseedNotifications(db, scored);
   console.log(
-    `  notifications ${notified} 件（購入・付与から導出。bob: 期限切れを含む / ヘッダーのベルに未読数が出る）`,
+    `  notifications ${notified} 件（購入・付与・お知らせから導出。bob: 期限切れを含む / alice・bob: お知らせ 2 件が未読）`,
   );
 
   console.log("dev-seed: アプリの利用の記録を投入します...");
@@ -193,12 +203,6 @@ async function main() {
   const ads = await reseedAdCreatives(db);
   console.log(
     `  本番シードと同じ広告 ${ads} 件 + ローカル用のトラッキング ID（web: ${DEV_TRACKING_IDS.web} / アプリ: ${DEV_TRACKING_IDS.mobile}）`,
-  );
-
-  console.log("dev-seed: お知らせを投入します...");
-  const announced = await reseedAnnouncements(db);
-  console.log(
-    `  announcements ${announced} 件（slug が dev- のもの。ピン留め 1 件と書式の見本を含む）`,
   );
 
   console.log("dev-seed: 本日の問題の候補になる保存問題を投入します...");

@@ -2,7 +2,6 @@ import "server-only";
 
 import type { NextResponse } from "next/server";
 
-import { ANNOUNCEMENTS_PER_PAGE } from "@mahjong-scoring/features/announcements/listing";
 import type {
   MobileAnnouncementErrorCode,
   MobileAnnouncementResponse,
@@ -11,15 +10,14 @@ import type {
 
 import {
   DEFAULT_LOCALE,
-  isSupportedLocale,
   type SupportedLocale,
+  supportedLocaleOrDefault,
 } from "@mahjong-scoring/features/i18n/locales";
 import {
-  countAnnouncementsFor,
   findAnnouncementFor,
-  listAnnouncementsFor,
+  getAnnouncementPageFor,
 } from "../announcements/locale-queries";
-import { parsePageParam, resolvePagination } from "../pagination";
+import { parsePageParam } from "../pagination";
 
 import { limitPublicMobileRequest } from "./public-rate-limit";
 import { mobileJson, mobileServerError } from "./response";
@@ -42,8 +40,7 @@ import { mobileJson, mobileServerError } from "./response";
  * 応答の形は言語で変えない。
  */
 function localeOf(searchParams: URLSearchParams): SupportedLocale {
-  const value = searchParams.get("locale");
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(searchParams.get("locale"));
 }
 
 /** 日時を JSON に載せる形（ISO 8601）にする。無ければ undefined */
@@ -71,16 +68,12 @@ export async function handleReadAnnouncements(
   const requestedPage = parsePageParam(searchParams.get("page") ?? undefined);
   const locale = localeOf(searchParams);
   try {
-    const totalCount = await countAnnouncementsFor(locale);
-    const { currentPage, totalPages, limit, offset } = resolvePagination(
+    const { items, currentPage, totalPages } = await getAnnouncementPageFor(
+      locale,
       requestedPage,
-      totalCount,
-      ANNOUNCEMENTS_PER_PAGE,
     );
-
-    const rows = await listAnnouncementsFor(locale, limit, offset);
     return mobileJson<MobileAnnouncementsResponse>({
-      items: rows.map((row) => ({
+      items: items.map((row) => ({
         slug: row.slug,
         title: row.title,
         publishedAt: isoOf(row.publishedAt),

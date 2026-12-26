@@ -33,7 +33,8 @@
     },
     "notifications": {
       "title": "Notifications",
-      "summary": "Updates such as buying Pro or Pro expiring"
+      "summary": "Your notifications and operator announcements",
+      "summaryAnnouncementsOnly": "Operator announcements"
     },
     "account": {
       "title": "Account",

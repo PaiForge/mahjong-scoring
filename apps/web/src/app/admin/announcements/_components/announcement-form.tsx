@@ -12,6 +12,7 @@ import { AnnouncementStatus } from "@/lib/announcement-status";
 
 import { createAnnouncement } from "../_actions/create-announcement";
 import { updateAnnouncement } from "../_actions/update-announcement";
+import type { MemberNoticeState } from "../_lib/member-notice";
 import { adminButtonClasses } from "../../_lib/button-classes";
 import {
   AnnouncementBodyFields,
@@ -37,6 +38,8 @@ interface Props {
   readonly defaultSlug?: string;
   readonly defaultLocale?: string;
   readonly lockSlug?: boolean;
+  /** 会員の未読として送ったかの状態（{@link MemberNoticeState}） */
+  readonly memberNotice: MemberNoticeState;
 }
 
 export function AnnouncementForm({
@@ -46,6 +49,7 @@ export function AnnouncementForm({
   defaultSlug,
   defaultLocale,
   lockSlug = false,
+  memberNotice,
 }: Props) {
   const router = useRouter();
   const t = useTranslations("admin.announcements");
@@ -66,6 +70,10 @@ export function AnnouncementForm({
     defaultValues?.publishedAt ?? "",
   );
   const [pinned, setPinned] = useState(defaultValues?.pinned ?? false);
+  // 初めて公開する保存だけ既定で入れる（理由は MemberNoticeState の TSDoc）
+  const [notifyMembers, setNotifyMembers] = useState(
+    memberNotice === "unpublished",
+  );
 
   const handleStatusChange = (next: string) => {
     setStatus(next);
@@ -84,6 +92,7 @@ export function AnnouncementForm({
         status,
         publishedAt: publishedAtLocal || null,
         pinned,
+        notifyMembers,
       };
 
       const result =
@@ -121,9 +130,12 @@ export function AnnouncementForm({
         status={status}
         publishedAtLocal={publishedAtLocal}
         pinned={pinned}
+        memberNotice={memberNotice}
+        notifyMembers={notifyMembers}
         onStatusChange={handleStatusChange}
         onPublishedAtChange={setPublishedAtLocal}
         onPinnedChange={setPinned}
+        onNotifyMembersChange={setNotifyMembers}
       />
 
       <div className="flex gap-3 pt-2">

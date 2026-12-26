@@ -15,6 +15,7 @@ function input(overrides: Partial<AnnouncementInput> = {}): AnnouncementInput {
     status: "published",
     publishedAt: "2026-08-01T09:00",
     pinned: false,
+    notifyMembers: false,
     ...overrides,
   };
 }
@@ -61,6 +62,7 @@ describe("parseAnnouncementInput", () => {
     ["文字列でない slug", { ...input(), slug: ["a"] }],
     ["オブジェクトの本文", { ...input(), content: { length: 1 } }],
     ["真偽値でない pinned", { ...input(), pinned: "true" }],
+    ["真偽値でない notifyMembers", { ...input(), notifyMembers: 1 }],
     ["欠けた項目", { slug: "a" }],
   ])("型どおりでない入力（%s）は undefined", (_, data) => {
     expect(parseAnnouncementInput(data)).toBeUndefined();
