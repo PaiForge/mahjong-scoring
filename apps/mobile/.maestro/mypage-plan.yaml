@@ -1,6 +1,6 @@
 # ログイン中（bob）の Pro プラン: マイページの「Pro プラン」の行から開くと、
 # 有効なパスの状態（「Pro（〜まで）」）と、有効・期限切れの 2 行の購入履歴が並ぶ。
-# 有効な購入があるので「プランを選ぶ」には追加購入できない旨が出る（販売中のとき）。
+# Pro が有効なので「プランを選ぶ」「ご購入前に」「購入を復元」は出ない。
 # iOS だけの画面（Android はマイページに行が出ない）
 appId: help.mahjong.score
 ---
@@ -40,4 +40,8 @@ appId: help.mahjong.score
 - assertVisible: "購入履歴"
 - assertVisible: "有効"
 - assertVisible: "期限切れ"
+- assertNotVisible: "プランを選ぶ"
+- assertNotVisible: "ご購入前に"
+- assertNotVisible:
+    id: "plan-restore"
 - takeScreenshot: mypage-plan-history

@@ -44,7 +44,7 @@ MAESTRO_APPEARANCE=dark pnpm --filter @mahjong-scoring/mobile maestro appearance
 
 - `english-smoke` — 英語の端末でゲストのホーム（"What to do next"）・練習一覧 → 雀頭の符の説明 →
   トレーニングの盤面で 1 問・レッスン 1 章、起動し直して `bob@` でマイページ → Pro プラン（"Pro plan"・
-  "Restore Purchases"）→ 設定 → 通知（日時と期限に "JST" が付く）を開き、英語の辞書の文言で確かめて
+  "Purchase history"）→ 設定 → 通知（日時と期限に "JST" が付く）を開き、英語の辞書の文言で確かめて
   `01-home` … `09-notifications` を撮る。プラン画面と設定は日本語の文字（かな・カナ・漢字・和文の
   句読点と括弧）が見えないことまで確かめる（広告の行・牌の読み上げ・運営が書く通知のタイトルは辞書の
   外なので、他の画面では見ない。PNG を目で見る）。`MAESTRO_LOCALE=en`
@@ -286,7 +286,7 @@ StoreKit の値（取れなければ購入画面で確かめる旨の案内 `mob
 - `lesson-prev-link` — ゲストで目次から 2 章目を開き、章末の「前のレッスン」で 1 章目へ移る。
   レッスン同士は置き換えなので、OS の戻る（`_back`）1 回で目次へ帰る
 - `mypage-plan` — `bob@` のマイページの「Pro プラン」の行からプラン画面を開き、有効なパスの状態と
-  購入履歴（有効・期限切れ）が並ぶ。iOS だけ
+  購入履歴（有効・期限切れ）だけが並び、購入と復元の節が出ない。iOS だけ
 - `home-notifications` — `dave@`（付与の通知が未読）のホームで、ヘッダーのベルに未読の件数のバッジと
   先頭に付与の告知カードが出る。カードの × で既読にするとカードとバッジが消え、ベルは残る。既読は dev seed を流し直すと戻る。iOS だけ
 - `mypage-notifications` — `bob@` のホームのヘッダーのベルに、あなた宛て +
