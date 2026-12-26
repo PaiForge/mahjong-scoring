@@ -7,7 +7,7 @@
   "patterns": {
     "machi-nijuu-kaishaku": {
       "name": "The wait can be read more than one way",
-      "summary": "The shape of the [[machi|wait]], and so the wait fu, depends on which [[mentsu|set]] or [[jantou|pair]] you place the winning tile in. Count the reading that scores higher."
+      "summary": "The shape of the [[machi|wait]], and so the wait fu, depends on which [[mentsu|set]] or [[jantou|pair]] you place the winning tile in. The readings of this hand score differently, so count the higher one."
     },
     "pinfu-kuzure": {
       "name": "All sequences, but no pinfu",
@@ -19,7 +19,7 @@
     },
     "ron-minkou": {
       "name": "A triplet completed by ron is open",
-      "summary": "A [[koutsu|triplet]] whose third tile came from a ron counts as an [[minkou|open triplet]] even though it sits in your hand. It earns half the fu of a [[ankou|closed triplet]] and does not count as a closed triplet for sanankou or suuankou."
+      "summary": "A [[koutsu|triplet]] whose third tile came from a ron counts as an [[minkou|open triplet]] even though it sits in your hand. It earns half the fu of a [[ankou|closed triplet]] and does not count as a closed triplet for sanankou or suuankou. Counting it as closed would change the score of this hand."
     },
     "shuntsu-koutsu-yomikae": {
       "name": "Tiles that read as sequences or triplets",
