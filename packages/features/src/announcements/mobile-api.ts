@@ -20,8 +20,11 @@ import { parseWithSchema } from "../mobile-api-parse";
 
 /**
  * `locale` を API のクエリの値にする。既定（ja）と省略は付けない（従来の URL のまま）
+ * お知らせAPI言語クエリ値
+ *
+ * お知らせの未読の API（`notifications/mobile-api.ts`）も同じ規則で付ける。
  */
-function localeQueryValue(
+export function localeQueryValue(
   locale: SupportedLocale | undefined,
 ): string | undefined {
   return locale === undefined || locale === DEFAULT_LOCALE ? undefined : locale;

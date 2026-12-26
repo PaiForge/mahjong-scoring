@@ -186,6 +186,10 @@ export const IP_RATE_LIMITS = {
   readMobileRecords: { maxRequests: 300, windowMs: 600_000 },
   // アプリ（iOS）の通知の一覧。画面を開くたび・戻るたびと「さらに読み込む」で飛ぶ
   readMobileNotifications: { maxRequests: 120, windowMs: 600_000 },
+  // アプリのお知らせの未読。ホーム・マイページ・通知の画面が開くたび・戻るたびに
+  // 読む（通知の一覧と同じ頻度）。通知の一覧と別に数え、「さらに読み込む」を
+  // 続けて押しても未読の印が止まらないようにする
+  readMobileUnreadAnnouncements: { maxRequests: 120, windowMs: 600_000 },
   // アプリのレッスン完了の記録（未送信分の送り直しを含む）
   completeLessons: { maxRequests: 60, windowMs: 600_000 },
   // アプリが Apple でログインした直後に認可コードを預ける。ログイン 1 回に

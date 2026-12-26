@@ -63,8 +63,9 @@ export interface MobileMypageResponse {
   /** 直近 {@link MOBILE_MYPAGE_ACTIVITY_DAYS} 日のアクティビティ（古い順） */
   readonly recentActivity: readonly MobileMypageActivityDay[];
   /**
-   * 未読の通知の件数。web はヘッダーのベルに出す数で、アプリは iOS の
-   * マイページの「通知」の行に出す。古いサーバーは返さない（アプリは印を出さない）
+   * 「あなた宛て」の未読の通知の件数。アプリはマイページの「通知」の行に、別に
+   * 読むお知らせの未読と足して出す。お知らせの未読を含めない理由は
+   * `notifications/mobile-api.ts`。古いサーバーは返さない（アプリは 0 と扱う）
    */
   readonly unreadNotificationCount?: number;
 }
