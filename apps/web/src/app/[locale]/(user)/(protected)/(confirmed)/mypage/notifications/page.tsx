@@ -98,38 +98,42 @@ export default async function NotificationsPage({
 
   return (
     <MypageSubpageLayout title={t("pageTitle")}>
-      <div className="space-y-4">
+      <div className="space-y-6">
         <NotificationTabs
           current={tab}
           unreadCounts={unreadCounts}
           locale={locale}
         />
 
-        {/* 未読数とボタンの行。未読が無くても高さを保ち、既読にした瞬間に
-            一覧が上へ飛ばないようにする */}
-        <div className="flex min-h-9 items-center justify-between gap-4">
-          <p className="text-sm text-surface-600">
-            {unreadCount > 0 ? t("unreadCount", { count: unreadCount }) : ""}
-          </p>
-          {unreadCount > 0 && <MarkAllReadButton tab={tab} />}
+        <div className="space-y-4">
+          {/* 未読数とボタンの行。未読が無ければ行ごと出さない（空の行を残すと、
+            タブと一覧の間に理由の分からない隙間が空く） */}
+          {unreadCount > 0 && (
+            <div className="flex min-h-9 items-center justify-between gap-4">
+              <p className="text-sm text-surface-600">
+                {t("unreadCount", { count: unreadCount })}
+              </p>
+              <MarkAllReadButton tab={tab} />
+            </div>
+          )}
+
+          {personal && <PersonalList page={personal} />}
+          {announcements && (
+            <AnnouncementList
+              page={announcements}
+              unreadSlugs={unreadSlugs}
+              locale={locale}
+            />
+          )}
+
+          {listed && (
+            <PaginationNav
+              currentPage={listed.currentPage}
+              totalPages={listed.totalPages}
+              buildHref={(p) => notificationsPageHref(tab, p, locale)}
+            />
+          )}
         </div>
-
-        {personal && <PersonalList page={personal} />}
-        {announcements && (
-          <AnnouncementList
-            page={announcements}
-            unreadSlugs={unreadSlugs}
-            locale={locale}
-          />
-        )}
-
-        {listed && (
-          <PaginationNav
-            currentPage={listed.currentPage}
-            totalPages={listed.totalPages}
-            buildHref={(p) => notificationsPageHref(tab, p, locale)}
-          />
-        )}
       </div>
     </MypageSubpageLayout>
   );
