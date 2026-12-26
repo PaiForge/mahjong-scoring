@@ -6,6 +6,11 @@
 # plain `git worktree add`. For those, the PostToolUse hook
 # scripts/claude-worktree/seed.mjs applies this file by the same rule.
 #
+# MUST NOT start an entry with "/". Orca reads this file too, but takes such a
+# line for an absolute path and skips it without telling anyone (verified
+# 2026-12-26, Orca 1.4.322). A path with a slash in it is anchored to the
+# root anyway, so Claude Code reads both spellings the same way.
+#
 # MUST NOT list .claude/settings.local.json (or any local permission
 # override): a copy would keep a permission alive inside the worktree after
 # it is revoked in the main checkout — revocation never propagates to copies.
@@ -17,4 +22,4 @@
 # Leave the copy as it is and override the value in the environment, which
 # Next.js puts ahead of .env.local: `pnpm --filter web dev:3201` does that for
 # port 3201.
-/apps/web/.env.local
+apps/web/.env.local
