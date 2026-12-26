@@ -23,6 +23,7 @@ import {
 } from "../components/icons/icons";
 import { LinkRow } from "../components/link-row";
 import { TextLink } from "../components/text-link";
+import { UnreadDot } from "../components/unread-dot";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { themed, useColors } from "../lib/use-theme";
 import { useAppLocale } from "../lib/use-app-locale";
@@ -215,12 +216,6 @@ function ExpandableRow({
   );
 }
 
-/** 未読の印（web の行末の緑の点）。読み上げは行の名前が持つ */
-function UnreadDot() {
-  const styles = useStyles();
-  return <View style={styles.dot} />;
-}
-
 /**
  * 押せない通知の行（遷移先を持たない種別）。`LinkRow` と同じ並びで、
  * 矢印と押したときの地の色だけを持たない
@@ -320,12 +315,6 @@ function NotificationTypeIcon({ type }: { readonly type: string }) {
 
 const useStyles = themed((colors) =>
   StyleSheet.create({
-    dot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: colors.action,
-    },
     icon: {
       width: 32,
       height: 32,

@@ -22,6 +22,7 @@ import {
   fetchNotifications,
   markNotificationsRead,
 } from "../notifications/notifications-api";
+import { useReadUnreadAnnouncements } from "../notifications/use-read-unread-announcements";
 import {
   noteNotificationRead,
   publishUnreadNotifications,
@@ -37,26 +38,32 @@ import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
  * Pro を付与しても本人が気づかないので、ホームで 2 つの形で知らせる:
  *
  * - ヘッダーのアバターに未読の件数のバッジ（`MypageEntryBadge`）。アバターは
- *   ナビゲーターが画面の外で描くので、件数はモジュールのストア
- *   （`notifications/unread-notifications.ts`）から読む。この部品はそのストアに
- *   載せる役で、画面が前面に戻るたびに通知の 1 ページ目を読み直す
+ *   ナビゲーターが画面の外で描くので、件数（あなた宛て + お知らせ）はモジュールの
+ *   ストア（`notifications/use-unread-total.ts`）から読む。この部品はそのストアに
+ *   載せる役で、画面が前面に戻るたびに通知の 1 ページ目とお知らせの未読を読み直す
  * - 未読の付与の通知があれば、ホームの先頭にその通知のカード。付与は一度きりの
  *   大きな出来事で、バッジから通知を開いて読むまでの 2 手を待たせない。
  *   「プランを見る」か × で既読にし、カードは消える（通知の一覧で読んでも消える）。
  *   主役の「次にやること」は差し替えず、その上に読んだら消える知らせとして置く
  *
- * 通知は iOS だけ（`IAP_AVAILABLE`。種別がすべて Pro の出来事のため）で、ログイン中
- * だけ読む。読めなかったときは何も出さない（ホームの他の節と同じ扱い）。ユーザー名を
- * 決めていない人には API が 409 を返し、何も出ない。
+ * ログイン中だけ読む。あなた宛ての通知は iOS だけ（`IAP_AVAILABLE`。種別がすべて
+ * Pro の出来事のため）で、Android のバッジはお知らせの未読だけを数える。読めなかった
+ * ときは何も出さない（ホームの他の節と同じ扱い）。ユーザー名を決めていない人には
+ * API が 409 を返し、何も出ない。
  */
 export function HomeNotifications() {
   const { status, user } = useAuth();
   const userId = status === "signedIn" ? user?.id : undefined;
-  if (!IAP_AVAILABLE || userId === undefined) return null;
+  if (userId === undefined) return null;
   return <AccountHomeNotifications key={userId} userId={userId} />;
 }
 
 function AccountHomeNotifications({ userId }: { readonly userId: string }) {
+  useReadUnreadAnnouncements(userId);
+  return IAP_AVAILABLE ? <HomePersonalNotifications userId={userId} /> : null;
+}
+
+function HomePersonalNotifications({ userId }: { readonly userId: string }) {
   const read = useCallback(async () => {
     const result = await fetchNotifications(userId, 1);
     if (!("error" in result)) publishUnreadNotifications(userId, result);
