@@ -23,3 +23,6 @@
 # Next.js puts ahead of .env.local: `pnpm --filter web dev:3201` does that for
 # port 3201.
 apps/web/.env.local
+
+# The root-level env file, read by tools run from the repository root.
+.env.local
