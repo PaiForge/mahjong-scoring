@@ -110,6 +110,8 @@ export interface MentsuBreakdownCandidate {
   readonly machiType: MachiType | undefined;
   /** この解釈の待ち符（丸め前）。総符が同じ候補でも異なりうる */
   readonly machiFu: number;
+  /** 切り上げる前の符の合計。面子 1 つの符を数え違えたときの符を求めるのに使う */
+  readonly rawFu: number;
   /** 採点に採用された解釈か。同点の isBest と違い、高々 1 つ */
   readonly isSelected: boolean;
   readonly payment: Payment;
@@ -322,7 +324,7 @@ export function resolveMentsuBreakdowns(
   const bestScore = scoreCandidate(best, tehai14.value, context);
 
   return ranked.flatMap((result): MentsuBreakdownCandidate[] => {
-    const { structure } = result.detail;
+    const { structure, fuResult } = result.detail;
     if (structure.type !== "Mentsu") return [];
     const score = scoreCandidate(result, tehai14.value, context);
     return [
@@ -332,7 +334,11 @@ export function resolveMentsuBreakdowns(
         han: score.han,
         fu: score.fu,
         machiType: result.detail.machiType,
-        machiFu: result.detail.fuResult.details.machi,
+        machiFu: fuResult.details.machi,
+        rawFu: Object.values(fuResult.details).reduce(
+          (total, fu) => total + fu,
+          0,
+        ),
         isSelected: result === best,
         payment: score.payment,
         yakuResult: result.detail.yakuResult,

@@ -20,6 +20,7 @@ import {
   detectTenpaiTehaiPatterns,
   TEHAI_PATTERNS,
 } from "./registry";
+import { resolveMentsuBreakdowns } from "../score/mentsu-structure";
 import { TEHAI_PATTERN_KEYS, type TehaiPatternKey } from "./types";
 
 const SCENE = {
@@ -95,7 +96,7 @@ describe("手牌パターンの契約", () => {
 });
 
 describe("和了形のパターン", () => {
-  it("連風牌4符で40符から50符になるロンの根拠も同じルールで採点する", () => {
+  it("連風牌の符の数え方で丸めが変わると、ロンの明刻の注意も同じルールで出し分ける", () => {
     const results = [2, 4].map((doubleWindJantouFu) => {
       const question = agari("111455556678m11z", "1m", {
         jikaze: HaiKind.Ton,
@@ -104,13 +105,13 @@ describe("和了形のパターン", () => {
       const hit = detectAgariTehaiPatterns(question).find(
         ({ key }) => key === "ron-minkou",
       );
-      expect(hit?.evidence.kind).toBe("agari");
-      if (hit?.evidence.kind !== "agari") throw new Error("ロンの明刻がない");
-      expect(hit.evidence.candidate.payment).toEqual(question.answer.payment);
-      expect(hit.evidence.candidate.fu).toBe(question.answer.fu);
-      return hit.evidence.candidate.fu;
+      return { fu: question.answer.fu, isHit: hit !== undefined };
     });
-    expect(results).toEqual([40, 50]);
+    // 2 符なら 40 → 44 符で 50 符に上がる。4 符なら 42 → 46 符でどちらも 50 符
+    expect(results).toEqual([
+      { fu: 40, isHit: true },
+      { fu: 50, isHit: false },
+    ]);
   });
 
   it("切り上げ満貫と立直で変わる支払いを読み替え候補にも反映する", () => {
@@ -142,8 +143,10 @@ describe("和了形のパターン", () => {
     ]);
   });
 
-  it("同じ40符でも待ち符0と2の読みを根拠に残す", () => {
-    const hit = findAgari("machi-nijuu-kaishaku", "23444m567p678s222z", "4m");
+  it("待ちの取り方で点数が変わる手に、全候補を根拠として付ける", () => {
+    const hit = findAgari("machi-nijuu-kaishaku", "123455667m11p333z", "6m", {
+      isTsumo: true,
+    });
     expect(hit?.evidence.kind).toBe("interpretations");
     if (hit?.evidence.kind !== "interpretations") return;
     expect(
@@ -153,10 +156,35 @@ describe("和了形のパターン", () => {
         fu,
       })),
     ).toEqual([
-      { machiType: "Tanki", machiFu: 2, fu: 40 },
-      { machiType: "Ryanmen", machiFu: 0, fu: 40 },
+      { machiType: "Kanchan", machiFu: 2, fu: 40 },
+      { machiType: "Ryanmen", machiFu: 0, fu: 30 },
     ]);
     expect(new Set(hit.evidence.candidates.map(({ key }) => key)).size).toBe(2);
+  });
+
+  it("待ち符が違っても、丸めて同じ点数になる手には付けない", () => {
+    const question = agari("23444m567p678s222z", "4m");
+    expect(
+      resolveMentsuBreakdowns(question.tehai, question).map(
+        ({ machiFu, fu }) => ({ machiFu, fu }),
+      ),
+    ).toEqual([
+      { machiFu: 2, fu: 40 },
+      { machiFu: 0, fu: 40 },
+    ]);
+    expect(
+      findAgari("machi-nijuu-kaishaku", "23444m567p678s222z", "4m"),
+    ).toBeUndefined();
+  });
+
+  it("待ちの取り方で符が変わっても、満貫以上で同じ点数なら付けない", () => {
+    expect(
+      findAgari("machi-nijuu-kaishaku", "123455667m11p333z", "6m", {
+        isTsumo: true,
+        // 1p がドラ 4 枚分。1 翻 → 5 翻で満貫
+        doraMarkers: [HaiKind.PinZu9, HaiKind.PinZu9],
+      }),
+    ).toBeUndefined();
   });
 
   it("役なしの読みしか比較相手がなければ二重解釈にしない", () => {
@@ -274,6 +302,33 @@ describe("和了形のパターン", () => {
     expect(
       findAgari("ron-minkou", "222m456p678s555z99m", "2m", { isTsumo: true }),
     ).toBeUndefined();
+  });
+
+  it.each([
+    ["中張の +2 符が切り上げに収まる", "222m456p678s333p88s", "2m"],
+    ["么九の +4 符が切り上げに収まる", "111m456p678s22p555z", "1m"],
+  ])("暗刻と数えても点数が同じ手には付けない: %s", (_label, mpsz, hai) => {
+    expect(findAgari("ron-minkou", mpsz, hai)).toBeUndefined();
+  });
+
+  it("満貫で頭打ちになる手は、暗刻と数えて符が上がっても付けない", () => {
+    const mpsz = "222m456p678s555z99m";
+    expect(findAgari("ron-minkou", mpsz, "2m")).toBeDefined();
+    expect(
+      findAgari("ron-minkou", mpsz, "2m", {
+        doraMarkers: [HaiKind.ManZu8, HaiKind.ManZu1],
+      }),
+    ).toBeUndefined();
+  });
+
+  it("符が同じでも、暗刻と数えると三暗刻が付く手には付ける", () => {
+    const question = agari("222m444p666s55p678m", "2m");
+    expect(question.answer).toMatchObject({ han: 1, fu: 40 });
+    expect(findAgari("ron-minkou", "222m444p666s55p678m", "2m")).toBeDefined();
+  });
+
+  it("満貫を超えていても、暗刻と数えると四暗刻になる手には付ける", () => {
+    expect(findAgari("ron-minkou", "222m444p666s888s55p", "2m")).toBeDefined();
   });
 
   it.each([
