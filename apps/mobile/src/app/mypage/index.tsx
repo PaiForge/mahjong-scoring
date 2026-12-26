@@ -6,7 +6,6 @@ import type { MobileMypageResponse } from "@mahjong-scoring/features/mypage/mobi
 import {
   LEADERBOARD_PATH,
   MYPAGE_ACCOUNT_PATH,
-  MYPAGE_NOTIFICATIONS_PATH,
   MYPAGE_PLAN_PATH,
   MYPAGE_WEAK_YAKU_PATH,
   MY_RECORD_PATH,
@@ -15,7 +14,6 @@ import {
 
 import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import {
-  BellIcon,
   ChartIcon,
   LightbulbIcon,
   SettingsIcon,
@@ -40,10 +38,6 @@ import {
 } from "../../mypage/mypage-skeleton";
 import { useMypagePreviewSample } from "../../mypage/use-mypage-preview-sample";
 import { useMypageRead } from "../../mypage/use-mypage-read";
-import { UnreadCountBadge } from "../../notifications/unread-count-badge";
-import { useReadUnreadAnnouncements } from "../../notifications/use-read-unread-announcements";
-import { publishUnreadNotificationCount } from "../../notifications/unread-notifications";
-import { useUnreadTotal } from "../../notifications/use-unread-total";
 import { SiteLinksSection } from "../../mypage/site-links-section";
 import { LanguageSettingsRow } from "../../mypage/language-settings-row";
 import { AppVersionFooter } from "../../mypage/app-version-footer";
@@ -64,13 +58,9 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  *   （アプリで入力するのはユーザー名だけ）。web で設定したアバター・表示名は
  *   見出しに出す
  * - Pro プランの行は iOS だけ — Android は Pro を扱わない（購入・表示・
- *   回数制限のどれも出さない。Play Billing の実装は別の仕事）。通知の行は両方に
- *   出すが、「あなた宛て」の種別は今はすべて Pro の出来事（購入・期限切れ・付与・
- *   取り消し。App Store での購入・取り消しも通知になる）なので、Android の通知は
- *   運営からのお知らせだけになる
- * - web のヘッダーのベル（未読の件数）は持たない。アプリのヘッダーには置かず、
- *   未読の件数（あなた宛て + お知らせ）は「通知」の行の行末に出す（マイページを
- *   開くたびに読み直す）
+ *   回数制限のどれも出さない。Play Billing の実装は別の仕事）
+ * - 通知の行を持たない。入口はホームのヘッダーのベルで、マイページはその隣の
+ *   アバターからしか開かないので、二重に置かない
  * - ランキングでの自分の順位への行を置く。アプリはランキングの詳細を持たず
  *   （他の利用者の名前・アバターを見せない）、練習の画面からランキングへの
  *   導線も無いので、入口をここに置く
@@ -105,7 +95,7 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  * @flow
  * 1. ホームのヘッダー右の人型のアイコンから開く
  * 2. 段級位のピルで道場へ、アクティビティの棒でその日の内訳を見る
- * 3. 行からマイレコード・ランキングでの順位・Pro プラン（iOS）・通知・
+ * 3. 行からマイレコード・ランキングでの順位・Pro プラン（iOS）・
  *    アカウント・設定・言語（iOS の設定アプリ）・web のページ（規約等）へ
  * 4. ゲスト・ユーザー名を決めていない人は記録の案内から登録・ログイン・
  *    ユーザー名の設定へ
@@ -146,50 +136,24 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
     useCallback(() => fetchMypage(userId), [userId]),
   );
   usePullToRefresh(reload);
-  useReadUnreadAnnouncements(userId);
-  // ホームのアバターのバッジも同じ件数にそろえる
-  const unreadCount =
-    state.kind === "loaded" ? state.value.unreadNotificationCount : undefined;
-  useEffect(() => {
-    if (IAP_AVAILABLE && unreadCount !== undefined)
-      publishUnreadNotificationCount(userId, unreadCount);
-  }, [userId, unreadCount]);
-  const unreadTotal = useUnreadTotal(userId);
   // 読み終えるまで中身と同じ高さの形を出す（下のアカウントの行等を押し下げない）
   if (state.kind === "loading") return <MypageSkeleton />;
   if (state.kind === "failed")
     return <MypageLoadFailed message={t("loadFailed")} onRetry={reload} />;
-  return <MypageBody mypage={state.value} unreadCount={unreadTotal} />;
+  return <MypageBody mypage={state.value} />;
 }
 
 /**
  * マイページの中身（見出し・アクティビティ・各機能への行）
  *
- * 未読の通知があるときは、通知の行を各機能の行から外して見出しの直下に出す。
- * 各機能の行はアクティビティの下にあり、スクロールしないと未読に気づけない。
- *
  * プランの行は、ストアを使えるビルド（`IAP_AVAILABLE`）だけに出す。
- *
- * @param unreadCount - 未読の件数（あなた宛ての通知 + お知らせ）
  */
-function MypageBody({
-  mypage,
-  unreadCount,
-}: {
-  readonly mypage: MobileMypageResponse;
-  readonly unreadCount: number;
-}) {
-  const notificationsFirst = unreadCount > 0;
+function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
   return (
     <>
       <ProfileHeading mypage={mypage} />
-      {notificationsFirst && (
-        <LinkRowList>
-          <NotificationsRow unreadCount={unreadCount} />
-        </LinkRowList>
-      )}
       <ActivitySection mypage={mypage} />
-      <MypageMenu showNotifications={!notificationsFirst} />
+      <MypageMenu />
     </>
   );
 }
@@ -232,14 +196,8 @@ function ActivitySection({
 /**
  * マイページの各機能への行（web の `MyPageMenu` からアカウントを除き、
  * ランキングでの順位を足したもの。Pro プランは iOS だけ。理由は画面の TSDoc）
- *
- * @param showNotifications - 通知の行を出すか（未読があれば見出しの直下へ移すので出さない）
  */
-function MypageMenu({
-  showNotifications,
-}: {
-  readonly showNotifications: boolean;
-}) {
+function MypageMenu() {
   const colors = useColors();
   const t = useTranslations("mypage");
   const router = useRouter();
@@ -303,55 +261,7 @@ function MypageMenu({
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
         />
       )}
-      {showNotifications && <NotificationsRow />}
     </LinkRowList>
-  );
-}
-
-/**
- * 通知の行。未読があれば行末に件数を出す
- *
- * 説明は、開いた先に「あなた宛て」があるビルドと、お知らせだけのビルド
- * （`IAP_AVAILABLE` が false）で変える。
- *
- * @param unreadCount - 未読の件数（あなた宛ての通知 + お知らせ）
- */
-function NotificationsRow({
-  unreadCount = 0,
-}: {
-  readonly unreadCount?: number;
-}) {
-  const colors = useColors();
-  const t = useTranslations("mypage");
-  const tNotifications = useTranslations("notifications");
-  const router = useRouter();
-  return (
-    <LinkRow
-      testID="mypage-menu-notifications"
-      title={t("cards.notifications.title")}
-      description={t(
-        IAP_AVAILABLE
-          ? "cards.notifications.summary"
-          : "cards.notifications.summaryAnnouncementsOnly",
-      )}
-      leading={
-        <IconTile tone="neutral">
-          <BellIcon
-            size={20}
-            color={iconTileForegroundColor("neutral", colors)}
-          />
-        </IconTile>
-      }
-      trailing={
-        unreadCount > 0 ? <UnreadCountBadge count={unreadCount} /> : undefined
-      }
-      accessibilityLabel={
-        unreadCount > 0
-          ? tNotifications("bellUnread", { count: unreadCount })
-          : undefined
-      }
-      onPress={() => router.push(MYPAGE_NOTIFICATIONS_PATH)}
-    />
   );
 }
 

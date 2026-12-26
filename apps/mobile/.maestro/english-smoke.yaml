@@ -161,16 +161,15 @@ appId: help.mahjong.score
 # 自分の地域の時刻と読まないよう。features の formatJstDateTimeWithZone / formatJstDeadline）。
 # 行は題名と日時で 1 要素なので正規表現で引く。時刻と AM / PM の間は ICU の版で狭い空白
 # （U+202F）になるので「.」で受ける。既読にしないので dev seed の状態は変えない
-# 設定もマイページの上に出たモーダルなので × で閉じる。通知の行は、未読があれば見出しの直下、
-# 無ければ各機能の行の末尾に出る。どちらも設定の行より上なので上へ送る
+# 設定もマイページの上に出たモーダルなので × で閉じる。通知の入口はホームのヘッダーのベル
 - tapOn:
     id: "screen-close"
-- scrollUntilVisible:
-    element:
-      id: "mypage-menu-notifications"
-    direction: UP
+- runFlow:
+    file: _back.yaml
+    env:
+      BACK_TO: "home-notifications"
 - tapOn:
-    id: "mypage-menu-notifications"
+    id: "home-notifications"
 - extendedWaitUntil:
     visible: ".*[0-9]{1,2}:[0-9]{2}.[AP]M JST"
     timeout: 10000

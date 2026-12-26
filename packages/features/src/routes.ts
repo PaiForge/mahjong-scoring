@@ -317,8 +317,8 @@ export const MYPAGE_PLAN_PATH = "/mypage/plan";
  * 通知の一覧のパス
  * 通知一覧パス
  *
- * web はヘッダーのベルとマイページの「通知」から、アプリ（iOS）はマイページの
- * 「通知」の行から開く。
+ * web はヘッダーのベルとマイページの「通知」から、アプリはホームの
+ * ヘッダーのベルから開く。
  */
 export const MYPAGE_NOTIFICATIONS_PATH = "/mypage/notifications";
 

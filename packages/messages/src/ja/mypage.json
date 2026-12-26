@@ -33,8 +33,7 @@
     },
     "notifications": {
       "title": "通知",
-      "summary": "あなた宛ての通知と運営からのお知らせ",
-      "summaryAnnouncementsOnly": "運営からのお知らせ"
+      "summary": "あなた宛ての通知と運営からのお知らせ"
     },
     "account": {
       "title": "アカウント",
