@@ -35,8 +35,7 @@ const BAR_AREA_HEIGHT = 116;
  * 端末の幅と言語で折り返しても同じ高さになるようにする。
  *
  * 本物と高さが変わりうるもの: 段級位のピルは取得済みの級がある人の形で出す
- * （級の無い人は読み終えると 20pt ほど縮む）。未読の通知がある人は通知の行が
- * 見出しの直下へ移る。どちらも読み終えるまで分からない。
+ * （級の無い人は読み終えると 20pt ほど縮む）。読み終えるまで分からない。
  */
 export function MypageSkeleton() {
   const t = useTranslations("mypage");
@@ -50,10 +49,9 @@ export function MypageSkeleton() {
       <LinkRowsSkeleton
         rows={[
           t("cards.challenges.summary"),
+          t("cards.weakYaku.summary"),
           t("cards.ranks.summary"),
-          ...(IAP_AVAILABLE
-            ? [t("cards.plan.summary"), t("cards.notifications.summary")]
-            : [t("cards.notifications.summaryAnnouncementsOnly")]),
+          ...(IAP_AVAILABLE ? [t("cards.plan.summary")] : []),
         ]}
       />
     </SkeletonGroup>

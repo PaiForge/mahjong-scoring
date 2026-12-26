@@ -1,8 +1,8 @@
-# ログイン中（bob）の通知: ホームのアバターとマイページの「通知」の行に、あなた宛て 2 件と
+# ログイン中（bob）の通知: ホームのヘッダーのベルに、あなた宛て 2 件と
 # お知らせ 2 件を足した未読の件数（dev seed では 4）が出る。開くと「あなた宛て」のタブに新しい順の
 # 3 件（未読は太字 + 緑の点）と「未読 2 件」「すべて既読にする」が並び、「お知らせ」のタブに点が付く。
 # 「すべて既読にする」は見えているタブだけを既読にし、お知らせの未読は残る。お知らせを 1 件開くと
-# その 1 件が既読になり、残りを「すべて既読にする」で消すと、マイページの件数の印も消える。
+# その 1 件が既読になり、残りを「すべて既読にする」で消すと、ホームのベルの件数の印も消える。
 # 既読にした状態は dev seed（`pnpm --filter web db:seed:dev`）を流し直すと戻る。
 # iOS だけ（Android はタブを出さず、お知らせだけを並べる）
 appId: help.mahjong.score
@@ -20,18 +20,11 @@ appId: help.mahjong.score
       EMAIL: bob@example.local
       PASSWORD: devpass1
 - extendedWaitUntil:
-    visible: "マイページ（未読の通知 4 件）"
+    visible: "通知（未読 4 件）"
     timeout: 15000
+- takeScreenshot: mypage-notifications-bell
 - tapOn:
-    id: "home-mypage"
-- scrollUntilVisible:
-    element:
-      id: "mypage-menu-notifications"
-    direction: DOWN
-- assertVisible: "通知（未読 4 件）"
-- takeScreenshot: mypage-notifications-menu
-- tapOn:
-    id: "mypage-menu-notifications"
+    id: "home-notifications"
 - extendedWaitUntil:
     visible: "未読 2 件"
     timeout: 10000
@@ -74,12 +67,13 @@ appId: help.mahjong.score
 - extendedWaitUntil:
     notVisible: "未読 1 件"
     timeout: 10000
-# 通知はマイページの上に積んだ画面なので OS の戻るで戻る
+# 通知はホームの上に積んだ画面なので OS の戻るで戻る。ベルは未読が無くても残る
 - runFlow:
     file: _back.yaml
-- scrollUntilVisible:
-    element:
-      id: "mypage-menu-notifications"
-    direction: DOWN
-- assertNotVisible:
-    id: "notifications-unread-badge"
+    env:
+      BACK_TO: "home-notifications"
+- extendedWaitUntil:
+    visible: "通知"
+    timeout: 10000
+- assertNotVisible: "通知（未読.*"
+- takeScreenshot: mypage-notifications-bell-read

@@ -51,7 +51,7 @@ function uniqueById(
 export function PersonalNotifications({ userId }: { readonly userId: string }) {
   const styles = useStyles();
   const t = useTranslations("notifications");
-  // 1 ページ目を読むたびに、ホームのアバターのバッジと付与のカードにも載せる
+  // 1 ページ目を読むたびに、ホームのベルのバッジと付与のカードにも載せる
   const { state, reload } = useMypageRead(
     useCallback(async () => {
       const result = await fetchNotifications(userId, 1);

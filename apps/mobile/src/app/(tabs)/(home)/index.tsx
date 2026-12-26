@@ -1,5 +1,8 @@
-import { MYPAGE_PATH } from "@mahjong-scoring/features/routes";
-import { useMemo } from "react";
+import {
+  MYPAGE_NOTIFICATIONS_PATH,
+  MYPAGE_PATH,
+} from "@mahjong-scoring/features/routes";
+import { Fragment, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
@@ -7,7 +10,7 @@ import { selectDashboardGuidance } from "@mahjong-scoring/features/dashboard/gui
 
 import { useAuth } from "../../../auth/use-auth";
 import { HeaderIconButton } from "../../../components/header-action";
-import { UserIcon } from "../../../components/icons/icons";
+import { BellIcon, UserIcon } from "../../../components/icons/icons";
 import { SymbolIcon } from "../../../components/icons/symbol-icon";
 import { Screen } from "../../../components/screen";
 import { AgariScorePracticeSection } from "../../../home/agari-score-practice-section";
@@ -66,10 +69,12 @@ const ENTRY_SIZE = 28;
  *   設定した人にはアイコンの代わりにその画像を出す（スマホアプリで見慣れた
  *   形）。画像の無い人は頭文字ではなく人型のアイコンのまま — `/me` は表示名を
  *   持たず、マイページの見出しの頭文字と食い違うため
- * - ログイン中は、未読の件数（あなた宛ての通知 + お知らせ。Android はお知らせだけ）を
- *   ヘッダーのアバターにバッジで重ねる。iOS では、未読の「運営から Pro が付与された」
- *   通知があれば先頭にそのカードも出す（`HomeNotifications`。通知はマイページの奥に
- *   あり、付与に気づかれなかった。web はヘッダーに通知のベルを常に出す）
+ * - ログイン中は、マイページの入口の左に通知のベルを置き、未読の件数（あなた宛ての
+ *   通知 + お知らせ。Android はお知らせだけ）をバッジで重ねる。未読が無いときも
+ *   ベルは出す — ある時だけ出ると通知の場所を覚えられない（web のベルと同じ）。
+ *   アプリの通知の入口はこのベルだけで、マイページには行を置かない。iOS では、
+ *   未読の「運営から Pro が付与された」通知があれば先頭にそのカードも出す
+ *   （`HomeNotifications`）
  * - ゲストにも開く画面なので、記録が残らない人（ゲスト・ユーザー名を
  *   決めていない人）には「次にやること」の下に記録の案内を出す
  *   （`RecordCtaCard`）。今することを先に置き、案内はその後
@@ -83,15 +88,15 @@ const ENTRY_SIZE = 28;
  *    ユーザー名の設定へ進む
  * 4. お知らせの行で詳細、「すべて見る」で一覧へ
  * 5. ログイン中は「本日の問題」の「解く」/「もう一度見る」で出題画面へ
+ * 6. ヘッダーのベルで通知（ログイン中）、アバターでマイページへ
  */
 export default function HomeScreen() {
   const t = useTranslations("nav");
   const tNotifications = useTranslations("notifications");
   const router = useRouter();
   const { status, user } = useAuth();
-  const unreadCount = useUnreadTotal(
-    status === "signedIn" ? user?.id : undefined,
-  );
+  const signedIn = status === "signedIn";
+  const unreadCount = useUnreadTotal(signedIn ? user?.id : undefined);
   const { input, pending } = useAccountProgress();
   const { journey, nextChapter, showAgariScorePractice } = useMemo(
     () =>
@@ -106,16 +111,28 @@ export default function HomeScreen() {
       title={t("home")}
       contentStyle={styles.content}
       titleAction={
-        <HeaderIconButton
-          testID="home-mypage"
-          onPress={() => router.push(MYPAGE_PATH)}
-          label={
-            unreadCount > 0
-              ? tNotifications("mypageEntryUnread", { count: unreadCount })
-              : t("mypage")
-          }
-          element={<MypageEntryIcon unreadCount={unreadCount} />}
-        />
+        // ヘッダーは登録した順に並ぶ。ログインの状態を読み終えてからベルだけを足すと
+        // アバターの右に付くので、key を替えて 2 つとも登録し直す
+        <Fragment key={signedIn ? "signedIn" : "guest"}>
+          {signedIn && (
+            <HeaderIconButton
+              testID="home-notifications"
+              onPress={() => router.push(MYPAGE_NOTIFICATIONS_PATH)}
+              label={
+                unreadCount > 0
+                  ? tNotifications("bellUnread", { count: unreadCount })
+                  : tNotifications("bell")
+              }
+              element={<NotificationBellIcon unreadCount={unreadCount} />}
+            />
+          )}
+          <HeaderIconButton
+            testID="home-mypage"
+            onPress={() => router.push(MYPAGE_PATH)}
+            label={t("mypage")}
+            element={<MypageEntryPicture />}
+          />
+        </Fragment>
       }
     >
       <HomeNotifications />
@@ -135,23 +152,29 @@ export default function HomeScreen() {
 }
 
 /**
- * マイページの入口の絵柄。アバター画像があればそれ、無ければ人型のアイコン。
- * 未読の通知があれば右上に件数のバッジを重ねる（件数は `HomeNotifications` が
- * 読んでストアに載せる。ナビゲーターが画面の外で描くので props で受ける）
+ * 通知のベルの絵柄。未読があれば右上に件数のバッジを重ねる（件数は
+ * `HomeNotifications` が読んでストアに載せる。ナビゲーターが画面の外で描くので
+ * props で受ける）
  */
-function MypageEntryIcon({ unreadCount }: { readonly unreadCount: number }) {
+function NotificationBellIcon({
+  unreadCount,
+}: {
+  readonly unreadCount: number;
+}) {
+  const colors = useColors();
   return (
     <View>
-      <MypageEntryPicture />
+      <BellIcon size={20} color={colors.foreground} />
       {unreadCount > 0 && (
         <View style={styles.badge} pointerEvents="none">
-          <UnreadCountBadge count={unreadCount} size="sm" />
+          <UnreadCountBadge count={unreadCount} />
         </View>
       )}
     </View>
   );
 }
 
+/** マイページの入口の絵柄。アバター画像があればそれ、無ければ人型のアイコン */
 function MypageEntryPicture() {
   const colors = useColors();
   const { account } = useAuth();
@@ -179,7 +202,7 @@ const styles = StyleSheet.create({
   content: {
     gap: 32,
   },
-  // アバターの右上の角に半分はみ出させる（スマホアプリで見慣れたバッジの位置）
+  // ベルの右上の角に半分はみ出させる（スマホアプリで見慣れたバッジの位置）
   badge: {
     position: "absolute",
     top: -6,

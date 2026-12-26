@@ -33,8 +33,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "summary": "Your notifications and operator announcements",
-      "summaryAnnouncementsOnly": "Operator announcements"
+      "summary": "Your notifications and operator announcements"
     },
     "account": {
       "title": "Account",
