@@ -49,6 +49,7 @@ export function MypageSkeleton() {
       <LinkRowsSkeleton
         rows={[
           t("cards.challenges.summary"),
+          t("cards.weakYaku.summary"),
           t("cards.ranks.summary"),
           ...(IAP_AVAILABLE ? [t("cards.plan.summary")] : []),
         ]}
