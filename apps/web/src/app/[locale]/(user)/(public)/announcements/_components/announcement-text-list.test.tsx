@@ -94,4 +94,35 @@ describe("AnnouncementTextList", () => {
     expect(link.hasAttribute("hreflang")).toBe(false);
     expect(link.textContent).not.toContain("Japanese only");
   });
+
+  it("未読の材料を渡すと、未読の行だけに印を付けて太字にし、読んだ行の太字を外す", () => {
+    const { getAllByRole, getByRole, getByText } = render(
+      <AnnouncementTextList
+        announcements={[
+          announcement,
+          { ...announcement, id: "a2", slug: "read", title: "読んだお知らせ" },
+        ]}
+        locale="ja"
+        pinnedLabel="固定"
+        unread={{ slugs: new Set(["update"]), label: "未読" }}
+      />,
+    );
+
+    expect(getAllByRole("link")[0].contains(getByRole("img"))).toBe(true);
+    expect(getByRole("img").getAttribute("aria-label")).toBe("未読");
+    expect(getByText("更新のお知らせ").className).toContain("font-bold");
+    expect(getByText("読んだお知らせ").className).toContain("font-medium");
+  });
+
+  it("未読の材料を渡さない一覧は、印を付けず全部の行を太字で出す", () => {
+    const { getByText, queryByRole } = render(
+      <AnnouncementTextList
+        announcements={[announcement]}
+        locale="ja"
+        pinnedLabel="固定"
+      />,
+    );
+    expect(queryByRole("img")).toBeNull();
+    expect(getByText("更新のお知らせ").className).toContain("font-bold");
+  });
 });

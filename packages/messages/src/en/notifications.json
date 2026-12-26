@@ -2,6 +2,11 @@
   "pageTitle": "Notifications",
   "bell": "Notifications",
   "bellUnread": "Notifications ({count} unread)",
+  "tabs": {
+    "label": "Notification type",
+    "personal": "Personal",
+    "announcements": "Announcements"
+  },
   "unread": "Unread",
   "unreadCount": "{count} unread",
   "markAllRead": "Mark all as read",

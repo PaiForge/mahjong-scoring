@@ -1,4 +1,8 @@
 import type { PlanBenefit } from "@mahjong-scoring/features/billing/plans";
+import {
+  DEFAULT_LOCALE,
+  type SupportedLocale,
+} from "@mahjong-scoring/features/i18n/locales";
 
 import { callApi } from "@/lib/api-client";
 
@@ -19,7 +23,8 @@ export interface ViewerProfile {
    */
   readonly benefits: readonly PlanBenefit[];
   /**
-   * 未読の通知の件数。ヘッダーのベル（`NotificationBell`）が使う。
+   * 未読の件数。ヘッダーのベル（`NotificationBell`）が使う。通知ページの 2 つの
+   * タブの合計（あなた宛ての通知 + 画面の言語の一覧に並ぶお知らせ）。
    *
    * プロフィールと同じ応答に載せるのは、ベルを置くためだけの往復を増やさない
    * ため。既読にしたときはベルが `refreshProfile()` でこの応答を取り直す。
@@ -47,9 +52,16 @@ export interface ViewerProfileResponse {
  * 出るだけになり、認証状態の表示自体は壊れない。
  *
  * ビューアプロフィール取得
+ *
+ * @param locale - ページの言語。お知らせの未読の数え方だけが変わる（英語のページでは
+ *   英語で公開したお知らせだけを数える）。未読を使わない呼び出し元は省略してよい
  */
-export async function fetchViewerProfile(): Promise<ViewerProfile | undefined> {
-  const result = await callApi<ViewerProfileResponse>("/api/profile/me");
+export async function fetchViewerProfile(
+  locale: SupportedLocale = DEFAULT_LOCALE,
+): Promise<ViewerProfile | undefined> {
+  const result = await callApi<ViewerProfileResponse>(
+    `/api/profile/me?locale=${locale}`,
+  );
   if (!result.ok) return undefined;
   return result.data.profile ?? undefined;
 }

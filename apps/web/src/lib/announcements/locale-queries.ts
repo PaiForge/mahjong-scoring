@@ -16,6 +16,8 @@
  * 日本語の本文を混ぜないため。
  */
 import type { Announcement } from "@/lib/db";
+import { resolvePagination } from "@/lib/pagination";
+import { ANNOUNCEMENTS_PER_PAGE } from "@mahjong-scoring/features/announcements/listing";
 import {
   DEFAULT_LOCALE,
   type SupportedLocale,
@@ -65,6 +67,37 @@ export function listAnnouncementsFor(
   return locale === DEFAULT_LOCALE
     ? getPublishedAnnouncementsPaginated(locale, limit, offset)
     : getPublishedAnnouncementsExact(locale, limit, offset);
+}
+
+/** お知らせの一覧の 1 ページ */
+export interface AnnouncementPage {
+  readonly items: readonly Announcement[];
+  readonly totalPages: number;
+  readonly currentPage: number;
+}
+
+/**
+ * お知らせの一覧の n ページ目。範囲外は最後のページに丸める
+ * お知らせ一覧ページ取得
+ *
+ * 件数を先に取ってページを確定してから行を引く（範囲外の OFFSET で空の一覧を
+ * 掴まないため）。通知ページの「お知らせ」タブとアプリ向け API が使う。
+ * 一覧ページ（`/announcements`）は範囲外を 404 にするので使わない。
+ *
+ * @param locale - 画面の言語
+ * @param requestedPage - 要求されたページ番号（1 始まり）
+ */
+export async function getAnnouncementPageFor(
+  locale: SupportedLocale,
+  requestedPage: number,
+): Promise<AnnouncementPage> {
+  const { currentPage, totalPages, limit, offset } = resolvePagination(
+    requestedPage,
+    await countAnnouncementsFor(locale),
+    ANNOUNCEMENTS_PER_PAGE,
+  );
+  const items = await listAnnouncementsFor(locale, limit, offset);
+  return { items, totalPages, currentPage };
 }
 
 /**
