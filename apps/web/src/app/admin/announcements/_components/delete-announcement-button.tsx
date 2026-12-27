@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { deleteAnnouncement } from "../_actions/delete-announcement";
 
 interface Props {
@@ -12,23 +11,17 @@ interface Props {
 }
 
 export function DeleteAnnouncementButton({ announcementId }: Props) {
-  const router = useRouter();
   const t = useTranslations("admin.announcements");
-  const [isPending, startTransition] = useTransition();
+  const { isPending, run } = useAdminAction("admin.announcements");
 
   const handleDelete = () => {
     if (!window.confirm(t("deleteConfirm"))) {
       return;
     }
-    startTransition(async () => {
-      const result = await deleteAnnouncement(announcementId);
-      if ("error" in result) {
-        toast.error(t(result.error));
-        return;
-      }
-      toast.success(t("deletedToast"));
-      router.refresh();
-    });
+    run(
+      () => deleteAnnouncement(announcementId),
+      () => toast.success(t("deletedToast")),
+    );
   };
 
   return (

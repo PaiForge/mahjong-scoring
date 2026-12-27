@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
@@ -13,6 +13,7 @@ import { AnnouncementStatus } from "@/lib/announcement-status";
 import { createAnnouncement } from "../_actions/create-announcement";
 import { updateAnnouncement } from "../_actions/update-announcement";
 import type { MemberNoticeState } from "../_lib/member-notice";
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { adminButtonClasses } from "../../_lib/button-classes";
 import {
   AnnouncementBodyFields,
@@ -53,7 +54,7 @@ export function AnnouncementForm({
 }: Props) {
   const router = useRouter();
   const t = useTranslations("admin.announcements");
-  const [isPending, startTransition] = useTransition();
+  const { isPending, run } = useAdminAction("admin.announcements");
 
   const [slug, setSlug] = useState(defaultValues?.slug ?? defaultSlug ?? "");
   const [locale, setLocale] = useState(
@@ -83,32 +84,26 @@ export function AnnouncementForm({
   };
 
   const handleSubmit = () => {
-    startTransition(async () => {
-      const data = {
-        slug: slug.trim(),
-        title: title.trim(),
-        content,
-        locale,
-        status,
-        publishedAt: publishedAtLocal || null,
-        pinned,
-        notifyMembers,
-      };
-
-      const result =
+    const data = {
+      slug: slug.trim(),
+      title: title.trim(),
+      content,
+      locale,
+      status,
+      publishedAt: publishedAtLocal || null,
+      pinned,
+      notifyMembers,
+    };
+    run(
+      () =>
         mode === "edit" && announcementId
-          ? await updateAnnouncement(announcementId, data)
-          : await createAnnouncement(data);
-
-      if ("error" in result) {
-        toast.error(t(result.error));
-        return;
-      }
-
-      toast.success(t(mode === "edit" ? "updatedToast" : "createdToast"));
-      router.push("/admin/announcements");
-      router.refresh();
-    });
+          ? updateAnnouncement(announcementId, data)
+          : createAnnouncement(data),
+      () => {
+        toast.success(t(mode === "edit" ? "updatedToast" : "createdToast"));
+        router.push("/admin/announcements");
+      },
+    );
   };
 
   return (

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { useAdsAction } from "../_hooks/use-ads-action";
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { moveAdCreative } from "../_actions/move-ad-creative";
 import { setAdCreativeActive } from "../_actions/set-ad-creative-active";
 
@@ -27,7 +27,7 @@ export function CreativeRowActions({
   isLast,
 }: Props) {
   const t = useTranslations("admin.ads");
-  const { isPending, run } = useAdsAction();
+  const { isPending, run } = useAdminAction("admin.ads");
 
   return (
     <div className="flex flex-wrap gap-3">

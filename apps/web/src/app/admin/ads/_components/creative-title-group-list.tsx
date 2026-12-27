@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
-import { useAdsAction } from "../_hooks/use-ads-action";
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { setAdCreativeActiveByTitle } from "../_actions/set-ad-creative-active-by-title";
 import { setAdCreativeHrefByTitle } from "../_actions/set-ad-creative-href-by-title";
 import type {
@@ -60,7 +60,7 @@ type AppliedResult = { readonly error: string } | { readonly updated: number };
 /** 一括更新を実行し、更新した件数をトーストに出す */
 function useApply() {
   const t = useTranslations("admin.ads.links");
-  const { isPending, run } = useAdsAction();
+  const { isPending, run } = useAdminAction("admin.ads");
   const apply = (action: () => Promise<AppliedResult>) => {
     run(action, (result) => {
       toast.success(t("applied", { count: result.updated }));

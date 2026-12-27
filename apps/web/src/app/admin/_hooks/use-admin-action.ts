@@ -6,16 +6,18 @@ import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
 /**
- * 広告の管理画面で、その場で保存して一覧を読み直す操作の実行
- * 広告操作実行
+ * 管理画面で Server Action を実行し、終わったら画面を読み直す
+ * 管理操作実行
  *
- * 失敗はエラーキー（`admin.ads` 名前空間）をトーストに出し、成功なら
- * `onSuccess` のあとに画面を読み直す。行の操作・タイトル別の一括更新・
- * トラッキング ID の保存で共通。
+ * 失敗はエラーキーをトーストに出し、成功なら `onSuccess` のあとに画面を読み直す。
+ * 一覧へ戻るフォームは `onSuccess` の中で `router.push` する（移ってから読み直す）。
+ * 広告とお知らせの、行の操作・フォームの保存・削除で共通。
+ *
+ * @param namespace - Action の返すエラーキーを引く辞書の名前空間
  */
-export function useAdsAction() {
+export function useAdminAction(namespace: string) {
   const router = useRouter();
-  const t = useTranslations("admin.ads");
+  const t = useTranslations(namespace);
   const [isPending, startTransition] = useTransition();
 
   const run = <TSuccess extends object>(
