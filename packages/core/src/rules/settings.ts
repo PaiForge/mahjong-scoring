@@ -72,6 +72,26 @@ export const DEFAULT_RULE_SETTINGS: RuleSettings = {
 };
 
 /**
+ * ルール設定の項目だけを取り出す
+ * ルール設定の抽出
+ *
+ * 設定ストアの状態（setter を含む）を、サーバーへ送る本文に入れる前に通す。本文は
+ * サーバーが項目ごとに検証するので、関数を混ぜて送らない。`RuleSettings` に項目が
+ * 増えるとこの組み立てが型検査で落ちて教える。
+ */
+export function pickRuleSettings(settings: RuleSettings): RuleSettings {
+  return {
+    renfonpaiAs4Fu: settings.renfonpaiAs4Fu,
+    kiriageMangan: settings.kiriageMangan,
+    suuankouTankiDouble: settings.suuankouTankiDouble,
+    daisuushiiDouble: settings.daisuushiiDouble,
+    kokushiJuusanmenDouble: settings.kokushiJuusanmenDouble,
+    junseiChuurenDouble: settings.junseiChuurenDouble,
+    fukugouYakuman: settings.fukugouYakuman,
+  };
+}
+
+/**
  * ルール設定のうちダブル役満・複合役満に関わる部分
  * 役満ルール設定部分
  */

@@ -4,10 +4,10 @@ import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
-import type {
-  ArchiveKind,
-  PracticeProblemArchiveRequest,
-  RuleSettings,
+import {
+  pickRuleSettings,
+  type ArchiveKind,
+  type PracticeProblemArchiveRequest,
 } from "@mahjong-scoring/core";
 import {
   PROBLEM_REPORT_DETAIL_MAX_LENGTH,
@@ -67,24 +67,6 @@ function shownErrorOf(code: ReportProblemError): ShownError {
     default:
       return "failed";
   }
-}
-
-/**
- * ストアの状態（setter を含む）からルール設定の真偽値だけを取り出す
- *
- * 報告の本文はサーバーが項目ごとに検証するので、関数を混ぜて送らない。
- * `RuleSettings` に項目が増えるとこの組み立てが型検査で落ちて教える。
- */
-function pickRuleSettings(state: RuleSettings): RuleSettings {
-  return {
-    renfonpaiAs4Fu: state.renfonpaiAs4Fu,
-    kiriageMangan: state.kiriageMangan,
-    suuankouTankiDouble: state.suuankouTankiDouble,
-    daisuushiiDouble: state.daisuushiiDouble,
-    kokushiJuusanmenDouble: state.kokushiJuusanmenDouble,
-    junseiChuurenDouble: state.junseiChuurenDouble,
-    fukugouYakuman: state.fukugouYakuman,
-  };
 }
 
 interface ProblemReportDialogProps {

@@ -1,4 +1,8 @@
-import { SCORING_VERSION, scoreYakuIdOfName } from "@mahjong-scoring/core";
+import {
+  pickRuleSettings,
+  SCORING_VERSION,
+  scoreYakuIdOfName,
+} from "@mahjong-scoring/core";
 import type {
   RuleSettings,
   ScoreYakuId,
@@ -80,15 +84,7 @@ export function buildDailyAnswerDetail(
     client: {
       scoringVersion: SCORING_VERSION,
       ...(build === undefined || build === "" ? {} : { build }),
-      ruleSettings: {
-        renfonpaiAs4Fu: ruleSettings.renfonpaiAs4Fu,
-        kiriageMangan: ruleSettings.kiriageMangan,
-        suuankouTankiDouble: ruleSettings.suuankouTankiDouble,
-        daisuushiiDouble: ruleSettings.daisuushiiDouble,
-        kokushiJuusanmenDouble: ruleSettings.kokushiJuusanmenDouble,
-        junseiChuurenDouble: ruleSettings.junseiChuurenDouble,
-        fukugouYakuman: ruleSettings.fukugouYakuman,
-      },
+      ruleSettings: pickRuleSettings(ruleSettings),
       scoreInput,
       koTsumoInput: resolveKoTsumoInput(scoreInput, input.storedKoTsumoInput),
     },

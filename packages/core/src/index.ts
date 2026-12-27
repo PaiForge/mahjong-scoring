@@ -223,7 +223,13 @@ export type {
 } from "./problem/score-table/types";
 
 // === Core: 立場・和了方法 ===
-export { isRole, isWinType, paymentKindOf, roleOf } from "./core/roles";
+export {
+  isRole,
+  isWinType,
+  paymentKindOf,
+  roleOf,
+  winTypeOf,
+} from "./core/roles";
 export type { PaymentKind, Role, WinType } from "./core/roles";
 
 // === Challenge ===
@@ -237,6 +243,7 @@ export type { ExpInfo } from "./exp";
 export {
   DEFAULT_RULE_SETTINGS,
   ALL_YAKUMAN_RULES_ENABLED,
+  pickRuleSettings,
   toYakumanRuleConfig,
   allowsDoubleYakuman,
   doubleWindJantouFu,
