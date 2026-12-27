@@ -38,6 +38,12 @@ export const TABLE_HIGHLIGHT_HEADER_CLASS =
 /**
  * 注目している当のセルの塗り。
  * 行・列のハイライトと交わる1マスなので、枠線を足して交点だと分かるようにする。
+ *
+ * 枠線はセル自身の `ring-inset` ではなく、重ねた疑似要素に引く。表の罫線は
+ * `border-collapse` で隣の行と共有しており、Safari はそれをセルの内側の影より
+ * 手前に描くため、行の区切り線に上下の辺だけ削られて左右より細くなる
+ * （iOS 26.5 の実測で左右 2px・上下 約 1.3px）。位置指定した疑似要素は罫線より
+ * 手前に描かれるので、4 辺が同じ太さになる。
  */
 export const TABLE_HIGHLIGHT_FOCUS_CLASS =
-  "bg-brand-subtle ring-2 ring-inset ring-action";
+  "relative bg-brand-subtle after:pointer-events-none after:absolute after:inset-0 after:ring-2 after:ring-inset after:ring-action";
