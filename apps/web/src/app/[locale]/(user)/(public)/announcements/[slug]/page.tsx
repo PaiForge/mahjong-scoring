@@ -36,7 +36,10 @@ import {
   ANNOUNCEMENT_DETAIL_DATE_OPTIONS,
   formatPublishedDate,
 } from "@mahjong-scoring/features/announcements/format";
-import { ANNOUNCEMENTS_PATH } from "@mahjong-scoring/features/routes";
+import {
+  ANNOUNCEMENTS_PATH,
+  announcementHref,
+} from "@mahjong-scoring/features/routes";
 import { prepareRouteLocale } from "@/i18n/route-locale";
 
 import { findAnnouncementFor } from "@/lib/announcements/locale-queries";
@@ -52,8 +55,8 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const path = `/announcements/${slug}`;
-  const locale = await prepareRouteLocale(params, `/announcements/${slug}`);
+  const path = announcementHref(slug);
+  const locale = await prepareRouteLocale(params, path);
   const announcement = await findAnnouncementFor(slug, locale);
 
   if (!announcement) {
@@ -79,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AnnouncementDetailPage({ params }: Props) {
   const { slug } = await params;
-  const locale = await prepareRouteLocale(params, `/announcements/${slug}`);
+  const locale = await prepareRouteLocale(params, announcementHref(slug));
   const t = await getTranslations("announcements");
 
   const announcement = await findAnnouncementFor(slug, locale);
