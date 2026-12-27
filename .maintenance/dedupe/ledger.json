@@ -5,9 +5,9 @@
   "nextFindingId": 4,
   "nextKeptId": 38,
   "scan": {
-    "lastFullScanAt": "2026-12-22T08:08:00+09:00",
-    "lastFullScanCommit": "1598bfdf296f68448c5ef46b5541c707fa32a9b7",
-    "lastScanCommit": "1598bfdf296f68448c5ef46b5541c707fa32a9b7"
+    "lastFullScanAt": "2026-12-27T19:53:11+09:00",
+    "lastFullScanCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf",
+    "lastScanCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf"
   },
   "reconciledPrs": [
     28
@@ -553,7 +553,7 @@
       "title": "レッスンの「翻を列に取る点数表」のヘッダー行と枠",
       "lens": 1,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/lessons/fu-doubling/_components/fu-pair-score-table.tsx:94",
         "apps/web/src/app/[locale]/(user)/(public)/lessons/oya-ron-scores/_components/oya-ron-score-table.tsx:67",
@@ -562,15 +562,15 @@
       "plan": "lessons/_components に、左端の見出しと翻の列を受けてヘッダーを描く表（HanRowsTable の列版）を置く（3 → 1）。見出しの h3 は HanRowsTable と同じく各章に残す",
       "impact": "4 ファイル。テスト無し。減るのは 10 行程度",
       "createdRun": "2026-12-19",
-      "updatedRun": "2026-12-19",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "0709ca30f67634bce9accf372293181c9aa5fbc6",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0023",
@@ -901,7 +901,7 @@
       "title": "IP 制限の getClientIp → checkIpRateLimitGuard を enforceIpRateLimit を使わず書いている",
       "lens": 3,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/api-auth.ts:70",
         "apps/web/src/lib/mobile-api/auth.ts:226",
@@ -911,22 +911,22 @@
       "plan": "enforceIpRateLimit(key, config) に置き換える（4 → 1）",
       "impact": "3 ファイル。テストのモックの対象の調整が要る可能性",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "a84e1ff18d3f2ba8fefe3669deaa8d5177c7fec7",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0037",
       "title": "デプロイの版 process.env.VERCEL_GIT_COMMIT_SHA || null",
       "lens": 3,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/daily-problem/answers.ts:166",
         "apps/web/src/lib/daily-problem/today.ts:176",
@@ -936,22 +936,22 @@
       "plan": "lib に deploymentRevision() を置く（4 → 1）。行は減らない",
       "impact": "5 ファイル。snapshot.test と統合テストが stubEnv で守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "dcb69360d4aad23e1ea964506fc2e98312e69cf2",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0038",
       "title": "点数帯すべての既定の並び [nonMangan, manganPlus] と ScoreRange の書き直し",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/core/src/problem/score/generator.ts:85",
         "packages/core/src/problem/tenpai-score/generator.ts:101",
@@ -963,22 +963,22 @@
       "plan": "core に SCORE_RANGES を置いて型を導出し、5 箇所が引く（6 → 1）",
       "impact": "6 ファイル。typecheck と各テスト",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "da333a8e98635a50f58812576765ddf22689cd42",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 1
     },
     {
       "id": "D-0039",
       "title": "schema.ts の $type が features の型を手書きしている（D-0018 の残り）",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "withdrawn",
       "locations": [
         "apps/web/src/lib/db/schema.ts:1732",
         "apps/web/src/lib/db/schema.ts:1792",
@@ -988,22 +988,23 @@
       "plan": "DailyAnswerJudgeError 等の型の参照に置き換える（8 → 4）。CHECK の SQL は触らない",
       "impact": "1 ファイル。typecheck",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": null,
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": null,
+      "reason": "schema.ts の $type が features の型と食い違えば挿入側の型検査が落ちるので、放っても乖離しない。restricted の DB スキーマのファイルに触る理由にならない",
       "sitesBefore": null,
-      "sitesAfter": null
+      "sitesAfter": null,
+      "decidedCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf"
     },
     {
       "id": "D-0040",
       "title": "生成器の解決済みオプションの型と既定値（score と tenpai-score と score-table）",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/core/src/problem/score/generator.ts:47",
         "packages/core/src/problem/tenpai-score/generator.ts:82",
@@ -1012,22 +1013,22 @@
       "plan": "解決済みの型を公開オプションの型から Required で導出する（6 → 3）",
       "impact": "3 ファイル。typecheck",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "d5bae55382d77ddbae6b0113e9d1677b83e12a12",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 3
     },
     {
       "id": "D-0041",
       "title": "dev-seed の投入先ユーザーの型 { userId, username } が 5 つ",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/scripts/dev-seed/app-usage.ts:21",
         "apps/web/scripts/dev-seed/benefit-grants.ts:22",
@@ -1038,22 +1039,22 @@
       "plan": "dev-seed/users.ts に型を 1 つ置く（5 → 1）",
       "impact": "6 ファイル。typecheck",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "82605ba062ad91c5d2387208fc864fd0f2d550cb",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 5,
+      "sitesAfter": 1
     },
     {
       "id": "D-0042",
       "title": "アプリの「閉じた入口の 1 行」（開閉のタップ領域・chevron・ラベル）",
       "lens": 1,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/practice/components/breakdown-panel.tsx:86",
         "apps/mobile/src/practice/components/score-table-excerpt-disclosure.tsx:45",
@@ -1062,22 +1063,22 @@
       "plan": "DisclosureTrigger({ isOpen, onPress, testID, children }) を置く（3 → 1）。tehai-pattern-notes だけ paddingVertical 4 を持つので style の上書きが要る",
       "impact": "4 ファイル。Maestro のフローが testID を見る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "1b5003144f29bc3720ee17fbdb8328b0cf25119d",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0043",
       "title": "アプリのネイティブ広告 1 行の置き方（inset の LinkRowList + NativeAdRow）",
       "lens": 1,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/app/practice/agari-score/index.tsx:62",
         "apps/mobile/src/app/practice/tenpai-score/index.tsx:71",
@@ -1088,22 +1089,22 @@
       "plan": "ads に NativeAdSection({ ad }) を置く（5 → 1）",
       "impact": "6 ファイル。テストは未確認",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "4718152cd90658c0e41ff42e5cfaf65227678ae9",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 5,
+      "sitesAfter": 1
     },
     {
       "id": "D-0044",
       "title": "管理画面の集計クエリのテストの db.select の差し替えと beforeEach",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/challenges/_lib/__tests__/queries.test.ts:7",
         "apps/web/src/app/admin/lessons/_lib/__tests__/queries.test.ts:7",
@@ -1113,22 +1114,22 @@
       "plan": "test/select-db-mock.ts にファクトリの本体を置く（4 → 1）。vi.mock の登録は各ファイルに残る",
       "impact": "5 ファイル。テスト自身",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "7b0ccf552cbad8ef352381fe7bbdfa19abf83fa6",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0045",
       "title": "役の表示名の変換を yakuLabel を使わず書いている",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/lessons/_components/yaku-naki-comparison-table.tsx:51",
         "packages/features/src/yaku/yaku-labels.ts:83"
@@ -1136,22 +1137,22 @@
       "plan": "クロージャを yakuLabel(name, tYakuNames) に置き換える（2 → 1）",
       "impact": "1 ファイル。テストは未確認",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "d94ec75aa5d4478a9c1a2f770416699bec42dfd9",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0046",
       "title": "いま有効な特典の条件（開始日・期限）を activeEntitlementConditions を使わず書いている",
       "lens": 2,
       "priority": "high",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/_lib/dashboard/pro-buyers.ts:48",
         "apps/web/src/lib/entitlements/has-benefit.ts:55"
@@ -1161,20 +1162,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "ab07a607774fcf96e06a130bf726d8a6553f0be3",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0047",
       "title": "本日の問題の候補の条件と適格判定を管理画面の在庫表示が書き直している",
       "lens": 2,
       "priority": "high",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/daily-problem/today.ts:160",
         "apps/web/src/lib/daily-problem/today.ts:103",
@@ -1186,20 +1187,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "bf858839615a0ca4f80fe992bdff1dca4508e10e",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 2
     },
     {
       "id": "D-0048",
       "title": "管理画面の集計の「期間内」の条件と引数の型 { from, toExclusive }",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/challenges/_lib/queries.ts:76",
         "apps/web/src/app/admin/lessons/_lib/queries.ts:60",
@@ -1211,20 +1212,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "ac510e7469ea66f61c6f08a2d1cfba30f2c783c5",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0049",
       "title": "本文なしの 204（private, no-store）の応答",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/api/practice-problems/route.ts:59",
         "apps/web/src/app/api/yaku-answers/route.ts:42",
@@ -1236,20 +1237,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "40ba8f450254e4431870fb96f6649362af948f60",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 2
     },
     {
       "id": "D-0050",
       "title": "お知らせの「公開中かつこの言語」の where",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/announcements/queries.ts:121",
         "apps/web/src/lib/announcements/queries.ts:170",
@@ -1261,20 +1262,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "10fa51686c2c1730c15908b91c3be8fa0c96a42c",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0051",
       "title": "課金された購入だけに絞る SQL の条件（取り消し・Apple Sandbox・Google Test を除く）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/_lib/dashboard/pro-buyers.ts:17",
         "apps/web/src/lib/billing/checkout-state.ts:41"
@@ -1284,20 +1285,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "bed4374dfa7a7751e58bcab08c650523b239d511",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0052",
       "title": "管理画面の Action の実行の定型（useAdsAction の取りこぼし）",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/ads/_hooks/use-ads-action.ts:1",
         "apps/web/src/app/admin/ads/_components/ad-creative-form.tsx:93",
@@ -1309,20 +1310,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "134a8a2f66b272a52712b088d83388c4ee0bbc13",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0053",
       "title": "正解を開いた面（面子の分解・点数の内訳・点数表の抜粋・手牌パターンの注釈）の練習と模試の写し",
       "lens": 1,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/practice/_components/score-calculation-question-board.tsx:157",
         "apps/web/src/app/[locale]/(user)/(public)/exam/_lib/create-score-exam-board.tsx:160",
@@ -1334,20 +1335,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "37cf9ded1e2829a524aeba127b59fc4d764ad32f",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 2
     },
     {
       "id": "D-0054",
       "title": "アプリの本文を返さない POST（callMobileApi → 失敗の解釈 → success）",
       "lens": 3,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/notifications/notifications-api.ts:67",
         "apps/mobile/src/mypage/yaku-answers-api.ts:38",
@@ -1358,20 +1359,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "ddd96038d3dba6e7d0fb19c4c541cf136655d503",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0055",
       "title": "お知らせの詳細ページのパスの手組み（D-0025 の取りこぼし）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "withdrawn",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/announcements/[slug]/page.tsx:55",
         "apps/web/src/app/[locale]/(user)/(public)/announcements/[slug]/page.tsx:56",
@@ -1387,16 +1388,17 @@
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": null,
+      "reason": "実装して revert した（4c3695321 → 22dc7dae3）。prepareRouteLocale に渡すパスは、別ページの写し間違いを publication-gate.test.ts が走査で見つけるためにリテラルで書く決まり",
       "sitesBefore": null,
-      "sitesAfter": null
+      "sitesAfter": null,
+      "decidedCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf"
     },
     {
       "id": "D-0056",
       "title": "待ちに符が付くかの判定（calculateMachiFu の > 0 / === 2 / !== 2）",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/practice/yaku-practice.ts:99",
         "packages/features/src/practice/yaku-practice.ts:152",
@@ -1408,20 +1410,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "cdb4b3fcb45fd75bc6c505c898bb9dd2ec7264c9",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0057",
       "title": "手牌パターンの解説（平和崩れ）の関連レッスンの並びが web とアプリにある",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/lessons/patterns/pinfu-kuzure/page.tsx:43",
         "apps/mobile/src/lessons/patterns/pattern-guide-registry.tsx:53"
@@ -1431,20 +1433,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "268cb0a63efe536f63a25d599f0cfa0530bdf19e",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0058",
       "title": "お知らせの slug の上限 255",
       "lens": 2,
       "priority": "medium",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/announcements/_lib/validation.ts:53",
         "apps/web/src/lib/mobile-api/notifications.ts:38",
@@ -1455,20 +1457,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "4b676465675a26a8852826b36eac4290ee3c186d",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0059",
       "title": "全額返金の判定を isFullyRefunded を使わず書いている",
       "lens": 2,
       "priority": "medium",
-      "status": "needs-decision",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/billing/webhook-handlers.ts:72",
         "apps/web/src/lib/billing/checkout-session-match.ts:29"
@@ -1478,20 +1480,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "d797f80fa4246d6c0aa539f8223ec57406e72d3b",
       "pr": null,
       "issue": null,
-      "reason": "0 円の Charge だけ結果が変わる（今は全額返金として特典を取り消し、寄せると取り消さない）。振る舞いの変更を含むため人が決める",
-      "sitesBefore": null,
-      "sitesAfter": null
+      "reason": "人が表で承認: 全額返金の判定は、記録側・照合側とも amount_refunded >= amount の 1 つにする（0 円の Charge は Stripe に無い）",
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0060",
       "title": "管理画面の件数の表示 toLocaleString(\"ja-JP\")",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/_components/admin-kpi-grid.tsx:42",
         "apps/web/src/app/admin/_components/stats-table-cells.tsx:24",
@@ -1505,20 +1507,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "608d8d9b520e9d4987afa4966e0b0be48cd927b4",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 22,
+      "sitesAfter": 1
     },
     {
       "id": "D-0061",
       "title": "ルール設定 7 項目の詰め替え",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/practice/_components/problem-report-dialog.tsx:78",
         "packages/features/src/daily-problem/build-answer-detail.ts:83"
@@ -1528,20 +1530,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "a3957888616e6de87baa7945db8a57af08a7c98d",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0062",
       "title": "isFu を使わず FU_VALUES.some で符を判定している",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/practice/yaku-practice.ts:193",
         "apps/web/src/app/api/yaku-practice/route.ts:43"
@@ -1551,20 +1553,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "4cd38d81a0f872a9bf2d081cdc824676d7ab03de",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 0
     },
     {
       "id": "D-0063",
       "title": "三元牌の並びと風牌の判定を既存の定数・関数を使わず書いている",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/core/src/problem/yaku-contrast/generator.ts:180",
         "packages/core/src/problem/score/mpsz-serializer.ts:78"
@@ -1574,20 +1576,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "e529fddd521a771075b77c2e949604877b702883",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 0
     },
     {
       "id": "D-0064",
       "title": "isTsumo から和了方法 tsumo / ron を求める式",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/core/src/problem/score-table/generator.ts:126",
         "packages/core/src/problem/tenpai-score/judgement.ts:109",
@@ -1603,20 +1605,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "bf8751ca877ed1fad7fd39720a0ac9456b5c3954",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 8,
+      "sitesAfter": 1
     },
     {
       "id": "D-0065",
       "title": "翻数の選択フォームを包む側の props の書き直し",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/practice/yaku-han/_components/yaku-han-answer-form.tsx:8",
         "apps/web/src/app/[locale]/(user)/(public)/practice/han-count/_components/han-count-answer-form.tsx:9",
@@ -1627,20 +1629,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "54b35141abed84d51dcc6b2d39632679218f229e",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 1
     },
     {
       "id": "D-0066",
       "title": "回答モードの 4 フラグの型",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/mobile/src/practice/endless/agari-score/agari-score-help.tsx:116",
         "packages/features/src/practice/score/generator-options.ts:65",
@@ -1651,20 +1653,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "a45420996fd6e78e0c8db8143f78e6f5694a25b5",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0067",
       "title": "一覧 1 ページの型 { items, totalPages, currentPage }",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/announcements/locale-queries.ts:73",
         "apps/web/src/lib/notifications/queries.ts:41",
@@ -1675,20 +1677,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "3a58048b57ce3c1665e0f49c5fe69a0ac06cc201",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0068",
       "title": "管理画面の期間の型 { startDate, endDate } の手書き",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/admin/_lib/stats-search-params.ts:27",
         "apps/web/src/app/admin/_lib/date-range.ts:43",
@@ -1700,20 +1702,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "adabcf85a2e1789efa3a84bfd4f44d1113242560",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 5,
+      "sitesAfter": 1
     },
     {
       "id": "D-0069",
       "title": "App Store と Google Play の商品 ID の読み取りと逆引き",
       "lens": 3,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/billing/apple/env.ts:48",
         "apps/web/src/lib/billing/apple/env.ts:74",
@@ -1725,20 +1727,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "0f5122ea11d184c7be4399742aa7014bf9540018",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0070",
       "title": "seed スクリプトの DB 接続と終了処理",
       "lens": 3,
       "priority": "low",
-      "status": "open",
+      "status": "withdrawn",
       "locations": [
         "apps/web/scripts/seed.ts:27",
         "apps/web/scripts/dev-seed.ts:131",
@@ -1753,16 +1755,17 @@
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": null,
+      "reason": "同じなのは 2 本のスクリプトの接続の 2 行と終了処理だけで、関数と import を足すと行が減らない",
       "sitesBefore": null,
-      "sitesAfter": null
+      "sitesAfter": null,
+      "decidedCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf"
     },
     {
       "id": "D-0071",
       "title": "seo-audit の robots / googlebot に index が残っているかの判定",
       "lens": 2,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/scripts/seo-audit/http.ts:177",
         "apps/web/scripts/seo-audit/http.ts:528",
@@ -1773,20 +1776,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "088188680e289347b1e9d3425200c566e643ec16",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0072",
       "title": "和了点数の回答欄 ScoreField / HanFuFields の props（web とアプリで同文）",
       "lens": 4,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/score-field.tsx:45",
         "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/han-fu-fields.tsx:28",
@@ -1798,20 +1801,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "464685d82c59c34528d51fdd29e54b97a051579b",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 4,
+      "sitesAfter": 2
     },
     {
       "id": "D-0073",
       "title": "チャレンジ系の実 DB テストの db のモックと account_deletions の DDL（D-0021 の取りこぼし）",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/challenge/attempts.integration.test.ts:37",
         "apps/web/src/lib/mobile-api/app-usage.integration.test.ts:16",
@@ -1822,20 +1825,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "2a4617f0837eaa88d55e3a2dd1bb6a67ccbf966b",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0074",
       "title": "チャレンジのテストの進行中の状態 running()",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "withdrawn",
       "locations": [
         "apps/web/src/lib/challenge/answer-decision.test.ts:30",
         "apps/web/src/lib/challenge/attempt-views.test.ts:38",
@@ -1850,16 +1853,17 @@
       "commit": null,
       "pr": null,
       "issue": null,
-      "reason": null,
+      "reason": "状態の形は本体の startedChallenge が持ち、3 つの running() は引数を渡すだけ。出題と設定がテストごとに違い、補助関数を足しても行が減らない",
       "sitesBefore": null,
-      "sitesAfter": null
+      "sitesAfter": null,
+      "decidedCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf"
     },
     {
       "id": "D-0075",
       "title": "練習の回数制限のモックと残り回数のリテラル",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/lessons/_components/lesson-practice-entry.test.tsx:18",
         "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/fu-practice-entries.test.tsx:32",
@@ -1870,20 +1874,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "175c2cb0c03f043addb59cff9d912fbac54abd1c",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0076",
       "title": "テスト用の要求・応答を postJsonRequest / jsonResponse を使わず組んでいる",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/api/practice-problems/route.test.ts:46",
         "apps/web/src/app/api/yaku-answers/route.test.ts:33",
@@ -1901,20 +1905,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "39ee0a269f7973c855081ad5fce3b36548cabb06",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 10,
+      "sitesAfter": 0
     },
     {
       "id": "D-0077",
       "title": "テストで問題を引き直すループを generateOrThrow を使わず書いている",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/features/src/practice/tenpai-score/cell-runs.test.ts:18",
         "packages/features/src/practice/tenpai-score/wait-cell-runs.test.ts:14",
@@ -1928,20 +1932,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "a4715c4bb9c079d42675affae6e956eca1698d50",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 6,
+      "sitesAfter": 0
     },
     {
       "id": "D-0078",
       "title": "CSS の色の読み取りとコントラスト比の計算（web とアプリのテスト）",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/app/theme-contrast.test.ts:27",
         "apps/mobile/src/lib/theme.test.ts:26"
@@ -1951,20 +1955,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "013f17cb1db01e8156c26d875d06340cf3e5f35f",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 1
     },
     {
       "id": "D-0079",
       "title": "お知らせ 1 行の全列のリテラル",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "apps/web/src/lib/mobile-api/announcements.test.ts:41",
         "apps/web/src/app/[locale]/(user)/(public)/announcements/_components/announcement-text-list.test.tsx:8",
@@ -1975,20 +1979,20 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "f70b712258d9df98d589f2c562ac44e86be2758e",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 3,
+      "sitesAfter": 1
     },
     {
       "id": "D-0080",
       "title": "core のテストのヘルパー agariTehai / sample の取りこぼし",
       "lens": 5,
       "priority": "low",
-      "status": "open",
+      "status": "pr-open",
       "locations": [
         "packages/core/src/problem/tenpai-score/generator.test.ts:134",
         "packages/core/src/problem/archive/round-trip.test.ts:46"
@@ -1998,13 +2002,13 @@
       "createdRun": "2026-12-27",
       "updatedRun": "2026-12-27",
       "attempts": 0,
-      "branch": null,
-      "commit": null,
+      "branch": "worktree-refactor-dedupe-2026-12-27",
+      "commit": "744adafbb3cc88b174b65fa08c99588c5902f798",
       "pr": null,
       "issue": null,
       "reason": null,
-      "sitesBefore": null,
-      "sitesAfter": null
+      "sitesBefore": 2,
+      "sitesAfter": 0
     }
   ],
   "findings": [
