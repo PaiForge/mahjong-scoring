@@ -8,8 +8,7 @@ import {
   scoreSelectOptions,
   scoreTileValue,
 } from "@mahjong-scoring/features/practice/score/score-select-options";
-import type { UseScorePracticeAnswerFormResult } from "@mahjong-scoring/features/practice/score/use-score-practice-answer-form";
-import type { ScoreInputMode } from "@mahjong-scoring/features/settings/score-input";
+import type { ScoreFieldProps } from "@mahjong-scoring/features/practice/score/score-field-props";
 
 import { themed } from "../../../lib/use-theme";
 import { ScoreLabelRow } from "../../components/score-label-row";
@@ -33,27 +32,7 @@ export function ScoreField({
   isOya,
   isTsumo,
   autoSubmit = false,
-}: {
-  readonly form: Pick<
-    UseScorePracticeAnswerFormResult,
-    | "availableScores"
-    | "score"
-    | "scoreFromKo"
-    | "scoreFromOya"
-    | "koTsumoPayment"
-    | "isOyaTsumo"
-    | "setScore"
-    | "setScoreFromKo"
-    | "setScoreFromOya"
-    | "setKoTsumoPayment"
-  >;
-  readonly disabled: boolean;
-  readonly scoreInput: ScoreInputMode;
-  readonly isOya: boolean;
-  readonly isTsumo: boolean;
-  /** 選んだ時点で送られるか（タイルを採点待ちの灰で示す） */
-  readonly autoSubmit?: boolean;
-}) {
+}: ScoreFieldProps) {
   const styles = useStyles();
   const t = useTranslations("agariScore");
   const { availableScores } = form;

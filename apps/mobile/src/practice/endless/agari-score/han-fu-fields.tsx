@@ -5,7 +5,7 @@ import {
   practiceFuOptions,
   practiceHanOptions,
 } from "@mahjong-scoring/features/practice/score/answer-options";
-import type { UseScorePracticeAnswerFormResult } from "@mahjong-scoring/features/practice/score/use-score-practice-answer-form";
+import type { HanFuFieldsProps } from "@mahjong-scoring/features/practice/score/score-field-props";
 
 import { SelectField } from "../../../components/select-field";
 import { themed } from "../../../lib/use-theme";
@@ -22,15 +22,7 @@ export function HanFuFields({
   exactHan,
   allowDoubleYakuman,
   disabled,
-}: {
-  readonly form: Pick<
-    UseScorePracticeAnswerFormResult,
-    "han" | "fu" | "setHan" | "setFu" | "isFuRequired"
-  >;
-  readonly exactHan: boolean;
-  readonly allowDoubleYakuman: boolean;
-  readonly disabled: boolean;
-}) {
+}: HanFuFieldsProps) {
   const styles = useStyles();
   const t = useTranslations("agariScore");
   const { han, fu, setHan, setFu, isFuRequired } = form;
