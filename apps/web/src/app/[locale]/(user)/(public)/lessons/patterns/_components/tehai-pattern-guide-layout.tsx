@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 
+import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { GlossaryTermModalProvider } from "@/app/[locale]/(user)/_components/glossary/glossary-term-modal-provider";
 import { JsonLd } from "@/app/[locale]/(user)/_components/json-ld";
@@ -12,6 +13,8 @@ import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { collectTermSlugsInNamespace } from "@/lib/glossary/message-terms";
 import { resolveTermPreviews } from "@/lib/glossary/queries";
+import { localizedHref } from "@/i18n/public-path";
+import { buildSignInHref } from "@/lib/redirect";
 import { formatPublishedDate } from "@mahjong-scoring/features/curriculum/published-date";
 import {
   getChapterBySlug,
@@ -26,6 +29,10 @@ import {
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
 import { buildArticleSchema } from "../../_lib/json-ld";
+import { TehaiPatternGuideMembersPart } from "./tehai-pattern-guide-members-part";
+
+/** 登録ページ（ロケール非依存の href） */
+const SIGN_UP_PATH = "/sign-up";
 
 interface TehaiPatternGuideLayoutProps {
   /** 解説するパターン。h1・パンくず・JSON-LD・公開日をここから引く */
@@ -34,7 +41,7 @@ interface TehaiPatternGuideLayoutProps {
   readonly locale: SupportedLocale;
   /** あわせて読むレッスン（本文の下に行リンクで並べる） */
   readonly relatedLessons: readonly CurriculumChapterSlug[];
-  /** 解説の本文 */
+  /** 解説の本文のうち、誰でも読める前半 */
   readonly children: ReactNode;
 }
 
@@ -42,7 +49,7 @@ interface TehaiPatternGuideLayoutProps {
  * 手牌パターンの解説ページの共通レイアウト
  * 手牌パターン解説レイアウト
  *
- * 「h1 → 本文 → あわせて読む → 公開日」を 1 ページで通す。レッスンの
+ * 「h1 → 本文（前半 → 会員だけの後半）→ あわせて読む → 公開日」を 1 ページで通す。レッスンの
  * レイアウト（`LearnPageLayout`）を使わないのは、解説ページが順路に属さず、
  * 確認問題・完了・前後のレッスンへのリンクを持たないため。
  *
@@ -52,7 +59,8 @@ interface TehaiPatternGuideLayoutProps {
  * - 本文は用語のモーダルごと包む。載せる用語は解説の辞書（`tehaiPatternGuides`）が
  *   参照する語
  * - あわせて読むのは行リンク（読みに行くだけの導線。ボタンにしない）
- * - cookie を読まない（静的生成）
+ * - cookie を読まない（静的生成）。会員だけの後半はクライアントが後から取る
+ *   （`renderTehaiPatternGuideMembersPart`）
  */
 export async function TehaiPatternGuideLayout({
   patternKey,
@@ -105,7 +113,30 @@ export async function TehaiPatternGuideLayout({
           turnOffLabel={tGlossary("turnOffTermLinks")}
           closeLabel={tGlossary("closeLabel")}
         >
-          {children}
+          <div className="space-y-10">
+            {children}
+            <TehaiPatternGuideMembersPart
+              patternKey={patternKey}
+              labels={{
+                title: tGuides("common.membersOnly.title"),
+                // 例: tehaiPatternGuides.pages.pinfu-kuzure.membersOnlyDescription
+                description: tGuides(
+                  `pages.${patternKey}.membersOnlyDescription`,
+                ),
+                cta: tGuides("common.membersOnly.cta"),
+                signIn: tGuides("common.membersOnly.signIn"),
+                loadFailed: tGuides("common.membersOnly.loadFailed"),
+                retry: tGuides("common.membersOnly.retry"),
+              }}
+              signUpTarget={resolveNavTargetFor(SIGN_UP_PATH, locale)}
+              signInTarget={resolveNavTargetFor(
+                buildSignInHref(
+                  localizedHref(tehaiPatternGuideHref(patternKey), locale),
+                ),
+                locale,
+              )}
+            />
+          </div>
         </GlossaryTermModalProvider>
 
         {lessons.length > 0 && (

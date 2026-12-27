@@ -73,6 +73,8 @@ appId: help.mahjong.score
     visible:
       id: "tehai-pattern-guide-digest"
     timeout: 10000
+# 表は会員にだけ出る
+- assertVisible: "連風牌（4符）"
 - assertVisible: "解説ページを見る"
 - takeScreenshot: tehai-pattern-guide-sheet
 - tapOn:
