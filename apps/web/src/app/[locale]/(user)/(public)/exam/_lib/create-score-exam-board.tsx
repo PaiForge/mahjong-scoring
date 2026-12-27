@@ -4,19 +4,13 @@ import type { ComponentType } from "react";
 import { useTranslations } from "next-intl";
 import { QuestionGeneratingPlaceholder } from "@/app/[locale]/(user)/(public)/practice/_components/question-generating-placeholder";
 import { QuestionPrompt } from "@/app/[locale]/(user)/(public)/practice/_components/question-prompt";
-import { TehaiMentsuBreakdown } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-mentsu-breakdown";
-import { AgariTehaiPatternNotes } from "@/app/[locale]/(user)/(public)/practice/_components/tehai-pattern-notes";
-import { AnswerReviewPanel } from "@/app/[locale]/(user)/(public)/practice/_components/answer-review-panel";
-import { ScoreBreakdownPanel } from "@/app/[locale]/(user)/(public)/practice/_components/score-breakdown-panel";
+import { ScoreAnswerReview } from "@/app/[locale]/(user)/(public)/practice/_components/score-answer-review";
 import { RevealedScoreAnswer } from "@/app/[locale]/(user)/(public)/practice/_components/revealed-score-answer";
-import { ScoreTableExcerptDisclosure } from "@/app/[locale]/(user)/(public)/practice/_components/score-table-excerpt-disclosure";
-import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
 import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
-import { buildScoreAnswerBreakdown } from "@mahjong-scoring/features/results/score-answer-breakdown";
 import { QuestionDisplay } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/question-display";
 import type { ScoreExamBoardConfig } from "@mahjong-scoring/features/exam/score-exam-board-config";
 import { ScoreExamAnswerForm } from "../_components/score-exam-answer-form";
@@ -87,7 +81,6 @@ export function createScoreExamBoard(
     onPresentQuestion,
   }: RecordingPracticeBoardProps<ScoreQuestionResult>) {
     const t = useTranslations(translationNamespace);
-    const tBreakdown = useTranslations("challenge.yakuBreakdown");
 
     const { question, questionIndex, handleSubmit } = useScoreQuestionBoard({
       generateOptions,
@@ -113,8 +106,6 @@ export function createScoreExamBoard(
         />
       );
     }
-
-    const scoreTableFocus = scoreTableFocusOfQuestion(question);
 
     return (
       <div className="space-y-6">
@@ -147,32 +138,13 @@ export function createScoreExamBoard(
           scoreRange={scoreRange}
         />
 
-        {/* 面子分解と内訳は正解開示の一部。回答中に見せると符の答えが割れるため
-            止まっている間だけ、1 枚の面（AnswerReviewPanel）に入れて出す
-            （結果ページの問題詳細と同じ材料）。置き場所が手牌の直下ではなく
-            末尾なのは、開示の瞬間に回答欄を動かさないため。面の直下には
-            シェルの「次の問題へ」が続くので、枠で境目を付ける。
-            符と翻数の内訳は 1 つの入口から切り替える。符は 4 翻以下だけ
-            （符で満貫に届いた手は出し、5 翻以上は符が点数に効かないので
-            出さない）。試験は符を答えさせない。問題ごとに作り直して閉じた
-            状態へ戻す */}
+        {/* 末尾に置くのは、開示の瞬間に回答欄を動かさないため。面の直下にシェルの
+            「次の問題へ」が続くので、枠で境目を付ける */}
         {showBreakdown && (
-          <AnswerReviewPanel>
-            <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-            <ScoreBreakdownPanel
-              key={questionIndex}
-              {...buildScoreAnswerBreakdown(question, tBreakdown, {
-                yakuGiven: false,
-              })}
-              surface="sunken"
-            />
-            {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
-            <ScoreTableExcerptDisclosure
-              key={`score-table-${questionIndex}`}
-              focus={scoreTableFocus}
-            />
-            <AgariTehaiPatternNotes question={question} flush />
-          </AnswerReviewPanel>
+          <ScoreAnswerReview
+            question={question}
+            questionIndex={questionIndex}
+          />
         )}
       </div>
     );
