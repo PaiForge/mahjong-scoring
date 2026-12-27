@@ -83,16 +83,10 @@ interface ScoredWait {
 }
 
 /** 既定値を埋めた出題条件（各項目の意味は {@link TenpaiScoreGeneratorOptions}） */
-interface ResolvedOptions {
-  readonly includeFuro: boolean;
-  readonly includeParent: boolean;
-  readonly includeChild: boolean;
-  readonly renfonpaiAs4Fu: boolean;
-  readonly kiriageMangan: boolean;
-  readonly yakumanRules: TenpaiScoreGeneratorOptions["yakumanRules"];
-  readonly allowedRanges: readonly ScoreRange[];
-  readonly rng: RandomSource;
-}
+type ResolvedOptions = Required<
+  Omit<TenpaiScoreGeneratorOptions, "yakumanRules">
+> &
+  Pick<TenpaiScoreGeneratorOptions, "yakumanRules">;
 
 function resolveOptions(options: TenpaiScoreGeneratorOptions): ResolvedOptions {
   return {

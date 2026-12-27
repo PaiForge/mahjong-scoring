@@ -6,17 +6,12 @@ import {
   type RuleConfig,
   type Tehai14,
 } from "@pai-forge/riichi-mahjong";
-import {
-  randomBool,
-  defaultRandomSource,
-  type RandomSource,
-} from "../../core/random";
+import { randomBool, defaultRandomSource } from "../../core/random";
 
 import {
   SCORE_RANGES,
   type QuestionGeneratorOptions,
   type ScoreQuestion,
-  type ScoreRange,
 } from "./types";
 import { generateMentsuTehai } from "./strategies/mentsu-strategy";
 import { generateChiitoiTehai } from "./strategies/chiitoi-strategy";
@@ -39,30 +34,20 @@ import {
 /** 七対子の日本語表示名（`requiredYaku` / `yakuDetails.name` の語彙） */
 const CHIITOITSU = SCORE_YAKU_NAME_MAP.Chiitoitsu;
 
+/** 既定値を持たない（指定が無ければ絞り込まない・標準ルールのままの）出題条件 */
+type UndefinedByDefault = "yakumanRules" | "requiredYaku" | "allowedFu";
+
 /**
  * 既定値を埋めた出題条件
  * 出題条件（解決済み）
  *
- * 各項目の意味と既定値の根拠は {@link QuestionGeneratorOptions}。
+ * 各項目の意味と既定値の根拠は {@link QuestionGeneratorOptions}。項目を足すと、
+ * {@link resolveScoreGeneratorOptions} が既定値を書くまで型検査が通らない。
  */
-export interface ResolvedScoreGeneratorOptions {
-  readonly includeFuro: boolean;
-  readonly requireFuro: boolean;
-  readonly includeChiitoi: boolean;
-  readonly includeParent: boolean;
-  readonly includeChild: boolean;
-  readonly renfonpaiAs4Fu: boolean;
-  readonly excludeRenfonpai: boolean;
-  readonly kiriageMangan: boolean;
-  readonly excludeKiriageBoundary: boolean;
-  readonly yakumanRules: QuestionGeneratorOptions["yakumanRules"];
-  readonly excludeYakumanRuleBoundary: boolean;
-  readonly allowedRanges: readonly ScoreRange[];
-  readonly minHan: number;
-  readonly requiredYaku: readonly string[] | undefined;
-  readonly allowedFu: readonly number[] | undefined;
-  readonly rng: RandomSource;
-}
+export type ResolvedScoreGeneratorOptions = Required<
+  Omit<QuestionGeneratorOptions, UndefinedByDefault>
+> &
+  Pick<QuestionGeneratorOptions, UndefinedByDefault>;
 
 /**
  * 出題条件の既定値を埋める

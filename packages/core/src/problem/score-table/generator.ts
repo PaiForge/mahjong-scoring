@@ -1,9 +1,5 @@
 import type { Fu } from "@pai-forge/riichi-mahjong";
-import {
-  randomChoice,
-  defaultRandomSource,
-  type RandomSource,
-} from "../../core/random";
+import { randomChoice, defaultRandomSource } from "../../core/random";
 import {
   calculateKoScore,
   calculateOyaScore,
@@ -24,7 +20,7 @@ import type {
   ScoreTableAnswer,
   ScoreTableGeneratorOptions,
 } from "./types";
-import { defaultIdGenerator, type IdGenerator } from "../../core/id";
+import { defaultIdGenerator } from "../../core/id";
 import type { ScoreRange } from "../score/types";
 
 /** 満貫以上で出題する翻数。満貫から役満までの各値が HIGH_SCORES のいずれかの帯に対応する */
@@ -153,19 +149,7 @@ function buildManganPlusCombinations(
 }
 
 /** 既定値を埋めた出題条件（各項目の意味は {@link ScoreTableGeneratorOptions}） */
-interface ResolvedScoreTableOptions {
-  readonly minHan: number;
-  readonly maxHan: number;
-  readonly minFu: number;
-  readonly maxFu: number;
-  readonly roles: readonly Role[];
-  readonly wins: readonly WinType[];
-  readonly ranges: readonly ScoreRange[];
-  readonly kiriageMangan: boolean;
-  readonly excludeKiriageBoundary: boolean;
-  readonly idGen: IdGenerator;
-  readonly rng: RandomSource;
-}
+type ResolvedScoreTableOptions = Required<ScoreTableGeneratorOptions>;
 
 /**
  * 出題条件の既定値を埋める。空の配列で渡された役割・和了方法は全部に戻す
