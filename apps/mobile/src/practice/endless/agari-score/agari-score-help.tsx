@@ -8,6 +8,7 @@ import {
   helpSampleAnswer,
   HELP_TOUR_ALL_CORRECT,
 } from "@mahjong-scoring/features/practice/help-tour-sample";
+import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 import { useHelpTourSample } from "@mahjong-scoring/features/practice/use-help-tour-sample";
 import { scoreAnswerToUserAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 
@@ -113,12 +114,7 @@ export function AgariScoreOperationHelp({
   requireHanFu,
   exactHan,
   requireFuForMangan,
-}: {
-  readonly requireYaku: boolean;
-  readonly requireHanFu: boolean;
-  readonly exactHan: boolean;
-  readonly requireFuForMangan: boolean;
-}) {
+}: ScorePracticeModeFlags) {
   const t = useTranslations("agariScore.tour");
 
   const steps: readonly HelpTourStep[] = [
