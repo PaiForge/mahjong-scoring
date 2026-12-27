@@ -63,6 +63,7 @@ export function TehaiPatternGuideScreen({
         return chapter === undefined || !isLessonPorted(slug) ? [] : [chapter];
       })}
       membersPart={guide.renderMembersPart()}
+      membersPreview={guide.renderMembersPreview()}
     >
       {guide.render()}
     </TehaiPatternGuideScreenContent>
@@ -73,12 +74,15 @@ function TehaiPatternGuideScreenContent({
   patternKey,
   lessons,
   membersPart,
+  membersPreview,
   children,
 }: {
   readonly patternKey: TehaiPatternGuideKey;
   readonly lessons: readonly CurriculumChapter[];
   /** 本文のうち会員だけが読める後半 */
   readonly membersPart: ReactNode;
+  /** 後半の、本文を埋め草にした姿 */
+  readonly membersPreview: ReactNode;
   readonly children: ReactNode;
 }) {
   const styles = useStyles();
@@ -100,6 +104,7 @@ function TehaiPatternGuideScreenContent({
 
         <MembersOnlyGate
           testID="tehai-pattern-guide-members-gate"
+          preview={membersPreview}
           labels={{
             title: tGuides("common.membersOnly.title"),
             // 例: tehaiPatternGuides.pages.pinfu-kuzure.membersOnlyDescription

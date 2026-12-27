@@ -18,6 +18,8 @@ interface TehaiPatternGuideContent {
   readonly render: () => ReactNode;
   /** 本文のうち会員だけが読める後半（画面が `MembersOnlyGate` で包む） */
   readonly renderMembersPart: () => ReactNode;
+  /** 後半の、本文を埋め草にした姿（ゲストに見せるスモークの下に敷く） */
+  readonly renderMembersPreview: () => ReactNode;
   /**
    * 答え合わせから開くシートに出す要点。その場で確かめれば足りる部分だけを
    * 本文から抜き、短く保つ（全文はシートの「解説ページを見る」に任せる）
@@ -41,6 +43,7 @@ const TEHAI_PATTERN_GUIDE_CONTENTS: Readonly<
   "pinfu-kuzure": {
     render: () => <PinfuKuzureGuide />,
     renderMembersPart: () => <PinfuKuzureGuideMembersPart />,
+    renderMembersPreview: () => <PinfuKuzureGuideMembersPart veiled />,
     renderDigest: () => <PinfuKuzureDigest />,
     relatedLessons: ["pinfu-score", "menzen-mentsu-score", "machi-fu"],
   },
