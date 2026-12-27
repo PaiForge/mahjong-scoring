@@ -152,6 +152,7 @@ export type {
   MentsuBreakdownContext,
   JantouBreakdownRow,
 } from "./score/mentsu-structure";
+export { SCORE_RANGES } from "./problem/score/types";
 export type {
   ScoreQuestion,
   UserAnswer,

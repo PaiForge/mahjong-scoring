@@ -95,7 +95,7 @@ interface QuestionParams {
   readonly han: number;
   /** 満貫未満のみ設定。満貫以上では undefined */
   readonly fu?: Fu;
-  readonly range: "nonMangan" | "manganPlus";
+  readonly range: ScoreRange;
 }
 
 /**

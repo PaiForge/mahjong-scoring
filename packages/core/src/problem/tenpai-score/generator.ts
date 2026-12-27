@@ -24,7 +24,11 @@ import {
   type RiichiInput,
 } from "../score/build-question";
 import { generateMentsuTehai } from "../score/strategies/mentsu-strategy";
-import type { ScoreQuestion, ScoreRange } from "../score/types";
+import {
+  SCORE_RANGES,
+  type ScoreQuestion,
+  type ScoreRange,
+} from "../score/types";
 import { generateDoraMarkers } from "../shared/dora-utils";
 import { finalizeTehai13, finalizeTehai14 } from "../shared/hand-skeleton";
 import { selectBakaze, selectJikaze } from "../shared/kaze-select";
@@ -98,7 +102,7 @@ function resolveOptions(options: TenpaiScoreGeneratorOptions): ResolvedOptions {
     renfonpaiAs4Fu: options.renfonpaiAs4Fu ?? false,
     kiriageMangan: options.kiriageMangan ?? false,
     yakumanRules: options.yakumanRules,
-    allowedRanges: options.allowedRanges ?? ["nonMangan", "manganPlus"],
+    allowedRanges: options.allowedRanges ?? SCORE_RANGES,
     rng: options.rng ?? defaultRandomSource,
   };
 }

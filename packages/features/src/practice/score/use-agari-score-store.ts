@@ -13,6 +13,7 @@ import type {
 } from "@mahjong-scoring/core";
 import type { ScorePracticeModeFlags } from "./generator-options";
 import {
+  SCORE_RANGES,
   allowsDoubleYakuman,
   generateValidScoreQuestion,
   judgeAnswer,
@@ -148,7 +149,7 @@ export function createAgariScoreStore(
     options: {
       includeFuro: true,
       includeChiitoi: false,
-      allowedRanges: ["nonMangan", "manganPlus"],
+      allowedRanges: SCORE_RANGES,
     },
     appliedQuery: undefined,
     stats: {

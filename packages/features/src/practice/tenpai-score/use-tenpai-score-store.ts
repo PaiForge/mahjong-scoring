@@ -11,6 +11,7 @@ import type {
   RuleSettings,
 } from "@mahjong-scoring/core";
 import {
+  SCORE_RANGES,
   generateValidTenpaiScoreQuestion,
   judgeMachiSelection,
   toYakumanRuleConfig,
@@ -200,7 +201,7 @@ export function createTenpaiScoreStore(
     draftSeq: { tsumo: 0, ron: 0 },
     options: {
       includeFuro: true,
-      allowedRanges: ["nonMangan", "manganPlus"],
+      allowedRanges: SCORE_RANGES,
     },
     appliedQuery: undefined,
     stats: { total: 0, correct: 0 },

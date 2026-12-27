@@ -137,13 +137,19 @@ export interface JudgementResult {
  * 練習問題生成オプション
  */
 /**
- * 出題する点数帯（満貫未満 / 満貫以上）
+ * 出題する点数帯の一覧（満貫未満 / 満貫以上）。絞り込まない出題の既定値でもある
+ * 点数帯一覧
+ */
+export const SCORE_RANGES = ["nonMangan", "manganPlus"] as const;
+
+/**
+ * 出題する点数帯
  * 点数帯
  *
  * 点数計算練習と点数表早引きで共通。URL 上の表記は別（"non" / "plus"）で、
  * 変換は web の `practice/_lib/range-params.ts` が担う。
  */
-export type ScoreRange = "nonMangan" | "manganPlus";
+export type ScoreRange = (typeof SCORE_RANGES)[number];
 
 export interface QuestionGeneratorOptions {
   /** 副露を含めるかどうか */

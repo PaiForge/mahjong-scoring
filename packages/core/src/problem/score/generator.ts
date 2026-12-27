@@ -12,10 +12,11 @@ import {
   type RandomSource,
 } from "../../core/random";
 
-import type {
-  ScoreQuestion,
-  ScoreRange,
-  QuestionGeneratorOptions,
+import {
+  SCORE_RANGES,
+  type QuestionGeneratorOptions,
+  type ScoreQuestion,
+  type ScoreRange,
 } from "./types";
 import { generateMentsuTehai } from "./strategies/mentsu-strategy";
 import { generateChiitoiTehai } from "./strategies/chiitoi-strategy";
@@ -82,7 +83,7 @@ export function resolveScoreGeneratorOptions(
     excludeKiriageBoundary: options.excludeKiriageBoundary ?? false,
     yakumanRules: options.yakumanRules,
     excludeYakumanRuleBoundary: options.excludeYakumanRuleBoundary ?? false,
-    allowedRanges: options.allowedRanges ?? ["nonMangan", "manganPlus"],
+    allowedRanges: options.allowedRanges ?? SCORE_RANGES,
     minHan: options.minHan ?? 0,
     requiredYaku: options.requiredYaku,
     allowedFu: options.allowedFu,
