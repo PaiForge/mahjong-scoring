@@ -6,6 +6,7 @@ import {
   pinfuKuzureFuRows,
 } from "@mahjong-scoring/features/tehai-patterns/pinfu-kuzure";
 
+import { useAuth } from "../../auth/use-auth";
 import { TehaiHand } from "../../board/tehai-hand";
 import { DataTable } from "../../components/data-table";
 import { ExampleCard } from "../components/example-card";
@@ -63,15 +64,9 @@ function PinfuKuzureFuTable() {
 }
 
 /**
- * 「平和にならない順子手」の解説の本文（web の `PinfuKuzureGuide` と
- * `PinfuKuzureGuideMembersPart`）
+ * 「平和にならない順子手」の解説の本文のうち、誰でも読める前半（web の `PinfuKuzureGuide`）
  *
- * web は後半（表と使い方）を会員だけに見せるが、アプリは辞書を同梱し、ゲストの
- * まま設定以外の全機能を使えるので、全文を出す。
- *
- * 定義 → 平和にならない 2 つの場合（牌姿の例）→ 雀頭と待ちの全組み合わせの表 →
- * 点数計算での使い方、の順。表で「どの組み合わせでもツモ 30 符・ロン 40 符」を
- * 読者が自分で確かめられるようにしてから、覚え方に畳む。
+ * 定義（結論の「ツモ 30 符・ロン 40 符」を含む）→ 平和にならない 2 つの場合（牌姿の例）。
  */
 export function PinfuKuzureGuide() {
   const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
@@ -119,7 +114,22 @@ export function PinfuKuzureGuide() {
           </GuideStack>
         </GuideStack>
       </GuideSection>
+    </GuideBody>
+  );
+}
 
+/**
+ * 「平和にならない順子手」の解説の本文のうち、会員だけが読める後半
+ * （web の `PinfuKuzureGuideMembersPart`）
+ *
+ * 雀頭と待ちの全組み合わせの表 → 点数計算での使い方。表で「どの組み合わせでも
+ * ツモ 30 符・ロン 40 符」を読者が自分で確かめられるようにしてから、覚え方に畳む。
+ */
+export function PinfuKuzureGuideMembersPart() {
+  const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
+
+  return (
+    <GuideBody>
       <GuideSection title={t("tableTitle")}>
         <GuideParagraph>{t("tableBody1")}</GuideParagraph>
         <PinfuKuzureFuTable />
@@ -138,17 +148,22 @@ export function PinfuKuzureGuide() {
 /**
  * 「平和にならない順子手」の解説の要点（web の `tehaiPatternGuideDigest`）
  *
- * 答え合わせから開くシートの中身。定義と「ツモ 30 符・ロン 40 符」の結論、その
- * 根拠の表だけを本文から抜く。用語のマークアップは解いて地の文にする — 用語の
+ * 答え合わせから開くシートの中身。定義と「ツモ 30 符・ロン 40 符」の結論に、
+ * 会員にだけその根拠の表を添える。ゲストには表を出さないだけで登録は勧めない
+ * （盤面の途中なので、案内は「解説ページを見る」の先の画面に任せる）。用語のマークアップは解いて地の文にする — 用語の
  * リンクを残すと、要点のシートの上に用語のシートが重なる。
  */
 export function PinfuKuzureDigest() {
+  const { status } = useAuth();
   const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
   return (
     <GuideStack gap={16}>
       <GuideParagraph>{stripTermMarkup(t("definitionBody1"))}</GuideParagraph>
       <GuideParagraph>{stripTermMarkup(t("definitionBody2"))}</GuideParagraph>
-      <PinfuKuzureFuTable />
+      {/* ログインを出せないビルド（unavailable）では表も出す（MembersOnlyGate と同じ） */}
+      {(status === "signedIn" || status === "unavailable") && (
+        <PinfuKuzureFuTable />
+      )}
     </GuideStack>
   );
 }
