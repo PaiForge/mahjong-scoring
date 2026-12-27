@@ -4,6 +4,7 @@ import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { generateValidScoreQuestion } from "@mahjong-scoring/core";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
+import { generateOrThrow } from "@mahjong-scoring/features/test/generate-or-throw";
 
 // 内訳の役名は yakuNames の日本語の辞書で引く（日本語の表示が core の役名のままであることを見る）
 vi.mock(
@@ -18,11 +19,12 @@ const { TrainingModeProvider } =
 
 /** 役を持つ出題を1つ作る（内訳が空だと表そのものが出ないため） */
 function questionWithYaku(): ScoreQuestion {
-  for (let i = 0; i < 100; i += 1) {
+  return generateOrThrow(() => {
     const question = generateValidScoreQuestion();
-    if (question && (question.yakuDetails?.length ?? 0) > 0) return question;
-  }
-  throw new Error("役を持つ出題を作れなかった");
+    return question && (question.yakuDetails?.length ?? 0) > 0
+      ? question
+      : undefined;
+  }, 100);
 }
 
 /**

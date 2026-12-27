@@ -17,6 +17,7 @@ import {
   ScoreResultTehaiPatternNotes,
   TenpaiTehaiPatternNotes,
 } from "./tehai-pattern-notes";
+import { generateOrThrow } from "@mahjong-scoring/features/test/generate-or-throw";
 
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
 // 注意書きの文言は features の共有フックが use-intl から引く
@@ -43,15 +44,13 @@ function agari(mpsz: string, hai: string) {
 /** ロンできる待ちとできない待ちの両方を持つ聴牌形（片和了り） */
 function kataAgariQuestion(): TenpaiScoreQuestion {
   const rng = mulberry32(1);
-  for (let i = 0; i < 300; i++) {
+  return generateOrThrow(() => {
     const question = generateValidTenpaiScoreQuestion({ rng });
-    if (
-      question?.waits.some((wait) => wait.ron === undefined) &&
+    return question?.waits.some((wait) => wait.ron === undefined) &&
       question.waits.some((wait) => wait.ron !== undefined)
-    )
-      return question;
-  }
-  throw new Error("片和了りの問題を生成できなかった");
+      ? question
+      : undefined;
+  }, 300);
 }
 
 /** 入口の行（見出しと形の名前を持つボタン） */
