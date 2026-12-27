@@ -1,9 +1,9 @@
 import {
   archiveIdentityInput,
   extractScoreFacts,
-  FU_VALUES,
   generateYakuNonExample,
   isContrastYakuId,
+  isFu,
   isScoreYakuId,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
@@ -187,9 +187,7 @@ export function practiceQueryOf(
       return ids.length ? { ids } : undefined;
     }
     case "fu":
-      return FU_VALUES.some((fu) => fu === topic.fu)
-        ? { fu: topic.fu }
-        : undefined;
+      return isFu(topic.fu) ? { fu: topic.fu } : undefined;
     case "machi":
       return MACHI_TYPES.includes(topic.machi) && hasMachiFu(topic.machi)
         ? { machi: topic.machi }
