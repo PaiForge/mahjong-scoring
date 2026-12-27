@@ -32,6 +32,7 @@ import {
 } from "@/lib/practice-problems/test-requests";
 
 import { POST } from "./route";
+import { postJsonRequest } from "@/test/request";
 
 const ENDPOINT = "https://example.test/api/practice-problems";
 const LIMIT = IP_RATE_LIMITS.archivePracticeProblem.maxRequests;
@@ -43,11 +44,7 @@ function archiveRequest(
   body: unknown = meldedAgariRequest(),
   origin = "https://example.test",
 ): Request {
-  return new Request(ENDPOINT, {
-    method: "POST",
-    headers: { origin, host: "example.test" },
-    body: typeof body === "string" ? body : JSON.stringify(body),
-  });
+  return postJsonRequest(ENDPOINT, body, { origin, host: "example.test" });
 }
 
 function signedInAs(userId: string) {

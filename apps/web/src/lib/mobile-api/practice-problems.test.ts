@@ -59,6 +59,7 @@ import {
 } from "../practice-problems/test-requests";
 
 import { handleArchivePracticeProblem } from "./practice-problems";
+import { postJsonRequest } from "@/test/request";
 
 const ENDPOINT = "https://example.test/api/mobile/v1/practice-problems";
 const LIMIT = IP_RATE_LIMITS.archivePracticeProblem.maxRequests;
@@ -69,10 +70,9 @@ function archiveRequest(
   body: unknown = meldedAgariRequest(),
   headers: Record<string, string> = {},
 ): Request {
-  return new Request(ENDPOINT, {
-    method: "POST",
-    headers: { authorization: "Bearer token-1", ...headers },
-    body: typeof body === "string" ? body : JSON.stringify(body),
+  return postJsonRequest(ENDPOINT, body, {
+    authorization: "Bearer token-1",
+    ...headers,
   });
 }
 
@@ -161,10 +161,7 @@ describe("handleArchivePracticeProblem", () => {
 
   it("トークンが無ければ 401", async () => {
     const response = await handleArchivePracticeProblem(
-      new Request(ENDPOINT, {
-        method: "POST",
-        body: JSON.stringify(meldedAgariRequest()),
-      }),
+      postJsonRequest(ENDPOINT, meldedAgariRequest()),
     );
 
     expect(response.status).toBe(401);

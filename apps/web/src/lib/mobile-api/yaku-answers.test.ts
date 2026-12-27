@@ -6,6 +6,7 @@ import {
   handleReadYakuAnswers,
   handleClearYakuAnswers,
 } from "./yaku-answers";
+import { postJsonRequest } from "@/test/request";
 const store = vi.hoisted(() => ({
   recordYakuAnswer: vi.fn(),
   getYakuAnswerSummary: vi.fn(),
@@ -16,11 +17,11 @@ vi.mock("./auth", async () => await import("@/test/mobile-auth-mock"));
 vi.mock("../yaku-answers/store", () => store);
 const record = { correct: ["Pinfu"], missed: [], wrong: [] };
 function request() {
-  return new Request("https://example.test/api/mobile/v1/yaku-answers", {
-    method: "POST",
-    headers: { "X-App-Platform": "android" },
-    body: JSON.stringify(record),
-  });
+  return postJsonRequest(
+    "https://example.test/api/mobile/v1/yaku-answers",
+    record,
+    { "X-App-Platform": "android" },
+  );
 }
 beforeEach(() => {
   vi.clearAllMocks();

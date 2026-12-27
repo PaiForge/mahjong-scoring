@@ -26,14 +26,14 @@ vi.mock("@/lib/yaku-answers/store", () => ({
 import { _resetStore, IP_RATE_LIMITS } from "@/lib/rate-limit-ip";
 
 import { POST } from "./route";
+import { postJsonRequest } from "@/test/request";
 
 const record = { correct: ["Tanyao"], missed: [], wrong: [] };
 
 function request(body: unknown = record, origin = "https://example.test") {
-  return new Request("https://example.test/api/yaku-answers", {
-    method: "POST",
-    headers: { origin, host: "example.test" },
-    body: typeof body === "string" ? body : JSON.stringify(body),
+  return postJsonRequest("https://example.test/api/yaku-answers", body, {
+    origin,
+    host: "example.test",
   });
 }
 
