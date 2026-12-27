@@ -56,9 +56,10 @@ appId: help.mahjong.score
 - scrollUntilVisible:
     element: "すべての組み合わせで確かめる"
     direction: DOWN
-- swipe:
-    direction: UP
-    duration: 600
+# 表の下の注記まで送り、表の全部の行を写す
+- scrollUntilVisible:
+    element: "※ 連風牌.*"
+    direction: DOWN
 - takeScreenshot: tehai-pattern-guide-table
 - scrollUntilVisible:
     element:
