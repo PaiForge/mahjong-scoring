@@ -37,6 +37,7 @@ import {
   ANNOUNCEMENT_NOTIFICATION_TYPE,
   NotificationTargetType,
 } from "../../src/lib/notifications/types";
+import type { SeedAccount } from "./users";
 
 /** お知らせの未読を持たせるシードユーザー */
 const ANNOUNCEMENT_READER_USERNAMES: ReadonlySet<string> = new Set([
@@ -47,12 +48,6 @@ const ANNOUNCEMENT_READER_USERNAMES: ReadonlySet<string> = new Set([
 /** 未読にするお知らせの slug（お知らせのシードが入れるもの） */
 const UNREAD_ANNOUNCEMENT_SLUGS = ["dev-formatting", "dev-new-lesson"];
 
-/** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
-export interface NotificationSeedUser {
-  readonly userId: string;
-  readonly username: string;
-}
-
 /**
  * シードユーザーへの通知を、購入・付与・お知らせの行から導いて入れ直す
  * 通知再投入
@@ -61,7 +56,7 @@ export interface NotificationSeedUser {
  */
 export async function reseedNotifications(
   db: PostgresJsDatabase,
-  users: readonly NotificationSeedUser[],
+  users: readonly SeedAccount[],
   now: Date = new Date(),
 ): Promise<number> {
   const userIds = users.map((user) => user.userId);

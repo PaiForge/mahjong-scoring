@@ -17,12 +17,7 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import { PLANS } from "@mahjong-scoring/features/billing/plans";
 import { benefitGrants, type NewBenefitGrant } from "../../src/lib/db/schema";
-
-/** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
-export interface GrantSeedUser {
-  readonly userId: string;
-  readonly username: string;
-}
+import type { SeedAccount } from "./users";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,7 +59,7 @@ const GRANTS_BY_USERNAME: Readonly<
  */
 export async function reseedBenefitGrants(
   db: PostgresJsDatabase,
-  users: readonly GrantSeedUser[],
+  users: readonly SeedAccount[],
   now: Date = new Date(),
 ): Promise<number> {
   const userIds = users.map((user) => user.userId);

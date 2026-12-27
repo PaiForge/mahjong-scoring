@@ -62,15 +62,10 @@ import {
 } from "@mahjong-scoring/features/practice-menu-types";
 import { rankingOrderSql } from "../../src/lib/db/ranking-order";
 import { challengeBestScores, challengeResults } from "../../src/lib/db/schema";
+import type { SeedAccount } from "./users";
 
 /** 前月側の成績を月初から何日さかのぼった範囲に置くか */
 const PREVIOUS_PERIOD_SPAN_DAYS = 20;
-
-/** 成績を投入する対象（`auth.users.id` と、擬似乱数の種にする識別子） */
-export interface ScoredSeedUser {
-  readonly userId: string;
-  readonly username: string;
-}
 
 /**
  * シードユーザーのチャレンジ成績を入れ直す
@@ -84,7 +79,7 @@ export interface ScoredSeedUser {
  */
 export async function reseedChallengeResults(
   db: PostgresJsDatabase,
-  users: readonly ScoredSeedUser[],
+  users: readonly SeedAccount[],
 ): Promise<number> {
   const userIds = users.map((user) => user.userId);
   if (userIds.length === 0) return 0;
@@ -120,7 +115,7 @@ export async function reseedChallengeResults(
  * 成績組み立て
  */
 function resultsFor(
-  user: ScoredSeedUser,
+  user: SeedAccount,
   menuType: PracticeMenuType,
   variant: string,
   now: Date,
@@ -195,11 +190,7 @@ async function rebuildBestScores(
 // ---------------------------------------------------------------------------
 
 /** 月初より前（＝月間ランキングに入らない側）の日時 */
-function dateBefore(
-  monthStart: Date,
-  user: ScoredSeedUser,
-  board: string,
-): Date {
+function dateBefore(monthStart: Date, user: SeedAccount, board: string): Date {
   const random = pseudoRandom(`${user.username}:${board}:before`);
   const daysBack = randomInt(random(), 1, PREVIOUS_PERIOD_SPAN_DAYS);
   return new Date(monthStart.getTime() - daysBack * 24 * 60 * 60 * 1000);
@@ -209,7 +200,7 @@ function dateBefore(
 function dateBetween(
   monthStart: Date,
   now: Date,
-  user: ScoredSeedUser,
+  user: SeedAccount,
   board: string,
 ): Date {
   const random = pseudoRandom(`${user.username}:${board}:within-month`);
