@@ -1,110 +1,116 @@
-import { useRef, type ComponentRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { BlurTargetView, BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useAuth } from "./use-auth";
 import { Button } from "../components/button";
+import { SymbolIcon } from "../components/icons/symbol-icon";
 import { TextLink } from "../components/text-link";
-import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
 import { panelFrameStyle } from "../lib/panel-styles";
-import { themed, useColors, useTheme } from "../lib/use-theme";
+import { themed, useColors } from "../lib/use-theme";
 
-/** 案内のカードの文言（翻訳済み） */
+/** 案内の文言（翻訳済み） */
 interface MembersGateLabels {
   readonly title: string;
-  readonly description: string;
   /** 登録ボタン */
   readonly cta: string;
   /** ログインのリンク */
   readonly signIn: string;
 }
 
-interface MembersOnlyGateProps {
-  readonly labels: MembersGateLabels;
-  /** 案内のカードの印。登録・ログインは `-sign-up` / `-sign-in` を付けて引く */
-  readonly testID: string;
-  /**
-   * ゲストにスモーク越しに見せる、中身の形（本文は埋め草にしたもの）。渡すと案内を
-   * その上に重ね、続きの分量が分かるようにする。省略時は案内のカードだけを置く
-   */
-  readonly preview?: ReactNode;
-  readonly children: ReactNode;
+/** 中身の代わりに案内のカードだけを置く（設定） */
+interface MembersCardGateProps {
+  readonly labels: MembersGateLabels & { readonly description: string };
+  readonly teaser?: undefined;
+  readonly contents?: undefined;
 }
 
-/** スモークの濃さ（1〜100）。段落と表の形は分かり、文字は読めない程度 */
-const SMOKE_INTENSITY = 20;
+/** 中身の冒頭を薄れさせて終え、残りの内容と案内を続ける（読み物） */
+interface MembersTeaserGateProps {
+  readonly labels: MembersGateLabels;
+  /** ゲストにも見せる冒頭。末尾の数行は薄れて読めなくなる */
+  readonly teaser: ReactNode;
+  /** 残っている内容の名前。鍵を付けて並べ、続きの分量を伝える */
+  readonly contents: readonly string[];
+}
+
+type MembersOnlyGateProps = (MembersCardGateProps | MembersTeaserGateProps) & {
+  /** 案内の印。登録・ログインは `-sign-up` / `-sign-in` を付けて引く */
+  readonly testID: string;
+  readonly children: ReactNode;
+};
+
+/** 冒頭の末尾を薄れさせる高さ（本文のおよそ 4 行） */
+const FADE_HEIGHT = 104;
 
 /**
  * ログイン中だけ中身を見せるゲート（設定・手牌パターンの解説の後半）
  * 会員限定ゲート
  *
- * ゲストには中身の代わりに登録・ログインの案内を出す。読み物の続き（解説の後半）は、
- * どれだけ続くかが分からないと登録する理由にならないので、`preview` を渡して web と
- * 同じくスモークで覆い、その上に案内を重ねる。設定は案内のカードだけを置く。
+ * ゲストには中身の代わりに登録・ログインの案内を出す。設定は案内のカードだけを
+ * 置く。読み物（解説の後半）は `teaser` を渡し、冒頭を薄れさせて終えてから、残りの
+ * 内容の一覧と案内を続ける。
+ *
+ * @design web のようにぼかしを重ねない
+ * web は中身をぼかして上に案内を重ねるが、ネイティブでは見慣れない形になる。
+ * かといって読み物の途中に案内のカードだけを出すと、急に切れたように見え、続きが
+ * どれだけあるかも分からない。
  *
  * ログインを出せないビルド（接続先が無い）は登録できないので、ゲートを
  * 掛けずに中身を出す。保存したログイン状態を読んでいる間は中身も案内も出さない
- * （`preview` があればスモークだけを見せる）。
+ * （`teaser` があれば冒頭だけを見せる）。
  */
-export function MembersOnlyGate({
-  labels,
-  testID,
-  preview,
-  children,
-}: MembersOnlyGateProps) {
+export function MembersOnlyGate(props: MembersOnlyGateProps) {
   const styles = useStyles();
   const colors = useColors();
   const { status } = useAuth();
   if (status === "loading") {
-    if (preview !== undefined) return <Smoked preview={preview} />;
+    if (props.contents !== undefined) return <FadeOut>{props.teaser}</FadeOut>;
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={colors.action} />
       </View>
     );
   }
-  if (status === "signedOut") {
-    const card = <MembersGateCard labels={labels} testID={testID} />;
-    if (preview === undefined) return card;
-    return <Smoked preview={preview}>{card}</Smoked>;
-  }
-  return children;
+  if (status !== "signedOut") return props.children;
+  if (props.contents === undefined)
+    return <MembersGateCard labels={props.labels} testID={props.testID} />;
+  return (
+    <View style={styles.teaserGate}>
+      <FadeOut>{props.teaser}</FadeOut>
+      <View style={styles.remaining} testID={props.testID}>
+        <Text style={styles.title}>{props.labels.title}</Text>
+        <View style={styles.contents}>
+          {props.contents.map((content) => (
+            <View key={content} style={styles.contentRow}>
+              <SymbolIcon name="lock" size={18} color={colors.surface500} />
+              <Text style={styles.content}>{content}</Text>
+            </View>
+          ))}
+        </View>
+        <MembersGateActions labels={props.labels} testID={props.testID} />
+      </View>
+    </View>
+  );
 }
 
-/**
- * 中身の形をスモークで覆い、その上に案内を重ねる
- *
- * React Native の `filter: blur` は iOS では既定で効かないので、OS のぼかし
- * （`expo-blur`）を上に敷く。Android 11 以前はぼかしが重いので半透明の幕になる。
- */
-function Smoked({
-  preview,
-  children,
-}: {
-  readonly preview: ReactNode;
-  readonly children?: ReactNode;
-}) {
+/** 中身の末尾を画面の地へ薄れさせる */
+function FadeOut({ children }: { readonly children: ReactNode }) {
   const styles = useStyles();
-  const { scheme } = useTheme();
-  const targetRef = useRef<ComponentRef<typeof View>>(null);
+  const colors = useColors();
   return (
     <View>
-      <BlurTargetView
-        ref={targetRef}
-        pointerEvents="none"
-        {...hiddenFromAccessibility()}
-      >
-        {preview}
-      </BlurTargetView>
-      <BlurView
-        style={StyleSheet.absoluteFill}
-        tint={scheme}
-        intensity={SMOKE_INTENSITY}
-        blurMethod="dimezisBlurViewSdk31Plus"
-        blurTarget={targetRef}
-      />
-      <View style={[StyleSheet.absoluteFill, styles.overlay]}>{children}</View>
+      {children}
+      <Svg style={styles.fade} width="100%" height={FADE_HEIGHT}>
+        <Defs>
+          <LinearGradient id="members-fade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={colors.card} stopOpacity={0} />
+            <Stop offset="1" stopColor={colors.card} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#members-fade)" />
+      </Svg>
     </View>
   );
 }
@@ -112,31 +118,48 @@ function Smoked({
 function MembersGateCard({
   labels,
   testID,
-}: Pick<MembersOnlyGateProps, "labels" | "testID">) {
+}: {
+  readonly labels: MembersCardGateProps["labels"];
+  readonly testID: string;
+}) {
   const styles = useStyles();
-  const router = useRouter();
   return (
     <View style={[styles.frame, styles.card]} testID={testID}>
       <View style={styles.texts}>
         <Text style={styles.title}>{labels.title}</Text>
         <Text style={styles.description}>{labels.description}</Text>
       </View>
-      <View style={styles.actions}>
-        <Button
-          size="lg"
-          fullWidth
-          testID={`${testID}-sign-up`}
-          onPress={() => router.push("/sign-up")}
-        >
-          {labels.cta}
-        </Button>
-        <TextLink
-          testID={`${testID}-sign-in`}
-          onPress={() => router.push("/sign-in")}
-        >
-          {labels.signIn}
-        </TextLink>
-      </View>
+      <MembersGateActions labels={labels} testID={testID} />
+    </View>
+  );
+}
+
+/** 登録のボタンとログインのリンク */
+function MembersGateActions({
+  labels,
+  testID,
+}: {
+  readonly labels: MembersGateLabels;
+  readonly testID: string;
+}) {
+  const styles = useStyles();
+  const router = useRouter();
+  return (
+    <View style={styles.actions}>
+      <Button
+        size="lg"
+        fullWidth
+        testID={`${testID}-sign-up`}
+        onPress={() => router.push("/sign-up")}
+      >
+        {labels.cta}
+      </Button>
+      <TextLink
+        testID={`${testID}-sign-in`}
+        onPress={() => router.push("/sign-in")}
+      >
+        {labels.signIn}
+      </TextLink>
     </View>
   );
 }
@@ -144,11 +167,6 @@ function MembersGateCard({
 const useStyles = themed((colors) =>
   StyleSheet.create({
     frame: panelFrameStyle(colors),
-    // 続きの最初の見出しが案内の上に覗く位置
-    overlay: {
-      paddingTop: 64,
-      paddingHorizontal: 8,
-    },
     loading: {
       paddingVertical: 48,
       alignItems: "center",
@@ -171,6 +189,32 @@ const useStyles = themed((colors) =>
       fontSize: 15,
       lineHeight: 24,
       color: colors.surface600,
+    },
+    teaserGate: {
+      gap: 24,
+    },
+    fade: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+    },
+    remaining: {
+      gap: 20,
+    },
+    contents: {
+      gap: 12,
+    },
+    contentRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    content: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.surface700,
     },
     // ボタンとその下の補助リンクの間は web の `SUB_LINK_GAP`（16）
     actions: {

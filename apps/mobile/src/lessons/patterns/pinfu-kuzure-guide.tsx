@@ -1,6 +1,5 @@
 import { useTranslations } from "use-intl";
 import { stripTermMarkup } from "@mahjong-scoring/features/glossary/term-markup";
-import { toFillerText } from "@mahjong-scoring/features/tehai-patterns/filler-text";
 import {
   PINFU_KUZURE_KANCHAN_EXAMPLE,
   PINFU_KUZURE_YAKUHAI_JANTOU_EXAMPLE,
@@ -32,16 +31,10 @@ import { PlainCell, StrongCell } from "../components/table-cells";
  * どの行も同じ 30 符・40 符に着くことを縦に読めるようにする。4 列を電話の幅に
  * 収めるので余白は詰め、符の欄は矢印の後ろで折り返す（合計が上、符が下）。
  */
-function PinfuKuzureFuTable({
-  veiled = false,
-}: {
-  /** 行の中身を埋め草にするか（ゲストに見せるスモークの下） */
-  readonly veiled?: boolean;
-}) {
+function PinfuKuzureFuTable() {
   const t = useTranslations("tehaiPatternGuides");
   const fuCell = (total: number, fu: number) =>
     t("common.fuRounded", { total, fu });
-  const cell = (text: string) => (veiled ? toFillerText(text) : text);
 
   return (
     <DataTable
@@ -55,18 +48,16 @@ function PinfuKuzureFuTable({
       rows={pinfuKuzureFuRows().map((row) => [
         <PlainCell key="jantou">
           {/* 例: tehaiPatternGuides.pages.pinfu-kuzure.jantou.yakuhai */}
-          {cell(t(`pages.pinfu-kuzure.jantou.${row.jantou}`))}
+          {t(`pages.pinfu-kuzure.jantou.${row.jantou}`)}
         </PlainCell>,
         <PlainCell key="machi">
           {/* 例: tehaiPatternGuides.pages.pinfu-kuzure.machi.other */}
-          {cell(t(`pages.pinfu-kuzure.machi.${row.machi}`))}
+          {t(`pages.pinfu-kuzure.machi.${row.machi}`)}
         </PlainCell>,
         <StrongCell key="tsumo">
-          {cell(fuCell(row.tsumoTotal, row.tsumoFu))}
+          {fuCell(row.tsumoTotal, row.tsumoFu)}
         </StrongCell>,
-        <StrongCell key="ron">
-          {cell(fuCell(row.ronTotal, row.ronFu))}
-        </StrongCell>,
+        <StrongCell key="ron">{fuCell(row.ronTotal, row.ronFu)}</StrongCell>,
       ])}
     />
   );
@@ -133,35 +124,48 @@ export function PinfuKuzureGuide() {
  *
  * 雀頭と待ちの全組み合わせの表 → 点数計算での使い方。表で「どの組み合わせでも
  * ツモ 30 符・ロン 40 符」を読者が自分で確かめられるようにしてから、覚え方に畳む。
- *
- * `veiled` では見出しと表の列名のほかを同じ長さの埋め草にし、ゲストに続きの分量と
- * 形を見せる（スモークの下に敷く）。本文を敷かないのは、ぼかしの効かない Android で
- * 透けて読めるため。
  */
-export function PinfuKuzureGuideMembersPart({
-  veiled = false,
-}: {
-  /** 本文を埋め草にするか。段落を足したら `body` を通す */
-  readonly veiled?: boolean;
-}) {
+export function PinfuKuzureGuideMembersPart() {
   const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
-  const body = (text: string) => (veiled ? toFillerText(text) : text);
 
   return (
     <GuideBody>
       <GuideSection title={t("tableTitle")}>
-        <GuideParagraph>{body(t("tableBody1"))}</GuideParagraph>
-        <PinfuKuzureFuTable veiled={veiled} />
-        <GuideNote>{body(t("tableNote"))}</GuideNote>
-        <GuideParagraph>{body(t("tableBody2"))}</GuideParagraph>
+        <GuideParagraph>{t("tableBody1")}</GuideParagraph>
+        <PinfuKuzureFuTable />
+        <GuideNote>{t("tableNote")}</GuideNote>
+        <GuideParagraph>{t("tableBody2")}</GuideParagraph>
       </GuideSection>
 
       <GuideSection title={t("useTitle")}>
-        <GuideParagraph>{body(t("useBody1"))}</GuideParagraph>
-        <GuideParagraph>{body(t("useBody2"))}</GuideParagraph>
+        <GuideParagraph>{t("useBody1")}</GuideParagraph>
+        <GuideParagraph>{t("useBody2")}</GuideParagraph>
       </GuideSection>
     </GuideBody>
   );
+}
+
+/**
+ * 後半のうち、ゲストにも見せる冒頭（表の節の見出しと最初の段落）
+ *
+ * 画面が薄れて終わる形で描く（`MembersOnlyGate` の `teaser`）。後半の先頭と同じ
+ * 中身にし、ログインしたときに読んでいた所からそのまま続くようにする。
+ */
+export function PinfuKuzureGuideTeaser() {
+  const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
+  return (
+    <GuideSection title={t("tableTitle")}>
+      <GuideParagraph>{t("tableBody1")}</GuideParagraph>
+    </GuideSection>
+  );
+}
+
+/** 後半に何が残っているか（ゲストへの案内に鍵を付けて並べる） */
+export function usePinfuKuzureMembersContents(): readonly string[] {
+  const t = useTranslations(
+    "tehaiPatternGuides.pages.pinfu-kuzure.membersOnlyContents",
+  );
+  return [t("table", { count: pinfuKuzureFuRows().length }), t("use")];
 }
 
 /**

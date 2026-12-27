@@ -24,7 +24,8 @@ export type SymbolName =
   | "practice"
   | "lessons"
   | "scoreTable"
-  | "tune";
+  | "tune"
+  | "lock";
 
 /**
  * 呼び名と OS の記号の対応表（iOS は SF Symbols、Android は Material Symbols）
@@ -56,6 +57,7 @@ const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
   lessons: { ios: "book", android: "menu_book" },
   scoreTable: { ios: "tablecells", android: "table_chart" },
   tune: { ios: "slider.horizontal.3", android: "tune" },
+  lock: { ios: "lock", android: "lock" },
 };
 
 /**
