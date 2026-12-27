@@ -34,13 +34,7 @@ vi.mock("./questions", async (original) => {
     }),
   };
 });
-vi.mock("../db", async () => {
-  const { challengeTestDb } = await import("./test-database");
-  return {
-    db: process.env.CHALLENGE_TEST_DATABASE_URL ? challengeTestDb() : undefined,
-    ...(await import("../db/schema")),
-  };
-});
+vi.mock("../db", async () => await import("./test-database-mock"));
 import {
   answerAttempt,
   beginAttempt,

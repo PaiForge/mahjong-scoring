@@ -35,13 +35,7 @@ vi.mock("./config", () => ({
     encryptionKey: mocked.encryptionKey,
   }),
 }));
-vi.mock("../db", async () => {
-  const { challengeTestDb } = await import("../challenge/test-database");
-  return {
-    db: process.env.CHALLENGE_TEST_DATABASE_URL ? challengeTestDb() : undefined,
-    ...(await import("../db/schema")),
-  };
-});
+vi.mock("../db", async () => await import("../challenge/test-database-mock"));
 
 import {
   challengeTestDb,
