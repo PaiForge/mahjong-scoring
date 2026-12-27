@@ -166,6 +166,15 @@ function isNotIndexable(fetched: Fetched): boolean {
   );
 }
 
+/** noindex と矛盾する index の指定が robots / googlebot に残っていれば、その理由 */
+function explicitIndexProblems(
+  head: Pick<HtmlHead, "robots" | "googlebot">,
+): string[] {
+  return hasExplicitIndex(head.robots) || hasExplicitIndex(head.googlebot)
+    ? ["robots / googlebot に index が残る"]
+    : [];
+}
+
 /** 未公開の英語の応答が hard 404 + noindex（index を併記しない）か。違えば理由 */
 function hardNotFoundProblems(fetched: Fetched): string[] {
   const problems: string[] = [];
@@ -174,12 +183,7 @@ function hardNotFoundProblems(fetched: Fetched): string[] {
   const head = headOf(fetched);
   if (!head || !isNoindex(head.robots))
     problems.push("meta robots noindex が無い");
-  if (
-    head &&
-    (hasExplicitIndex(head.robots) || hasExplicitIndex(head.googlebot))
-  ) {
-    problems.push("robots / googlebot に index が残る");
-  }
+  if (head) problems.push(...explicitIndexProblems(head));
   return problems;
 }
 
@@ -525,12 +529,7 @@ const expectNoindexNotFound = (fetched: Fetched): string | undefined => {
   if (fetched.status !== 404) problems.push(`status ${fetched.status}`);
   if (!headerNoindex(fetched) && !(head && isNoindex(head.robots)))
     problems.push("noindex が無い");
-  if (
-    head &&
-    (hasExplicitIndex(head.robots) || hasExplicitIndex(head.googlebot))
-  ) {
-    problems.push("robots / googlebot に index が残る");
-  }
+  if (head) problems.push(...explicitIndexProblems(head));
   return problems.length === 0 ? undefined : problems.join(" / ");
 };
 
@@ -1165,8 +1164,7 @@ function englishNoindexProblems(path: string, fetched: Fetched): string[] {
   if (head.lang !== "en") problems.push(`lang=${head.lang}`);
   if (!headerNoindex(fetched) && !isNoindex(head.robots))
     problems.push("noindex が無い（meta robots・X-Robots-Tag とも）");
-  if (hasExplicitIndex(head.robots) || hasExplicitIndex(head.googlebot))
-    problems.push("robots / googlebot に index が残る");
+  problems.push(...explicitIndexProblems(head));
   if (head.alternates.length > 0)
     problems.push(
       `hreflang がある（${head.alternates.map((alternate) => alternate.hreflang).join(" ")}）`,
