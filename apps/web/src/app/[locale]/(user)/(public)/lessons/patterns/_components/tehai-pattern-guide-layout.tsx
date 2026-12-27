@@ -16,10 +16,7 @@ import { resolveTermPreviews } from "@/lib/glossary/queries";
 import { localizedHref } from "@/i18n/public-path";
 import { buildSignInHref } from "@/lib/redirect";
 import { formatPublishedDate } from "@mahjong-scoring/features/curriculum/published-date";
-import {
-  getChapterBySlug,
-  type CurriculumChapterSlug,
-} from "@mahjong-scoring/features/curriculum/registry";
+import { getChapterBySlug } from "@mahjong-scoring/features/curriculum/registry";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import { chapterHref, LESSONS_PATH } from "@mahjong-scoring/features/routes";
 import {
@@ -35,12 +32,10 @@ import { TehaiPatternGuideMembersPart } from "./tehai-pattern-guide-members-part
 const SIGN_UP_PATH = "/sign-up";
 
 interface TehaiPatternGuideLayoutProps {
-  /** 解説するパターン。h1・パンくず・JSON-LD・公開日をここから引く */
+  /** 解説するパターン。h1・パンくず・JSON-LD・公開日・あわせて読むレッスンをここから引く */
   readonly patternKey: TehaiPatternGuideKey;
   /** ページの言語（`prepareRouteLocale` の戻り値） */
   readonly locale: SupportedLocale;
-  /** あわせて読むレッスン（本文の下に行リンクで並べる） */
-  readonly relatedLessons: readonly CurriculumChapterSlug[];
   /**
    * 会員だけの後半の、本文を埋め草にした姿。未ログインの人の HTML に載るので、
    * 本文を入れない
@@ -70,7 +65,6 @@ interface TehaiPatternGuideLayoutProps {
 export async function TehaiPatternGuideLayout({
   patternKey,
   locale,
-  relatedLessons,
   membersPreview,
   children,
 }: TehaiPatternGuideLayoutProps) {
@@ -86,7 +80,7 @@ export async function TehaiPatternGuideLayout({
     ]);
   // 例: tehaiPatterns.patterns.pinfu-kuzure.name
   const name = tPatterns(`patterns.${patternKey}.name`, { yaku: "both" });
-  const { publishedAt } = tehaiPatternGuideOf(patternKey);
+  const { publishedAt, relatedLessons } = tehaiPatternGuideOf(patternKey);
   const lessons = relatedLessons.flatMap((slug) => {
     const chapter = getChapterBySlug(slug);
     return chapter === undefined ? [] : [chapter];

@@ -40,7 +40,6 @@ export default async function PinfuKuzurePatternPage({
     <TehaiPatternGuideLayout
       patternKey="pinfu-kuzure"
       locale={locale}
-      relatedLessons={["pinfu-score", "menzen-mentsu-score", "machi-fu"]}
       membersPreview={<PinfuKuzureGuideMembersPart veiled />}
     >
       <PinfuKuzureGuide />
