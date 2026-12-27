@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 
 import { logExternalError } from "@/lib/log-error";
 
+import { isFullyRefunded } from "./checkout-session-match";
 import {
   recordPurchaseFromCheckoutSession,
   restoreDisputedPurchaseByPaymentIntent,
@@ -69,9 +70,7 @@ export async function handleChargeRefunded(
   const paymentIntentId = stripeIdOf(charge.payment_intent);
   if (!paymentIntentId) return { outcome: "noPaymentIntent" };
 
-  if (charge.amount_refunded < charge.amount) {
-    return { outcome: "partialRefund" };
-  }
+  if (!isFullyRefunded(charge)) return { outcome: "partialRefund" };
 
   const revoked = await revokePurchaseByPaymentIntent(
     paymentIntentId,
