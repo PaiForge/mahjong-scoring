@@ -40,6 +40,11 @@ export function heroCtaTarget(locale: SupportedLocale): NavTarget {
  * CTA は本文の主導線なので、同じ言語の遷移は素の `next/link`（`LinkButton`）の
  * まま先読みさせる。
  *
+ * @design 帯はダークでは緑ではなく卓と同じ紺にする
+ * `primary-*` はロゴの色としてダークでも上書きしないので、そのままでは紺の地の
+ * 上で明るい緑の帯だけが浮く。ダークの緑は正解・完了とロゴに限る決まりにも合わせ、
+ * 濃い面の色として既にある `table` / `table-edge` を引く。
+ *
  * @param locale - ページの言語（CTA の張る先を決める）
  */
 export function HeroSection({ locale }: { readonly locale: SupportedLocale }) {
@@ -48,12 +53,12 @@ export function HeroSection({ locale }: { readonly locale: SupportedLocale }) {
   const target = heroCtaTarget(locale);
 
   return (
-    <section className="bg-gradient-to-br from-primary-500 to-primary-700 px-6 py-16 md:py-24 text-white">
+    <section className="bg-gradient-to-br from-primary-500 to-primary-700 px-6 py-16 text-white md:py-24 dark:from-table dark:to-table-edge">
       <div className="mx-auto max-w-3xl space-y-8 text-center">
         <h1 className="text-3xl font-bold md:text-5xl whitespace-pre-line">
           {t("heroTitle")}
         </h1>
-        <p className="text-base text-primary-100 md:text-lg">
+        <p className="text-base text-primary-100 md:text-lg dark:text-brand-subtle-foreground">
           {t("heroDescription")}
         </p>
         <div className="flex justify-center">

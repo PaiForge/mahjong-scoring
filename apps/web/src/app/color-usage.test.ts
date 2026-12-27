@@ -101,21 +101,11 @@ const ALLOWED: readonly AllowedColor[] = [
     classes: ["bg-black/40"],
     reason: "写真の上の幕",
   },
-  // 見出しの縦線・ブランドの帯
+  // 見出しの縦線
   {
     file: `${U}/section-title.tsx`,
     classes: ["bg-primary-600"],
     reason: "見出しの縦線",
-  },
-  {
-    file: `${P}/(home)/_components/hero-section.tsx`,
-    classes: [
-      "from-primary-500",
-      "to-primary-700",
-      "text-white",
-      "text-primary-100",
-    ],
-    reason: "緑のグラデーションの帯とその上の文字（帯はダークでも反転しない）",
   },
   {
     file: `${U}/_lib/button-classes.ts`,
