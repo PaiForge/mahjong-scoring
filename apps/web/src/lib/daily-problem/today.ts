@@ -54,7 +54,7 @@ import {
   type AgariProblemPayload,
 } from "@mahjong-scoring/core";
 import { jstDayKey, jstDayStartIso } from "@mahjong-scoring/features/jst";
-import { and, eq, lt, notInArray, sql } from "drizzle-orm";
+import { and, eq, lt, notInArray, sql, type SQL } from "drizzle-orm";
 
 import { dailyProblems, db, practiceProblems } from "../db";
 import { logExternalError } from "../log-error";
@@ -95,12 +95,30 @@ export function isDailyProblemDisabled(): boolean {
 }
 
 /**
+ * その日に出せる候補の行の条件（モジュールの説明の「候補の条件」）
+ * 本日の問題候補条件
+ *
+ * 盤面の中身は見ないので、選ぶ側は続けて {@link dailyProblemPayloadOf} に通す。
+ * 管理画面の在庫の集計（`admin/practice-problems/_lib/daily-problem-status.ts`）も
+ * 同じ条件で数える。
+ */
+export function dailyProblemCandidateConditions(day: string): SQL[] {
+  return [
+    eq(practiceProblems.kind, "agari-score"),
+    eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSION),
+    lt(practiceProblems.createdAt, new Date(jstDayStartIso(day))),
+    sql`${practiceProblems.id} NOT IN (SELECT ${dailyProblems.problemId} FROM ${dailyProblems})`,
+  ];
+}
+
+/**
  * 保存行を現行の検証に通し、本日の問題に出せる和了形の盤面にする
+ * 本日の問題盤面取得
  *
  * 保存形式の検証（`parsePracticeProblemArchiveRequest`）で種別と形を確かめてから
  * 適格判定を掛ける。検証が `kind` を絞るので、聴牌形の盤面はここで落ちる。
  */
-function dailyProblemPayloadOf(
+export function dailyProblemPayloadOf(
   row: StoredProblem,
 ): AgariProblemPayload | undefined {
   if (row.withheldReason) return undefined;
@@ -158,10 +176,7 @@ async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
           examined.length === 0
             ? undefined
             : notInArray(practiceProblems.id, examined),
-          eq(practiceProblems.kind, "agari-score"),
-          eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSION),
-          lt(practiceProblems.createdAt, new Date(jstDayStartIso(day))),
-          sql`${practiceProblems.id} NOT IN (SELECT ${dailyProblems.problemId} FROM ${dailyProblems})`,
+          ...dailyProblemCandidateConditions(day),
         ),
       )
       .orderBy(sql`random()`)

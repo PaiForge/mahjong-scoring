@@ -1,12 +1,11 @@
 import "server-only";
-import { and, count, desc, eq, lt, sql } from "drizzle-orm";
+import { and, count, desc } from "drizzle-orm";
+import { jstDayKey } from "@mahjong-scoring/features/jst";
 import {
-  ARCHIVE_SCHEMA_VERSION,
-  parsePracticeProblemArchiveRequest,
-} from "@mahjong-scoring/core";
-import { jstDayKey, jstDayStartIso } from "@mahjong-scoring/features/jst";
+  dailyProblemCandidateConditions,
+  dailyProblemPayloadOf,
+} from "@/lib/daily-problem/today";
 import { dailyProblems, db, practiceProblems } from "@/lib/db";
-import { isDailyProblemEligible } from "@mahjong-scoring/features/daily-problem/eligibility";
 
 /**
  * 本日の問題の候補在庫と直近の公開状態を読む。選出・固定はしない。
@@ -16,13 +15,7 @@ import { isDailyProblemEligible } from "@mahjong-scoring/features/daily-problem/
  * 在庫の正確な数、一部なら下限。公開ページの要求ではこの検査を実行しない。
  */
 export async function readDailyProblemStatus(now: Date) {
-  const day = jstDayKey(now);
-  const candidate = and(
-    eq(practiceProblems.kind, "agari-score"),
-    eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSION),
-    lt(practiceProblems.createdAt, new Date(jstDayStartIso(day))),
-    sql`${practiceProblems.id} NOT IN (SELECT ${dailyProblems.problemId} FROM ${dailyProblems})`,
-  );
+  const candidate = and(...dailyProblemCandidateConditions(jstDayKey(now)));
   const [totals, sample, recent] = await Promise.all([
     db.select({ total: count() }).from(practiceProblems).where(candidate),
     db
@@ -37,14 +30,9 @@ export async function readDailyProblemStatus(now: Date) {
       .limit(300),
     db.select().from(dailyProblems).orderBy(desc(dailyProblems.day)).limit(14),
   ]);
-  const eligible = sample.filter((row) => {
-    const parsed = parsePracticeProblemArchiveRequest(row);
-    return (
-      parsed.isOk() &&
-      parsed.value.kind === "agari-score" &&
-      isDailyProblemEligible(parsed.value.payload)
-    );
-  }).length;
+  const eligible = sample.filter(
+    (row) => dailyProblemPayloadOf(row) !== undefined,
+  ).length;
   return {
     total: totals[0]?.total ?? 0,
     checked: sample.length,
