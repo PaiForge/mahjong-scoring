@@ -36,7 +36,7 @@ web の App Router 配下だけに関わる規約。用語はルートの `CLAUD
 
 新しい共通コンポーネントは原則 `[locale]/(user)/_components/` に置く。`app/_components/` へ足すのは
 管理画面からも使うときだけ。`app/_components/` と `admin/` から `[locale]/(user)/_components/` を
-import しない（依存の向きを一方向に保つ。ルートの `eslint.config.mjs` が弾く）。
+import しない（依存の向きを一方向に保つ。`packages/lint-config/index.js` が弾く）。
 
 `<html>` を持つルートレイアウトは `[locale]/layout.tsx`（ユーザー向け。`lang` は URL の言語）と
 `admin/layout.tsx`（管理画面）の 2 つ。`app/layout.tsx` は素通しで、`app/not-found.tsx`（どの言語の
@@ -44,7 +44,8 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 
 管理画面（`data-skin="plain"`）は別のビジュアル言語。ページ送りも `AdminPaginationNav` を持ち、
 ボタン・入力欄・状態チップは `admin/_lib/` の `adminButtonClasses()` / `ADMIN_INPUT_CLASSES` /
-`adminChipClasses()` に集約しており、ページ側で一式を直接書かない。
+`adminChipClasses()` に集約しており、ページ側で一式を直接書かない。ページ見出し（h2）は上端の帯が
+`admin/_lib/page-titles.ts` から URL で引いて出すので、ページ側では描かない（ページを足したらそこに足す）。
 
 ### 主なコンポーネント
 
@@ -56,10 +57,13 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 - `DataTable` / `DataTableHeaderCell` — データテーブルの外枠と見出しセル。表を作るときは直接 `<table>` を書かない
 - `LinkRow` / `LinkRowList` — 読む・見るためのリンク 1 行とその枠。ボタン（緑や帯色の塗り）は「押して始める面」（練習・試験・登録）の記号なので、ページを読みに行くだけ / 一覧を見に行くだけの導線はカードにせずこれを使う
 - `SkeletonBar` — 読み込み中のプレースホルダ矩形。`animate-pulse` と背景色を直接書かない。角丸は `radius`（md / lg / xl / full）で指定し、`className` に `rounded*` を書かない
-- `PageTitlePlaceholder` / `AdminPageTitlePlaceholder` — 読み込み中の見出し。`PageTitle` / `AdminPageTitle` と同じ箱にグレー帯（`PageTitleSkeleton`）を置く。スケルトンで `PageTitle` に `PageTitleSkeleton` を入れない — 空の h1 が本物より先に初期 HTML へ出る
+- `PageTitlePlaceholder` — 読み込み中の見出し。`PageTitle` と同じ箱にグレー帯（`PageTitleSkeleton`）を置く。スケルトンで `PageTitle` に `PageTitleSkeleton` を入れない — 空の h1 が本物より先に初期 HTML へ出る
 - `SectionTitleSkeleton` — 見出しのプレースホルダ。矩形で代用せずこれを使う（`SectionTitle` 自身を描画するため実物と高さ・形が一致する）
 - `icons/OutlineIcon` — 線画アイコンの svg 外殻。新しい線画アイコンはこれを使う
 - `ModalCloseButton` — モーダルの見出しの右に置く × の閉じるボタン。説明・早見表・ヘルプツアー・選択肢の一覧のような「閉じても何も失わない」モーダルに下端のボタンと併設する。× をモーダルごとに書き起こさない。確認モーダルと入力を持つダイアログには置かない（× がキャンセルか分かりにくく、入力が消える）
+- `ModalShell` の `sheet` — スマホ幅で下端のシートにし、つまみと見出しの引き下げで閉じられるようにする。
+  付けるのは × を置くモーダルと同じ範囲だけで、見出しの行は `SheetDragRow` で描く。本文からの引き下げでは
+  閉じない（スクロールとぶつかる）。md 以上では中央のモーダルのまま
 - `HighlightPanel` — 地の文から浮かせて読ませる琥珀色の囲み（教本のコラム・計算手順・注意書き）。`border-amber-500 bg-amber-50/60` の一式をページ側で直接書かない
 - `SettingsCard` / `SettingToggleRow` — 設定ページの項目カードとトグル行。設定項目を足すときに `<input type="checkbox">` とスイッチの markup を書き起こさない
 - `HelpIconButton` — 「押すと説明が出る」入口の「?」（設定の補足・ドラの見方・練習の進め方）。送信ボタンと
@@ -230,7 +234,7 @@ import しない（依存の向きを一方向に保つ。ルートの `eslint.c
 
 ## 文言
 
-UI に日本語をベタ書きしない（JSX への直書きは ESLint の `local/no-japanese-in-jsx` が弾く）。辞書は `packages/messages/src/ja/<名前空間>.json`
+UI に日本語をベタ書きしない（JSX への直書きは Oxlint の `local/no-japanese-in-jsx` が弾く）。辞書は `packages/messages/src/ja/<名前空間>.json`
 （規約は `packages/messages/CLAUDE.md`）。`next start` の HTML をボタンの文言で grep しても描画の確認に
 ならない — クライアント用の名前空間の辞書が全ページの RSC ペイロードに丸ごと載る
 （`src/i18n/client-messages.ts`）ため、どのページでも当たる。描画の有無は ICU の引数が埋まった形
@@ -244,7 +248,7 @@ UI に日本語をベタ書きしない（JSX への直書きは ESLint の `loc
   他の `/en/...` は proxy が 404 + noindex を返す。page / layout の入口は
   `prepareRouteLocale(params, path)` で言語を確定させる（未公開なら 404）
 - リンク・hreflang・sitemap・言語切替は公開状態の表から組む（`localizedHref` / `resolvePublishedHref`）。
-  `/en` を手で付けない（ESLint の `local/no-hand-written-locale-prefix` が弾く）
+  `/en` を手で付けない（Oxlint の `local/no-hand-written-locale-prefix` が弾く）
 
 ## Feature Documentation
 

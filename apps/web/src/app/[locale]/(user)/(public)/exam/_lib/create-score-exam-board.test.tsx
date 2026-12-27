@@ -3,6 +3,7 @@ import { screen, fireEvent, cleanup, within } from "@testing-library/react";
 import { render } from "@/test/tile-image-render";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MANGAN_MIN_HAN } from "@mahjong-scoring/core";
+import { EXAM_GENERATION_MAX_RETRIES } from "@mahjong-scoring/features/exam/mangan/types";
 import { useDisplaySettingsStore } from "@/app/_hooks/use-display-settings-store";
 
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
@@ -60,12 +61,15 @@ const NonManganBoard = createScoreExamBoard({
 
 /**
  * 5 翻以上だけを出す盤面（符が点数に効かない側）。区分だけで絞ると
- * 4 翻 40 符のような符で満貫に届いた手が混ざり、そちらは符の内訳を出す
+ * 4 翻 40 符のような符で満貫に届いた手が混ざり、そちらは符の内訳を出す。
+ * この条件は生成の成功率が低く、既定の試行回数では約 0.7% で問題が作れずに
+ * 「生成中」のまま落ちるので、本番の試験と同じ上限を渡す
  */
 const ManganPlusBoard = createScoreExamBoard({
   translationNamespace: "x",
   generateOptions: { allowedRanges: ["manganPlus"], minHan: MANGAN_MIN_HAN },
   scoreRange: "all",
+  maxRetries: EXAM_GENERATION_MAX_RETRIES,
 });
 
 /** 模試の回答後の停止中として盤面を描く */

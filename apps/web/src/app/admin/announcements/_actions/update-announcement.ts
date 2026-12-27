@@ -7,6 +7,7 @@ import { isUniqueViolation } from "@/lib/db/extract-pg-error-code";
 import type { ActionResult } from "@/lib/action-types";
 import { announcements, db } from "@/lib/db";
 import { logExternalError } from "@/lib/log-error";
+import { notifyMembersOnce } from "@/lib/notifications/announcements";
 import { requireAdminActor } from "@/app/admin/_lib/auth";
 import {
   ContentActionKind,
@@ -22,6 +23,7 @@ import {
   type AnnouncementInput,
   type AnnouncementValidationError,
   parseAnnouncementInput,
+  shouldNotifyMembers,
   validateAnnouncement,
 } from "../_lib/validation";
 
@@ -37,8 +39,9 @@ export type UpdateAnnouncementError =
  * お知らせを更新する
  * お知らせ更新
  *
- * 更新前の行を押さえて読み、UPDATE と監査ログ（更新前後の行を `before` /
- * `after` に）を 1 つのトランザクションで書く。本文の差分は残さず行ごと残す
+ * 更新前の行を押さえて読み、UPDATE・会員への未読の配布（フォームで求めたとき。
+ * 作成と同じ）・監査ログ（更新前後の行を `before` / `after` に）を 1 つの
+ * トランザクションで書く。本文の差分は残さず行ごと残す
  * — 件数が少なく、差分は隣の記録と見比べれば出せる。
  *
  * 失敗の扱いは作成（`createAnnouncement`）と同じ: 重複は `errorDuplicate`、
@@ -88,12 +91,19 @@ export async function updateAnnouncement(
         })
         .where(eq(announcements.id, id))
         .returning();
+      const notifiedMembers = shouldNotifyMembers(input)
+        ? await notifyMembersOnce(tx, after)
+        : undefined;
       await recordContentAction(tx, {
         actorId: admin.actorId,
         action: ContentActionKind.UpdateAnnouncement,
         target: { type: ContentActionTargetType.Announcement, key: id },
         ipAddress: admin.ipAddress,
-        metadata: { before, after },
+        metadata: {
+          before,
+          after,
+          ...(notifiedMembers !== undefined && { notifiedMembers }),
+        },
       });
       return true;
     });

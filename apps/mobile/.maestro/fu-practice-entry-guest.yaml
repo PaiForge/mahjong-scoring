@@ -1,0 +1,67 @@
+# 無料枠を使い切った状態の、符の内訳の下の練習の入口。ゲストは 1 日 1 問で、盤面を開いた時点で
+# 使い切る。それでも行は残り、押すと盤面の代わりにログインを勧めるペイウォールが開き、
+# 「元の解答に戻る」で答え合わせに同じ入口が残っている。候補は手元の web（:3200）が返す。
+# ゲストの枠は端末に保存するので clearState で戻り、何度でも流せる
+appId: help.mahjong.score
+---
+# 符の内訳を持つ問題（満貫未満）に当たるまで、枠ごと最初からやり直す
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: "result-correct-fu"
+    commands:
+      - clearKeychain
+      - launchApp:
+          clearState: true
+      - runFlow: _skip-onboarding.yaml
+      - extendedWaitUntil:
+          visible: "次にやること"
+          timeout: 20000
+      - runFlow:
+          file: _open-link.yaml
+          env:
+            LINK: "mahjong-scoring://practice/agari-score/play"
+      - extendedWaitUntil:
+          visible:
+            id: "score-tiles"
+          timeout: 15000
+      - scrollUntilVisible:
+          element: "わからない"
+          direction: DOWN
+      - tapOn: "わからない"
+      - waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*あなたの回答.*"
+    direction: UP
+- tapOn:
+    id: "result-correct-fu"
+- extendedWaitUntil:
+    visible:
+      id: "practice-entry-fu-.*"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "practice-entry-fu-.*"
+    direction: DOWN
+- assertNotVisible: ".*無料枠.*"
+- takeScreenshot: fu-practice-entry-guest-rows
+- tapOn:
+    id: "practice-entry-fu-.*"
+- extendedWaitUntil:
+    visible:
+      id: "practice-quota-paywall"
+    timeout: 15000
+- assertVisible:
+    id: "practice-quota-paywall-sign-in"
+- takeScreenshot: fu-practice-entry-guest-paywall
+- scrollUntilVisible:
+    element:
+      id: "practice-quota-paywall-back"
+    direction: DOWN
+- tapOn:
+    id: "practice-quota-paywall-back"
+- extendedWaitUntil:
+    visible:
+      id: "practice-entry-fu-.*"
+    timeout: 15000

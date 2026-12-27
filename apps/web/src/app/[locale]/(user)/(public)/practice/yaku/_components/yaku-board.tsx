@@ -1,5 +1,6 @@
 "use client";
 
+import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import { useTranslations } from "next-intl";
 import type { YakuRange } from "@mahjong-scoring/core";
 import { AnswerReviewPanel } from "../../_components/answer-review-panel";
@@ -58,6 +59,7 @@ export function YakuBoard({
     onAnswer,
     onRecordResult,
     onPresentQuestion,
+    onYakuAnswered: recordYakuAnswer,
   });
 
   if (!question) {

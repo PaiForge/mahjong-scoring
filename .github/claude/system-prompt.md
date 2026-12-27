@@ -30,7 +30,7 @@ PR はワークフローの後続ステップが bot 名義で開くので、あ
 - `packages/core` — 問題生成などのドメインロジック（`@pai-forge/riichi-mahjong` 依存）
 - `packages/features` — web とモバイルで共有するアプリのロジック（レジストリ・パス・セッションのフック）
 - `packages/messages` — i18n 辞書（web とモバイルで共有）
-- `packages/eslint-config` — 共通 ESLint 設定（編集禁止。下記参照）
+- `packages/lint-config` — 共通の Oxlint 設定と独自の規則（編集禁止。下記参照）
 - テストは vitest。テストファイルは対象の隣に `*.test.ts` / `*.test.tsx` として置く
   （`__tests__/` を使っている場所ではそれに揃える）。DB や Supabase は不要で、
   フレッシュクローンでそのまま通る
@@ -47,7 +47,7 @@ PR はワークフローの後続ステップが bot 名義で開くので、あ
 - `docs/`（共有文書は別リポジトリにあり、ここには置かない。サブモジュールも追加しない）
 - `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`
 - すべての `package.json`（ルート・各ワークスペース）
-- `packages/eslint-config/` 配下、`eslint.config.*`、`.prettierrc*`、`.prettierignore`
+- `packages/lint-config/` 配下、`oxlint.config.*`、`.oxlintrc.*`、`.prettierrc*`、`.prettierignore`
 - `vercel.json`
 
 したがって **依存パッケージの追加・更新はできません**。必要だと判断したら、

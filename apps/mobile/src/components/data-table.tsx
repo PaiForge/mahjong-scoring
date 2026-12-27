@@ -80,10 +80,14 @@ export function DataTable({
   frame = "panel",
 }: DataTableProps) {
   const styles = useStyles();
+  // `width: 0` は、シートの中で列がずれないようにするため。シート（BottomSheet）は
+  // 中身をまず幅を決めずに測り、`flex` だけだとそのとき文字の長さで決まった列幅の
+  // 元（Yoga の computedFlexBasis）が、幅の決まった 2 回目にも使い回される。行ごとに
+  // 列がずれ、縮まないので右端が切れる。0 と決めておけば、いつも比だけで分かれる
   const sizeOf = (i: number) => {
     const col = columns[i];
     return col?.width === undefined
-      ? { flex: col?.flex ?? 1 }
+      ? { flex: col?.flex ?? 1, width: 0 }
       : { width: col.width, flexGrow: 0, flexShrink: 0 };
   };
   const cellStyle = density === "dense" ? styles.cellDense : styles.cell;

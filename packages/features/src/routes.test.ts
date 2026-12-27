@@ -11,6 +11,7 @@ import {
   LEADERBOARD_PATH,
   LESSONS_PATH,
   MYPAGE_NOTIFICATIONS_PATH,
+  MYPAGE_WEAK_YAKU_PATH,
   MYPAGE_PLAN_PATH,
   MY_RECORD_PATH,
   PRACTICE_PATH,
@@ -217,6 +218,7 @@ describe("固定のパス", () => {
       MYPAGE_NOTIFICATIONS_PATH,
       "/mypage/notifications",
     ],
+    ["MYPAGE_WEAK_YAKU_PATH", MYPAGE_WEAK_YAKU_PATH, "/mypage/weak-yaku"],
   ])("%s の値", (_, actual, expected) => {
     expect(actual).toBe(expected);
   });

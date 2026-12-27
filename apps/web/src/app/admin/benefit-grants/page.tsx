@@ -6,7 +6,6 @@ import {
 } from "nuqs/server";
 
 import { AdminPaginationNav } from "@/app/admin/_components/admin-pagination-nav";
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { AdminTabs } from "@/app/admin/_components/admin-tabs";
 import { TableEmptyRow } from "@/app/admin/_components/table-empty-row";
 import { TableHead } from "@/app/admin/_components/table-head";
@@ -58,10 +57,7 @@ export default async function AdminBenefitGrantsPage({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <AdminPageTitle>{t("listTitle")}</AdminPageTitle>
-        <p className="text-sm text-surface-600">{t("listDescription")}</p>
-      </div>
+      <p className="text-sm text-surface-600">{t("listDescription")}</p>
 
       <AdminTabs
         label={t("categoryTabsLabel")}

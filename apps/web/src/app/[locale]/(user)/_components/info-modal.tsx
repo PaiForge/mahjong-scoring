@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 
 import { Button } from "./button";
 import { ModalCloseButton } from "./modal-close-button";
-import { ModalShell } from "@/app/_components/modal-shell";
+import {
+  ModalShell,
+  SECTIONED_PANEL_CLASS,
+  SheetDragRow,
+} from "@/app/_components/modal-shell";
 
 interface InfoModalProps {
   readonly isOpen: boolean;
@@ -34,6 +38,13 @@ interface InfoModalProps {
  * 下端の「閉じる」ボタンは読み終えた指の先にある出口で、初期フォーカスも
  * こちらに置く（× に置くとフォーカスリングが見出しの横に出て目を引く）。
  * どちらも同じ `closeLabel` を名乗り、× は aria-label で読ませる。
+ *
+ * 画面に収まらない本文は、見出しとボタンを残して本文だけをスクロールさせる。
+ * パネルごとスクロールさせると、下端のボタンの初期フォーカスに引かれて
+ * 開いた時点で末尾まで送られ、本文の頭が見えない。本文の枠は左右の負の余白で
+ * パネルの端まで広げ（スクロールバーを端に寄せ、フォーカスリングを切らない）、
+ * 下の `pb-2` で末尾のリンクの下線が切れるのを防ぐ。
+ *
  * シェル（オーバーレイ・Escape・スクロールロック）は ModalShell に委譲する。
  */
 export function InfoModal({
@@ -45,12 +56,20 @@ export function InfoModal({
   footnote,
 }: InfoModalProps) {
   return (
-    <ModalShell isOpen={isOpen} onClose={onClose} label={title}>
-      <div className="flex items-center justify-between gap-3">
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      label={title}
+      panelClassName={SECTIONED_PANEL_CLASS}
+      sheet
+    >
+      <SheetDragRow className="flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-surface-900">{title}</h3>
         <ModalCloseButton onClick={onClose} label={closeLabel} />
+      </SheetDragRow>
+      <div className="-mx-6 -mb-2 min-h-0 overflow-y-auto px-6 pb-2 text-sm leading-relaxed text-surface-700">
+        {children}
       </div>
-      <div className="text-sm leading-relaxed text-surface-700">{children}</div>
       <div className="flex justify-end">
         <Button onClick={onClose} autoFocus>
           {closeLabel}

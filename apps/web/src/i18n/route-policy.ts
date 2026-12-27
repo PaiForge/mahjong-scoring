@@ -22,7 +22,7 @@
  * 法務と運営情報（利用規約・プライバシーポリシー・特商法の表記・運営者情報）・
  * お問い合わせの入力・料金、索引させないページとして練習 / 昇級試験の play・
  * training・result、和了形と聴牌形の play、道場と段級位の詳細、会員の画面
- * （認証・ダッシュボード・マイページ・設定の 18 ページ）、お問い合わせの確認・完了、
+ * （認証・ダッシュボード・マイページ・設定の 19 ページ）、お問い合わせの確認・完了、
  * お知らせの一覧と詳細（英語で書いた行だけ。日本語へ fallback しない）。
  * 許可リストの実体はクライアントからも読める
  * `translated-publications.ts` にある（理由と公開単位の一覧は同ファイルの TSDoc）。
@@ -123,6 +123,7 @@ const JA_NOINDEX_PATHS: ReadonlySet<string> = new Set([
   "/mypage/plan",
   "/mypage/profile/edit",
   "/mypage/setup-username",
+  "/mypage/weak-yaku",
   // 認証フロー
   "/sign-in",
   "/sign-up",

@@ -7,7 +7,7 @@ import {
   suuankouTankiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { useState } from "react";
-import { YakuPracticeHost, YakuPracticeSheet } from "./yaku-practice-sheet";
+import { YakuPracticeHost } from "./yaku-practice-sheet";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";
 import { source } from "../../_hooks/use-practice-quota";
 
@@ -49,7 +49,6 @@ it("早見表から最終の1問を開き、残り0でも解説と戻る操作�
         <p>元の解説</p>
         <YakuPracticeContext.Provider
           value={{
-            Sheet: YakuPracticeSheet,
             mode: {
               requireYaku: true,
               requireHanFu: true,
@@ -72,8 +71,15 @@ it("早見表から最終の1問を開き、残り0でも解説と戻る操作�
     );
   }
   render(<Origin />);
-  fireEvent.click(await screen.findByRole("button", { name: "start" }));
+  const start = await screen.findByRole("button", { name: "rows.start" });
+  const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+  fireEvent.click(start);
   const reveal = await screen.findByRole("button", { name: "reveal" });
+  // 見出しではなく、盤面のある本文を画面の先頭へ送る
+  const target = scrollIntoView.mock.contexts[0] as Element;
+  expect(target.contains(reveal)).toBe(true);
+  expect(target.querySelector("h1")).toBeNull();
+  scrollIntoView.mockRestore();
   expect(reveal.closest('[role="dialog"]')).toBeNull();
   expect(screen.getByText("元の解説").closest("[hidden]")).toBeTruthy();
   expect(close).toHaveBeenCalledTimes(1);
@@ -147,7 +153,7 @@ it("本日の問題の翻数内訳から同じ回答設定で練習し、途中�
     screen.getByRole("button", { name: "3form.options.hanSuffix" }),
   );
   fireEvent.click(screen.getByRole("button", { name: "役牌 白" }));
-  fireEvent.click(await screen.findByRole("button", { name: "start" }));
+  fireEvent.click(await screen.findByRole("button", { name: "rows.start" }));
   await screen.findByRole("button", { name: "reveal" });
   const form = screen
     .getByRole("button", { name: "form.buttons.answer" })
@@ -155,6 +161,21 @@ it("本日の問題の翻数内訳から同じ回答設定で練習し、途中�
   for (const label of ["yaku", "han", "fu"]) {
     expect(within(form).getByText("form.labels." + label)).toBeTruthy();
   }
+  // 練習の中の答え合わせでは、内訳にも役一覧にも別の練習の入口を出さない
+  fireEvent.click(screen.getByRole("button", { name: "reveal" }));
+  // 1 問で解き終えるので、同じ題材を続ける分の候補を取り終えるのを待つ
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  for (const row of screen.getAllByRole("button", { expanded: false })) {
+    fireEvent.click(row);
+  }
+  fireEvent.click(screen.getByRole("button", { name: "役牌 白" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(screen.queryByRole("button", { name: "rows.start" })).toBeNull();
+  // 入口は候補が届いてから出るので、候補を取りに行っていないことも見る
+  expect(fetch).toHaveBeenCalledTimes(2);
+  fireEvent.click(
+    within(dialog).getAllByRole("button", { name: /close/i })[0]!,
+  );
   fireEvent.click(screen.getByRole("button", { name: "back" }));
   await screen.findByRole("button", { name: "役牌 白" });
   await waitFor(() => expect(window.scrollTo).toHaveBeenCalled());

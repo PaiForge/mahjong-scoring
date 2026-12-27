@@ -131,8 +131,8 @@ export async function fetchPracticeProblemCounts(range: {
  *
  * @design 日ごとの束ねは SQL で JST の日付キーにする
  * `to_char(created_at AT TIME ZONE 'Asia/Tokyo', 'YYYY-MM-DD')` で束ね、0 件の日は
- * `fillDateRange` で埋める。行を全部受け取って束ねる既存の `aggregateByDay` は、
- * 行数に上限の無いこの表では使えない。JST は夏時間が無く、この日付キーはアプリの
+ * `fillDateRange` で埋める。行数に上限の無い表なので、行を全部受け取ってアプリで
+ * 束ねることはしない。JST は夏時間が無く、この日付キーはアプリの
  * 日付境界（features の `jst`）と一致する。日付の式は 1 つの値を select と
  * groupBy の両方に渡す（式がずれると GROUP BY のエラーになる）。
  *

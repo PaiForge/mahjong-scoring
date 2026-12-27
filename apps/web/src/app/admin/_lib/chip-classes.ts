@@ -15,7 +15,7 @@ const TONE_CLASSES: Readonly<Record<AdminChipTone, string>> = {
   success: "bg-primary-50 text-primary-800",
   warning: "bg-amber-100 text-amber-900",
   danger: "bg-red-100 text-red-800",
-  // surface-100 は管理画面の地（.admin-shell）と同じ色で、ページ見出しの横に
+  // surface-100 は管理画面の地（.admin-shell）と同じ色で、詳細ページの名前の横に
   // 置くと消えるため一段濃くする
   neutral: "bg-surface-200/70 text-surface-700",
 };

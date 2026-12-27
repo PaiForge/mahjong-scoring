@@ -1,8 +1,10 @@
-# ログイン中（bob）の通知: マイページの「通知」の行の行末に未読の件数（dev seed では 2）が出て、
-# 開くと新しい順に 3 件（未読は太字 + 緑の点）と「未読 2 件」「すべて既読にする」が並ぶ。
-# 「すべて既読にする」で未読が消え、マイページへ戻ると件数の印も消える。
+# ログイン中（bob）の通知: ホームのヘッダーのベルに、あなた宛て 2 件と
+# お知らせ 2 件を足した未読の件数（dev seed では 4）が出る。開くと「あなた宛て」のタブに新しい順の
+# 3 件（未読は太字 + 緑の点）と「未読 2 件」「すべて既読にする」が並び、「お知らせ」のタブに点が付く。
+# 「すべて既読にする」は見えているタブだけを既読にし、お知らせの未読は残る。お知らせを 1 件開くと
+# その 1 件が既読になり、残りを「すべて既読にする」で消すと、ホームのベルの件数の印も消える。
 # 既読にした状態は dev seed（`pnpm --filter web db:seed:dev`）を流し直すと戻る。
-# iOS だけの画面（Android はマイページに行が出ない）
+# iOS だけ（Android はタブを出さず、お知らせだけを並べる）
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -18,19 +20,11 @@ appId: help.mahjong.score
       EMAIL: bob@example.local
       PASSWORD: devpass1
 - extendedWaitUntil:
-    visible: "次にやること"
+    visible: "通知（未読 4 件）"
     timeout: 15000
+- takeScreenshot: mypage-notifications-bell
 - tapOn:
-    id: "home-mypage"
-- scrollUntilVisible:
-    element:
-      id: "mypage-menu-notifications"
-    direction: DOWN
-- assertVisible:
-    id: "notifications-unread-badge"
-- takeScreenshot: mypage-notifications-menu
-- tapOn:
-    id: "mypage-menu-notifications"
+    id: "home-notifications"
 - extendedWaitUntil:
     visible: "未読 2 件"
     timeout: 10000
@@ -45,12 +39,41 @@ appId: help.mahjong.score
 - assertNotVisible:
     id: "notifications-mark-all-read"
 - takeScreenshot: mypage-notifications-all-read
-# 通知はマイページの上に積んだ画面なので OS の戻るで戻る
+- tapOn:
+    id: "notifications-tab-announcements"
+- extendedWaitUntil:
+    visible: "未読 2 件"
+    timeout: 10000
+- assertVisible: "未読、符計算のレッスンを追加しました、.*"
+- takeScreenshot: mypage-notifications-announcements
+- tapOn:
+    id: "announcement-dev-new-lesson"
+- extendedWaitUntil:
+    visible:
+      id: "sheet-close"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: mypage-notifications-announcement-detail
+- tapOn:
+    id: "sheet-close"
+# 開いた 1 件だけが既読になり、「お知らせ」のタブのまま戻る
+- extendedWaitUntil:
+    visible: "未読 1 件"
+    timeout: 10000
+- assertNotVisible: "未読、符計算のレッスンを追加しました、.*"
+- takeScreenshot: mypage-notifications-announcement-read
+- tapOn:
+    id: "notifications-mark-all-read"
+- extendedWaitUntil:
+    notVisible: "未読 1 件"
+    timeout: 10000
+# 通知はホームの上に積んだ画面なので OS の戻るで戻る。ベルは未読が無くても残る
 - runFlow:
     file: _back.yaml
-- scrollUntilVisible:
-    element:
-      id: "mypage-menu-notifications"
-    direction: DOWN
-- assertNotVisible:
-    id: "notifications-unread-badge"
+    env:
+      BACK_TO: "home-notifications"
+- extendedWaitUntil:
+    visible: "通知"
+    timeout: 10000
+- assertNotVisible: "通知（未読.*"
+- takeScreenshot: mypage-notifications-bell-read

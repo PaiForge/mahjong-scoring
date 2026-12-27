@@ -73,7 +73,12 @@ import {
   calculateMachiFu,
 } from "@mahjong-scoring/core/score/machi-fu";
 
-import type { ProblemFacetRow, ProblemFacets } from "./compute";
+import type {
+  NoYakuFacetRow,
+  ProblemFacetRow,
+  ProblemFacets,
+  ScoredFacetRow,
+} from "./compute";
 
 /** 点数の区分（ライブラリの `ScoreLevel` の値。属性の `scoreLevel` に入る文字列） */
 export const SCORE_LEVELS = Object.values(ScoreLevel);
@@ -282,6 +287,19 @@ export function findProblemCategory(
   return PROBLEM_CATEGORIES.find((category) => category.id === id);
 }
 
+/**
+ * 条件の判定が和了 1 つから読む項目（{@link ProblemFacetRow} はそのまま渡せる）
+ *
+ * 属性の表の行を持たない場面（端末のルールで組み立て直した和了に同じ条件を当てる）でも
+ * 同じ判定を通せるよう、判定が実際に読む項目だけに絞っている。
+ */
+export type FacetConditionRow =
+  | Pick<
+      ScoredFacetRow,
+      "result" | "yaku" | "fu" | "han" | "machi" | "isTsumo" | "scoreLevel"
+    >
+  | NoYakuFacetRow;
+
 /** 条件の判定に使う、問題に共通の属性 */
 interface FacetSetAttributes {
   readonly isMenzen: boolean;
@@ -300,7 +318,7 @@ interface FacetSetAttributes {
 export function facetRowMatches(
   condition: FacetCondition,
   set: FacetSetAttributes,
-  row: ProblemFacetRow,
+  row: FacetConditionRow,
 ): boolean {
   if (row.result !== "scored") return false;
   const { yakuAll, yakuAny, fuEq, fuMin, machiIn, scoreLevelIn } = condition;

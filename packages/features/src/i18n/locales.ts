@@ -24,6 +24,20 @@ export function isSupportedLocale(value: string): value is SupportedLocale {
 }
 
 /**
+ * 外から来た値（URL のクエリ等）を対応ロケールとして読む。読めなければ既定の言語
+ * 対応ロケールの読み取り
+ *
+ * @param value - 言語の値。無い（null・undefined）ものと未対応の値は既定の言語にする
+ */
+export function supportedLocaleOrDefault(
+  value: string | null | undefined,
+): SupportedLocale {
+  return typeof value === "string" && isSupportedLocale(value)
+    ? value
+    : DEFAULT_LOCALE;
+}
+
+/**
  * アプリの言語から、`Intl`（数・金額・日付の書式）に渡す BCP 47 の言語タグへの対応
  * Intlロケールタグ
  *

@@ -9,6 +9,9 @@
  * アプリで記録した成績も載る web のランキングから外れられるようにする。
  * 設定は web と同じくログイン中だけ使える。ゲストには会員限定ゲート
  * （`MembersOnlyGate`）で中身の代わりに登録・ログインの案内を出す。
+ * ゲストがここへ来るのは、レッスンの注記など設定の項目を指すリンクから。入口
+ * （マイページの「設定」の行）はログイン中にしか出さず、ホームのヘッダーに歯車を
+ * 常設しない（web もヘッダーに設定を常設しない）。
  * 利用規約・プライバシーポリシー等の web のページへの入口はここに置かず、
  * マイページの「その他」に置く（`SiteLinksSection`）。アカウント（ログアウト・
  * 退会）も web と同じくマイページのアカウントの画面にあり、ここには置かない。
@@ -30,8 +33,8 @@ import { useTranslations } from "use-intl";
 
 import { Screen } from "../../../components/screen";
 import { SectionTitle } from "../../../components/section-title";
+import { MembersOnlyGate } from "../../../auth/members-only-gate";
 import { DisplaySettingsSection } from "../../../preferences/display-settings-section";
-import { MembersOnlyGate } from "../../../preferences/members-only-gate";
 import { PracticeSettingsSection } from "../../../preferences/practice-settings-section";
 import { PreferenceAnchorProvider } from "../../../preferences/preference-anchor";
 import { PrivacySettingsSection } from "../../../preferences/privacy-settings-section";
@@ -42,7 +45,15 @@ export default function PreferencesScreen() {
 
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
-      <MembersOnlyGate>
+      <MembersOnlyGate
+        testID="preferences-members-gate"
+        labels={{
+          title: t("membersGate.title"),
+          description: t("membersGate.description"),
+          cta: t("membersGate.cta"),
+          signIn: t("membersGate.signInLink"),
+        }}
+      >
         <PreferenceAnchorProvider style={styles.content}>
           <View style={styles.section}>
             <SectionTitle>{t("rulesSectionTitle")}</SectionTitle>

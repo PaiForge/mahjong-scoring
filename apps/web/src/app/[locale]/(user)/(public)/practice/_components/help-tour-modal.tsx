@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
-import { ModalShell } from "@/app/_components/modal-shell";
+import { ModalShell, SheetDragRow } from "@/app/_components/modal-shell";
 import { ModalCloseButton } from "@/app/[locale]/(user)/_components/modal-close-button";
 import { Button } from "@/app/[locale]/(user)/_components/button";
 import { HelpIconButton } from "@/app/[locale]/(user)/_components/help-icon-button";
@@ -95,14 +95,15 @@ export function HelpTourModal({
       label={title}
       widthClassName="max-w-lg"
       panelClassName="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-panel bg-card shadow-xl"
+      sheet
     >
       {current !== undefined && (
         <>
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-panel px-5 py-3">
+          <SheetDragRow className="flex items-center justify-between border-b border-panel px-5 py-3">
             <h3 className="text-base font-bold text-surface-900">{title}</h3>
             <ModalCloseButton onClick={close} label={labels.close} />
-          </div>
+          </SheetDragRow>
 
           {/* Body: 見出しは px-5、スライド本体は px-2 にして牌の使える幅を最大化する */}
           <div className="overflow-y-auto py-4">

@@ -1,3 +1,4 @@
+import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import { createAgariScoreStore } from "@mahjong-scoring/features/practice/score/use-agari-score-store";
 
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
@@ -15,4 +16,5 @@ import { archiveAgariQuestion } from "../../_lib/problem-archive";
 export const useAgariScoreStore = createAgariScoreStore(
   () => useRuleSettingsStore.getState(),
   archiveAgariQuestion,
+  recordYakuAnswer,
 );

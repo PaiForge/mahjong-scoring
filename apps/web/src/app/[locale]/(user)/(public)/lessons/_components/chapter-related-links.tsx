@@ -1,13 +1,20 @@
 import { getTranslations } from "next-intl/server";
 
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
-import { PracticeLinkButton } from "@/app/[locale]/(user)/_components/practice-link-button";
+import {
+  PracticeLinkButton,
+  PracticeLinkButtonSkeleton,
+} from "@/app/[locale]/(user)/_components/practice-link-button";
 import { NativeAdCard } from "@/app/[locale]/(user)/(public)/_components/native-ad-card";
 import { CatalogPracticeCard } from "@/app/[locale]/(user)/(public)/practice/_components/catalog-practice-card";
 import { getNativeAdCreative } from "@/lib/ads/creatives";
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import { practiceHref } from "@mahjong-scoring/features/routes";
+import {
+  AGARI_SCORE_PRACTICE_HREF,
+  practiceHref,
+} from "@mahjong-scoring/features/routes";
+import { lessonProblemCondition } from "@mahjong-scoring/features/practice/score/lesson-practices";
 import {
   getChapterBySlug,
   type CurriculumChapterSlug,
@@ -16,6 +23,7 @@ import { relatedPracticeLinks } from "@mahjong-scoring/features/lessons/registry
 
 import { FREE_PRACTICE_LINKS } from "../_lib/free-practice-links";
 import { ExamCtaCard } from "./exam-cta-card";
+import { LessonPracticeEntry } from "./lesson-practice-entry";
 import { RelatedPracticeCardSlot } from "./related-practice-card-slot";
 
 interface ChapterRelatedLinksProps {
@@ -41,7 +49,9 @@ interface ChapterRelatedLinksProps {
  *   同じカードの形のネイティブ広告（掲載中の広告があるときだけ）を置く。
  *   完了画面の次の一歩と同じ練習のカードは出さない（`RelatedPracticeCardSlot`）。
  *   カタログ外の練習（和了形の点数計算の絞り込み。`FREE_PRACTICE_LINKS`）はカードに
- *   できないので、並びの下にボタンで添える
+ *   できないので、並びの下にボタンで添える。保存問題の条件を持つ章
+ *   （`LESSON_PROBLEM_CONDITIONS`）は、その位置にページを離れずに解く入口
+ *   （{@link LessonPracticeEntry}）を置き、候補が無い・取得できないときだけこのボタンに戻す
  * - 昇級試験 — 試験を持つ章（CURRICULUM の `examSlug`）のみ。練習で腕試し →
  *   昇級試験、の順
  *
@@ -84,7 +94,13 @@ export async function ChapterRelatedLinks({
     publishedHref(practiceHref(chapter.examSlug)) !== undefined
       ? chapter.examSlug
       : undefined;
-  const hasPractice = practiceLinks.length > 0 || freePractice !== undefined;
+  // その場で解く練習（保存問題から引く）。行き先の和了形の点数計算をこの言語で出して
+  // いるときだけ置く（出題と答え合わせがその画面の部品なので、公開状態を揃える）
+  const inPlacePractice =
+    lessonProblemCondition(slug) !== undefined &&
+    publishedHref(AGARI_SCORE_PRACTICE_HREF) !== undefined;
+  const hasPractice =
+    practiceLinks.length > 0 || freePractice !== undefined || inPlacePractice;
   if (!hasPractice && examSlug === undefined) return undefined;
 
   const [t, tAll, practiceAd] = await Promise.all([
@@ -94,6 +110,13 @@ export async function ChapterRelatedLinks({
       ? getNativeAdCreative("lesson-practices-native-ad", locale)
       : undefined,
   ]);
+
+  const freePracticeButton = freePractice && (
+    <PracticeLinkButton
+      href={freePractice.href}
+      label={tAll(freePractice.labelKey)}
+    />
+  );
 
   return (
     <>
@@ -116,11 +139,14 @@ export async function ChapterRelatedLinks({
               {practiceAd && <NativeAdCard creative={practiceAd} />}
             </div>
           )}
-          {freePractice && (
-            <PracticeLinkButton
-              href={freePractice.href}
-              label={tAll(freePractice.labelKey)}
+          {inPlacePractice ? (
+            <LessonPracticeEntry
+              slug={slug}
+              fallback={freePracticeButton}
+              pending={freePractice && <PracticeLinkButtonSkeleton />}
             />
+          ) : (
+            freePracticeButton
           )}
         </section>
       )}

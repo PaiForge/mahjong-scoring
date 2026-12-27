@@ -20,7 +20,11 @@ export function DateRangePickerSkeleton() {
         <SkeletonBar className="h-4 w-12" tone={100} />
         <SkeletonBar radius="lg" className="h-[38px] w-40" />
       </div>
-      <SkeletonBar radius="lg" className="h-[38px] w-[246px]" tone={100} />
+      <SkeletonBar
+        radius="lg"
+        className="h-[38px] w-[406px] max-w-full"
+        tone={100}
+      />
     </div>
   );
 }

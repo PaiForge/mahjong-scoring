@@ -31,6 +31,17 @@ export interface AnnouncementDetailLink {
   readonly japaneseOnlyLabel: string;
 }
 
+/**
+ * 未読の印の材料
+ * お知らせの未読表示
+ */
+export interface AnnouncementUnread {
+  /** まだ読んでいないお知らせの slug */
+  readonly slugs: ReadonlySet<string>;
+  /** 翻訳済みの「未読」（印の読み上げ） */
+  readonly label: string;
+}
+
 interface AnnouncementTextListProps {
   readonly announcements: readonly Announcement[];
   readonly locale: string;
@@ -48,6 +59,12 @@ interface AnnouncementTextListProps {
    * 使うときに渡す
    */
   readonly detailLink?: AnnouncementDetailLink;
+  /**
+   * 未読の印の材料。通知ページの「お知らせ」タブだけが渡す。渡すと未読の行に
+   * 緑の点を付けて太字にし、読んだ行の太字を外す（「あなた宛て」の行と同じ
+   * 見分け方）。渡さない一覧は既読を区別せず、どの行も太字のまま
+   */
+  readonly unread?: AnnouncementUnread;
 }
 
 const ROW_LINK_CLASSES =
@@ -58,13 +75,14 @@ const ROW_LINK_CLASSES =
  *
  * `title` はタイトルの中身。言語をまたがない行では素のタイトルの文字列を
  * そのまま渡し、日本語の出力（RSC のペイロードの children の形まで）を
- * 英語化の前と同じに保つ。
+ * 英語化の前と同じに保つ。`isRead` は未読を区別する一覧の、読んだ行。
  */
 function rowBody(
   announcement: Announcement,
   locale: string,
   pinnedLabel: string,
   title: ReactNode,
+  isRead: boolean,
 ) {
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-5">
@@ -83,7 +101,9 @@ function rowBody(
         )}
       </time>
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-sm font-bold leading-relaxed text-foreground [overflow-wrap:anywhere]">
+        <span
+          className={`text-sm ${isRead ? "font-medium" : "font-bold"} leading-relaxed text-foreground [overflow-wrap:anywhere]`}
+        >
           {title}
         </span>
         {announcement.pinnedAt !== null && (
@@ -93,6 +113,17 @@ function rowBody(
         )}
       </span>
     </span>
+  );
+}
+
+/** 未読の印（行末の緑の点）。通知の行と同じもの */
+function unreadDot(label: string) {
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className="block size-2.5 shrink-0 rounded-full bg-action"
+    />
   );
 }
 
@@ -123,6 +154,7 @@ export function AnnouncementTextList({
   pinnedLabel,
   trailingAd,
   detailLink,
+  unread,
 }: AnnouncementTextListProps) {
   return (
     <ul
@@ -130,6 +162,9 @@ export function AnnouncementTextList({
       className="group/rows divide-y divide-surface-100 overflow-hidden rounded-panel border border-panel bg-card"
     >
       {announcements.map((announcement) => {
+        const isUnread = unread?.slugs.has(announcement.slug) ?? false;
+        const isRead = unread !== undefined && !isUnread;
+        const mark = unread && isUnread ? unreadDot(unread.label) : undefined;
         if (detailLink === undefined) {
           return (
             <li key={announcement.id}>
@@ -137,7 +172,14 @@ export function AnnouncementTextList({
                 href={announcementHref(announcement.slug)}
                 className={ROW_LINK_CLASSES}
               >
-                {rowBody(announcement, locale, pinnedLabel, announcement.title)}
+                {rowBody(
+                  announcement,
+                  locale,
+                  pinnedLabel,
+                  announcement.title,
+                  isRead,
+                )}
+                {mark}
                 {rowChevron()}
               </Link>
             </li>
@@ -161,7 +203,8 @@ export function AnnouncementTextList({
               linkKind="plain"
               className={ROW_LINK_CLASSES}
             >
-              {rowBody(announcement, locale, pinnedLabel, title)}
+              {rowBody(announcement, locale, pinnedLabel, title, isRead)}
+              {mark}
               {rowChevron()}
             </LocaleNavLink>
           </li>

@@ -7,7 +7,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint -c ../../oxlint.config.mts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

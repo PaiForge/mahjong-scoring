@@ -36,6 +36,7 @@ import {
   practiceProblems,
   type TransactionClient,
 } from "../db";
+import { recordActivityDay } from "../activity-days/record";
 import { logExternalError } from "../log-error";
 import type { PracticeProblemSource } from "../practice-problems/source";
 import { lockAccountForWrite } from "../users/account-write-lock";
@@ -194,6 +195,9 @@ function detailColumnsOf(
  * 届いた解答（`day` が今日でない）は記録せず `staleDay` を返す — 前日の問題を
  * 今日の解答として残さない。
  *
+ * @design 記録できたら、その日の利用としても記録する（`recordActivityDay`）
+ * 解答済みの日の解き直しも、その日に使ったことに変わりはないので数える。
+ *
  * @design 共有ロックを再読込まで保持し、退会受付と直列化する
  * 受付が先なら書かず、保存が先なら退会の削除工程で消える。
  *
@@ -213,38 +217,43 @@ export async function recordDailyProblemAnswer(
 ): Promise<RecordDailyProblemAnswerResult> {
   if (isDailyProblemDisabled() || day !== jstDayKey(now))
     return { kind: "staleDay" };
-  return db.transaction(async (tx): Promise<RecordDailyProblemAnswerResult> => {
-    if (!(await lockAccountForWrite(tx, userId))) return { kind: "deleted" };
-    const [problem] = await tx
-      .select({
-        day: dailyProblems.day,
-        withheldReason: dailyProblems.withheldReason,
-        answerSnapshot: dailyProblems.answerSnapshot,
-        kind: practiceProblems.kind,
-        schemaVersion: practiceProblems.schemaVersion,
-        payload: practiceProblems.payload,
-      })
-      .from(dailyProblems)
-      .innerJoin(
-        practiceProblems,
-        eq(dailyProblems.problemId, practiceProblems.id),
-      )
-      .where(eq(dailyProblems.day, day))
-      .limit(1)
-      .for("share", { of: dailyProblems });
-    if (!problem || problem.withheldReason) return { kind: "staleDay" };
-    await tx
-      .insert(dailyProblemAnswers)
-      .values({
-        userId,
-        day,
-        isCorrect,
-        ...(submission ? detailColumnsOf(submission, problem, day) : {}),
-      })
-      .onConflictDoNothing();
-    const answer = await readDailyProblemAnswer(userId, day, tx);
-    // 直前に入れたか、先に入っていた行がある。消す経路は退会だけ
-    if (!answer) throw new Error("Daily problem answer vanished after insert");
-    return { kind: "recorded", answer };
-  });
+  const result = await db.transaction(
+    async (tx): Promise<RecordDailyProblemAnswerResult> => {
+      if (!(await lockAccountForWrite(tx, userId))) return { kind: "deleted" };
+      const [problem] = await tx
+        .select({
+          day: dailyProblems.day,
+          withheldReason: dailyProblems.withheldReason,
+          answerSnapshot: dailyProblems.answerSnapshot,
+          kind: practiceProblems.kind,
+          schemaVersion: practiceProblems.schemaVersion,
+          payload: practiceProblems.payload,
+        })
+        .from(dailyProblems)
+        .innerJoin(
+          practiceProblems,
+          eq(dailyProblems.problemId, practiceProblems.id),
+        )
+        .where(eq(dailyProblems.day, day))
+        .limit(1)
+        .for("share", { of: dailyProblems });
+      if (!problem || problem.withheldReason) return { kind: "staleDay" };
+      await tx
+        .insert(dailyProblemAnswers)
+        .values({
+          userId,
+          day,
+          isCorrect,
+          ...(submission ? detailColumnsOf(submission, problem, day) : {}),
+        })
+        .onConflictDoNothing();
+      const answer = await readDailyProblemAnswer(userId, day, tx);
+      // 直前に入れたか、先に入っていた行がある。消す経路は退会だけ
+      if (!answer)
+        throw new Error("Daily problem answer vanished after insert");
+      return { kind: "recorded", answer };
+    },
+  );
+  if (result.kind === "recorded") recordActivityDay(userId, now);
+  return result;
 }

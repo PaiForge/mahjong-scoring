@@ -31,6 +31,7 @@ export function useResultBreakdownSections({
   hanDisplay,
   onOpenYakuList,
   fuDetails,
+  fuPractice,
 }: {
   readonly tabs: readonly ScoreResultBreakdownTab[];
   readonly answer: Pick<ScoreQuestion["answer"], "han" | "fu">;
@@ -38,6 +39,8 @@ export function useResultBreakdownSections({
   readonly onOpenYakuList: (yakuName?: string) => void;
   /** 出題の符の内訳（符の行の文言を辞書で引き直すため） */
   readonly fuDetails?: readonly FuDetail[];
+  /** 符の内訳の表の下に置くもの（合計符・待ちの形の練習の入口） */
+  readonly fuPractice?: ReactNode;
 }): readonly ResultBreakdownSection[] {
   const t = useTranslations("agariScore");
   const tYakuNames = useTranslations("yakuNames");
@@ -46,16 +49,24 @@ export function useResultBreakdownSections({
     ({ kind, table }): ResultBreakdownSection => ({
       kind,
       content: (
-        <ResultBreakdownTable
-          items={labelScoreResultBreakdownItems(kind, table.items, fuDetails, {
-            tYakuNames,
-            tFuReason,
-          })}
-          total={table.total}
-          suffix={table.suffix}
-          roundedTotal={table.roundedTotal}
-          onOpenYakuList={table.opensYakuList ? onOpenYakuList : undefined}
-        />
+        <>
+          <ResultBreakdownTable
+            items={labelScoreResultBreakdownItems(
+              kind,
+              table.items,
+              fuDetails,
+              {
+                tYakuNames,
+                tFuReason,
+              },
+            )}
+            total={table.total}
+            suffix={table.suffix}
+            roundedTotal={table.roundedTotal}
+            onOpenYakuList={table.opensYakuList ? onOpenYakuList : undefined}
+          />
+          {kind === "fu" && fuPractice}
+        </>
       ),
     }),
   );

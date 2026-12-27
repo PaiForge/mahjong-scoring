@@ -136,6 +136,7 @@ const DYNAMIC_ROUTES: ReadonlySet<string> = new Set([
   "/mypage/plan",
   "/mypage/profile/edit",
   "/mypage/setup-username",
+  "/mypage/weak-yaku",
   "/practice/han-count/result",
   "/practice/jantou-fu/result",
   "/practice/machi-fu/result",

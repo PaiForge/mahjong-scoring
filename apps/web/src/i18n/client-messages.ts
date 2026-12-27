@@ -61,6 +61,9 @@ export const SERVER_ONLY_MESSAGE_NAMESPACES = [
   "manganOyaRon",
   "manganKoRon",
   "manganScoreTable",
+  // 手牌パターンの解説の本文。後半は会員だけに見せるので、クライアントの辞書に
+  // 入れると全ページの HTML から未ログインでも読めてしまう
+  "tehaiPatternGuides",
   // サーバーコンポーネントだけが描く画面
   "examResult",
   "exp",

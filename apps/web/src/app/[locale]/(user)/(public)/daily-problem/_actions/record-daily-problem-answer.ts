@@ -47,7 +47,7 @@ export type RecordDailyProblemAnswerErrorCode =
  */
 export type RecordDailyProblemAnswerResult = ActionResult<
   RecordDailyProblemAnswerErrorCode,
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- 記録した成功は追加フィールドを持たない
+  // oxlint-disable-next-line typescript/no-empty-object-type -- 記録した成功は追加フィールドを持たない
   {} | { readonly skipped: "anonymous" }
 >;
 

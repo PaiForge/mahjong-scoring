@@ -186,6 +186,10 @@ export const IP_RATE_LIMITS = {
   readMobileRecords: { maxRequests: 300, windowMs: 600_000 },
   // アプリ（iOS）の通知の一覧。画面を開くたび・戻るたびと「さらに読み込む」で飛ぶ
   readMobileNotifications: { maxRequests: 120, windowMs: 600_000 },
+  // アプリのお知らせの未読。ホーム・マイページ・通知の画面が開くたび・戻るたびに
+  // 読む（通知の一覧と同じ頻度）。通知の一覧と別に数え、「さらに読み込む」を
+  // 続けて押しても未読の印が止まらないようにする
+  readMobileUnreadAnnouncements: { maxRequests: 120, windowMs: 600_000 },
   // アプリのレッスン完了の記録（未送信分の送り直しを含む）
   completeLessons: { maxRequests: 60, windowMs: 600_000 },
   // アプリが Apple でログインした直後に認可コードを預ける。ログイン 1 回に
@@ -230,6 +234,14 @@ export const IP_RATE_LIMITS = {
   // 1 アカウントで枠を増やせる。枠はインメモリでインスタンスごとなので、
   // 全体の厳密な上限ではない（このモジュールの頭の制限事項）
   archivePracticeProblem: { maxRequests: 120, windowMs: 600_000 },
+  // 役の解答の記録（web の POST /api/yaku-answers とアプリの POST
+  // /api/mobile/v1/yaku-answers が同じ枠を使う）。役を選んで答えるたびに 1 回飛ぶ。
+  // 役の練習のチャレンジは 1 分に十数問を解くので、出題の保存の倍にする
+  recordYakuAnswer: { maxRequests: 240, windowMs: 600_000 },
+  // アプリの「苦手な役」の読み取り。画面を開くたびに読む
+  readMobileYakuAnswers: { maxRequests: 60, windowMs: 600_000 },
+  // 役の解答の記録の全消去（web の Server Action とアプリの API が同じ枠を使う）
+  clearYakuAnswers: { maxRequests: 10, windowMs: 600_000 },
 } as const;
 
 /**

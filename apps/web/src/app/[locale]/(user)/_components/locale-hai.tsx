@@ -1,6 +1,6 @@
 "use client";
 
-// このファイルだけが `Hai` を直接 import してよい（ルートの eslint.config.mjs が
+// このファイルだけが `Hai` を直接 import してよい（packages/lint-config/index.js が
 // `[locale]` 配下の他のファイルからの直接 import を弾き、このファイルを `ignores` で除く）
 import { Hai, type HaiProps } from "@pai-forge/mahjong-react-ui";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,7 +30,7 @@ import { tileNameKey } from "./_lib/tile-alt";
  *   読み上げを失うため
  * - 管理画面（`/admin`）は日本語だけなので包まず、`Hai` を直接使う
  *
- * `[locale]` 配下のユーザー向け画面は `Hai` ではなくこれを使う（ESLint が強制する）。
+ * `[locale]` 配下のユーザー向け画面は `Hai` ではなくこれを使う（Oxlint が強制する）。
  * `Furo` がライブラリの内部で描く牌の `alt` はこの部品を通らず日本語のまま残る。
  *
  * @param props - `Hai` と同じ props

@@ -3,7 +3,11 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ModalShell } from "@/app/_components/modal-shell";
+import {
+  ModalShell,
+  SECTIONED_PANEL_CLASS,
+  SheetDragRow,
+} from "@/app/_components/modal-shell";
 import { ModalCloseButton } from "@/app/[locale]/(user)/_components/modal-close-button";
 
 interface ReferenceModalProps {
@@ -43,14 +47,18 @@ export function ReferenceModal({
       onClose={onClose}
       labelledBy={titleId}
       widthClassName="max-w-2xl"
+      panelClassName={SECTIONED_PANEL_CLASS}
+      sheet
     >
-      <div className="flex items-center justify-between">
+      <SheetDragRow className="flex items-center justify-between">
         <h3 id={titleId} className="text-lg font-bold text-surface-900">
           {title}
         </h3>
         <ModalCloseButton onClick={onClose} label={tCommon("close")} />
+      </SheetDragRow>
+      <div className="max-h-[70vh] min-h-0 overflow-y-auto pb-2">
+        {children}
       </div>
-      <div className="max-h-[70vh] overflow-y-auto pb-2">{children}</div>
     </ModalShell>
   );
 }

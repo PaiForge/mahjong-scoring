@@ -27,9 +27,8 @@ import { YakuLabelRow, YakuSelect } from "./yaku-select";
  * おく回答）は features の {@link ScorePracticeAnswerFormProps}。
  *
  * `submitInFooter` を渡すと、送信ボタンを欄の直下ではなく画面の下端の帯に出す
- * （`useFooterAction`。その画面の回答を送るボタンのとき。帯の規則は
- * `FooterAction` の TSDoc）。聴牌形のマスに「当てはめる」ような、欄 1 つに
- * 添える操作は欄の直下のまま。
+ * （`useFooterAction`。帯の規則は `FooterAction` の TSDoc）。`footerNote` は
+ * そのときボタンの上に添える一言。
  */
 export function ScorePracticeAnswerForm({
   onSubmit,
@@ -46,9 +45,12 @@ export function ScorePracticeAnswerForm({
   noYaku,
   prefill,
   submitInFooter = false,
+  footerNote,
 }: ScorePracticeAnswerFormProps & {
   /** 送信ボタンを画面の下端の帯に出す（欄の直下に描かない） */
   readonly submitInFooter?: boolean;
+  /** 帯の送信ボタンの上に添える一言（`FooterAction` の `note`） */
+  readonly footerNote?: string;
 }) {
   const styles = useStyles();
   const t = useTranslations("agariScore");
@@ -84,6 +86,7 @@ export function ScorePracticeAnswerForm({
           label,
           onPress: form.submit,
           disabled: submitDisabled,
+          note: footerNote,
           testID: "score-answer-submit",
         }
       : undefined,

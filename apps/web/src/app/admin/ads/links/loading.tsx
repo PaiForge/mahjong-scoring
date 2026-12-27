@@ -1,11 +1,9 @@
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 
 export default function Loading() {
   return (
     <div className="space-y-6" aria-hidden="true">
       <div className="space-y-2">
-        <AdminPageTitlePlaceholder />
         <SkeletonBar className="h-5 w-96 max-w-full" tone={100} />
         <SkeletonBar className="h-5 w-32" tone={100} />
       </div>

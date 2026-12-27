@@ -8,9 +8,7 @@ import { seededRandom } from "../../test/seeded-random";
 describe("isYakuQuestionInRange", () => {
   it("one-han は正解がすべて門前 1 翻の役のときだけ含む", () => {
     expect(isYakuQuestionInRange(["役牌 中", "断么九"], "one-han")).toBe(true);
-    expect(isYakuQuestionInRange(["役牌 中", "対々和"], "one-han")).toBe(
-      false,
-    );
+    expect(isYakuQuestionInRange(["役牌 中", "対々和"], "one-han")).toBe(false);
     expect(isYakuQuestionInRange(["四暗刻"], "one-han")).toBe(false);
   });
 

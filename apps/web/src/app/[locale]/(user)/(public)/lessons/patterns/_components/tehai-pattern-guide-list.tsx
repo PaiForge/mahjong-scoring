@@ -1,11 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
-import {
-  LinkRow,
-  LinkRowList,
-} from "@/app/[locale]/(user)/_components/link-row";
-import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
+import { ROW_LINK_TITLE_CLASSES } from "@/app/_components/_lib/link-classes";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import {
   tehaiPatternGuideHref,
@@ -13,14 +10,21 @@ import {
   TEHAI_PATTERN_GUIDES_ANCHOR,
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
+import { TocSectionFrame } from "../../_components/toc-section-frame";
+import {
+  CHAPTER_ROW_BOX_CLASS,
+  ROW_SURFACE_CLASSES,
+  STRETCHED_LINK_CLASSES,
+} from "../../_lib/toc-layout";
+
 /**
  * `/lessons` の目次の末尾に置く、手牌パターンの解説ページの一覧
  * 手牌パターン解説一覧
  *
- * レッスンの順路（セクションと章の並び）の下に、別の見出しで並べる。順路の
- * 目次と同じ行（完了の印・「次はここから」を持つ `ChapterRow`）にしないのは、
- * 解説ページが順路に属さず、完了も進捗も持たないため。読みに行くだけの
- * 導線なので行リンクにする。
+ * 章のセクションの並びの最後に、同じ見た目のセクション（`TocSectionFrame`）として
+ * 置く。目次の外に別の形で付け足すと、そこだけ浮いて見える。解説は順路に属さず
+ * 完了も進捗も持たないので、行は `ChapterRow` ではなく題と説明文だけにする
+ * （完了の印・「次はここから」は出ない）。
  *
  * 行の題はパターンの名前（答え合わせの注意書き・解説ページの h1 と同じ）。
  *
@@ -45,28 +49,35 @@ export async function TehaiPatternGuideList({
   ]);
 
   return (
-    <section
+    <TocSectionFrame
       id={TEHAI_PATTERN_GUIDES_ANCHOR}
-      className="scroll-mt-24 space-y-4"
+      title={t("index.sectionTitle")}
+      bulletColorClass={BULLET_COLOR_CLASS}
+      headingLevel={2}
     >
-      <SectionTitle>{t("index.sectionTitle")}</SectionTitle>
-      <p className="text-sm leading-relaxed text-surface-700">
-        {t("index.sectionLead")}
-      </p>
-      <LinkRowList>
-        {guides.map((guide) => (
-          <LinkRow
-            key={guide.key}
+      {guides.map((guide) => (
+        <li
+          key={guide.key}
+          className={`${CHAPTER_ROW_BOX_CLASS} grid gap-y-2 ${ROW_SURFACE_CLASSES}`}
+        >
+          <Link
             href={
               resolveNavTargetFor(tehaiPatternGuideHref(guide.key), locale).href
             }
-            // 例: tehaiPatterns.patterns.pinfu-kuzure.name
-            title={tPatterns(`patterns.${guide.key}.name`, { yaku: "both" })}
-            // 例: tehaiPatternGuides.pages.pinfu-kuzure.listDescription
-            description={t(`pages.${guide.key}.listDescription`)}
-          />
-        ))}
-      </LinkRowList>
-    </section>
+            className={`text-sm font-bold ${ROW_LINK_TITLE_CLASSES} ${STRETCHED_LINK_CLASSES}`}
+          >
+            {/* 例: tehaiPatterns.patterns.pinfu-kuzure.name */}
+            {tPatterns(`patterns.${guide.key}.name`, { yaku: "both" })}
+          </Link>
+          <p className="text-xs text-surface-400">
+            {/* 例: tehaiPatternGuides.pages.pinfu-kuzure.listDescription */}
+            {t(`pages.${guide.key}.listDescription`)}
+          </p>
+        </li>
+      ))}
+    </TocSectionFrame>
   );
 }
+
+/** 見出しの丸の色。章のセクション（`SECTION_CATEGORY_COLOR_CLASS`）に無い色にする */
+const BULLET_COLOR_CLASS = "bg-teal-500";

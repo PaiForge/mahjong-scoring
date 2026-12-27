@@ -19,8 +19,8 @@
  *
  * 行の詳細リンクは、日本語では `AnnouncementTextList` の既定（素の
  * `/announcements/<slug>`）のまま。英語では `detailLink` に
- * `resolveNavTargetFor` を渡して `/en/announcements/<slug>`（同じ言語の
- * `next/link`）へ張る — 既定の張り方はロケール非依存のパスをそのまま使うので、
+ * `resolveNavTargetFor` を渡して（`announcementDetailLinkFor`）
+ * `/en/announcements/<slug>`（同じ言語の `next/link`）へ張る — 既定の張り方はロケール非依存のパスをそのまま使うので、
  * 英語の一覧からだと日本語の詳細へ飛んでしまう。
  *
  * @flow ナビ「お知らせ」→ 一覧 → 各お知らせの詳細（/announcements/[slug]）
@@ -30,11 +30,6 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ANNOUNCEMENTS_PER_PAGE } from "@mahjong-scoring/features/announcements/listing";
-import {
-  DEFAULT_LOCALE,
-  type SupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
-import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { NativeAdRow } from "@/app/[locale]/(user)/_components/native-ad-row";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
@@ -44,14 +39,12 @@ import { createNamespaceMetadata } from "@/app/_lib/metadata";
 import { getNativeAdCreative } from "@/lib/ads/creatives";
 import { parsePageParam, resolvePagination } from "@/lib/pagination";
 
-import {
-  type AnnouncementDetailLink,
-  AnnouncementTextList,
-} from "./_components/announcement-text-list";
+import { AnnouncementTextList } from "./_components/announcement-text-list";
 import {
   announcementsPageHref,
   withAnnouncementRobots,
 } from "./_lib/announcement-locale";
+import { announcementDetailLinkFor } from "./_lib/detail-link";
 import {
   countAnnouncementsFor,
   listAnnouncementsFor,
@@ -76,25 +69,6 @@ export async function generateMetadata({
     locale,
   });
   return withAnnouncementRobots(metadata, ANNOUNCEMENTS_PATH, locale);
-}
-
-/**
- * 行の詳細リンクの張り方
- *
- * 日本語は undefined（`AnnouncementTextList` の既定。行のリンクの出力を
- * 変えない）。それ以外の言語は同じ言語の詳細（`/en/announcements/<slug>`）へ
- * 張る。英語の詳細はテンプレートで公開済みなので `crossLocale` は立たず、
- * 「日本語のみ」の印も付かない（ラベルは型が求めるので渡しておく）。
- */
-async function detailLinkFor(
-  locale: SupportedLocale,
-): Promise<AnnouncementDetailLink | undefined> {
-  if (locale === DEFAULT_LOCALE) return undefined;
-  const tNav = await getTranslations("nav");
-  return {
-    targetFor: (path) => resolveNavTargetFor(path, locale),
-    japaneseOnlyLabel: tNav("language.japaneseOnly"),
-  };
 }
 
 export default async function AnnouncementsPage({
@@ -122,7 +96,7 @@ export default async function AnnouncementsPage({
   const [items, ad, detailLink] = await Promise.all([
     listAnnouncementsFor(locale, limit, offset),
     getNativeAdCreative("announcements-index-native-ad", locale),
-    detailLinkFor(locale),
+    announcementDetailLinkFor(locale),
   ]);
 
   return (

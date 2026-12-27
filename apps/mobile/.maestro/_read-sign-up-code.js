@@ -1,4 +1,3 @@
-/* global http, json, output, EMAIL -- Maestro の runScript が渡す */
 // 部品: Mailpit（:56324）に届いた最新の確認メールから確認コードを読む。
 // 入力: EMAIL（宛先）。出力: output.signUpCode
 const query = encodeURIComponent(`to:"${EMAIL}"`);

@@ -26,8 +26,7 @@ function renderShell() {
     <AdminShell
       labels={labels}
       sidebar={<a href="#users">ユーザー</a>}
-      topbarStart={<span>運営</span>}
-      topbarEnd={<span>サイト</span>}
+      title={<h2>ユーザー</h2>}
     >
       <main>本文</main>
     </AdminShell>,

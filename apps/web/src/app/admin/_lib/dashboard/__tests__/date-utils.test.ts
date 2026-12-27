@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { daysAgo, today } from "../date-utils";
+import { daysAgo, previousPeriod, today, yesterday } from "../date-utils";
 
 describe.each(["Asia/Tokyo", "UTC", "America/Los_Angeles"])(
   "サーバーのタイムゾーンが %s",
@@ -19,6 +19,34 @@ describe.each(["Asia/Tokyo", "UTC", "America/Los_Angeles"])(
         vi.stubEnv("TZ", tz);
         expect(today(new Date("2026-08-16T14:59:59.999Z"))).toBe("2026-08-16");
         expect(today(new Date("2026-08-16T15:00:00Z"))).toBe("2026-08-17");
+      });
+    });
+
+    describe("yesterday", () => {
+      it("JST の前日を返す（早朝も、月初も）", () => {
+        vi.stubEnv("TZ", tz);
+        expect(yesterday(new Date("2026-08-16T00:30:00+09:00"))).toBe(
+          "2026-08-15",
+        );
+        expect(yesterday(new Date("2026-09-01T12:00:00+09:00"))).toBe(
+          "2026-08-31",
+        );
+      });
+    });
+
+    describe("previousPeriod", () => {
+      it("1 日だけの期間は前日と比べる", () => {
+        vi.stubEnv("TZ", tz);
+        expect(
+          previousPeriod({ startDate: "2026-03-01", endDate: "2026-03-01" }),
+        ).toEqual({ startDate: "2026-02-28", endDate: "2026-02-28" });
+      });
+
+      it("直前の同じ日数の期間を返す", () => {
+        vi.stubEnv("TZ", tz);
+        expect(
+          previousPeriod({ startDate: "2026-01-05", endDate: "2026-01-11" }),
+        ).toEqual({ startDate: "2025-12-29", endDate: "2026-01-04" });
       });
     });
 

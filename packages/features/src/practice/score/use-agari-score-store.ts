@@ -1,3 +1,7 @@
+import {
+  yakuAnswerRecordOfScore,
+  type YakuAnswerRecord,
+} from "../../yaku-weakness/record";
 import { rebuildRelatedProblem } from "../related-practice";
 import { create } from "zustand";
 import type {
@@ -116,6 +120,10 @@ const INITIAL_ANSWERING: Pick<
  * 受け取る。アプリごとに 1 回だけ呼び、戻り値を共有すること。
  *
  * @param getRuleSettings 出題・判定時に読む端末のルール設定
+ * @param onYakuAnswered 役の解答の通知。役を答える設定（`mode.requireYaku`）で解答を
+ *   確定したときだけ、役ごとの結果（選べた・見落とした・誤って選んだ）を 1 回渡す
+ *   （苦手な役の記録へ送る入口）。点数だけを答えた解答と「わからない」では呼ばない —
+ *   役を選んでいない解答からは、どの役を見落としたかが分からない
  * @param onQuestionAdopted 出題の採用通知。`generateNewQuestion` が問題を作れた
  *   ときだけ、ストアへ入れた直後に 1 回呼ぶ（問題の蓄積へ送る入口）。通知を
  *   描画の Effect で拾わずここ 1 箇所に置くのは、Effect だと再マウントや盤面の
@@ -128,6 +136,7 @@ const INITIAL_ANSWERING: Pick<
 export function createAgariScoreStore(
   getRuleSettings: () => RuleSettings,
   onQuestionAdopted?: (question: ScoreQuestion) => void,
+  onYakuAnswered?: (record: YakuAnswerRecord) => void,
 ) {
   return create<AgariScoreStore>((set, get) => ({
     currentQuestion: undefined,
@@ -184,8 +193,8 @@ export function createAgariScoreStore(
     },
 
     submitAnswer: (answer: UserAnswer, mode: ScorePracticeModeFlags) => {
-      const { currentQuestion, stats } = get();
-      if (!currentQuestion) return;
+      const { currentQuestion, stats, isAnswered } = get();
+      if (!currentQuestion || isAnswered) return;
 
       const result = judgeAnswer(currentQuestion, answer, {
         ...mode,
@@ -204,6 +213,15 @@ export function createAgariScoreStore(
           correct: stats.correct + (result.isCorrect ? 1 : 0),
         },
       });
+
+      if (!mode.requireYaku || onYakuAnswered === undefined) return;
+      try {
+        const record = yakuAnswerRecordOfScore(currentQuestion, answer.yakus);
+        if (record) onYakuAnswered(record);
+      } catch (error) {
+        // 通知の失敗で練習を止めない（判定はすでにストアに入っている）
+        console.warn("onYakuAnswered failed", error);
+      }
     },
 
     revealAnswer: () => {

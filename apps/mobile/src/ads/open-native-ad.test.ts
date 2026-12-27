@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   languageTags: ["ja-JP"] as string[],
@@ -25,6 +25,13 @@ async function loadWith(languageTags: string[]) {
   vi.resetModules();
   return import("./open-native-ad");
 }
+
+// 初回の読み込みは依存（文言の辞書など）の変換に 1 秒以上かかることがある。最初の
+// テストの制限時間に数えられて混んだマシンで時間切れにならないよう、先に済ませる。
+// `loadWith` は評価だけをやり直し、変換の結果は使い回す
+beforeAll(async () => {
+  await import("./open-native-ad");
+});
 
 beforeEach(() => {
   mocks.languageTags = ["ja-JP"];

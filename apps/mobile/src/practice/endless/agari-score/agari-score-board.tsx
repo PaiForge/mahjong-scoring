@@ -1,6 +1,5 @@
 import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { YakuPracticeSheet } from "./yaku-practice-sheet";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -215,7 +214,7 @@ function AgariScoreBoardInner({
           <EndlessBoardSkeleton agariLabel />
         ) : (
           <YakuPracticeContext.Provider
-            value={{ Sheet: YakuPracticeSheet, mode, origin: currentQuestion }}
+            value={{ mode, origin: currentQuestion }}
           >
             <AgariQuestionPanel
               currentQuestion={currentQuestion}

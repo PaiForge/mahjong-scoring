@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { TableSkeleton } from "@/app/admin/_components/table-skeleton";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 import { ARCHIVE_KINDS } from "@mahjong-scoring/core";
@@ -22,7 +21,6 @@ import { RULE_FLAGS } from "./_lib/rule-flags";
 export default function AdminProblemCategoriesLoading() {
   return (
     <>
-      <AdminPageTitlePlaceholder width="w-40" className="mb-2" />
       <div className="mb-6 space-y-1">
         <SkeletonBar className="h-5 w-full max-w-2xl" tone={100} />
         <SkeletonBar className="h-5 w-2/3 max-w-md" tone={100} />

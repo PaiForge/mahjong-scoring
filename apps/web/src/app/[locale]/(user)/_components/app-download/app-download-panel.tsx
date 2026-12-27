@@ -78,7 +78,7 @@ export function AppDownloadPanel({
           className={`shrink-0 rounded-lg ${FOCUS_RING_CLASSES}`}
         >
           {/* SVG を next/image に通しても最適化されないので素の img で読む */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* oxlint-disable-next-line nextjs/no-img-element */}
           <img
             src={badge.src}
             alt={t("badgeAlt")}

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
@@ -73,13 +72,12 @@ export default async function AdminProblemReportDetailPage({
     <div className="space-y-6">
       <Link
         href="/admin/problem-reports"
-        className={`text-sm ${TEXT_LINK_CLASSES}`}
+        className={`inline-block text-sm ${TEXT_LINK_CLASSES}`}
       >
         {t("backToList")}
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <AdminPageTitle>{t("detailTitle")}</AdminPageTitle>
         <ProblemReportStatusChip status={report.status} />
       </div>
 

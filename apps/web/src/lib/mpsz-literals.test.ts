@@ -4,6 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { parseExtendedMpsz } from "@mahjong-scoring/core";
+import { findMpszLiterals } from "@mahjong-scoring/core/test/mpsz-literals";
 
 /**
  * 手書きの牌表記がすべて Extended MPSZ 2.0 として読めることの検査
@@ -15,6 +16,10 @@ import { parseExtendedMpsz } from "@mahjong-scoring/core";
  * 牌表記に見える文字列（引用符・バッククォートで囲まれた、数字で始まり
  * サフィックスを含む MPSZ の文字だけの並び）を集めて、すべてを
  * riichi-mahjong の `parseExtendedMpsz` に通す。コメント中の例示も対象。
+ *
+ * `apps/mobile` の分は同じ名前のテストがモバイル側にある。turbo のキャッシュのキーに
+ * 入るのは自分と依存パッケージのソースだけなので、ここで読むとモバイルだけの変更では
+ * 回し直されない。
  */
 const REPO_ROOT = resolve(__dirname, "../../../..");
 
@@ -24,7 +29,6 @@ const SOURCE_DIRS = [
   "packages/features/src",
   "apps/web/src",
   "apps/web/scripts",
-  "apps/mobile/src",
 ];
 
 /**
@@ -45,10 +49,6 @@ const EXCLUDED_FILES: ReadonlyMap<string, string> = new Map([
   ],
 ]);
 
-/** 牌表記に見える文字列リテラル */
-const MPSZ_LITERAL =
-  /(["'`])([[{(]?\d[0-9mpsz[\]{}()=+^-]*[mpsz][0-9mpsz[\]{}()=+^-]*)\1/g;
-
 function* walkSourceFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
@@ -67,8 +67,8 @@ function collectMpszLiterals(): readonly (readonly [string, string])[] {
       if (EXCLUDED_FILES.has(file) || file.endsWith("mpsz-literals.test.ts")) {
         continue;
       }
-      for (const match of readFileSync(path, "utf8").matchAll(MPSZ_LITERAL)) {
-        literals.push([file, match[2] ?? ""]);
+      for (const literal of findMpszLiterals(readFileSync(path, "utf8"))) {
+        literals.push([file, literal]);
       }
     }
   }

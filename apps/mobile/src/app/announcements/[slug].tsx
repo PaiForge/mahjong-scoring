@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTimeZone, useTranslations } from "use-intl";
@@ -11,11 +11,13 @@ import { ANNOUNCEMENTS_PATH } from "@mahjong-scoring/features/routes";
 import { fetchAnnouncement } from "../../announcements/announcements-api";
 import { LoadFailed, LoadingIndicator } from "../../components/load-state";
 import { MarkdownBody } from "../../announcements/markdown-body";
+import { useAuth } from "../../auth/use-auth";
 import { SheetScreen, useReturnToIndex } from "../../components/sheet-screen";
 import { TextLink } from "../../components/text-link";
 import { themed } from "../../lib/use-theme";
 import { useAppLocale } from "../../lib/use-app-locale";
 import { useFocusRead } from "../../lib/use-focus-read";
+import { markAnnouncementRead } from "../../notifications/mark-announcement-read";
 
 /**
  * お知らせ詳細
@@ -31,7 +33,9 @@ import { useFocusRead } from "../../lib/use-focus-read";
  * する（日本語の本文を英語の画面に出さない）。高さを選べるシート
  * （`SheetScreen`）で出し、開いた場所の上で読んで閉じる。
  *
- * @flow ホームのお知らせ・一覧・本文のリンクから開く
+ * ログイン中の人には、本文を出せたところで未読の印を消す（`markAnnouncementRead`）。
+ *
+ * @flow ホームのお知らせ・一覧・通知の「お知らせ」・本文のリンクから開く
  */
 export default function AnnouncementScreen() {
   const styles = useStyles();
@@ -52,6 +56,7 @@ function Announcement({ slug }: { readonly slug: string }) {
   const { state, reload } = useFocusRead(
     useCallback(() => fetchAnnouncement(slug, locale), [slug, locale]),
   );
+  useMarkRead(slug, state.kind === "loaded");
 
   if (state.kind === "loading") return <LoadingIndicator />;
   if (state.kind === "failed") {
@@ -84,6 +89,19 @@ function Announcement({ slug }: { readonly slug: string }) {
       <MarkdownBody content={announcement.content} />
     </>
   );
+}
+
+/**
+ * 本文を出せたお知らせを既読にする。通知を持つのはユーザー名を決めた人だけなので、
+ * ゲストと決める前の人は何も送らない
+ */
+function useMarkRead(slug: string, opened: boolean): void {
+  const { status, user, account } = useAuth();
+  const hasProfile = account !== undefined && account.profile !== null;
+  const userId = status === "signedIn" && hasProfile ? user?.id : undefined;
+  useEffect(() => {
+    if (opened && userId !== undefined) void markAnnouncementRead(userId, slug);
+  }, [opened, userId, slug]);
 }
 
 /**

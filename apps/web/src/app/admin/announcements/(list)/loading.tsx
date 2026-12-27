@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { TableSkeleton } from "@/app/admin/_components/table-skeleton";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 
@@ -8,7 +7,7 @@ import { ANNOUNCEMENT_TABLE_COLUMNS } from "../_lib/table-columns";
  * お知らせ管理一覧のローディング状態。
  *
  * admin/loading.tsx（ダッシュボード忠実スケルトン）を継承せず、お知らせ一覧の
- * 構造（見出し + 新規作成ボタン → スラッグ単位のテーブルセクション）に合わせた
+ * 構造（新規作成ボタン → スラッグ単位のテーブルセクション）に合わせた
  * スケルトンを表示する。
  * ローディング
  *
@@ -20,8 +19,7 @@ import { ANNOUNCEMENT_TABLE_COLUMNS } from "../_lib/table-columns";
 export default function AnnouncementsLoading() {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <AdminPageTitlePlaceholder width="w-40" />
+      <div className="flex justify-end">
         <SkeletonBar className="h-9 w-24" />
       </div>
 

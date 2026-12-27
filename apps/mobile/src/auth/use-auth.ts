@@ -121,3 +121,9 @@ supabase?.auth.onAuthStateChange((event, session) => {
 export function useAuth(): AuthState {
   return useAuthStore();
 }
+
+/** 記録の送信時にセッションが変わっていないか照合するための本人 ID。 */
+export function recordingUserId(): string | undefined {
+  const { status, user, account } = useAuthStore.getState();
+  return status === "signedIn" && account?.profile ? user?.id : undefined;
+}

@@ -77,6 +77,6 @@ export function useQuestionHost(): QuestionHost | undefined {
  * ここだけで型を当てはめる。ここ以外で問題を型変換しないこと。
  */
 export function asHostedQuestion<TQuestion>(question: unknown): TQuestion {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- ホストが同一メニューの問題だけを返す前提をここ 1 箇所で型に写す（上の TSDoc 参照）
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- ホストが同一メニューの問題だけを返す前提をここ 1 箇所で型に写す（上の TSDoc 参照）
   return question as TQuestion;
 }

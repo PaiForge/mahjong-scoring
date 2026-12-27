@@ -8,7 +8,10 @@ import {
 } from "@mahjong-scoring/features/curriculum/registry";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
 import { relatedPracticeLinks } from "@mahjong-scoring/features/lessons/registry";
-import { LESSON_SCORE_PRACTICES } from "@mahjong-scoring/features/practice/score/lesson-practices";
+import {
+  LESSON_SCORE_PRACTICES,
+  lessonProblemCondition,
+} from "@mahjong-scoring/features/practice/score/lesson-practices";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
 import { NativeAdCard } from "../../ads/native-ad-card";
@@ -17,6 +20,8 @@ import { Button } from "../../components/button";
 import { SectionTitle } from "../../components/section-title";
 import { ExamCtaCard } from "../../dojo/exam-cta-card";
 import { PracticeCard } from "../../practice/components/practice-card";
+
+import { LessonPracticeEntry } from "./lesson-practice-entry";
 
 /**
  * レッスンの本文の後に出す、練習への導線（web の `ChapterRelatedLinks`）
@@ -33,7 +38,9 @@ import { PracticeCard } from "../../practice/components/practice-card";
  * 練習のカードの並びの末尾に広告のカードを 1 枚混ぜる（練習一覧と同じカードの
  * 形。web と同じ）。点数計算の章は、その下に章の内容そのままの出題（七対子だけ等。
  * `LESSON_SCORE_PRACTICES`）で和了形の点数計算を始めるボタンを足す。盤面へは
- * 章の slug を渡し、盤面が絞り込みを引く。練習も試験も無い章（「はじめに」の
+ * 章の slug を渡し、盤面が絞り込みを引く。保存問題の条件を持つ章
+ * （`LESSON_PROBLEM_CONDITIONS`）は、その位置にレッスンを離れずに解く入口
+ * （{@link LessonPracticeEntry}）を置き、候補が無い・取得できないときだけこのボタンに戻す。練習も試験も無い章（「はじめに」の
  * セクション）では何も出さない。
  *
  * @param slug レッスン（章）の slug
@@ -58,8 +65,27 @@ export function ChapterRelatedLinks({
   );
   const examSlug = getChapterBySlug(slug)?.examSlug;
   const [ad] = useNativeAds(MOBILE_AD_SLOTS.lessonPractices);
-  const hasPractice = links.length > 0 || freePractice !== undefined;
+  const hasPractice =
+    links.length > 0 ||
+    freePractice !== undefined ||
+    lessonProblemCondition(slug) !== undefined;
   if (!hasPractice && examSlug === undefined) return undefined;
+
+  const freePracticeButton = freePractice !== undefined && (
+    <Button
+      onPress={() =>
+        router.push({
+          pathname: `${AGARI_SCORE_PRACTICE_HREF}/play`,
+          params: { lesson: slug },
+        })
+      }
+      size="lg"
+      fullWidth
+      testID="lesson-free-practice"
+    >
+      {tAll(freePractice.labelKey)}
+    </Button>
+  );
 
   return (
     <>
@@ -78,20 +104,10 @@ export function ChapterRelatedLinks({
               {ad !== undefined && <NativeAdCard creative={ad} />}
             </View>
           )}
-          {freePractice !== undefined && (
-            <Button
-              onPress={() =>
-                router.push({
-                  pathname: `${AGARI_SCORE_PRACTICE_HREF}/play`,
-                  params: { lesson: slug },
-                })
-              }
-              size="lg"
-              fullWidth
-              testID="lesson-free-practice"
-            >
-              {tAll(freePractice.labelKey)}
-            </Button>
+          {lessonProblemCondition(slug) !== undefined ? (
+            <LessonPracticeEntry slug={slug} fallback={freePracticeButton} />
+          ) : (
+            freePracticeButton
           )}
         </View>
       )}

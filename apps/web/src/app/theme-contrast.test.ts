@@ -16,7 +16,8 @@ import { describe, expect, it } from "vitest";
  * （`surface-500` × `surface-100`、`destructive-foreground` × `destructive`）は
  * ダーク対応とは別の問題として残しており、ここで直さない。
  * `surface-900` × `table` はダークで卓の上に置く明るい文字の組で、ライトの卓の
- * 文字は白なのでライトには当てない。
+ * 文字は白なのでライトには当てない。`brand-subtle-foreground` × `table` も、LP の
+ * ヒーローの帯がダークでだけ使う組なので同じ。
  */
 const CSS = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "globals.css"),
@@ -89,6 +90,7 @@ const TEXT_PAIRS: readonly Pair[] = [
   ["warning-strong", "warning-subtle", "注意の淡い面の文字"],
   ["warning-foreground", "warning", "注意の塗りの文字"],
   ["surface-900", "table", "卓の上の文字"],
+  ["brand-subtle-foreground", "table", "LP のヒーローの帯の説明文"],
 ];
 
 /** 文字でない部品の組（3:1） */
@@ -102,6 +104,7 @@ const LIGHT_EXEMPT = new Set([
   "surface-500/surface-100",
   "destructive-foreground/destructive",
   "surface-900/table",
+  "brand-subtle-foreground/table",
 ]);
 
 function expectPairs(

@@ -1,8 +1,10 @@
 # 手牌パターンの解説（/lessons/patterns/<key>）。ゲストでレッスンの目次の末尾の一覧
-# （「形で覚える点数計算」）から「平和にならない順子手」を開き、本文（定義・牌姿の例・
-# 雀頭と待ちの組み合わせの表）と「あわせて読む」を撮って、レッスンへ進めることを見る。
+# （「形で覚える点数計算」）から「平和にならない順子手」を開き、本文の前半（定義・
+# 牌姿の例）の下で、後半の冒頭が薄れて終わり、残りの内容の一覧と登録の案内が続くことを見る。その場でログインすると
+# 同じ画面に戻り、後半（雀頭と待ちの組み合わせの表・使い方）が出る。「あわせて読む」から
+# レッスンへ進めることも見る。
 # 解説を持たないキーを直接開くと「ページが見つかりません」になることも見る。
-# 手元の web（:3200）が要る（目次の広告の読み込み）
+# 手元の web（:3200）が要る（目次の広告の読み込みとログイン）
 appId: help.mahjong.score
 ---
 - clearKeychain
@@ -38,11 +40,27 @@ appId: help.mahjong.score
     duration: 600
 - takeScreenshot: tehai-pattern-guide-examples
 - scrollUntilVisible:
+    element:
+      id: "tehai-pattern-guide-members-gate-sign-in"
+    direction: DOWN
+- assertVisible: "続きは無料ユーザー登録で読めます"
+- assertVisible: "すべての組み合わせの符の表（5通り）"
+- assertNotVisible: "※ 連風牌.*"
+- takeScreenshot: tehai-pattern-guide-gate
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: alice@example.local
+      PASSWORD: devpass1
+- assertNotVisible:
+    id: "tehai-pattern-guide-members-gate"
+- scrollUntilVisible:
     element: "すべての組み合わせで確かめる"
     direction: DOWN
-- swipe:
-    direction: UP
-    duration: 600
+# 表の下の注記まで送り、表の全部の行を写す
+- scrollUntilVisible:
+    element: "※ 連風牌.*"
+    direction: DOWN
 - takeScreenshot: tehai-pattern-guide-table
 - scrollUntilVisible:
     element:

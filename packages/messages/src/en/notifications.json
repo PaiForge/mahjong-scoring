@@ -2,6 +2,11 @@
   "pageTitle": "Notifications",
   "bell": "Notifications",
   "bellUnread": "Notifications ({count} unread)",
+  "tabs": {
+    "label": "Notification type",
+    "personal": "Personal",
+    "announcements": "Announcements"
+  },
   "unread": "Unread",
   "unreadCount": "{count} unread",
   "markAllRead": "Mark all as read",
@@ -26,7 +31,6 @@
   "detail": {
     "viewPlan": "View plan"
   },
-  "mypageEntryUnread": "My Page ({count} unread notifications)",
   "homeGrant": {
     "heading": "You've received Pro",
     "viewPlan": "View plan",

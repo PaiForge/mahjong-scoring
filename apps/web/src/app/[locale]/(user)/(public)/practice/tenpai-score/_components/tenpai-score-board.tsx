@@ -1,10 +1,7 @@
 "use client";
 
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import {
-  YakuPracticeSheet,
-  YakuPracticeHost,
-} from "../../agari-score/_components/yaku-practice-sheet";
+import { YakuPracticeHost } from "../../agari-score/_components/yaku-practice-sheet";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
@@ -250,9 +247,7 @@ function TenpaiScoreBoardInner() {
           )}
 
           {phase === "result" && (
-            <YakuPracticeContext.Provider
-              value={{ Sheet: YakuPracticeSheet, mode: modeFlags }}
-            >
+            <YakuPracticeContext.Provider value={{ mode: modeFlags }}>
               <TenpaiScoreResult
                 key={questionSeq}
                 question={currentQuestion}

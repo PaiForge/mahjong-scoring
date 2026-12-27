@@ -13,6 +13,7 @@ import {
   type TehaiPatternGuideKey,
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
+import { MembersOnlyGate } from "../../auth/members-only-gate";
 import { LinkRow, LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
 import { SectionTitle } from "../../components/section-title";
@@ -26,7 +27,7 @@ import { tehaiPatternGuideContent } from "./pattern-guide-registry";
  * 手牌パターンの解説の画面（web の `TehaiPatternGuideLayout`）
  * 手牌パターン解説画面
  *
- * 「見出し → 本文 → あわせて読む → 公開日」を 1 画面で通す。レッスンの画面
+ * 「見出し → 本文（前半 → 会員だけの後半）→ あわせて読む → 公開日」を 1 画面で通す。レッスンの画面
  * （`LessonScreen`）を使わないのは、解説が順路に属さず、確認問題・完了・
  * 前後のレッスンへのリンクを持たないため。広告も置かない（調べに来て読んで戻る
  * 短い画面で、web の同じページにも広告の置き場所が無い）。
@@ -38,6 +39,10 @@ import { tehaiPatternGuideContent } from "./pattern-guide-registry";
  *   この画面の上に積み、戻るで解説へ帰る
  * - 解説を持たないキー・辞書の無い言語（英語の端末）では、レッスンと同じ
  *   「見つかりません」を出す
+ *
+ * @design 後半の文言はアプリに同梱したまま、画面で出し分ける
+ * web はサーバーで会員を確かめてから後半を送るが、アプリの辞書は全文を同梱する。
+ * バンドルを解析すれば読めるのは承知のうえで、通信なしで読めることを取る。
  *
  * @param patternKey ルートの値（未検証）
  */
@@ -57,6 +62,9 @@ export function TehaiPatternGuideScreen({
         // アプリで開けないレッスンは並べない（押しても「見つかりません」になる）
         return chapter === undefined || !isLessonPorted(slug) ? [] : [chapter];
       })}
+      membersPart={guide.renderMembersPart()}
+      teaser={guide.renderTeaser()}
+      useMembersContents={guide.useMembersContents}
     >
       {guide.render()}
     </TehaiPatternGuideScreenContent>
@@ -66,10 +74,18 @@ export function TehaiPatternGuideScreen({
 function TehaiPatternGuideScreenContent({
   patternKey,
   lessons,
+  membersPart,
+  teaser,
+  useMembersContents,
   children,
 }: {
   readonly patternKey: TehaiPatternGuideKey;
   readonly lessons: readonly CurriculumChapter[];
+  /** 本文のうち会員だけが読める後半 */
+  readonly membersPart: ReactNode;
+  /** 後半の冒頭のうち、ゲストにも見せる部分 */
+  readonly teaser: ReactNode;
+  readonly useMembersContents: () => readonly string[];
   readonly children: ReactNode;
 }) {
   const styles = useStyles();
@@ -88,6 +104,19 @@ function TehaiPatternGuideScreenContent({
     >
       <View style={styles.body} testID="tehai-pattern-guide">
         {children}
+
+        <MembersOnlyGate
+          testID="tehai-pattern-guide-members-gate"
+          teaser={teaser}
+          contents={useMembersContents()}
+          labels={{
+            title: tGuides("common.membersOnly.title"),
+            cta: tGuides("common.membersOnly.cta"),
+            signIn: tGuides("common.membersOnly.signIn"),
+          }}
+        >
+          {membersPart}
+        </MembersOnlyGate>
 
         {lessons.length > 0 && (
           <View style={styles.related}>

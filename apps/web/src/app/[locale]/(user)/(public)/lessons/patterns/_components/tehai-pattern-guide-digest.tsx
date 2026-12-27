@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { stripTermMarkup } from "@mahjong-scoring/features/glossary/term-markup";
 import type { TehaiPatternGuideKey } from "@mahjong-scoring/features/tehai-patterns/guides";
 
-import { PinfuKuzureFuTable } from "../pinfu-kuzure/_components/pinfu-kuzure-fu-table";
+import { TehaiPatternGuideMembersDigest } from "./tehai-pattern-guide-members-part";
 
 /**
  * 手牌パターンの解説の要点（答え合わせから開くモーダルの中身）
@@ -20,7 +20,7 @@ import { PinfuKuzureFuTable } from "../pinfu-kuzure/_components/pinfu-kuzure-fu-
 const DIGESTS: Readonly<
   Record<TehaiPatternGuideKey, () => Promise<ReactNode>>
 > = {
-  // 定義と「ツモ 30 符・ロン 40 符」の結論、その根拠の表
+  // 定義と「ツモ 30 符・ロン 40 符」の結論。その根拠の表は会員にだけ、開いたときに取って添える
   "pinfu-kuzure": async () => {
     const t = await getTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
     return (
@@ -29,7 +29,7 @@ const DIGESTS: Readonly<
         <p className="whitespace-pre-line">
           {stripTermMarkup(t("definitionBody2"))}
         </p>
-        <PinfuKuzureFuTable />
+        <TehaiPatternGuideMembersDigest patternKey="pinfu-kuzure" />
       </>
     );
   },

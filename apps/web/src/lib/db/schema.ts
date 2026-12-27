@@ -2250,3 +2250,129 @@ export const termsAcceptances = pgTable(
 
 export type TermsAcceptance = typeof termsAcceptances.$inferSelect;
 export type NewTermsAcceptance = typeof termsAcceptances.$inferInsert;
+
+/**
+ * 役の解答の記録 — 役を選んで答えた 1 回の解答 × 利用者
+ * 役の解答記録
+ *
+ * @description
+ * ログイン済みの利用者が、役を選んで答える練習（和了形の点数計算の役を答える設定・
+ * 役別の練習・役の練習）で解答するたびに 1 行。持つのは役ごとの結果だけ:
+ * 選べた役（`correct`）・見落とした役（`missed`）・誤って選んだ役（`wrong`）。
+ * マイページの「苦手な役」の分析（features の `yaku-weakness/analysis.ts`）だけが読む。
+ * 記録は本人にしか見せない（管理画面にも出さない）。書くのも読むのもサーバー
+ * （直 DB 接続）だけで、クライアントからは読み書きさせない（RLS を有効にして
+ * ポリシーを置かない）。受付は `lib/yaku-answers/`。
+ *
+ * @design 盤面・点数の回答・正誤の総合を持たない
+ * 分析に要るのは役ごとの結果だけ。盤面を結び付けると、保存問題の掃除と退会の工程に
+ * 連動が増え、利用者に「何を保存しているか」を説明する範囲も広がる。判定は端末が
+ * 行ったものをそのまま受ける — 見るのは本人だけで、偽って得をする相手がいない
+ * （サーバーは役 ID の形だけを検証する）。
+ *
+ * @design 利用者ごとに新しい 200 件だけ残す（`YAKU_ANSWER_RECORD_LIMIT`）
+ * 保存のたびに、その利用者の古い行を消す。苦手の判定を最近の解答に限り、行数を
+ * 利用者数 × 200 で頭打ちにする。本人はマイページから全件を消せる。
+ *
+ * @design 役 ID は文字列の配列で、DB 側で enum 化しない
+ * 役の追加はコード側（core の `SCORE_YAKU_NAME_MAP`。キーは追加だけ）で完結させる。
+ * 形（英字で始まる英数字）と件数だけを CHECK で制約する。
+ *
+ * @design `user_id` → auth.users の FK は Supabase SQL で定義（CASCADE）
+ * 退会の工程（`lib/users/delete-account.ts`）は auth.users をソフトデリートするので
+ * CASCADE は発火しない。行は退会の工程が明示的に消す。
+ */
+export const yakuAnswerRecords = pgTable(
+  "yaku_answer_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** auth.users(id) への外部キー（Supabase SQL で定義） */
+    userId: uuid("user_id").notNull(),
+    /** 成立していて、選べた役の ID */
+    correct: text("correct").array().notNull(),
+    /** 成立していたが、選ばなかった役の ID（見落とし） */
+    missed: text("missed").array().notNull(),
+    /** 成立していないのに選んだ役の ID（誤選択） */
+    wrong: text("wrong").array().notNull(),
+    /** 届いた入口（`PRACTICE_PROBLEM_SOURCES`） */
+    source: text("source").notNull(),
+    /** 解答を受け付けた日時 */
+    answeredAt: timestamp("answered_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // 利用者ごとの新しい順の読み出しと、古い行の削除に使う
+    index("idx_yaku_answer_records_user_answered").on(
+      table.userId,
+      table.answeredAt,
+    ),
+    check(
+      "yaku_answer_records_chk_source",
+      sql`${table.source} IN (${sqlInList(PRACTICE_PROBLEM_SOURCES)})`,
+    ),
+    // 1 回の解答に並ぶ役は 3 つの列を合わせて 1 つ以上・各列 20 以下。
+    // 役 ID の形は英字で始まる英数字（中身の妥当性は受付の検証が見る）
+    check(
+      "yaku_answer_records_chk_yaku",
+      sql`cardinality(${table.correct}) <= 20
+        AND cardinality(${table.missed}) <= 20
+        AND cardinality(${table.wrong}) <= 20
+        AND cardinality(${table.correct}) + cardinality(${table.missed}) + cardinality(${table.wrong}) >= 1
+        AND array_to_string(${table.correct} || ${table.missed} || ${table.wrong}, ',') ~ '^[A-Za-z][A-Za-z0-9]*(,[A-Za-z][A-Za-z0-9]*)*$'`,
+    ),
+  ],
+).enableRLS();
+
+export type YakuAnswerRecordRow = typeof yakuAnswerRecords.$inferSelect;
+
+/**
+ * 利用した日の記録 — 1 行 = 1 人が何かの機能を使った 1 日（JST）
+ * 利用日記録
+ *
+ * @description
+ * ログイン済みの利用者が、練習・チャレンジ・レッスン・本日の問題のどれかを使った日を
+ * 1 人 1 日 1 行で持つ。管理画面のアクティブユーザー（日ごとの人数・期間内の人数）だけが
+ * 読む。書くのは `lib/activity-days/record.ts` だけで、どの操作を「使った」と数えるかの
+ * 一覧もそこにある。
+ *
+ * @design 既存の表から数えず、専用の表に書く
+ * 利用の大半を占める和了形・聴牌形の点数計算は、利用者ごとの行をどこにも残さない:
+ * 保存問題（`practice_problems`）は保存者の ID を持たず、回数の表
+ * （`practice_quota_usage`）は回数無制限の人では増えない。チャレンジの成績・レッスンの
+ * 完了・本日の問題の解答だけを数えると、練習だけを使う人が全員「使っていない」になる。
+ *
+ * @design 持つのは「誰が・どの日に」だけ。何を何回使ったかは持たない
+ * 人数を数えるのに要るのはこの 2 つだけ。機能ごとの内訳や回数を持つと、1 問ごとの
+ * 書き込みが要り（今は 1 人 1 日 1 回）、利用者に「何を保存しているか」を説明する
+ * 範囲も広がる。
+ *
+ * @design 記録を始める前の日は埋めない（行が無い = 未記録）
+ * チャレンジの成績などから過去の日を埋めると、練習だけの人を数えない日と数える日が
+ * 同じグラフに並び、記録の開始が利用の増加に見える。読む側は最初の行の日より前を
+ * 「0 人」ではなく「不明」として扱う。
+ *
+ * @design `day` は JST の日付
+ * 回数制限・本日の問題と同じ境界（`@mahjong-scoring/features/jst`）。
+ *
+ * @design `user_id` → auth.users の FK は Supabase SQL で定義（CASCADE）
+ * 退会の工程（`lib/users/delete-account.ts`）は auth.users をソフトデリートするので
+ * CASCADE は発火しない。行は退会の工程が明示的に消す — 退会した人は過去の日の人数からも
+ * 抜ける。
+ */
+export const userActivityDays = pgTable(
+  "user_activity_days",
+  {
+    /** auth.users(id) への外部キー（Supabase SQL で定義） */
+    userId: uuid("user_id").notNull(),
+    /** JST の日付 */
+    day: date("day").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day] }),
+    // 期間（日付の範囲）での読み出しに使う。主キーは user_id が先頭で効かない
+    index("idx_user_activity_days_day").on(table.day),
+  ],
+).enableRLS();
+
+export type UserActivityDay = typeof userActivityDays.$inferSelect;

@@ -1,4 +1,3 @@
-import { AdminPageTitlePlaceholder } from "@/app/admin/_components/admin-page-title";
 import { AD_SLOT_VALUES, platformForSlot } from "@/lib/ads/registry";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 
@@ -6,7 +5,7 @@ import { SkeletonBar } from "@/app/_components/skeleton-bar";
  * ネイティブ広告管理一覧のローディング状態
  * ローディング
  *
- * 一覧の構造（見出し + 説明 → タブ → トラッキング ID → スロット単位の
+ * 一覧の構造（説明 → タブ → トラッキング ID → スロット単位の
  * セクション）に合わせる。タブはクエリを読めないので、既定の web のタブの
  * スロット数で並べる。
  */
@@ -24,7 +23,6 @@ export default function AdsLoading() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <AdminPageTitlePlaceholder width="w-40" />
         <SkeletonBar className="h-5 w-96 max-w-full" tone={100} />
         <SkeletonBar className="h-5 w-44" tone={100} />
       </div>

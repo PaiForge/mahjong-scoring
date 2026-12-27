@@ -1,4 +1,4 @@
-/* eslint-disable turbo/no-undeclared-env-vars -- 開発専用デバッグ機能。turbo のキャッシュキーには入れない。 */
+/* oxlint-disable turbo/no-undeclared-env-vars -- 開発専用デバッグ機能。turbo のキャッシュキーには入れない。 */
 
 /**
  * デバッグ用の人工遅延

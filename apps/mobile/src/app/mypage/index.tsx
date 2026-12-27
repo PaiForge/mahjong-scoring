@@ -6,16 +6,16 @@ import type { MobileMypageResponse } from "@mahjong-scoring/features/mypage/mobi
 import {
   LEADERBOARD_PATH,
   MYPAGE_ACCOUNT_PATH,
-  MYPAGE_NOTIFICATIONS_PATH,
   MYPAGE_PLAN_PATH,
+  MYPAGE_WEAK_YAKU_PATH,
   MY_RECORD_PATH,
   PREFERENCES_PATH,
 } from "@mahjong-scoring/features/routes";
 
 import { IAP_AVAILABLE } from "../../billing/iap-availability";
 import {
-  BellIcon,
   ChartIcon,
+  LightbulbIcon,
   SettingsIcon,
   StarIcon,
   TrophyIcon,
@@ -38,8 +38,6 @@ import {
 } from "../../mypage/mypage-skeleton";
 import { useMypagePreviewSample } from "../../mypage/use-mypage-preview-sample";
 import { useMypageRead } from "../../mypage/use-mypage-read";
-import { UnreadCountBadge } from "../../notifications/unread-count-badge";
-import { publishUnreadNotificationCount } from "../../notifications/unread-notifications";
 import { SiteLinksSection } from "../../mypage/site-links-section";
 import { LanguageSettingsRow } from "../../mypage/language-settings-row";
 import { AppVersionFooter } from "../../mypage/app-version-footer";
@@ -59,12 +57,10 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  *   公開プロフィールに出る、他の利用者に見せる入力なので、アプリでは受け付けない
  *   （アプリで入力するのはユーザー名だけ）。web で設定したアバター・表示名は
  *   見出しに出す
- * - Pro プランと通知の行は iOS だけ — Android は Pro を扱わない（購入・表示・
- *   回数制限のどれも出さない。Play Billing の実装は別の仕事）。通知の種別は
- *   今はすべて Pro の出来事（購入・期限切れ・付与・取り消し。App Store での
- *   購入・取り消しも通知になる）なので、Pro を出さない Android には中身が無い
- * - web のヘッダーのベル（未読の件数）は持たない。アプリのヘッダーには置かず、
- *   未読の件数は「通知」の行の行末に出す（マイページを開くたびに読み直す）
+ * - Pro プランの行は iOS だけ — Android は Pro を扱わない（購入・表示・
+ *   回数制限のどれも出さない。Play Billing の実装は別の仕事）
+ * - 通知の行を持たない。入口はホームのヘッダーのベルで、マイページはその隣の
+ *   アバターからしか開かないので、二重に置かない
  * - ランキングでの自分の順位への行を置く。アプリはランキングの詳細を持たず
  *   （他の利用者の名前・アバターを見せない）、練習の画面からランキングへの
  *   導線も無いので、入口をここに置く
@@ -99,7 +95,7 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  * @flow
  * 1. ホームのヘッダー右の人型のアイコンから開く
  * 2. 段級位のピルで道場へ、アクティビティの棒でその日の内訳を見る
- * 3. 行からマイレコード・ランキングでの順位・Pro プラン（iOS）・通知（iOS）・
+ * 3. 行からマイレコード・ランキングでの順位・Pro プラン（iOS）・
  *    アカウント・設定・言語（iOS の設定アプリ）・web のページ（規約等）へ
  * 4. ゲスト・ユーザー名を決めていない人は記録の案内から登録・ログイン・
  *    ユーザー名の設定へ
@@ -140,13 +136,6 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
     useCallback(() => fetchMypage(userId), [userId]),
   );
   usePullToRefresh(reload);
-  // ホームのアバターのバッジも同じ件数にそろえる
-  const unreadCount =
-    state.kind === "loaded" ? state.value.unreadNotificationCount : undefined;
-  useEffect(() => {
-    if (IAP_AVAILABLE && unreadCount !== undefined)
-      publishUnreadNotificationCount(userId, unreadCount);
-  }, [userId, unreadCount]);
   // 読み終えるまで中身と同じ高さの形を出す（下のアカウントの行等を押し下げない）
   if (state.kind === "loading") return <MypageSkeleton />;
   if (state.kind === "failed")
@@ -157,26 +146,14 @@ function SignedInMypage({ userId }: { readonly userId: string }) {
 /**
  * マイページの中身（見出し・アクティビティ・各機能への行）
  *
- * 未読の通知があるときは、通知の行を各機能の行から外して見出しの直下に出す。
- * 各機能の行はアクティビティの下にあり、スクロールしないと未読に気づけない。
- *
- * 通知（`/mypage/notifications`）とプランの行は、ストアを使えるビルド（`IAP_AVAILABLE`）
- * だけに出す。通知の種別はすべて Pro の出来事で、Pro を扱わないビルド（ストアに出す
- * Android）では読む中身が無いため。
+ * プランの行は、ストアを使えるビルド（`IAP_AVAILABLE`）だけに出す。
  */
 function MypageBody({ mypage }: { readonly mypage: MobileMypageResponse }) {
-  const unreadCount = mypage.unreadNotificationCount ?? 0;
-  const notificationsFirst = IAP_AVAILABLE && unreadCount > 0;
   return (
     <>
       <ProfileHeading mypage={mypage} />
-      {notificationsFirst && (
-        <LinkRowList>
-          <NotificationsRow unreadCount={unreadCount} />
-        </LinkRowList>
-      )}
       <ActivitySection mypage={mypage} />
-      <MypageMenu showNotifications={!notificationsFirst} />
+      <MypageMenu />
     </>
   );
 }
@@ -218,15 +195,9 @@ function ActivitySection({
 
 /**
  * マイページの各機能への行（web の `MyPageMenu` からアカウントを除き、
- * ランキングでの順位を足したもの。Pro プランと通知は iOS だけ。理由は画面の TSDoc）
- *
- * @param showNotifications - 通知の行を出すか（未読があれば見出しの直下へ移すので出さない）
+ * ランキングでの順位を足したもの。Pro プランは iOS だけ。理由は画面の TSDoc）
  */
-function MypageMenu({
-  showNotifications,
-}: {
-  readonly showNotifications: boolean;
-}) {
+function MypageMenu() {
   const colors = useColors();
   const t = useTranslations("mypage");
   const router = useRouter();
@@ -245,6 +216,20 @@ function MypageMenu({
           </IconTile>
         }
         onPress={() => router.push(MY_RECORD_PATH)}
+      />
+      <LinkRow
+        testID="mypage-menu-weak-yaku"
+        title={t("cards.weakYaku.title")}
+        description={t("cards.weakYaku.summary")}
+        leading={
+          <IconTile tone="neutral">
+            <LightbulbIcon
+              size={20}
+              color={iconTileForegroundColor("neutral", colors)}
+            />
+          </IconTile>
+        }
+        onPress={() => router.push(MYPAGE_WEAK_YAKU_PATH)}
       />
       <LinkRow
         testID="mypage-menu-ranks"
@@ -276,48 +261,7 @@ function MypageMenu({
           onPress={() => router.push(MYPAGE_PLAN_PATH)}
         />
       )}
-      {IAP_AVAILABLE && showNotifications && <NotificationsRow />}
     </LinkRowList>
-  );
-}
-
-/**
- * 通知の行。未読があれば行末に件数を出す
- *
- * @param unreadCount - 未読の通知の件数
- */
-function NotificationsRow({
-  unreadCount = 0,
-}: {
-  readonly unreadCount?: number;
-}) {
-  const colors = useColors();
-  const t = useTranslations("mypage");
-  const tNotifications = useTranslations("notifications");
-  const router = useRouter();
-  return (
-    <LinkRow
-      testID="mypage-menu-notifications"
-      title={t("cards.notifications.title")}
-      description={t("cards.notifications.summary")}
-      leading={
-        <IconTile tone="neutral">
-          <BellIcon
-            size={20}
-            color={iconTileForegroundColor("neutral", colors)}
-          />
-        </IconTile>
-      }
-      trailing={
-        unreadCount > 0 ? <UnreadCountBadge count={unreadCount} /> : undefined
-      }
-      accessibilityLabel={
-        unreadCount > 0
-          ? tNotifications("bellUnread", { count: unreadCount })
-          : undefined
-      }
-      onPress={() => router.push(MYPAGE_NOTIFICATIONS_PATH)}
-    />
   );
 }
 

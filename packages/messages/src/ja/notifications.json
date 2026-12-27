@@ -2,6 +2,11 @@
   "pageTitle": "通知",
   "bell": "通知",
   "bellUnread": "通知（未読 {count} 件）",
+  "tabs": {
+    "label": "通知の種類",
+    "personal": "あなた宛て",
+    "announcements": "お知らせ"
+  },
   "unread": "未読",
   "unreadCount": "未読 {count} 件",
   "markAllRead": "すべて既読にする",
@@ -26,7 +31,6 @@
   "detail": {
     "viewPlan": "プランを見る"
   },
-  "mypageEntryUnread": "マイページ（未読の通知 {count} 件）",
   "homeGrant": {
     "heading": "Pro プランが届きました",
     "viewPlan": "プランを見る",

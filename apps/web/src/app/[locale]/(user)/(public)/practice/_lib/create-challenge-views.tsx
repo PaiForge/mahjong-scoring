@@ -61,7 +61,7 @@ import { BOARD_HEIGHT_BY_SLUG } from "./board-area-height";
  * ここで undefined を TState として返す。
  */
 function useNoBoardState<TState>(): TState {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- useBoardState 省略時の TState は既定の undefined（上の TSDoc 参照）
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- useBoardState 省略時の TState は既定の undefined（上の TSDoc 参照）
   return undefined as TState;
 }
 

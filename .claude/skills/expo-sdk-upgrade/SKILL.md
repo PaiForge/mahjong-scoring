@@ -60,5 +60,5 @@ expo-router は、ルーターの操作でタブを切り替えると移った�
 
 - トーストはタブの入口で浮いたタブバーの上に出す。タブバーの高さは JS から読めないので
   `src/components/toast.tsx` の定数で持っている。OS を上げてタブバーの形が変わったら測り直す
-- Static Hermes に無い組み込み（`toSorted`・`Object.groupBy` 等）はルートの `eslint.config.mjs` が弾く。
+- Static Hermes に無い組み込み（`toSorted`・`Object.groupBy` 等）は `packages/lint-config/index.js` が弾く。
   SDK を上げて使えるようになったかは、実機の Release ビルドで確かめてから規則を外す

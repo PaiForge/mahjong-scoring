@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import type { UserAnswer } from "@mahjong-scoring/core";
 import { generateValidScoreQuestion } from "@mahjong-scoring/core";

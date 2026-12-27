@@ -3,11 +3,45 @@ import { resolve } from "node:path";
 
 export default defineConfig({
   test: {
-    // scripts/ も含めるのは、コミット済みの生成物（Supabase の認証メール
-    // テンプレート）が定義とズレていないかを生成側の隣で検査するため。
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
-    environment: "jsdom",
-    setupFiles: ["src/test/setup.ts"],
+    // プロセスを使い回し、ファイルごとに vm のコンテキストを作り直す。`forks`（既定）は
+    // ファイルごとにプロセスを起動するため、起動と jsdom・依存の読み込みを毎回やり直す
+    // （10 コアの Mac で全体が 32 秒 → 9 秒台）。
+    //
+    // `process` はファイル間で共有されるので、環境変数は src/test/restore-env.ts で戻す。
+    // テストのグローバルは Node 本体と別の領域になるため、Node が作ったエラーなどの
+    // `instanceof` は偽になりうる。それで落ちるテストが出たら、そのファイルだけ
+    // `pool: "forks"` の project に分ける。
+    //
+    // DOM 環境は jsdom のまま。happy-dom は 1 秒ほどしか縮まず、`Storage.prototype` の
+    // 差し替えとアクセシブルネームの計算が jsdom と違ってテストが落ちる。
+    pool: "vmForks",
+    // 環境は拡張子で分ける。jsdom の環境は 1 ファイルごとに作り直す。`.test.ts` の
+    // ほとんどはサーバー側か純粋なロジックで、DOM を使わない。
+    //
+    // 描画しなくてもブラウザで動くコード（フック・設定ストア・Web Storage）を見る
+    // `.test.ts` は、先頭に `// @vitest-environment jsdom` を書く。node には localStorage が
+    // 無く、`safeLocalStorage` は失敗を黙って捨てるので、書き忘れてもテストが通ることがある。
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          // scripts/ も含めるのは、コミット済みの生成物（Supabase の認証メール
+          // テンプレート）が定義とズレていないかを生成側の隣で検査するため。
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["src/**/*.test.tsx"],
+        },
+      },
+    ],
+    setupFiles: ["src/test/restore-env.ts", "src/test/setup.ts"],
     globals: true,
     server: {
       deps: {

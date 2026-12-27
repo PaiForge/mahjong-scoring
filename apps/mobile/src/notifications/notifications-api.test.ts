@@ -8,7 +8,11 @@ vi.mock(
   async () => await import("../test/api-client-mock"),
 );
 
-import { fetchNotifications, markNotificationsRead } from "./notifications-api";
+import {
+  fetchNotifications,
+  fetchUnreadAnnouncements,
+  markNotificationsRead,
+} from "./notifications-api";
 
 const PAGE = {
   items: [
@@ -63,6 +67,30 @@ describe("fetchNotifications", () => {
     expect(await fetchNotifications("user-a", 1)).toEqual({
       error: "userChanged",
     });
+  });
+});
+
+describe("fetchUnreadAnnouncements", () => {
+  it("アプリの言語の未読を本人の名義で読む", async () => {
+    callMobileApi.mockResolvedValue(
+      jsonResponse(200, { unreadSlugs: ["maintenance"] }),
+    );
+
+    expect(await fetchUnreadAnnouncements("user-a", "en")).toEqual({
+      unreadSlugs: ["maintenance"],
+    });
+    expect(callMobileApi).toHaveBeenCalledWith(
+      "/api/mobile/v1/notifications/announcements?locale=en",
+      { asUser: "user-a" },
+    );
+  });
+
+  it("この API を持たない古いサーバーの 404 は失敗にする", async () => {
+    callMobileApi.mockResolvedValue(new Response("", { status: 404 }));
+
+    expect(await fetchUnreadAnnouncements("user-a", "ja")).toHaveProperty(
+      "error",
+    );
   });
 });
 

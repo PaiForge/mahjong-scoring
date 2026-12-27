@@ -29,6 +29,7 @@ function input(overrides: Partial<AnnouncementInput> = {}): AnnouncementInput {
     status: "published",
     publishedAt: "2026-08-01T09:00",
     pinned: false,
+    notifyMembers: false,
     ...overrides,
   };
 }

@@ -1,22 +1,11 @@
-import { useCallback } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslations } from "use-intl";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
 
 import { NativeAdRow } from "../../ads/native-ad-row";
 import { useNativeAds } from "../../ads/use-native-ads";
-import { AnnouncementRow } from "../../announcements/announcement-rows";
-import { fetchAnnouncements } from "../../announcements/announcements-api";
-import { LoadFailed, LoadingIndicator } from "../../components/load-state";
-import { LoadMoreButton } from "../../components/load-more-button";
-import { LinkRowList } from "../../components/link-row";
+import { AnnouncementList } from "../../announcements/announcement-list";
 import { Screen } from "../../components/screen";
-import { SectionTitle } from "../../components/section-title";
-import { themed } from "../../lib/use-theme";
-import { useAppLocale } from "../../lib/use-app-locale";
-import { useFocusRead } from "../../lib/use-focus-read";
-import { useLoadMore } from "../../lib/use-load-more";
-import { usePullToRefresh } from "../../components/screen-refresh";
 
 /**
  * お知らせ一覧
@@ -34,82 +23,20 @@ import { usePullToRefresh } from "../../components/screen-refresh";
  * @flow ホームの「お知らせ」の「すべて見る」 → 一覧 → 各お知らせ
  */
 export default function AnnouncementsScreen() {
-  const styles = useStyles();
   const t = useTranslations("announcements");
+  const [ad] = useNativeAds(MOBILE_AD_SLOTS.announcementsIndex);
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
-      <AnnouncementList />
+      <AnnouncementList
+        title={t("listTitle")}
+        trailingRow={ad !== undefined && <NativeAdRow creative={ad} />}
+      />
     </Screen>
   );
 }
 
-function AnnouncementList() {
-  const styles = useStyles();
-  const t = useTranslations("announcements");
-  const [ad] = useNativeAds(MOBILE_AD_SLOTS.announcementsIndex);
-  const locale = useAppLocale();
-  const { state, reload } = useFocusRead(
-    useCallback(() => fetchAnnouncements(1, locale), [locale]),
-  );
-  usePullToRefresh(reload);
-  const firstPage = state.kind === "loaded" ? state.value : undefined;
-  const fetchPage = useCallback(
-    (page: number) => fetchAnnouncements(page, locale),
-    [locale],
-  );
-  const { items, hasMore, loading, error, loadMore } = useLoadMore(
-    firstPage,
-    fetchPage,
-  );
-
-  if (state.kind === "loading") return <LoadingIndicator />;
-  if (state.kind === "failed")
-    return (
-      <LoadFailed
-        message={t("loadFailed")}
-        retry={{ label: t("retry"), onPress: reload }}
-      />
-    );
-
-  return (
-    <View style={styles.section}>
-      <SectionTitle>{t("listTitle")}</SectionTitle>
-      {items.length === 0 ? (
-        <Text style={styles.empty}>{t("empty")}</Text>
-      ) : (
-        <LinkRowList>
-          {items.map((announcement) => (
-            <AnnouncementRow
-              key={announcement.slug}
-              announcement={announcement}
-            />
-          ))}
-          {ad !== undefined && <NativeAdRow creative={ad} />}
-        </LinkRowList>
-      )}
-      {error !== undefined && <LoadFailed message={t("loadFailed")} />}
-      <LoadMoreButton
-        hasMore={hasMore}
-        loading={loading}
-        onPress={loadMore}
-        label={t("loadMore")}
-        testID="announcements-more"
-      />
-    </View>
-  );
-}
-
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    content: {
-      gap: 32,
-    },
-    section: {
-      gap: 16,
-    },
-    empty: {
-      fontSize: 15,
-      color: colors.mutedForeground,
-    },
-  }),
-);
+const styles = StyleSheet.create({
+  content: {
+    gap: 32,
+  },
+});

@@ -8,14 +8,23 @@ import {
   type UserActionGuardErrorCode,
 } from "@/lib/action-guard";
 import { logExternalError } from "@/lib/log-error";
+import { markAllAnnouncementsRead } from "@/lib/notifications/announcements";
 import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "@/lib/notifications/queries";
+import {
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from "@mahjong-scoring/features/i18n/locales";
+import {
+  NOTIFICATION_TABS,
+  type NotificationTab,
+} from "@mahjong-scoring/features/notifications/tabs";
 
 /** 既読化の失敗理由 */
 export type MarkReadError =
-  UserActionGuardErrorCode | "invalidId" | "markFailed";
+  UserActionGuardErrorCode | "invalidId" | "invalidTab" | "markFailed";
 
 /**
  * 通知 1 件を既読にする Server Action
@@ -49,17 +58,34 @@ export async function markNotificationReadAction(
 }
 
 /**
- * 未読をすべて既読にする Server Action
+ * 表示中のタブの未読をすべて既読にする Server Action
  * 全通知既読化
+ *
+ * @param tab - 表示中のタブ。もう一方のタブの未読には触らない
+ * @param locale - ページの言語。「お知らせ」はその言語の一覧に並ぶ分だけを消す
  */
-export async function markAllNotificationsReadAction(): Promise<
-  ActionResult<MarkReadError>
-> {
+export async function markAllNotificationsReadAction(
+  tab: NotificationTab,
+  locale: SupportedLocale,
+): Promise<ActionResult<MarkReadError>> {
+  // Server Action は外から任意の値で呼べるので、型を信じずに確かめる
+  const target = z
+    .object({
+      tab: z.enum(NOTIFICATION_TABS),
+      locale: z.enum(SUPPORTED_LOCALES),
+    })
+    .safeParse({ tab, locale });
+  if (!target.success) return { error: "invalidTab" };
+
   const guard = await guardUserAction("markNotificationsRead");
   if ("error" in guard) return guard;
 
   try {
-    await markAllNotificationsRead(guard.user.id);
+    if (target.data.tab === "announcements") {
+      await markAllAnnouncementsRead(guard.user.id, target.data.locale);
+    } else {
+      await markAllNotificationsRead(guard.user.id);
+    }
   } catch (error) {
     logExternalError(
       "markAllNotificationsRead",

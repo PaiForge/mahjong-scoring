@@ -6,7 +6,7 @@ import type {
 import { NotificationType } from "@mahjong-scoring/features/notifications/types";
 
 /**
- * 未読の通知の要約（ホームのアバターのバッジと付与の告知カードの材料）
+ * 未読の通知の要約（ホームのベルのバッジと付与の告知カードの材料）
  * 未読通知要約
  *
  * @property userId - この要約を読んだユーザー。別のユーザーの値を出さないために持つ
@@ -93,7 +93,7 @@ function readLocallyOf(userId: string): Set<string> {
  * 通知の 1 ページ目を読んだ結果を載せる
  * 未読通知の反映
  *
- * ホームとマイページの通知の画面が読むたびに呼ぶ。サーバーが既読と返した id は
+ * ホームと通知の画面が読むたびに呼ぶ。サーバーが既読と返した id は
  * 端末の「既読にした」から外す（もう追い越しは起きない）。
  */
 export function publishUnreadNotifications(
@@ -105,27 +105,6 @@ export function publishUnreadNotifications(
     if (item.readAt !== undefined) readLocally.delete(item.id);
   }
   publish(summarizeUnreadNotifications(userId, firstPage, readLocally));
-}
-
-/**
- * 未読の件数だけを載せる（マイページの応答は件数しか持たない）
- * 未読件数の反映
- *
- * 告知カードの材料は件数からは作れないので、同じユーザーの前の値を残す。
- * 件数が 0 なら未読の付与も無い。
- */
-export function publishUnreadNotificationCount(
-  userId: string,
-  unreadCount: number,
-): void {
-  const previous = current?.userId === userId ? current : undefined;
-  publish({
-    userId,
-    unreadCount,
-    ...(unreadCount === 0 || previous?.unreadGrant === undefined
-      ? {}
-      : { unreadGrant: previous.unreadGrant }),
-  });
 }
 
 /**
@@ -170,7 +149,7 @@ function subscribe(listener: () => void): () => void {
  * しか無いときは undefined
  * 未読通知要約の購読
  *
- * ホームのヘッダーのアバターはナビゲーターが画面の外で描き、画面の中の Context が
+ * ホームのヘッダーのベルはナビゲーターが画面の外で描き、画面の中の Context が
  * 届かないので、モジュールのストアから読む。
  */
 export function useUnreadNotifications(

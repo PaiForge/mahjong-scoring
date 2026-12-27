@@ -27,7 +27,12 @@ import {
 } from "./iap";
 import { IAP_STORE } from "./iap-availability";
 import { PlanBadge } from "./plan-badge";
-import { planLineupOf, planNoteKeysOf, type PlanLineup } from "./plan-lineup";
+import {
+  planLineupOf,
+  planNoteKeysOf,
+  planPurchaseSectionsOf,
+  type PlanLineup,
+} from "./plan-lineup";
 import { buyButtonStateOf } from "./purchase-sync";
 import { usePlan } from "./use-plan";
 import {
@@ -43,7 +48,8 @@ import { useAppLocale } from "../lib/use-app-locale";
  * プラン画面
  *
  * web の購入状況（`/mypage/plan`）と同じ構成に、購入と復元を足したもの:
- * 現在の状態 → プランを選ぶ → ご購入前に → 購入を復元 → 購入履歴。
+ * 現在の状態 → プランを選ぶ → ご購入前に → 購入を復元 → 購入履歴。Pro が有効な間は
+ * 現在の状態と購入履歴だけにする（`planPurchaseSectionsOf`）。
  *
  * web と違うもの:
  * - 購入は App Store のアプリ内課金で、この画面の中で行う。価格は StoreKit の
@@ -89,7 +95,7 @@ function PlanBody({
    * しまう
    */
   const [purchasing, setPurchasing] = useState<string | undefined>(undefined);
-  const onSale = plan.offers.length > 0;
+  const sections = planPurchaseSectionsOf(plan);
   const lineup = planLineupOf(plan.offers);
   return (
     <>
@@ -97,10 +103,10 @@ function PlanBody({
         <SectionTitle>{t("status.title")}</SectionTitle>
         <StatusCard status={plan.status} />
       </View>
-      {onSale && (
+      {sections.offers !== "hidden" && (
         <View style={styles.section}>
           <SectionTitle>{t("offers.title")}</SectionTitle>
-          {plan.canPurchase ? (
+          {sections.offers === "buy" ? (
             <Offers
               userId={userId}
               offers={plan.offers}
@@ -111,23 +117,22 @@ function PlanBody({
             />
           ) : (
             <Text style={styles.body}>
-              {/* 付与中は購入が無くても導線を隠す（サーバーの offersPurchase）。購入の文言を出さない */}
-              {plan.status.kind === "granted"
-                ? t("grantActive")
-                : lineup === "lifetimeOnly"
-                  ? t("alreadyActiveLifetimeOnly")
-                  : t("alreadyActive")}
+              {lineup === "lifetimeOnly"
+                ? t("alreadyActiveLifetimeOnly")
+                : t("alreadyActive")}
             </Text>
           )}
         </View>
       )}
       {recording && <RecordingNotice />}
-      {onSale && <Notes lineup={lineup} />}
-      <Restore
-        userId={userId}
-        lineup={lineup}
-        busy={recording || purchasing !== undefined}
-      />
+      {sections.notes && <Notes lineup={lineup} />}
+      {sections.restore && (
+        <Restore
+          userId={userId}
+          lineup={lineup}
+          busy={recording || purchasing !== undefined}
+        />
+      )}
       <History purchases={plan.purchases} />
     </>
   );

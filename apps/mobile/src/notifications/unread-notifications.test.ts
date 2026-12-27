@@ -5,7 +5,6 @@ import {
   getUnreadNotifications,
   noteAllNotificationsRead,
   noteNotificationRead,
-  publishUnreadNotificationCount,
   publishUnreadNotifications,
   summarizeUnreadNotifications,
 } from "./unread-notifications";
@@ -102,21 +101,10 @@ describe("未読の通知のストア", () => {
   });
 
   it("別のユーザーの要約は返さない", () => {
-    publishUnreadNotificationCount("store-b", 4);
+    publishUnreadNotifications("store-b", { items: [], unreadCount: 4 });
     expect(getUnreadNotifications("store-b")?.unreadCount).toBe(4);
     expect(getUnreadNotifications("store-c")).toBeUndefined();
     expect(getUnreadNotifications(undefined)).toBeUndefined();
-  });
-
-  it("件数だけを載せても同じユーザーの付与の告知は残り、0 件なら消える", () => {
-    publishUnreadNotifications("store-d", {
-      items: [notification("g1", "benefit_granted")],
-      unreadCount: 1,
-    });
-    publishUnreadNotificationCount("store-d", 2);
-    expect(getUnreadNotifications("store-d")?.unreadGrant?.id).toBe("g1");
-    publishUnreadNotificationCount("store-d", 0);
-    expect(getUnreadNotifications("store-d")?.unreadGrant).toBeUndefined();
   });
 
   it("すべて既読にすると件数も告知も無くなる", () => {

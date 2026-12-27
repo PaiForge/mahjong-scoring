@@ -9,6 +9,15 @@
  */
 export const PRACTICE_SCROLL_ANCHOR_ID = "practice-session";
 
+/**
+ * 解説から始める 3 問の練習（`YakuPracticeHost`）のスクロール先アンカー。
+ * 3 問練習アンカー
+ *
+ * 元の盤面は隠したままページに残り、{@link PRACTICE_SCROLL_ANCHOR_ID} を持ち続ける。
+ * 同じ id を使うと、隠れている元の盤面のほうが見つかってスクロールしない。
+ */
+export const TOPIC_PRACTICE_SCROLL_ANCHOR_ID = "topic-practice-session";
+
 /** ナビゲーション URL に付与するハッシュ（例: `/practice/jantou-fu/play#practice-session`） */
 export const PRACTICE_SCROLL_HASH = `#${PRACTICE_SCROLL_ANCHOR_ID}`;
 

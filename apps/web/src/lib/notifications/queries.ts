@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, ne, type SQL } from "drizzle-orm";
 import "server-only";
 
 import { db, notifications } from "@/lib/db";
@@ -9,10 +9,17 @@ import {
   parseNotificationMetadata,
   type NotificationMetadata,
 } from "./metadata";
+import { ANNOUNCEMENT_NOTIFICATION_TYPE } from "./types";
 
 /**
- * 通知の読み取りと既読化 — 本人の行だけ
+ * 「あなた宛て」の通知の読み取りと既読化 — 本人の行だけ
  * 通知クエリ
+ *
+ * 通知ページの「あなた宛て」タブ（購入・付与のような、その人に起きた出来事）を扱う。
+ * 運営からのお知らせの未読も同じ表に入るが、ここでは一覧にも件数にも既読化にも
+ * 含めない（`announcements.ts` が扱う）。アプリ向け API の一覧・未読数・全既読化も
+ * ここを読む。ストアに出ている版のアプリはお知らせのタブを持たないので、混ぜると
+ * 開けない行と消せない未読が出る。
  *
  * どの関数もユーザー ID を受け取り、その人の行だけを扱う。一覧・未読数・
  * 既読化のすべてが {@link visibleTo} の WHERE を共有するので、将来「この人には
@@ -40,13 +47,17 @@ export interface NotificationPage {
 /** 1 ページの件数 */
 const NOTIFICATIONS_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
-/** この人に見せる通知の条件。一覧・未読数・既読化が共有する */
+/** この人の「あなた宛て」に見せる通知の条件。一覧・未読数・既読化が共有する */
 function visibleTo(userId: string, ...conditions: SQL[]): SQL | undefined {
-  return and(eq(notifications.userId, userId), ...conditions);
+  return and(
+    eq(notifications.userId, userId),
+    ne(notifications.type, ANNOUNCEMENT_NOTIFICATION_TYPE),
+    ...conditions,
+  );
 }
 
 /**
- * 通知の一覧（新しい順・ページ送り）
+ * 「あなた宛て」の通知の一覧（新しい順・ページ送り）
  * 通知一覧取得
  *
  * 失敗したら空のページ（通知ページが落ちるより良い）。ログは残す。
@@ -105,9 +116,10 @@ export async function listNotifications(
 }
 
 /**
- * 未読の件数（ヘッダーのベル用）
+ * 「あなた宛て」の未読の件数
  * 未読数取得
  *
+ * ヘッダーのベルはこれにお知らせの未読を足した数を出す（`/api/profile/me`）。
  * 失敗したら 0（ベルが消えるだけ。通知ページを開けば一覧は改めて引く）。
  */
 export async function countUnreadNotifications(
@@ -151,7 +163,7 @@ export async function markNotificationRead(
 }
 
 /**
- * 未読をすべて既読にする
+ * 「あなた宛て」の未読をすべて既読にする（お知らせの未読には触らない）
  * 全既読化
  */
 export async function markAllNotificationsRead(

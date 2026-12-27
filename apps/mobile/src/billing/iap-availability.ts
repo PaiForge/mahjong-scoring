@@ -26,7 +26,7 @@ export const IAP_STORE: IapStoreKind = resolveIapStoreKind({
  * 回数制限のどれも出さない）。開発ビルドで偽ストアを選んだときだけ出す。
  * Play の決済ポリシーは外で買った権利を有効にすることを禁じていないが、
  * Play Billing の本物の実装はまだ無い。ストアの有無による分岐はこの定数に集め、
- * 画面側で `Platform.OS` を直接見ない。通知（マイページの「通知」）もこれで
- * 出し分ける — 種別がすべて Pro の出来事なので、Pro を出さないビルドには中身が無い。
+ * 画面側で `Platform.OS` を直接見ない。通知の「あなた宛て」もこれで出し分ける —
+ * 種別がすべて Pro の出来事なので、Pro を出さないビルドの通知はお知らせだけになる。
  */
 export const IAP_AVAILABLE = IAP_STORE !== "none";

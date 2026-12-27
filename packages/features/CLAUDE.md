@@ -8,7 +8,7 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 
 - **React・zustand・use-intl に触れてよいのは `use-*.ts` だけ。** それ以外の純粋なモジュールは
   サーバーコンポーネントからも Node のテストからも読める状態に保つ。純粋なモジュールから
-  `use-*.ts` を import することも禁止。どちらも ESLint（ルートの `eslint.config.mjs`）が弾く。
+  `use-*.ts` を import することも禁止。どちらも Oxlint（`packages/lint-config`）が弾く。
   このため `use-rule-settings-store.ts` のようにフックではなくファクトリ（`createRuleSettingsStore`）
   を export するファイルも `use-` で始まる
 - 辞書を引くフックは next-intl ではなく use-intl の `useTranslations` を使う。next-intl の
@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
 - web 固有のもの（DOM・Next・next-intl・Tailwind）は置かない。パスは両プラットフォームにある
   遷移先だけ `routes.ts` に置き、一覧の絞り込みやアンカーは web に残す
 - アプリ（Static Hermes）でも動くため、`toSorted` / `Object.groupBy` 等の Hermes に無い組み込みは
-  ESLint が弾く（理由と一覧は `eslint.config.mjs`）
+  Oxlint が弾く（理由と一覧は `packages/lint-config/index.js`）
 - アプリ向け API（`/api/mobile/v1/*`）の応答の形は `*/mobile-api.ts` の契約で決める。項目を足すときは
   省略可能にする — ストアに出ている版のアプリが古い形のまま読む
 - 練習の種類・バリアント・辞書キーの対応はレジストリ（`practice-menu-types.ts` の
@@ -30,6 +30,10 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
   落ちる場所）は同ファイルの TSDoc。和了形・聴牌形の点数計算（`agari-score` / `tenpai-score`）は
   終わりの無い訓練なのでレジストリに載らず、結果ページも持たない（web は練習一覧のバナー
   `practical-practice-banners.tsx` から参照する）
+- 解説から始める 3 問の練習（「◯◯の手を3問練習」。役・合計符・待ちなどの題材別）の決まりは
+  `practice/use-yaku-practice.ts` の TSDoc: 入口を出す場所・出さない場所（練習の中では出さない）は
+  `YakuPracticeContext`、無料枠の見せ方は `resolvePracticeEntryList`。題材の選び方は
+  `practice/yaku-practice.ts` の `PracticeTopic`
 - チャレンジの記録・自己ベスト・ランキングは `(menu_type, leaderboard_key)` の土俵ごとに引く。
   `leaderboard_key` はレジストリの `variants` に列挙したバリアント（設定の無い練習は
   `DEFAULT_VARIANT`）で、URL の `?variant=`・辞書キー（`<namespace>.variants.<key>`）と同じ文字列を

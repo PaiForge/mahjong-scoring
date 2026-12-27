@@ -11,14 +11,13 @@ import { GuideNote } from "../../../_components/guide-note";
 import { GuideParagraph } from "../../../_components/guide-paragraph";
 import { GuideSection } from "../../../_components/guide-section";
 import { GuideSubsectionTitle } from "../../../_components/guide-subsection-title";
-import { PinfuKuzureFuTable } from "./pinfu-kuzure-fu-table";
 
 /**
- * 「平和にならない順子手」の解説の本文
+ * 「平和にならない順子手」の解説の本文のうち、誰でも読める前半
  *
- * 定義 → 平和にならない 2 つの場合（牌姿の例）→ 雀頭と待ちの全組み合わせの表 →
- * 点数計算での使い方、の順。表で「どの組み合わせでもツモ 30 符・ロン 40 符」を
- * 読者が自分で確かめられるようにしてから、覚え方に畳む。
+ * 定義（結論の「ツモ 30 符・ロン 40 符」を含む）→ 平和にならない 2 つの場合
+ * （牌姿の例）。検索や答え合わせから来た人の疑問にはここまでで答える。続きの
+ * 表と使い方は会員だけが読める `PinfuKuzureGuideMembersPart`。
  */
 export async function PinfuKuzureGuide() {
   const [t, tCommon] = await Promise.all([
@@ -59,18 +58,6 @@ export async function PinfuKuzureGuide() {
           />
           <GuideNote>{t("machiExample")}</GuideNote>
         </ExampleCard>
-      </GuideSection>
-
-      <GuideSection title={t("tableTitle")}>
-        <GuideParagraph preLine>{t("tableBody1")}</GuideParagraph>
-        <PinfuKuzureFuTable />
-        <GuideNote>{t("tableNote")}</GuideNote>
-        <GuideParagraph preLine>{t("tableBody2")}</GuideParagraph>
-      </GuideSection>
-
-      <GuideSection title={t("useTitle")}>
-        <GuideParagraph preLine>{t("useBody1")}</GuideParagraph>
-        <GuideParagraph preLine>{t("useBody2")}</GuideParagraph>
       </GuideSection>
     </div>
   );

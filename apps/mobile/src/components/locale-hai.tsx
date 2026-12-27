@@ -1,4 +1,4 @@
-// このファイルだけが `Hai` を直接 import してよい（ルートの eslint.config.mjs が
+// このファイルだけが `Hai` を直接 import してよい（packages/lint-config/index.js が
 // apps/mobile/src 配下の他のファイルからの直接 import を弾き、このファイルを `ignores` で除く）
 import { Hai, type HaiProps } from "@pai-forge/mahjong-react-ui";
 import { useTranslations } from "use-intl";
@@ -29,7 +29,7 @@ import { useAppLocale } from "../lib/use-app-locale";
  * - 言語は `useAppLocale()`（辞書の Provider の `locale`）で取る。Provider の外では
  *   使えないが、牌を描く画面はすべて Provider の内側にある
  *
- * `apps/mobile/src` の画面は `Hai` ではなくこれを使う（ESLint が強制する）。
+ * `apps/mobile/src` の画面は `Hai` ではなくこれを使う（Oxlint が強制する）。
  * アプリの鳴き牌（`board/furo-tiles.tsx`）は表の牌をこれで描くので英語で読まれる。
  * 暗槓の裏の牌は `Image` で描き、牌の名前を持たない（web はライブラリの `Furo` が
  * 内部で描く牌の `alt` が日本語のまま残る — ライブラリの実装で、この部品の範囲外）。

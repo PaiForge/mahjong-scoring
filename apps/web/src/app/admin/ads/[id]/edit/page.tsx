@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 
-import { AdminPageTitle } from "@/app/admin/_components/admin-page-title";
 import { requireAdminPage } from "@/app/admin/_lib/auth";
 import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { SUPPORTED_LOCALES } from "@mahjong-scoring/features/i18n/locales";
@@ -28,16 +26,12 @@ export default async function EditAdCreativePage({ params }: Props) {
   // uuid 以外を DB に渡すと型エラーで 500 になるため、手前で弾く
   if (!isUuidShape(id)) notFound();
 
-  const [t, creative] = await Promise.all([
-    getTranslations("admin.ads"),
-    getAdCreativeById(id),
-  ]);
+  const creative = await getAdCreativeById(id);
   if (!creative) notFound();
   const { row, copy } = creative;
 
   return (
     <div className="space-y-6">
-      <AdminPageTitle>{t("editTitle")}</AdminPageTitle>
       <AdCreativeForm
         mode="edit"
         slot={row.slot}

@@ -93,6 +93,7 @@ const MEMBER_ROUTES = [
   "/mypage/plan",
   "/mypage/profile/edit",
   "/mypage/setup-username",
+  "/mypage/weak-yaku",
   "/preferences",
   "/preferences/yaku-order",
 ] as const;
@@ -202,8 +203,8 @@ describe("英語で公開するルートの依存", () => {
     expect(routeNamespaces("/announcements/[slug]")).toContain("announcements");
   });
 
-  it("会員の画面は 18 ルートで、それぞれ自分の画面の名前空間を読む", () => {
-    expect(MEMBER_ROUTES).toHaveLength(18);
+  it("会員の画面は 19 ルートで、それぞれ自分の画面の名前空間を読む", () => {
+    expect(MEMBER_ROUTES).toHaveLength(19);
     expect(routeNamespaces("/sign-in")).toContain("auth");
     expect(routeNamespaces("/sign-up")).toEqual(
       expect.arrayContaining(["signUp", "auth", "validation"]),

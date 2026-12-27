@@ -1,15 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockGuard, mockMarkOne, mockMarkAll } = vi.hoisted(() => ({
-  mockGuard: vi.fn(),
-  mockMarkOne: vi.fn(),
-  mockMarkAll: vi.fn(),
-}));
+const { mockGuard, mockMarkOne, mockMarkAll, mockMarkAllAnnouncements } =
+  vi.hoisted(() => ({
+    mockGuard: vi.fn(),
+    mockMarkOne: vi.fn(),
+    mockMarkAll: vi.fn(),
+    mockMarkAllAnnouncements: vi.fn(),
+  }));
 
 vi.mock("@/lib/action-guard", () => ({ guardUserAction: mockGuard }));
 vi.mock("@/lib/notifications/queries", () => ({
   markNotificationRead: mockMarkOne,
   markAllNotificationsRead: mockMarkAll,
+}));
+vi.mock("@/lib/notifications/announcements", () => ({
+  markAllAnnouncementsRead: mockMarkAllAnnouncements,
 }));
 
 import {
@@ -59,14 +64,49 @@ describe("markNotificationReadAction", () => {
 });
 
 describe("markAllNotificationsReadAction", () => {
-  it("本人の未読をすべて既読にする", async () => {
-    expect(await markAllNotificationsReadAction()).toEqual({ success: true });
+  it("「あなた宛て」では、お知らせの未読に触らない", async () => {
+    expect(await markAllNotificationsReadAction("personal", "ja")).toEqual({
+      success: true,
+    });
     expect(mockMarkAll).toHaveBeenCalledWith("u1");
+    expect(mockMarkAllAnnouncements).not.toHaveBeenCalled();
+  });
+
+  it("「お知らせ」では、ページの言語のお知らせだけを既読にする", async () => {
+    expect(await markAllNotificationsReadAction("announcements", "en")).toEqual(
+      { success: true },
+    );
+    expect(mockMarkAllAnnouncements).toHaveBeenCalledWith("u1", "en");
+    expect(mockMarkAll).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["all", "ja"],
+    ["announcements", "fr"],
+    [undefined, undefined],
+  ])(
+    "知らないタブ・言語（%s, %s）はガードより前に弾く",
+    async (tab, locale) => {
+      const action = markAllNotificationsReadAction as (
+        tab: unknown,
+        locale: unknown,
+      ) => Promise<unknown>;
+      expect(await action(tab, locale)).toEqual({ error: "invalidTab" });
+      expect(mockGuard).not.toHaveBeenCalled();
+    },
+  );
+
+  it("DB が失敗したら markFailed でログを残す", async () => {
+    mockMarkAllAnnouncements.mockRejectedValueOnce(new Error("down"));
+    expect(await markAllNotificationsReadAction("announcements", "ja")).toEqual(
+      { error: "markFailed" },
+    );
+    expect(console.error).toHaveBeenCalled();
   });
 
   it("ガードのエラーをそのまま返す", async () => {
     mockGuard.mockResolvedValue({ error: "banned" });
-    expect(await markAllNotificationsReadAction()).toEqual({
+    expect(await markAllNotificationsReadAction("personal", "ja")).toEqual({
       error: "banned",
     });
     expect(mockMarkAll).not.toHaveBeenCalled();

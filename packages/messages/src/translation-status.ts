@@ -645,6 +645,8 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
  * - `/mypage/challenges`・`/mypage/challenges/results` — 成績（`mypage`・`common`・
  *   `practice`）、ページ送り（`pagination`）、土俵のラベル（`boardLabel`。全練習の名前空間）
  * - `/mypage/notifications` — 通知の一覧（`notifications`）とページ送り（`pagination`）
+ * - `/mypage/weak-yaku` — 苦手な役の分析（`mypage`・`yakuNames`）と、その場で解く役別の練習
+ *   （和了形の点数計算の盤面と同じ名前空間）
  * - `/mypage/account`・`/mypage/account/delete` — `mypageAccount`・`deleteAccount`
  * - `/mypage/plan` — 購入状況と履歴（`mypagePlan`）
  * - `/mypage/profile/edit` — `profileEdit`・`mypage`
@@ -881,6 +883,11 @@ export const EN_ROUTE_NAMESPACES = {
   "/mypage/plan": [...EN_SHELL_NAMESPACES, "mypagePlan"],
   "/mypage/profile/edit": [...EN_SHELL_NAMESPACES, "profileEdit", "mypage"],
   "/mypage/setup-username": [...EN_SHELL_NAMESPACES, "setupUsername"],
+  "/mypage/weak-yaku": [
+    ...EN_ENDLESS_PRACTICE_NAMESPACES,
+    "mypage",
+    "problemReport",
+  ],
   "/preferences": [...EN_SHELL_NAMESPACES, "settings", "agariScore"],
   "/preferences/yaku-order": [...EN_SHELL_NAMESPACES, "settings", "agariScore"],
   "/terms": [...EN_SHELL_NAMESPACES, "terms", "legal"],

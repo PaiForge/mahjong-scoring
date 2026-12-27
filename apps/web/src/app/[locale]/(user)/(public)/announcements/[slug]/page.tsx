@@ -20,7 +20,8 @@
  * 祖先に loading.tsx があるので `notFound()` は 200 のソフト 404 になるが、
  * Next が not-found の描画に noindex を入れるため索引はされない。
  *
- * @flow 一覧（/announcements）→ 詳細
+ * @flow 一覧（/announcements）・ホーム・通知ページの「お知らせ」タブ → 詳細
+ *   （会員が開くと未読が消える。`MarkAnnouncementRead`）
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -41,6 +42,7 @@ import { prepareRouteLocale } from "@/i18n/route-locale";
 import { findAnnouncementFor } from "@/lib/announcements/locale-queries";
 
 import { withAnnouncementRobots } from "../_lib/announcement-locale";
+import { MarkAnnouncementRead } from "./_components/mark-announcement-read";
 
 export const revalidate = 86400;
 
@@ -100,6 +102,7 @@ export default async function AnnouncementDetailPage({ params }: Props) {
       ]}
     >
       <PageTitle>{announcement.title}</PageTitle>
+      <MarkAnnouncementRead slug={slug} />
 
       <div className="space-y-8">
         <article>

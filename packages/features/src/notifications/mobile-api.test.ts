@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   MOBILE_NOTIFICATIONS_READ_API_PATH,
   mobileNotificationsApiUrl,
+  mobileUnreadAnnouncementsApiUrl,
   parseMobileNotificationsResponse,
+  parseMobileUnreadAnnouncementsResponse,
 } from "./mobile-api";
 
 const ITEM = {
@@ -34,6 +36,34 @@ describe("MOBILE_NOTIFICATIONS_READ_API_PATH", () => {
     expect(MOBILE_NOTIFICATIONS_READ_API_PATH).toBe(
       "/api/mobile/v1/notifications/read",
     );
+  });
+});
+
+describe("mobileUnreadAnnouncementsApiUrl", () => {
+  it.each([undefined, "ja"] as const)(
+    "既定の言語（%s）はクエリを付けない",
+    (locale) => {
+      expect(mobileUnreadAnnouncementsApiUrl(locale)).toBe(
+        "/api/mobile/v1/notifications/announcements",
+      );
+    },
+  );
+
+  it("既定以外の言語はクエリに載せる", () => {
+    expect(mobileUnreadAnnouncementsApiUrl("en")).toBe(
+      "/api/mobile/v1/notifications/announcements?locale=en",
+    );
+  });
+});
+
+describe("parseMobileUnreadAnnouncementsResponse", () => {
+  it("未読のお知らせの slug を読む", () => {
+    const body = { unreadSlugs: ["maintenance", "new-lesson"] };
+    expect(parseMobileUnreadAnnouncementsResponse(body)).toEqual(body);
+  });
+
+  it("slug の並びが無ければ undefined", () => {
+    expect(parseMobileUnreadAnnouncementsResponse({})).toBeUndefined();
   });
 });
 

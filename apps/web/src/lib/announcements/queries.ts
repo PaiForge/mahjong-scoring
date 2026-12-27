@@ -176,6 +176,42 @@ export async function getPublishedAnnouncementCountExact(
   return Number(result.count);
 }
 
+/**
+ * 一覧に並ぶお知らせの slug を引く副問い合わせ（日本語の画面用）
+ * 公開お知らせslugの副問い合わせ
+ *
+ * {@link getPublishedAnnouncementsPaginated} が並べるのと同じ母集団（どの言語の
+ * 行でも公開されていれば 1 件）。お知らせの未読を「いま一覧に並ぶもの」だけに
+ * 絞るときの `slug IN (...)` に使う。実行せずに組み立てだけを返す。
+ */
+export function publishedAnnouncementSlugs() {
+  return db
+    .selectDistinct({ slug: announcements.slug })
+    .from(announcements)
+    .where(eq(announcements.status, AnnouncementStatus.Published));
+}
+
+/**
+ * その言語の一覧に並ぶお知らせの slug を引く副問い合わせ（fallback 無し）
+ * 言語一致の公開お知らせslugの副問い合わせ
+ *
+ * {@link getPublishedAnnouncementsExact} が並べるのと同じ母集団。使い方は
+ * {@link publishedAnnouncementSlugs} と同じ。
+ *
+ * @param locale - 絞る言語（この言語で公開した行がある slug だけ）
+ */
+export function publishedAnnouncementSlugsExact(locale: SupportedLocale) {
+  return db
+    .selectDistinct({ slug: announcements.slug })
+    .from(announcements)
+    .where(
+      and(
+        eq(announcements.status, AnnouncementStatus.Published),
+        eq(announcements.locale, locale),
+      ),
+    );
+}
+
 /** sitemap 生成用の公開お知らせ slug 一覧（ロケール variant は最新の published_at に集約） */
 export interface PublishedAnnouncementSlug {
   readonly slug: string;

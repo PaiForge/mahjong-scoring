@@ -27,28 +27,48 @@ import {
 const BULLET_SIZE = 12;
 
 /**
- * 目次のセクションの見出し（色の丸 + セクション名）
+ * 目次の見出し（色の丸 + 名前）
+ * 目次見出し
+ *
+ * 直下の行の枠（`LinkRowList`）と左端をそろえて置く。章のセクションは
+ * {@link TocSectionHeading} を使い、章を持たない一覧（手牌パターンの解説）は
+ * 色と名前を渡してこれを直接使う。
+ */
+export function TocHeading({
+  color,
+  label,
+}: {
+  readonly color: string;
+  readonly label: string;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.sectionHeader}>
+      <View style={[styles.bullet, { backgroundColor: color }]} />
+      <Text accessibilityRole="header" style={styles.sectionLabel}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * 章のセクションの見出し
  * 目次セクション見出し
  *
- * 直下の行の枠（`LinkRowList`）と左端をそろえて置く。丸の色はセクションの色
- * （web の目次と同じ）で、どのセクションかを枠の外で示す。
+ * 丸の色はセクションの色（web の目次と同じ）で、どのセクションかを枠の外で示す。
  */
 export function TocSectionHeading({
   section,
 }: {
   readonly section: CurriculumSection;
 }) {
-  const styles = useStyles();
   const t = useTranslations("learnCurriculum");
   return (
-    <View style={styles.sectionHeader}>
-      <View
-        style={[styles.bullet, { backgroundColor: SECTION_COLORS[section] }]}
-      />
-      <Text accessibilityRole="header" style={styles.sectionLabel}>
-        {t(`sections.${section}`)}
-      </Text>
-    </View>
+    <TocHeading
+      color={SECTION_COLORS[section]}
+      label={t(`sections.${section}`)}
+    />
   );
 }
 
