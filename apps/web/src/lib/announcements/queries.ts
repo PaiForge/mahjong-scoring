@@ -30,7 +30,7 @@
 
 import { cache } from "react";
 
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 
 import { type Announcement, announcements, db } from "@/lib/db";
 import { AnnouncementStatus } from "@/lib/announcement-status";
@@ -39,6 +39,24 @@ import {
   pickByLocale,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
+
+/**
+ * その言語で書いて公開した行の条件（fallback 無し）
+ * 言語一致の公開条件
+ *
+ * `*Exact` の一覧・件数・副問い合わせ・詳細が共有する。一覧に並ぶ行と件数・未読が
+ * 別の条件を見ると、空のページや消せない未読が生まれる。
+ */
+function publishedIn(
+  locale: SupportedLocale,
+  ...conditions: SQL[]
+): SQL | undefined {
+  return and(
+    eq(announcements.status, AnnouncementStatus.Published),
+    ...conditions,
+    eq(announcements.locale, locale),
+  );
+}
 
 /**
  * 公開お知らせのページネーション取得（slug 重複排除）
@@ -117,12 +135,7 @@ export async function getPublishedAnnouncementsExact(
   return db
     .select()
     .from(announcements)
-    .where(
-      and(
-        eq(announcements.status, AnnouncementStatus.Published),
-        eq(announcements.locale, locale),
-      ),
-    )
+    .where(publishedIn(locale))
     .orderBy(
       sql`${announcements.pinnedAt} DESC NULLS LAST`,
       desc(announcements.publishedAt),
@@ -166,12 +179,7 @@ export async function getPublishedAnnouncementCountExact(
   const [result] = await db
     .select({ count: sql<number>`COUNT(*)` })
     .from(announcements)
-    .where(
-      and(
-        eq(announcements.status, AnnouncementStatus.Published),
-        eq(announcements.locale, locale),
-      ),
-    );
+    .where(publishedIn(locale));
 
   return Number(result.count);
 }
@@ -204,12 +212,7 @@ export function publishedAnnouncementSlugsExact(locale: SupportedLocale) {
   return db
     .selectDistinct({ slug: announcements.slug })
     .from(announcements)
-    .where(
-      and(
-        eq(announcements.status, AnnouncementStatus.Published),
-        eq(announcements.locale, locale),
-      ),
-    );
+    .where(publishedIn(locale));
 }
 
 /** sitemap 生成用の公開お知らせ slug 一覧（ロケール variant は最新の published_at に集約） */
@@ -293,13 +296,7 @@ export const getPublishedAnnouncementExact = cache(
     const [result] = await db
       .select()
       .from(announcements)
-      .where(
-        and(
-          eq(announcements.status, AnnouncementStatus.Published),
-          eq(announcements.slug, slug),
-          eq(announcements.locale, locale),
-        ),
-      )
+      .where(publishedIn(locale, eq(announcements.slug, slug)))
       .limit(1);
 
     return result ?? null;
