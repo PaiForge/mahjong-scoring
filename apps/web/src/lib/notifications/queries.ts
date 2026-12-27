@@ -3,7 +3,11 @@ import "server-only";
 
 import { db, notifications } from "@/lib/db";
 import { logExternalError } from "@/lib/log-error";
-import { DEFAULT_PAGE_SIZE, resolvePagination } from "@/lib/pagination";
+import {
+  DEFAULT_PAGE_SIZE,
+  resolvePagination,
+  type Page,
+} from "@/lib/pagination";
 
 import {
   parseNotificationMetadata,
@@ -38,11 +42,7 @@ export interface NotificationListItem {
 }
 
 /** 一覧の 1 ページ */
-export interface NotificationPage {
-  readonly items: readonly NotificationListItem[];
-  readonly totalPages: number;
-  readonly currentPage: number;
-}
+export type NotificationPage = Page<NotificationListItem>;
 
 /** 1 ページの件数 */
 const NOTIFICATIONS_PAGE_SIZE = DEFAULT_PAGE_SIZE;

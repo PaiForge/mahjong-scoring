@@ -13,6 +13,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getPaginationData,
   resolvePagination,
+  type Page,
 } from "@/lib/pagination";
 
 import {
@@ -54,11 +55,7 @@ export async function getChallengeResultsPaginated(
   userId: string,
   page: number = 1,
   board?: PracticeBoard,
-): Promise<{
-  items: ChallengeAttempt[];
-  totalPages: number;
-  currentPage: number;
-}> {
+): Promise<Page<ChallengeAttempt>> {
   const conditions = [
     eq(challengeResults.userId, userId),
     notInArray(challengeResults.menuType, EXCLUDED_MENU_TYPES),

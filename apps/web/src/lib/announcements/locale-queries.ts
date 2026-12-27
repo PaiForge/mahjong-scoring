@@ -16,7 +16,7 @@
  * 日本語の本文を混ぜないため。
  */
 import type { Announcement } from "@/lib/db";
-import { resolvePagination } from "@/lib/pagination";
+import { resolvePagination, type Page } from "@/lib/pagination";
 import { ANNOUNCEMENTS_PER_PAGE } from "@mahjong-scoring/features/announcements/listing";
 import {
   DEFAULT_LOCALE,
@@ -70,11 +70,7 @@ export function listAnnouncementsFor(
 }
 
 /** お知らせの一覧の 1 ページ */
-export interface AnnouncementPage {
-  readonly items: readonly Announcement[];
-  readonly totalPages: number;
-  readonly currentPage: number;
-}
+export type AnnouncementPage = Page<Announcement>;
 
 /**
  * お知らせの一覧の n ページ目。範囲外は最後のページに丸める
