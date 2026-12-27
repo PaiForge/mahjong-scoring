@@ -1,9 +1,11 @@
-import {
-  OFFER_KEYS,
-  type OfferKey,
-  type PlanKey,
-} from "@mahjong-scoring/features/billing/plans";
+import type { OfferKey } from "@mahjong-scoring/features/billing/plans";
 
+import {
+  offerKeyOfIapProductId,
+  readIapProductIds,
+  type IapProductIdEnvNames,
+  type IapProductIds,
+} from "../iap-product-ids";
 import { parseUserIdAllowlist } from "../user-id-allowlist";
 
 /**
@@ -28,9 +30,7 @@ import { parseUserIdAllowlist } from "../user-id-allowlist";
  * `OFFER_PRICE_ENV_NAMES`（Stripe）と同じく表にして、プランや売り方を
  * 足したときにここへの追記をコンパイラに要求させる。
  */
-const APPLE_PRODUCT_ID_ENV_NAMES: Readonly<
-  Record<PlanKey, Readonly<Record<OfferKey, string>>>
-> = {
+const APPLE_PRODUCT_ID_ENV_NAMES: IapProductIdEnvNames = {
   pro: {
     pass: "APPLE_IAP_PRODUCT_ID_PRO_PASS",
     lifetime: "APPLE_IAP_PRODUCT_ID_PRO_LIFETIME",
@@ -41,16 +41,11 @@ const APPLE_PRODUCT_ID_ENV_NAMES: Readonly<
  * アプリで売る売り方とその Product ID を読む。買い切りが無ければ undefined
  * Product ID取得
  *
- * 買い切りは必須、30 日パスは任意。パスの Product ID を外すと、アプリには
- * 買い切りだけが並ぶ（web の Stripe のパスはそのまま売る）。パスの商品の
- * 種類（消耗型）とその理由は `rejection.ts` の `APPLE_PRODUCT_TYPES`。
+ * 必須・任意の規則は {@link readIapProductIds}。パスの商品の種類（消耗型）と
+ * その理由は `rejection.ts` の `APPLE_PRODUCT_TYPES`。
  */
-export function readAppleProductIds():
-  Readonly<Partial<Record<OfferKey, string>>> | undefined {
-  const pass = process.env[APPLE_PRODUCT_ID_ENV_NAMES.pro.pass];
-  const lifetime = process.env[APPLE_PRODUCT_ID_ENV_NAMES.pro.lifetime];
-  if (!lifetime) return undefined;
-  return pass ? { pass, lifetime } : { lifetime };
+export function readAppleProductIds(): IapProductIds | undefined {
+  return readIapProductIds(APPLE_PRODUCT_ID_ENV_NAMES);
 }
 
 /**
@@ -74,9 +69,7 @@ export function isAppleIapOnSale(): boolean {
 export function offerKeyOfAppleProductId(
   productId: string,
 ): OfferKey | undefined {
-  const ids = readAppleProductIds();
-  if (!ids) return undefined;
-  return OFFER_KEYS.find((offer) => ids[offer] === productId);
+  return offerKeyOfIapProductId(readAppleProductIds(), productId);
 }
 
 /**
