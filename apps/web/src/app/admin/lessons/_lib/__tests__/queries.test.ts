@@ -1,17 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSelectSequenceMock } from "@/test/drizzle-mock";
+import { select, sequence } from "@/test/select-db-mock";
 
 import { fetchLessonCompletionCounts } from "../queries";
 
-const selectMock = vi.hoisted(() => ({
-  select: vi.fn(),
-}));
-
-vi.mock("@/lib/db", async () => ({
-  db: { select: selectMock.select },
-  ...(await import("@/test/schema-mock")),
-}));
+vi.mock("@/lib/db", async () => await import("@/test/select-db-mock"));
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
 const RANGE = {
@@ -20,11 +13,8 @@ const RANGE = {
 } as const;
 
 describe("fetchLessonCompletionCounts", () => {
-  const sequence = createSelectSequenceMock();
-
   beforeEach(() => {
-    selectMock.select.mockReset();
-    selectMock.select.mockImplementation(sequence.select);
+    select.mockClear();
   });
 
   it("レッスンごとの完了数と完了したユーザー数を、2 つのクエリの結果から組み立てる", async () => {
@@ -38,7 +28,7 @@ describe("fetchLessonCompletionCounts", () => {
 
     const result = await fetchLessonCompletionCounts(RANGE);
 
-    expect(selectMock.select).toHaveBeenCalledTimes(2);
+    expect(select).toHaveBeenCalledTimes(2);
     expect(result).toEqual({
       rows: [
         { lessonSlug: "jantou-fu", total: 12, inPeriod: 3 },
@@ -69,7 +59,7 @@ describe("fetchLessonCompletionCounts", () => {
 
     await fetchLessonCompletionCounts(RANGE);
 
-    const [selection] = selectMock.select.mock.calls[0] as [
+    const [selection] = select.mock.calls[0] as [
       { readonly inPeriod: { readonly values: readonly unknown[] } },
     ];
     expect(selection.inPeriod.values).toContainEqual({

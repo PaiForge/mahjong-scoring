@@ -3,18 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeGrant, makePurchase } from "@/lib/billing/purchase-rows.fixture";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
-import { createSelectSequenceMock } from "@/test/drizzle-mock";
+import { select, sequence } from "@/test/select-db-mock";
 
 import { fetchPlanStatusMap, fetchUsersPageData } from "../queries";
 
-const selectMock = vi.hoisted(() => ({
-  select: vi.fn(),
-}));
-
-vi.mock("@/lib/db", async () => ({
-  db: { select: selectMock.select },
-  ...(await import("@/test/schema-mock")),
-}));
+vi.mock("@/lib/db", async () => await import("@/test/select-db-mock"));
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
 vi.mock("@/app/admin/_lib/log-query-helpers", () => ({
@@ -79,11 +72,8 @@ describe("fetchUsersPageData（検索なし）", () => {
 const NOW = new Date("2026-10-01T03:00:00Z");
 
 describe("fetchPlanStatusMap", () => {
-  const sequence = createSelectSequenceMock();
-
   beforeEach(() => {
-    selectMock.select.mockReset();
-    selectMock.select.mockImplementation(sequence.select);
+    select.mockClear();
   });
 
   it("利用者が居なければ DB を引かない", async () => {
@@ -91,7 +81,7 @@ describe("fetchPlanStatusMap", () => {
 
     const result = await fetchPlanStatusMap([], NOW);
 
-    expect(selectMock.select).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
     expect(result.size).toBe(0);
   });
 
@@ -100,7 +90,7 @@ describe("fetchPlanStatusMap", () => {
 
     await fetchPlanStatusMap(["a", "b", "c"], NOW);
 
-    expect(selectMock.select).toHaveBeenCalledTimes(2);
+    expect(select).toHaveBeenCalledTimes(2);
     const [purchaseChain, grantChain] = sequence.chains;
     expect(purchaseChain?.where).toHaveBeenCalledWith({
       op: "inArray",
