@@ -26,3 +26,12 @@ export interface HanChoiceAnswerFormBaseProps {
     t: (key: string, values?: Record<string, number>) => string,
   ) => string;
 }
+
+/**
+ * 選択肢と文言を決めた練習ごとのフォーム（役の翻数・翻数の即答）が外から受け取る props
+ * 翻数選択の練習別フォームprops
+ */
+export type HanChoicePracticeFormProps = Pick<
+  HanChoiceAnswerFormBaseProps,
+  "correctHan" | "questionIndex" | "showFeedback" | "onSubmit" | "disabled"
+>;
