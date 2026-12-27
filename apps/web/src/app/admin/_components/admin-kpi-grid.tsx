@@ -1,4 +1,5 @@
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 
 /** グリッドの列数（Tailwind は完成したクラス名しか拾えないので表で持つ） */
 const GRID_COLUMNS_CLASSES = {
@@ -39,10 +40,10 @@ export function AdminKpiGrid({
         <section key={item.label} className="admin-kpi space-y-2">
           <p className="text-sm font-medium text-surface-600">{item.label}</p>
           <p className="text-5xl leading-[56px] font-semibold tracking-tight text-primary-900 tabular-nums">
-            {item.value.toLocaleString("ja-JP")}
+            {formatAdminCount(item.value)}
           </p>
           <p className="text-xs text-surface-500">
-            {formatCumulative(item.cumulative.toLocaleString("ja-JP"))}
+            {formatCumulative(formatAdminCount(item.cumulative))}
           </p>
           <p className="text-xs text-surface-500">{period}</p>
         </section>

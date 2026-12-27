@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { NUMBER_CELL_CLASSES } from "@/app/admin/_components/stats-table-cells";
 import { TableHead } from "@/app/admin/_components/table-head";
 import type { ProblemFacetCoverage } from "@/lib/practice-problems/facets";
@@ -53,7 +54,7 @@ export async function CoverageTable({
               </td>
               {COUNTS.map((key) => (
                 <td key={key} className={NUMBER_CELL_CLASSES}>
-                  {(rowByKind.get(kind)?.[key] ?? 0).toLocaleString("ja-JP")}
+                  {formatAdminCount(rowByKind.get(kind)?.[key] ?? 0)}
                 </td>
               ))}
             </tr>
@@ -64,7 +65,7 @@ export async function CoverageTable({
             </td>
             {COUNTS.map((key) => (
               <td key={key} className={NUMBER_CELL_CLASSES}>
-                {(totals[key] ?? 0).toLocaleString("ja-JP")}
+                {formatAdminCount(totals[key] ?? 0)}
               </td>
             ))}
           </tr>

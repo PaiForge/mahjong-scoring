@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { TableEmptyRow } from "@/app/admin/_components/table-empty-row";
 import { TableHead } from "@/app/admin/_components/table-head";
 import type { ActiveUserOverview } from "@/app/admin/_lib/dashboard/active-users";
@@ -80,7 +81,7 @@ export async function ActiveUsersEngagement({
               <p className="mt-3 flex justify-between border-t border-surface-200 pt-3 text-sm text-surface-600">
                 <span>{t("engagement.lifecycleKinds.churned")}</span>
                 <span className="font-medium tabular-nums">
-                  {lifecycle.churned.toLocaleString("ja-JP")}
+                  {formatAdminCount(lifecycle.churned)}
                 </span>
               </p>
               <p className="mt-3 text-xs text-surface-500">
@@ -120,7 +121,7 @@ export async function ActiveUsersEngagement({
                     </td>
                     <td className="px-4 py-3 tabular-nums">{user.days}</td>
                     <td className="px-4 py-3 tabular-nums">
-                      {user.expEarned.toLocaleString("ja-JP")}
+                      {formatAdminCount(user.expEarned)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {user.lastDay}

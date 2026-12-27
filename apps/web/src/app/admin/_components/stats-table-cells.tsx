@@ -1,3 +1,5 @@
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
+
 /** 数値のセル（右寄せ・桁揃え） */
 export const NUMBER_CELL_CLASSES =
   "px-4 py-3 text-right whitespace-nowrap tabular-nums";
@@ -21,7 +23,7 @@ export function TotalBarCell({
   const ratio = maxTotal === 0 ? 0 : total / maxTotal;
   return (
     <td className={NUMBER_CELL_CLASSES}>
-      <span className="block">{total.toLocaleString("ja-JP")}</span>
+      <span className="block">{formatAdminCount(total)}</span>
       <span
         aria-hidden="true"
         className="mt-1 ml-auto block h-1.5 w-24 overflow-hidden rounded-full bg-surface-100"

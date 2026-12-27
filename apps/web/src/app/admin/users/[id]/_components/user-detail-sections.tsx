@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { MaskedEmail } from "@/app/admin/_components/masked-email";
 import {
   formatAdminDate,
@@ -157,10 +158,10 @@ export async function LearningSection({
           {currentRank ? tRanks(currentRank.slug) : t("learning.noRank")}
         </InfoRow>
         <InfoRow label={t("learning.totalExp")}>
-          {detail.totalExp.toLocaleString("ja-JP")}
+          {formatAdminCount(detail.totalExp)}
         </InfoRow>
         <InfoRow label={t("learning.challengeCount")}>
-          {detail.challengeCount.toLocaleString("ja-JP")}
+          {formatAdminCount(detail.challengeCount)}
           {detail.challengeCount > 0 && (
             <Link
               href={`/admin/challenge-results?user=${detail.authUser.id}`}
@@ -171,7 +172,7 @@ export async function LearningSection({
           )}
         </InfoRow>
         <InfoRow label={t("learning.lessonCompletionCount")}>
-          {detail.lessonCompletionCount.toLocaleString("ja-JP")}
+          {formatAdminCount(detail.lessonCompletionCount)}
         </InfoRow>
       </dl>
       {detail.ranks.length > 0 && (

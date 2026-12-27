@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { NUMBER_CELL_CLASSES } from "@/app/admin/_components/stats-table-cells";
 import { TableHead } from "@/app/admin/_components/table-head";
 import { ARCHIVE_KINDS, type ArchiveKind } from "@mahjong-scoring/core";
@@ -52,7 +53,7 @@ export async function CompositionTable({
                   {t(`kinds.${kind}`)}
                 </td>
                 <td className={NUMBER_CELL_CLASSES}>
-                  {total.toLocaleString("ja-JP")}
+                  {formatAdminCount(total)}
                 </td>
                 {CONDITIONS.map((condition) => {
                   if (condition === "tsumo" && KINDS_WITHOUT_TSUMO.has(kind)) {
@@ -67,7 +68,7 @@ export async function CompositionTable({
                   }
                   const count = row?.[condition] ?? 0;
                   const percent = percentOf(count, total);
-                  const formatted = count.toLocaleString("ja-JP");
+                  const formatted = formatAdminCount(count);
                   return (
                     <td key={condition} className={NUMBER_CELL_CLASSES}>
                       {percent === undefined

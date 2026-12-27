@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { defaultStatsDateRange } from "@/app/admin/_lib/stats-search-params";
 import {
   type BucketCount,
@@ -50,7 +51,7 @@ export async function DashboardSummary({ now }: { readonly now: Date }) {
       >
         <p className="mt-3 text-sm text-surface-600">
           {t("summaryView.proEver", {
-            count: proBuyers.ever.toLocaleString("ja-JP"),
+            count: formatAdminCount(proBuyers.ever),
           })}
         </p>
       </SummaryPanel>
@@ -117,7 +118,7 @@ function SummaryPanel({
       <h3 className="text-lg font-semibold text-surface-900">{title}</h3>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <span className="text-3xl font-semibold tracking-tight text-primary-900 tabular-nums">
-          {value.toLocaleString("ja-JP")}
+          {formatAdminCount(value)}
         </span>
         <span className="text-sm text-surface-600">{caption}</span>
       </p>

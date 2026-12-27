@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import {
   NUMBER_CELL_CLASSES,
   TotalBarCell,
@@ -70,7 +71,7 @@ export async function SourceStatsTable({
                   </>
                 )}
                 <td className={NUMBER_CELL_CLASSES}>
-                  {row.inPeriod.toLocaleString("ja-JP")}
+                  {formatAdminCount(row.inPeriod)}
                 </td>
                 <TotalBarCell total={row.total} maxTotal={maxTotal} />
                 <td className="px-4 py-3 whitespace-nowrap text-surface-600 tabular-nums">
