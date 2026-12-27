@@ -43,3 +43,22 @@ export const CHAPTER_ROW_BOX_CLASS = "relative py-3 pl-7 pr-2";
  * {@link CHAPTER_ROW_BOX_CLASS} にグリッドを足して組む
  */
 export const CHAPTER_ROW_BASE_CLASS = `${CHAPTER_ROW_BOX_CLASS} flex items-start gap-3`;
+
+/**
+ * 行の面。`group` はタイトルの色を行の hover に追随させるため
+ * （`ROW_LINK_TITLE_CLASSES`）。hover は `LinkRow` と同じ淡さに揃え、
+ * 押している間だけ一段濃くする — タッチ端末には hover が無く、押した行が
+ * どれかをその場で見せる手掛かりはこれしか無い（`surface-50` は白地では
+ * ほぼ見えない）
+ */
+export const ROW_SURFACE_CLASSES =
+  "group transition-colors hover:bg-surface-50 active:bg-surface-100";
+
+/**
+ * タイトルのリンクを行いっぱいの押せる面に広げる。`::after` は位置の基準を
+ * 持つ最も近い祖先 = `li`（{@link CHAPTER_ROW_BOX_CLASS} の `relative`）に広がる。
+ * 札や完了の印は位置を持たないので、この面の下に描かれ押下を奪わない。
+ * キーボードのフォーカスリングもタイトルの周りではなく行の外周に出す
+ */
+export const STRETCHED_LINK_CLASSES =
+  "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset";
