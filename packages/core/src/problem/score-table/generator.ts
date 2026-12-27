@@ -18,7 +18,7 @@ import {
   scoreTierForHan,
   YAKUMAN_HAN,
 } from "../../score/tiers";
-import type { Role, WinType } from "../../core/roles";
+import { winTypeOf, type Role, type WinType } from "../../core/roles";
 import type {
   ScoreTableQuestion,
   ScoreTableAnswer,
@@ -123,7 +123,7 @@ function buildNonManganCombinations(
 ): readonly QuestionParams[] {
   const combinations: QuestionParams[] = [];
   for (const { isOya, isTsumo } of pairs) {
-    const winType = isTsumo ? "tsumo" : "ron";
+    const winType = winTypeOf(isTsumo);
     for (const han of hanRange) {
       for (const fu of fuCandidates) {
         if (isInvalidCell(han, fu, winType)) continue;

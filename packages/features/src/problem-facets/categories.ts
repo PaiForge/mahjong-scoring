@@ -63,6 +63,7 @@ import {
   FU_VALUES,
   isScoreYakuId,
   SCORE_YAKU_NAME_MAP,
+  winTypeOf,
   type MachiType,
   type ScoreYakuId,
 } from "@mahjong-scoring/core";
@@ -221,7 +222,7 @@ export const PROBLEM_VALUE_CATEGORIES: readonly ProblemCategory[] = [
     valueCategory("machi", machi, { machiIn: [machi] }),
   ),
   ...[true, false].map((isTsumo) =>
-    valueCategory("agari", isTsumo ? "tsumo" : "ron", { isTsumo }),
+    valueCategory("agari", winTypeOf(isTsumo), { isTsumo }),
   ),
   ...[true, false].map((isMenzen) =>
     valueCategory("menzen", String(isMenzen), { isMenzen }),

@@ -6,6 +6,7 @@ import {
   isWinType,
   roleOf,
   scoreTierForHan,
+  winTypeOf,
 } from "@mahjong-scoring/core";
 import type { Fu, Role, ScoreQuestion, WinType } from "@mahjong-scoring/core";
 
@@ -146,7 +147,7 @@ export function scoreTableFocusOf({
 }: ScoreTableFocusSource): ScoreTableFocus {
   return {
     role: roleOf(isOya),
-    winType: isTsumo ? "tsumo" : "ron",
+    winType: winTypeOf(isTsumo),
     han,
     fu: fu !== undefined && isFu(fu) ? fu : undefined,
   };
