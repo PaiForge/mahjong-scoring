@@ -14,6 +14,7 @@ import {
   supportedLocaleOrDefault,
 } from "@mahjong-scoring/features/i18n/locales";
 
+import { ANNOUNCEMENT_SLUG_MAX_LENGTH } from "../announcements/slug";
 import {
   listUnreadAnnouncementSlugs,
   markAllAnnouncementsRead,
@@ -31,11 +32,6 @@ import { parsePageParam } from "../pagination";
 import { authorizeMobileProfileRequest } from "./auth";
 import { parseMobileBody } from "./request";
 import { mobileJson, mobileServerError } from "./response";
-
-/**
- * お知らせの slug の長さの上限（`announcements.slug` は varchar(255)）
- */
-const ANNOUNCEMENT_SLUG_MAX_LENGTH = 255;
 
 /** 既読化の本文の上限。最長の slug の `{"announcement":"…"}` が収まれば足りる */
 const READ_BODY_MAX_BYTES = 512;
