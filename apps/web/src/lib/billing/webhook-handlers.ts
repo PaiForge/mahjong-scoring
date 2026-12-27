@@ -11,6 +11,7 @@ import {
 } from "./purchases";
 import { PurchaseRevokeReason } from "./revoke-reason";
 import { getStripe } from "./stripe";
+import { retrieveCheckoutSession, stripeIdOf } from "./stripe-objects";
 
 /**
  * Stripe Webhook の各イベントの処理
@@ -35,9 +36,7 @@ import { getStripe } from "./stripe";
 export async function handleCheckoutSessionCompleted(
   sessionId: string,
 ): Promise<RecordPurchaseResult> {
-  const session = await getStripe().checkout.sessions.retrieve(sessionId, {
-    expand: ["line_items"],
-  });
+  const session = await retrieveCheckoutSession(sessionId);
   const result = await recordPurchaseFromCheckoutSession(session);
   if (result.outcome === "ignored") {
     logExternalError(
@@ -67,10 +66,7 @@ export async function handleChargeRefunded(
   chargeId: string,
 ): Promise<ChargeRefundedResult> {
   const charge = await getStripe().charges.retrieve(chargeId);
-  const paymentIntentId =
-    typeof charge.payment_intent === "string"
-      ? charge.payment_intent
-      : charge.payment_intent?.id;
+  const paymentIntentId = stripeIdOf(charge.payment_intent);
   if (!paymentIntentId) return { outcome: "noPaymentIntent" };
 
   if (charge.amount_refunded < charge.amount) {
@@ -113,10 +109,7 @@ export async function handleChargeDispute(
   disputeId: string,
 ): Promise<ChargeDisputeResult> {
   const dispute = await getStripe().disputes.retrieve(disputeId);
-  const paymentIntentId =
-    typeof dispute.payment_intent === "string"
-      ? dispute.payment_intent
-      : dispute.payment_intent?.id;
+  const paymentIntentId = stripeIdOf(dispute.payment_intent);
   if (!paymentIntentId) return { outcome: "noPaymentIntent" };
 
   switch (dispute.status) {

@@ -4,6 +4,8 @@ import {
   type PlanKey,
 } from "@mahjong-scoring/features/billing/plans";
 
+import { parseUserIdAllowlist } from "../user-id-allowlist";
+
 /**
  * Google Play のアプリ内課金の環境変数
  * アプリ内課金環境変数
@@ -97,13 +99,7 @@ export function offerKeyOfGoogleProductId(
  * （テストの購入は誰にも記録しない）。
  */
 export function readGoogleTestUserIds(): ReadonlySet<string> {
-  const value = process.env.GOOGLE_IAP_TEST_USER_IDS ?? "";
-  return new Set(
-    value
-      .split(",")
-      .map((id) => id.trim().toLowerCase())
-      .filter((id) => id.length > 0),
-  );
+  return parseUserIdAllowlist(process.env.GOOGLE_IAP_TEST_USER_IDS);
 }
 
 /**

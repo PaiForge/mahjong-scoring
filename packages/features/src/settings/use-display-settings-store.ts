@@ -3,14 +3,24 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import {
   DEFAULT_DORA_DISPLAY_MODE,
+  DORA_DISPLAY_MODES,
   type DoraDisplayMode,
 } from "./dora-display";
-import { DEFAULT_FU_HAN_ORDER, type FuHanOrder } from "./fu-han-order";
+import {
+  DEFAULT_FU_HAN_ORDER,
+  FU_HAN_ORDERS,
+  type FuHanOrder,
+} from "./fu-han-order";
 import {
   DEFAULT_KO_TSUMO_INPUT,
+  KO_TSUMO_INPUT_MODES,
   type KoTsumoInputMode,
 } from "./ko-tsumo-input";
-import { DEFAULT_SCORE_INPUT, type ScoreInputMode } from "./score-input";
+import {
+  DEFAULT_SCORE_INPUT,
+  SCORE_INPUT_MODES,
+  type ScoreInputMode,
+} from "./score-input";
 import {
   passThroughHydration,
   type SettingsStoreOptions,
@@ -111,22 +121,16 @@ function mergeDisplaySettings(
   return {
     ...current,
     doraDisplay:
-      pickOneOf<DoraDisplayMode>(persisted.doraDisplay, [
-        "indicator",
-        "actual",
-      ]) ?? current.doraDisplay,
+      pickOneOf(persisted.doraDisplay, DORA_DISPLAY_MODES) ??
+      current.doraDisplay,
     termLinks: typeof termLinks === "boolean" ? termLinks : current.termLinks,
     fuHanOrder:
-      pickOneOf<FuHanOrder>(persisted.fuHanOrder, ["fu-first", "han-first"]) ??
-      current.fuHanOrder,
+      pickOneOf(persisted.fuHanOrder, FU_HAN_ORDERS) ?? current.fuHanOrder,
     koTsumoInput:
-      pickOneOf<KoTsumoInputMode>(persisted.koTsumoInput, [
-        "combined",
-        "split",
-      ]) ?? current.koTsumoInput,
+      pickOneOf(persisted.koTsumoInput, KO_TSUMO_INPUT_MODES) ??
+      current.koTsumoInput,
     scoreInput:
-      pickOneOf<ScoreInputMode>(persisted.scoreInput, ["tiles", "select"]) ??
-      current.scoreInput,
+      pickOneOf(persisted.scoreInput, SCORE_INPUT_MODES) ?? current.scoreInput,
     tileOrientation: normalizeTileOrientation(persisted.tileOrientation),
     tileOrder: normalizeTileOrder(persisted.tileOrder),
   };

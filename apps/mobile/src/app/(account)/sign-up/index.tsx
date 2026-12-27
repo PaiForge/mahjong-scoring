@@ -26,13 +26,7 @@
  * 同じく web のページをブラウザで開く（英語の端末では `/en/terms`・`/en/privacy`）。
  */
 import { useRef, useState } from "react";
-import {
-  Linking,
-  StyleSheet,
-  Text,
-  View,
-  type TextInputInstance,
-} from "react-native";
+import { StyleSheet, Text, View, type TextInputInstance } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
@@ -41,7 +35,6 @@ import {
   validatePasswordPair,
 } from "@mahjong-scoring/features/account/password";
 import { suggestEmailDomain } from "@mahjong-scoring/features/account/email-domain-suggestion";
-import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 
 import { ExternalSignInSection } from "../../../auth/external-sign-in-section";
 import { FormMessage } from "../../../auth/form-message";
@@ -54,7 +47,7 @@ import { Button } from "../../../components/button";
 import { Screen } from "../../../components/screen";
 import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
-import { SITE_URL } from "../../../lib/app-site-url";
+import { openWebPage } from "../../../lib/open-web-page";
 import { InlineTextLink } from "../../../lessons/components/chapter-link";
 import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
@@ -185,24 +178,12 @@ export default function SignUpScreen() {
       <Text style={styles.consent} testID="sign-up-consent">
         {t.rich("consent", {
           terms: (chunks) => (
-            <InlineTextLink
-              onPress={() =>
-                void Linking.openURL(
-                  `${SITE_URL}${webLocalePath("/terms", locale)}`,
-                )
-              }
-            >
+            <InlineTextLink onPress={() => openWebPage("/terms", locale)}>
               {chunks}
             </InlineTextLink>
           ),
           privacy: (chunks) => (
-            <InlineTextLink
-              onPress={() =>
-                void Linking.openURL(
-                  `${SITE_URL}${webLocalePath("/privacy", locale)}`,
-                )
-              }
-            >
+            <InlineTextLink onPress={() => openWebPage("/privacy", locale)}>
               {chunks}
             </InlineTextLink>
           ),

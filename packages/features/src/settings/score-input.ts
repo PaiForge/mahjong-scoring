@@ -24,7 +24,10 @@
  * 会員限定（`MembersOnlyGate`）だが、回答欄のボタンはゲストにも出るので、web の
  * ゲストも select に戻せる（localStorage に残る）。モバイルの設定はゲストも変えられる。
  */
-export type ScoreInputMode = "tiles" | "select";
+export type ScoreInputMode = (typeof SCORE_INPUT_MODES)[number];
+
+/** 選べる点数の入力方式。保存値の検証と解答の記録の検証がこの並びを引く */
+export const SCORE_INPUT_MODES = ["tiles", "select"] as const;
 
 /**
  * 候補が少なく 1 タップで答えられる tiles を既定にする

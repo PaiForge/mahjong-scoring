@@ -27,7 +27,10 @@ import type { ScoreInputMode } from "./score-input";
  * のまま）。既存のゲストが従来の入力へ戻す導線が無いことは許容している。
  * モバイルの設定はゲストも変えられる。
  */
-export type KoTsumoInputMode = "combined" | "split";
+export type KoTsumoInputMode = (typeof KO_TSUMO_INPUT_MODES)[number];
+
+/** 選べる子ツモの入力方式。保存値の検証と解答の記録の検証がこの並びを引く */
+export const KO_TSUMO_INPUT_MODES = ["combined", "split"] as const;
 
 /** 1 タップで答えられ、実在する組だけが並ぶ combined を既定にする */
 export const DEFAULT_KO_TSUMO_INPUT: KoTsumoInputMode = "combined";

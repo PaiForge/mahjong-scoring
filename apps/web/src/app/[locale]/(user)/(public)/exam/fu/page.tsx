@@ -31,12 +31,9 @@
 import { PRACTICE_SLUG } from "@mahjong-scoring/features/practice-menu-types";
 import type { Metadata } from "next";
 import { createPracticeMetadata } from "@/app/[locale]/(user)/(public)/practice/_lib/metadata";
-import { PracticeIntroContent } from "@/app/[locale]/(user)/(public)/practice/_components/practice-intro-content";
-import { ExamConditions } from "../_components/exam-conditions";
+import { ExamIntroContent } from "../_components/exam-intro-content";
 import { FuExamHowToPlay } from "./_components/fu-exam-how-to-play";
 import { prepareRouteLocale } from "@/i18n/route-locale";
-import { ExamGateLinksProvider } from "../_components/exam-gate-links";
-import { resolveExamGateLinks } from "../_lib/exam-gate-links";
 
 export async function generateMetadata({
   params,
@@ -49,15 +46,12 @@ export default async function FuExamPage({
   params,
 }: PageProps<"/[locale]/exam/fu">) {
   const locale = await prepareRouteLocale(params, "/exam/fu");
-  // 開始導線の受験ゲートが、登録・道場をこの言語で張れるようにする
   return (
-    <ExamGateLinksProvider links={resolveExamGateLinks(locale)}>
-      <PracticeIntroContent
-        namespace="fuExamChallenge"
-        slug={PRACTICE_SLUG.fuExam}
-        howToPlay={<FuExamHowToPlay />}
-        notice={<ExamConditions slug={PRACTICE_SLUG.fuExam} />}
-      />
-    </ExamGateLinksProvider>
+    <ExamIntroContent
+      locale={locale}
+      namespace="fuExamChallenge"
+      slug={PRACTICE_SLUG.fuExam}
+      howToPlay={<FuExamHowToPlay />}
+    />
   );
 }

@@ -3,19 +3,9 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 
 import { isAuthNetworkError } from "./auth-error-status";
+import type { ExternalSignInResult } from "./external-sign-in-result";
 import { isGoogleSignInOffered, parseOAuthRedirect } from "./oauth-providers";
 import { supabase } from "./supabase-client";
-
-/**
- * Google でのログインの結果
- *
- * - `signedIn` — ログインした（初めての Google アカウントなら、このときアカウントができる）
- * - `canceled` — 本人がブラウザを閉じた。何も伝えない
- * - `networkError` — 認証サーバーに届かなかった
- * - `failed` — それ以外の失敗（Google の画面で断った・戻り先が Supabase の許可リストに無い等）
- */
-export type GoogleSignInResult =
-  "signedIn" | "canceled" | "networkError" | "failed";
 
 /**
  * この端末で Google のログインを出せるか
@@ -73,7 +63,7 @@ export const OAUTH_REDIRECT_URL = Linking.createURL("auth-callback");
  *
  * 求めるのは Supabase の既定の範囲（メールアドレスと基本のプロフィール）だけ。
  */
-export async function signInWithGoogle(): Promise<GoogleSignInResult> {
+export async function signInWithGoogle(): Promise<ExternalSignInResult> {
   if (!supabase || !GOOGLE_SIGN_IN_AVAILABLE) return "failed";
 
   // 例外を外へ出さない。出すと、押した画面のボタンが「ログイン中…」のまま戻らない

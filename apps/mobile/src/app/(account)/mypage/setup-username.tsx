@@ -29,7 +29,7 @@
  * @flow ログイン → ユーザー名の設定 → 元の画面へ戻り、登録の完了をトーストで知らせる
  */
 import { useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { getRandomBytes } from "expo-crypto";
 import { useTranslations } from "use-intl";
 import type { MobileUsernameErrorCode } from "@mahjong-scoring/features/account/mobile-api";
@@ -39,7 +39,6 @@ import {
   generateUsername,
   USERNAME_MAX_LENGTH,
 } from "@mahjong-scoring/features/account/username";
-import { webLocalePath } from "@mahjong-scoring/features/i18n/web-locale-path";
 
 import type { ApiFailure } from "../../../auth/account-api";
 import { registerUsername } from "../../../auth/account-api";
@@ -55,7 +54,7 @@ import {
 import { TextField } from "../../../components/text-field";
 import { TextLink } from "../../../components/text-link";
 import { showToast } from "../../../components/toast";
-import { SITE_URL } from "../../../lib/app-site-url";
+import { openWebPage } from "../../../lib/open-web-page";
 import { themed } from "../../../lib/use-theme";
 import { useAppLocale } from "../../../lib/use-app-locale";
 
@@ -162,11 +161,7 @@ export default function SetupUsernameScreen() {
           <Text style={styles.termsNotice}>{t("termsNotice")}</Text>
           <View style={styles.termsLink}>
             <TextLink
-              onPress={() =>
-                void Linking.openURL(
-                  `${SITE_URL}${webLocalePath("/terms", locale)}`,
-                )
-              }
+              onPress={() => openWebPage("/terms", locale)}
               testID="read-terms"
             >
               {t("termsRead")}

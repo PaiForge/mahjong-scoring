@@ -22,6 +22,7 @@ import type { PracticeQuotaSource } from "../quota/use-practice-quota-control";
 import type { BeginPracticeQuestionResult } from "../quota/answer";
 import { createAgariScoreStore } from "./score/use-agari-score-store";
 import {
+  YAKU_PRACTICE_SEEN_LIMIT,
   fuBreakdownPracticeTopics,
   loadPracticeQuestions,
   promptedYakuIds,
@@ -196,7 +197,11 @@ export function useYakuPractice(
       setQuota(remaining);
       // 解き終えた後は、次を始められないなら候補も要らない。入口では使い切って
       // いても取る（候補のある題材だけを出し、押したときに案内を開くため）
-      if ((complete && !remaining.allowed) || seen.length >= 100) return;
+      if (
+        (complete && !remaining.allowed) ||
+        seen.length >= YAKU_PRACTICE_SEEN_LIMIT
+      )
+        return;
       const batch = await loadPracticeQuestions(site, topic, rules, seen);
       // 対照役の題材は、付く手の並びに付かない手を確率で混ぜる
       if (active) setQuestions(withYakuNonExample(batch, topic, rules));
@@ -214,7 +219,10 @@ export function useYakuPractice(
   }, [preparing, complete, seen, topic, rules, site, source, retry]);
 
   // 無料枠を考えずに続けて出せる数
-  const available = Math.min(questions.length, 100 - seen.length);
+  const available = Math.min(
+    questions.length,
+    YAKU_PRACTICE_SEEN_LIMIT - seen.length,
+  );
   const count = Math.min(
     available,
     quota?.remaining === "unlimited" ? available : (quota?.remaining ?? 0),

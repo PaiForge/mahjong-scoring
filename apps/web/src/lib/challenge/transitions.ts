@@ -8,6 +8,7 @@ import {
   practiceMenuByType,
 } from "@mahjong-scoring/features/practice-menu-types";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
+import { finishReasonAfterAnswer } from "@mahjong-scoring/features/session/finish-decision";
 import type {
   ChallengeQuestion,
   ChallengeState,
@@ -65,15 +66,25 @@ export function isChallengeTimeUp(state: ChallengeState, now: number): boolean {
 }
 
 /**
- * 正解数が目標に届いたか
+ * 回答の数だけで挑戦が終わっているか（ミス上限か目標到達）
  *
+ * 判定そのものはクライアントが回答ごとに使うのと同じ `finishReasonAfterAnswer`。
  * 目標は昇級試験の合格点（`RANK_REGISTRY` の `minScore`）。届いた時点で
  * 合否は決まり、その先の回答で結果は変わらないので、挑戦はそこで終わる。
- * 試験でない練習には目標が無く、常に false。
+ * 試験でない練習には目標が無い。時間切れ・受付期限・一時停止はサーバーだけが
+ * 見るので、呼び出し側が別に確かめる。
  */
-function hasReachedGoal(state: ChallengeState): boolean {
-  const goal = rankRequiringMenu(state.menuType)?.requirement.minScore;
-  return goal !== undefined && state.score >= goal;
+function isSettledByAnswers(state: ChallengeState): boolean {
+  const goalCount = rankRequiringMenu(state.menuType)?.requirement.minScore;
+  return (
+    finishReasonAfterAnswer(
+      { correctCount: state.score, incorrectCount: state.incorrectAnswers },
+      {
+        mistakeLimit: practiceMenuByType(state.menuType).mistakeLimit,
+        ...(goalCount !== undefined && { goalCount }),
+      },
+    ) !== undefined
+  );
 }
 
 /** 行が受付期限（作成から 24 時間）を過ぎたか */
@@ -108,7 +119,6 @@ export function canAnswerChallenge(
   sequence: number,
   now: number,
 ): boolean {
-  const rules = practiceMenuByType(state.menuType);
   return (
     sequence === state.sequence &&
     !state.paused &&
@@ -116,8 +126,7 @@ export function canAnswerChallenge(
     now >= state.resumedAt &&
     !isChallengeStale(state, now) &&
     !isChallengeTimeUp(state, now) &&
-    state.incorrectAnswers < rules.mistakeLimit &&
-    !hasReachedGoal(state)
+    !isSettledByAnswers(state)
   );
 }
 
@@ -246,11 +255,7 @@ export function finishedChallengeTime(
   if (isChallengeStale(state, now)) return undefined;
   const rules = practiceMenuByType(state.menuType);
   const elapsed = challengeElapsed(state, now);
-  if (
-    state.incorrectAnswers < rules.mistakeLimit &&
-    elapsed < timeLimitMs(state) &&
-    !hasReachedGoal(state)
-  )
+  if (elapsed < timeLimitMs(state) && !isSettledByAnswers(state))
     return undefined;
   return Math.min(rules.timeLimit, Math.round(elapsed / 1000));
 }

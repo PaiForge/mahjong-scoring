@@ -6,7 +6,10 @@ import { getOptionalVerifiedUser } from "@/lib/auth";
 import { checkoutStatusOf } from "@/lib/billing/checkout-landing";
 import { getStripeCustomerId } from "@/lib/billing/customer";
 import { recordPurchaseFromCheckoutSession } from "@/lib/billing/purchases";
-import { getStripe } from "@/lib/billing/stripe";
+import {
+  retrieveCheckoutSession,
+  stripeIdOf,
+} from "@/lib/billing/stripe-objects";
 import { logExternalError } from "@/lib/log-error";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import { buildSignInHref } from "@/lib/redirect";
@@ -95,16 +98,11 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   try {
     const [session, ownCustomerId] = await Promise.all([
-      getStripe().checkout.sessions.retrieve(sessionId, {
-        expand: ["line_items"],
-      }),
+      retrieveCheckoutSession(sessionId),
       getStripeCustomerId(user.id),
     ]);
 
-    const sessionCustomerId =
-      typeof session.customer === "string"
-        ? session.customer
-        : session.customer?.id;
+    const sessionCustomerId = stripeIdOf(session.customer);
     if (!ownCustomerId || sessionCustomerId !== ownCustomerId) {
       logExternalError(
         "checkout-complete",

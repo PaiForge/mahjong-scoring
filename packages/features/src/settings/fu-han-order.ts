@@ -12,7 +12,10 @@
  * 表記順の決まりは麻雀のルールには無い（点数さえ合っていればどちらでもよい）ので、
  * ルール設定ではなく表示設定に置く。
  */
-export type FuHanOrder = "fu-first" | "han-first";
+export type FuHanOrder = (typeof FU_HAN_ORDERS)[number];
+
+/** 選べる符と翻の表記順。保存値の検証がこの並びを引く */
+export const FU_HAN_ORDERS = ["fu-first", "han-first"] as const;
 
 /** 一般的な言い方の「翻→符」を既定にする */
 export const DEFAULT_FU_HAN_ORDER: FuHanOrder = "han-first";

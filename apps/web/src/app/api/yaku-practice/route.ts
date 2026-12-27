@@ -15,7 +15,10 @@ import {
   practiceProblemFacets as facets,
   practiceProblemFacetSets as sets,
 } from "@/lib/db";
-import { practiceConditionOf } from "@mahjong-scoring/features/practice/yaku-practice";
+import {
+  YAKU_PRACTICE_SEEN_LIMIT,
+  practiceConditionOf,
+} from "@mahjong-scoring/features/practice/yaku-practice";
 import { facetConditionSql } from "@/lib/practice-problems/facet-condition-sql";
 import { readJsonBody } from "@/lib/request-body";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
@@ -44,7 +47,7 @@ const input = z.object({
     .refine((value) => MACHI_TYPES.some((machi) => machi === value))
     .optional(),
   lesson: z.string().max(64).optional(),
-  excluded: z.array(z.string().max(1024)).max(100),
+  excluded: z.array(z.string().max(1024)).max(YAKU_PRACTICE_SEEN_LIMIT),
 });
 
 /** 匿名でも使える生成素材。利用者や保存元の列は返さない。
