@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isMenzen } from "@pai-forge/riichi-mahjong";
 import { ALL_YAKUMAN_RULES_ENABLED } from "../../rules/settings";
+import { sample } from "../../test/sampling";
 import { seededRandom } from "../../test/seeded-random";
 import { generateScoreQuestion } from "../score/generator";
 import type { ScoreQuestion } from "../score/types";
@@ -44,11 +45,7 @@ const RULE_SETS = [
 const PROPERTY_TEST_TIMEOUT_MS = 120_000;
 
 function collect<T>(generate: () => T | undefined, need: number): T[] {
-  const collected: T[] = [];
-  for (let i = 0; i < need * 50 && collected.length < need; i++) {
-    const value = generate();
-    if (value) collected.push(value);
-  }
+  const collected = sample(generate, { need, attempts: need * 50 });
   expect(collected).toHaveLength(need);
   return collected;
 }
