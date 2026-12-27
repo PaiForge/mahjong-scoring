@@ -29,6 +29,7 @@ vi.mock("../announcements/queries", () => ({
 vi.mock("../client-ip", () => ({ getClientIp: mockClientIp }));
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 
+import { makeAnnouncement } from "../announcements/announcement.fixture";
 import { _resetStore } from "../rate-limit-ip";
 import {
   handleReadAnnouncement,
@@ -38,18 +39,14 @@ import {
 const get = (query: string) =>
   new Request(`https://example.test/api/mobile/v1/announcements${query}`);
 
-const row = {
+const row = makeAnnouncement({
   id: "1",
   slug: "release",
   title: "リリース",
   content: "# リリース\n\n本文",
-  locale: "ja",
-  status: "published",
   pinnedAt: new Date("2026-10-02T00:00:00.000Z"),
   publishedAt: new Date("2026-10-01T00:00:00.000Z"),
-  createdAt: new Date("2026-10-01T00:00:00.000Z"),
-  updatedAt: new Date("2026-10-01T00:00:00.000Z"),
-};
+});
 
 const enRow = {
   ...row,

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
+import { makeAnnouncement } from "@/lib/announcements/announcement.fixture";
 import type { Announcement } from "@/lib/db";
 
 const { mockPaginated, mockExact } = vi.hoisted(() => ({
@@ -17,19 +18,12 @@ vi.mock("@/lib/announcements/queries", () => ({
 const { HomeAnnouncements } = await import("./home-announcements");
 
 function announcementOf(locale: string, title: string): Announcement {
-  const publishedAt = new Date("2026-11-01T00:00:00Z");
-  return {
+  return makeAnnouncement({
     id: `${locale}-1`,
     slug: "new-feature",
-    title,
-    content: "body",
     locale,
-    status: "published",
-    pinnedAt: null,
-    publishedAt,
-    createdAt: publishedAt,
-    updatedAt: publishedAt,
-  } as Announcement;
+    title,
+  });
 }
 
 /** 「すべて見る」のリンク（一覧の行のリンクと見分けるため文言で引く） */
