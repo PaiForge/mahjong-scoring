@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm";
 
 import type { JstDateRange } from "@/app/admin/_lib/date-range";
+import { withinRange } from "@/app/admin/_lib/within-range";
 import { db, expEvents, profiles, userActivityDays } from "@/lib/db";
 
 import {
@@ -133,8 +134,7 @@ async function describeTopUsers(
       .where(
         and(
           inArray(expEvents.userId, ids),
-          gte(expEvents.createdAt, period.from),
-          lt(expEvents.createdAt, period.toExclusive),
+          withinRange(expEvents.createdAt, period),
         ),
       )
       .groupBy(expEvents.userId),

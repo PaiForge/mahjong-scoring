@@ -1,7 +1,8 @@
 import "server-only";
 
-import { and, gte, lt, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
+import { withinRange, type InstantRange } from "@/app/admin/_lib/within-range";
 import { db, lessonCompletions } from "@/lib/db";
 
 /** レッスン 1 つ分の完了数 */
@@ -49,18 +50,10 @@ export interface LessonCompletionCounts {
  *
  * @param range - 期間内として数える半開区間 `[from, toExclusive)`
  */
-export async function fetchLessonCompletionCounts(range: {
-  readonly from: Date;
-  readonly toExclusive: Date;
-}): Promise<LessonCompletionCounts> {
-  // 期間の端は列の演算子（gte / lt）で束ねる。列のエンコーダが Date を ISO 文字列の
-  // バインド変数にする。素の sql テンプレートに Date を置くと、drizzle の postgres-js
-  // ドライバが timestamptz の serializer を素通しに差し替えているため、Date のまま
-  // ドライバへ渡って送信時に落ちる。
-  const inPeriod = and(
-    gte(lessonCompletions.completedAt, range.from),
-    lt(lessonCompletions.completedAt, range.toExclusive),
-  );
+export async function fetchLessonCompletionCounts(
+  range: InstantRange,
+): Promise<LessonCompletionCounts> {
+  const inPeriod = withinRange(lessonCompletions.completedAt, range);
 
   const [rows, learnerRows] = await Promise.all([
     db

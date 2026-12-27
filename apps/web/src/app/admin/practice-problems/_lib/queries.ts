@@ -30,13 +30,14 @@
  */
 import "server-only";
 
-import { and, gte, lt, max, sql } from "drizzle-orm";
+import { max, sql } from "drizzle-orm";
 
 import {
   fillDateRange,
   type DailyCount,
 } from "@/app/admin/_lib/dashboard/aggregate-by-day";
 import type { JstDateRange } from "@/app/admin/_lib/date-range";
+import { withinRange, type InstantRange } from "@/app/admin/_lib/within-range";
 import { db, practiceProblems } from "@/lib/db";
 import { HaiKind } from "@mahjong-scoring/core";
 
@@ -69,24 +70,6 @@ export interface PracticeProblemCompositionRow {
 }
 
 /**
- * `created_at` が半開区間 `[from, toExclusive)` に入るかの条件
- *
- * 期間の端は列の演算子（gte / lt）で束ねる。列のエンコーダが Date を ISO 文字列の
- * バインド変数にする。素の sql テンプレートに Date を置くと、drizzle の postgres-js
- * ドライバが timestamptz の serializer を素通しに差し替えているため、Date のまま
- * ドライバへ渡って送信時に落ちる。
- */
-function createdInPeriod(range: {
-  readonly from: Date;
-  readonly toExclusive: Date;
-}) {
-  return and(
-    gte(practiceProblems.createdAt, range.from),
-    lt(practiceProblems.createdAt, range.toExclusive),
-  );
-}
-
-/**
  * 種別 × 由来ごとの保存数（累計・期間内）と最終保存日時を数える
  * 問題保存数集計
  *
@@ -100,11 +83,10 @@ function createdInPeriod(range: {
  *
  * @param range - 期間内として数える半開区間 `[from, toExclusive)`
  */
-export async function fetchPracticeProblemCounts(range: {
-  readonly from: Date;
-  readonly toExclusive: Date;
-}): Promise<readonly PracticeProblemCountRow[]> {
-  const inPeriod = createdInPeriod(range);
+export async function fetchPracticeProblemCounts(
+  range: InstantRange,
+): Promise<readonly PracticeProblemCountRow[]> {
+  const inPeriod = withinRange(practiceProblems.createdAt, range);
   const rows = await db
     .select({
       kind: practiceProblems.kind,
@@ -145,7 +127,7 @@ export async function fetchPracticeProblemDailyCounts(
   const rows = await db
     .select({ day, count: sql<number>`count(*)::int` })
     .from(practiceProblems)
-    .where(createdInPeriod(range))
+    .where(withinRange(practiceProblems.createdAt, range))
     .groupBy(day);
 
   const countsByDate = new Map(rows.map((row) => [row.day, row.count]));
