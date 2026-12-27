@@ -10,6 +10,8 @@ import {
   PinfuKuzureDigest,
   PinfuKuzureGuide,
   PinfuKuzureGuideMembersPart,
+  PinfuKuzureGuideTeaser,
+  usePinfuKuzureMembersContents,
 } from "./pinfu-kuzure-guide";
 
 /** アプリの解説 1 件（本文・要点と、あわせて読むレッスン） */
@@ -18,6 +20,10 @@ interface TehaiPatternGuideContent {
   readonly render: () => ReactNode;
   /** 本文のうち会員だけが読める後半（画面が `MembersOnlyGate` で包む） */
   readonly renderMembersPart: () => ReactNode;
+  /** 後半の冒頭のうち、ゲストにも薄れて終わる形で見せる部分 */
+  readonly renderTeaser: () => ReactNode;
+  /** 後半に残っている内容の名前（hook。ゲストへの案内に並べる） */
+  readonly useMembersContents: () => readonly string[];
   /**
    * 答え合わせから開くシートに出す要点。その場で確かめれば足りる部分だけを
    * 本文から抜き、短く保つ（全文はシートの「解説ページを見る」に任せる）
@@ -41,6 +47,8 @@ const TEHAI_PATTERN_GUIDE_CONTENTS: Readonly<
   "pinfu-kuzure": {
     render: () => <PinfuKuzureGuide />,
     renderMembersPart: () => <PinfuKuzureGuideMembersPart />,
+    renderTeaser: () => <PinfuKuzureGuideTeaser />,
+    useMembersContents: usePinfuKuzureMembersContents,
     renderDigest: () => <PinfuKuzureDigest />,
     relatedLessons: ["pinfu-score", "menzen-mentsu-score", "machi-fu"],
   },

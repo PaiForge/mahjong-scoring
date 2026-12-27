@@ -17,6 +17,7 @@ import { prepareRouteLocale } from "@/i18n/route-locale";
 import { TehaiPatternGuideLayout } from "../_components/tehai-pattern-guide-layout";
 import { createTehaiPatternGuideMetadata } from "../_lib/metadata";
 import { PinfuKuzureGuide } from "./_components/pinfu-kuzure-guide";
+import { PinfuKuzureGuideMembersPart } from "./_components/pinfu-kuzure-guide-members-part";
 
 export async function generateMetadata({
   params,
@@ -40,6 +41,7 @@ export default async function PinfuKuzurePatternPage({
       patternKey="pinfu-kuzure"
       locale={locale}
       relatedLessons={["pinfu-score", "menzen-mentsu-score", "machi-fu"]}
+      membersPreview={<PinfuKuzureGuideMembersPart veiled />}
     >
       <PinfuKuzureGuide />
     </TehaiPatternGuideLayout>

@@ -24,6 +24,7 @@ function renderPart() {
   return render(
     <TehaiPatternGuideMembersPart
       patternKey="pinfu-kuzure"
+      preview={<p>続きの姿</p>}
       labels={{
         title: "続き",
         description: "説明",
@@ -54,18 +55,22 @@ describe("TehaiPatternGuideMembersPart", () => {
       screen.getByRole("link", { name: "ログイン" }).getAttribute("href"),
     ).toBe("/sign-in?redirect=%2Fx");
     expect(mockRender).not.toHaveBeenCalled();
+    // 続きの姿は見せるが、操作と読み上げからは外す
+    expect(screen.getByText("続きの姿").closest("[inert]")).not.toBeNull();
   });
 
   it("ログインの確定前は案内を出さない", () => {
     mockUseAuth.mockReturnValue({ user: undefined, isLoading: true });
     renderPart();
     expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("続きの姿")).toBeDefined();
   });
 
   it("会員には取った本文を出す", async () => {
     mockRender.mockResolvedValue("本文");
     renderPart();
     expect(await screen.findByText("本文")).toBeDefined();
+    expect(screen.queryByText("続きの姿")).toBeNull();
     expect(mockRender).toHaveBeenCalledWith("pinfu-kuzure", "page");
   });
 

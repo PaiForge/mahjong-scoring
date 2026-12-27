@@ -41,6 +41,11 @@ interface TehaiPatternGuideLayoutProps {
   readonly locale: SupportedLocale;
   /** あわせて読むレッスン（本文の下に行リンクで並べる） */
   readonly relatedLessons: readonly CurriculumChapterSlug[];
+  /**
+   * 会員だけの後半の、本文を埋め草にした姿。未ログインの人の HTML に載るので、
+   * 本文を入れない
+   */
+  readonly membersPreview: ReactNode;
   /** 解説の本文のうち、誰でも読める前半 */
   readonly children: ReactNode;
 }
@@ -66,6 +71,7 @@ export async function TehaiPatternGuideLayout({
   patternKey,
   locale,
   relatedLessons,
+  membersPreview,
   children,
 }: TehaiPatternGuideLayoutProps) {
   const [tAll, tLessons, tPatterns, tGuides, tGlossary, tCompany, terms] =
@@ -117,6 +123,7 @@ export async function TehaiPatternGuideLayout({
             {children}
             <TehaiPatternGuideMembersPart
               patternKey={patternKey}
+              preview={membersPreview}
               labels={{
                 title: tGuides("common.membersOnly.title"),
                 // 例: tehaiPatternGuides.pages.pinfu-kuzure.membersOnlyDescription

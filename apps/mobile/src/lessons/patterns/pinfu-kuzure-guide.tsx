@@ -146,6 +146,29 @@ export function PinfuKuzureGuideMembersPart() {
 }
 
 /**
+ * 後半のうち、ゲストにも見せる冒頭（表の節の見出しと最初の段落）
+ *
+ * 画面が薄れて終わる形で描く（`MembersOnlyGate` の `teaser`）。後半の先頭と同じ
+ * 中身にし、ログインしたときに読んでいた所からそのまま続くようにする。
+ */
+export function PinfuKuzureGuideTeaser() {
+  const t = useTranslations("tehaiPatternGuides.pages.pinfu-kuzure");
+  return (
+    <GuideSection title={t("tableTitle")}>
+      <GuideParagraph>{t("tableBody1")}</GuideParagraph>
+    </GuideSection>
+  );
+}
+
+/** 後半に何が残っているか（ゲストへの案内に鍵を付けて並べる） */
+export function usePinfuKuzureMembersContents(): readonly string[] {
+  const t = useTranslations(
+    "tehaiPatternGuides.pages.pinfu-kuzure.membersOnlyContents",
+  );
+  return [t("table", { count: pinfuKuzureFuRows().length }), t("use")];
+}
+
+/**
  * 「平和にならない順子手」の解説の要点（web の `tehaiPatternGuideDigest`）
  *
  * 答え合わせから開くシートの中身。定義と「ツモ 30 符・ロン 40 符」の結論に、
