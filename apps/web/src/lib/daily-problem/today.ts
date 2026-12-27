@@ -56,6 +56,7 @@ import {
 import { jstDayKey, jstDayStartIso } from "@mahjong-scoring/features/jst";
 import { and, eq, lt, notInArray, sql, type SQL } from "drizzle-orm";
 
+import { deploymentRevision } from "../deployment-revision";
 import { dailyProblems, db, practiceProblems } from "../db";
 import { logExternalError } from "../log-error";
 
@@ -188,7 +189,7 @@ async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
       // 選出時の正解と属性を同じ行に写す。写せない盤面（役 ID に直せない内訳等）は選ばない
       const answerSnapshot = buildDailyAnswerSnapshot(
         payload,
-        process.env.VERCEL_GIT_COMMIT_SHA || null,
+        deploymentRevision(),
       );
       if (answerSnapshot === undefined) continue;
       await db

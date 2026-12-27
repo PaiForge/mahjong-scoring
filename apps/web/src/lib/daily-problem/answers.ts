@@ -29,6 +29,7 @@ import type { DailyProblemAnswerState } from "@mahjong-scoring/features/daily-pr
 import { jstDayKey } from "@mahjong-scoring/features/jst";
 import { and, eq } from "drizzle-orm";
 
+import { deploymentRevision } from "../deployment-revision";
 import {
   dailyProblemAnswers,
   dailyProblems,
@@ -164,7 +165,7 @@ function detailColumnsOf(
     scoringVersion: SCORING_VERSION,
     source,
     client: detail.client,
-    revision: process.env.VERCEL_GIT_COMMIT_SHA || null,
+    revision: deploymentRevision(),
   };
 }
 
