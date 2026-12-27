@@ -71,6 +71,28 @@ export async function readMobileApi<T extends object, F>(
 }
 
 /**
+ * 本文を読まない書き込みを送り、成功したか、失敗の理由かを返す
+ * アプリAPI書き込み
+ *
+ * 失敗の扱いは {@link requestMobileApi} と同じ。成功の応答は本文を確かめない
+ * （既読化・全消去・設定の保存のように、返すものが無い API に使う）。
+ *
+ * @param path - API のパス
+ * @param init - 本文と名義（`asUser`。必ず渡す）
+ * @param failureOf - 失敗の応答を理由に丸める
+ */
+export async function postMobileApi<F>(
+  path: string,
+  init: Pick<MobileApiInit, "body"> & { readonly asUser: string },
+  failureOf: (response: Response) => Promise<F>,
+): Promise<{ readonly success: true } | { readonly error: ApiFailure | F }> {
+  const response = await callMobileApi(path, { ...init, method: "POST" });
+  if (typeof response === "string") return { error: response };
+  if (!response.ok) return { error: await failureOf(response) };
+  return { success: true };
+}
+
+/**
  * 失敗の応答を、API 固有の理由・共通の丸めの順に丸める
  * アプリAPI失敗の丸め
  *
