@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import {
@@ -8,18 +8,17 @@ import {
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
 import { LinkRow, LinkRowList } from "../../components/link-row";
-import { SectionTitle } from "../../components/section-title";
 import { useAppLocale } from "../../lib/use-app-locale";
-import { themed } from "../../lib/use-theme";
+import { TocHeading } from "../components/curriculum-toc";
+import { TEHAI_PATTERN_GUIDES_COLOR } from "../lesson-colors";
 
 /**
  * レッスンの目次の末尾に置く、手牌パターンの解説の一覧（web の `TehaiPatternGuideList`）
  * 手牌パターン解説一覧
  *
- * レッスンの順路（セクションと章の並び）の下に、別の見出しで並べる。順路の
- * 目次と同じ行（完了の印・「次はここから」を持つ章の行）にしないのは、解説が
- * 順路に属さず、完了も進捗も持たないため（進捗バーの分母にも数えない）。
- * 読みに行くだけの導線なので行リンクにする。
+ * 章のセクションの並びの最後に、同じ見た目（色の丸の見出し + 行の枠）の
+ * セクションとして置く。解説は順路に属さず、完了も進捗も持たないので、行に
+ * 完了の印・「次はここから」は出ない（進捗バーの分母にも数えない）。
  *
  * 行の題はパターンの名前（答え合わせの注意書き・解説の画面の見出しと同じ）。
  *
@@ -46,14 +45,15 @@ function TehaiPatternGuideListContent({
 }: {
   readonly guides: readonly TehaiPatternGuide[];
 }) {
-  const styles = useStyles();
   const router = useRouter();
   const t = useTranslations("tehaiPatternGuides");
   const tPatterns = useTranslations("tehaiPatterns");
   return (
     <View style={styles.section} testID="tehai-pattern-guides">
-      <SectionTitle>{t("index.sectionTitle")}</SectionTitle>
-      <Text style={styles.lead}>{t("index.sectionLead")}</Text>
+      <TocHeading
+        color={TEHAI_PATTERN_GUIDES_COLOR}
+        label={t("index.sectionTitle")}
+      />
       <LinkRowList>
         {guides.map((guide) => (
           <LinkRow
@@ -72,15 +72,9 @@ function TehaiPatternGuideListContent({
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    section: {
-      gap: 16,
-    },
-    lead: {
-      fontSize: 15,
-      lineHeight: 26,
-      color: colors.surface700,
-    },
-  }),
-);
+const styles = StyleSheet.create({
+  // 章のセクション（`CurriculumToc`）と同じ間隔
+  section: {
+    gap: 8,
+  },
+});

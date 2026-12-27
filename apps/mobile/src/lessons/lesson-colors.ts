@@ -45,6 +45,9 @@ export const SECTION_COLORS: Readonly<Record<CurriculumSection, string>> = {
   memorization: "#8b5cf6",
 };
 
+/** 手牌パターンの解説の一覧の見出しの色（Tailwind の teal-500。web と同じ） */
+export const TEHAI_PATTERN_GUIDES_COLOR = "#14b8a6";
+
 /**
  * 正誤の濃い文字色（web の `text-success-strong` / `text-destructive-strong`）
  * 正誤文字色

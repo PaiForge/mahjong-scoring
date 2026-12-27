@@ -233,6 +233,11 @@ const ALLOWED: readonly AllowedColor[] = [
     reason: "教材カテゴリの塗り",
   },
   {
+    file: `${P}/lessons/patterns/_components/tehai-pattern-guide-list.tsx`,
+    classes: ["bg-teal-500"],
+    reason: "教材カテゴリの塗り（手牌パターンの解説の一覧）",
+  },
+  {
     file: `${P}/lessons/_components/chapter-row.tsx`,
     classes: ["bg-amber-500"],
     reason: "現在地の縦線の塗り",
