@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
 import "server-only";
 import {
   purchases,
@@ -7,7 +7,7 @@ import {
   type TransactionClient,
 } from "@/lib/db";
 
-import { AppleEnvironment, GoogleEnvironment } from "./environment";
+import { chargedPurchaseConditions } from "./charged-purchases";
 
 /**
  * 未取消で、期限内または永久の購入を読む。開始待ち（`starts_at` が未来）も含む
@@ -15,8 +15,7 @@ import { AppleEnvironment, GoogleEnvironment } from "./environment";
  *
  * テストの購入 — App Store の Sandbox と Google Play の Test — は数えない
  * （テスターが買い直して試せるように。Google の Test も Apple の Sandbox と
- * 同じ規則に揃える）。`apple_environment` / `google_environment` はその決済元
- * 以外の行で NULL なので、`<>` ではなく `IS DISTINCT FROM` で NULL を残す。
+ * 同じ規則に揃える。条件は {@link chargedPurchaseConditions}）。
  *
  * 追加購入の禁止（{@link hasUnexpiredPurchase}）と、アプリから届いた
  * 2 枚目のパスの開始日（`apple/record.ts`・`google/record.ts`）が同じ条件で読む。画面側の同じ規則は
@@ -40,10 +39,8 @@ export async function findUnexpiredPurchases(
     .where(
       and(
         eq(purchases.userId, userId),
-        isNull(purchases.revokedAt),
+        ...chargedPurchaseConditions(),
         or(isNull(purchases.expiresAt), gt(purchases.expiresAt, now)),
-        sql`${purchases.appleEnvironment} IS DISTINCT FROM ${AppleEnvironment.Sandbox}`,
-        sql`${purchases.googleEnvironment} IS DISTINCT FROM ${GoogleEnvironment.Test}`,
       ),
     );
 }
