@@ -2,12 +2,11 @@ import { getTranslations } from "next-intl/server";
 
 import {
   DATA_TABLE_CELL_PADDING,
-  DataTable,
-  DataTableHeaderCell,
   DataTableRowHeaderCell,
 } from "@/app/[locale]/(user)/_components/data-table";
 import { TABLE_HIGHLIGHT_CELL_CLASS } from "@/app/[locale]/(user)/_components/_lib/table-highlight";
 import { HAN_COLS } from "@mahjong-scoring/features/score-table/han-cols";
+import { HanColsTable } from "../../_components/han-cols-table";
 import { ScoreTableReferenceLink } from "../../_components/score-table-reference-link";
 
 import type {
@@ -69,23 +68,7 @@ export async function OyaRonScoreTable({
       <h3 className="text-xs font-semibold tracking-wider text-surface-400 uppercase">
         {caption}
       </h3>
-      {/* 翻が複数列並ぶため、セルの余白は狭い画面でだけ詰める（dense）。
-          それでも収まらない幅では DataTable の枠の中で横スクロールする */}
-      <DataTable
-        tableClassName="text-center"
-        header={
-          <>
-            <DataTableHeaderCell align="left" density="dense">
-              {t("colFuHan")}
-            </DataTableHeaderCell>
-            {HAN_COLS.map((han) => (
-              <DataTableHeaderCell key={han} density="dense">
-                {t("hanUnit", { value: han })}
-              </DataTableHeaderCell>
-            ))}
-          </>
-        }
-      >
+      <HanColsTable cornerLabel={t("colFuHan")} hanCols={HAN_COLS}>
         {rows.map((row) => (
           <tr key={row.fu} className="bg-card">
             <DataTableRowHeaderCell density="dense">
@@ -105,7 +88,7 @@ export async function OyaRonScoreTable({
             ))}
           </tr>
         ))}
-      </DataTable>
+      </HanColsTable>
       <ScoreTableReferenceLink role="oya" winType="ron" />
     </div>
   );
