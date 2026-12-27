@@ -21,6 +21,7 @@ const original = practiceCandidates(
   DEFAULT_RULE_SETTINGS,
   [],
 )[0]!;
+import { SIGNED_IN_QUOTA as quota } from "../../_hooks/practice-quota-mock";
 import { source } from "../../_hooks/use-practice-quota";
 
 vi.mock(
@@ -29,10 +30,10 @@ vi.mock(
 );
 vi.mock("use-intl", async () => await import("@/test/intl-mock"));
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
-vi.mock("../../_hooks/use-practice-quota", () => ({
-  refreshAgariQuota: vi.fn(),
-  source: { peek: vi.fn(), ask: vi.fn() },
-}));
+vi.mock(
+  "../../_hooks/use-practice-quota",
+  async () => await import("../../_hooks/practice-quota-mock"),
+);
 afterEach(() => vi.unstubAllGlobals());
 
 const mode = {
@@ -40,13 +41,6 @@ const mode = {
   requireHanFu: true,
   exactHan: true,
   requireFuForMangan: true,
-};
-const quota = {
-  remaining: 3,
-  limit: 5,
-  signedIn: true,
-  allowed: true,
-  benefits: [],
 };
 /** 条件ごとの要求の本文（`excluded` を除く）を記録し、3 翻 50 符の嵌張ロンを返す */
 function stubCandidates() {
