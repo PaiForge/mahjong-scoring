@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, gt, isNull, lte, min, or, sql } from "drizzle-orm";
+import { and, isNull, min, sql } from "drizzle-orm";
 
 import { AppleEnvironment, GoogleEnvironment } from "@/lib/billing/environment";
 import { db, purchases } from "@/lib/db";
+import { activeEntitlementConditions } from "@/lib/entitlements/has-benefit";
 import { jstDayKey } from "@mahjong-scoring/features/jst";
 
 /**
@@ -45,10 +46,7 @@ export async function getFirstPurchaseDates(): Promise<readonly string[]> {
 export async function countProBuyers(
   now: Date,
 ): Promise<{ readonly active: number; readonly ever: number }> {
-  const inEffect = and(
-    lte(purchases.startsAt, now),
-    or(isNull(purchases.expiresAt), gt(purchases.expiresAt, now)),
-  );
+  const inEffect = and(...activeEntitlementConditions(purchases, now));
   const [row] = await db
     .select({
       active: sql<number>`(count(distinct ${purchases.userId}) filter (where ${inEffect}))::int`,
