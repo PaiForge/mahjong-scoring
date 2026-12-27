@@ -1,19 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockCheckIpRateLimitGuard, mockGetUser, mockGetAccountStanding } =
+const { mockEnforceIpRateLimit, mockGetUser, mockGetAccountStanding } =
   vi.hoisted(() => ({
-    mockCheckIpRateLimitGuard: vi.fn(),
+    mockEnforceIpRateLimit: vi.fn(),
     mockGetUser: vi.fn(),
     mockGetAccountStanding: vi.fn(),
   }));
 
-vi.mock("./client-ip", () => ({
-  getClientIp: () => Promise.resolve("127.0.0.1"),
-}));
-
 vi.mock("./rate-limit-ip", () => ({
   IP_RATE_LIMITS: { uploadAvatar: { limit: 1, windowMs: 1 } },
-  checkIpRateLimitGuard: mockCheckIpRateLimitGuard,
+  enforceIpRateLimit: mockEnforceIpRateLimit,
 }));
 
 vi.mock("./supabase/server", () => ({
@@ -36,7 +32,7 @@ function sameOriginRequest(): Request {
 
 /** レートリミットも認証も通過し、BAN もされていない状態にする */
 function authorized() {
-  mockCheckIpRateLimitGuard.mockReturnValue(undefined);
+  mockEnforceIpRateLimit.mockResolvedValue(undefined);
   mockGetUser.mockResolvedValue({
     data: { user: { id: "user-1", app_metadata: {} } },
   });
@@ -61,7 +57,7 @@ describe("authorizeApiRequest", () => {
   });
 
   it("レートリミット超過は 429 で、認証も BAN も見に行かない", async () => {
-    mockCheckIpRateLimitGuard.mockReturnValue({ error: "rateLimited" });
+    mockEnforceIpRateLimit.mockResolvedValue({ error: "rateLimited" });
 
     const result = await authorizeApiRequest(
       sameOriginRequest(),
@@ -75,7 +71,7 @@ describe("authorizeApiRequest", () => {
   });
 
   it("未認証は 401 で、BAN を見に行かない", async () => {
-    mockCheckIpRateLimitGuard.mockReturnValue(undefined);
+    mockEnforceIpRateLimit.mockResolvedValue(undefined);
     // cookie が無いとき、認証サーバーへ行かずに返る答え
     mockGetUser.mockResolvedValue({
       data: { user: null },
@@ -93,7 +89,7 @@ describe("authorizeApiRequest", () => {
   });
 
   it("拒否の応答も共有キャッシュに乗せない（private, no-store）", async () => {
-    mockCheckIpRateLimitGuard.mockReturnValue(undefined);
+    mockEnforceIpRateLimit.mockResolvedValue(undefined);
     // cookie が無いとき、認証サーバーへ行かずに返る答え
     mockGetUser.mockResolvedValue({
       data: { user: null },
@@ -202,7 +198,7 @@ describe("authorizeApiRequest", () => {
     await expect(
       result.ok === false ? result.response.json() : undefined,
     ).resolves.toEqual({ error: "forbidden" });
-    expect(mockCheckIpRateLimitGuard).not.toHaveBeenCalled();
+    expect(mockEnforceIpRateLimit).not.toHaveBeenCalled();
     expect(mockGetUser).not.toHaveBeenCalled();
   });
 
