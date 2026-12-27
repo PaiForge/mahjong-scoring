@@ -1,5 +1,4 @@
 import {
-  HaiKind,
   formatMpsz,
   parseExtendedMpsz,
   parseMpsz,
@@ -9,6 +8,8 @@ import {
   type Kazehai,
   type Tehai,
 } from "@pai-forge/riichi-mahjong";
+
+import { KAZEHAI } from "../../core/constants";
 
 /**
  * 牌種IDをMPSZ文字列に変換する
@@ -75,13 +76,5 @@ export function parseKazehai(str: string | undefined): Kazehai | undefined {
   if (result.isErr()) return undefined;
 
   const id = result.value.closed[0];
-  if (
-    id === HaiKind.Ton ||
-    id === HaiKind.Nan ||
-    id === HaiKind.Sha ||
-    id === HaiKind.Pei
-  ) {
-    return id;
-  }
-  return undefined;
+  return KAZEHAI.find((kaze) => kaze === id);
 }
