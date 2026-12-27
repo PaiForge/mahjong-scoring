@@ -7,9 +7,8 @@ import { menuTypeToSlug } from "@mahjong-scoring/features/practice-menu-types";
 import { resolveRankStatus } from "@mahjong-scoring/features/ranks/rank-status";
 import { rankBySlug } from "@mahjong-scoring/features/ranks/registry";
 
-import { NativeAdRow } from "../../../ads/native-ad-row";
+import { NativeAdSection } from "../../../ads/native-ad-section";
 import { useNativeAds } from "../../../ads/use-native-ads";
-import { LinkRowList } from "../../../components/link-row";
 import { SheetScreen } from "../../../components/sheet-screen";
 import { SectionTitle } from "../../../components/section-title";
 import { TextLink } from "../../../components/text-link";
@@ -108,11 +107,7 @@ export default function RankDetailPage() {
       {/* 広告は前提のレッスンの目次の下に枠なしの 1 行で置く。目次を持たない級
           では置かない — 帯のカードと試験の案内しかない短い画面で、その間に
           挟まると広告が主役になる（web と同じ） */}
-      {hasChapters && ad !== undefined && (
-        <LinkRowList inset>
-          <NativeAdRow creative={ad} />
-        </LinkRowList>
-      )}
+      {hasChapters && <NativeAdSection creative={ad} />}
 
       <ExamCtaCard
         slug={menuTypeToSlug(rank.exam.menuType)}

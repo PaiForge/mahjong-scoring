@@ -6,9 +6,8 @@ import {
   type PracticeMenuSlug,
 } from "@mahjong-scoring/features/practice-menu-types";
 
-import { NativeAdRow } from "../../ads/native-ad-row";
+import { NativeAdSection } from "../../ads/native-ad-section";
 import { useNativeAds } from "../../ads/use-native-ads";
-import { LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
 import { HowToPlaySection } from "../components/how-to-play-section";
 import { PracticeRelatedChapters } from "../components/practice-chapter-section";
@@ -77,11 +76,7 @@ export function PracticeIntroScreen({
       <PracticeRelatedChapters slug={slug} />
 
       {/* 目次は枠を持たないので、広告の行も枠を描かない（web と同じ） */}
-      {ad !== undefined && (
-        <LinkRowList inset>
-          <NativeAdRow creative={ad} />
-        </LinkRowList>
-      )}
+      <NativeAdSection creative={ad} />
     </Screen>
   );
 }

@@ -3,9 +3,8 @@ import { useTranslations } from "use-intl";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
-import { NativeAdRow } from "../../../ads/native-ad-row";
+import { NativeAdSection } from "../../../ads/native-ad-section";
 import { useNativeAds } from "../../../ads/use-native-ads";
-import { LinkRowList } from "../../../components/link-row";
 import { Screen } from "../../../components/screen";
 import { TenpaiScoreHelpTour } from "../../../practice/endless/tenpai-score/tenpai-score-help";
 import { SectionTitle } from "../../../components/section-title";
@@ -67,11 +66,7 @@ export default function TenpaiScoreSetupPage() {
       </View>
 
       {/* 関連するレッスンの節を持たないので、設定の後ろに直接置く（web と同じ） */}
-      {ad !== undefined && (
-        <LinkRowList inset>
-          <NativeAdRow creative={ad} />
-        </LinkRowList>
-      )}
+      <NativeAdSection creative={ad} />
     </Screen>
   );
 }
