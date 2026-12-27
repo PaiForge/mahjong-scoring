@@ -1,7 +1,7 @@
 import { RelatedPracticeLinks } from "./related-practice-links";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type {
   AgariTehaiPatternQuestion,
   TenpaiScoreQuestion,
@@ -18,14 +18,17 @@ import {
 
 import { Chip } from "../components/chip";
 import { Divider } from "../components/divider";
-import { ChevronDownIcon } from "../components/icons/icons";
+import {
+  DisclosureLabel,
+  DisclosureTrigger,
+} from "../components/disclosure-trigger";
 import { LocaleHai } from "../components/locale-hai";
 import { TermText } from "../lessons/components/term-text";
 import { TehaiPatternGuideLink } from "../lessons/patterns/tehai-pattern-guide-link";
 import { TermSheetProvider } from "../reference/term-sheet";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { radius } from "../lib/theme";
-import { themed, useColors } from "../lib/use-theme";
+import { themed } from "../lib/use-theme";
 
 /**
  * 注意書きの置き方
@@ -87,7 +90,6 @@ function TehaiPatternNotes({
 }) {
   const [openedFor, setOpenedFor] = useState<object>();
   const styles = useStyles();
-  const colors = useColors();
   if (notes.length === 0) return undefined;
   const isOpen = openedFor === question;
   // 形が 1 つなら入口の行が名前を言っているので、面の中では繰り返さない。
@@ -96,27 +98,22 @@ function TehaiPatternNotes({
 
   const body = (
     <View style={flush ? undefined : styles.root}>
-      <Pressable
+      <DisclosureTrigger
+        isOpen={isOpen}
         onPress={() => {
           setOpenedFor(isOpen ? undefined : question);
         }}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isOpen }}
         testID="tehai-pattern-notes"
-        style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
         <View style={styles.triggerText}>
-          <Text style={styles.triggerLabel}>{title}</Text>
+          <DisclosureLabel>{title}</DisclosureLabel>
           {notes.map((note) => (
             <Chip key={note.key} tone="primary">
               {note.name}
             </Chip>
           ))}
         </View>
-        <View style={isOpen && styles.chevronOpen}>
-          <ChevronDownIcon size={18} color={colors.surface400} />
-        </View>
-      </Pressable>
+      </DisclosureTrigger>
       {isOpen && (
         <TermSheetProvider>
           <View
@@ -260,18 +257,6 @@ const useStyles = themed((colors) =>
     panelInFrame: {
       marginBottom: 16,
     },
-    trigger: {
-      minHeight: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 8,
-      borderRadius: radius.md,
-      paddingVertical: 4,
-    },
-    pressed: {
-      backgroundColor: colors.surface100,
-    },
     triggerText: {
       flex: 1,
       flexDirection: "row",
@@ -279,14 +264,8 @@ const useStyles = themed((colors) =>
       alignItems: "center",
       columnGap: 8,
       rowGap: 4,
-    },
-    triggerLabel: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.surface700,
-    },
-    chevronOpen: {
-      transform: [{ rotate: "180deg" }],
+      // 名前のチップが折り返しても、入口の上下に詰まらない
+      paddingVertical: 4,
     },
     note: {
       gap: 4,
