@@ -1,6 +1,6 @@
 import type { NextResponse } from "next/server";
 
-import { jsonPrivate } from "../api-response";
+import { jsonPrivate, noContentPrivate } from "../api-response";
 import { logExternalError } from "../log-error";
 
 /**
@@ -36,6 +36,17 @@ export function mobileJson<T>(body: T, init?: ResponseInit): NextResponse {
     headers.set(name, value);
   }
   return jsonPrivate(body, { ...init, headers });
+}
+
+/**
+ * 本文なしの 204（記録を受け取っただけの要求への応答）
+ * アプリAPI本文なし応答
+ *
+ * {@link mobileJson} と同じ CORS ヘッダを付ける（Expo の web 版で応答を読めるように
+ * するため）。
+ */
+export function mobileNoContent(): Response {
+  return noContentPrivate({ headers: MOBILE_CORS_HEADERS });
 }
 
 /**

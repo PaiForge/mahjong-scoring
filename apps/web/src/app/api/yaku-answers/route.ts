@@ -1,5 +1,5 @@
 import { authorizeApiRequest } from "@/lib/api-auth";
-import { jsonPrivate } from "@/lib/api-response";
+import { jsonPrivate, noContentPrivate } from "@/lib/api-response";
 import { enforceUserRateLimit } from "@/lib/rate-limit-ip";
 import { readJsonBody } from "@/lib/request-body";
 import {
@@ -24,7 +24,7 @@ import {
 export async function POST(request: Request): Promise<Response> {
   const auth = await authorizeApiRequest(request, "recordYakuAnswer");
   if (!auth.ok) {
-    return auth.response.status === 401 ? noContent() : auth.response;
+    return auth.response.status === 401 ? noContentPrivate() : auth.response;
   }
   if (enforceUserRateLimit(auth.user.id, "recordYakuAnswer")) {
     return jsonPrivate({ error: "rateLimited" }, { status: 429 });
@@ -36,13 +36,5 @@ export async function POST(request: Request): Promise<Response> {
       ? jsonPrivate({ error: "invalidRequest" }, { status: 400 })
       : jsonPrivate({ error: "serverError" }, { status: 500 });
   }
-  return noContent();
-}
-
-/** 本文なしの 204。閲覧者ごとの応答なので共有キャッシュに乗せない */
-function noContent(): Response {
-  return new Response(null, {
-    status: 204,
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  return noContentPrivate();
 }

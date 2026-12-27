@@ -12,7 +12,7 @@ import { authorizeMobileRequest } from "./auth";
 import { mobilePlatformOf } from "./platform";
 import {
   mobileInvalidRequest,
-  mobilePreflight,
+  mobileNoContent,
   mobileServerErrorLogged,
 } from "./response";
 
@@ -57,16 +57,4 @@ export async function handleArchivePracticeProblem(
   }
   recordActivityDay(auth.user.id);
   return mobileNoContent();
-}
-
-/**
- * 本文なしの 204（アプリ向け）
- *
- * CORS ヘッダはプリフライトの応答（`mobilePreflight`）と同じ組を写す（Expo の web 版で
- * 応答を読めるようにするため）。閲覧者ごとの応答なので共有キャッシュにも乗せない。
- */
-function mobileNoContent(): Response {
-  const headers = new Headers(mobilePreflight().headers);
-  headers.set("Cache-Control", "private, no-store");
-  return new Response(null, { status: 204, headers });
 }
