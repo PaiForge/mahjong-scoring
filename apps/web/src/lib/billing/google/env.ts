@@ -1,9 +1,11 @@
-import {
-  OFFER_KEYS,
-  type OfferKey,
-  type PlanKey,
-} from "@mahjong-scoring/features/billing/plans";
+import type { OfferKey } from "@mahjong-scoring/features/billing/plans";
 
+import {
+  offerKeyOfIapProductId,
+  readIapProductIds,
+  type IapProductIdEnvNames,
+  type IapProductIds,
+} from "../iap-product-ids";
 import { parseUserIdAllowlist } from "../user-id-allowlist";
 
 /**
@@ -36,9 +38,7 @@ export const GOOGLE_PLAY_PACKAGE_NAME = "help.mahjong.score";
  * `APPLE_PRODUCT_ID_ENV_NAMES` と同じく表にして、プランや売り方を足したときに
  * ここへの追記をコンパイラに要求させる。
  */
-const GOOGLE_PRODUCT_ID_ENV_NAMES: Readonly<
-  Record<PlanKey, Readonly<Record<OfferKey, string>>>
-> = {
+const GOOGLE_PRODUCT_ID_ENV_NAMES: IapProductIdEnvNames = {
   pro: {
     pass: "GOOGLE_IAP_PRODUCT_ID_PRO_PASS",
     lifetime: "GOOGLE_IAP_PRODUCT_ID_PRO_LIFETIME",
@@ -49,15 +49,10 @@ const GOOGLE_PRODUCT_ID_ENV_NAMES: Readonly<
  * Android アプリで売る売り方とその Product ID を読む。買い切りが無ければ undefined
  * Product ID取得
  *
- * 買い切りは必須、30 日パスは任意（`readAppleProductIds` と同じ）。パスの
- * Product ID を外すと、Android アプリには買い切りだけが並ぶ。
+ * 必須・任意の規則は {@link readIapProductIds}。
  */
-export function readGoogleProductIds():
-  Readonly<Partial<Record<OfferKey, string>>> | undefined {
-  const pass = process.env[GOOGLE_PRODUCT_ID_ENV_NAMES.pro.pass];
-  const lifetime = process.env[GOOGLE_PRODUCT_ID_ENV_NAMES.pro.lifetime];
-  if (!lifetime) return undefined;
-  return pass ? { pass, lifetime } : { lifetime };
+export function readGoogleProductIds(): IapProductIds | undefined {
+  return readIapProductIds(GOOGLE_PRODUCT_ID_ENV_NAMES);
 }
 
 /**
@@ -82,9 +77,7 @@ export function isGoogleIapOnSale(): boolean {
 export function offerKeyOfGoogleProductId(
   productId: string,
 ): OfferKey | undefined {
-  const ids = readGoogleProductIds();
-  if (!ids) return undefined;
-  return OFFER_KEYS.find((offer) => ids[offer] === productId);
+  return offerKeyOfIapProductId(readGoogleProductIds(), productId);
 }
 
 /**

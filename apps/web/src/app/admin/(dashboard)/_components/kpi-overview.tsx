@@ -24,6 +24,7 @@ import {
   CHART_PRIMARY_STROKE,
   CHART_TOOLTIP_CONTENT_STYLE,
 } from "@/app/_lib/chart-theme";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import type { DailyCount } from "@/app/admin/_lib/dashboard/aggregate-by-day";
 import type { MetricSeries } from "@/app/admin/_lib/dashboard/kpi-math";
 
@@ -158,7 +159,7 @@ export function KpiOverview({ metrics, labels }: KpiOverviewProps) {
               {metric.label}
             </span>
             <span className="mt-1 text-3xl font-semibold tracking-tight text-primary-900 tabular-nums">
-              {metric.series.total.toLocaleString("ja-JP")}
+              {formatAdminCount(metric.series.total)}
             </span>
             <span className="mt-2 mb-3 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <DeltaBadge

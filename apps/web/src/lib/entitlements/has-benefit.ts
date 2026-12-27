@@ -49,7 +49,8 @@ export type EntitlementTable = typeof purchases | typeof benefitGrants;
  *
  * 購入と付与で同じ規則を使うため、表を受け取って条件を組み立てる。
  * 本人の判定（{@link getActiveBenefits}）も、期限切れの通知が「まだ Pro の人」
- * を除くとき（`lib/notifications/plan-expiry.ts`）も、この条件を使う。
+ * を除くとき（`lib/notifications/plan-expiry.ts`）も、管理画面が有効な人数を
+ * 数えるとき（`app/admin/_lib/dashboard/pro-buyers.ts`）も、この条件を使う。
  * 規則を書き直すと判定と通知が食い違うので、ここ以外に有効性の条件を書かない。
  */
 export function activeEntitlementConditions(

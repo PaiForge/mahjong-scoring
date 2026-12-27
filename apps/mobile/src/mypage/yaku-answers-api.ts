@@ -6,8 +6,7 @@ import {
 } from "@mahjong-scoring/features/yaku-weakness/mobile-api";
 
 import { waitForYakuAnswers } from "../practice/endless/yaku-answer-record";
-import { callMobileApi, type ApiFailure } from "../auth/api-client";
-import { readMobileApi } from "../auth/request-mobile-api";
+import { postMobileApi, readMobileApi } from "../auth/request-mobile-api";
 
 import {
   mypageFailureOf,
@@ -38,15 +37,11 @@ export function fetchYakuAnswerSummary(
  */
 export async function clearYakuAnswers(
   userId: string,
-): Promise<
-  { readonly success: true } | { readonly error: MypageApiFailure | ApiFailure }
-> {
+): Promise<{ readonly success: true } | { readonly error: MypageApiFailure }> {
   await waitForYakuAnswers();
-  const response = await callMobileApi(MOBILE_YAKU_ANSWERS_CLEAR_API_PATH, {
-    method: "POST",
-    asUser: userId,
-  });
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: await mypageFailureOf(response) };
-  return { success: true };
+  return postMobileApi(
+    MOBILE_YAKU_ANSWERS_CLEAR_API_PATH,
+    { asUser: userId },
+    mypageFailureOf,
+  );
 }

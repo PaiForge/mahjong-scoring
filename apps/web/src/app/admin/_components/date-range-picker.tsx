@@ -6,12 +6,11 @@ import {
   daysAgo,
   today,
   yesterday,
+  type DayRange,
 } from "@/app/admin/_lib/dashboard/date-utils";
 import { ADMIN_INPUT_CLASSES } from "../_lib/input-classes";
 
-interface DateRangePickerProps {
-  readonly startDate: string;
-  readonly endDate: string;
+interface DateRangePickerProps extends DayRange {
   readonly labels: {
     readonly from: string;
     readonly to: string;

@@ -5,10 +5,9 @@ import { jsonPrivate } from "./api-response";
 import { authenticateAndCheckBan, type AuthGateErrorCode } from "./auth";
 import type { AuthUser } from "./auth-user";
 import { isValidOrigin } from "./csrf";
-import { getClientIp } from "./client-ip";
 import {
   IP_RATE_LIMITS,
-  checkIpRateLimitGuard,
+  enforceIpRateLimit,
   type IpRateLimitConfig,
 } from "./rate-limit-ip";
 
@@ -67,12 +66,7 @@ export async function authorizeApiRequest(
     };
   }
 
-  const ipRateLimited = checkIpRateLimitGuard(
-    await getClientIp(),
-    rateLimitKey,
-    config,
-  );
-  if (ipRateLimited) {
+  if (await enforceIpRateLimit(rateLimitKey, config)) {
     return {
       ok: false,
       response: jsonPrivate({ error: "rateLimited" }, { status: 429 }),

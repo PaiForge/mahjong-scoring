@@ -1,5 +1,6 @@
 import type {
   QuestionGeneratorOptions,
+  ScoreJudgementMode,
   ScoreRange,
 } from "@mahjong-scoring/core";
 
@@ -61,14 +62,13 @@ export function buildScoreGeneratorOptions(
   };
 }
 
-/** 点数の無限訓練の判定モード（web とモバイルに共通の部分） */
-export interface ScorePracticeModeFlags {
-  /** 役の回答を必須にする */
-  readonly requireYaku: boolean;
-  /** 翻数と符も答える（既定では点数だけを答える） */
-  readonly requireHanFu: boolean;
-  /** 5翻以上も翻数で答える（既定では満貫・跳満…の区分で答える） */
-  readonly exactHan: boolean;
-  /** 満貫以上でも符の回答を必須にする */
-  readonly requireFuForMangan: boolean;
-}
+/**
+ * 点数の無限訓練で利用者が設定で選ぶ判定モード（web とモバイルに共通）
+ * 無限訓練の判定モード
+ *
+ * ダブル役満を認めるか（`allowDoubleYakuman`）はルール設定から決まるので含めない。
+ */
+export type ScorePracticeModeFlags = Pick<
+  ScoreJudgementMode,
+  "requireYaku" | "requireHanFu" | "exactHan" | "requireFuForMangan"
+>;

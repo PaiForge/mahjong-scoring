@@ -78,7 +78,7 @@ export const YAKU_TO_KEY: Readonly<Record<string, string>> = {
  * `useYakuLabel` はこれを包む。表に無い名前は core の名前をそのまま返す。
  *
  * @param name - core の役名（例: 断么九・ドラ・連風牌）
- * @param t - `agariScore.yaku` 名前空間の翻訳関数
+ * @param t - `agariScore.yaku`（同じキーを持つ `yakuNames` でもよい）の翻訳関数
  */
 export function yakuLabel(name: string, t: (key: string) => string): string {
   const key = YAKU_TO_KEY[name];

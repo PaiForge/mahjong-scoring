@@ -9,12 +9,12 @@ import {
   type MobileLeaderboardVisibility,
 } from "@mahjong-scoring/features/leaderboard/mobile-api";
 
+import { apiFailureOf, type ApiFailure } from "../auth/api-client";
 import {
-  apiFailureOf,
-  callMobileApi,
-  type ApiFailure,
-} from "../auth/api-client";
-import { readMobileApi, type MobileApiValue } from "../auth/request-mobile-api";
+  postMobileApi,
+  readMobileApi,
+  type MobileApiValue,
+} from "../auth/request-mobile-api";
 
 /** ランキングの API の失敗 */
 export type LeaderboardApiFailure = ApiFailure | MobileLeaderboardErrorCode;
@@ -75,16 +75,13 @@ export function fetchLeaderboardVisibility(
  *
  * 切り替えたユーザーの名義でだけ送る（`asUser`）。
  */
-export async function saveLeaderboardVisibility(
+export function saveLeaderboardVisibility(
   userId: string,
   hidden: boolean,
 ): Promise<{ readonly success: true } | { readonly error: ApiFailure }> {
-  const response = await callMobileApi(MOBILE_LEADERBOARD_VISIBILITY_API_PATH, {
-    method: "POST",
-    body: { hidden },
-    asUser: userId,
-  });
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: await apiFailureOf(response) };
-  return { success: true };
+  return postMobileApi(
+    MOBILE_LEADERBOARD_VISIBILITY_API_PATH,
+    { body: { hidden }, asUser: userId },
+    apiFailureOf,
+  );
 }

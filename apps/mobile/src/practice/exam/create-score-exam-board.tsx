@@ -2,19 +2,13 @@ import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import type { ScoreExamBoardConfig } from "@mahjong-scoring/features/exam/score-exam-board-config";
 import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
-import { buildScoreAnswerBreakdown } from "@mahjong-scoring/features/results/score-answer-breakdown";
 
-import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
-import { AgariTehaiPatternNotes } from "../../board/tehai-pattern-notes";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
-import { AnswerReviewPanel } from "../components/answer-review-panel";
-import { ScoreBreakdownPanel } from "../components/score-breakdown-panel";
+import { ScoreAnswerReview } from "../components/score-answer-review";
 import { QuestionDisplay } from "../components/question-display";
 import { QuestionPlaceholder } from "../components/question-placeholder";
 import { QuestionPrompt } from "../components/question-prompt";
 import { RevealedScoreQuestionAnswer } from "../components/revealed-score-answer";
-import { ScoreTableExcerptDisclosure } from "../components/score-table-excerpt-disclosure";
-import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
 import { useScoreQuestionBoard } from "@mahjong-scoring/features/practice/use-score-question-board";
 import { useTrainingAnswerVisibility } from "@mahjong-scoring/features/practice/use-training-mode";
 import { ScoreExamAnswerForm } from "./score-exam-answer-form";
@@ -61,7 +55,6 @@ export function createScoreExamBoard(
     onPresentQuestion,
   }: RecordingPracticeBoardProps<ScoreQuestionResult>) {
     const t = useTranslations(translationNamespace);
-    const tBreakdown = useTranslations("challenge.yakuBreakdown");
 
     const { question, questionIndex, handleSubmit } = useScoreQuestionBoard({
       generateOptions,
@@ -113,31 +106,13 @@ export function createScoreExamBoard(
           scoreRange={scoreRange}
         />
 
-        {/* 面子分解と内訳は正解開示の一部。回答中に見せると符の答えが割れるため
-            止まっている間だけ、1 枚の面（AnswerReviewPanel）に入れて出す。末尾に
-            置くのは開示の瞬間に回答欄を動かさないため。枠で読む資料の境目を
-            付ける（web と同じ）。
-            符と翻数の内訳は 1 つの入口から切り替える。符は 4 翻以下だけ
-            （符で満貫に届いた手は出し、5 翻以上は符が点数に効かないので
-            出さない）。試験は符を答えさせない。問題ごとに作り直して閉じた
-            状態へ戻す */}
+        {/* 末尾に置くのは、開示の瞬間に回答欄を動かさないため。面の直下にシェルの
+            「次の問題へ」が続くので、枠で境目を付ける */}
         {showBreakdown && (
-          <AnswerReviewPanel>
-            <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-            <ScoreBreakdownPanel
-              key={questionIndex}
-              {...buildScoreAnswerBreakdown(question, tBreakdown, {
-                yakuGiven: false,
-              })}
-              surface="sunken"
-            />
-            {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
-            <ScoreTableExcerptDisclosure
-              key={`score-table-${questionIndex}`}
-              focus={scoreTableFocusOfQuestion(question)}
-            />
-            <AgariTehaiPatternNotes question={question} flush />
-          </AnswerReviewPanel>
+          <ScoreAnswerReview
+            question={question}
+            questionIndex={questionIndex}
+          />
         )}
       </SessionPanes>
     );

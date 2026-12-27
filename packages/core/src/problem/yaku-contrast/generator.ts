@@ -4,6 +4,7 @@ import {
   type RuleConfig,
   type Tehai13,
 } from "@pai-forge/riichi-mahjong";
+import { ALL_HAI_KINDS, SANGENHAI } from "../../core/constants";
 import {
   defaultRandomSource,
   randomBool,
@@ -170,18 +171,12 @@ type SuitBase = (typeof SUIT_BASES)[number];
 /** 色と数（1〜9）から牌種 ID。数牌 27 種の範囲に収まる呼び出しだけをする */
 function suited(base: SuitBase, number: number): HaiKindId | undefined {
   const id = base + number - 1;
-  return ALL_KINDS.find((kind) => kind === id);
+  return ALL_HAI_KINDS.find((kind) => kind === id);
 }
 
-const ALL_KINDS: readonly HaiKindId[] = Object.values(HaiKind);
-const JIHAI: readonly HaiKindId[] = ALL_KINDS.filter(
+const JIHAI: readonly HaiKindId[] = ALL_HAI_KINDS.filter(
   (kind) => kind >= HaiKind.Ton,
 );
-const SANGENPAI: readonly HaiKindId[] = [
-  HaiKind.Haku,
-  HaiKind.Hatsu,
-  HaiKind.Chun,
-];
 
 /** 色と数の列から牌の列にする（範囲外の数があれば undefined） */
 function suitedRun(
@@ -227,7 +222,7 @@ const SHUNTSU_FILLER: FillerRange = {
 };
 
 function fillerSingle(range: FillerRange, rng: RandomSource): HaiKindId {
-  if (range.jihai && randomBool(JIHAI.length / ALL_KINDS.length, rng)) {
+  if (range.jihai && randomBool(JIHAI.length / ALL_HAI_KINDS.length, rng)) {
     return randomChoice(JIHAI, rng);
   }
   const base = randomChoice(SUIT_BASES, rng);
@@ -251,7 +246,7 @@ function withinFour(
 ): boolean {
   const count = (kind: HaiKindId) => hais.filter((hai) => hai === kind).length;
   return (
-    ALL_KINDS.every((kind) => count(kind) <= 4) &&
+    ALL_HAI_KINDS.every((kind) => count(kind) <= 4) &&
     spare.every((kind) => count(kind) <= 3)
   );
 }
@@ -441,7 +436,7 @@ function pinfuNonExample(scene: Scene): ScoreQuestion | undefined {
       const n = randomInt(2, 7, rng);
       hais.push(...(suitedRun(base, [n, n + 1]) ?? []));
       agariHai = suited(base, randomBool(0.5, rng) ? n - 1 : n + 2);
-      pair = randomChoice([...SANGENPAI, jikaze, bakaze], rng);
+      pair = randomChoice([...SANGENHAI, jikaze, bakaze], rng);
       break;
     }
   }

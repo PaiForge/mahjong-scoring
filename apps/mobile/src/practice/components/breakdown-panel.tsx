@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { BreakdownKind } from "@mahjong-scoring/features/results/breakdown-tabs";
 import type { BreakdownSurface } from "@mahjong-scoring/features/results/breakdown-props";
 import { useBreakdownPanelState } from "@mahjong-scoring/features/results/use-breakdown-panel-state";
 
-import { ChevronDownIcon } from "../../components/icons/icons";
+import {
+  DisclosureLabel,
+  DisclosureTrigger,
+} from "../../components/disclosure-trigger";
 import { ToggleGroup } from "../../components/toggle-group";
 import { panelFrameStyle } from "../../lib/panel-styles";
 import { radius } from "../../lib/theme";
-import { themed, useColors } from "../../lib/use-theme";
+import { themed } from "../../lib/use-theme";
 
 /** 切り替えの 1 枠（翻数の内訳 / 符の内訳） */
 export interface BreakdownPanelSection {
@@ -72,7 +75,6 @@ export function BreakdownPanel({
   readonly testID?: string;
 }) {
   const styles = useStyles();
-  const colors = useColors();
   const { isOpen, chosenKind, toggle, choose } = useBreakdownPanelState();
 
   const selected =
@@ -83,18 +85,9 @@ export function BreakdownPanel({
 
   return (
     <View>
-      <Pressable
-        onPress={toggle}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isOpen }}
-        testID={testID}
-        style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
-      >
-        <Text style={styles.triggerLabel}>{title}</Text>
-        <View style={isOpen && styles.chevronOpen}>
-          <ChevronDownIcon size={18} color={colors.surface400} />
-        </View>
-      </Pressable>
+      <DisclosureTrigger isOpen={isOpen} onPress={toggle} testID={testID}>
+        <DisclosureLabel>{title}</DisclosureLabel>
+      </DisclosureTrigger>
       {isOpen && (
         <View style={styles.body}>
           {sections.length > 1 && (
@@ -124,25 +117,6 @@ export function BreakdownPanel({
 
 const useStyles = themed((colors) =>
   StyleSheet.create({
-    trigger: {
-      minHeight: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 8,
-      borderRadius: radius.md,
-    },
-    pressed: {
-      backgroundColor: colors.surface100,
-    },
-    triggerLabel: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.surface700,
-    },
-    chevronOpen: {
-      transform: [{ rotate: "180deg" }],
-    },
     body: {
       gap: 12,
       paddingBottom: 4,

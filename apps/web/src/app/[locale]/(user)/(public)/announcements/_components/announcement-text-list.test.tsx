@@ -1,22 +1,17 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { makeAnnouncement } from "@/lib/announcements/announcement.fixture";
 import type { Announcement } from "@/lib/db";
 
 import { AnnouncementTextList } from "./announcement-text-list";
 
 const publishedAt = new Date("2026-10-07T03:00:00.000Z");
-const announcement: Announcement = {
+const announcement = makeAnnouncement({
   id: "announcement-1",
   slug: "update",
   title: "更新のお知らせ",
-  content: "本文",
-  locale: "ja",
-  status: "published",
-  pinnedAt: null,
   publishedAt,
-  createdAt: publishedAt,
-  updatedAt: publishedAt,
-};
+});
 
 describe("AnnouncementTextList", () => {
   // 生 SQL の結果では型定義が Date でも日時が文字列で返る。

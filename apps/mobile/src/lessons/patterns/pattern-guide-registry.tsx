@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { CurriculumChapterSlug } from "@mahjong-scoring/features/curriculum/registry";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import {
   tehaiPatternGuidesIn,
+  type TehaiPatternGuide,
   type TehaiPatternGuideKey,
 } from "@mahjong-scoring/features/tehai-patterns/guides";
 
@@ -14,7 +14,7 @@ import {
   usePinfuKuzureMembersContents,
 } from "./pinfu-kuzure-guide";
 
-/** アプリの解説 1 件（本文・要点と、あわせて読むレッスン） */
+/** アプリの解説 1 件の本文と要点 */
 interface TehaiPatternGuideContent {
   /** 解説の画面に出す本文のうち、誰でも読める前半 */
   readonly render: () => ReactNode;
@@ -29,8 +29,6 @@ interface TehaiPatternGuideContent {
    * 本文から抜き、短く保つ（全文はシートの「解説ページを見る」に任せる）
    */
   readonly renderDigest: () => ReactNode;
-  /** 本文の下に行リンクで並べるレッスン（web の同じページと同じ並び） */
-  readonly relatedLessons: readonly CurriculumChapterSlug[];
 }
 
 /**
@@ -50,7 +48,6 @@ const TEHAI_PATTERN_GUIDE_CONTENTS: Readonly<
     renderTeaser: () => <PinfuKuzureGuideTeaser />,
     useMembersContents: usePinfuKuzureMembersContents,
     renderDigest: () => <PinfuKuzureDigest />,
-    relatedLessons: ["pinfu-score", "menzen-mentsu-score", "machi-fu"],
   },
 };
 
@@ -69,11 +66,9 @@ const TEHAI_PATTERN_GUIDE_CONTENTS: Readonly<
 export function tehaiPatternGuideContent(
   key: string | undefined,
   locale: SupportedLocale,
-):
-  | (TehaiPatternGuideContent & { readonly key: TehaiPatternGuideKey })
-  | undefined {
+): (TehaiPatternGuideContent & TehaiPatternGuide) | undefined {
   const guide = tehaiPatternGuidesIn(locale).find((entry) => entry.key === key);
   return guide === undefined
     ? undefined
-    : { key: guide.key, ...TEHAI_PATTERN_GUIDE_CONTENTS[guide.key] };
+    : { ...guide, ...TEHAI_PATTERN_GUIDE_CONTENTS[guide.key] };
 }

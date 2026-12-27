@@ -1,9 +1,9 @@
 import {
   archiveIdentityInput,
   extractScoreFacts,
-  FU_VALUES,
   generateYakuNonExample,
   isContrastYakuId,
+  isFu,
   isScoreYakuId,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
@@ -18,10 +18,7 @@ import {
   type YakuContrast,
 } from "@mahjong-scoring/core";
 import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
-import {
-  MACHI_TYPES,
-  calculateMachiFu,
-} from "@mahjong-scoring/core/score/machi-fu";
+import { MACHI_TYPES, hasMachiFu } from "@mahjong-scoring/core/score/machi-fu";
 import { ruleConfigOfSettings } from "../daily-problem/question";
 import type { CurriculumChapterSlug } from "../curriculum/registry";
 import {
@@ -96,7 +93,7 @@ export function fuBreakdownPracticeTopics(
   const topics: PracticeTopic[] = [];
   if (answer.scoreLevel === ScoreLevel.Normal)
     topics.push({ kind: "fu", fu: answer.fu });
-  if (machiType !== undefined && calculateMachiFu(machiType) > 0)
+  if (machiType !== undefined && hasMachiFu(machiType))
     topics.push({ kind: "machi", machi: machiType });
   return topics;
 }
@@ -149,7 +146,7 @@ export function practiceConditionOf(
   query: PracticeQuery,
 ): FacetCondition | undefined {
   const { ids, fu, machi, lesson } = query;
-  if (machi !== undefined && calculateMachiFu(machi) !== 2) return undefined;
+  if (machi !== undefined && !hasMachiFu(machi)) return undefined;
   const lessonCondition = lessonProblemCondition(lesson);
   // 章の待ちと単独指定の待ちを AND で結ぶ。矛盾する条件では出題しない。
   if (
@@ -190,12 +187,9 @@ export function practiceQueryOf(
       return ids.length ? { ids } : undefined;
     }
     case "fu":
-      return FU_VALUES.some((fu) => fu === topic.fu)
-        ? { fu: topic.fu }
-        : undefined;
+      return isFu(topic.fu) ? { fu: topic.fu } : undefined;
     case "machi":
-      return MACHI_TYPES.includes(topic.machi) &&
-        calculateMachiFu(topic.machi) === 2
+      return MACHI_TYPES.includes(topic.machi) && hasMachiFu(topic.machi)
         ? { machi: topic.machi }
         : undefined;
     case "lesson":

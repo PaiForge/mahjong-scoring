@@ -28,3 +28,21 @@ export function jsonPrivate<T>(body: T, init?: ResponseInit): NextResponse {
   headers.set("Cache-Control", PRIVATE_CACHE_CONTROL);
   return NextResponse.json(body, { ...init, headers });
 }
+
+/**
+ * 閲覧者ごとに異なる、本文なしの 204 応答を返す
+ * 非公開の本文なし応答
+ *
+ * 記録を受け取るだけの Route Handler（問題の保存・役の解答）が使う。本文が無くても、
+ * 「誰の要求が通ったか」は閲覧者に依るので {@link jsonPrivate} と同じく共有キャッシュに
+ * 乗せない。
+ *
+ * @param init - 追加のヘッダ。Cache-Control だけはこの関数の値で上書きする
+ */
+export function noContentPrivate(
+  init?: Pick<ResponseInit, "headers">,
+): Response {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", PRIVATE_CACHE_CONTROL);
+  return new Response(null, { status: 204, headers });
+}

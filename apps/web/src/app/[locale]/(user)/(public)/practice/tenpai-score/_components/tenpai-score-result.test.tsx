@@ -21,6 +21,7 @@ import {
   type MachiCellRef,
 } from "@mahjong-scoring/features/practice/tenpai-score/cell-ref";
 import { correctCellAnswerOf } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
+import { generateOrThrow } from "@mahjong-scoring/features/test/generate-or-throw";
 
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
 // 面子分解（features の共有フック）は use-intl から辞書を読む
@@ -44,25 +45,25 @@ const MODE: MachiCellJudgementMode = {
  * 点数が違うことが多い）
  */
 function seedTwinQuestion(): TenpaiScoreQuestion {
-  for (let i = 0; i < 200; i++) {
+  return generateOrThrow(() => {
     const question = generateValidTenpaiScoreQuestion();
-    if (!question || question.waits.length !== 2) continue;
+    if (!question || question.waits.length !== 2) return undefined;
     const [first, second] = question.waits;
     return {
       ...question,
       waits: [first, { ...first, agariHai: second.agariHai }],
     };
-  }
-  throw new Error("2 面待ちの問題を生成できなかった");
+  }, 200);
 }
 
 /** ロンできない（役なしが正解の）待ちを含む出題 */
 function seedNoYakuQuestion(): TenpaiScoreQuestion {
-  for (let i = 0; i < 300; i++) {
+  return generateOrThrow(() => {
     const question = generateValidTenpaiScoreQuestion();
-    if (question?.waits.some((wait) => wait.ron === undefined)) return question;
-  }
-  throw new Error("役なしの待ちを含む問題を生成できなかった");
+    return question?.waits.some((wait) => wait.ron === undefined)
+      ? question
+      : undefined;
+  }, 300);
 }
 
 /** 役なしが正解のマス（ロン） */

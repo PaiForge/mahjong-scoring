@@ -15,7 +15,7 @@ import {
 } from "@/app/[locale]/(user)/_components/locale-nav-link";
 import { referenceYakuHref } from "@mahjong-scoring/features/yaku/anchors";
 import { hasYakuCheatsheetEntry } from "@mahjong-scoring/features/yaku/examples";
-import { YAKU_TO_KEY } from "@mahjong-scoring/features/yaku/yaku-labels";
+import { yakuLabel } from "@mahjong-scoring/features/yaku/yaku-labels";
 
 /**
  * 門前と鳴きの翻数の比較表
@@ -48,10 +48,6 @@ export async function YakuNakiComparisonTable() {
     getLocale(),
   ]);
   const groups = buildNakiComparisonGroups();
-  const yakuName = (name: string) => {
-    const key = YAKU_TO_KEY[name];
-    return key === undefined ? name : tYakuNames(key);
-  };
 
   const nakiCell = (entry: YakuHanEntry) =>
     entry.nakiHan === undefined ? (
@@ -94,11 +90,11 @@ export async function YakuNakiComparisonTable() {
                     referenceYakuHref(entry.name),
                     locale,
                   )}
-                  label={yakuName(entry.name)}
+                  label={yakuLabel(entry.name, tYakuNames)}
                   japaneseOnlyLabel={tNav("japaneseOnly")}
                 />
               ) : (
-                yakuName(entry.name)
+                yakuLabel(entry.name, tYakuNames)
               )}
             </td>
             <td className="whitespace-nowrap px-4 py-3 text-center text-foreground">

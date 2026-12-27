@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  MachiCellAnswer,
-  TenpaiScoreQuestion,
-} from "@mahjong-scoring/core";
-import { generateValidTenpaiScoreQuestion } from "@mahjong-scoring/core";
+import type { MachiCellAnswer } from "@mahjong-scoring/core";
 
 import { cellKeyOf } from "./cell-ref";
 import {
@@ -12,15 +8,7 @@ import {
   indexRuns,
   sharedAnswerOfCells,
 } from "./cell-runs";
-
-/** 3 面待ち以上の出題（飛び石の検証に要る）。生成器は core の実物 */
-function seedQuestion(minWaits = 2): TenpaiScoreQuestion {
-  for (let i = 0; i < 200; i++) {
-    const question = generateValidTenpaiScoreQuestion();
-    if (question && question.waits.length >= minWaits) return question;
-  }
-  throw new Error(`${minWaits} 面待ち以上の問題を生成できなかった`);
-}
+import { seedQuestion } from "./seed-question.fixture";
 
 describe("groupAdjacentCells", () => {
   it("縦に隣り合う同じグループのマスを列ごとに 1 つの塊にし、1 マスの塊も返す", () => {

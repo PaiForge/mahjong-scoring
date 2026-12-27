@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HaiKind } from "@mahjong-scoring/core";
 
-import { createSelectSequenceMock } from "@/test/drizzle-mock";
+import { select, sequence } from "@/test/select-db-mock";
 
 import {
   fetchPracticeProblemComposition,
@@ -10,14 +10,7 @@ import {
   fetchPracticeProblemDailyCounts,
 } from "../queries";
 
-const selectMock = vi.hoisted(() => ({
-  select: vi.fn(),
-}));
-
-vi.mock("@/lib/db", async () => ({
-  db: { select: selectMock.select },
-  ...(await import("@/test/schema-mock")),
-}));
+vi.mock("@/lib/db", async () => await import("@/test/select-db-mock"));
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
 const RANGE = {
@@ -27,11 +20,8 @@ const RANGE = {
   toExclusive: new Date("2026-11-12T15:00:00Z"),
 } as const;
 
-const sequence = createSelectSequenceMock();
-
 beforeEach(() => {
-  selectMock.select.mockReset();
-  selectMock.select.mockImplementation(sequence.select);
+  select.mockClear();
 });
 
 describe("fetchPracticeProblemCounts", () => {
@@ -56,7 +46,7 @@ describe("fetchPracticeProblemCounts", () => {
 
     const result = await fetchPracticeProblemCounts(RANGE);
 
-    expect(selectMock.select).toHaveBeenCalledTimes(1);
+    expect(select).toHaveBeenCalledTimes(1);
     expect(result).toEqual([
       {
         kind: "agari-score",
@@ -85,7 +75,7 @@ describe("fetchPracticeProblemCounts", () => {
       expect.objectContaining({ _name: "practice_problems" }),
     );
     expect(chain?.groupBy).toHaveBeenCalledWith("kind", "source");
-    const [selection] = selectMock.select.mock.calls[0] as [
+    const [selection] = select.mock.calls[0] as [
       { readonly lastSavedAt: unknown },
     ];
     expect(selection.lastSavedAt).toEqual({
@@ -99,7 +89,7 @@ describe("fetchPracticeProblemCounts", () => {
 
     await fetchPracticeProblemCounts(RANGE);
 
-    const [selection] = selectMock.select.mock.calls[0] as [
+    const [selection] = select.mock.calls[0] as [
       { readonly inPeriod: { readonly values: readonly unknown[] } },
     ];
     expect(selection.inPeriod.values).toContainEqual({
@@ -140,9 +130,7 @@ describe("fetchPracticeProblemDailyCounts", () => {
     await fetchPracticeProblemDailyCounts(RANGE);
 
     const [chain] = sequence.chains;
-    const [selection] = selectMock.select.mock.calls[0] as [
-      { readonly day: unknown },
-    ];
+    const [selection] = select.mock.calls[0] as [{ readonly day: unknown }];
     expect(chain?.groupBy).toHaveBeenCalledWith(selection.day);
     expect(chain?.where).toHaveBeenCalledWith({
       op: "and",
@@ -192,7 +180,7 @@ describe("fetchPracticeProblemComposition", () => {
       expect.objectContaining({ _name: "practice_problems" }),
     );
     expect(chain?.groupBy).toHaveBeenCalledWith("kind");
-    const [selection] = selectMock.select.mock.calls[0] as [
+    const [selection] = select.mock.calls[0] as [
       { readonly oya: { readonly values: readonly unknown[] } },
     ];
     expect(selection.oya.values).toContain(HaiKind.Ton);

@@ -24,7 +24,11 @@ import {
   type RiichiInput,
 } from "../score/build-question";
 import { generateMentsuTehai } from "../score/strategies/mentsu-strategy";
-import type { ScoreQuestion, ScoreRange } from "../score/types";
+import {
+  SCORE_RANGES,
+  type ScoreQuestion,
+  type ScoreRange,
+} from "../score/types";
 import { generateDoraMarkers } from "../shared/dora-utils";
 import { finalizeTehai13, finalizeTehai14 } from "../shared/hand-skeleton";
 import { selectBakaze, selectJikaze } from "../shared/kaze-select";
@@ -79,16 +83,10 @@ interface ScoredWait {
 }
 
 /** 既定値を埋めた出題条件（各項目の意味は {@link TenpaiScoreGeneratorOptions}） */
-interface ResolvedOptions {
-  readonly includeFuro: boolean;
-  readonly includeParent: boolean;
-  readonly includeChild: boolean;
-  readonly renfonpaiAs4Fu: boolean;
-  readonly kiriageMangan: boolean;
-  readonly yakumanRules: TenpaiScoreGeneratorOptions["yakumanRules"];
-  readonly allowedRanges: readonly ScoreRange[];
-  readonly rng: RandomSource;
-}
+type ResolvedOptions = Required<
+  Omit<TenpaiScoreGeneratorOptions, "yakumanRules">
+> &
+  Pick<TenpaiScoreGeneratorOptions, "yakumanRules">;
 
 function resolveOptions(options: TenpaiScoreGeneratorOptions): ResolvedOptions {
   return {
@@ -98,7 +96,7 @@ function resolveOptions(options: TenpaiScoreGeneratorOptions): ResolvedOptions {
     renfonpaiAs4Fu: options.renfonpaiAs4Fu ?? false,
     kiriageMangan: options.kiriageMangan ?? false,
     yakumanRules: options.yakumanRules,
-    allowedRanges: options.allowedRanges ?? ["nonMangan", "manganPlus"],
+    allowedRanges: options.allowedRanges ?? SCORE_RANGES,
     rng: options.rng ?? defaultRandomSource,
   };
 }

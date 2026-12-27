@@ -11,9 +11,11 @@ import type {
   RuleSettings,
 } from "@mahjong-scoring/core";
 import {
+  SCORE_RANGES,
   generateValidTenpaiScoreQuestion,
   judgeMachiSelection,
   toYakumanRuleConfig,
+  winTypeOf,
 } from "@mahjong-scoring/core";
 
 import {
@@ -199,7 +201,7 @@ export function createTenpaiScoreStore(
     draftSeq: { tsumo: 0, ron: 0 },
     options: {
       includeFuro: true,
-      allowedRanges: ["nonMangan", "manganPlus"],
+      allowedRanges: SCORE_RANGES,
     },
     appliedQuery: undefined,
     stats: { total: 0, correct: 0 },
@@ -304,7 +306,7 @@ export function createTenpaiScoreStore(
       const next: Record<string, MachiCellAnswer> = { ...cellAnswers };
       for (const cell of selectedCells) next[cellKeyOf(cell)] = answer;
       // 選択中のマスは同じ列に限られる（toggleCell が保証する）
-      const column = selectedCells[0].isTsumo ? "tsumo" : "ron";
+      const column = winTypeOf(selectedCells[0].isTsumo);
       // 残った未回答のマスの先頭へ選択を送る。埋まっていれば選択は空に戻り、
       // 「回答する」が押せるようになる
       const nextCell = listCellRefs(currentQuestion).find(

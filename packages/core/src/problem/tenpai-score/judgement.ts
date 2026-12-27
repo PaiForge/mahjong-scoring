@@ -1,4 +1,5 @@
 import type { HaiKindId } from "@pai-forge/riichi-mahjong";
+import { winTypeOf } from "../../core/roles";
 import { judgeAnswer, type ScoreJudgementMode } from "../score/judgement";
 import type {
   JudgementResult,
@@ -106,5 +107,5 @@ export function judgeMachiCellAnswer(
  * 決まり、同じ出題の中で衝突しない。
  */
 export function machiCellKey(agariHai: HaiKindId, isTsumo: boolean): string {
-  return `${agariHai}:${isTsumo ? "tsumo" : "ron"}`;
+  return `${agariHai}:${winTypeOf(isTsumo)}`;
 }

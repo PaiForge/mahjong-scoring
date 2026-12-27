@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import {
   NUMBER_CELL_CLASSES,
   TotalBarCell,
@@ -80,7 +81,7 @@ export async function LessonStatsTable({
                     : tCurriculum(`sections.${row.chapter.section}`)}
                 </td>
                 <td className={NUMBER_CELL_CLASSES}>
-                  {row.inPeriod.toLocaleString("ja-JP")}
+                  {formatAdminCount(row.inPeriod)}
                 </td>
                 <TotalBarCell total={row.total} maxTotal={maxTotal} />
               </tr>

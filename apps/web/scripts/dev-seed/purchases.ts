@@ -31,12 +31,7 @@ import {
 } from "@mahjong-scoring/features/billing/plans";
 import { PurchaseProvider } from "@mahjong-scoring/features/billing/provider";
 import { purchases, type NewPurchase } from "../../src/lib/db/schema";
-
-/** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
-export interface PurchaseSeedUser {
-  readonly userId: string;
-  readonly username: string;
-}
+import type { SeedAccount } from "./users";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -156,7 +151,7 @@ const PURCHASES_BY_USERNAME: Readonly<
  */
 export async function reseedPurchases(
   db: PostgresJsDatabase,
-  users: readonly PurchaseSeedUser[],
+  users: readonly SeedAccount[],
   now: Date = new Date(),
 ): Promise<number> {
   const userIds = users.map((user) => user.userId);

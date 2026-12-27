@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../lib/app-site-url", () => ({ SITE_URL: "https://example.test" }));
 
 import { readPublicMobileApi } from "./read-public-mobile-api";
+import { jsonResponse } from "../test/api-client-mock";
 
 const fetchMock = vi.fn();
 const parse = (body: unknown) =>
@@ -21,9 +22,7 @@ afterEach(() => {
 
 describe("readPublicMobileApi", () => {
   it("サイトの URL に続けて送り、成功の本文が契約の形なら値", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ ok: true }), { status: 200 }),
-    );
+    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }));
     expect(await readPublicMobileApi("/api/x", parse)).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledWith(
       "https://example.test/api/x",
@@ -34,9 +33,7 @@ describe("readPublicMobileApi", () => {
   it("失敗の応答・契約と違う形・通信の失敗は undefined", async () => {
     fetchMock.mockResolvedValue(new Response("", { status: 500 }));
     expect(await readPublicMobileApi("/api/x", parse)).toBeUndefined();
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ other: 1 }), { status: 200 }),
-    );
+    fetchMock.mockResolvedValue(jsonResponse(200, { other: 1 }));
     expect(await readPublicMobileApi("/api/x", parse)).toBeUndefined();
     fetchMock.mockRejectedValue(new TypeError("network"));
     expect(await readPublicMobileApi("/api/x", parse)).toBeUndefined();

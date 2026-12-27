@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import type { DayRange } from "../_lib/dashboard/date-utils";
 import { DateRangePicker } from "./date-range-picker";
 
 /**
@@ -8,13 +9,7 @@ import { DateRangePicker } from "./date-range-picker";
  *
  * ラベルは `admin.dashboardKpi.*` の同じ 8 つで、ページごとに引き直さない。
  */
-export async function AdminDateRangePicker({
-  startDate,
-  endDate,
-}: {
-  readonly startDate: string;
-  readonly endDate: string;
-}) {
+export async function AdminDateRangePicker({ startDate, endDate }: DayRange) {
   const t = await getTranslations("admin");
 
   return (

@@ -1,5 +1,5 @@
 import type { Translate } from "../i18n/translate";
-import { type Kazehai, MentsuType } from "@mahjong-scoring/core";
+import { type Kazehai, MentsuType, winTypeOf } from "@mahjong-scoring/core";
 
 import { INTL_LOCALE_TAGS, type SupportedLocale } from "../i18n/locales";
 import type { LessonChoice, LessonPrompt } from "./quiz";
@@ -159,7 +159,7 @@ export function lessonConditionValues(
       return {
         bakaze: kazeName(prompt.context.bakaze),
         jikaze: kazeName(prompt.context.jikaze),
-        winType: prompt.context.isTsumo ? "tsumo" : "ron",
+        winType: winTypeOf(prompt.context.isTsumo),
       };
     case "agari":
       return {

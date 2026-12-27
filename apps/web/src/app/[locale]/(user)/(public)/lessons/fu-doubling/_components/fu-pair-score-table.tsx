@@ -3,13 +3,12 @@ import { type Role, type WinType } from "@mahjong-scoring/core";
 
 import {
   DATA_TABLE_CELL_PADDING,
-  DataTable,
-  DataTableHeaderCell,
   DataTableRowHeaderCell,
 } from "@/app/[locale]/(user)/_components/data-table";
 import { TABLE_HIGHLIGHT_CELL_CLASS } from "@/app/[locale]/(user)/_components/_lib/table-highlight";
 import { HAN_COLS } from "@mahjong-scoring/features/score-table/han-cols";
 import { TsumoScore } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/tsumo-score";
+import { HanColsTable } from "../../_components/han-cols-table";
 import { ScoreTableReferenceLink } from "../../_components/score-table-reference-link";
 
 import {
@@ -96,26 +95,10 @@ export async function FuPairScoreTable({
       <h3 className="text-xs font-semibold tracking-wider text-surface-400 uppercase">
         {caption}
       </h3>
-      {/* 翻が複数列並ぶため、セルの余白は狭い画面でだけ詰める（dense）。
-          それでも収まらない幅では DataTable の枠の中で横スクロールする */}
-      <DataTable
-        tableClassName="text-center"
-        header={
-          <>
-            <DataTableHeaderCell align="left" density="dense">
-              {t("colFuHan")}
-            </DataTableHeaderCell>
-            {HAN_COLS.map((han) => (
-              <DataTableHeaderCell key={han} density="dense">
-                {t("hanUnit", { value: han })}
-              </DataTableHeaderCell>
-            ))}
-          </>
-        }
-      >
+      <HanColsTable cornerLabel={t("colFuHan")} hanCols={HAN_COLS}>
         {renderRow(pair.low, rows.low)}
         {renderRow(pair.high, rows.high)}
-      </DataTable>
+      </HanColsTable>
       <ScoreTableReferenceLink role={role} winType={winType} />
     </div>
   );

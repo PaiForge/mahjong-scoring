@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import { NUMBER_CELL_CLASSES } from "@/app/admin/_components/stats-table-cells";
 import { TableHead } from "@/app/admin/_components/table-head";
 import { ARCHIVE_KINDS } from "@mahjong-scoring/core";
@@ -62,14 +63,16 @@ export async function CategoryCountTable({
               </td>
               {ARCHIVE_KINDS.map((kind) => (
                 <td key={kind} className={NUMBER_CELL_CLASSES}>
-                  {(row.counts[kind] ?? 0).toLocaleString("ja-JP")}
+                  {formatAdminCount(row.counts[kind] ?? 0)}
                 </td>
               ))}
               <td className={NUMBER_CELL_CLASSES}>
-                {ARCHIVE_KINDS.reduce(
-                  (sum, kind) => sum + (row.counts[kind] ?? 0),
-                  0,
-                ).toLocaleString("ja-JP")}
+                {formatAdminCount(
+                  ARCHIVE_KINDS.reduce(
+                    (sum, kind) => sum + (row.counts[kind] ?? 0),
+                    0,
+                  ),
+                )}
               </td>
             </tr>
           ))}

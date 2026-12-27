@@ -61,6 +61,16 @@ export function resolvePagination(
   );
 }
 
+/**
+ * 一覧の 1 ページ（範囲外の要求を丸めた後のページ番号つき）
+ * ページ付き一覧
+ */
+export interface Page<T> {
+  readonly items: readonly T[];
+  readonly totalPages: number;
+  readonly currentPage: number;
+}
+
 /** ページネーション算出結果 */
 
 interface PaginationData {

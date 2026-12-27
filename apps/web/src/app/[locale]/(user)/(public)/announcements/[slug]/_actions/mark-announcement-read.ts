@@ -7,6 +7,7 @@ import {
   guardUserAction,
   type UserActionGuardErrorCode,
 } from "@/lib/action-guard";
+import { ANNOUNCEMENT_SLUG_MAX_LENGTH } from "@/lib/announcements/slug";
 import { logExternalError } from "@/lib/log-error";
 import { markAnnouncementRead } from "@/lib/notifications/announcements";
 
@@ -22,13 +23,16 @@ export type MarkAnnouncementReadError =
  * 未読の付いていないお知らせを渡されても何も起きない。
  *
  * @param slug - お知らせの slug。クライアントの入力なので長さを絞る
- *   （`announcements.slug` は varchar(255)）
  * @returns `marked` は、未読だったものを既読にしたか（ベルの件数を取り直す合図）
  */
 export async function markAnnouncementReadAction(
   slug: string,
 ): Promise<ActionResult<MarkAnnouncementReadError, { marked: boolean }>> {
-  const parsed = z.string().min(1).max(255).safeParse(slug);
+  const parsed = z
+    .string()
+    .min(1)
+    .max(ANNOUNCEMENT_SLUG_MAX_LENGTH)
+    .safeParse(slug);
   if (!parsed.success) return { error: "invalidSlug" };
 
   const guard = await guardUserAction("markNotificationsRead");

@@ -1,4 +1,5 @@
 import { DeltaBadge } from "./delta-badge";
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 
 /** 内訳 1 行 */
 export interface CountBarRow {
@@ -44,7 +45,7 @@ export function CountBarList({
             />
           </span>
           <span className="w-12 shrink-0 text-right font-medium tabular-nums">
-            {row.count.toLocaleString("ja-JP")}
+            {formatAdminCount(row.count)}
           </span>
           {row.previousCount !== undefined && (
             <span className="w-18 shrink-0 text-right">

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 
-import { ChevronDownIcon } from "../../components/icons/icons";
-import { radius } from "../../lib/theme";
-import { themed, useColors } from "../../lib/use-theme";
+import {
+  DisclosureLabel,
+  DisclosureTrigger,
+} from "../../components/disclosure-trigger";
 import { ScoreTableExcerpt } from "../../score-table/score-table-excerpt";
 import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
 
@@ -34,26 +35,19 @@ export function ScoreTableExcerptDisclosure({
   /** この問題の正解の位置（親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
 }) {
-  const styles = useStyles();
-  const colors = useColors();
   const t = useTranslations("scoreTable");
   const [isOpen, setIsOpen] = useState(false);
   const [isFullOpen, setIsFullOpen] = useState(false);
 
   return (
     <View>
-      <Pressable
+      <DisclosureTrigger
+        isOpen={isOpen}
         onPress={() => setIsOpen((open) => !open)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isOpen }}
         testID="score-table-excerpt-disclosure"
-        style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
-        <Text style={styles.triggerLabel}>{t("viewScoreTable")}</Text>
-        <View style={isOpen && styles.chevronOpen}>
-          <ChevronDownIcon size={18} color={colors.surface400} />
-        </View>
-      </Pressable>
+        <DisclosureLabel>{t("viewScoreTable")}</DisclosureLabel>
+      </DisclosureTrigger>
       {isOpen && (
         <View style={styles.body}>
           <ScoreTableExcerpt
@@ -73,29 +67,8 @@ export function ScoreTableExcerptDisclosure({
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    trigger: {
-      minHeight: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 8,
-      borderRadius: radius.md,
-    },
-    pressed: {
-      backgroundColor: colors.surface100,
-    },
-    triggerLabel: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.surface700,
-    },
-    chevronOpen: {
-      transform: [{ rotate: "180deg" }],
-    },
-    body: {
-      paddingBottom: 4,
-    },
-  }),
-);
+const styles = StyleSheet.create({
+  body: {
+    paddingBottom: 4,
+  },
+});

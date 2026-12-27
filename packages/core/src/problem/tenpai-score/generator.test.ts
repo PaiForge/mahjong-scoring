@@ -7,7 +7,6 @@ import {
   getUkeire,
   isMenzen,
   sortHaiCodes,
-  validateTehai14,
 } from "@pai-forge/riichi-mahjong";
 import {
   buildTenpaiScoreQuestion,
@@ -32,6 +31,7 @@ import {
   sample,
 } from "../../test/sampling";
 import { seededRandom } from "../../test/seeded-random";
+import { agariTehai } from "../../test/tehai";
 
 /** 1 問の中の点数計算問題（ツモ・ロン、役なしのロンは除く）を平らに並べる */
 function listCells(question: TenpaiScoreQuestion) {
@@ -131,11 +131,8 @@ describe("generateTenpaiScoreQuestion", () => {
     // 乱数で稀に引く形の固定（2026-10 に上のテストが「13 翻と 16 翻」で落ちた）。
     // 111m 66m 888p 999p 44z の双碰待ちで 6m をツモると四暗刻。ドラ表示牌が
     // 7p なので 8p がドラ 3 枚で、ライブラリの翻は 16 になる
-    const parsed = parseTehai("111666m888999p44z");
-    if (parsed === undefined) throw new Error("MPSZ を読めない");
-    const tehai = validateTehai14(parsed)._unsafeUnwrap();
     const cell = buildScoreQuestion({
-      tehai,
+      tehai: agariTehai("111666m888999p44z"),
       agariHai: HaiKind.ManZu6,
       isTsumo: true,
       jikaze: HaiKind.Ton,

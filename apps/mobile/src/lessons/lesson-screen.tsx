@@ -10,9 +10,8 @@ import {
 } from "@mahjong-scoring/features/curriculum/registry";
 import { quizLessonBySlug } from "@mahjong-scoring/features/lessons/registry";
 
-import { NativeAdRow } from "../ads/native-ad-row";
+import { NativeAdSection } from "../ads/native-ad-section";
 import { useNativeAds } from "../ads/use-native-ads";
-import { LinkRowList } from "../components/link-row";
 import { Screen, type ScreenHandle } from "../components/screen";
 import { TextLink } from "../components/text-link";
 import { useLessonDone } from "../records/use-account-progress";
@@ -102,11 +101,7 @@ function LessonScreenContent({
   // 枠の無い 1 行で置く（web と同じ）
   const footer = (
     <>
-      {ad !== undefined && (
-        <LinkRowList inset>
-          <NativeAdRow creative={ad} />
-        </LinkRowList>
-      )}
+      <NativeAdSection creative={ad} />
       <PrevLessonLink slug={slug} />
       <ChapterPublishedDate slug={slug} />
     </>

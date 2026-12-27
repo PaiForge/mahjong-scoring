@@ -10,8 +10,7 @@ import {
 } from "@mahjong-scoring/features/notifications/mobile-api";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
-import { callMobileApi, type ApiFailure } from "../auth/api-client";
-import { readMobileApi } from "../auth/request-mobile-api";
+import { postMobileApi, readMobileApi } from "../auth/request-mobile-api";
 import {
   mypageFailureOf,
   type MypageApiFailure,
@@ -64,18 +63,13 @@ export function fetchUnreadAnnouncements(
  *
  * 既読にしたユーザーの名義でだけ送る（`asUser`）。
  */
-export async function markNotificationsRead(
+export function markNotificationsRead(
   userId: string,
   request: MobileNotificationsReadRequest,
-): Promise<
-  { readonly success: true } | { readonly error: MypageApiFailure | ApiFailure }
-> {
-  const response = await callMobileApi(MOBILE_NOTIFICATIONS_READ_API_PATH, {
-    method: "POST",
-    body: request,
-    asUser: userId,
-  });
-  if (typeof response === "string") return { error: response };
-  if (!response.ok) return { error: await mypageFailureOf(response) };
-  return { success: true };
+): Promise<{ readonly success: true } | { readonly error: MypageApiFailure }> {
+  return postMobileApi(
+    MOBILE_NOTIFICATIONS_READ_API_PATH,
+    { body: request, asUser: userId },
+    mypageFailureOf,
+  );
 }

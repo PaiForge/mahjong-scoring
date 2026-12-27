@@ -2,8 +2,7 @@ import "server-only";
 
 import type { NextResponse } from "next/server";
 
-import { getClientIp } from "../client-ip";
-import { checkIpRateLimitGuard, IP_RATE_LIMITS } from "../rate-limit-ip";
+import { enforceIpRateLimit, type IP_RATE_LIMITS } from "../rate-limit-ip";
 
 import { mobileRateLimited } from "./response";
 
@@ -21,7 +20,5 @@ import { mobileRateLimited } from "./response";
 export async function limitPublicMobileRequest(
   key: keyof typeof IP_RATE_LIMITS,
 ): Promise<NextResponse | undefined> {
-  return checkIpRateLimitGuard(await getClientIp(), key, IP_RATE_LIMITS[key])
-    ? mobileRateLimited()
-    : undefined;
+  return (await enforceIpRateLimit(key)) ? mobileRateLimited() : undefined;
 }

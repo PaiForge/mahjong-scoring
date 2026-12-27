@@ -1,9 +1,10 @@
-import type {
-  HaiKindId,
-  ScoreYakuId,
-  TehaiPatternHit,
-  TehaiPatternKey,
-  TehaiPatternWaitComparison,
+import {
+  winTypeOf,
+  type HaiKindId,
+  type ScoreYakuId,
+  type TehaiPatternHit,
+  type TehaiPatternKey,
+  type TehaiPatternWaitComparison,
 } from "@mahjong-scoring/core";
 
 /**
@@ -77,8 +78,7 @@ function comparisonsOf(
     if (twin !== undefined && !comparison.isTsumo) return [];
     return [
       {
-        agari:
-          twin !== undefined ? "any" : comparison.isTsumo ? "tsumo" : "ron",
+        agari: twin !== undefined ? "any" : winTypeOf(comparison.isTsumo),
         yaku: noteYakuOf(comparison.yaku),
         present: comparison.present,
         absent: comparison.absent,

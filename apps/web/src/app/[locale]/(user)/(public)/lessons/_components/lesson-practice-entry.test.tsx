@@ -6,6 +6,7 @@ import {
   kiriageOnlyWithRenfonpaiAgariPayload,
 } from "@mahjong-scoring/features/problem-facets/test-fixtures";
 import { YakuPracticeHost } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/yaku-practice-sheet";
+import { SIGNED_IN_QUOTA as quota } from "@/app/[locale]/(user)/(public)/practice/_hooks/practice-quota-mock";
 import { source } from "@/app/[locale]/(user)/(public)/practice/_hooks/use-practice-quota";
 import { LessonPracticeEntry } from "./lesson-practice-entry";
 
@@ -17,20 +18,11 @@ vi.mock(
 vi.mock("use-intl", async () => await import("@/test/intl-mock"));
 vi.mock(
   "@/app/[locale]/(user)/(public)/practice/_hooks/use-practice-quota",
-  () => ({
-    refreshAgariQuota: vi.fn(),
-    source: { peek: vi.fn(), ask: vi.fn() },
-  }),
+  async () =>
+    await import("@/app/[locale]/(user)/(public)/practice/_hooks/practice-quota-mock"),
 );
 afterEach(() => vi.unstubAllGlobals());
 
-const quota = {
-  remaining: 3,
-  limit: 5,
-  signedIn: true,
-  allowed: true,
-  benefits: [],
-};
 function renderEntry(onReturn?: () => void) {
   return render(
     <YakuPracticeHost onReturn={onReturn}>

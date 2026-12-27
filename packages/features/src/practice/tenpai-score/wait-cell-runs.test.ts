@@ -3,20 +3,11 @@ import type {
   MachiCellAnswer,
   TenpaiScoreQuestion,
 } from "@mahjong-scoring/core";
-import { generateValidTenpaiScoreQuestion } from "@mahjong-scoring/core";
 
 import { cellKeyOf, type MachiCellRef } from "./cell-ref";
 import { sharedAnswerOfCells } from "./cell-runs";
 import { buildWaitCellRuns, waitCellStateOf } from "./wait-cell-runs";
-
-/** n 面待ち以上の出題。生成器は core の実物 */
-function seedQuestion(minWaits = 2): TenpaiScoreQuestion {
-  for (let i = 0; i < 200; i++) {
-    const question = generateValidTenpaiScoreQuestion();
-    if (question && question.waits.length >= minWaits) return question;
-  }
-  throw new Error(`${minWaits} 面待ち以上の問題を生成できなかった`);
-}
+import { seedQuestion } from "./seed-question.fixture";
 
 /** 毎回別の参照を作る（中身が同じなら同じ回答として扱われることを見る） */
 const answer = (han: number): MachiCellAnswer => ({

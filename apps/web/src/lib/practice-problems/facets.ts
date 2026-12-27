@@ -49,6 +49,7 @@ import {
 } from "@mahjong-scoring/features/problem-facets/compute";
 import { and, asc, eq, inArray, notExists, sql } from "drizzle-orm";
 
+import { deploymentRevision } from "../deployment-revision";
 import {
   db,
   practiceProblemFacetSets,
@@ -141,7 +142,7 @@ async function writeProblemFacets(
       .values({
         ...key,
         ...set,
-        revision: process.env.VERCEL_GIT_COMMIT_SHA || null,
+        revision: deploymentRevision(),
       })
       .onConflictDoNothing()
       .returning({ problemId: practiceProblemFacetSets.problemId });

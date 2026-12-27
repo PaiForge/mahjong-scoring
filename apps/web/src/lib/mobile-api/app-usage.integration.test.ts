@@ -13,13 +13,7 @@ import { eq, sql } from "drizzle-orm";
 import * as schema from "../db/schema";
 
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
-vi.mock("../db", async () => {
-  const { challengeTestDb } = await import("../challenge/test-database");
-  return {
-    db: process.env.CHALLENGE_TEST_DATABASE_URL ? challengeTestDb() : undefined,
-    ...(await import("../db/schema")),
-  };
-});
+vi.mock("../db", async () => await import("../challenge/test-database-mock"));
 
 import {
   challengeTestDb,

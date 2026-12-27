@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 
@@ -12,6 +12,7 @@ import { createAdCreative } from "../_actions/create-ad-creative";
 import { updateAdCreative } from "../_actions/update-ad-creative";
 import { adsSlotHref } from "../_lib/list-href";
 import type { AdCreativeInput } from "../_lib/validation";
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { adminButtonClasses } from "../../_lib/button-classes";
 import { AdCopyFields } from "./ad-copy-fields";
 import { AdLinkFields } from "./ad-link-fields";
@@ -57,7 +58,7 @@ export function AdCreativeForm({
 }: Props) {
   const router = useRouter();
   const t = useTranslations("admin.ads");
-  const [isPending, startTransition] = useTransition();
+  const { isPending, run } = useAdminAction("admin.ads");
   const { isUploading, upload } = useAdImageUpload();
 
   const [asin, setAsin] = useState(defaultValues?.asin ?? "");
@@ -90,31 +91,26 @@ export function AdCreativeForm({
   };
 
   const handleSubmit = () => {
-    startTransition(async () => {
-      const data: AdCreativeInput = {
-        slot,
-        asin,
-        href,
-        isActive,
-        ...visual,
-        hand: acceptsHand ? visual.hand : "",
-        title,
-        description,
-      };
-      const result =
+    const data: AdCreativeInput = {
+      slot,
+      asin,
+      href,
+      isActive,
+      ...visual,
+      hand: acceptsHand ? visual.hand : "",
+      title,
+      description,
+    };
+    run(
+      () =>
         mode === "edit" && creativeId
-          ? await updateAdCreative(creativeId, data)
-          : await createAdCreative(data);
-
-      if ("error" in result) {
-        toast.error(t(result.error));
-        return;
-      }
-
-      toast.success(t(mode === "edit" ? "updatedToast" : "createdToast"));
-      router.push(backHref);
-      router.refresh();
-    });
+          ? updateAdCreative(creativeId, data)
+          : createAdCreative(data),
+      () => {
+        toast.success(t(mode === "edit" ? "updatedToast" : "createdToast"));
+        router.push(backHref);
+      },
+    );
   };
 
   return (

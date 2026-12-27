@@ -16,12 +16,7 @@ import { inArray } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import { appUsage } from "../../src/lib/db/schema";
-
-/** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
-export interface AppUsageSeedUser {
-  readonly userId: string;
-  readonly username: string;
-}
+import type { SeedAccount } from "./users";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,7 +54,7 @@ const USAGE_BY_USERNAME: Readonly<
  */
 export async function reseedAppUsage(
   db: PostgresJsDatabase,
-  users: readonly AppUsageSeedUser[],
+  users: readonly SeedAccount[],
   now: Date = new Date(),
 ): Promise<number> {
   const userIds = users.map((user) => user.userId);

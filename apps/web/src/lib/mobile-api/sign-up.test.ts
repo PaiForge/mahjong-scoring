@@ -18,12 +18,11 @@ vi.mock("../supabase/env", () => ({
 
 import { _resetStore } from "../rate-limit-ip";
 import { handleMobileSignUp } from "./sign-up";
+import { postJsonRequest } from "@/test/request";
 
 function request(body: unknown): Request {
-  return new Request("http://localhost/api/mobile/v1/sign-up", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+  return postJsonRequest("http://localhost/api/mobile/v1/sign-up", body, {
+    "Content-Type": "application/json",
   });
 }
 

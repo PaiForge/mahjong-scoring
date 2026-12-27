@@ -15,7 +15,7 @@ import { mobilePlatformOf } from "./platform";
 import {
   mobileInvalidRequest,
   mobileJson,
-  mobilePreflight,
+  mobileNoContent,
   mobileServerError,
   mobileServerErrorLogged,
 } from "./response";
@@ -97,11 +97,4 @@ export async function handleClearYakuAnswers(
       error,
     );
   }
-}
-
-/** 本文なしの 204（アプリ向け。CORS ヘッダはプリフライトと同じ組） */
-function mobileNoContent(): Response {
-  const headers = new Headers(mobilePreflight().headers);
-  headers.set("Cache-Control", "private, no-store");
-  return new Response(null, { status: 204, headers });
 }

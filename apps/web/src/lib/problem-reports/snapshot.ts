@@ -37,6 +37,8 @@ import {
 } from "@mahjong-scoring/core";
 import { ruleConfigOfSettings } from "@mahjong-scoring/features/daily-problem/question";
 
+import { deploymentRevision } from "../deployment-revision";
+
 /**
  * 1 つの和了（和了形の 1 問、聴牌形の待ち 1 つのツモ・ロン）について出した正解
  * 表示した点数
@@ -133,7 +135,7 @@ export function buildProblemReportSnapshot(
 ): ProblemReportSnapshot {
   return {
     ruleSettings,
-    revision: process.env.VERCEL_GIT_COMMIT_SHA || null,
+    revision: deploymentRevision(),
     answer: shownAnswerOf(request, ruleSettings),
   };
 }

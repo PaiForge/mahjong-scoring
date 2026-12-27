@@ -189,6 +189,12 @@ export const SEED_USERS: readonly SeedUser[] = [
 /** シードユーザー共通のパスワード（`password_requirements = letters_digits` を満たす） */
 export const SEED_PASSWORD = "devpass1";
 
+/** 投入先のユーザー（`ensureSeedUser` が返した id と username） */
+export interface SeedAccount {
+  readonly userId: string;
+  readonly username: string;
+}
+
 /**
  * シードユーザーを冪等に作成する（既にいれば作り直さない）
  * シードユーザー作成

@@ -1,6 +1,7 @@
 import type { TehaiPatternKey } from "@mahjong-scoring/core";
 import { EN_TRANSLATED_NAMESPACES } from "@mahjong-scoring/messages/translation-status";
 
+import type { CurriculumChapterSlug } from "../curriculum/registry";
 import type { SupportedLocale } from "../i18n/locales";
 
 /**
@@ -32,10 +33,13 @@ const TEHAI_PATTERN_GUIDE_REGISTRY = [
      * `lastmod`・ページ末の表示に使う。内容を大きく書き直した日だけ進める
      */
     publishedAt: "2026-12-20",
+    /** あわせて読むレッスン（本文の下に行リンクで並べる順） */
+    relatedLessons: ["pinfu-score", "menzen-mentsu-score", "machi-fu"],
   },
 ] as const satisfies readonly {
   readonly key: TehaiPatternKey;
   readonly publishedAt: string;
+  readonly relatedLessons: readonly CurriculumChapterSlug[];
 }[];
 
 /** 解説ページを持つ手牌パターンのキー */
@@ -46,6 +50,7 @@ export type TehaiPatternGuideKey =
 export interface TehaiPatternGuide {
   readonly key: TehaiPatternGuideKey;
   readonly publishedAt: string;
+  readonly relatedLessons: readonly CurriculumChapterSlug[];
 }
 
 /** 解説ページの一覧（目次に並べる順） */

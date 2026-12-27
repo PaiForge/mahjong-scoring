@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import {
   ARCHIVE_IDENTITY_VERSION,
   ARCHIVE_SCHEMA_VERSION,
-  FU_VALUES,
   SCORING_VERSION,
+  isFu,
   isScoreYakuId,
 } from "@mahjong-scoring/core";
 import { MACHI_TYPES } from "@mahjong-scoring/core/score/machi-fu";
@@ -38,10 +38,7 @@ import {
  */
 const input = z.object({
   ids: z.array(z.string().refine(isScoreYakuId)).min(1).max(16).optional(),
-  fu: z
-    .number()
-    .refine((value) => FU_VALUES.some((fu) => fu === value))
-    .optional(),
+  fu: z.number().refine(isFu).optional(),
   machi: z
     .string()
     .refine((value) => MACHI_TYPES.some((machi) => machi === value))

@@ -1,5 +1,6 @@
 import {
   MANGAN_MIN_HAN,
+  SCORE_RANGES,
   type ScoreTableGeneratorOptions,
 } from "@mahjong-scoring/core";
 import type { PracticeVariantOf } from "@mahjong-scoring/features/practice-menu-types";
@@ -27,7 +28,7 @@ export const SCORE_TABLE_VARIANT_OPTIONS: Readonly<
   oya_mangan_plus: { roles: ["oya"], ranges: ["manganPlus"] },
   ko_non_mangan: { roles: ["ko"], ranges: ["nonMangan"] },
   oya_non_mangan: { roles: ["oya"], ranges: ["nonMangan"] },
-  all: { roles: ["oya", "ko"], ranges: ["nonMangan", "manganPlus"] },
+  all: { roles: ["oya", "ko"], ranges: SCORE_RANGES },
 };
 
 /**

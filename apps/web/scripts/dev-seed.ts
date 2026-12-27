@@ -84,7 +84,7 @@ import { reseedAnnouncements } from "./dev-seed/announcements";
 import { reseedAppUsage } from "./dev-seed/app-usage";
 import { reseedBenefitGrants } from "./dev-seed/benefit-grants";
 import { reseedChallengeResults } from "./dev-seed/challenge-results";
-import type { ScoredSeedUser } from "./dev-seed/challenge-results";
+import type { SeedAccount } from "./dev-seed/users";
 import { reseedNotifications } from "./dev-seed/notifications";
 import { seedPracticeProblems } from "./dev-seed/practice-problems";
 import { reseedPurchases } from "./dev-seed/purchases";
@@ -137,7 +137,7 @@ const admin = createClient(supabaseUrl, serviceRoleKey, {
 async function main() {
   console.log("dev-seed: シードユーザーを投入します...");
 
-  const scored: ScoredSeedUser[] = [];
+  const scored: SeedAccount[] = [];
 
   for (const user of SEED_USERS) {
     const userId = await ensureSeedUser(admin, db, user);

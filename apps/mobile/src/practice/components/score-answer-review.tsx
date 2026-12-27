@@ -1,0 +1,62 @@
+import { useTranslations } from "use-intl";
+import type { ScoreQuestion } from "@mahjong-scoring/core";
+import {
+  buildScoreAnswerBreakdown,
+  hasScoreAnswerBreakdown,
+} from "@mahjong-scoring/features/results/score-answer-breakdown";
+import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
+
+import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
+import { AgariTehaiPatternNotes } from "../../board/tehai-pattern-notes";
+import { AnswerReviewPanel } from "./answer-review-panel";
+import { ScoreBreakdownPanel } from "./score-breakdown-panel";
+import { ScoreTableExcerptDisclosure } from "./score-table-excerpt-disclosure";
+
+interface ScoreAnswerReviewProps {
+  readonly question: ScoreQuestion;
+  /** 出題の通し番号。問題ごとに作り直して閉じた状態へ戻すために使う */
+  readonly questionIndex: number;
+  /** 役一覧を与件として出す練習か。真なら翻数の内訳を出さない */
+  readonly yakuGiven?: boolean;
+}
+
+/**
+ * 点数を答える盤面の、止まっている間の答え合わせの面（web の `ScoreAnswerReview`）
+ * 点数の答え合わせ
+ *
+ * 点数計算の練習（`ScoreCalculationQuestionBoard`）と模試（`createScoreExamBoard`）が
+ * 回答欄の下に置く。回答中に見せると符や待ちの答えが割れるため、出すのは止まっている
+ * 間だけ（出すかどうかは呼び出し側が決める）。符と翻数の内訳は 1 つの入口から
+ * 切り替え、符は 4 翻以下だけ（5 翻以上は符が点数に効かない）。役一覧が与件の練習では
+ * 翻数を出さない。面子分解を持たない手（七対子・国士無双）で内訳も無くても、点数表の
+ * 抜粋の入口があるので面は出す。
+ */
+export function ScoreAnswerReview({
+  question,
+  questionIndex,
+  yakuGiven = false,
+}: ScoreAnswerReviewProps) {
+  const tBreakdown = useTranslations("challenge.yakuBreakdown");
+  const breakdown = buildScoreAnswerBreakdown(question, tBreakdown, {
+    yakuGiven,
+  });
+
+  return (
+    <AnswerReviewPanel>
+      <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
+      {hasScoreAnswerBreakdown(breakdown) && (
+        <ScoreBreakdownPanel
+          key={questionIndex}
+          {...breakdown}
+          surface="sunken"
+        />
+      )}
+      <ScoreTableExcerptDisclosure
+        key={`score-table-${questionIndex}`}
+        focus={scoreTableFocusOfQuestion(question)}
+      />
+      {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+      <AgariTehaiPatternNotes question={question} flush />
+    </AnswerReviewPanel>
+  );
+}

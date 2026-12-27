@@ -9,12 +9,9 @@ import {
   rememberPendingSignUp,
   requestEmailSignUp,
 } from "./email-sign-up";
+import { jsonResponse } from "../test/api-client-mock";
 
 const fetchMock = vi.fn();
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status });
-}
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
@@ -30,7 +27,7 @@ describe("requestEmailSignUp", () => {
   const INPUT = { email: "a@example.com", password: "pass1234" };
 
   it("アプリ向けの登録 API に JSON で送り、成功なら undefined", async () => {
-    fetchMock.mockResolvedValue(json(200, { success: true }));
+    fetchMock.mockResolvedValue(jsonResponse(200, { success: true }));
 
     expect(await requestEmailSignUp(INPUT)).toBeUndefined();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -43,18 +40,26 @@ describe("requestEmailSignUp", () => {
   });
 
   it("登録 API 固有の理由と回数の上限を読む", async () => {
-    fetchMock.mockResolvedValueOnce(json(422, { error: "password:weak" }));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(422, { error: "password:weak" }),
+    );
     expect(await requestEmailSignUp(INPUT)).toBe("password:weak");
 
-    fetchMock.mockResolvedValueOnce(json(422, { error: "signUpFailed" }));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(422, { error: "signUpFailed" }),
+    );
     expect(await requestEmailSignUp(INPUT)).toBe("signUpFailed");
 
-    fetchMock.mockResolvedValueOnce(json(429, { error: "rateLimited" }));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(429, { error: "rateLimited" }),
+    );
     expect(await requestEmailSignUp(INPUT)).toBe("rateLimited");
   });
 
   it("知らない応答は unknown、通信の失敗は network", async () => {
-    fetchMock.mockResolvedValueOnce(json(500, { error: "serverError" }));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(500, { error: "serverError" }),
+    );
     expect(await requestEmailSignUp(INPUT)).toBe("unknown");
 
     fetchMock.mockRejectedValueOnce(new TypeError("offline"));

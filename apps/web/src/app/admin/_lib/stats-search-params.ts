@@ -1,6 +1,6 @@
 import { parseAsString } from "nuqs/server";
 
-import { daysAgo, today } from "@/app/admin/_lib/dashboard";
+import { daysAgo, today, type DayRange } from "@/app/admin/_lib/dashboard";
 
 /**
  * 統計ページの既定の期間（直近 28 日）を、基準時刻から組み立てる
@@ -24,10 +24,7 @@ export function defaultStatsDateRange(now: Date) {
  *
  * URL に値が無いときは `range` の 2 値になる。`createSearchParamsCache` へ展開して使う。
  */
-export function dateRangeParsers(range: {
-  readonly startDate: string;
-  readonly endDate: string;
-}) {
+export function dateRangeParsers(range: DayRange) {
   return {
     from: parseAsString.withDefault(range.startDate),
     to: parseAsString.withDefault(range.endDate),

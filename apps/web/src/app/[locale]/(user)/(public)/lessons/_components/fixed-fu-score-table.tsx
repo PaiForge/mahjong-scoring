@@ -3,12 +3,11 @@ import { type Role } from "@mahjong-scoring/core";
 
 import {
   DATA_TABLE_CELL_PADDING,
-  DataTable,
-  DataTableHeaderCell,
   DataTableRowHeaderCell,
 } from "@/app/[locale]/(user)/_components/data-table";
 import { TsumoScore } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/tsumo-score";
 
+import { HanColsTable } from "./han-cols-table";
 import { ScoreTableReferenceLink } from "./score-table-reference-link";
 
 import {
@@ -53,23 +52,7 @@ export async function FixedFuScoreTable({
       <h3 className="text-xs font-semibold tracking-wider text-surface-400 uppercase">
         {isKo ? t("tableKo") : t("tableOya")}
       </h3>
-      {/* 翻が複数列並ぶため、セルの余白は狭い画面でだけ詰める（dense）。
-          それでも収まらない幅では DataTable の枠の中で横スクロールする */}
-      <DataTable
-        tableClassName="text-center"
-        header={
-          <>
-            <DataTableHeaderCell align="left" density="dense">
-              {t("colWin")}
-            </DataTableHeaderCell>
-            {shape.hanCols.map((han) => (
-              <DataTableHeaderCell key={han} density="dense">
-                {t("hanUnit", { value: han })}
-              </DataTableHeaderCell>
-            ))}
-          </>
-        }
-      >
+      <HanColsTable cornerLabel={t("colWin")} hanCols={shape.hanCols}>
         <tr className="bg-card">
           <DataTableRowHeaderCell density="dense">
             {t("tsumo")}
@@ -99,7 +82,7 @@ export async function FixedFuScoreTable({
             </td>
           ))}
         </tr>
-      </DataTable>
+      </HanColsTable>
       <ScoreTableReferenceLink role={role} winType="ron" />
     </div>
   );

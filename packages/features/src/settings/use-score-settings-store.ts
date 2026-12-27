@@ -1,4 +1,4 @@
-import type { ScoreRange } from "@mahjong-scoring/core";
+import { SCORE_RANGES, type ScoreRange } from "@mahjong-scoring/core";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -85,7 +85,7 @@ export function createScoreSettingsStore(
         requireFuForMangan: false,
         setRequireFuForMangan: (requireFuForMangan) =>
           set({ requireFuForMangan }),
-        targetScoreRanges: ["nonMangan", "manganPlus"],
+        targetScoreRanges: [...SCORE_RANGES],
         setTargetScoreRanges: (targetScoreRanges) => set({ targetScoreRanges }),
         targetYaku: [],
         setTargetYaku: (targetYaku) => set({ targetYaku }),

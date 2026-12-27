@@ -6,6 +6,7 @@ import {
   AnnouncementStatus,
   isAnnouncementStatus,
 } from "@/lib/announcement-status";
+import { ANNOUNCEMENT_SLUG_MAX_LENGTH } from "@/lib/announcements/slug";
 
 /** 管理フォームから受け取るお知らせ入力値 */
 export interface AnnouncementInput {
@@ -50,7 +51,7 @@ export type AnnouncementValidationError =
  * Postgres のエラーになる。
  */
 export const ANNOUNCEMENT_LIMITS = {
-  slug: 255,
+  slug: ANNOUNCEMENT_SLUG_MAX_LENGTH,
   title: 255,
 } as const;
 

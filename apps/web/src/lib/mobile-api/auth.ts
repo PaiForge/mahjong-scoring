@@ -7,13 +7,12 @@ import type { MobileApiErrorCode } from "@mahjong-scoring/features/account/mobil
 
 import { isAuthServiceFailure } from "../auth-service-failure";
 import { type AuthUser, userToAuthUser } from "../auth-user";
-import { getClientIp } from "../client-ip";
 import { getAccountStanding } from "../ban";
 import { getProfileCoreByUserId } from "../db/queries";
 import { getSupabasePublicEnv } from "../supabase/env";
 import {
   IP_RATE_LIMITS,
-  checkIpRateLimitGuard,
+  enforceIpRateLimit,
   enforceUserRateLimit,
   type IpRateLimitConfig,
 } from "../rate-limit-ip";
@@ -223,7 +222,7 @@ export async function authorizeMobileRequest(
 ): Promise<AuthorizeMobileResult> {
   const config = options.config ?? IP_RATE_LIMITS[rateLimitKey];
 
-  if (checkIpRateLimitGuard(await getClientIp(), rateLimitKey, config)) {
+  if (await enforceIpRateLimit(rateLimitKey, config)) {
     return rateLimited();
   }
 

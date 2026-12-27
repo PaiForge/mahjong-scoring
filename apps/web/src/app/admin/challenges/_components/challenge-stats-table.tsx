@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { formatAdminCount } from "@/app/admin/_lib/format-count";
 import {
   NUMBER_CELL_CLASSES,
   TotalBarCell,
@@ -80,10 +81,10 @@ export async function ChallengeStatsTable({
                   </td>
                 )}
                 <td className={NUMBER_CELL_CLASSES}>
-                  {row.inPeriod.toLocaleString("ja-JP")}
+                  {formatAdminCount(row.inPeriod)}
                 </td>
                 <td className={NUMBER_CELL_CLASSES}>
-                  {row.challengersInPeriod.toLocaleString("ja-JP")}
+                  {formatAdminCount(row.challengersInPeriod)}
                 </td>
                 <TotalBarCell total={row.total} maxTotal={maxTotal} />
               </tr>

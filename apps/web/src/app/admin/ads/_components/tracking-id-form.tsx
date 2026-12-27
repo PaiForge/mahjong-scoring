@@ -6,7 +6,7 @@ import { toast } from "react-hot-toast";
 
 import type { AdPlatform } from "@/lib/ads/registry";
 
-import { useAdsAction } from "../_hooks/use-ads-action";
+import { useAdminAction } from "../../_hooks/use-admin-action";
 import { setAmazonTrackingId } from "../_actions/set-amazon-tracking-id";
 import { adminButtonClasses } from "../../_lib/button-classes";
 import { ADMIN_INPUT_CLASSES } from "../../_lib/input-classes";
@@ -39,7 +39,7 @@ export function TrackingIdForm({
 }: Props) {
   const t = useTranslations("admin.ads.trackingId");
   const [value, setValue] = useState(trackingId ?? "");
-  const { isPending, run } = useAdsAction();
+  const { isPending, run } = useAdminAction("admin.ads");
   const inputId = `amazon-tracking-id-${platform}`;
 
   const save = () => {

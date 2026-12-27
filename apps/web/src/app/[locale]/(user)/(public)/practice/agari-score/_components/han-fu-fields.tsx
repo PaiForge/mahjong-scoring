@@ -6,7 +6,7 @@ import {
   practiceFuOptions,
   practiceHanOptions,
 } from "@mahjong-scoring/features/practice/score/answer-options";
-import type { UseScorePracticeAnswerFormResult } from "@mahjong-scoring/features/practice/score/use-score-practice-answer-form";
+import type { HanFuFieldsProps } from "@mahjong-scoring/features/practice/score/score-field-props";
 import { getSelectClass } from "../../_lib/select-class";
 import { AGARI_SCORE_TOUR_ID } from "../_lib/tour-ids";
 
@@ -24,15 +24,7 @@ export function HanFuFields({
   exactHan,
   allowDoubleYakuman,
   disabled,
-}: {
-  readonly form: Pick<
-    UseScorePracticeAnswerFormResult,
-    "han" | "fu" | "setHan" | "setFu" | "isFuRequired"
-  >;
-  readonly exactHan: boolean;
-  readonly allowDoubleYakuman: boolean;
-  readonly disabled: boolean;
-}) {
+}: HanFuFieldsProps) {
   const t = useTranslations("agariScore");
   // ラベルと select を紐付ける id（読み上げで「翻数」「符」を名前として得るため）
   const hanId = useId();

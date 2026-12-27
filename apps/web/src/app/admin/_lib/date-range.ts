@@ -1,10 +1,9 @@
 import { jstStartOfDay, parseJstDayKey } from "@mahjong-scoring/features/jst";
 
-/** JST の日付で指定した期間（終了日を含む） */
-export interface JstDateRange {
-  /** YYYY-MM-DD（JST）。画面とピッカーに出す値 */
-  readonly startDate: string;
-  readonly endDate: string;
+import type { DayRange } from "./dashboard/date-utils";
+
+/** JST の日付で指定した期間（終了日を含む）と、集計に使う半開区間 */
+export interface JstDateRange extends DayRange {
   /** startDate の JST 0:00（含む） */
   readonly from: Date;
   /** endDate の翌日の JST 0:00（含まない） */
@@ -40,7 +39,7 @@ export interface JstDateRange {
 export function resolveJstDateRange(
   startDate: string,
   endDate: string,
-  fallback: { readonly startDate: string; readonly endDate: string },
+  fallback: DayRange,
 ): JstDateRange {
   const requested = tryResolve(startDate, endDate);
   if (requested !== undefined) return requested;

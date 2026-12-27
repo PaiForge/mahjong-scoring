@@ -15,6 +15,7 @@ import {
   closePracticeProblemsTestDb,
 } from "@/lib/practice-problems/test-database";
 import { POST } from "./route";
+import { postJsonRequest } from "@/test/request";
 
 vi.mock(
   "@/lib/db",
@@ -25,9 +26,9 @@ vi.mock("@/lib/rate-limit-ip", () => ({
 }));
 function query(condition: Record<string, unknown>, excluded: string[] = []) {
   return POST(
-    new Request("http://localhost/api/yaku-practice", {
-      method: "POST",
-      body: JSON.stringify({ ...condition, excluded }),
+    postJsonRequest("http://localhost/api/yaku-practice", {
+      ...condition,
+      excluded,
     }),
   );
 }

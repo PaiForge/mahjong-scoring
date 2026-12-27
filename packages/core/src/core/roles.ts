@@ -28,6 +28,18 @@ export function roleOf(isOya: boolean): Role {
   return isOya ? "oya" : "ko";
 }
 
+/**
+ * ツモかどうかから和了方法を求める
+ * 和了方法判定
+ *
+ * {@link roleOf} と同じく、出題・結果が持つ真偽値（`isTsumo`）を点数表の位置・URL・
+ * キーのトークンに直す。辞書のキーを選ぶだけの分岐（ツモ・ロンで別の文言を引く）は
+ * ここを通さなくてよい。
+ */
+export function winTypeOf(isTsumo: boolean): WinType {
+  return isTsumo ? "tsumo" : "ron";
+}
+
 /** WinType 型ガード */
 export function isWinType(value: string): value is WinType {
   return value === "tsumo" || value === "ron";

@@ -1,9 +1,5 @@
 import type { Fu } from "@pai-forge/riichi-mahjong";
-import {
-  randomChoice,
-  defaultRandomSource,
-  type RandomSource,
-} from "../../core/random";
+import { randomChoice, defaultRandomSource } from "../../core/random";
 import {
   calculateKoScore,
   calculateOyaScore,
@@ -18,13 +14,13 @@ import {
   scoreTierForHan,
   YAKUMAN_HAN,
 } from "../../score/tiers";
-import type { Role, WinType } from "../../core/roles";
+import { winTypeOf, type Role, type WinType } from "../../core/roles";
 import type {
   ScoreTableQuestion,
   ScoreTableAnswer,
   ScoreTableGeneratorOptions,
 } from "./types";
-import { defaultIdGenerator, type IdGenerator } from "../../core/id";
+import { defaultIdGenerator } from "../../core/id";
 import type { ScoreRange } from "../score/types";
 
 /** 満貫以上で出題する翻数。満貫から役満までの各値が HIGH_SCORES のいずれかの帯に対応する */
@@ -95,7 +91,7 @@ interface QuestionParams {
   readonly han: number;
   /** 満貫未満のみ設定。満貫以上では undefined */
   readonly fu?: Fu;
-  readonly range: "nonMangan" | "manganPlus";
+  readonly range: ScoreRange;
 }
 
 /**
@@ -123,7 +119,7 @@ function buildNonManganCombinations(
 ): readonly QuestionParams[] {
   const combinations: QuestionParams[] = [];
   for (const { isOya, isTsumo } of pairs) {
-    const winType = isTsumo ? "tsumo" : "ron";
+    const winType = winTypeOf(isTsumo);
     for (const han of hanRange) {
       for (const fu of fuCandidates) {
         if (isInvalidCell(han, fu, winType)) continue;
@@ -153,19 +149,7 @@ function buildManganPlusCombinations(
 }
 
 /** 既定値を埋めた出題条件（各項目の意味は {@link ScoreTableGeneratorOptions}） */
-interface ResolvedScoreTableOptions {
-  readonly minHan: number;
-  readonly maxHan: number;
-  readonly minFu: number;
-  readonly maxFu: number;
-  readonly roles: readonly Role[];
-  readonly wins: readonly WinType[];
-  readonly ranges: readonly ScoreRange[];
-  readonly kiriageMangan: boolean;
-  readonly excludeKiriageBoundary: boolean;
-  readonly idGen: IdGenerator;
-  readonly rng: RandomSource;
-}
+type ResolvedScoreTableOptions = Required<ScoreTableGeneratorOptions>;
 
 /**
  * 出題条件の既定値を埋める。空の配列で渡された役割・和了方法は全部に戻す

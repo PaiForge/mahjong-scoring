@@ -3,9 +3,8 @@ import { useTranslations } from "use-intl";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
-import { NativeAdRow } from "../../../ads/native-ad-row";
+import { NativeAdSection } from "../../../ads/native-ad-section";
 import { useNativeAds } from "../../../ads/use-native-ads";
-import { LinkRowList } from "../../../components/link-row";
 import { Screen } from "../../../components/screen";
 import { AgariScoreHelpTour } from "../../../practice/endless/agari-score/agari-score-help";
 import { SectionTitle } from "../../../components/section-title";
@@ -58,11 +57,7 @@ export default function ScoreSetupPage() {
           その章にそろえる（web と同じ） */}
       <RelatedLessonsSection section="score" />
 
-      {ad !== undefined && (
-        <LinkRowList inset>
-          <NativeAdRow creative={ad} />
-        </LinkRowList>
-      )}
+      <NativeAdSection creative={ad} />
     </Screen>
   );
 }

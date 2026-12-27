@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { YakuPracticeHost } from "./yaku-practice-sheet";
 import { YakuCheatsheetModal } from "./yaku-cheatsheet-modal";
+import { SIGNED_IN_QUOTA } from "../../_hooks/practice-quota-mock";
 import { source } from "../../_hooks/use-practice-quota";
 
 vi.mock(
@@ -16,19 +17,13 @@ vi.mock(
   async () => await import("../../_lib/yaku-names-intl-mock"),
 );
 vi.mock("use-intl", async () => await import("@/test/intl-mock"));
-vi.mock("../../_hooks/use-practice-quota", () => ({
-  refreshAgariQuota: vi.fn(),
-  source: { peek: vi.fn(), ask: vi.fn() },
-}));
+vi.mock(
+  "../../_hooks/use-practice-quota",
+  async () => await import("../../_hooks/practice-quota-mock"),
+);
 afterEach(() => vi.unstubAllGlobals());
 it("早見表から最終の1問を開き、残り0でも解説と戻る操作を残す", async () => {
-  const quota = {
-    remaining: 1,
-    limit: 5,
-    signedIn: true,
-    allowed: true,
-    benefits: [],
-  };
+  const quota = { ...SIGNED_IN_QUOTA, remaining: 1 };
   vi.mocked(source.peek)
     .mockResolvedValueOnce(quota)
     .mockResolvedValue({ ...quota, allowed: false, remaining: 0 });
@@ -116,13 +111,7 @@ it("本日の問題の翻数内訳から同じ回答設定で練習し、途中�
     requireYaku: true,
     exactHan: true,
   });
-  const quota = {
-    remaining: 3,
-    limit: 5,
-    signedIn: true,
-    allowed: true,
-    benefits: [],
-  };
+  const quota = SIGNED_IN_QUOTA;
   vi.mocked(source.peek).mockResolvedValue(quota);
   vi.mocked(source.ask).mockResolvedValue({
     kind: "answer",
