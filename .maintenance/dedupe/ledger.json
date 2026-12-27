@@ -577,7 +577,7 @@
       "title": "問題の報告を閉じる操作が recordContentAction を使わず監査ログを直接 INSERT している",
       "lens": 3,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/admin/problem-reports/_actions/problem-report-actions.ts:95",
         "apps/web/src/app/admin/_lib/content-action.ts:85",
@@ -586,7 +586,7 @@
       "plan": "ContentActionKind に CloseProblemReport、ContentActionTargetType に PracticeProblem を足して recordContentAction を呼ぶ（行の書き方 2 → 1）。保存する値は同じ。監査ログの絞り込みに close_problem_report が出るようになる（今は一覧から漏れている）",
       "impact": "3 ファイル。close-problem-report.test.ts が action の値を守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "74ab855b1",
@@ -601,7 +601,7 @@
       "title": "Stripe の Checkout Session を line_items 付きで取り直す呼び出し",
       "lens": 3,
       "priority": "high",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/billing/webhook-handlers.ts:38",
         "apps/web/src/lib/billing/checkout.ts:186",
@@ -611,7 +611,7 @@
       "plan": "lib/billing に retrieveCheckoutSession(sessionId) を置く（4 → 1）。expand を付け忘れた経路は missingLineItems で黙って記録されない",
       "impact": "4 ファイル。billing のテストがモックで守る（モックの対象の調整が要る可能性）",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "492ac717b",
@@ -626,7 +626,7 @@
       "title": "お知らせ 1 件のパス /announcements/<slug> の手組み（announcementHref の取りこぼし）",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/sitemap.ts:145",
         "apps/web/src/app/[locale]/(user)/(public)/announcements/_components/announcement-text-list.tsx:136",
@@ -637,7 +637,7 @@
       "plan": "保存済みの slug を渡す 3 ファイルを announcementHref に置き換える（4 → 1）。詳細ページの prepareRouteLocale と級・用語の詳細ページは検証前の URL の slug を渡すので触らない",
       "impact": "3 ファイル。sitemap.test・announcement-row.test がある",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "33ab3f3a9",
@@ -652,7 +652,7 @@
       "title": "副底・ツモ符・門前ロン符と符の切り上げを features の pinfu-kuzure が再定義している",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/tehai-patterns/pinfu-kuzure.ts:75",
         "packages/features/src/tehai-patterns/pinfu-kuzure.ts:127",
@@ -661,7 +661,7 @@
       "plan": "core の FUTEI_FU・TSUMO_AGARI_FU・MENZEN_RON_AGARI_FU・FU_STEP を引く（2 → 1）。FU_STEP は core の index から公開する",
       "impact": "2 ファイル。pinfu-kuzure.test.ts が 30 符・40 符を固定",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "f607b853f",
@@ -676,7 +676,7 @@
       "title": "役の練習の出題済みの上限 100（クライアントの打ち切りとサーバーの zod）",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/practice/use-yaku-practice.ts:95",
         "packages/features/src/practice/use-yaku-practice.ts:109",
@@ -685,7 +685,7 @@
       "plan": "features に定数を 1 つ置き、フックと route の zod が引く（2 → 1）",
       "impact": "2〜3 ファイル。route の統合テストがある",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "0def30b22",
@@ -700,7 +700,7 @@
       "title": "「ミス上限か目標到達で挑戦を終える」判定をサーバーの transitions が書き直している",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/challenge/transitions.ts:74",
         "apps/web/src/lib/challenge/transitions.ts:119",
@@ -710,7 +710,7 @@
       "plan": "transitions に finishReasonAfterAnswer を呼ぶ 1 関数を置き、回答の受付と確定の 2 条件が使う（3 → 1）。時間切れ・受付期限・一時停止は呼び出し側に残す",
       "impact": "1 ファイル。transitions.test.ts が守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "f03fd955f",
@@ -725,7 +725,7 @@
       "title": "表示設定の値の並び（点数の入力方式・子ツモの入力方式・ドラ表示・符翻の順）が型・保存値の検証・zod に別々にある",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/settings/score-input.ts:27",
         "packages/features/src/settings/ko-tsumo-input.ts:30",
@@ -737,7 +737,7 @@
       "plan": "各設定ファイルに as const の配列を置いて型を導出し、pickOneOf と z.enum が引く（10 → 4）",
       "impact": "6 ファイル。store と answer-detail のテストがある",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "741c93c13",
@@ -752,7 +752,7 @@
       "title": "アプリの外部ログインの結果の union が 3 つ",
       "lens": 4,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/auth/google-sign-in.ts:17",
         "apps/mobile/src/auth/apple-sign-in.ts:26",
@@ -761,7 +761,7 @@
       "plan": "auth に ExternalSignInResult を 1 つ置き、3 箇所が使う（3 → 1）",
       "impact": "3〜4 ファイル。typecheck が守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "8f0adfd9c",
@@ -776,7 +776,7 @@
       "title": "昇級試験の紹介ページの包み（受験ゲートのリンク + PracticeIntroContent + ExamConditions）",
       "lens": 1,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/exam/pinfu/page.tsx:50",
         "apps/web/src/app/[locale]/(user)/(public)/exam/mangan/page.tsx:52",
@@ -788,7 +788,7 @@
       "plan": "exam/_components に ExamIntroContent({ locale, slug, namespace, howToPlay }) を置く（6 → 1）。generateMetadata と page の export は各ファイルに残す",
       "impact": "7 ファイル。ページのテストは無く typecheck と lint が守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "3d7b5d050",
@@ -803,7 +803,7 @@
       "title": "Stripe の「文字列 ID か展開されたオブジェクト」から ID を取る式（idOf の取りこぼし）",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/billing/purchases.ts:45",
         "apps/web/src/lib/billing/webhook-handlers.ts:70",
@@ -813,7 +813,7 @@
       "plan": "purchases.ts の idOf を lib/billing から export し、3 箇所の三項を置き換える（4 → 1）",
       "impact": "3 ファイル。billing のテストが守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "e1fd6f7b4",
@@ -828,7 +828,7 @@
       "title": "アプリから web のページを言語に合わせて開く式",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/app/(account)/sign-up/index.tsx:190",
         "apps/mobile/src/app/(account)/sign-up/index.tsx:201",
@@ -839,7 +839,7 @@
       "plan": "lib に openWebPage(path, locale) を置く（5 → 1）。失敗の扱いは今のまま（握らない）",
       "impact": "5 ファイル。テストは未確認",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "006b9d231",
@@ -854,7 +854,7 @@
       "title": "課金テストを許可する user_id 一覧の parse（Apple と Google）",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/billing/apple/env.ts:103",
         "apps/web/src/lib/billing/google/env.ts:99"
@@ -862,7 +862,7 @@
       "plan": "lib/billing に parseUserIdAllowlist(value) を置く（2 → 1）",
       "impact": "3 ファイル。env のテストがある",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "b0155a65d",
@@ -877,7 +877,7 @@
       "title": "JST の長い日付表記の書式定義（章の公開日の英語・法務ページの最終更新日）",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/curriculum/published-date.ts:11",
         "apps/web/src/app/[locale]/(user)/(public)/_components/legal-article.tsx:160",
@@ -886,7 +886,7 @@
       "plan": "formatPublishedDate を formatJstDayKeyLong の 1 行にし、法務ページは formatJstDateLong を使う（3 → 1）。ja・en とも出力が同じことを Intl で確かめた",
       "impact": "2 ファイル。published-date のテストがある",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-22",
+      "updatedRun": "2026-12-27",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "91cc2ed2c",
@@ -1237,11 +1237,11 @@
         "apps/web/src/app/[locale]/(user)/(public)/practice/_components/score-calculation-question-board.tsx:36"
       ],
       "reason": "画面は web とアプリが別々に持つ設計（apps/mobile/CLAUDE.md）。ロジックは features に寄せ済みで、残る一致は JSX と各アプリの部品（ResultBreakdownTable 等）への配線。features には部品を置けない",
-      "status": "active",
+      "status": "expired",
       "decidedRun": "2026-12-05",
       "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
-      "expiredRun": null,
-      "expiredReason": null
+      "expiredRun": "2026-12-27",
+      "expiredReason": "apps/mobile/src/practice/endless/agari-score/use-result-breakdown-sections.tsx が判断の後で大きく変わった（+36 -20、判断時 57 行）"
     },
     {
       "id": "K-0006",
@@ -1334,11 +1334,11 @@
         "apps/web/src/app/[locale]/(user)/(public)/practice/_lib/create-practice-result-page.tsx:223"
       ],
       "reason": "正本（rankRequiringMenu）を引く 1 式で、規則の再実装ではない。関数を足しても行は減らない",
-      "status": "active",
+      "status": "expired",
       "decidedRun": "2026-12-05",
       "decidedCommit": "0132d1ad4dbb47e563121003801888a83dca9ac5",
-      "expiredRun": null,
-      "expiredReason": null
+      "expiredRun": "2026-12-27",
+      "expiredReason": "apps/web/src/lib/challenge/transitions.ts が判断の後で大きく変わった（+109 -17、判断時 200 行）"
     },
     {
       "id": "K-0012",
@@ -1514,11 +1514,11 @@
         "packages/core/src/tehai-patterns/agari.ts:108"
       ],
       "reason": "意味が別（広告に並べる牌の表示上の上限・保存問題の正しい枚数・形の生成の検査）。定数を共有すると無関係な規則が結びつく",
-      "status": "active",
+      "status": "expired",
       "decidedRun": "2026-12-10",
       "decidedCommit": "e0759300102c96f7de6e43569f44009c6b05f91a",
-      "expiredRun": null,
-      "expiredReason": null
+      "expiredRun": "2026-12-27",
+      "expiredReason": "packages/core/src/tehai-patterns/agari.ts が判断の後で大きく変わった（+86 -6、判断時 121 行）"
     },
     {
       "id": "K-0023",
