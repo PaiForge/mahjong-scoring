@@ -29,3 +29,15 @@ export const MACHI_TYPES: readonly MachiType[] = Object.keys(MACHI_FU).filter(
 export function calculateMachiFu(machiType: MachiType): number {
   return MACHI_FU[machiType];
 }
+
+/**
+ * 符が付く待ちか（嵌張・辺張・単騎）
+ * 待ち符の有無
+ *
+ * 符の内訳に行が出る待ちの判定。復習の題材・候補の条件・問題の分類が同じ判定を使う。
+ *
+ * @param machiType 待ちの形
+ */
+export function hasMachiFu(machiType: MachiType): boolean {
+  return calculateMachiFu(machiType) > 0;
+}

@@ -68,10 +68,7 @@ import {
 } from "@mahjong-scoring/core";
 import { ScoreLevel } from "@mahjong-scoring/core/core/constants";
 import { SITUATIONAL_YAKU_KEYS } from "@mahjong-scoring/core/core/yaku-names";
-import {
-  MACHI_TYPES,
-  calculateMachiFu,
-} from "@mahjong-scoring/core/score/machi-fu";
+import { MACHI_TYPES, hasMachiFu } from "@mahjong-scoring/core/score/machi-fu";
 
 import type {
   NoYakuFacetRow,
@@ -262,7 +259,7 @@ export const NAMED_PROBLEM_CATEGORIES: readonly ProblemCategory[] = [
     group: "machi",
     kind: "named",
     condition: {
-      machiIn: MACHI_TYPES.filter((machi) => calculateMachiFu(machi) === 2),
+      machiIn: MACHI_TYPES.filter(hasMachiFu),
     },
     tenpaiMatch: "any",
   },
