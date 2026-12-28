@@ -4,21 +4,10 @@
 # 手元の web（:3200）とその DB が動いていること
 appId: help.mahjong.score
 ---
-- clearKeychain
-- launchApp:
-    clearState: true
-- runFlow: _skip-onboarding.yaml
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 20000
 - runFlow:
-    file: _sign-in.yaml
+    file: _start-signed-in.yaml
     env:
       EMAIL: bob@example.local
-      PASSWORD: devpass1
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 15000
 - runFlow:
     file: _open-link.yaml
     env:

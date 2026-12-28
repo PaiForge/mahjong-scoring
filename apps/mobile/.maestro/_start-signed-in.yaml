@@ -1,0 +1,28 @@
+# 部品: まっさらな状態で起動し、メールでログインしてホームに出る（フローの先頭に置く）
+#
+#   - runFlow:
+#       file: _start-signed-in.yaml
+#       env:
+#         EMAIL: bob@example.local
+#
+# Keychain と端末の保存を消してから起動し、初回の紹介をスキップして、dev seed の人で
+# ログインする（パスワードは全員同じ）。終わるとホームの「次にやること」が見えている。
+# ユーザー名を決めていない人（ivan）はログインの後に設定へ送られてホームに出ないので、
+# この部品を使わず `_sign-in.yaml` を直接呼ぶ。
+appId: help.mahjong.score
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: _skip-onboarding.yaml
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 20000
+- runFlow:
+    file: _sign-in.yaml
+    env:
+      EMAIL: ${EMAIL}
+      PASSWORD: devpass1
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000

@@ -4,21 +4,10 @@
 # 役一覧に載る役（立直・門前清自摸和以外）が付く問題まで送るので、回数制限の無い会員（bob）で流す
 appId: help.mahjong.score
 ---
-- clearKeychain
-- launchApp:
-    clearState: true
-- runFlow: _skip-onboarding.yaml
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 20000
 - runFlow:
-    file: _sign-in.yaml
+    file: _start-signed-in.yaml
     env:
       EMAIL: bob@example.local
-      PASSWORD: devpass1
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 15000
 - runFlow:
     file: _open-link.yaml
     env:

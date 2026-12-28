@@ -5,21 +5,10 @@
 # 答え合わせに戻る。もう一度開いて「解説ページを見る」を押すと、盤面を閉じて解説の画面へ移る
 appId: help.mahjong.score
 ---
-- clearKeychain
-- launchApp:
-    clearState: true
-- runFlow: _skip-onboarding.yaml
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 20000
 - runFlow:
-    file: _sign-in.yaml
+    file: _start-signed-in.yaml
     env:
       EMAIL: bob@example.local
-      PASSWORD: devpass1
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 15000
 - runFlow:
     file: _open-link.yaml
     env:
