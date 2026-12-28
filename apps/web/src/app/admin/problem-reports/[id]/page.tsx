@@ -7,6 +7,12 @@ import { isUuidShape } from "@/app/admin/_lib/uuid";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { ProblemReportStatus } from "@/lib/problem-reports/status";
 
+import {
+  isProblemReportContext,
+  isProblemReportReason,
+  isProblemReportStage,
+} from "@mahjong-scoring/features/problem-reports/problem-report";
+
 import { formatAdminDateTime } from "../../_lib/format-date";
 import {
   DetailSection,
@@ -18,7 +24,6 @@ import { ProblemReportStatusChip } from "../_components/problem-report-status-ch
 import { ShownAnswerView } from "../_components/shown-answer-view";
 import { answersDiffer, compareShownAnswers } from "../_lib/answer-comparison";
 import { rebuildCurrentAnswer } from "../_lib/current-answer";
-import { isKnownContext, isKnownReason, isKnownStage } from "../_lib/labels";
 import { fetchProblemReportDetail } from "../_lib/queries";
 
 /**
@@ -66,7 +71,7 @@ export default async function AdminProblemReportDetailPage({
       ? t("report.deletedUser")
       : (profileMap.get(userId)?.username ?? userId);
   const reasonLabel = (reason: string) =>
-    isKnownReason(reason) ? tReasons(reason) : reason;
+    isProblemReportReason(reason) ? tReasons(reason) : reason;
 
   return (
     <div className="space-y-6">
@@ -103,13 +108,13 @@ export default async function AdminProblemReportDetailPage({
             </InfoRow>
             <InfoRow label={t("report.context")}>
               {/* 辞書キーの例: admin.problemReports.contexts.tenpai-score */}
-              {isKnownContext(report.context)
+              {isProblemReportContext(report.context)
                 ? t(`contexts.${report.context}`)
                 : report.context}
             </InfoRow>
             <InfoRow label={t("report.stage")}>
               {/* 辞書キーの例: admin.problemReports.stages.machiRevealed */}
-              {isKnownStage(report.stage)
+              {isProblemReportStage(report.stage)
                 ? t(`stages.${report.stage}`)
                 : report.stage}
             </InfoRow>

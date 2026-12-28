@@ -36,12 +36,12 @@ import {
 } from "@mahjong-scoring/core";
 import { answerRuleSettingsSchema } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import {
+  isProblemReportContext,
   isProblemReportReasonAllowed,
-  PROBLEM_REPORT_CONTEXTS,
+  isProblemReportStage,
   validateProblemReportInput,
   type ProblemReportContext,
   type ProblemReportRequest,
-  type ProblemReportStage,
 } from "@mahjong-scoring/features/problem-reports/problem-report";
 import { and, count, eq, gt, sql } from "drizzle-orm";
 
@@ -75,21 +75,6 @@ export const PROBLEM_REPORT_DAILY_LIMIT = 20;
  */
 export type CreateProblemReportResult =
   "done" | "invalidRequest" | "dailyLimit" | "accountClosing";
-
-/** 段階の一覧（キーの網羅を型で強制する） */
-const STAGES: Record<ProblemReportStage, true> = {
-  answering: true,
-  machiRevealed: true,
-  revealed: true,
-};
-
-function isProblemReportContext(value: unknown): value is ProblemReportContext {
-  return PROBLEM_REPORT_CONTEXTS.some((context) => context === value);
-}
-
-function isProblemReportStage(value: unknown): value is ProblemReportStage {
-  return typeof value === "string" && Object.hasOwn(STAGES, value);
-}
 
 /** 画面と問題の種別が合うか（本日の問題は和了形だけ、練習は同名の種別） */
 function contextMatchesKind(

@@ -6,6 +6,11 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 
+import {
+  isProblemReportContext,
+  isProblemReportReason,
+} from "@mahjong-scoring/features/problem-reports/problem-report";
+
 import { AdminPaginationNav } from "@/app/admin/_components/admin-pagination-nav";
 import { AdminTabs } from "@/app/admin/_components/admin-tabs";
 import { TableEmptyRow } from "@/app/admin/_components/table-empty-row";
@@ -15,7 +20,7 @@ import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 
 import { formatAdminDateTime } from "../../_lib/format-date";
 import { ProblemReportStatusChip } from "../_components/problem-report-status-chip";
-import { isKnownContext, isKnownKind, isKnownReason } from "../_lib/labels";
+import { isKnownKind } from "../_lib/labels";
 import {
   countOpenProblemReports,
   fetchProblemReportsPageData,
@@ -104,12 +109,12 @@ export default async function AdminProblemReportsPage({
                   </td>
                   <td className="px-4 py-3">
                     {/* 辞書キーの例: admin.problemReports.contexts.daily-problem */}
-                    {isKnownContext(report.context)
+                    {isProblemReportContext(report.context)
                       ? t(`contexts.${report.context}`)
                       : report.context}
                   </td>
                   <td className="px-4 py-3">
-                    {isKnownReason(report.reason)
+                    {isProblemReportReason(report.reason)
                       ? tReasons(report.reason)
                       : report.reason}
                   </td>
