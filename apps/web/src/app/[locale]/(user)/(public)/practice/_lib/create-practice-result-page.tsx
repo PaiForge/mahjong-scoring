@@ -20,6 +20,7 @@ import { getExpInfoByChallengeResultId } from "@/lib/db/save-exp";
 import { getScoreComparison } from "@/lib/db/score-comparison-queries";
 import { getOptionalUser } from "@/lib/auth";
 
+import { isExamPassed } from "@mahjong-scoring/features/exam/exam-outcome";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import { ExamResultSummary } from "@/app/[locale]/(user)/(public)/exam/_components/exam-result-summary";
 
@@ -270,9 +271,9 @@ export function createPracticeResultPage(
         listedProblemCount={listedProblemCount(safeTotal, finishReason)}
         runId={runId}
         variantLabel={variantLabel}
-        // 合格したら主ボタンは道場へ。合否の判定は summary 側と同じ規則
+        // 合格したら主ボタンは道場へ。合否の判定は summary 側と同じ関数
         primaryAction={
-          examMinScore !== undefined && safeCorrect >= examMinScore
+          examMinScore !== undefined && isExamPassed(safeCorrect, examMinScore)
             ? "parent"
             : "retry"
         }
