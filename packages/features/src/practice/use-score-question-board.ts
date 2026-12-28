@@ -7,7 +7,7 @@ import type {
 } from "@mahjong-scoring/core";
 import type { ScoreQuestionResult } from "../results/score-question-result";
 import { toScoreQuestionResult } from "../results/score-question-result";
-import type { RecordingPracticeBoardProps } from "./board-props";
+import type { QuestionBoardHandlers } from "./board-props";
 import { useGeneratedScoreQuestion } from "./use-generated-score-question";
 import { useQuestionAnswer } from "./use-question-answer";
 
@@ -16,10 +16,7 @@ export type ScoreQuestionGenerateOptions = Parameters<
   typeof generateValidScoreQuestion
 >[0];
 
-export interface UseScoreQuestionBoardParams extends Pick<
-  RecordingPracticeBoardProps<ScoreQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> {
+export interface UseScoreQuestionBoardParams extends QuestionBoardHandlers<ScoreQuestionResult> {
   /** 出題オプション（再生成のたびに使用するため安定参照を渡すこと） */
   readonly generateOptions: ScoreQuestionGenerateOptions;
   /** 生成の最大試行回数（{@link useGeneratedScoreQuestion} の同名引数へそのまま渡す） */

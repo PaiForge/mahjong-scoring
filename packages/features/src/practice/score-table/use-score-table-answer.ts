@@ -4,7 +4,7 @@ import type {
   ScoreTableQuestion,
   ScoreTableUserAnswer,
 } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { PracticeBoardProps, QuestionBoardHandlers } from "../board-props";
 import { useQuestionAnswer } from "../use-question-answer";
 import { useTrainingAnswerVisibility } from "../use-training-mode";
 import { toQuestionResult, type ScoreTableQuestionResult } from "./types";
@@ -37,18 +37,12 @@ export function useScoreTableAnswer({
   onAdvance,
   lastAnswerCorrect,
   ...handlers
-}: Pick<
-  RecordingPracticeBoardProps<ScoreTableQuestionResult>,
-  | "showFeedback"
-  | "lastAnswerCorrect"
-  | "onAnswer"
-  | "onRecordResult"
-  | "onPresentQuestion"
-> & {
-  readonly question: ScoreTableQuestion;
-  /** 次の問題へ進む */
-  readonly onAdvance: () => void;
-}): UseScoreTableAnswerResult {
+}: QuestionBoardHandlers<ScoreTableQuestionResult> &
+  Pick<PracticeBoardProps, "lastAnswerCorrect"> & {
+    readonly question: ScoreTableQuestion;
+    /** 次の問題へ進む */
+    readonly onAdvance: () => void;
+  }): UseScoreTableAnswerResult {
   const handleSubmit = useQuestionAnswer({
     question,
     advanceQuestion: onAdvance,

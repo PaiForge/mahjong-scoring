@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { AnswerOutcome } from "../results/result-schemas";
-import type { RecordingPracticeBoardProps } from "./board-props";
+import type { QuestionBoardHandlers } from "./board-props";
 import { useGeneratedQuestion } from "./use-generated-question";
 import {
   useQuestionAnswer,
@@ -13,10 +13,7 @@ export interface UseQuestionBoardParams<
   TQuestion,
   TAnswer,
   TResult extends { readonly outcome: AnswerOutcome },
-> extends Pick<
-  RecordingPracticeBoardProps<TResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> {
+> extends QuestionBoardHandlers<TResult> {
   /**
    * 問題を 1 問生成する。生成に失敗しうる出題は undefined を返してよく、
    * 盤面は問題が揃うまでプレースホルダを描く。出題条件に依存する場合は

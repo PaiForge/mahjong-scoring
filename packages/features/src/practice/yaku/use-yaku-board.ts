@@ -7,7 +7,7 @@ import {
 import { useCallback, useRef, useState } from "react";
 import { generateYakuQuestionInRange } from "@mahjong-scoring/core";
 import type { YakuQuestion, YakuRange } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { QuestionBoardHandlers } from "../board-props";
 import { notifyListener } from "../notify-listener";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAndRecord } from "../use-grade-answer";
@@ -61,10 +61,7 @@ export function useYakuBoard({
   onRecordResult,
   onPresentQuestion,
   onYakuAnswered,
-}: Pick<
-  RecordingPracticeBoardProps<YakuQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> & {
+}: QuestionBoardHandlers<YakuQuestionResult> & {
   /** 出題範囲（URL のバリアントから引く） */
   readonly range: YakuRange;
   /**

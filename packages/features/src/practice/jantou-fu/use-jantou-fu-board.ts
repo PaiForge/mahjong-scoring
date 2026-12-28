@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { generateJantouFuQuestion } from "@mahjong-scoring/core";
 import type { JantouFuChoice, JantouFuQuestion } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { QuestionBoardHandlers } from "../board-props";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAnswer } from "../use-grade-answer";
 import { usePresentQuestion } from "../use-present-question";
@@ -17,10 +17,7 @@ function toUnansweredResult(
   return toQuestionResult(question, undefined);
 }
 
-interface UseJantouFuBoardParams extends Pick<
-  RecordingPracticeBoardProps<JantouFuQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> {
+interface UseJantouFuBoardParams extends QuestionBoardHandlers<JantouFuQuestionResult> {
   /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定） */
   readonly renfonpaiAs4Fu: boolean;
 }

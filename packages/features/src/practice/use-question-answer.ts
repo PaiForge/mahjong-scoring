@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import type { AnswerOutcome } from "../results/result-schemas";
-import type { RecordingPracticeBoardProps } from "./board-props";
+import type { QuestionBoardHandlers } from "./board-props";
 import { useGradeAndRecord } from "./use-grade-answer";
 import { usePresentQuestion } from "./use-present-question";
 import { useRegisterAdvance } from "./use-training-mode";
@@ -22,10 +22,7 @@ export interface UseQuestionAnswerParams<
   TQuestion,
   TAnswer,
   TResult extends { readonly outcome: AnswerOutcome },
-> extends Pick<
-  RecordingPracticeBoardProps<TResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> {
+> extends QuestionBoardHandlers<TResult> {
   /** 出題中の問題。生成待ちは undefined */
   readonly question: TQuestion | undefined;
   /** 次の問題へ差し替える */
