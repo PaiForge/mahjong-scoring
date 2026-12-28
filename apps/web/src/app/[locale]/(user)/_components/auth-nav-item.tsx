@@ -26,6 +26,7 @@ const MENU_ITEM_CLASSES =
  * ヘッダー右側のアカウント表示。
  * blindfold-chess の AuthStatusDisplay を移植。
  * 認証済み: アバター丸ボタン → ドロップダウン（マイページ/設定/ログアウト）。
+ * ドロップダウンは外側を押すか Escape で閉じる。
  * アバターを設定していればその画像を、未設定ならユーザーアイコンを出す。
  * 設定済みの画像には枠を付けない。未設定時のアイコンは中身が線画で、
  * 枠が無いと背景に溶けるので細線の円で囲む。
@@ -52,6 +53,7 @@ export function AuthNavItem({
   const { user, isLoading, profile, isProfileLoading, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const { locale } = localeLinks;
 
@@ -75,6 +77,7 @@ export function AuthNavItem({
   }, [signOut, t, router, locale]);
 
   useEffect(() => {
+    if (!isOpen) return;
     function handleMouseDown(event: MouseEvent) {
       if (
         containerRef.current &&
@@ -84,9 +87,21 @@ export function AuthNavItem({
         setIsOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      // 閉じたメニューは inert になり、中のフォーカスは行き場を失う。先にボタンへ戻す
+      if (containerRef.current?.contains(document.activeElement)) {
+        buttonRef.current?.focus();
+      }
+      setIsOpen(false);
+    }
     document.addEventListener("mousedown", handleMouseDown);
-    return () => document.removeEventListener("mousedown", handleMouseDown);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   // ログイン済みならプロフィール（アバター）が届くまでスケルトンを続ける。
   // 先にユーザーアイコンを出すと、アバター設定済みの人には毎回アイコン →
@@ -122,6 +137,7 @@ export function AuthNavItem({
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         className={`flex items-center justify-center rounded-full transition-opacity hover:opacity-80 ${FOCUS_RING_CLASSES}`}
         aria-label={t("account")}
