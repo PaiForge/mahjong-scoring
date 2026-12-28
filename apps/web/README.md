@@ -187,7 +187,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3200/api/cron/proc
 1. `supabase/config.toml` の 8 つのポートをすべて変える。1 つでも残すと、もう一方のプロダクトと同時に起動したときにそのポートで失敗する
 2. `pnpm test` を流す。`src/lib/local-supabase.test.ts` が、`[api] port` / `[db] port` と食い違った写し（`src/lib/local-supabase.ts` の `LOCAL_SUPABASE_API_PORT` / `LOCAL_SUPABASE_DB_PORT`、`apps/mobile/src/auth/supabase-config.ts` の `LOCAL_SUPABASE_API_PORT`、`apps/mobile/scripts/sim-release.sh` の `LOCAL_SUPABASE_URL`）ごとに落ちるので、通るまで直す
 3. この節の表と `.env.example` のローカルの値を直す（`.env.example` も同じテストが照合する）
-4. コピー用にポートを書いた文書・スクリプトを直す。`git grep -nE "5632[0-9]"` で見つかる（`apps/web/{README,CLAUDE}.md`・`apps/web/docs/`・`apps/mobile/{README,CLAUDE}.md`・`apps/mobile/.maestro/`・`scripts/claude-cloud/{session-start,stack-up}.sh` 等）。`src/proxy.test.ts` の URL はテストの入力の任意の例なので直さなくてよい
+4. コピー用にポートを書いた文書・スクリプトを直す。`git grep -nE "5632[0-9]"` で見つかる（`apps/web/{README,CLAUDE}.md`・`apps/web/docs/`・`apps/mobile/{README,CLAUDE}.md`・`apps/mobile/.maestro/` 等）。`scripts/claude-cloud/{session-start,stack-up}.sh` のサマリは `supabase/config.toml` の `[db] port` を読むので直さなくてよい。`src/proxy.test.ts` の URL はテストの入力の任意の例なので直さなくてよい
 5. 上の「既存のチェックアウトを 563xx に合わせる」をたどる
 
 ポートで挙動を変えているコードはありません（DB の接続数の上限などをポート番号で判定していない）。
