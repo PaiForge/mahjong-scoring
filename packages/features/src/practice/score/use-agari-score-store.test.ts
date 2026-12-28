@@ -143,4 +143,32 @@ describe("和了形の点数計算のストアの役の解答の通知", () => {
     store.getState().revealAnswer();
     expect(onYakuAnswered).not.toHaveBeenCalled();
   });
+
+  it("通知が投げても判定はストアに入り、例外は外へ出ない", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const store = createAgariScoreStore(
+      () => DEFAULT_RULE_SETTINGS,
+      undefined,
+      () => {
+        throw new Error("boom");
+      },
+    );
+    store.getState().generateNewQuestion();
+
+    expect(() =>
+      store.getState().submitAnswer({ ...answer, yakus: [] } as never, {
+        requireYaku: true,
+        requireHanFu: false,
+        exactHan: false,
+        requireFuForMangan: false,
+      }),
+    ).not.toThrow();
+
+    expect(store.getState().isAnswered).toBe(true);
+    expect(store.getState().stats.total).toBe(1);
+    expect(warn).toHaveBeenCalledWith(
+      "onYakuAnswered failed",
+      expect.any(Error),
+    );
+  });
 });

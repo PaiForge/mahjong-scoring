@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from "react";
 import { generateYakuQuestionInRange } from "@mahjong-scoring/core";
 import type { YakuQuestion, YakuRange } from "@mahjong-scoring/core";
 import type { RecordingPracticeBoardProps } from "../board-props";
+import { notifyListener } from "../notify-listener";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAndRecord } from "../use-grade-answer";
 import { usePresentQuestion } from "../use-present-question";
@@ -95,16 +96,15 @@ export function useYakuBoard({
     onRecordResult(result) {
       onRecordResult?.(result);
       // サーバー採点では回答前の正解は空。受理された採点結果だけを記録する。
-      if (!onYakuAnswered || !result.selectedYakuNames) return;
-      try {
+      const { correctYakuNames, selectedYakuNames } = result;
+      if (!onYakuAnswered || !selectedYakuNames) return;
+      notifyListener("onYakuAnswered", () => {
         const record = yakuAnswerRecordOfNames(
-          result.correctYakuNames,
-          result.selectedYakuNames,
+          correctYakuNames,
+          selectedYakuNames,
         );
         if (record) onYakuAnswered(record);
-      } catch (error) {
-        console.warn("onYakuAnswered failed", error);
-      }
+      });
     },
     onAnswer,
     advance: advanceQuestion,
