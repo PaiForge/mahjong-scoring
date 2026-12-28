@@ -100,6 +100,12 @@ web とモバイルは同じ Supabase Auth のアカウントを使います。1
 
 URL はコミット SHA で固定しています。共有文書を更新したら、`grep -rn raw.githubusercontent.com` で見つかる全箇所（`packages/core/CLAUDE.md` 等の CLAUDE.md・`.github/claude/system-prompt.md`・この README）の SHA を差し替えてください。
 
+## 重複解消の記録
+
+見つかっている重複と、共通化しないと決めたものは [`.maintenance/dedupe/`](.maintenance/dedupe/README.md) に記録しています。着手できる小さな項目の探し方と、提案のしかたもそこにあります（英語）。
+
+外部から直すときは、コードとテストだけを送ってください。このディレクトリの更新はメンテナーが行います。PR には、項目の ID、まとめて変わるべき理由、共通化した先のファイルとシンボル、集約前後の独立した実装の数、実行した検査を書いてください。
+
 ## バージョニング
 
 [Semantic Versioning](https://semver.org/) に従います。
