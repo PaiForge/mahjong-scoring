@@ -2,17 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 
+import { jaTranslatorOf } from "../test/ja-translator";
 import { filterGlossaryTerms } from "./search";
 import { glossaryTermViews } from "./views";
 
 /** 日本語の辞書の `glossary` を引く翻訳関数 */
-function jaGlossary(key: string): string {
-  let node: unknown = jaMessages.glossary;
-  for (const segment of key.split(".")) {
-    node = (node as Record<string, unknown>)[segment];
-  }
-  return String(node);
-}
+const jaGlossary = jaTranslatorOf(jaMessages.glossary);
 
 const terms = glossaryTermViews(jaGlossary, "ja");
 
