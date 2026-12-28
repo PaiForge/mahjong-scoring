@@ -5,8 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { resolvePublishedHref } from "@/i18n/navigation";
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 import { getOptionalUser } from "@/lib/auth";
@@ -90,8 +89,7 @@ interface CallbackContext {
  * 従来どおり日本語に着く。
  */
 function readCallbackLocale(searchParams: URLSearchParams): SupportedLocale {
-  const value = searchParams.get("locale");
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(searchParams.get("locale"));
 }
 
 /**

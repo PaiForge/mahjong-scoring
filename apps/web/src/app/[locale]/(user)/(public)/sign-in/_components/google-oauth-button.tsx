@@ -8,7 +8,7 @@ import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
 import { createClient } from "@/lib/supabase/client";
 
 import { buildOAuthCallbackTarget } from "../_lib/oauth-callback-url";
-import { useSupportedLocale } from "../_lib/use-supported-locale";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 
 const LABEL_KEYS = {
   signIn: { idle: "googleOAuth", loading: "googleOAuthLoading" },

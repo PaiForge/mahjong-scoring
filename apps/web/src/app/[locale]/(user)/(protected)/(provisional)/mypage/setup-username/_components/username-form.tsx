@@ -4,7 +4,7 @@ import { type ReactNode, type SubmitEvent, useCallback, useState } from "react";
 import { ProfileTextField } from "@/app/[locale]/(user)/(protected)/_components/profile-text-field";
 
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import type { NavTarget } from "@/app/[locale]/(user)/_components/_lib/locale-links";
@@ -14,10 +14,7 @@ import {
 } from "@/app/[locale]/(user)/_components/locale-nav-link";
 import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
 import { localizedHref } from "@/i18n/public-path";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 import {
   generateUsername,
   USERNAME_MAX_LENGTH,
@@ -63,8 +60,7 @@ export function UsernameForm({
   const t = useTranslations("setupUsername");
   const tCommon = useTranslations("common");
   const router = useRouter();
-  const rawLocale = useLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = useSupportedLocale();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | undefined>(undefined);

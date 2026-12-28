@@ -1,14 +1,11 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { ErrorFallback } from "@/app/[locale]/(user)/_components/error-fallback";
 import { clientNavTarget } from "@/i18n/translated-publications";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-  type SupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
+import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 import { PRACTICE_PATH } from "@mahjong-scoring/features/routes";
 
 /**
@@ -43,8 +40,7 @@ export default function PracticeError({
   readonly retry: () => void;
 }) {
   const t = useTranslations("practice.errorBoundary");
-  const rawLocale = useLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = useSupportedLocale();
 
   return (
     <ErrorFallback

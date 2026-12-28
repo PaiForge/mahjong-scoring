@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { SITE_URL } from "@/config";
 import { absoluteUrlOf, localizedHref, splitHref } from "@/i18n/public-path";
 import { getTranslatedPublication } from "@/i18n/translated-publications";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 
 import {
   DEFAULT_LOCALE,
-  isSupportedLocale,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
@@ -38,11 +38,6 @@ interface ResolvedCrumb {
 
 /** BreadcrumbList として意味を持つ最小の段数（ホーム + 現在地） */
 const MIN_SCHEMA_ITEMS = 2;
-
-/** next-intl のロケールを、対応ロケールに絞る（想定外の値は日本語） */
-function toSupportedLocale(locale: string): SupportedLocale {
-  return isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
-}
 
 /**
  * パンくずの 1 段のリンク先を、表示中の言語で解決する
@@ -91,7 +86,7 @@ function resolveCrumb(
  */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   const t = useTranslations("nav");
-  const locale = toSupportedLocale(useLocale());
+  const locale = useSupportedLocale();
   const home = resolveCrumb(t("home"), "/", locale);
   const crumbs = items.map((item) =>
     resolveCrumb(item.label, item.href, locale),

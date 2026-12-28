@@ -1,9 +1,5 @@
 import { clientNavTarget } from "@/i18n/translated-publications";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-  type SupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { supportedLocaleOrDefault } from "@mahjong-scoring/features/i18n/locales";
 
 import type { NavTarget } from "../../_lib/locale-links";
 
@@ -27,8 +23,5 @@ import type { NavTarget } from "../../_lib/locale-links";
  * @param locale - ページの言語（`useLocale()` の値。想定外の値は日本語として扱う）
  */
 export function glossaryLinkTarget(path: string, locale: string): NavTarget {
-  const pageLocale: SupportedLocale = isSupportedLocale(locale)
-    ? locale
-    : DEFAULT_LOCALE;
-  return clientNavTarget(path, pageLocale);
+  return clientNavTarget(path, supportedLocaleOrDefault(locale));
 }

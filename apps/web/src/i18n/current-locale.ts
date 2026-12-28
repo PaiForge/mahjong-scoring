@@ -3,8 +3,7 @@ import "server-only";
 import { getLocale } from "next-intl/server";
 
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
@@ -23,6 +22,5 @@ import {
  * 静的生成を失う（ページが動的になる）。
  */
 export async function currentLocale(): Promise<SupportedLocale> {
-  const locale = await getLocale();
-  return isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(await getLocale());
 }

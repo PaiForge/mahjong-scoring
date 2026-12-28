@@ -12,7 +12,7 @@ import { AuthTextField } from "../../_components/auth-text-field";
 import { AuthSubmitButton } from "../../_components/auth-submit-button";
 import { AuthFormError } from "../../_components/auth-form-error";
 import { signIn } from "../_actions/sign-in";
-import { useSupportedLocale } from "../_lib/use-supported-locale";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
 
