@@ -6,7 +6,7 @@ import {
   retryGenerate,
 } from "@mahjong-scoring/core";
 import type { MentsuJantouFuQuestion } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { QuestionBoardHandlers } from "../board-props";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAndRecord } from "../use-grade-answer";
 import { usePresentQuestion } from "../use-present-question";
@@ -62,10 +62,7 @@ export function useMentsuJantouFuBoard({
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: Pick<
-  RecordingPracticeBoardProps<MentsuJantouFuQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> & {
+}: QuestionBoardHandlers<MentsuJantouFuQuestionResult> & {
   /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定） */
   readonly renfonpaiAs4Fu: boolean;
 }): UseMentsuJantouFuBoardResult {

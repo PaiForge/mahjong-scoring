@@ -5,21 +5,10 @@
 # 同じ testID のまま押せない（鍵の行は出さない）ので、押せるようになるのを待つ
 appId: help.mahjong.score
 ---
-- clearKeychain
-- launchApp:
-    clearState: true
-- runFlow: _skip-onboarding.yaml
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 20000
 - runFlow:
-    file: _sign-in.yaml
+    file: _start-signed-in.yaml
     env:
       EMAIL: bob@example.local
-      PASSWORD: devpass1
-- extendedWaitUntil:
-    visible: "次にやること"
-    timeout: 15000
 - runFlow:
     file: _open-link.yaml
     env:

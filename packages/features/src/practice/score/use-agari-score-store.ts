@@ -19,6 +19,7 @@ import {
   judgeAnswer,
   toYakumanRuleConfig,
 } from "@mahjong-scoring/core";
+import { notifyListener } from "../notify-listener";
 import { buildPracticeQueryReset } from "../practice-query-reset";
 
 interface AgariScoreState {
@@ -185,12 +186,7 @@ export function createAgariScoreStore(
         questionSeq: state.questionSeq + 1,
       }));
       if (question === undefined || onQuestionAdopted === undefined) return;
-      try {
-        onQuestionAdopted(question);
-      } catch (error) {
-        // 通知の失敗で練習を止めない（問題はすでにストアに入っている）
-        console.warn("onQuestionAdopted failed", error);
-      }
+      notifyListener("onQuestionAdopted", () => onQuestionAdopted(question));
     },
 
     submitAnswer: (answer: UserAnswer, mode: ScorePracticeModeFlags) => {
@@ -216,13 +212,10 @@ export function createAgariScoreStore(
       });
 
       if (!mode.requireYaku || onYakuAnswered === undefined) return;
-      try {
+      notifyListener("onYakuAnswered", () => {
         const record = yakuAnswerRecordOfScore(currentQuestion, answer.yakus);
         if (record) onYakuAnswered(record);
-      } catch (error) {
-        // 通知の失敗で練習を止めない（判定はすでにストアに入っている）
-        console.warn("onYakuAnswered failed", error);
-      }
+      });
     },
 
     revealAnswer: () => {

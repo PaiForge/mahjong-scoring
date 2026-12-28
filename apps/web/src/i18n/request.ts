@@ -3,8 +3,7 @@ import { messages as enMessages } from "@mahjong-scoring/messages/en";
 import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
@@ -56,10 +55,6 @@ export function loadMessages(
  * が 1 つだけ返す。
  */
 export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale =
-    requested !== undefined && isSupportedLocale(requested)
-      ? requested
-      : DEFAULT_LOCALE;
+  const locale = supportedLocaleOrDefault(await requestLocale);
   return { locale, messages: await loadMessages(locale) };
 });

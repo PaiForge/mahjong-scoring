@@ -1,7 +1,6 @@
 import { useLocale } from "use-intl";
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
@@ -20,6 +19,5 @@ import {
  * そこでは `lib/app-locale.ts` の `APP_LOCALE` を直接読む。
  */
 export function useAppLocale(): SupportedLocale {
-  const locale = useLocale();
-  return isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(useLocale());
 }

@@ -2,10 +2,14 @@
 import { createElement } from "react";
 import { QuestionHostProvider, type QuestionHost } from "../use-question-host";
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isYakuQuestionInRange, type YakuRange } from "@mahjong-scoring/core";
 
 import { useYakuBoard } from "./use-yaku-board";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function render(range: YakuRange = "all") {
   const onAnswer = vi.fn();
@@ -120,4 +124,28 @@ it("サーバーが受理した解答だけを採点後の正解で記録する"
     missed: ["Tanyao"],
     wrong: [],
   });
+});
+
+it("役の解答の通知が投げても記録と採点は続き、例外は外へ出ない", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const onAnswer = vi.fn();
+  const onRecordResult = vi.fn();
+  const { result } = renderHook(() =>
+    useYakuBoard({
+      range: "all",
+      showFeedback: false,
+      onAnswer,
+      onRecordResult,
+      onYakuAnswered: () => {
+        throw new Error("boom");
+      },
+    }),
+  );
+  act(() => result.current.handleToggleYaku("立直"));
+
+  expect(() => act(() => result.current.handleSubmit())).not.toThrow();
+
+  expect(onRecordResult).toHaveBeenCalledTimes(1);
+  expect(onAnswer).toHaveBeenCalledTimes(1);
+  expect(warn).toHaveBeenCalledWith("onYakuAnswered failed", expect.any(Error));
 });

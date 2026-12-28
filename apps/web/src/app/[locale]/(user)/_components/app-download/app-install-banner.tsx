@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
@@ -11,10 +11,7 @@ import { isSessionRoute } from "@/app/_components/_lib/session-routes";
 import { useIsClient } from "@/app/_hooks/use-is-client";
 import { stripLocalePrefix } from "@/i18n/public-path";
 import { safeLocalStorage } from "@/lib/safe-storage";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 
 import { buttonClasses } from "../_lib/button-classes";
 import { XMarkIcon } from "../icons/x-mark-icon";
@@ -62,8 +59,7 @@ export function AppInstallBanner() {
 /** 端末と閉じた記録を見て、出すときだけ帯を描く（クライアントでだけ描く） */
 function AppInstallBannerBody() {
   const t = useTranslations("appDownload.banner");
-  const rawLocale = useLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = useSupportedLocale();
   // 端末と閉じた記録は表示中に変わらないので、描き始めに 1 度だけ読む
   const [isDue, setIsDue] = useState(() =>
     isBannerDue(safeLocalStorage.getItem(BANNER_DISMISSED_AT_KEY), Date.now()),

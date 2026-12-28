@@ -51,6 +51,18 @@ export interface RecordingPracticeBoardProps<
 }
 
 /**
+ * 盤面が採点のフック（`useQuestionAnswer`）へそのまま受け渡す props
+ * 問題盤面ハンドラ
+ *
+ * 盤面ごとのフックはこの組を受け取り、中身を選ばずに渡す。採点のフックに渡すものを
+ * 足すときは、ここに足せばどの盤面からも渡せる。
+ */
+export type QuestionBoardHandlers<TResult> = Pick<
+  RecordingPracticeBoardProps<TResult>,
+  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
+>;
+
+/**
  * チャレンジ盤面の描画に渡される状態
  * チャレンジ盤面引数
  */

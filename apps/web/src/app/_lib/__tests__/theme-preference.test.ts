@@ -35,6 +35,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -66,6 +67,14 @@ describe("readThemePreference", () => {
   it("保存された値を返す", () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, "light");
     expect(readThemePreference()).toBe("light");
+  });
+
+  it("localStorage が読めなければ system", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    expect(readThemePreference()).toBe("system");
   });
 });
 
@@ -99,6 +108,5 @@ describe("THEME_INIT_SCRIPT", () => {
       throw new Error("denied");
     });
     expect(runInitScript()).toBeUndefined();
-    vi.restoreAllMocks();
   });
 });

@@ -8,6 +8,21 @@
  *
  * このモジュールはテスト専用。アプリ本体から import しないこと。
  */
+import {
+  parsePracticeProblemArchiveRequest,
+  type PracticeProblemArchiveRequest,
+} from "@mahjong-scoring/core";
+
+/**
+ * 盤面の要求を検証に通す（検証済みの盤面を受け取る関数に渡すため）
+ *
+ * @throws 検証に落ちたとき
+ */
+export function parsedRequest(body: unknown): PracticeProblemArchiveRequest {
+  const parsed = parsePracticeProblemArchiveRequest(body);
+  if (parsed.isErr()) throw new Error(parsed.error);
+  return parsed.value;
+}
 
 /** 鳴き元 */
 type From = "kamicha" | "toimen" | "shimocha";

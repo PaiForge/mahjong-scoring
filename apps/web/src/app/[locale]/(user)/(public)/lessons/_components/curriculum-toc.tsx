@@ -1,6 +1,7 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
+import { currentLocale } from "@/i18n/current-locale";
 import { chapterHref } from "@mahjong-scoring/features/routes";
 import {
   getChapterI18nPath,
@@ -8,11 +9,7 @@ import {
   type CurriculumChapter,
   type CurriculumSection,
 } from "@mahjong-scoring/features/curriculum/registry";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-  type SupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
 import type { ChapterRowData } from "./chapter-row";
 import { CurriculumTocView } from "./curriculum-toc-view";
@@ -71,12 +68,6 @@ export async function chapterRowsFor(
   });
 }
 
-/** 今のリクエストの言語（未対応の値なら既定の言語） */
-async function requestLocale(): Promise<SupportedLocale> {
-  const locale = await getLocale();
-  return isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
-}
-
 /**
  * Zenn 書籍目次風の章リスト（セクション階層版）
  *
@@ -106,7 +97,7 @@ export async function CurriculumToc({
 }: CurriculumTocProps) {
   if (chapters.length === 0) return undefined;
 
-  const rows = await chapterRowsFor(chapters, await requestLocale());
+  const rows = await chapterRowsFor(chapters, await currentLocale());
 
   return (
     <CurriculumTocView

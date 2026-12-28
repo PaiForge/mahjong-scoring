@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AppleNotification, AppleTransaction } from "../verifier";
+import { makeAppleTransaction } from "../transaction.fixture";
+import type { AppleNotification } from "../verifier";
 
 const { mockRecord, mockRevoke, mockReverse } = vi.hoisted(() => ({
   mockRecord: vi.fn(),
@@ -25,20 +26,10 @@ const NOW = new Date("2026-10-11T00:00:00Z");
 const SIGNED_AT = new Date("2026-10-11T00:00:05Z");
 const OWNER = "11111111-1111-4111-8111-111111111111";
 
-const TRANSACTION: AppleTransaction = {
-  transactionId: "2000000000000001",
-  originalTransactionId: "2000000000000001",
-  bundleId: "help.mahjong.score",
-  productId: "help.mahjong.score.pro.lifetime",
-  type: "Non-Consumable",
-  inAppOwnershipType: "PURCHASED",
+const TRANSACTION = makeAppleTransaction({
   purchaseDate: NOW,
   appAccountToken: OWNER,
-  revocationDate: undefined,
-  environment: "Production",
-  price: 980000,
-  currency: "JPY",
-};
+});
 
 function notification(
   notificationType: string,

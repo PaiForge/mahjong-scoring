@@ -25,6 +25,7 @@ import {
   type TenpaiScorePhase,
 } from "./cell-ref";
 import { judgeAllCells } from "./judge-cells";
+import { notifyListener } from "../notify-listener";
 import { buildPracticeQueryReset } from "../practice-query-reset";
 
 interface TenpaiScoreState {
@@ -228,12 +229,7 @@ export function createTenpaiScoreStore(
         ...INITIAL_ANSWERING,
       }));
       if (question === undefined || onQuestionAdopted === undefined) return;
-      try {
-        onQuestionAdopted(question);
-      } catch (error) {
-        // 通知の失敗で練習を止めない（問題はすでにストアに入っている）
-        console.warn("onQuestionAdopted failed", error);
-      }
+      notifyListener("onQuestionAdopted", () => onQuestionAdopted(question));
     },
 
     applyPracticeQuery: (query, options, relatedProblem) => {

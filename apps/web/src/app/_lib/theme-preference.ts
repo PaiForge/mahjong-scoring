@@ -24,6 +24,8 @@
  * 管理画面（`admin/layout.tsx`）はこの仕組みを持たず、属性が無いので常にライト。
  */
 
+import { safeLocalStorage } from "@/lib/safe-storage";
+
 /** 利用者が選ぶ配色。`system` は OS の設定（`prefers-color-scheme`）に従う */
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -84,11 +86,7 @@ export function resolveTheme(
  * ブラウザ）では既定を返す
  */
 export function readThemePreference(): ThemePreference {
-  try {
-    return parseThemePreference(window.localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    return DEFAULT_THEME_PREFERENCE;
-  }
+  return parseThemePreference(safeLocalStorage.getItem(THEME_STORAGE_KEY));
 }
 
 /** OS がダークか。`matchMedia` が無い環境では `false` */

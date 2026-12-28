@@ -62,6 +62,13 @@ export const PROBLEM_REPORT_CONTEXTS = [
 /** 報告を出した画面（{@link PROBLEM_REPORT_CONTEXTS}） */
 export type ProblemReportContext = (typeof PROBLEM_REPORT_CONTEXTS)[number];
 
+/** 出した画面が既知の値か */
+export function isProblemReportContext(
+  value: unknown,
+): value is ProblemReportContext {
+  return PROBLEM_REPORT_CONTEXTS.some((context) => context === value);
+}
+
 /**
  * 正解をどこまで見せたか
  * 問題報告段階
@@ -69,8 +76,24 @@ export type ProblemReportContext = (typeof PROBLEM_REPORT_CONTEXTS)[number];
  * - `answering`: まだ見せていない
  * - `machiRevealed`: 聴牌形で待ちだけ見せた（点数はまだ）
  * - `revealed`: 全部見せた
+ *
+ * DB の列に CHECK は無く、受け付けの検証と管理画面の表示がこの一覧だけを見る。
  */
-export type ProblemReportStage = "answering" | "machiRevealed" | "revealed";
+export const PROBLEM_REPORT_STAGES = [
+  "answering",
+  "machiRevealed",
+  "revealed",
+] as const;
+
+/** 正解をどこまで見せたか（{@link PROBLEM_REPORT_STAGES}） */
+export type ProblemReportStage = (typeof PROBLEM_REPORT_STAGES)[number];
+
+/** 段階が既知の値か */
+export function isProblemReportStage(
+  value: unknown,
+): value is ProblemReportStage {
+  return PROBLEM_REPORT_STAGES.some((stage) => stage === value);
+}
 
 const BEFORE_REVEAL_REASONS: readonly ProblemReportReason[] = [
   "invalid_board",
@@ -138,7 +161,10 @@ const problemReportReasonSet: ReadonlySet<string> = new Set(
   PROBLEM_REPORT_REASONS,
 );
 
-function isProblemReportReason(value: unknown): value is ProblemReportReason {
+/** 理由が既知の値か */
+export function isProblemReportReason(
+  value: unknown,
+): value is ProblemReportReason {
   return typeof value === "string" && problemReportReasonSet.has(value);
 }
 

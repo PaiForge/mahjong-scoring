@@ -4,7 +4,7 @@ import { useGradeAnswer } from "./use-grade-answer";
 
 import { useCallback, useState } from "react";
 
-import type { RecordingPracticeBoardProps } from "./board-props";
+import type { QuestionBoardHandlers } from "./board-props";
 import { useGeneratedQuestion } from "./use-generated-question";
 import { usePresentQuestion } from "./use-present-question";
 import { useRegisterAdvance } from "./use-training-mode";
@@ -17,10 +17,7 @@ interface FuQuestion {
 interface UseFuChoiceBoardParams<
   TQuestion extends FuQuestion,
   TResult,
-> extends Pick<
-  RecordingPracticeBoardProps<TResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> {
+> extends QuestionBoardHandlers<TResult> {
   /**
    * 問題を 1 問生成する。生成に失敗しうる出題（合計符など）は undefined を
    * 返してよく、盤面は問題が揃うまでプレースホルダを描く

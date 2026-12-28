@@ -14,7 +14,7 @@ import { usePasswordFormMessages } from "../../_hooks/use-password-form-messages
 import { AuthTextField } from "../../_components/auth-text-field";
 import { AuthSubmitButton } from "../../_components/auth-submit-button";
 import { AuthFormError } from "../../_components/auth-form-error";
-import { useSupportedLocale } from "../../sign-in/_lib/use-supported-locale";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 import { signUp } from "../_actions/sign-up";
 
 /**

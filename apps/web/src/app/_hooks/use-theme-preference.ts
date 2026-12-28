@@ -10,6 +10,7 @@ import {
   THEME_STORAGE_KEY,
   type ThemePreference,
 } from "@/app/_lib/theme-preference";
+import { safeLocalStorage } from "@/lib/safe-storage";
 
 /** 他のタブでの変更（`storage`）と同じタブでの変更（自前のイベント）を購読する */
 function subscribe(onChange: () => void): () => void {
@@ -50,11 +51,8 @@ export function useThemePreference(): readonly [
   );
 
   const setPreference = useCallback((next: ThemePreference) => {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // 保存が禁止された環境でも、このページの表示だけは切り替える
-    }
+    // 保存が禁止された環境でも、このページの表示だけは切り替える
+    safeLocalStorage.setItem(THEME_STORAGE_KEY, next);
     applyThemePreference(next);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }, []);

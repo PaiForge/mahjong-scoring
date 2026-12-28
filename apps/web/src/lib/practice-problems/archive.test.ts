@@ -18,10 +18,6 @@ vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 vi.mock("./facets", () => ({ fillMissingProblemFacets: mockFillFacets }));
 
 import { logExternalError } from "@/test/log-error-mock";
-import {
-  parsePracticeProblemArchiveRequest,
-  type PracticeProblemArchiveRequest,
-} from "@mahjong-scoring/core";
 
 import { practiceProblems } from "../db/schema";
 
@@ -35,6 +31,7 @@ import {
   allAnkanRiichiAgariRequest,
   allKanAgariRequest,
   meldedAgariRequest,
+  parsedRequest,
   riichiTenpaiRequest,
 } from "./test-requests";
 
@@ -206,13 +203,6 @@ describe("新しく保存した問題の属性", () => {
     );
   });
 });
-
-/** 検証を通した盤面（{@link ensurePracticeProblem} は検証済みのものを受け取る） */
-function parsedRequest(body: unknown): PracticeProblemArchiveRequest {
-  const parsed = parsePracticeProblemArchiveRequest(body);
-  if (parsed.isErr()) throw new Error(parsed.error);
-  return parsed.value;
-}
 
 describe("ensurePracticeProblem", () => {
   it("出題時の保存と同じ行を 1 回の INSERT ... ON CONFLICT DO NOTHING RETURNING で入れ、入った行の ID を返す", async () => {

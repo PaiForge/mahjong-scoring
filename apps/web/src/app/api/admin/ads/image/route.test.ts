@@ -36,7 +36,9 @@ vi.mock("@/app/admin/ads/_lib/image-url", () => ({
     "https://example.supabase.co/storage/v1/object/public/ad-creatives/",
 }));
 vi.mock("sharp", () => ({ default: mockSharp }));
+vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 
+import { logExternalError } from "@/lib/log-error";
 import { POST } from "./route";
 
 const PNG_HEADER = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -116,5 +118,21 @@ describe("POST /api/admin/ads/image", () => {
 
     expect(response.status).toBe(400);
     expect(mockUpload).not.toHaveBeenCalled();
+  });
+
+  it("保存に失敗したら原因を記録して 500", async () => {
+    mockRequireAdmin.mockResolvedValue({ userId: "admin-1" });
+    const error = new Error("storage down");
+    mockUpload.mockResolvedValue({ error });
+
+    const response = await POST(pngRequest());
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({ error: "uploadFailed" });
+    expect(logExternalError).toHaveBeenCalledWith(
+      "POST /api/admin/ads/image",
+      "画像の保存に失敗",
+      error,
+    );
   });
 });

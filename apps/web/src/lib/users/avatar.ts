@@ -98,6 +98,7 @@ export async function saveAvatarForUser(
     });
 
   if (uploadError) {
+    logExternalError(where, "画像の保存に失敗", uploadError);
     return { error: "uploadFailed" };
   }
 

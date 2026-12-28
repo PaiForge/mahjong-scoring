@@ -3,12 +3,10 @@
 // このファイルだけが `Hai` を直接 import してよい（packages/lint-config/index.js が
 // `[locale]` 配下の他のファイルからの直接 import を弾き、このファイルを `ignores` で除く）
 import { Hai, type HaiProps } from "@pai-forge/mahjong-react-ui";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
+import { DEFAULT_LOCALE } from "@mahjong-scoring/features/i18n/locales";
 
 import { tileNameKey } from "./_lib/tile-alt";
 
@@ -36,8 +34,7 @@ import { tileNameKey } from "./_lib/tile-alt";
  * @param props - `Hai` と同じ props
  */
 export function LocaleHai(props: HaiProps) {
-  const rawLocale = useLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = useSupportedLocale();
   const t = useTranslations("common");
   if (props.alt === undefined && locale !== DEFAULT_LOCALE) {
     // 例: common.tileNames.m1 / common.tileNames.chun

@@ -14,8 +14,7 @@ import { logExternalError } from "@/lib/log-error";
 import { enforceIpRateLimit } from "@/lib/rate-limit-ip";
 import { buildSignInHref } from "@/lib/redirect";
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 import { MYPAGE_PLAN_PATH } from "@mahjong-scoring/features/routes";
@@ -138,5 +137,5 @@ export async function GET(request: Request): Promise<NextResponse> {
  * 着地の言語
  */
 function landingLocale(value: string | null): SupportedLocale {
-  return value !== null && isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(value);
 }

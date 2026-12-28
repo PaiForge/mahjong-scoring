@@ -4,10 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
   PROBLEM_REPORT_DETAIL_MAX_LENGTH,
   PROBLEM_REPORT_INPUT_ERRORS,
+  PROBLEM_REPORT_CONTEXTS,
   PROBLEM_REPORT_REASONS,
+  PROBLEM_REPORT_STAGES,
   type ProblemReportReason,
   type ProblemReportStage,
+  isProblemReportContext,
+  isProblemReportReason,
   isProblemReportReasonAllowed,
+  isProblemReportStage,
   problemReportReasonsFor,
   validateProblemReportInput,
 } from "./problem-report";
@@ -200,6 +205,19 @@ describe("PROBLEM_REPORT_REASONS", () => {
       expect(Object.keys(messages.problemReport.reasons)).toContain(reason);
     },
   );
+});
+
+describe("既知の値かの判定", () => {
+  it.each([
+    ["画面", isProblemReportContext, PROBLEM_REPORT_CONTEXTS],
+    ["段階", isProblemReportStage, PROBLEM_REPORT_STAGES],
+    ["理由", isProblemReportReason, PROBLEM_REPORT_REASONS],
+  ] as const)("%s は一覧の値だけを通す", (_, isKnown, values) => {
+    expect(values.every((value) => isKnown(value))).toBe(true);
+    for (const value of ["", "unknown", "toString", null, undefined, 0]) {
+      expect(isKnown(value)).toBe(false);
+    }
+  });
 });
 
 describe("PROBLEM_REPORT_INPUT_ERRORS", () => {

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { makeAppleTransaction } from "@/lib/billing/apple/transaction.fixture";
 import type { AppleNotification } from "@/lib/billing/apple/verifier";
 import { createFakeAppleVerifier } from "@/lib/billing/apple/verifier-fake";
 
@@ -41,20 +42,9 @@ const NOTIFICATION: AppleNotification = {
   subtype: undefined,
   signedDate: new Date("2026-10-12T00:00:01Z"),
   environment: "Production",
-  transaction: {
-    transactionId: "2000000000000001",
-    originalTransactionId: "2000000000000001",
-    bundleId: "help.mahjong.score",
-    productId: "help.mahjong.score.pro.lifetime",
-    type: "Non-Consumable",
-    inAppOwnershipType: "PURCHASED",
-    purchaseDate: new Date("2026-10-11T00:00:00Z"),
-    appAccountToken: undefined,
+  transaction: makeAppleTransaction({
     revocationDate: new Date("2026-10-12T00:00:00Z"),
-    environment: "Production",
-    price: 980000,
-    currency: "JPY",
-  },
+  }),
 };
 
 const verifier = createFakeAppleVerifier({

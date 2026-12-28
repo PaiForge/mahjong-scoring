@@ -71,6 +71,11 @@ export async function POST(request: Request) {
     .upload(fileName, processed, { contentType: "image/webp" });
 
   if (uploadError) {
+    logExternalError(
+      "POST /api/admin/ads/image",
+      "画像の保存に失敗",
+      uploadError,
+    );
     return jsonPrivate({ error: "uploadFailed" }, { status: 500 });
   }
 

@@ -5,6 +5,7 @@ import { messages as jaMessages } from "@mahjong-scoring/messages/ja";
 import { HaiKind } from "@mahjong-scoring/core";
 
 import { exampleMinkan, exampleMinkou } from "../board/example-mentsu";
+import { jaTranslatorOf } from "../test/ja-translator";
 import { GLOSSARY_TERM_SLUGS } from "./registry";
 import {
   glossaryExampleTileSize,
@@ -14,13 +15,7 @@ import {
 } from "./views";
 
 /** 日本語の辞書の `glossary` を引く翻訳関数 */
-function jaGlossary(key: string): string {
-  let node: unknown = jaMessages.glossary;
-  for (const segment of key.split(".")) {
-    node = (node as Record<string, unknown>)[segment];
-  }
-  return String(node);
-}
+const jaGlossary = jaTranslatorOf(jaMessages.glossary);
 
 /**
  * 辞書に依らない英語の翻訳関数

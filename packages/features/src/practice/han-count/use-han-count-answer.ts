@@ -1,7 +1,7 @@
 "use client";
 
 import type { ScoreQuestion } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { QuestionBoardHandlers } from "../board-props";
 import { useQuestionAnswer } from "../use-question-answer";
 import { useTrainingMode } from "../use-training-mode";
 import { toHanCountAnswer } from "./han-options";
@@ -34,10 +34,7 @@ export function useHanCountAnswer({
   question,
   advanceQuestion,
   ...handlers
-}: Pick<
-  RecordingPracticeBoardProps<HanCountQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> & {
+}: QuestionBoardHandlers<HanCountQuestionResult> & {
   readonly question: ScoreQuestion | undefined;
   readonly advanceQuestion: () => void;
 }): UseHanCountAnswerResult {

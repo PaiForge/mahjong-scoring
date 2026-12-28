@@ -11,10 +11,7 @@ import { openCheckout, type CheckoutError } from "@/lib/billing/checkout";
 import { SITE_URL } from "@/config";
 import { requestOrigin } from "@/lib/csrf";
 import { logExternalError } from "@/lib/log-error";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { supportedLocaleOrDefault } from "@mahjong-scoring/features/i18n/locales";
 
 export type CreateCheckoutSessionError =
   UserActionGuardErrorCode | "invalidOffer" | CheckoutError | "checkoutFailed";
@@ -39,7 +36,7 @@ export type CreateCheckoutSessionError =
  * 渡す。予約に保存され、Stripe の Checkout の表示言語・キャンセルの戻り先・
  * 完了の着地の言語になる。next-intl の `requestLocale` が Server Action の
  * 要求に付くかには依らない（実測が無く、引数 1 つで済みテストで固定できる）。
- * クライアントの入力なので `isSupportedLocale` で絞り、無効・省略は日本語
+ * クライアントの入力なので `supportedLocaleOrDefault` で絞り、無効・省略は日本語
  * （既存の呼び出しと同じ）。改ざんされても変わるのは表示と着地の言語だけ。
  *
  * @param offer - 売り方（`"pass"` | `"lifetime"`）。クライアントの入力なので絞る
@@ -50,8 +47,7 @@ export async function createCheckoutSession(
   locale?: string,
 ): Promise<ActionResult<CreateCheckoutSessionError>> {
   if (!isOfferKey(offer)) return { error: "invalidOffer" };
-  const checkoutLocale =
-    locale !== undefined && isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+  const checkoutLocale = supportedLocaleOrDefault(locale);
 
   const guard = await guardUserAction("createCheckoutSession");
   if ("error" in guard) return guard;

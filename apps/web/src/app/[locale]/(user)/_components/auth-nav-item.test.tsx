@@ -10,6 +10,8 @@
  *   リンクで、英語版の無い先は日本語のページへ「日本語のみ」と添えて向ける
  * - ログアウト: 今の言語のトップ（日本語は `/`、英語は `/en`）へ送り、着いた先で
  *   完了のトーストを出す
+ * - メニューは Escape か外側を押すと閉じる。メニューの中にフォーカスがあったら
+ *   ボタンへ戻す
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuth as mockUseAuth } from "@/test/auth-context-mock";
@@ -171,6 +173,52 @@ describe("AuthNavItem", () => {
       expect(link.getAttribute("hrefLang")).toBe("ja");
       expect(link.textContent).toContain("language.japaneseOnly");
     }
+  });
+
+  it("開いたメニューは Escape で閉じ、中にあったフォーカスをボタンへ戻す", () => {
+    authState();
+    render(<AuthNavItem localeLinks={JA_LINKS} />);
+    const button = screen.getByRole("button", { name: "account" });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const item = screen.getByRole("menuitem", { name: "signOut" });
+    item.focus();
+
+    fireEvent.keyDown(item, { key: "Escape" });
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("Escape で閉じても、メニューの外にあるフォーカスは動かさない", () => {
+    authState();
+    render(
+      <>
+        <AuthNavItem localeLinks={JA_LINKS} />
+        <input aria-label="outside" />
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "account" });
+    fireEvent.click(button);
+    const outside = screen.getByRole("textbox", { name: "outside" });
+    outside.focus();
+
+    fireEvent.keyDown(outside, { key: "Escape" });
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("メニューの外側を押すと閉じ、中を押しても閉じない", () => {
+    authState();
+    render(<AuthNavItem localeLinks={JA_LINKS} />);
+    const button = screen.getByRole("button", { name: "account" });
+    fireEvent.click(button);
+
+    fireEvent.mouseDown(screen.getByRole("menu"));
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.mouseDown(document.body);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("日本語のページでログアウトすると日本語のトップへ送り、着いた先でトーストを出す", async () => {

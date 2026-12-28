@@ -1,13 +1,10 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { localizedHref } from "@/i18n/public-path";
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-} from "@mahjong-scoring/features/i18n/locales";
+import { useSupportedLocale } from "@/i18n/use-supported-locale";
 
 import { AuthFormError } from "../../_components/auth-form-error";
 import { useAuthFormSubmit } from "../../_hooks/use-auth-form-submit";
@@ -35,8 +32,7 @@ interface ContactConfirmProps {
  */
 export function ContactConfirm({ formData }: ContactConfirmProps) {
   const t = useTranslations("contact");
-  const rawLocale = useLocale();
-  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+  const locale = useSupportedLocale();
   const router = useRouter();
   const { error, isLoading, submit } = useAuthFormSubmit();
 

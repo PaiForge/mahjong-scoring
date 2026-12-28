@@ -7,8 +7,7 @@ import {
   type OfferKey,
 } from "@mahjong-scoring/features/billing/plans";
 import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
+  supportedLocaleOrDefault,
   type SupportedLocale,
 } from "@mahjong-scoring/features/i18n/locales";
 
@@ -64,7 +63,7 @@ export function checkoutSessionParams(
  * 対応言語（`ja` / `en`）はどちらも Stripe の Checkout の `locale` の値と同じ綴り。
  */
 function reservationLocale(value: string): SupportedLocale {
-  return isSupportedLocale(value) ? value : DEFAULT_LOCALE;
+  return supportedLocaleOrDefault(value);
 }
 
 /**

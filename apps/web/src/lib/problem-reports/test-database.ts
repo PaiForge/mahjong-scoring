@@ -33,14 +33,9 @@ export async function setupProblemReportsTestDb() {
   await testDb.setup();
 }
 
-/**
- * Supabase のクライアントロールがあるか（通常の PostgreSQL では RLS のロール検証だけ省く）
- */
+/** Supabase のクライアントロールがあるか */
 export async function hasProblemReportsClientRole(): Promise<boolean> {
-  const client = testDb.connect();
-  const roles =
-    await client`SELECT 1 FROM pg_roles WHERE rolname = 'authenticated'`;
-  return roles.length > 0;
+  return testDb.hasClientRole();
 }
 
 /**

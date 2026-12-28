@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { generateYakuHanQuestion } from "@mahjong-scoring/core";
 import type { YakuHanQuestion, YakuHanRange } from "@mahjong-scoring/core";
-import type { RecordingPracticeBoardProps } from "../board-props";
+import type { QuestionBoardHandlers } from "../board-props";
 import {
   useQuestionBoard,
   type UseQuestionBoardResult,
@@ -21,10 +21,7 @@ import { toQuestionResult, type YakuHanQuestionResult } from "./types";
 export function useYakuHanBoard({
   range,
   ...handlers
-}: Pick<
-  RecordingPracticeBoardProps<YakuHanQuestionResult>,
-  "showFeedback" | "onAnswer" | "onRecordResult" | "onPresentQuestion"
-> & {
+}: QuestionBoardHandlers<YakuHanQuestionResult> & {
   readonly range: YakuHanRange;
 }): UseQuestionBoardResult<YakuHanQuestion, number> {
   const generateQuestion = useCallback(
