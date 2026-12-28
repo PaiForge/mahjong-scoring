@@ -7,7 +7,8 @@ export default defineConfig({
     // ファイルごとにプロセスを起動するため、起動と jsdom・依存の読み込みを毎回やり直す
     // （10 コアの Mac で全体が 32 秒 → 9 秒台）。
     //
-    // `process` はファイル間で共有されるので、環境変数は src/test/restore-env.ts で戻す。
+    // `process` はファイル間で共有されるので、環境変数は features の
+    // src/test/restore-env.ts で戻す（同じ決まりの設定を持つので共有する）。
     // テストのグローバルは Node 本体と別の領域になるため、Node が作ったエラーなどの
     // `instanceof` は偽になりうる。それで落ちるテストが出たら、そのファイルだけ
     // `pool: "forks"` の project に分ける。
@@ -41,7 +42,10 @@ export default defineConfig({
         },
       },
     ],
-    setupFiles: ["src/test/restore-env.ts", "src/test/setup.ts"],
+    setupFiles: [
+      "@mahjong-scoring/features/test/restore-env",
+      "src/test/setup.ts",
+    ],
     globals: true,
     server: {
       deps: {

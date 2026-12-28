@@ -14,7 +14,7 @@ declare const process: { env: Record<string, string | undefined> };
  * テストが落ちる。`process.env = {...}` と差し替えるテストにも効くよう、中身だけでなく
  * 参照も戻す。
  *
- * vitest.config.ts の `setupFiles` から読む。
+ * このパッケージと apps/web の vitest.config.ts の `setupFiles` から読む。
  */
 const envObject = process.env;
 const envAtStart = { ...process.env };
