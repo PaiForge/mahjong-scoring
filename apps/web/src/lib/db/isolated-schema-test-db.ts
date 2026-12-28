@@ -104,6 +104,15 @@ export function createIsolatedSchemaTestDb({
       }
     },
     /**
+     * Supabase のクライアントロール（`authenticated`）があるか。通常の PostgreSQL には
+     * 無いので、統合テストは RLS のロール検証だけを省く
+     */
+    async hasClientRole(): Promise<boolean> {
+      const roles =
+        await connect()`SELECT 1 FROM pg_roles WHERE rolname = 'authenticated'`;
+      return roles.length > 0;
+    },
+    /**
      * 表の行を空にする（テストの間で使う）。接続を開いていなければ何もしない
      *
      * @param tables - 空にする表（参照の向きの順）
