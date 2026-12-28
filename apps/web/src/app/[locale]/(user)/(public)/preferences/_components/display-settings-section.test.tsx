@@ -33,6 +33,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
 });
@@ -66,6 +67,15 @@ describe("DisplaySettingsSection の外観", () => {
     fireEvent.click(optionButton("appearanceOptions.light"));
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+  });
+
+  it("端末に保存できなくても、このページの表示は切り替える", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("denied");
+    });
+    render(<DisplaySettingsSection />);
+    fireEvent.click(optionButton("appearanceOptions.dark"));
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
   it("保存した値は描き直し（再読み込み）後も選択中として出る", () => {
