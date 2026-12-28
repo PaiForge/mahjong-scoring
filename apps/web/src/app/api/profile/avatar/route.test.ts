@@ -44,6 +44,8 @@ const {
 
 vi.mock("next/cache", async () => await import("@/test/next-cache-mock"));
 
+vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
+
 vi.mock("@/lib/api-auth", () => ({
   authorizeApiRequest: mockAuthorizeApiRequest,
 }));
@@ -87,6 +89,7 @@ vi.mock("sharp", () => ({ default: mockSharp }));
 
 import { mockRevalidateTag } from "@/test/next-cache-mock";
 import { logActivityEvent } from "@/lib/activity-log";
+import { logExternalError } from "@/lib/log-error";
 import { passThroughAccountWrite } from "@/test/account-write-lock-mock";
 import { createQueryChain } from "@/test/drizzle-mock";
 import { accountDeletions } from "@/test/schema-mock";
@@ -292,15 +295,21 @@ describe("POST", () => {
       expect(mockUserStorageFrom).not.toHaveBeenCalled();
     });
 
-    it("保存に失敗したら 500 を返し、プロフィールを更新しない", async () => {
+    it("保存に失敗したら原因を記録して 500 を返し、プロフィールを更新しない", async () => {
       // 更新してしまうと、存在しないオブジェクトを指す URL が一覧に出る。
-      mockUpload.mockResolvedValue({ error: new Error("storage down") });
+      const error = new Error("storage down");
+      mockUpload.mockResolvedValue({ error });
 
       const response = await POST(requestWithFile(pngFile()));
 
       expect(response.status).toBe(500);
       await expect(response.json()).resolves.toEqual({ error: "uploadFailed" });
       expectPrivateCache(response);
+      expect(logExternalError).toHaveBeenCalledWith(
+        "POST /api/profile/avatar",
+        "画像の保存に失敗",
+        error,
+      );
       expect(mockUpdate).not.toHaveBeenCalled();
       expect(mockRevalidateTag).not.toHaveBeenCalled();
     });
