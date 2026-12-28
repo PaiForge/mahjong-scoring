@@ -1,9 +1,5 @@
 // @vitest-environment node
-import {
-  DEFAULT_RULE_SETTINGS,
-  parsePracticeProblemArchiveRequest,
-  type PracticeProblemArchiveRequest,
-} from "@mahjong-scoring/core";
+import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { rebuildAgariOverride } = vi.hoisted(() => ({
@@ -27,17 +23,11 @@ vi.mock("@mahjong-scoring/core", async (importOriginal) => {
 
 import {
   meldedAgariRequest,
+  parsedRequest,
   riichiTenpaiRequest,
 } from "../practice-problems/test-requests";
 
 import { buildProblemReportSnapshot } from "./snapshot";
-
-/** 検証を通した盤面 */
-function parsedRequest(body: unknown): PracticeProblemArchiveRequest {
-  const parsed = parsePracticeProblemArchiveRequest(body);
-  if (parsed.isErr()) throw new Error(parsed.error);
-  return parsed.value;
-}
 
 afterEach(() => {
   rebuildAgariOverride.error = undefined;

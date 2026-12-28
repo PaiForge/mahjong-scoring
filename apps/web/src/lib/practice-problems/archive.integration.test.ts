@@ -11,11 +11,6 @@ import {
 
 vi.mock("../db", async () => await import("./test-database-mock"));
 
-import {
-  parsePracticeProblemArchiveRequest,
-  type PracticeProblemArchiveRequest,
-} from "@mahjong-scoring/core";
-
 import { practiceProblems } from "../db/schema";
 
 import { archivePracticeProblem, ensurePracticeProblem } from "./archive";
@@ -27,20 +22,17 @@ import {
   queryPracticeProblemsAsClient,
   setupPracticeProblemsTestDb,
 } from "./test-database";
-import { meldedAgariRequest, riichiTenpaiRequest } from "./test-requests";
+import {
+  meldedAgariRequest,
+  parsedRequest,
+  riichiTenpaiRequest,
+} from "./test-requests";
 
 const url = process.env.BILLING_TEST_DATABASE_URL;
 
 /** 保存された行 */
 async function rows() {
   return practiceProblemsTestDb().select().from(practiceProblems);
-}
-
-/** 検証を通した盤面 */
-function parsedRequest(body: unknown): PracticeProblemArchiveRequest {
-  const parsed = parsePracticeProblemArchiveRequest(body);
-  if (parsed.isErr()) throw new Error(parsed.error);
-  return parsed.value;
 }
 
 // 明示されたローカル DB の専用スキーマだけを使う。アプリの表・journal には触れない。
