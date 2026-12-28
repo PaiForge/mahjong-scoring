@@ -6,6 +6,7 @@ import type {
   AppleTransaction,
   AppleVerification,
 } from "../billing/apple/verifier";
+import { makeAppleTransaction } from "../billing/apple/transaction.fixture";
 import { createFakeAppleVerifier } from "../billing/apple/verifier-fake";
 
 const { mockRecord, mockBuildPlan } = vi.hoisted(() => ({
@@ -26,20 +27,7 @@ vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 import { handleRecordAppleTransaction } from "./apple-iap";
 import { postJsonRequest } from "@/test/request";
 
-const TRANSACTION: AppleTransaction = {
-  transactionId: "2000000000000001",
-  originalTransactionId: "2000000000000001",
-  bundleId: "help.mahjong.score",
-  productId: "help.mahjong.score.pro.lifetime",
-  type: "Non-Consumable",
-  inAppOwnershipType: "PURCHASED",
-  purchaseDate: new Date("2026-10-11T00:00:00Z"),
-  appAccountToken: undefined,
-  revocationDate: undefined,
-  environment: "Production",
-  price: 980000,
-  currency: "JPY",
-};
+const TRANSACTION = makeAppleTransaction();
 
 const PLAN = {
   status: { kind: "lifetime" },

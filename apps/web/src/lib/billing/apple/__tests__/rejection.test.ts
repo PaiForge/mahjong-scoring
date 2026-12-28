@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PurchaseKind } from "@mahjong-scoring/features/billing/plans";
 
 import { rejectionOf } from "../rejection";
+import { makeAppleTransaction } from "../transaction.fixture";
 import type { AppleTransaction } from "../verifier";
 
 const OWNER = "User-A";
@@ -10,21 +11,14 @@ const NOBODY: ReadonlySet<string> = new Set();
 function transaction(
   overrides: Partial<AppleTransaction> = {},
 ): AppleTransaction {
-  return {
-    transactionId: "2000000000000001",
-    originalTransactionId: "2000000000000001",
-    bundleId: "help.mahjong.score",
+  return makeAppleTransaction({
     productId: "help.mahjong.score.pro.pass",
     type: "Consumable",
-    inAppOwnershipType: "PURCHASED",
     purchaseDate: new Date("2026-10-01T00:00:00Z"),
     appAccountToken: OWNER,
-    revocationDate: undefined,
-    environment: "Production",
     price: 480000,
-    currency: "JPY",
     ...overrides,
-  };
+  });
 }
 
 describe("rejectionOf", () => {

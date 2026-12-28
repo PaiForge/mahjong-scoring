@@ -35,6 +35,7 @@ import {
 import { markAppleNotificationProcessed } from "./notification-events";
 import { recordAppleTransaction } from "./record";
 import { reverseAppleRevocation, revokeAppleTransaction } from "./revoke";
+import { makeAppleTransaction } from "./transaction.fixture";
 import type { AppleTransaction } from "./verifier";
 
 const owner = "11111111-1111-4111-8111-111111111111";
@@ -49,21 +50,16 @@ function transaction(
 ): AppleTransaction {
   sequence += 1;
   const id = `20000000000${String(sequence).padStart(5, "0")}`;
-  return {
+  return makeAppleTransaction({
     transactionId: id,
     originalTransactionId: id,
-    bundleId: "help.mahjong.score",
     productId: PASS_ID,
     type: "Consumable",
-    inAppOwnershipType: "PURCHASED",
     purchaseDate: new Date(),
     appAccountToken: owner,
-    revocationDate: undefined,
-    environment: "Production",
     price: 480000,
-    currency: "JPY",
     ...overrides,
-  };
+  });
 }
 
 const lifetime = { productId: LIFETIME_ID, type: "Non-Consumable" } as const;
