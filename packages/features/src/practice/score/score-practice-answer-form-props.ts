@@ -17,6 +17,17 @@ import type { ScorePracticeModeFlags } from "./generator-options";
  * 問題が変わったときの入力リセットは、呼び出し元が `key` を変えて
  * 再マウントさせることで行う。
  */
+/**
+ * 回答フォームの選択肢を決めるルール
+ * 回答欄のルール
+ */
+export interface QuestionAnswerRules {
+  /** 30符4翻・60符3翻を満貫として選ばせるか */
+  readonly kiriageMangan: boolean;
+  /** 翻数・点数の選択肢にダブル役満を足すか */
+  readonly allowDoubleYakuman: boolean;
+}
+
 export interface ScorePracticeAnswerFormProps extends Partial<ScorePracticeModeFlags> {
   readonly onSubmit: (answer: UserAnswer) => void;
   readonly disabled?: boolean;
@@ -65,4 +76,10 @@ export interface ScorePracticeAnswerFormProps extends Partial<ScorePracticeModeF
    * （親が key で作り直すたび）にリセットされる
    */
   readonly prefill?: UserAnswer;
+  /**
+   * 選択肢を決めるルール（切り上げ満貫・ダブル役満）。省略すると端末のルール
+   * 設定に従う。三麻の問題は問題が持つ三麻のルールで決まるので、置く側が
+   * `questionAnswerRules` の値を渡す
+   */
+  readonly rules?: QuestionAnswerRules;
 }

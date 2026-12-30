@@ -85,6 +85,7 @@
     "targetScore": "出題する点数",
     "nonMangan": "満貫未満",
     "manganPlus": "満貫以上",
+    "sanmaNote": "三麻では、選んだルールが連風牌の符・切り上げ満貫・役満の扱いを決めます。苦手な役の記録と関連する練習は四麻だけです。",
     "start": "開始する",
     "targetYaku": "出題する役",
     "yakuFilterPlaceholder": "指定しない（すべての役から出題）",
@@ -156,6 +157,12 @@
     "next": "次の問題へ",
     "pointSuffix": "点",
     "openInScoreTable": "点数表で見る",
+    "sanma": {
+      "tsumoKo": "子 {ko} + 親 {oya} = 合計 {total}点",
+      "tsumoOya": "{each} × 2 人 = 合計 {total}点",
+      "tsumoLoss": "ツモ損：四麻より {loss}点少ない",
+      "nukiPeiIsDora": "ドラ表示牌が西なので、抜いた北 {count} 枚はドラにも数えます。"
+    },
     "openBreakdown": "内訳を見る",
     "viewYakuList": "役一覧を確認",
     "openYakuInList": "役一覧で見る",
