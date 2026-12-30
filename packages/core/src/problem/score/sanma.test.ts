@@ -20,6 +20,7 @@ import { ScoreLevel } from "../../core/constants";
 import { agariTehai } from "../../test/tehai";
 import { buildScoreQuestion } from "./build-question";
 import { generateScoreQuestion } from "./generator";
+import { resolveSanmaTsumoTotals } from "./sanma-tsumo";
 import type { ScoreQuestion } from "./types";
 import { sumYakuHan } from "./yaku-han";
 
@@ -267,5 +268,57 @@ describe("三麻の採点", () => {
       amount: 4000,
     });
     expect(getPaymentTotal(oya.answer.payment)).toBe(8000);
+  });
+});
+
+describe("三麻のツモの合計", () => {
+  const base = {
+    tehai: agariTehai("123456789p234s55z"),
+    agariHai: HaiKind.PinZu9,
+    bakaze: HaiKind.Ton,
+    doraMarkers: [HaiKind.Haku],
+    ruleConfig: toSanmaRuleConfig(SANMA_RULES.tenhou),
+    sanma: { rule: "tenhou", nukiPeiCount: 2 },
+  } as const;
+
+  it("子の満貫ツモは合計 6000 で、四麻の 8000 より 2000 少ない", () => {
+    const question = buildScoreQuestion({
+      ...base,
+      isTsumo: true,
+      jikaze: HaiKind.Nan,
+    })._unsafeUnwrap();
+    expect(resolveSanmaTsumoTotals(question)).toEqual({
+      total: 6000,
+      yonmaTotal: 8000,
+    });
+  });
+
+  it("親の満貫ツモは合計 8000 で、四麻の 12000 より 4000 少ない", () => {
+    const question = buildScoreQuestion({
+      ...base,
+      isTsumo: true,
+      jikaze: HaiKind.Ton,
+    })._unsafeUnwrap();
+    expect(resolveSanmaTsumoTotals(question)).toEqual({
+      total: 8000,
+      yonmaTotal: 12000,
+    });
+  });
+
+  it("ロンの問題と四麻の問題は対象外", () => {
+    const ron = buildScoreQuestion({
+      ...base,
+      isTsumo: false,
+      jikaze: HaiKind.Nan,
+    })._unsafeUnwrap();
+    const yonma = buildScoreQuestion({
+      ...base,
+      ruleConfig: {},
+      sanma: undefined,
+      isTsumo: true,
+      jikaze: HaiKind.Nan,
+    })._unsafeUnwrap();
+    expect(resolveSanmaTsumoTotals(ron)).toBeUndefined();
+    expect(resolveSanmaTsumoTotals(yonma)).toBeUndefined();
   });
 });

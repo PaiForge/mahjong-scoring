@@ -250,6 +250,8 @@ export {
   doubleWindJantouFu,
 } from "./rules/settings";
 export type { RuleSettings, YakumanRuleSettings } from "./rules/settings";
+export { resolveSanmaTsumoTotals } from "./problem/score/sanma-tsumo";
+export type { SanmaTsumoTotals } from "./problem/score/sanma-tsumo";
 export {
   DEFAULT_SANMA_RULE_ID,
   DEFAULT_TABLE_FORMAT,
@@ -351,6 +353,7 @@ export {
   validateTehai13,
   validateTehai14,
   countDora,
+  getDoraHai,
   getDoraNext,
 } from "@pai-forge/riichi-mahjong";
 export type {
