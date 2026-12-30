@@ -68,7 +68,8 @@ export interface TermEntry {
  * 訳語表
  *
  * 並びは用語の系統順（麻雀全般 → 牌の種類 → 場と席 → 点数の単位 → 和了の仕方 →
- * 打点の区分 → 親子と場の点棒 → 手の構成 → 鳴きと門前 → 待ち → 役とドラ →
+ * 打点の区分 → 親子と場の点棒 → 手の構成 → 鳴きと門前 → 待ち → 役とドラ（三麻の
+ * 語を含む） →
  * アプリの画面の呼び名 → 段級位 → アカウントと認証 → 料金と運営・法務 →
  * 購入の提供元（Apple・Stripe））。
  *
@@ -512,6 +513,26 @@ export const TERMINOLOGY = [
     ja: ["赤ドラ"],
     en: "red five",
     note: "A red-colored 5 that counts as a dora (aka dora). It is the same tile as the plain 5.",
+  },
+  {
+    ja: ["抜きドラ"],
+    en: "nuki dora",
+    note: "Three-player only: each North tile set aside from the hand counts as 1 han, like a dora. Not a yaku.",
+  },
+  {
+    ja: ["三人麻雀", "三麻"],
+    en: "three-player mahjong",
+    note: "Sanma. Use 3-player on short labels (toggles); add sanma where a page first introduces it.",
+  },
+  {
+    ja: ["四人麻雀", "四麻"],
+    en: "four-player mahjong",
+    note: "The standard game. Use 4-player on short labels (toggles).",
+  },
+  {
+    ja: ["ツモ損"],
+    en: "tsumo loss",
+    note: "Three-player rule where nobody pays the missing fourth player's share of a tsumo, so a tsumo is worth less than a ron.",
   },
   {
     ja: ["立直", "リーチ"],

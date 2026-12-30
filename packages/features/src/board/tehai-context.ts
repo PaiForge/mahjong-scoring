@@ -3,6 +3,7 @@ import type {
   HaiKindId,
   KazeContext,
   RuleConfig,
+  SanmaScene,
   Tehai,
 } from "@mahjong-scoring/core";
 
@@ -34,6 +35,11 @@ export type TehaiContext = KazeContext &
      * 雀頭の符）の盤面は省く
      */
     readonly ruleConfig?: RuleConfig;
+    /**
+     * 三麻の局面（三麻のルールの名前と、抜いた北の枚数）。三麻の出題だけが
+     * 持ち、盤面はこれがあるときだけ「三麻」の表示と抜きドラを出す
+     */
+    readonly sanma?: SanmaScene;
   };
 
 /**

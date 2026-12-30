@@ -131,6 +131,30 @@ describe("点数練習の設定ストア", () => {
     expect(saved.state.requireYaku).toBe(true);
     expect(saved.version).toBe(0);
   });
+
+  it("対局の形式を足す前の保存値は四麻で始まり、選んだ形式とルールを保存する", () => {
+    const { data, storage } = createMemoryStorage({
+      "score-settings": JSON.stringify({
+        state: { requireYaku: true },
+        version: 0,
+      }),
+    });
+    const useStore = createScoreSettingsStore("score-settings", {
+      storage: () => storage,
+    });
+
+    expect(useStore.getState().tableFormat).toBe("yonma");
+    expect(useStore.getState().sanmaRule).toBe("tenhou");
+
+    act(() => {
+      useStore.getState().setTableFormat("sanma");
+      useStore.getState().setSanmaRule("mahjongSoul");
+    });
+    const saved = JSON.parse(data.get("score-settings") ?? "{}");
+    expect(saved.state.tableFormat).toBe("sanma");
+    expect(saved.state.sanmaRule).toBe("mahjongSoul");
+    expect(saved.state.requireYaku).toBe(true);
+  });
 });
 
 describe("前回の出題設定", () => {

@@ -1,5 +1,5 @@
-import { getDoraNext } from "@mahjong-scoring/core";
-import type { HaiKindId } from "@mahjong-scoring/core";
+import { getDoraHai } from "@mahjong-scoring/core";
+import type { HaiKindId, RuleConfig } from "@mahjong-scoring/core";
 
 /**
  * ドラの表示方法
@@ -22,15 +22,18 @@ export const DEFAULT_DORA_DISPLAY_MODE: DoraDisplayMode = "indicator";
  * ドラ表示牌の並びを、表示モードに応じて実際に描画する牌へ変換する
  *
  * 表示牌からドラを導く規則（9 の次は 1、北の次は東、中の次は白）は
- * ライブラリの `getDoraNext` に委ね、正解判定側と同じ計算を使う。
+ * ライブラリの `getDoraHai` に委ね、正解判定側と同じ計算を使う。出題のルール
+ * 設定を渡すのは三麻のため（一萬・九萬だけを使う卓では、表示牌が一萬ならドラは
+ * 九萬）。渡さなければ四麻の送り。
  */
 export function resolveDoraTiles(
   markers: readonly HaiKindId[],
   mode: DoraDisplayMode,
+  ruleConfig?: RuleConfig,
 ): readonly HaiKindId[] {
   if (mode === "indicator") return markers;
 
-  return markers.map(getDoraNext);
+  return markers.map((marker) => getDoraHai(marker, ruleConfig));
 }
 
 /**
@@ -50,7 +53,7 @@ export interface BoardDora {
  * 裏ドラはリーチしている出題でのみ見せる。ここで空にしておくことで、
  * 描画の有無と状況行の高さ計算が同じ条件を見る。
  *
- * @param context 出題のドラ表示牌とリーチの有無
+ * @param context 出題のドラ表示牌・リーチの有無・採点に使ったルール設定
  * @param mode ドラの表示モード（表示牌 / ドラそのもの）
  */
 export function resolveBoardDora(
@@ -58,13 +61,15 @@ export function resolveBoardDora(
     readonly doraMarkers?: readonly HaiKindId[];
     readonly uraDoraMarkers?: readonly HaiKindId[];
     readonly isRiichi?: boolean;
+    readonly ruleConfig?: RuleConfig;
   },
   mode: DoraDisplayMode,
 ): BoardDora {
+  const { ruleConfig } = context;
   return {
-    doraTiles: resolveDoraTiles(context.doraMarkers ?? [], mode),
+    doraTiles: resolveDoraTiles(context.doraMarkers ?? [], mode, ruleConfig),
     uraDoraTiles: context.isRiichi
-      ? resolveDoraTiles(context.uraDoraMarkers ?? [], mode)
+      ? resolveDoraTiles(context.uraDoraMarkers ?? [], mode, ruleConfig)
       : [],
   };
 }
