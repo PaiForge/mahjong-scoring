@@ -11,7 +11,12 @@ import {
 } from "@pai-forge/riichi-mahjong";
 import { ScoreLevel } from "../../core/constants";
 import { isOya } from "../../core/kaze";
-import { DORA_NAME, hasYakumanYaku } from "../../core/yaku-names";
+import {
+  DORA_NAME,
+  NUKI_DORA_NAME,
+  hasYakumanYaku,
+} from "../../core/yaku-names";
+import type { SanmaScene } from "../../rules/sanma";
 import { recalculateScore } from "../../score/calculator";
 import type { AgariContext } from "../shared/agari-context";
 import {
@@ -31,6 +36,12 @@ import { sumYakuHan } from "./yaku-han";
 interface ScoringInput extends AgariContext {
   readonly doraMarkers: readonly HaiKindId[];
   readonly ruleConfig: RuleConfig;
+  /**
+   * 三麻の局面。渡すなら `ruleConfig` は同じ三麻のルールから作ったものにする
+   * （`toSanmaRuleConfig`）。ライブラリは人数を知らず、食い違った入力を
+   * 検証しない
+   */
+  readonly sanma?: SanmaScene;
 }
 
 /**
@@ -95,8 +106,12 @@ function computeScoreAndYaku(
       readonly yakuResult: YakuResult;
     }
   | undefined {
-  const { agariHai, isTsumo, jikaze, bakaze, doraMarkers, ruleConfig } =
+  const { agariHai, isTsumo, jikaze, bakaze, doraMarkers, ruleConfig, sanma } =
     context;
+  // 抜いた北は点数計算と役判定の両方に渡す。片方だけだと、足された翻で高点法の
+  // 採る解釈が両者で割れうる
+  const nukiPei =
+    sanma === undefined ? {} : { nukiPeiCount: sanma.nukiPeiCount };
   const answer = calculateScoreForTehai(tehai, {
     agariHai,
     isTsumo,
@@ -104,6 +119,7 @@ function computeScoreAndYaku(
     bakaze,
     doraMarkers,
     ruleConfig,
+    ...nukiPei,
   });
   if (answer.isErr()) return undefined;
   const yakuResult = detectYaku(tehai, {
@@ -113,6 +129,7 @@ function computeScoreAndYaku(
     doraMarkers,
     isTsumo,
     ruleConfig,
+    ...nukiPei,
   });
   return { answer: answer.value, yakuResult };
 }
@@ -138,7 +155,10 @@ function computeScoreAndYaku(
  *    役満になったりならなかったりする（四暗刻の双碰待ちをロンすると三暗刻）ため、
  *    リーチの抽選時ではなく和了形ごとに採点するここで判断する。表ドラも同じ
  *    扱いで、役満の手では内訳に出さない
- * 3. 表ドラを内訳に足し、翻数を役の内訳の合計に合わせる。内訳の合計を翻数の
+ * 3. 表ドラと抜きドラ（三麻）を内訳に足し、翻数を役の内訳の合計に合わせる。
+ *    抜きドラはライブラリが翻数に足すが役の一覧には出さないので、行を足さないと
+ *    下の「内訳の合計に合わせる」補正がその翻を消してしまう。表示牌が西のときに
+ *    抜いた北へ重なるドラは、抜きドラの行ではなくドラ・裏ドラの行に入る。内訳の合計を翻数の
  *    正典にし、内訳と翻数と点数が画面上で必ず一致することを保証する（結果表示が
  *    役の内訳を出すため、ここがずれると見えてしまう）。ライブラリ 0.5 までは `detectYaku` と
  *    `calculateScoreForTehai` が同じ手牌で食い違うことがあった（門前の
@@ -160,7 +180,9 @@ export function buildScoreQuestion(
     doraMarkers,
     ruleConfig,
     riichi,
+    sanma,
   } = input;
+  const nukiPeiCount = sanma?.nukiPeiCount;
 
   const scored = computeScoreAndYaku(tehai, {
     agariHai,
@@ -169,6 +191,7 @@ export function buildScoreQuestion(
     bakaze,
     doraMarkers,
     ruleConfig,
+    sanma,
   });
   if (!scored) return err("noYaku");
 
@@ -184,6 +207,7 @@ export function buildScoreQuestion(
     jikaze,
     ruleConfig,
     riichi,
+    nukiPeiCount,
   });
   let finalAnswer = ruled.answer;
   let yakuDetails: YakuDetail[] = [
@@ -194,9 +218,17 @@ export function buildScoreQuestion(
   // 表ドラ。ライブラリは役満の手でも翻数にドラを足して返す（支払いは役満
   // 単位で固定なので点数には効かない）が、内訳には出さず翻数も役満の翻に
   // 揃える（下の再計算）
-  const doraHan = yakuman ? 0 : countDora(tehai, doraMarkers);
+  // ルール設定と抜いた北を渡すのは三麻のため（表示牌が一萬ならドラは九萬、
+  // 西なら抜いた北にも乗る）。四麻ではどちらも結果を変えない
+  const doraHan = yakuman
+    ? 0
+    : countDora(tehai, doraMarkers, { nukiPeiCount, ruleConfig });
   if (doraHan > 0) {
     yakuDetails = [...yakuDetails, { name: DORA_NAME, han: doraHan }];
+  }
+  // 抜きドラ。役ではないので、役満の手にはドラと同じく乗せない
+  if (!yakuman && nukiPeiCount !== undefined && nukiPeiCount > 0) {
+    yakuDetails = [...yakuDetails, { name: NUKI_DORA_NAME, han: nukiPeiCount }];
   }
 
   const detailsHan = sumYakuHan(yakuDetails);
@@ -221,6 +253,7 @@ export function buildScoreQuestion(
       isRiichi: riichi !== undefined,
       uraDoraMarkers: riichi?.uraDoraMarkers,
       ruleConfig,
+      sanma,
       answer: finalAnswer,
       originalAnswer: scored.answer,
       yakuDetails,

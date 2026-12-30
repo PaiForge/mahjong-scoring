@@ -72,10 +72,11 @@ describe("hasYakumanYaku", () => {
  * 導出結果がリファクタリング前の直書きと一致することを固定する。
  */
 describe("IGNORE_YAKU_FOR_JUDGEMENT", () => {
-  it("ドラ2種と状況役8種を従来の順序で持つ", () => {
+  it("ドラ3種（表・裏・抜きドラ）と状況役8種を従来の順序で持つ", () => {
     expect(IGNORE_YAKU_FOR_JUDGEMENT).toEqual([
       "ドラ",
       "裏ドラ",
+      "抜きドラ",
       "一発",
       "海底摸月",
       "河底撈魚",

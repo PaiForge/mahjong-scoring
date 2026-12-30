@@ -22,6 +22,13 @@ import {
   ALL_YAKUMAN_RULES_ENABLED,
   doubleWindJantouFu,
 } from "../../rules/settings";
+import {
+  SANMA_JIKAZE,
+  SANMA_RULES,
+  toSanmaRuleConfig,
+  type SanmaScene,
+} from "../../rules/sanma";
+import { drawNukiPeiCount } from "../shared/sanma-table";
 import { isKiriageManganTarget } from "../../score/calculator";
 import { isFu } from "../../score/constants";
 import { SCORE_YAKU_NAME_MAP } from "../../core/yaku-names";
@@ -35,7 +42,8 @@ import {
 const CHIITOITSU = SCORE_YAKU_NAME_MAP.Chiitoitsu;
 
 /** 既定値を持たない（指定が無ければ絞り込まない・標準ルールのままの）出題条件 */
-type UndefinedByDefault = "yakumanRules" | "requiredYaku" | "allowedFu";
+type UndefinedByDefault =
+  "yakumanRules" | "requiredYaku" | "allowedFu" | "sanma";
 
 /**
  * 既定値を埋めた出題条件
@@ -72,6 +80,7 @@ export function resolveScoreGeneratorOptions(
     minHan: options.minHan ?? 0,
     requiredYaku: options.requiredYaku,
     allowedFu: options.allowedFu,
+    sanma: options.sanma,
     rng: options.rng ?? defaultRandomSource,
   };
 }
@@ -82,8 +91,14 @@ export function resolveScoreGeneratorOptions(
  * 切り上げ満貫を含むルール設定はライブラリに渡し、点数区分・支払いの導出を
  * すべてライブラリ側で行う。後付けの翻で再計算する経路（リーチ・内訳合わせ）
  * にも同じ設定を渡すこと。
+ *
+ * 三麻では三麻のルールがすべてを決め、連風牌・切り上げ満貫・役満の出題条件は
+ * 読まない（{@link QuestionGeneratorOptions} の `sanma`）。
  */
 function ruleConfigOf(options: ResolvedScoreGeneratorOptions): RuleConfig {
+  if (options.sanma !== undefined) {
+    return toSanmaRuleConfig(SANMA_RULES[options.sanma]);
+  }
   return {
     doubleWindJantouFu: doubleWindJantouFu(options.renfonpaiAs4Fu),
     kiriageMangan: options.kiriageMangan,
@@ -108,6 +123,7 @@ interface DrawnTehai {
  */
 function drawTehai(
   options: ResolvedScoreGeneratorOptions,
+  sanma: SanmaScene | undefined,
 ): DrawnTehai | undefined {
   const { includeFuro, requireFuro, includeChiitoi, requiredYaku, rng } =
     options;
@@ -117,8 +133,8 @@ function drawTehai(
     chiitoiOnly ||
     ((includeChiitoi || chiitoiRequested) && randomBool(0.1, rng));
   const tehaiResult = isChiitoi
-    ? generateChiitoiTehai(rng)
-    : generateMentsuTehai(includeFuro, rng);
+    ? generateChiitoiTehai(rng, sanma)
+    : generateMentsuTehai(includeFuro, rng, sanma);
   if (!tehaiResult) return undefined;
   // 副露縛りは手を作った直後に判定する（点数計算まで進めてから捨てない）
   if (requireFuro && isMenzen(tehaiResult.tehai)) return undefined;
@@ -144,13 +160,18 @@ interface ScoreScene extends DrawnTehai {
 function drawScene(
   drawn: DrawnTehai,
   options: ResolvedScoreGeneratorOptions,
+  sanma: SanmaScene | undefined,
 ): ScoreScene | undefined {
   const { includeParent, includeChild, excludeRenfonpai, rng } = options;
   const isTsumo = randomBool(0.5, rng);
-  const jikaze = selectJikaze(includeParent, includeChild, rng);
+  // 三麻に北家はいない。自風に北を渡すとライブラリが北を役牌として数える
+  const jikaze =
+    sanma === undefined
+      ? selectJikaze(includeParent, includeChild, rng)
+      : selectJikaze(includeParent, includeChild, rng, SANMA_JIKAZE);
   const bakaze = selectBakaze(jikaze, excludeRenfonpai, rng);
   const isRiichi = isMenzen(drawn.tehai) && randomBool(0.2, rng);
-  const markers = generateDoraMarkers(drawn.tehai, isRiichi, rng);
+  const markers = generateDoraMarkers(drawn.tehai, isRiichi, rng, sanma);
   if (!markers) return undefined;
   const { doraMarkers, uraDoraMarkers } = markers;
   const riichi: RiichiInput | undefined =
@@ -229,21 +250,37 @@ export function matchesScoreFilters(
  *
  * 手牌の抽選 → 局面の抽選 → 点数・役の計算（ライブラリ境界）→ ルール境界の
  * 除外 → 出題条件の判定、の順。途中で条件を満たさなくなったらその場で捨てる。
+ *
+ * 三麻（`options.sanma`）では、最初に抜いた北の枚数を抽選し、以降の抽選を
+ * すべてその卓の牌（二萬〜八萬なし・抜いた北は使用済み）から行う。四麻では
+ * この抽選をせず、乱数を引く順は変わらない。
  */
 export function generateScoreQuestion(
   options: QuestionGeneratorOptions = {},
 ): ScoreQuestion | undefined {
   const resolved = resolveScoreGeneratorOptions(options);
 
-  const drawn = drawTehai(resolved);
+  const sanma: SanmaScene | undefined =
+    resolved.sanma === undefined
+      ? undefined
+      : {
+          rule: resolved.sanma,
+          nukiPeiCount: drawNukiPeiCount(
+            SANMA_RULES[resolved.sanma],
+            resolved.rng,
+          ),
+        };
+
+  const drawn = drawTehai(resolved, sanma);
   if (!drawn) return undefined;
-  const scene = drawScene(drawn, resolved);
+  const scene = drawScene(drawn, resolved, sanma);
   if (!scene) return undefined;
 
   // 役なし（形式和了）とトリプル役満以上はどちらも出題にならない
   const built = buildScoreQuestion({
     ...scene,
     ruleConfig: ruleConfigOf(resolved),
+    sanma,
   });
   if (built.isErr()) return undefined;
   const question = built.value;
