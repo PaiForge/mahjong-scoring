@@ -44,6 +44,7 @@ export function ResultListLayout({
   fuPractice,
   hanDisplay,
   scoreTableFocus,
+  tableFormat,
   onOpenYakuList,
   onOpenScoreTable,
   notes,
@@ -147,6 +148,7 @@ export function ResultListLayout({
         expandedContent={
           <ScoreTableExcerpt
             focus={scoreTableFocus}
+            tableFormat={tableFormat}
             onOpenFull={() => onOpenScoreTable(true)}
           />
         }

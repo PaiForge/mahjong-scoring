@@ -2,7 +2,14 @@
 
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
-import type { Fu, Role, RoleScore, WinType } from "@mahjong-scoring/core";
+import { getTsumoTotal } from "@mahjong-scoring/core";
+import type {
+  Fu,
+  Role,
+  RoleScore,
+  TableFormat,
+  WinType,
+} from "@mahjong-scoring/core";
 import {
   DataTable,
   DataTableHeaderCell,
@@ -39,6 +46,11 @@ interface NormalScoreTableProps {
   readonly fuRows?: readonly Fu[];
   /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
   readonly frame?: "panel" | "none";
+  /**
+   * 対局の形式（既定は四麻）。三麻のツモの表では、セルの支払いの下に受け取る
+   * 合計を添える（1 人ぶんの数字は四麻と同じで、違うのは合計だけ）
+   */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -92,6 +104,7 @@ export function NormalScoreTable({
   onToggleCell,
   fuRows = FU_ROWS,
   frame,
+  tableFormat = "yonma",
 }: NormalScoreTableProps) {
   const t = useTranslations("scoreTable");
 
@@ -197,7 +210,18 @@ export function NormalScoreTable({
                     ) : winType === "ron" ? (
                       score.ron
                     ) : (
-                      <TsumoScore payment={score.tsumo} />
+                      <TsumoScore
+                        payment={score.tsumo}
+                        total={
+                          tableFormat === "sanma"
+                            ? t("sanma.cellTotal", {
+                                total: String(
+                                  getTsumoTotal(score.tsumo, "sanma"),
+                                ),
+                              })
+                            : undefined
+                        }
+                      />
                     )}
                   </span>
                 </td>

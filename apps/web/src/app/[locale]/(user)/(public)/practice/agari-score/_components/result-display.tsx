@@ -100,6 +100,8 @@ export function ResultDisplay({
   // 点数表モーダルに渡す「正解の位置」。満貫以上（5翻〜）では符は
   // 使われず、区分行のハイライトに解決される（resolveScoreTableFocus）。
   const scoreTableFocus = scoreTableFocusOfQuestion(question);
+  // 点数表（抜粋とモーダル）は問題と同じ形式で開く
+  const tableFormat = question.sanma === undefined ? "yonma" : "sanma";
 
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
@@ -130,6 +132,7 @@ export function ResultDisplay({
         }
         hanDisplay={hanDisplay}
         scoreTableFocus={scoreTableFocus}
+        tableFormat={tableFormat}
         onOpenYakuList={openYakuList}
         onOpenScoreTable={scoreTable.open}
         notes={notes}
@@ -159,6 +162,7 @@ export function ResultDisplay({
         onClose={scoreTable.close}
         tab={scoreTableFocus}
         highlight={scoreTable.highlighted ? scoreTableFocus : undefined}
+        tableFormat={tableFormat}
       />
 
       <YakuCheatsheetModal

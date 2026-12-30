@@ -3,8 +3,8 @@
 import { highScoreCellId } from "@mahjong-scoring/features/score-table/score-grid";
 import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { HIGH_SCORES } from "@mahjong-scoring/core";
-import type { Role, WinType } from "@mahjong-scoring/core";
+import { HIGH_SCORES, getTsumoTotal } from "@mahjong-scoring/core";
+import type { Role, TableFormat, WinType } from "@mahjong-scoring/core";
 import {
   DataTable,
   DataTableHeaderCell,
@@ -28,6 +28,11 @@ interface HighScoreTableProps {
   readonly rowKeys?: readonly string[];
   /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
   readonly frame?: "panel" | "none";
+  /**
+   * 対局の形式（既定は四麻）。三麻のツモの表では「合計」の列を足し、四麻の
+   * 合計を小さく並べる（1 人ぶんの数字は四麻と同じで、違うのは合計だけ）
+   */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -48,9 +53,11 @@ export function HighScoreTable({
   onToggleCell,
   rowKeys,
   frame,
+  tableFormat = "yonma",
 }: HighScoreTableProps) {
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
+  const showsSanmaTotal = tableFormat === "sanma" && winType === "tsumo";
   const items =
     rowKeys === undefined
       ? HIGH_SCORES
@@ -67,6 +74,11 @@ export function HighScoreTable({
             {t("hanSuffix").trim()}
           </DataTableHeaderCell>
           <DataTableHeaderCell align="right">{t("score")}</DataTableHeaderCell>
+          {showsSanmaTotal && (
+            <DataTableHeaderCell align="right">
+              {t("sanma.total")}
+            </DataTableHeaderCell>
+          )}
         </>
       }
     >
@@ -74,6 +86,7 @@ export function HighScoreTable({
         const cellId = highScoreCellId(activeTab, winType, item.nameKey);
         const isHidden = !!hiddenCells[cellId];
         const isHighlighted = item.nameKey === highlightKey;
+        const tsumo = isKo ? item.tsumoKo : item.tsumoOya;
 
         return (
           <tr
@@ -112,10 +125,25 @@ export function HighScoreTable({
                     item.ronOya
                   )
                 ) : (
-                  <TsumoScore payment={isKo ? item.tsumoKo : item.tsumoOya} />
+                  <TsumoScore payment={tsumo} />
                 )}
               </span>
             </td>
+            {/* 合計は暗記用のぼかしの対象にしない（隠して思い出すのは 1 人ぶんの数字） */}
+            {showsSanmaTotal && (
+              <td className="px-4 py-3 text-right">
+                <span className="inline-flex flex-col items-end leading-tight">
+                  <span className="font-semibold text-foreground">
+                    {getTsumoTotal(tsumo, "sanma")}
+                  </span>
+                  <span className="text-[0.625rem] text-surface-500">
+                    {t("sanma.yonmaTotal", {
+                      total: String(getTsumoTotal(tsumo)),
+                    })}
+                  </span>
+                </span>
+              </td>
+            )}
           </tr>
         );
       })}

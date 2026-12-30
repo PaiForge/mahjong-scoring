@@ -4,8 +4,11 @@ import {
   HaiKind,
   MentsuType,
   Tacha,
+  calculateScore,
+  getPaymentTotal,
   type HaiKindId,
 } from "@pai-forge/riichi-mahjong";
+import { FU_VALUES } from "../score/constants";
 import {
   HIGH_SCORES,
   calculateBasePoints,
@@ -196,6 +199,52 @@ describe("getTsumoTotal", () => {
   it("親ツモは子全員が払うオールの 3 人分で、ロンと等しい", () => {
     for (const row of HIGH_SCORES) {
       expect(getTsumoTotal(row.tsumoOya)).toBe(row.ronOya);
+    }
+  });
+});
+
+describe("getTsumoTotal（三麻）", () => {
+  it("満貫は子ツモ 6000・親ツモ 8000 で、四麻より北家の分だけ少ない", () => {
+    const mangan = HIGH_SCORES[0];
+    expect(getTsumoTotal(mangan.tsumoKo, "sanma")).toBe(6000);
+    expect(getTsumoTotal(mangan.tsumoOya, "sanma")).toBe(8000);
+  });
+
+  // 表は 1 人ぶんの数字を四麻と共有し、合計だけをここで出す。ライブラリの
+  // ツモ損の計算と食い違えば、表の数字が出題の正解とずれる
+  it("どの符・翻でも、ライブラリのツモ損の支払いと 1 人ぶん・合計が一致する", () => {
+    const ruleConfig = { tsumoPayment: "sanmaTsumoZon" } as const;
+    for (const fu of FU_VALUES) {
+      for (const han of [1, 2, 3, 4, 5, 6, 8, 11, 13]) {
+        const ko = calculateScore(han, fu, {
+          isOya: false,
+          isTsumo: true,
+          ruleConfig,
+        });
+        const oya = calculateScore(han, fu, {
+          isOya: true,
+          isTsumo: true,
+          ruleConfig,
+        });
+        const table = {
+          ko: calculateKoScore(han, fu).tsumo,
+          oya: calculateOyaScore(han, fu).tsumo,
+        };
+        expect(ko.payment).toMatchObject({
+          type: "koTsumo",
+          amount: [table.ko.fromKo, table.ko.fromOya],
+        });
+        expect(oya.payment).toMatchObject({
+          type: "oyaTsumo",
+          amount: table.oya.all,
+        });
+        expect(getTsumoTotal(table.ko, "sanma")).toBe(
+          getPaymentTotal(ko.payment),
+        );
+        expect(getTsumoTotal(table.oya, "sanma")).toBe(
+          getPaymentTotal(oya.payment),
+        );
+      }
     }
   });
 });

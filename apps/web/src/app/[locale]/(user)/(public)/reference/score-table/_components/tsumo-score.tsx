@@ -3,6 +3,9 @@
 import type { TsumoPayment } from "@mahjong-scoring/core";
 import { useTranslations } from "next-intl";
 
+/** 合計の段。親ツモの「オール」と同じ小さな字にして、支払いの数字より前に出さない */
+const TOTAL_CLASS = "mt-0.5 text-[0.625rem] font-bold opacity-60";
+
 /**
  * ツモ点数の2段表示
  * ツモ点数表示
@@ -20,9 +23,11 @@ import { useTranslations } from "next-intl";
  * 10px の「オール」は 1 列 70px の表に収まり、幅の理由も無かった）。
  * アプリ（`apps/mobile`）の同名コンポーネントも同じ理由で同じキーを引く。
  */
+
 export function TsumoScore({
   payment,
   dimFromKo = false,
+  total,
 }: {
   readonly payment: TsumoPayment;
   /**
@@ -33,6 +38,13 @@ export function TsumoScore({
    * なってしまうため、強調はこのコンポーネントの側で受ける。
    */
   readonly dimFromKo?: boolean;
+  /**
+   * 支払いの下に小さく添える合計（「計 1500」。三麻の表）。
+   *
+   * 三麻のツモは 1 人ぶんの数字が四麻と同じで、受け取る合計だけが違う。
+   * 数字を置き換えると四麻の表と見比べられなくなるので、同じ段組みの下に足す
+   */
+  readonly total?: string;
 }) {
   const t = useTranslations("scoreTable");
   if (payment.type === "koTsumo") {
@@ -45,6 +57,7 @@ export function TsumoScore({
         <span className="sr-only">/</span>
         <span aria-hidden className="my-0.5 h-px bg-current opacity-30" />
         <span>{payment.fromOya}</span>
+        {total !== undefined && <span className={TOTAL_CLASS}>{total}</span>}
       </span>
     );
   }
@@ -52,6 +65,7 @@ export function TsumoScore({
     <span className="inline-flex flex-col items-center leading-tight">
       <span>{payment.all}</span>
       <span className="text-[0.625rem] font-bold opacity-60">{t("all")}</span>
+      {total !== undefined && <span className={TOTAL_CLASS}>{total}</span>}
     </span>
   );
 }

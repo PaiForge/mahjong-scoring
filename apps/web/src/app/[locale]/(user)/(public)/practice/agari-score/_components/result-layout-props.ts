@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import type { FuDetail, ScoreQuestion } from "@mahjong-scoring/core";
+import type {
+  FuDetail,
+  ScoreQuestion,
+  TableFormat,
+} from "@mahjong-scoring/core";
 import type { ScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import type { ScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
@@ -35,6 +39,8 @@ export interface ResultLayoutProps {
   readonly hanDisplay: (han: number) => string;
   /** この和了の点数表での位置 */
   readonly scoreTableFocus: ScoreTableFocus;
+  /** 問題の対局の形式。点数表の抜粋をこの形式の表で出す */
+  readonly tableFormat: TableFormat;
   /** 役一覧を開く。役を渡すとその役へ着地させる */
   readonly onOpenYakuList: (yakuName?: string) => void;
   /** 点数表の全体を開く。`highlight` が真なら正解のセルをハイライトする */
