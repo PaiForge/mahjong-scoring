@@ -1,0 +1,95 @@
+# 三麻（和了形の点数計算と点数早見表）。bob（Pro。回数制限に掛からない）で開く。
+# 1. 設定: 「対局の形式」の既定は四麻で、三麻のルールの行は無い。三麻にすると三麻のルール
+#    （既定は天鳳）と注記が出る。「?」で三麻のルールの説明のシートが開く
+# 2. 雀魂にして開始: 盤面の状況行の先頭に「三麻」が出る。「わからない」で答え合わせへ進み、
+#    点数の行を押すと点数表の抜粋が開く（撮るだけ。ツモなら合計の補足と合計つきの抜粋が写る。
+#    ロンか自摸かは問題ごとに違うので文言は待たない）
+# 3. 設定へ戻り四麻に戻す（端末に残る設定を、後に流すフローのために既定へ戻す）
+# 4. 点数表: 三麻・ツモにすると「合計は 2 人ぶん」の注記とセルの合計（計）、表の下に
+#    ルールの名札と「三麻のルールを見る」が出る。満貫+ では「合計」の列が出る
+appId: help.mahjong.score
+---
+- runFlow:
+    file: _start-signed-in.yaml
+    env:
+      EMAIL: bob@example.local
+# 1. 設定
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score"
+- extendedWaitUntil:
+    visible:
+      id: "setup-table-format-sanma"
+    timeout: 15000
+- assertVisible: "対局の形式"
+- assertNotVisible: "三麻のルール"
+- tapOn:
+    id: "setup-table-format-sanma"
+- assertVisible: "三麻のルール"
+- assertVisible: "三麻では、選んだルールが.*"
+- takeScreenshot: sanma-setup
+- tapOn: "三麻のルールを見る"
+- extendedWaitUntil:
+    visible: "ツモ損"
+    timeout: 5000
+- assertVisible: "天鳳・雀魂の段位戦のルールに合わせた設定です。.*"
+- takeScreenshot: sanma-rules-sheet
+- tapOn:
+    id: "bottom-sheet-close"
+- waitForAnimationToEnd
+# 2. 雀魂で開始
+- tapOn:
+    id: "setup-sanma-rule-mahjongSoul"
+- tapOn:
+    id: "score-setup-start"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertVisible: "三麻.*"
+- takeScreenshot: sanma-board
+- scrollUntilVisible:
+    element: "わからない"
+    direction: DOWN
+- tapOn: "わからない"
+- extendedWaitUntil:
+    visible:
+      id: "endless-next"
+    timeout: 5000
+- takeScreenshot: sanma-result
+- tapOn:
+    id: "result-correct-score"
+- waitForAnimationToEnd
+- takeScreenshot: sanma-result-score-table
+# 3. 四麻へ戻す
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible:
+      id: "setup-table-format-yonma"
+    timeout: 5000
+- tapOn:
+    id: "setup-table-format-yonma"
+- assertNotVisible: "三麻のルール"
+# 4. 点数表
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://score-table"
+- extendedWaitUntil:
+    visible:
+      id: "score-table-format-sanma"
+    timeout: 15000
+- assertVisible: "切り上げ満貫：.*"
+- tapOn:
+    id: "score-table-format-sanma"
+- assertNotVisible: "切り上げ満貫：.*"
+- assertVisible: "三麻：ツモ損（天鳳・雀魂の段位戦）"
+- tapOn: "ツモ"
+- assertVisible: "※ 三麻のツモは 2 人が払います。合計は 2 人ぶん"
+- takeScreenshot: sanma-score-table-normal
+- tapOn: "満貫+"
+- assertVisible: "合計"
+- assertVisible: "四麻 8000"
+- takeScreenshot: sanma-score-table-high
