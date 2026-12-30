@@ -104,7 +104,9 @@ function TehaiPatternNotes({
         aria-expanded={isOpen}
         // 面は開いたときだけ描くので、閉じている間は指す先が無い
         aria-controls={isOpen ? panelId : undefined}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
+        // 上下の余白は、形の名前が 2 つ以上付いて折り返したときに上の線へ詰まらないため。
+        // 1 行のときは min-h-11 に収まり、高さは変わらない
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 py-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
       >
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{title}</span>
