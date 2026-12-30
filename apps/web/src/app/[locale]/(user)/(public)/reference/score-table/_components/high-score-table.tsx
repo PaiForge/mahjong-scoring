@@ -95,11 +95,11 @@ export function HighScoreTable({
           >
             <td
               ref={isHighlighted ? highlightRef : undefined}
-              className="px-4 py-3 text-surface-900 font-medium"
+              className="px-4 py-3 text-surface-900 font-medium whitespace-nowrap"
             >
               {t(item.nameKey)}
             </td>
-            <td className="px-4 py-3 text-right text-surface-600">
+            <td className="px-4 py-3 text-right text-surface-600 whitespace-nowrap">
               {item.han}
               {t("hanSuffix")}
             </td>
@@ -131,8 +131,9 @@ export function HighScoreTable({
             </td>
             {/* 合計は暗記用のぼかしの対象にしない（隠して思い出すのは 1 人ぶんの数字） */}
             {showsSanmaTotal && (
-              <td className="px-4 py-3 text-right">
-                <span className="inline-flex flex-col items-end leading-tight">
+              <td className="py-3 pr-4 text-right">
+                {/* 列が 1 つ増えるぶん、狭い幅（モーダル）で折り返さないよう詰める */}
+                <span className="inline-flex flex-col items-end leading-tight whitespace-nowrap">
                   <span className="font-semibold text-foreground">
                     {getTsumoTotal(tsumo, "sanma")}
                   </span>
