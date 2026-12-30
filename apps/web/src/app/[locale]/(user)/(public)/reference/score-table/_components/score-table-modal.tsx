@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { Role, WinType } from "@mahjong-scoring/core";
+import type { Role, TableFormat, WinType } from "@mahjong-scoring/core";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 import type { ScoreTableViewMode } from "@mahjong-scoring/features/score-table/score-grid";
 import { ReferenceModal } from "@/app/[locale]/(user)/_components/reference-modal";
@@ -32,6 +32,8 @@ interface ScoreTableModalProps {
    * 素の表を出す。
    */
   readonly highlight?: ScoreTableFocus;
+  /** 開いたときの対局の形式（既定は四麻）。三麻の問題から開くときに渡す */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -47,6 +49,7 @@ export function ScoreTableModal({
   onClose,
   tab,
   highlight,
+  tableFormat,
 }: ScoreTableModalProps) {
   const tScoreTable = useTranslations("scoreTable");
 
@@ -61,6 +64,7 @@ export function ScoreTableModal({
         initialRole={tab.role}
         initialWinType={tab.winType}
         initialViewMode={tab.viewMode}
+        initialTableFormat={tableFormat}
         blurToggleEnabled={false}
       />
     </ReferenceModal>

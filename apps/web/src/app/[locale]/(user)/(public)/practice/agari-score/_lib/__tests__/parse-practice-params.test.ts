@@ -109,3 +109,26 @@ describe("parseGeneratorOptionsFromParams: yaku", () => {
     expect(result.requiredYaku).toEqual(["平和"]);
   });
 });
+
+describe("parseGeneratorOptionsFromParams の table", () => {
+  const sanma = new URLSearchParams("table=sanma-tenhou");
+
+  it("readsTable を渡した練習だけが三麻として読む", () => {
+    expect(
+      parseGeneratorOptionsFromParams(sanma, { readsTable: true }).sanma,
+    ).toBe("tenhou");
+    // 聴牌形の点数計算は三麻に対応していない。URL に書かれていても四麻
+    expect(parseGeneratorOptionsFromParams(sanma).sanma).toBeUndefined();
+  });
+
+  it("未指定・未知の値は四麻で、キーは省かない（マージで前回の三麻を残さない）", () => {
+    for (const query of ["", "table=sanma", "table=kansai"]) {
+      const result = parseGeneratorOptionsFromParams(
+        new URLSearchParams(query),
+        { readsTable: true },
+      );
+      expect("sanma" in result).toBe(true);
+      expect(result.sanma).toBeUndefined();
+    }
+  });
+});

@@ -54,3 +54,18 @@ describe("buildScoreGeneratorOptions", () => {
     ).toEqual(["平和"]);
   });
 });
+
+describe("buildScoreGeneratorOptions の対局の形式", () => {
+  it("三麻のルールを渡さなければ四麻（キーは省かず undefined を入れる）", () => {
+    const options = buildScoreGeneratorOptions(ALL);
+    expect(options.sanma).toBeUndefined();
+    // setOptions はマージなので、キーを省くと前回の三麻の指定が残る
+    expect(options).toHaveProperty("sanma");
+  });
+
+  it("三麻のルールはそのまま渡す", () => {
+    expect(
+      buildScoreGeneratorOptions({ ...ALL, sanmaRule: "mahjongSoul" }).sanma,
+    ).toBe("mahjongSoul");
+  });
+});

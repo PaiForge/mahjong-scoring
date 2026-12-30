@@ -71,12 +71,17 @@ export interface ScoreFacts {
  * 役 ID に対応しない内訳名（ライブラリが未知の役名を返した）が 1 つでもあれば
  * undefined を返す。名前のまま保存すると、後から読めない値が永続化される。
  *
+ * 三麻の問題も undefined を返す。保存する正解と属性の形に、抜きドラと三麻の
+ * ルールの欄が無い。欄を足さずに保存すると、四麻の問題として読み戻されて別の
+ * 点数になる。
+ *
  * @param question - `buildScoreQuestion` / `rebuildAgariQuestion` が組み立てた問題
  * @returns 正解と属性。役 ID に写せない内訳があれば undefined
  */
 export function extractScoreFacts(
   question: Readonly<ScoreQuestion>,
 ): ScoreFacts | undefined {
+  if (question.sanma !== undefined) return undefined;
   const yaku: { id: ScoreYakuId; han: number }[] = [];
   let doraHan = 0;
   let uraDoraHan = 0;

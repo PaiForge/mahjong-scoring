@@ -21,6 +21,7 @@ import { isOpenMentsuAt } from "../core/score-table-math";
 import { isExposedMentsu } from "../problem/shared/hand-skeleton";
 import { applyAppScoringRules } from "../problem/score/utils/reconciler";
 import type { AgariContext } from "../problem/shared/agari-context";
+import type { SanmaScene } from "../rules/sanma";
 
 /**
  * 面子分解表示の1面子
@@ -147,6 +148,11 @@ export interface MentsuBreakdownContext extends AgariContext {
   readonly isRiichi?: boolean;
   /** 裏ドラ表示牌（リーチしている手だけが持つ） */
   readonly uraDoraMarkers?: readonly HaiKindId[];
+  /**
+   * 三麻の局面（抜いた北の枚数）。抜きドラの翻で満貫に届くと候補の順位が
+   * 入れ替わりうるので、問題の採点と同じ枚数で候補を評価する
+   */
+  readonly sanma?: SanmaScene;
 }
 
 /** 和了牌の位置。雀頭で和了した場合は mentsuIndex を持たない */
@@ -282,6 +288,7 @@ function scoreCandidate(
     jikaze: context.jikaze,
     ruleConfig: context.ruleConfig,
     riichi,
+    nukiPeiCount: context.sanma?.nukiPeiCount,
   }).answer;
 }
 
@@ -318,6 +325,7 @@ export function resolveMentsuBreakdowns(
     bakaze: context.bakaze,
     doraMarkers: context.doraMarkers ?? [],
     ...(context.ruleConfig ? { ruleConfig: context.ruleConfig } : {}),
+    ...(context.sanma ? { nukiPeiCount: context.sanma.nukiPeiCount } : {}),
   });
   const [best] = ranked;
   if (best === undefined) return [];

@@ -24,5 +24,12 @@
   "yakuman": "Yakuman",
   "kiriageManganStatus": "Kiriage mangan (round up to mangan): {state, select, on {on} other {off}}",
   "kiriageManganStatusLink": "Change setting",
-  "doubleYakuman": "Double yakuman"
+  "doubleYakuman": "Double yakuman",
+  "sanma": {
+    "total": "Total",
+    "cellTotal": "= {total}",
+    "yonmaTotal": "4-player {total}",
+    "tsumoNote": "* In three-player mahjong, 2 players pay a tsumo. Totals are for 2 payers",
+    "status": "3-player: tsumo loss (Tenhou and Mahjong Soul ranked matches)"
+  }
 }

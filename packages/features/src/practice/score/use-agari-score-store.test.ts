@@ -172,3 +172,56 @@ describe("和了形の点数計算のストアの役の解答の通知", () => {
     );
   });
 });
+
+describe("和了形の点数計算のストアの三麻", () => {
+  const mode = {
+    requireYaku: true,
+    requireHanFu: false,
+    exactHan: false,
+    requireFuForMangan: false,
+  };
+
+  it("三麻の出題条件なら三麻の問題を作り、採用も役の解答も通知しない", () => {
+    const onQuestionAdopted = vi.fn();
+    const onYakuAnswered = vi.fn();
+    const store = createAgariScoreStore(
+      () => DEFAULT_RULE_SETTINGS,
+      onQuestionAdopted,
+      onYakuAnswered,
+    );
+    store.getState().applyPracticeQuery("table=sanma-tenhou", {
+      sanma: "tenhou",
+    });
+
+    store.getState().generateNewQuestion();
+    const question = store.getState().currentQuestion;
+    expect(question?.sanma?.rule).toBe("tenhou");
+    // 端末のルール設定（連風牌 2 符）ではなく、三麻のルール（4 符）で採点する
+    expect(question?.ruleConfig.doubleWindJantouFu).toBe(4);
+    expect(question?.ruleConfig.tsumoPayment).toBe("sanmaTsumoZon");
+
+    store.getState().submitAnswer({ han: 1, fu: 30, yakus: [] } as never, mode);
+    expect(store.getState().isAnswered).toBe(true);
+    expect(onQuestionAdopted).not.toHaveBeenCalled();
+    expect(onYakuAnswered).not.toHaveBeenCalled();
+  });
+
+  it("四麻に戻すと、次の問題は三麻の局面を持たず通知も戻る", () => {
+    const onQuestionAdopted = vi.fn();
+    const store = createAgariScoreStore(
+      () => DEFAULT_RULE_SETTINGS,
+      onQuestionAdopted,
+    );
+    store.getState().applyPracticeQuery("table=sanma-tenhou", {
+      sanma: "tenhou",
+    });
+    store.getState().generateNewQuestion();
+    store.getState().applyPracticeQuery("", { sanma: undefined });
+    store.getState().generateNewQuestion();
+
+    const question = store.getState().currentQuestion;
+    expect(question).toBeDefined();
+    expect(question && "sanma" in question).toBe(false);
+    expect(onQuestionAdopted).toHaveBeenCalledTimes(1);
+  });
+});

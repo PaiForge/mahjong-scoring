@@ -12,6 +12,7 @@ import {
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
+import type { TableFormat } from "@mahjong-scoring/core";
 import { HighScoreTable } from "./high-score-table";
 import { NormalScoreTable } from "./normal-score-table";
 
@@ -40,6 +41,7 @@ export function ScoreTableExcerpt({
   focus,
   onOpenFull,
   insetLink = true,
+  tableFormat = "yonma",
 }: {
   /** この和了（正解の親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
@@ -51,12 +53,19 @@ export function ScoreTableExcerpt({
    * 上の行の矢印の右端にそろえる
    */
   readonly insetLink?: boolean;
+  /**
+   * 対局の形式（既定は四麻）。三麻の問題の抜粋は、三麻のルールの表（切り上げ
+   * 満貫なし・ツモは合計つき）で出す
+   */
+  readonly tableFormat?: TableFormat;
 }) {
   const t = useTranslations("scoreTable");
   // ルール設定は端末ローカル。hydration 中は既定値で描く（`ScoreTable` と同じ）
   const isClient = useIsClient();
   const kiriageMangan =
-    useRuleSettingsStore((s) => s.kiriageMangan) && isClient;
+    useRuleSettingsStore((s) => s.kiriageMangan) &&
+    isClient &&
+    tableFormat !== "sanma";
   const target = resolveScoreTableFocus(focus);
   const excerpt = scoreTableExcerpt(target);
   const scoreGrid = useMemo(
@@ -81,6 +90,7 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           fuRows={excerpt.fuRows}
           frame="none"
+          tableFormat={tableFormat}
         />
       )}
       {excerpt?.viewMode === "high_score" && (
@@ -92,6 +102,7 @@ export function ScoreTableExcerpt({
           onToggleCell={undefined}
           rowKeys={excerpt.highScoreKeys}
           frame="none"
+          tableFormat={tableFormat}
         />
       )}
       {/* 行の値・矢印と同じ右側に置く */}

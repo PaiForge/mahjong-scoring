@@ -1,4 +1,7 @@
-import { SCORE_FILTERABLE_YAKU } from "@mahjong-scoring/core";
+import {
+  SCORE_FILTERABLE_YAKU,
+  resolveSanmaRuleId,
+} from "@mahjong-scoring/core";
 import {
   buildScoreGeneratorOptions,
   type ScoreGeneratorOptions,
@@ -17,6 +20,8 @@ export type ScoreSettingsValues = Pick<
   | "targetYaku"
   | "includeParent"
   | "includeChild"
+  | "tableFormat"
+  | "sanmaRule"
 >;
 
 /**
@@ -31,13 +36,19 @@ export type ScoreSettingsValues = Pick<
  * web が章のリンクのクエリだけで出題するのと同じく、点数帯・親子・役・手の形は
  * 設定を読まない（省略した軸は絞り込まない）。答え方（判定モード）は設定のまま。
  *
+ * 対局の形式（三麻）は、設定どおりに出題する和了形の点数計算だけが読む
+ * （`withTableFormat`）。章の絞り込みや関連問題から開いたときは、設定が三麻でも
+ * 四麻で出題する — 章と保存問題は四麻のルールで書かれている。
+ *
  * @param withYakuFilter 役の絞り込みを読むか（聴牌形の点数計算は持たない）
  * @param pick 章の絞り込み。無ければ設定どおり
+ * @param withTableFormat 対局の形式を読むか（聴牌形の点数計算は三麻に対応していない）
  */
 export function readGeneratorOptions(
   settings: Readonly<ScoreSettingsValues>,
   withYakuFilter: boolean,
   pick?: ScorePracticePick,
+  withTableFormat = false,
 ): ScoreGeneratorOptions {
   if (pick !== undefined) {
     const ranges = pick.ranges ?? [];
@@ -63,5 +74,8 @@ export function readGeneratorOptions(
         )
       : [],
     handShape: undefined,
+    sanmaRule: withTableFormat
+      ? resolveSanmaRuleId(settings.tableFormat, settings.sanmaRule)
+      : undefined,
   });
 }

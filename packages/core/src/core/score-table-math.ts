@@ -24,6 +24,7 @@ import {
   type Payment,
 } from "@pai-forge/riichi-mahjong";
 import type { WinType } from "./roles";
+import type { TableFormat } from "../rules/sanma";
 import { ScoreLevel } from "./constants";
 import {
   DISPLAY_TIERS,
@@ -74,14 +75,25 @@ export type TsumoPayment = KoTsumoPayment | OyaTsumoPayment;
  * ツモ和了で和了者が受け取る総点数
  * ツモ受け取り総額
  *
- * 子ツモは「子・子・親」で分担し（子 2 人分 + 親）、親ツモは子全員が同額を
- * 払う（3 人分）。合計はロンの支払いと等しく、早見表の「合計」列はこれで
- * 「3 人で分け合っているだけ」を示す。分担の規則を表示側で書かない。
+ * 四麻の子ツモは「子・子・親」で分担し（子 2 人分 + 親）、親ツモは子全員が
+ * 同額を払う（3 人分）。合計はロンの支払いと等しく、早見表の「合計」列は
+ * これで「3 人で分け合っているだけ」を示す。分担の規則を表示側で書かない。
+ *
+ * 三麻（ツモ損）は 1 人ぶんの額を四麻と変えず、払う人だけが 1 人減る
+ * （子ツモは子 1 人 + 親、親ツモは子 2 人）。だから点数表の 1 人ぶんの数字は
+ * 四麻と三麻で同じで、違うのはこの合計だけになる（ライブラリの
+ * `tsumoPayment: "sanmaTsumoZon"` と同じ値になることをテストで確かめている）。
+ *
+ * @param tableFormat - 対局の形式（既定は四麻）
  */
-export function getTsumoTotal(payment: TsumoPayment): number {
+export function getTsumoTotal(
+  payment: TsumoPayment,
+  tableFormat: TableFormat = "yonma",
+): number {
+  const koPayers = tableFormat === "sanma" ? 1 : 2;
   return payment.type === "koTsumo"
-    ? payment.fromKo * 2 + payment.fromOya
-    : payment.all * 3;
+    ? payment.fromKo * koPayers + payment.fromOya
+    : payment.all * (koPayers + 1);
 }
 
 /**

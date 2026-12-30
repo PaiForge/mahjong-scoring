@@ -28,14 +28,22 @@ import { themed } from "../lib/use-theme";
 export function TsumoScore({
   payment,
   textStyle,
+  total,
 }: {
   readonly payment: TsumoPayment;
   /** 数字の文字の体裁（色・太さ）。呼び出し側のセルに合わせる */
   readonly textStyle?: StyleProp<TextStyle>;
+  /**
+   * 支払いの下に小さく添える合計（「計 1500」。三麻の表）。数字を置き換えず
+   * 下に足す理由は web の `TsumoScore`
+   */
+  readonly total?: string;
 }) {
   const styles = useStyles();
   const t = useTranslations("scoreTable");
-  const accessibilityLabel = formatScoreAnswer(payment, t);
+  const paymentLabel = formatScoreAnswer(payment, t);
+  const accessibilityLabel =
+    total === undefined ? paymentLabel : `${paymentLabel} ${total}`;
   if (payment.type === "koTsumo") {
     return (
       <View
@@ -46,6 +54,9 @@ export function TsumoScore({
         <Text style={[styles.number, textStyle]}>{payment.fromKo}</Text>
         <View style={styles.rule} />
         <Text style={[styles.number, textStyle]}>{payment.fromOya}</Text>
+        {total !== undefined && (
+          <Text style={[styles.all, textStyle, styles.total]}>{total}</Text>
+        )}
       </View>
     );
   }
@@ -57,6 +68,9 @@ export function TsumoScore({
     >
       <Text style={[styles.number, textStyle]}>{payment.all}</Text>
       <Text style={[styles.all, textStyle]}>{t("all")}</Text>
+      {total !== undefined && (
+        <Text style={[styles.all, textStyle, styles.total]}>{total}</Text>
+      )}
     </View>
   );
 }
@@ -86,6 +100,13 @@ const useStyles = themed((colors) =>
       fontWeight: "700",
       opacity: 0.6,
       textAlign: "center",
+    },
+    // 合計の段。`textStyle` の大きさ・行間に上書きされないよう後ろに置く
+    total: {
+      marginTop: 2,
+      fontSize: 10,
+      lineHeight: 12,
+      fontWeight: "700",
     },
   }),
 );

@@ -1,4 +1,8 @@
-import type { ScoreRange } from "@mahjong-scoring/core";
+import type { SanmaRuleId, ScoreRange } from "@mahjong-scoring/core";
+import {
+  TABLE_PARAM,
+  tableTokenOf,
+} from "@mahjong-scoring/features/practice/score/table-param";
 import {
   RANGE_PARAM,
   RANGE_TOKEN_MANGAN_PLUS,
@@ -21,6 +25,8 @@ export interface ScorePracticeQueryInput {
   readonly includeParent: boolean;
   readonly includeChild: boolean;
   readonly targetYaku: readonly string[];
+  /** 三麻で出題するときの三麻のルール。四麻なら undefined（省略可） */
+  readonly sanmaRule?: SanmaRuleId;
 }
 
 /**
@@ -37,6 +43,8 @@ export interface ScorePracticeQueryInput {
  *   Pro になったときに生きる）
  * - 点数帯は両方選んだ（= 絞らない）ときは載せない
  * - 役の絞り込みは聴牌形の点数計算では持たない（`includeYakuFilter`）
+ * - 対局の形式は三麻のときだけ載せる（`table=sanma-tenhou`）。四麻は載せず、
+ *   今までの URL と同じになる
  *
  * @returns `?` を除いたクエリ文字列。空なら何も載せない
  */
@@ -64,5 +72,7 @@ export function buildScorePracticeQuery(
       if (token !== undefined) params.append(YAKU_PARAM, token);
     }
   }
+  const tableToken = tableTokenOf(input.sanmaRule);
+  if (tableToken !== undefined) params.set(TABLE_PARAM, tableToken);
   return params.toString();
 }

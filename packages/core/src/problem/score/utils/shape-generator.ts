@@ -21,6 +21,35 @@ import type { HaiUsageTracker } from "../../../core/hai-tracker";
 import type { MentsuWeights } from "../../shared/pick-mentsu-type";
 import { pickAvailableHai } from "../../shared/tile-random";
 
+/** 鳴いた相手（上家・対面・下家） */
+type FuroFrom = (typeof Tacha)[keyof typeof Tacha];
+
+/**
+ * 副露の作り方（卓の人数で変わる部分）
+ * 副露の条件
+ */
+export interface FuroOptions {
+  /** チーできるか。偽なら副露の順子を作らない */
+  readonly allowsChi: boolean;
+  /** ポン・槓の鳴き元の候補 */
+  readonly from: readonly FuroFrom[];
+}
+
+/** 四麻の副露（チーあり、鳴き元は上家・対面・下家） */
+const YONMA_FURO: FuroOptions = {
+  allowsChi: true,
+  from: [Tacha.Kamicha, Tacha.Toimen, Tacha.Shimocha],
+};
+
+/**
+ * 三麻の副露（チーなし、対面はいない）
+ * 三麻の副露
+ */
+export const SANMA_FURO: FuroOptions = {
+  allowsChi: false,
+  from: [Tacha.Kamicha, Tacha.Shimocha],
+};
+
 /** 順子を構成する 3 枚（先頭から昇順） */
 type ShuntsuHais = readonly [HaiKindId, HaiKindId, HaiKindId];
 
@@ -91,11 +120,13 @@ export function generateShuntsu(
  * @param tracker - 牌使用状況トラッカー
  * @param furo - 副露（ポン）として生成するかどうか
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param furoOptions - 副露の条件（既定は四麻）
  */
 export function generateKoutsu(
   tracker: HaiUsageTracker,
   furo: boolean = false,
   rng: RandomSource = defaultRandomSource,
+  furoOptions: FuroOptions = YONMA_FURO,
 ): Koutsu | undefined {
   const hai = pickAvailableHai(tracker, 3, rng);
   if (hai === undefined) return undefined;
@@ -107,10 +138,7 @@ export function generateKoutsu(
         hais,
         furo: {
           type: FuroType.Pon,
-          from: randomChoice(
-            [Tacha.Kamicha, Tacha.Toimen, Tacha.Shimocha],
-            rng,
-          ),
+          from: randomChoice(furoOptions.from, rng),
           nakiHai: hai,
         },
       }
@@ -124,11 +152,13 @@ export function generateKoutsu(
  * @param tracker - 牌使用状況トラッカー
  * @param furo - 副露（大明槓）として生成するかどうか
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param furoOptions - 副露の条件（既定は四麻）
  */
 export function generateKantsu(
   tracker: HaiUsageTracker,
   furo: boolean = false,
   rng: RandomSource = defaultRandomSource,
+  furoOptions: FuroOptions = YONMA_FURO,
 ): Kantsu | undefined {
   const hai = pickAvailableHai(tracker, 4, rng);
   if (hai === undefined) return undefined;
@@ -138,7 +168,7 @@ export function generateKantsu(
 
   // 乱数は「種別 → 鳴き元」の順に引く（seed を固定したテストの出題を変えない）
   const isDaiminkan = randomBool(0.5, rng);
-  const from = randomChoice([Tacha.Kamicha, Tacha.Toimen, Tacha.Shimocha], rng);
+  const from = randomChoice(furoOptions.from, rng);
   return {
     type: MentsuType.Kantsu,
     hais,
@@ -155,35 +185,36 @@ export function generateKantsu(
  * 選ばれた種別が牌の残数不足で生成できない場合は、
  * 他の種別へフォールバックして可能な限り面子を返す。
  *
+ * チーできない卓（三麻）の副露では順子を作らない。種別の抽選で順子が出たら
+ * 刻子（ポン）にする。抽選そのものは四麻と同じ 1 回で、引く順は変わらない。
+ *
  * @param tracker - 牌使用状況トラッカー
  * @param weights - 面子種別の確率重み
  * @param furo - 副露として生成するかどうか
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param furoOptions - 副露の条件（既定は四麻）
  */
 export function generateWeightedMentsu(
   tracker: HaiUsageTracker,
   weights: Readonly<MentsuWeights>,
   furo: boolean = false,
   rng: RandomSource = defaultRandomSource,
+  furoOptions: FuroOptions = YONMA_FURO,
 ): CompletedMentsu | undefined {
   const kind = pickMentsuType(weights, rng);
+  const shuntsu = () =>
+    furo && !furoOptions.allowsChi
+      ? undefined
+      : generateShuntsu(tracker, furo, rng);
+  const koutsu = () => generateKoutsu(tracker, furo, rng, furoOptions);
+  const kantsu = () => generateKantsu(tracker, furo, rng, furoOptions);
   switch (kind) {
     case "shuntsu":
-      return (
-        generateShuntsu(tracker, furo, rng) ??
-        generateKoutsu(tracker, furo, rng)
-      );
+      return shuntsu() ?? koutsu();
     case "koutsu":
-      return (
-        generateKoutsu(tracker, furo, rng) ??
-        generateShuntsu(tracker, furo, rng)
-      );
+      return koutsu() ?? shuntsu();
     case "kantsu":
-      return (
-        generateKantsu(tracker, furo, rng) ??
-        generateKoutsu(tracker, furo, rng) ??
-        generateShuntsu(tracker, furo, rng)
-      );
+      return kantsu() ?? koutsu() ?? shuntsu();
     default: {
       const exhaustive: never = kind;
       return exhaustive;

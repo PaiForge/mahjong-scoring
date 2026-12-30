@@ -20,6 +20,7 @@ import {
   toYakumanRuleConfig,
 } from "@mahjong-scoring/core";
 import { notifyListener } from "../notify-listener";
+import { questionAllowsDoubleYakuman } from "./question-double-yakuman";
 import { buildPracticeQueryReset } from "../practice-query-reset";
 
 interface AgariScoreState {
@@ -134,6 +135,12 @@ const INITIAL_ANSWERING: Pick<
  *   ここを通らないので通知しない。盤面を離れた後に届いた回数確認の返事で生成
  *   された問題（利用者が見ないこともある）も通知されるが、盤面の蓄積が目的なので
  *   許容する。コールバックが投げても握りつぶし（`console.warn` だけ）、出題は止めない
+ *
+ * 三麻の問題（`question.sanma` を持つ）では、採点のルールを問題が持つ三麻の
+ * ルールから読み（端末のルール設定を読まない）、`onQuestionAdopted` と
+ * `onYakuAnswered` を呼ばない。問題の蓄積の保存形式に抜きドラと三麻のルールの
+ * 欄が無く、保存すると四麻の問題として読み戻されて別の点数になる。苦手な役の
+ * 記録は、役別の練習（四麻）へ送る入口なので四麻の解答だけを数える。
  */
 export function createAgariScoreStore(
   getRuleSettings: () => RuleSettings,
@@ -186,6 +193,7 @@ export function createAgariScoreStore(
         questionSeq: state.questionSeq + 1,
       }));
       if (question === undefined || onQuestionAdopted === undefined) return;
+      if (question.sanma !== undefined) return;
       notifyListener("onQuestionAdopted", () => onQuestionAdopted(question));
     },
 
@@ -196,8 +204,9 @@ export function createAgariScoreStore(
       const result = judgeAnswer(currentQuestion, answer, {
         ...mode,
         // ダブル役満採用時は 26 翻を役満へ丸めずに別の答えとして判定する
-        allowDoubleYakuman: allowsDoubleYakuman(
-          toYakumanRuleConfig(getRuleSettings()),
+        allowDoubleYakuman: questionAllowsDoubleYakuman(
+          currentQuestion,
+          allowsDoubleYakuman(toYakumanRuleConfig(getRuleSettings())),
         ),
       });
 
@@ -212,6 +221,7 @@ export function createAgariScoreStore(
       });
 
       if (!mode.requireYaku || onYakuAnswered === undefined) return;
+      if (currentQuestion.sanma !== undefined) return;
       notifyListener("onYakuAnswered", () => {
         const record = yakuAnswerRecordOfScore(currentQuestion, answer.yakus);
         if (record) onYakuAnswered(record);

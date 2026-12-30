@@ -15,7 +15,7 @@
  * `yakuNames` のキー集合がこの表の値と一致し、日本語の値がこの表のキーと一致する
  * ことは `yaku-names.test.ts` が守る。
  *
- * 役ではない加算（ドラ・裏ドラ）と、内訳だけに出る風牌の役牌（連風牌）も載せる。
+ * 役ではない加算（ドラ・裏ドラ・三麻の抜きドラ）と、内訳だけに出る風牌の役牌（連風牌）も載せる。
  * core が役の内訳（`yakuDetails.name`）に出せる名前はすべてここにあり、
  * `agariScore.yaku` にそのキーがあることは `yaku-labels.test.ts` が守る。表に無い名前は
  * {@link yakuLabel} が core の日本語のまま返すので、英語のページに漢字が残る。
@@ -67,6 +67,7 @@ export const YAKU_TO_KEY: Readonly<Record<string, string>> = {
   地和: "chihou",
   ドラ: "dora",
   裏ドラ: "uraDora",
+  抜きドラ: "nukiDora",
 };
 
 /**

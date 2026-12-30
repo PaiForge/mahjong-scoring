@@ -154,13 +154,27 @@ export const DORA_NAME = "ドラ";
 export const URA_DORA_NAME = "裏ドラ";
 
 /**
+ * 抜きドラ（三麻で抜いた北）の内訳名
+ * 抜きドラの名前
+ *
+ * 抜いた北 1 枚につき 1 翻。ライブラリは翻数に足すが役の一覧には出さないので、
+ * 内訳の行はアプリが足す（`build-question.ts`）。表示牌が西のときに抜いた北へ
+ * 重なるドラは、この行ではなく表ドラ・裏ドラの行に入る。
+ */
+export const NUKI_DORA_NAME = "抜きドラ";
+
+/**
  * 役ではないが役名として内訳に載る名前の集合（判定から外す用。並び順に意味は無い）
  * ドラの名前の集合
  *
- * 結果の内訳を並べる側（features の `results/order-yaku-details.ts`）も同じ 2 つを
- * 持つが、あちらは表示の順を決めるので、この集合を流用せず 2 定数から組む。
+ * 結果の内訳を並べる側（features の `results/order-yaku-details.ts`）も同じ名前を
+ * 持つが、あちらは表示の順を決めるので、この集合を流用せず定数から組む。
  */
-const DORA_NAMES: readonly string[] = [DORA_NAME, URA_DORA_NAME];
+const DORA_NAMES: readonly string[] = [
+  DORA_NAME,
+  URA_DORA_NAME,
+  NUKI_DORA_NAME,
+];
 
 /**
  * 判定時に無視する役（ドラ・偶然役など）

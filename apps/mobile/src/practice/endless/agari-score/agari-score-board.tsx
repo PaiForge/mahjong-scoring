@@ -1,9 +1,10 @@
 import { AgariQuestionPanel } from "./agari-question-panel";
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
-import type { UserAnswer } from "@mahjong-scoring/core";
+import type { ScoreQuestion, UserAnswer } from "@mahjong-scoring/core";
+import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
@@ -102,6 +103,7 @@ function AgariScoreBoardInner({
       settings,
       true,
       relatedProblem === undefined ? pick : {},
+      true,
     );
     const store = useAgariScoreStore.getState();
     store.applyPracticeQuery(
@@ -213,9 +215,7 @@ function AgariScoreBoardInner({
         {currentQuestion === undefined ? (
           <EndlessBoardSkeleton agariLabel />
         ) : (
-          <YakuPracticeContext.Provider
-            value={{ mode, origin: currentQuestion }}
-          >
+          <RelatedPracticeScope question={currentQuestion} mode={mode}>
             <AgariQuestionPanel
               currentQuestion={currentQuestion}
               mode={mode}
@@ -225,7 +225,7 @@ function AgariScoreBoardInner({
               questionSeq={questionSeq}
               handleSubmit={handleSubmit}
             />
-          </YakuPracticeContext.Provider>
+          </RelatedPracticeScope>
         )}
 
         {/* 盤面に続く本文は、手牌と解答欄を横に並べたときも本文の列に収める
@@ -275,6 +275,31 @@ const styles = StyleSheet.create({
     gap: 4,
   },
 });
+
+/**
+ * 答え合わせに関連する練習（役別・符の練習）の入口を出す範囲
+ * 関連練習の範囲
+ *
+ * 入口は `YakuPracticeContext` の中でだけ出る。三麻の問題では包まず、入口を
+ * 出さない — 行き先の練習は四麻の保存問題から引くので、三麻の答え合わせから
+ * 開くと別のルールの問題になる（web の盤面と同じ）。
+ */
+function RelatedPracticeScope({
+  question,
+  mode,
+  children,
+}: {
+  readonly question: ScoreQuestion;
+  readonly mode: ScorePracticeModeFlags;
+  readonly children: ReactNode;
+}) {
+  if (question.sanma !== undefined) return children;
+  return (
+    <YakuPracticeContext.Provider value={{ mode, origin: question }}>
+      {children}
+    </YakuPracticeContext.Provider>
+  );
+}
 
 /** 手牌の見せ方が決まるまでの画面（見出し・閉じる・読み込み中の形） */
 function AgariScoreBoardPreparing() {

@@ -85,6 +85,7 @@
     "targetScore": "Scores to ask",
     "nonMangan": "Below mangan",
     "manganPlus": "Mangan+",
+    "sanmaNote": "In three-player mahjong, the rules you choose decide the double wind pair fu, kiriage mangan and yakuman. Weak-yaku records and related practice are four-player only.",
     "start": "Start",
     "targetYaku": "Yaku to ask",
     "yakuFilterPlaceholder": "Any (questions from every yaku)",
@@ -156,6 +157,12 @@
     "next": "Next question",
     "pointSuffix": " points",
     "openInScoreTable": "View in the scoring table",
+    "sanma": {
+      "tsumoKo": "Non-dealer {ko} + dealer {oya} = {total} points in total",
+      "tsumoOya": "{each} × 2 players = {total} points in total",
+      "tsumoLoss": "Tsumo loss: {loss} points less than in four-player mahjong",
+      "nukiPeiIsDora": "The dora indicator is West, so the {count} North tile(s) you set aside also count as dora."
+    },
     "openBreakdown": "Show the breakdown",
     "viewYakuList": "Check the yaku list",
     "openYakuInList": "View in the yaku list",
@@ -211,6 +218,7 @@
     "yakuhai": "Yakuhai",
     "renfonpai": "Double wind",
     "dora": "Dora",
-    "uraDora": "Ura dora"
+    "uraDora": "Ura dora",
+    "nukiDora": "Nuki dora"
   }
 }

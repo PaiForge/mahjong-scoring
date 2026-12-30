@@ -11,6 +11,7 @@ import { SessionPanes } from "../../../components/session-panes";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../../../board/tehai-pattern-notes";
 import { QuestionDisplay } from "../../components/question-display";
+import { questionAnswerRules } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
 import { ResultDisplay } from "./result-display";
 import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { View, StyleSheet } from "react-native";
@@ -87,6 +88,8 @@ export function AgariQuestionPanel({
                 requireHanFu={requireHanFu}
                 exactHan={exactHan}
                 requireFuForMangan={requireFuForMangan}
+                // 三麻の問題は、選択肢（切り上げ満貫・ダブル役満）を問題のルールで決める
+                rules={questionAnswerRules(currentQuestion)}
                 autoSubmit
                 submitInFooter
               />

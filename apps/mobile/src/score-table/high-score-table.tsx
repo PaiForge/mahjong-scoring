@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { HIGH_SCORES } from "@mahjong-scoring/core";
-import type { Role, WinType } from "@mahjong-scoring/core";
+import { HIGH_SCORES, getTsumoTotal } from "@mahjong-scoring/core";
+import type { Role, TableFormat, WinType } from "@mahjong-scoring/core";
 import { highScoreCellId } from "@mahjong-scoring/features/score-table/score-grid";
 
 import {
@@ -31,6 +31,11 @@ interface HighScoreTableProps {
   readonly rowKeys?: readonly string[];
   /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
   readonly frame?: DataTableFrame;
+  /**
+   * 対局の形式（既定は四麻）。三麻のツモの表では「合計」の列を足し、四麻の
+   * 合計を小さく並べる
+   */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -49,16 +54,27 @@ export function HighScoreTable({
   focusAnchor,
   rowKeys,
   frame,
+  tableFormat = "yonma",
 }: HighScoreTableProps) {
   const styles = useStyles();
   const highlightStyles = useTableHighlight();
   const t = useTranslations("scoreTable");
   const isKo = activeTab === "ko";
+  const showsSanmaTotal = tableFormat === "sanma" && winType === "tsumo";
 
   const columns: readonly DataTableColumn[] = [
     { label: t("name"), align: "left", flex: 1.2 },
     { label: t("hanSuffix"), align: "right" },
     { label: t("score"), align: "right", flex: 1.2 },
+    ...(showsSanmaTotal
+      ? [
+          {
+            label: t("sanma.total"),
+            align: "right",
+            flex: 1.2,
+          } satisfies DataTableColumn,
+        ]
+      : []),
   ];
 
   const items =
@@ -68,6 +84,7 @@ export function HighScoreTable({
 
   const rows = items.map((item) => {
     const cellId = highScoreCellId(activeTab, winType, item.nameKey);
+    const tsumo = isKo ? item.tsumoKo : item.tsumoOya;
     const name = (
       <Text key="name" style={styles.name}>
         {t(item.nameKey)}
@@ -100,12 +117,22 @@ export function HighScoreTable({
         {winType === "ron" ? (
           <Text style={styles.score}>{isKo ? item.ronKo : item.ronOya}</Text>
         ) : (
-          <TsumoScore
-            payment={isKo ? item.tsumoKo : item.tsumoOya}
-            textStyle={styles.score}
-          />
+          <TsumoScore payment={tsumo} textStyle={styles.score} />
         )}
       </HideableScore>,
+      // 合計は暗記用に隠す対象にしない（隠して思い出すのは 1 人ぶんの数字）
+      ...(showsSanmaTotal
+        ? [
+            <View key="total" style={styles.total}>
+              <Text style={styles.score}>{getTsumoTotal(tsumo, "sanma")}</Text>
+              <Text style={styles.yonmaTotal}>
+                {t("sanma.yonmaTotal", {
+                  total: String(getTsumoTotal(tsumo)),
+                })}
+              </Text>
+            </View>,
+          ]
+        : []),
     ];
   });
 
@@ -138,6 +165,14 @@ const useStyles = themed((colors) =>
       fontWeight: "600",
       color: colors.foreground,
       textAlign: "right",
+    },
+    total: {
+      alignItems: "flex-end",
+    },
+    yonmaTotal: {
+      fontSize: 10,
+      lineHeight: 12,
+      color: colors.surface500,
     },
   }),
 );

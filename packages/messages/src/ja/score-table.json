@@ -24,5 +24,12 @@
   "yakuman": "役満",
   "kiriageManganStatus": "切り上げ満貫：{state, select, on {あり} other {なし}}",
   "kiriageManganStatusLink": "設定を変更",
-  "doubleYakuman": "ダブル役満"
+  "doubleYakuman": "ダブル役満",
+  "sanma": {
+    "total": "合計",
+    "cellTotal": "計 {total}",
+    "yonmaTotal": "四麻 {total}",
+    "tsumoNote": "※ 三麻のツモは 2 人が払います。合計は 2 人ぶん",
+    "status": "三麻：ツモ損（天鳳・雀魂の段位戦）"
+  }
 }

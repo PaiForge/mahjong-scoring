@@ -44,6 +44,7 @@ export function ScorePracticeAnswerForm({
   reserveYakuRow = false,
   noYaku,
   prefill,
+  rules,
   submitInFooter = false,
   footerNote,
 }: ScorePracticeAnswerFormProps & {
@@ -54,9 +55,14 @@ export function ScorePracticeAnswerForm({
 }) {
   const styles = useStyles();
   const t = useTranslations("agariScore");
-  const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  // 切り上げ満貫とダブル役満は端末のルール設定から読む。三麻の問題は問題の
+  // ルールが決めるので、置く側が `rules` で渡した値を優先する
+  const deviceKiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  const deviceAllowDoubleYakuman = useAllowDoubleYakuman();
+  const kiriageMangan = rules?.kiriageMangan ?? deviceKiriageMangan;
   // ダブル役満を採用したルールでは、翻数・点数の選択肢にダブル役満を足す
-  const allowDoubleYakuman = useAllowDoubleYakuman();
+  const allowDoubleYakuman =
+    rules?.allowDoubleYakuman ?? deviceAllowDoubleYakuman;
   const storedKoTsumoInput = useKoTsumoInput();
   const scoreInput = useScoreInput();
   const koTsumoInput = resolveKoTsumoInput(scoreInput, storedKoTsumoInput);
