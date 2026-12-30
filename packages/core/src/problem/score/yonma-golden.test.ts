@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { mulberry32 } from "../../core/random";
 import { ALL_YAKUMAN_RULES_ENABLED } from "../../rules/settings";
@@ -39,10 +38,26 @@ const OPTION_SETS: readonly QuestionGeneratorOptions[] = [
 
 const SEED_COUNT = 400;
 
+/**
+ * 出題の列を 1 つの値に畳む（cyrb53。53bit の非暗号ハッシュ）
+ *
+ * core は Node の型を持たない（アプリでも動くパッケージ）ので、`node:crypto` を
+ * 使わずここで畳む。偶然の一致を見分けるだけなので強度は要らない。
+ */
 function digest(values: readonly unknown[]): string {
-  return createHash("sha256")
-    .update(JSON.stringify(values.map((value) => value ?? null)))
-    .digest("hex");
+  const text = JSON.stringify(values.map((value) => value ?? null));
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `${text.length}:${(4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16)}`;
 }
 
 function agariQuestions(): readonly unknown[] {
@@ -61,15 +76,11 @@ function tenpaiQuestions(): readonly unknown[] {
 
 describe("四麻の出題の固定", () => {
   it("和了形の点数計算の出題が変わらない", () => {
-    expect(digest(agariQuestions())).toBe(
-      "13e437b4ee9a3a7467d8cbe1854b7870035b14641be9220bbd43b8c94952702f",
-    );
+    expect(digest(agariQuestions())).toBe("1193761:e90690b3a3429");
   });
 
   it("聴牌形の点数計算の出題が変わらない", () => {
-    expect(digest(tenpaiQuestions())).toBe(
-      "565fc5ee8ec7018b6f9e3923dd2250e2cb1670c457ac06d6330c039155eb75e1",
-    );
+    expect(digest(tenpaiQuestions())).toBe("647396:7ed1f3234e6d");
   });
 
   it("四麻の支払いに三麻のキー（koPayerCount）と抜いた北が現れない", () => {
