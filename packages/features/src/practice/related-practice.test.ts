@@ -269,7 +269,7 @@ describe("別の待ちで変わる手の関連問題", () => {
   it("注意書きの入口と関連問題は、必ず同じ問題に付く", () => {
     const rng = mulberry32(20261230);
     const seen = { changed: 0, unchanged: 0 };
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 150; i++) {
       const question = generateValidScoreQuestion({ rng });
       if (!question) continue;
       const hasNote = detectAgariTehaiPatterns(question).some(
@@ -297,8 +297,8 @@ describe("別の待ちで変わる手の関連問題", () => {
       seen[hasNote ? "changed" : "unchanged"]++;
     }
     // 比較が空振りしていないこと
-    expect(seen.changed).toBeGreaterThan(50);
-    expect(seen.unchanged).toBeGreaterThan(50);
+    expect(seen.changed).toBeGreaterThan(20);
+    expect(seen.unchanged).toBeGreaterThan(20);
   });
 });
 

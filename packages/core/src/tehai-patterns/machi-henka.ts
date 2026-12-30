@@ -139,15 +139,16 @@ export function resolveMachiHenka(
     const kind = henkaKindOf(original.value, other.value);
     return kind ? [{ kind, question: other.value }] : [];
   });
-  const built = rebuildTenpaiQuestion(tenpaiPayload, ruleConfig);
-  const tenpai = built.isOk() ? built.value : undefined;
   const kind = (["yaku", "han", "fu"] as const).find((candidate) =>
     changes.some((change) => change.kind === candidate),
   );
+  // ツモで何も変わらなければ、待ちごとの採点（重い）をするまでもなく比べるものが無い
+  if (!kind && isTsumo) return undefined;
+  const built = rebuildTenpaiQuestion(tenpaiPayload, ruleConfig);
+  const tenpai = built.isOk() ? built.value : undefined;
   if (kind) {
     return { kind, changed: changes.map((change) => change.question), tenpai };
   }
-  const hasCannotRon =
-    !isTsumo && tenpai?.waits.some((wait) => wait.ron === undefined);
+  const hasCannotRon = tenpai?.waits.some((wait) => wait.ron === undefined);
   return hasCannotRon ? { kind: "cannotRon", changed: [], tenpai } : undefined;
 }
