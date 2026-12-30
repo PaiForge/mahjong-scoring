@@ -1,8 +1,9 @@
 import type { HaiKindId, Tehai } from "@pai-forge/riichi-mahjong";
 import { listTehaiHais } from "../../core/hai-count";
-import { HaiUsageTracker } from "../../core/hai-tracker";
+import type { SanmaScene } from "../../rules/sanma";
 import { defaultRandomSource, type RandomSource } from "../../core/random";
 import { countKantsu } from "./count-kantsu";
+import { createTableTracker } from "./sanma-table";
 import { pickAvailableHai } from "./tile-random";
 
 /**
@@ -34,17 +35,23 @@ export interface DoraMarkers {
  *
  * @param tehai - 出題する手牌（副露・槓子を含む）
  * @param isRiichi - リーチしている手か。真なら裏ドラ表示牌も返す
+ * 三麻（`sanma` あり）では卓に無い牌（二萬〜八萬）を表示牌にせず、抜いた北も
+ * 山から出た牌として数える（北を 4 枚抜いていれば表示牌は北にならない）。
+ * 北を抜いても表示牌は増えない（増えるのは槓だけ）。
+ *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻の局面。省略すると四麻
  * @returns 表示牌の一式。使える牌が尽きた場合は undefined
  */
 export function generateDoraMarkers(
   tehai: Readonly<Tehai>,
   isRiichi: boolean,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaScene,
 ): DoraMarkers | undefined {
   // 山の残りを手牌から起こす。検証済みの手牌なら登録は失敗しないはずだが、
   // 握り潰さず生成を諦める（手牌生成側と同じ作法）
-  const wall = new HaiUsageTracker();
+  const wall = createTableTracker(sanma);
   for (const hai of listTehaiHais(tehai)) {
     if (wall.use(hai).isErr()) return undefined;
   }

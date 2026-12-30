@@ -10,6 +10,17 @@ export class HaiUsageTracker {
   private readonly usage: number[] = Array.from({ length: 34 }, () => 0);
 
   /**
+   * @param preUsed - 最初から使用済みとして数える牌（牌種と枚数の組）。卓に無い
+   *   牌種（三麻の二萬〜八萬）や、手牌の外に出ている牌（抜いた北）を渡す。
+   *   省略すると 136 枚すべてが残った状態で始まる
+   */
+  constructor(preUsed: readonly (readonly [HaiKindId, number])[] = []) {
+    for (const [kindId, count] of preUsed) {
+      this.usage[kindId] = Math.min(4, this.usage[kindId] + count);
+    }
+  }
+
+  /**
    * 指定枚数の使用が可能かどうかを判定する
    * 使用可否判定
    */

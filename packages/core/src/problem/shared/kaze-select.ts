@@ -8,18 +8,22 @@ import { randomChoice, type RandomSource } from "../../core/random";
  *
  * 親（東）と子（南西北）のどちらを出すかを絞れる。両方落とすと候補が無く
  * なるため、その場合は全風から選ぶ。
+ *
+ * @param seats - その卓にいる家の風（既定は四麻の東南西北）。三麻は北家が
+ *   いないので `SANMA_JIKAZE` を渡す
  */
 export function selectJikaze(
   includeParent: boolean,
   includeChild: boolean,
   rng: RandomSource,
+  seats: readonly Kazehai[] = KAZEHAI,
 ): Kazehai {
-  const candidates = KAZEHAI.filter(
+  const candidates = seats.filter(
     (kaze) =>
       (includeParent || kaze !== HaiKind.Ton) &&
       (includeChild || kaze === HaiKind.Ton),
   );
-  return randomChoice(candidates.length > 0 ? candidates : KAZEHAI, rng);
+  return randomChoice(candidates.length > 0 ? candidates : seats, rng);
 }
 
 /**

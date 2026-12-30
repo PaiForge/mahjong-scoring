@@ -10,11 +10,13 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from "../../../core/random";
-import { HaiUsageTracker } from "../../../core/hai-tracker";
+import type { SanmaScene } from "../../../rules/sanma";
+import { createTableTracker } from "../../shared/sanma-table";
 import { finalizeTehai14, isExposedMentsu } from "../../shared/hand-skeleton";
 import {
   generateWeightedMentsu,
   generateToitsu,
+  SANMA_FURO,
 } from "../utils/shape-generator";
 import type { MentsuWeights } from "../../shared/pick-mentsu-type";
 
@@ -91,14 +93,20 @@ export interface MentsuTehaiResult {
  * 面子手（4面子1雀頭）をランダムに生成する
  * 面子手生成
  *
+ * 三麻（`sanma` あり）では、卓に無い牌（二萬〜八萬）と抜いた北を除いた牌から
+ * 作り、副露はポンと槓だけにする（チーは無く、対面もいない）。
+ *
  * @param includeFuro - 副露を含めるかどうか
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻の局面。省略すると四麻
  */
 export function generateMentsuTehai(
   includeFuro: boolean,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaScene,
 ): MentsuTehaiResult | undefined {
-  const tracker = new HaiUsageTracker();
+  const tracker = createTableTracker(sanma);
+  const furoOptions = sanma === undefined ? undefined : SANMA_FURO;
   const closedHais: HaiKindId[] = [];
   const exposed: CompletedMentsu[] = [];
   const structuralMentsu: MentsuShape[] = [];
@@ -114,6 +122,7 @@ export function generateMentsuTehai(
       SCORE_MENTSU_WEIGHTS,
       isFuro,
       rng,
+      furoOptions,
     );
 
     if (!mentsu) return undefined;
