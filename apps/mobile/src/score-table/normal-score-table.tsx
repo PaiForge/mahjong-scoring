@@ -7,7 +7,14 @@ import {
   normalCellId,
   scoreGridKey,
 } from "@mahjong-scoring/features/score-table/score-grid";
-import type { Fu, Role, RoleScore, WinType } from "@mahjong-scoring/core";
+import { getTsumoTotal } from "@mahjong-scoring/core";
+import type {
+  Fu,
+  Role,
+  RoleScore,
+  TableFormat,
+  WinType,
+} from "@mahjong-scoring/core";
 import type { NormalCellHighlight } from "@mahjong-scoring/features/score-table/focus";
 
 import {
@@ -42,6 +49,11 @@ interface NormalScoreTableProps {
   readonly fuRows?: readonly Fu[];
   /** 表の外枠（答え合わせの抜粋は `none`）。省略時は `panel` */
   readonly frame?: DataTableFrame;
+  /**
+   * 対局の形式（既定は四麻）。三麻のツモの表では、セルの支払いの下に受け取る
+   * 合計を添える（1 人ぶんの数字は四麻と同じで、違うのは合計だけ）
+   */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -63,6 +75,7 @@ export function NormalScoreTable({
   focusAnchor,
   fuRows = FU_ROWS,
   frame,
+  tableFormat = "yonma",
 }: NormalScoreTableProps) {
   const styles = useStyles();
   const highlightStyles = useTableHighlight();
@@ -117,7 +130,17 @@ export function NormalScoreTable({
           ) : winType === "ron" ? (
             <Text style={styles.score}>{score.ron}</Text>
           ) : (
-            <TsumoScore payment={score.tsumo} textStyle={styles.score} />
+            <TsumoScore
+              payment={score.tsumo}
+              textStyle={styles.score}
+              total={
+                tableFormat === "sanma"
+                  ? t("sanma.cellTotal", {
+                      total: String(getTsumoTotal(score.tsumo, "sanma")),
+                    })
+                  : undefined
+              }
+            />
           )}
         </HideableScore>
       );

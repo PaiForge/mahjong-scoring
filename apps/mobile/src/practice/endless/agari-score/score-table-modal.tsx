@@ -1,3 +1,4 @@
+import type { TableFormat } from "@mahjong-scoring/core";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 import { useTranslations } from "use-intl";
 
@@ -18,6 +19,7 @@ export function ScoreTableModal({
   onClose,
   focus,
   highlighted,
+  tableFormat,
 }: {
   readonly isOpen: boolean;
   readonly onClose: () => void;
@@ -30,6 +32,8 @@ export function ScoreTableModal({
    * 補助リンクから開いたときは素の表を出す（web と同じ）。
    */
   readonly highlighted: boolean;
+  /** 開いたときの対局の形式（既定は四麻）。三麻の問題から開くときに渡す */
+  readonly tableFormat?: TableFormat;
 }) {
   const tScoreTable = useTranslations("scoreTable");
 
@@ -45,6 +49,7 @@ export function ScoreTableModal({
           focus={highlighted ? focus : undefined}
           initialRole={focus.role}
           initialWinType={focus.winType}
+          initialTableFormat={tableFormat}
           blurToggleEnabled={false}
           onLeave={onClose}
         />

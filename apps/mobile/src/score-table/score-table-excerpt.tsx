@@ -1,3 +1,4 @@
+import type { TableFormat } from "@mahjong-scoring/core";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -41,6 +42,7 @@ export function ScoreTableExcerpt({
   focus,
   onOpenFull,
   linkInset = 16,
+  tableFormat = "yonma",
 }: {
   /** この和了（正解の親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
@@ -52,10 +54,16 @@ export function ScoreTableExcerpt({
    * 置くときは 0）
    */
   readonly linkInset?: number;
+  /**
+   * 対局の形式（既定は四麻）。三麻の問題の抜粋は、三麻のルールの表（切り上げ
+   * 満貫なし・ツモは合計つき）で出す
+   */
+  readonly tableFormat?: TableFormat;
 }) {
   const colors = useColors();
   const t = useTranslations("scoreTable");
-  const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  const kiriageMangan =
+    useRuleSettingsStore((s) => s.kiriageMangan) && tableFormat !== "sanma";
   const target = resolveScoreTableFocus(focus);
   const excerpt = scoreTableExcerpt(target);
   const scoreGrid = useMemo(
@@ -78,6 +86,7 @@ export function ScoreTableExcerpt({
           highlight={target.normalCell}
           fuRows={excerpt.fuRows}
           frame="none"
+          tableFormat={tableFormat}
         />
       )}
       {excerpt?.viewMode === "high_score" && (
@@ -89,6 +98,7 @@ export function ScoreTableExcerpt({
           highlightKey={target.highScoreKey}
           rowKeys={excerpt.highScoreKeys}
           frame="none"
+          tableFormat={tableFormat}
         />
       )}
       {/* 行の値・矢印と同じ右側に置く（行の右端の余白にそろえる） */}

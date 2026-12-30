@@ -1,7 +1,12 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { type Role, type WinType } from "@mahjong-scoring/core";
+import {
+  type Role,
+  type TableFormat,
+  type WinType,
+} from "@mahjong-scoring/core";
+import { useTableFormatOptions } from "@mahjong-scoring/features/sanma/use-table-format-options";
 
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
@@ -11,7 +16,9 @@ import { useScoreTableSelection } from "@mahjong-scoring/features/score-table/us
 import { useFocusAnchor } from "../components/scroll-into-view";
 import { ToggleGroup } from "../components/toggle-group";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
+import { useLinkStyles } from "../lib/link-styles";
 import { themed } from "../lib/use-theme";
+import { SanmaRulesSheet } from "../sanma/sanma-rules-sheet";
 import { HighScoreTable } from "./high-score-table";
 import { KiriageManganNote } from "./kiriage-mangan-note";
 import { NormalScoreTable } from "./normal-score-table";
@@ -28,6 +35,11 @@ interface ScoreTableProps {
   readonly initialRole?: Role;
   /** focus なしでタブ初期値だけ指定する場合のロン/ツモ */
   readonly initialWinType?: WinType;
+  /**
+   * 開いたときの対局の形式（既定は四麻）。三麻の練習の答え合わせから開くときに
+   * 三麻を渡す
+   */
+  readonly initialTableFormat?: TableFormat;
   /**
    * セルタップで数字を隠す切り替え（暗記用）を有効にするか。
    * 答え合わせの参照用では誤タップで数字が消えないよう無効にする。
@@ -62,17 +74,29 @@ interface ScoreTableParts {
  * 点数グリッドの計算を持ち、
  * 表本体の描画は NormalScoreTable / HighScoreTable に委譲する。
  * 練習の答え合わせから開いたときは `focus` で正解のセルを指す（web と同じ）。
+ *
+ * 四麻 / 三麻の切り替えを先頭に置き、三麻ではツモの表に受け取る合計を足す。
+ * 三麻のあいだは切り上げ満貫を端末の設定から読まず、表の下にどのルールの表かと
+ * 三麻のルールの説明への入口を出す（考え方の全文は web の `ScoreTable` の
+ * `@design`）。選んだ形式は保存しない。
  */
 export function ScoreTable({
   focus,
   initialRole = "ko",
   initialWinType = "ron",
+  initialTableFormat = "yonma",
   blurToggleEnabled = true,
   renderLayout,
   onLeave,
 }: ScoreTableProps) {
   const styles = useStyles();
+  const links = useLinkStyles();
   const t = useTranslations("scoreTable");
+  const tCommon = useTranslations("common");
+  const { formatOptions } = useTableFormatOptions();
+  const [tableFormat, setTableFormat] = useState(initialTableFormat);
+  const isSanma = tableFormat === "sanma";
+  const [showSanmaRules, setShowSanmaRules] = useState(false);
   const {
     focusTarget,
     activeTab,
@@ -93,7 +117,9 @@ export function ScoreTable({
   });
   const { roleOptions, winTypeOptions, viewModeOptions } =
     useScoreTableOptions();
-  const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  // 三麻のルール（天鳳・雀魂）は切り上げ満貫を採らない
+  const kiriageMangan =
+    useRuleSettingsStore((s) => s.kiriageMangan) && !isSanma;
 
   // 注目セルが置かれたら一度だけ中央へ寄せる
   const focusAnchor = useFocusAnchor();
@@ -110,6 +136,14 @@ export function ScoreTable({
     <View style={styles.controlsWrap}>
       {/* 狭い画面ではグループ単位で折り返す */}
       <View style={styles.controls}>
+        <View style={styles.control}>
+          <ToggleGroup
+            groups={[formatOptions]}
+            selected={tableFormat}
+            onSelect={setTableFormat}
+            testID="score-table-format"
+          />
+        </View>
         <View style={styles.control}>
           <ToggleGroup
             groups={[roleOptions]}
@@ -143,6 +177,9 @@ export function ScoreTable({
           {isKo ? t("tsumoNote.ko") : t("tsumoNote.oya")}
         </Text>
       )}
+      {winType === "tsumo" && isSanma && (
+        <Text style={styles.note}>{t("sanma.tsumoNote")}</Text>
+      )}
       {viewMode === "normal" ? (
         <NormalScoreTable
           scoreGrid={scoreGrid}
@@ -152,6 +189,7 @@ export function ScoreTable({
           onToggleCell={onToggleCell}
           highlight={isFocusView ? focusTarget.normalCell : undefined}
           focusAnchor={focusAnchor}
+          tableFormat={tableFormat}
         />
       ) : (
         <HighScoreTable
@@ -161,12 +199,34 @@ export function ScoreTable({
           onToggleCell={onToggleCell}
           highlightKey={isFocusView ? focusTarget.highScoreKey : undefined}
           focusAnchor={focusAnchor}
+          tableFormat={tableFormat}
         />
       )}
-      {/* 切り上げ満貫が動かすのは符×翻の表だけなので、満貫+ の表では出さない */}
-      {viewMode === "normal" && (
-        <KiriageManganNote enabled={kiriageMangan} onLeave={onLeave} />
+      {/* 表の下の脚注。三麻はどのルールの表かと説明への入口、四麻は切り上げ満貫の
+          設定（動かすのは符×翻の表だけなので、満貫+ の表では出さない） */}
+      {isSanma ? (
+        <View style={styles.sanmaFootnote}>
+          <Text style={[styles.footnoteText, styles.note]}>
+            {t("sanma.status")}
+          </Text>
+          <Text
+            accessibilityRole="button"
+            onPress={() => setShowSanmaRules(true)}
+            style={[styles.footnoteText, links.inline]}
+            testID="score-table-sanma-rules"
+          >
+            {tCommon("sanma.help.open")}
+          </Text>
+        </View>
+      ) : (
+        viewMode === "normal" && (
+          <KiriageManganNote enabled={kiriageMangan} onLeave={onLeave} />
+        )
       )}
+      <SanmaRulesSheet
+        isOpen={showSanmaRules}
+        onClose={() => setShowSanmaRules(false)}
+      />
     </View>
   );
 
@@ -205,6 +265,19 @@ const useStyles = themed((colors) =>
     note: {
       fontSize: 12,
       color: colors.foreground,
+    },
+    // 切り上げ満貫の脚注（`KiriageManganNote`）と同じ組み方
+    sanmaFootnote: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      columnGap: 12,
+      rowGap: 4,
+    },
+    footnoteText: {
+      fontSize: 12,
+      lineHeight: 20,
     },
   }),
 );

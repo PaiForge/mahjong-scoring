@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
 import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
+import { questionAllowsDoubleYakuman } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
+import { buildSanmaResultNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
+import { radius } from "../../../lib/theme";
+import { themed } from "../../../lib/use-theme";
 
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
 import { useYakuOrder } from "../../../hooks/use-yaku-order-store";
@@ -73,7 +77,16 @@ export function ResultDisplay({
   const tScoreTable = useTranslations("scoreTable");
   const { answer } = question;
   // ダブル役満採用時は 26 翻を役満へ丸めず「ダブル役満」と表示する
-  const allowDoubleYakuman = useAllowDoubleYakuman();
+  // 三麻の問題は端末の設定ではなく、問題が持つ三麻のルールで決まる
+  const allowDoubleYakuman = questionAllowsDoubleYakuman(
+    question,
+    useAllowDoubleYakuman(),
+  );
+  const styles = useStyles();
+  // 三麻の補足（ツモの合計と四麻との差・抜いた北がドラになること）を一覧の下に添える
+  const sanmaNotes = buildSanmaResultNotes(question, t);
+  // 点数表（抜粋とシート）は問題と同じ形式で開く
+  const tableFormat = question.sanma === undefined ? "yonma" : "sanma";
   // 点数表の全体（切り替え付き）。点数の行の抜粋から正解のセルで開く
   const scoreTable = useScoreTableModal();
 
@@ -222,6 +235,7 @@ export function ResultDisplay({
             expandedContent={
               <ScoreTableExcerpt
                 focus={scoreTableFocus}
+                tableFormat={tableFormat}
                 onOpenFull={() => scoreTable.open(true)}
               />
             }
@@ -232,13 +246,55 @@ export function ResultDisplay({
         {notes}
       </ResultTableFrame>
 
+      {/* 三麻の補足。回答欄は四麻と同じ「子から / 親から」のままなので、受け取る
+          合計が四麻より少ないことはここで必ず見せる（補助の面。正誤の色は使わない） */}
+      {sanmaNotes !== undefined && (
+        <View style={styles.sanmaNotes} testID="result-sanma-notes">
+          {sanmaNotes.tsumoTotal !== undefined && (
+            <Text style={styles.sanmaTotal}>{sanmaNotes.tsumoTotal}</Text>
+          )}
+          {sanmaNotes.tsumoLoss !== undefined && (
+            <Text style={styles.sanmaNote}>{sanmaNotes.tsumoLoss}</Text>
+          )}
+          {sanmaNotes.nukiPeiIsDora !== undefined && (
+            <Text style={styles.sanmaNote}>{sanmaNotes.nukiPeiIsDora}</Text>
+          )}
+        </View>
+      )}
+
       <ScoreTableModal
         isOpen={scoreTable.isOpen}
         onClose={scoreTable.close}
         focus={scoreTableFocus}
         highlighted={scoreTable.highlighted}
+        tableFormat={tableFormat}
       />
       {yakuCheatsheetModal}
     </View>
   );
 }
+
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    sanmaNotes: {
+      marginTop: 16,
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.panel,
+      borderRadius: radius.panel,
+      backgroundColor: colors.brandSubtle,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    sanmaTotal: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.foreground,
+    },
+    sanmaNote: {
+      fontSize: 12,
+      lineHeight: 18,
+      color: colors.surface700,
+    },
+  }),
+);
