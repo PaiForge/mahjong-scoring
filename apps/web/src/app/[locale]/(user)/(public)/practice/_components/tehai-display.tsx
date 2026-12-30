@@ -3,7 +3,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { isOya } from "@mahjong-scoring/core";
+import { HaiKind, isOya } from "@mahjong-scoring/core";
 import type { Tehai, HaiKindId } from "@mahjong-scoring/core";
 import { kazeContextLabel } from "@mahjong-scoring/features/board/kaze-context-label";
 import type { TehaiContext } from "@mahjong-scoring/features/board/tehai-context";
@@ -88,7 +88,8 @@ const MOBILE_FRAME_CLASSES = {
  * 手牌表示
  *
  * 符・翻・点数のどの練習でも同じ盤面を出す。上段に手牌の外から来る条件
- * （場・自風・親子・リーチ・ドラ）を 1 行で並べ、下段に手牌を置く。
+ * （場・自風・親子・リーチ・ドラ、三麻なら「三麻」の表示と抜いた北）を 1 行で
+ * 並べ、下段に手牌を置く。
  * 和了牌とツモ・ロンの別は手牌側（TehaiHand）が牌のそばに出すため、
  * ここでは扱わない。
  *
@@ -141,7 +142,18 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     [onScaleChange],
   );
 
-  const hasDoraTiles = doraTiles.length > 0 || uraDoraTiles.length > 0;
+  // 抜いた北（三麻）。0 枚なら名札ごと出さない
+  const nukiPeiTiles = useMemo(
+    () =>
+      Array.from(
+        { length: context.sanma?.nukiPeiCount ?? 0 },
+        (): HaiKindId => HaiKind.Pei,
+      ),
+    [context.sanma],
+  );
+
+  const hasDoraTiles =
+    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiTiles.length > 0;
   const infoRowHeight = hasDoraTiles ? HAI_SM_HEIGHT : TEXT_ROW_HEIGHT;
 
   // 状況行は折り返さず、手牌と同じ倍率まで縮めて幅に収める。牌の大きさが
@@ -154,7 +166,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     wrapperRef: infoWrapperRef,
     contentRef: infoContentRef,
     referenceScale,
-  } = useAutoScale([context, doraTiles, uraDoraTiles], {
+  } = useAutoScale([context, doraTiles, uraDoraTiles, nukiPeiTiles], {
     maxScale: scale,
     referenceWidth: REFERENCE_HAND_WIDTH,
   });
@@ -177,6 +189,11 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
           style={{ height: `${infoRowHeight}px`, transformOrigin: "left top" }}
         >
           <div>
+            {/* 三麻の盤面は先頭で名乗る。手牌の見た目（萬子が少ない・北が横に
+                ある）だけでは、四麻の問題と見分けられない人がいる */}
+            {context.sanma !== undefined && (
+              <span className="mr-2 font-bold">{t("sanma.badge")}</span>
+            )}
             {kazeContextLabel(context.bakaze, context.jikaze, t)}
             <span className={oya ? "ml-2 text-yellow-300" : "ml-2"}>
               {oya ? t("dealer") : t("nonDealer")}
@@ -202,6 +219,11 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
               label={t(isIndicator ? "uraDoraIndicator" : "uraDora")}
               tiles={uraDoraTiles}
             />
+          )}
+
+          {/* 抜きドラは表示設定で読み替えない（抜いた北そのものを並べる） */}
+          {nukiPeiTiles.length > 0 && (
+            <DoraGroup label={t("sanma.nukiDora")} tiles={nukiPeiTiles} />
           )}
         </div>
       </div>

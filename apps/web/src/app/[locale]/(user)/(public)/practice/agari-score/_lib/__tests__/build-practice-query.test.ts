@@ -69,3 +69,25 @@ describe("buildScorePracticeQuery", () => {
     ).not.toContain("yaku=");
   });
 });
+
+describe("buildScorePracticeQuery の対局の形式", () => {
+  it("四麻は URL に載せない（今までの URL と同じ）", () => {
+    expect(buildScorePracticeQuery(BASE, PRO)).not.toContain("table=");
+    expect(
+      buildScorePracticeQuery({ ...BASE, sanmaRule: undefined }, PRO),
+    ).toBe(buildScorePracticeQuery(BASE, PRO));
+  });
+
+  it("三麻のルールを載せると、table を読む練習が同じルールで読み戻す", () => {
+    const query = buildScorePracticeQuery(
+      { ...BASE, sanmaRule: "mahjongSoul" },
+      PRO,
+    );
+    expect(query).toContain("table=sanma-mahjong-soul");
+    expect(
+      parseGeneratorOptionsFromParams(new URLSearchParams(query), {
+        readsTable: true,
+      }).sanma,
+    ).toBe("mahjongSoul");
+  });
+});

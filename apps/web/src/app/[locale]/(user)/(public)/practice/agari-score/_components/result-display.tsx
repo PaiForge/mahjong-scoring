@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
 import { useYakuOrder } from "@/app/_hooks/use-yaku-order-store";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
+import { questionAllowsDoubleYakuman } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
+import { buildSanmaResultNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
 import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveYakuCheatsheetName } from "@mahjong-scoring/features/yaku/examples";
@@ -63,7 +65,13 @@ export function ResultDisplay({
   const tScoreTable = useTranslations("scoreTable");
   const { answer } = question;
   // ダブル役満採用時は 26 翻を役満へ丸めず「ダブル役満」と表示する
-  const allowDoubleYakuman = useAllowDoubleYakuman();
+  // 三麻の問題は端末の設定ではなく、問題が持つ三麻のルールで決まる
+  const allowDoubleYakuman = questionAllowsDoubleYakuman(
+    question,
+    useAllowDoubleYakuman(),
+  );
+  // 三麻の補足（ツモの合計と四麻との差・抜いた北がドラになること）を表の下に添える
+  const sanmaNotes = buildSanmaResultNotes(question, t);
   // 点数表モーダル。値（点数・内訳の翻数と符）を押したときだけ正解のセルを
   // ハイライトする（表への補助リンクからは素の表を開く）。
   const scoreTable = useScoreTableModal();
@@ -126,6 +134,25 @@ export function ResultDisplay({
         onOpenScoreTable={scoreTable.open}
         notes={notes}
       />
+
+      {/* 三麻の補足。回答欄は四麻と同じ「子から / 親から」のままなので、
+          受け取る合計が四麻より少ないことはここで必ず見せる。本筋（表）の隣に
+          置く補助の面で、正誤の色は使わない */}
+      {sanmaNotes && (
+        <div className="space-y-1 rounded-panel border border-panel bg-brand-subtle px-4 py-3 text-sm">
+          {sanmaNotes.tsumoTotal && (
+            <p className="font-bold">{sanmaNotes.tsumoTotal}</p>
+          )}
+          {sanmaNotes.tsumoLoss && (
+            <p className="text-xs text-surface-700">{sanmaNotes.tsumoLoss}</p>
+          )}
+          {sanmaNotes.nukiPeiIsDora && (
+            <p className="text-xs text-surface-700">
+              {sanmaNotes.nukiPeiIsDora}
+            </p>
+          )}
+        </div>
+      )}
 
       <ScoreTableModal
         isOpen={scoreTable.isOpen}

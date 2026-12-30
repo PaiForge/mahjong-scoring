@@ -7,6 +7,11 @@ import {
   parseHandShape,
 } from "@mahjong-scoring/features/practice/score/hand-shape-param";
 
+import {
+  TABLE_PARAM,
+  parseTableParam,
+} from "@mahjong-scoring/features/practice/score/table-param";
+
 import { RANGE_PARAM, parseRangeValues } from "../../_lib/range-params";
 import { ROLE_PARAM, parseRoleValues } from "../../_lib/role-params";
 import { YAKU_PARAM, parseYakuValues } from "./yaku-filter-params";
@@ -19,11 +24,17 @@ import { YAKU_PARAM, parseYakuValues } from "./yaku-filter-params";
  * - `roles`: "oya" / "ko" の複数指定。未指定時は両方
  * - `yaku`: 出題役トークンの複数指定（OR）。未指定時は絞り込みなし
  * - `hand`: "menzen" / "furo" で手の形を絞る。未指定時は両方出す
+ * - `table`: "sanma-tenhou" / "sanma-mahjong-soul" で三麻にする。未指定・未知の
+ *   値は四麻。`readsTable` を渡した練習（和了形の点数計算）だけが読む
  *
  * 絞り込みからオプションを組む部分はモバイルと共有する（`buildScoreGeneratorOptions`）。
+ *
+ * @param options.readsTable - `table` を読むか（既定 false）。聴牌形の点数計算は
+ *   三麻に対応していないので読まない（URL に書かれていても四麻で出題する）
  */
 export function parseGeneratorOptionsFromParams(
   params: URLSearchParams,
+  options: { readonly readsTable?: boolean } = {},
 ): ScoreGeneratorOptions {
   const ranges = parseRangeValues(params.getAll(RANGE_PARAM));
   const roles = parseRoleValues(params.getAll(ROLE_PARAM));
@@ -34,6 +45,9 @@ export function parseGeneratorOptionsFromParams(
     includeChild: roles.includeKo,
     requiredYaku: parseYakuValues(params.getAll(YAKU_PARAM)),
     handShape: parseHandShape(params.get(HAND_SHAPE_PARAM)),
+    sanmaRule: options.readsTable
+      ? parseTableParam(params.get(TABLE_PARAM))
+      : undefined,
   });
 }
 
@@ -56,7 +70,7 @@ export function parseGeneratorOptionsFromParams(
  * 練習」から開いても保存した答え方に従う。以前の URL に残っている答え方の
  * パラメータは黙って無視する。
  *
- * 出題条件（`ranges`・`roles`・`yaku`・`hand`）と `problem` は今までどおり
+ * 出題条件（`ranges`・`roles`・`yaku`・`hand`・`table`）と `problem` は今までどおり
  * クエリから読む（{@link parseGeneratorOptionsFromParams}）。
  */
 export function parseMeasureTimeFromParams(params: URLSearchParams): boolean {

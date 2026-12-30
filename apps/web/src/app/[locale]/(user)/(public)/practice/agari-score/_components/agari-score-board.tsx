@@ -143,7 +143,9 @@ function AgariScoreBoardInner() {
     // 新しい条件の盤面に出たままになり、遅い回線では答えられる
     store.applyPracticeQuery(
       query,
-      parseGeneratorOptionsFromParams(new URLSearchParams(query)),
+      parseGeneratorOptionsFromParams(new URLSearchParams(query), {
+        readsTable: true,
+      }),
       searchParams.get("problem") ?? undefined,
     );
     void requestQuestion();
@@ -262,6 +264,22 @@ function AgariScoreBoardInner() {
     return <AgariScoreBoardSkeleton requireHanFu={requireHanFu} />;
   }
 
+  const questionPanel = (
+    <AgariQuestionPanel
+      currentQuestion={currentQuestion}
+      mode={mode}
+      userAnswer={userAnswer}
+      judgementResult={judgementResult}
+      isAnswered={isAnswered}
+      questionSeq={questionSeq}
+      handleSubmit={handleSubmit}
+    >
+      <Button size="lg" fullWidth onClick={handleNext} disabled={isChecking}>
+        {t("result.next")}
+      </Button>
+    </AgariQuestionPanel>
+  );
+
   return (
     // fillViewport はスクロール先をタイトル帯ではなくカード領域（本文）に置く。
     // 他の練習（challenge-shell / training-shell）と同じく、開始時も回答・開示・
@@ -299,28 +317,18 @@ function AgariScoreBoardInner() {
           モバイル幅だけ、右下に浮く「問題を報告」のボタン（44px）の高さぶんを下に足し、
           「終了する」がボタンの下に隠れないようにする */}
         <div className="space-y-4 pb-11 sm:space-y-6 md:space-y-8 md:pb-0">
-          <YakuPracticeContext.Provider
-            value={{ mode, origin: currentQuestion }}
-          >
-            <AgariQuestionPanel
-              currentQuestion={currentQuestion}
-              mode={mode}
-              userAnswer={userAnswer}
-              judgementResult={judgementResult}
-              isAnswered={isAnswered}
-              questionSeq={questionSeq}
-              handleSubmit={handleSubmit}
+          {/* 三麻の問題では関連する練習（役別・符の練習）の入口を出さない。入口は
+              この Provider の中でだけ出る。行き先の練習は四麻の保存問題から引くので、
+              三麻の答え合わせから開くと別のルールの問題になる */}
+          {currentQuestion.sanma === undefined ? (
+            <YakuPracticeContext.Provider
+              value={{ mode, origin: currentQuestion }}
             >
-              <Button
-                size="lg"
-                fullWidth
-                onClick={handleNext}
-                disabled={isChecking}
-              >
-                {t("result.next")}
-              </Button>
-            </AgariQuestionPanel>
-          </YakuPracticeContext.Provider>
+              {questionPanel}
+            </YakuPracticeContext.Provider>
+          ) : (
+            questionPanel
+          )}
           {/* 無料枠の残りと回答時間。どちらも無いときは何も描かない */}
           {(gate?.kind === "open" || showAnswerTime) && (
             <div className="space-y-1">
@@ -361,7 +369,9 @@ function AgariScoreBoardInner() {
             </PracticeFooterAction>
           </PracticeFooterActions>
         </div>
-        {isAnswered && (
+        {/* 問題の報告は保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
+            抜いた北と三麻のルールの欄が無く、報告しても再現できない */}
+        {isAnswered && currentQuestion.sanma === undefined && (
           <ProblemReportButton
             problem={() => agariArchiveRequestOf(currentQuestion)}
             context="agari-score"
