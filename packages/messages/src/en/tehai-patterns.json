@@ -29,6 +29,10 @@
       "name": "Ryanpeikou that also reads as chiitoitsu",
       "summary": "The hand is seven [[toitsu|pairs]], but it also reads as four sequences and a pair. Count it as ryanpeikou, which scores higher, not as [[chiitoitsu|chiitoitsu]]."
     },
+    "machi-henka": {
+      "name": "{henka, select, han {Han depend on the winning tile} fu {Fu depend on the winning tile} cannotRon {Ron on some waits only} other {Yaku depend on the winning tile}}",
+      "summary": "{henka, select, han {This hand has other [[machi|waits]]. Winning on a different tile keeps the same yaku but changes the [[han|han]].} fu {This hand has other [[machi|waits]]. Winning on a different tile keeps the same yaku and han but changes the [[fu|fu]].} cannotRon {This hand has other [[machi|waits]], but some of them have no [[yaku|yaku]], so you cannot [[ron|ron]] on those tiles.} other {This hand has other [[machi|waits]]. Winning on a different tile changes the [[yaku|yaku]].}}"
+    },
     "kata-iipeikou": {
       "name": "Iipeikou on one wait only",
       "summary": "Whether iipeikou applies depends on the [[machi|wait]].",

@@ -13,7 +13,7 @@ import {
   type RandomSource,
 } from "../../core/random";
 import { scoreYakuIdOfName, type ScoreYakuId } from "../../core/yaku-names";
-import { detectAgariTehaiPatterns } from "../../tehai-patterns/registry";
+import { matchesAgariTehaiPattern } from "../../tehai-patterns/registry";
 import { retryGenerate } from "../retry-generate";
 import { buildScoreQuestion, type RiichiInput } from "../score/build-question";
 import type { ScoreQuestion } from "../score/types";
@@ -471,9 +471,7 @@ function pinfuNonExample(scene: Scene): ScoreQuestion | undefined {
         ? build(isTsumo, { uraDoraMarkers: markers.uraDoraMarkers })
         : undefined;
     const question = withRiichi?.isOk() ? withRiichi.value : plainBuilt.value;
-    return detectAgariTehaiPatterns(question).some(
-      (hit) => hit.key === "pinfu-kuzure",
-    )
+    return matchesAgariTehaiPattern(question, "pinfu-kuzure")
       ? question
       : undefined;
   }

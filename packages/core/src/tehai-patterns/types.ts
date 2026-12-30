@@ -8,6 +8,7 @@ import type {
   MentsuBreakdownContext,
 } from "../score/mentsu-structure";
 import type { Tehai } from "@pai-forge/riichi-mahjong";
+import type { MachiHenka } from "./machi-henka";
 
 /** 手牌パターンの識別子。将来の辞書・URL にも同じ文字列を使う */
 export const TEHAI_PATTERN_KEYS = [
@@ -17,6 +18,7 @@ export const TEHAI_PATTERN_KEYS = [
   "ron-minkou",
   "shuntsu-koutsu-yomikae",
   "chiitoitsu-ryanpeikou",
+  "machi-henka",
   "kata-iipeikou",
   "kata-tanyao",
   "takame-sanshoku-ittsu",
@@ -63,6 +65,10 @@ export type TehaiPatternEvidence =
       readonly candidate: MentsuBreakdownCandidate;
       /** 7 種各 2 枚の牌種。4 枚を 2 対子と数えない */
       readonly pairs: readonly HaiKindId[];
+    }
+  | {
+      readonly kind: "machi-henka";
+      readonly henka: MachiHenka;
     }
   | {
       readonly kind: "waits";

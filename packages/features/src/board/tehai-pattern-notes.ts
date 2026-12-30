@@ -1,6 +1,7 @@
 import {
   winTypeOf,
   type HaiKindId,
+  type MachiHenkaKind,
   type ScoreYakuId,
   type TehaiPatternHit,
   type TehaiPatternKey,
@@ -41,6 +42,8 @@ export interface TehaiPatternNoteComparison {
 export interface TehaiPatternNote {
   readonly key: TehaiPatternKey;
   readonly yaku: TehaiPatternNoteYaku;
+  /** 別の待ちで何が変わるか。待ち変化（machi-henka）だけが持つ */
+  readonly henka?: MachiHenkaKind;
   /** 待ちの間で割れるパターン（聴牌形）だけが持つ。和了形のパターンは空 */
   readonly comparisons: readonly TehaiPatternNoteComparison[];
 }
@@ -143,6 +146,14 @@ export function tehaiPatternNotesOf(
               absent: evidence.cannotRon,
             },
           ],
+        };
+      case "machi-henka":
+        // 変わる待ちの牌と答えは並べない。すぐ下の関連問題が、その牌で解かせる
+        return {
+          key,
+          yaku: "both",
+          henka: evidence.henka.kind,
+          comparisons: [],
         };
       case "interpretations":
       case "agari":

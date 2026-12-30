@@ -6,13 +6,15 @@ import type {
   AgariTehaiPatternQuestion,
   TehaiPattern,
   TehaiPatternHit,
+  TehaiPatternKey,
 } from "./types";
 
 /**
  * 採点上の注意を要する手牌パターンのレジストリ
  *
  * 点数差を条件にするのは、待ちの取り方・ロンの明刻・高め三色 / 一通だけ。ほかの
- * パターンは、丸め・上限で同額でも役や符の読み替えを教える。
+ * パターンは、丸め・上限で同額でも役や符の読み替えを教える。待ち変化（machi-henka）は
+ * 点数ではなく、別の待ちで役・翻・符のどれかが変わることを条件にする。
  * 問題の性質であり、誤答の原因を断定するものではない。1 問に複数付いてよい。
  *
  * 分類用の保存属性や leaderboard_key には追加しない。既存の分類は和了 1 つの事実に
@@ -41,6 +43,27 @@ export function detectAgariTehaiPatterns(
     const evidence = pattern.detectAgari?.(question, candidates);
     return evidence ? [{ key: pattern.key, evidence }] : [];
   });
+}
+
+/**
+ * 和了形が手牌パターン 1 つに当たるか
+ * 和了形手牌パターン単独判定
+ *
+ * 問題の生成のように、候補を何度も引き直しながら 1 つの形だけを確かめる用途で使う。
+ * {@link detectAgariTehaiPatterns} は待ちごとの採点（machi-henka）まで含めて全パターンを
+ * 調べるので、そこでは重い。
+ */
+export function matchesAgariTehaiPattern(
+  question: Readonly<AgariTehaiPatternQuestion>,
+  key: TehaiPatternKey,
+): boolean {
+  const pattern = TEHAI_PATTERNS.find((entry) => entry.key === key);
+  return (
+    pattern?.detectAgari?.(
+      question,
+      resolveMentsuBreakdowns(question.tehai, question),
+    ) !== undefined
+  );
 }
 
 /**

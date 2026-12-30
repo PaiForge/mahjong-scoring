@@ -29,7 +29,7 @@ vi.mock("@pai-forge/mahjong-react-ui", () => ({
 
 /** ロンで明刻になる形（2m のロンで 222m がそろう） */
 function ronMinkouQuestion() {
-  const tehai = parseTehai("222m456p678s555z99m");
+  const tehai = parseTehai("222m456p678s555z88m");
   if (!tehai) throw new Error("手牌を読めなかった");
   return buildScoreQuestion({
     jikaze: HaiKind.Nan,

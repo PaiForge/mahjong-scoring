@@ -131,6 +131,22 @@ describe("tehaiPatternNotesOf", () => {
     ]);
   });
 
+  it.each(["yaku", "han", "fu", "cannotRon"] as const)(
+    "待ち変化は何が変わるか（%s）を辞書の出し分けに渡し、待ちの牌は並べない",
+    (kind) => {
+      expect(
+        tehaiPatternNotesOf([
+          {
+            key: "machi-henka",
+            evidence: { kind: "machi-henka", henka: { kind, changed: [] } },
+          },
+        ]),
+      ).toEqual([
+        { key: "machi-henka", yaku: "both", henka: kind, comparisons: [] },
+      ]);
+    },
+  );
+
   it("高めの注意書きは割れる役を辞書の出し分けに渡す", () => {
     const sanshoku = [
       comparison(["SanshokuDoujun"], true, "4m", "1m"),

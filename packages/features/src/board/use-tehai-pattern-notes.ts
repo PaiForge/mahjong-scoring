@@ -49,11 +49,11 @@ function useTehaiPatternNotes(
 ): TehaiPatternNotesModel {
   const t = useTranslations("tehaiPatterns");
   const notes = tehaiPatternNotesOf(hits).map(
-    ({ key, yaku, comparisons }): TehaiPatternNoteView => ({
+    ({ key, yaku, henka = "yaku", comparisons }): TehaiPatternNoteView => ({
       key,
       // 例: tehaiPatterns.patterns.kata-agari.name / tehaiPatterns.patterns.ron-minkou.summary
-      name: t(`patterns.${key}.name`, { yaku }),
-      summary: t(`patterns.${key}.summary`, { yaku }),
+      name: t(`patterns.${key}.name`, { yaku, henka }),
+      summary: t(`patterns.${key}.summary`, { yaku, henka }),
       rows: comparisons.flatMap((comparison, index) => {
         const agariLabel =
           comparison.agari === "any" ? undefined : t(comparison.agari);

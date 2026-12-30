@@ -14,6 +14,7 @@ import type {
   MentsuBreakdownCandidate,
   MentsuBreakdownRow,
 } from "../score/mentsu-structure";
+import { resolveMachiHenka } from "./machi-henka";
 import type { AgariTehaiPatternQuestion, TehaiPattern } from "./types";
 
 /** 三暗刻の翻数（鳴いても変わらない） */
@@ -92,6 +93,10 @@ function ankouMisreadChangesScore(
  * 役満では通常役が内訳から消えるので、平和の不成立理由として扱わない。
  * 七対子の候補は面子分解一覧に無いため、14 枚の純手牌が各牌種 2 枚であることと
  * 面子候補の存在で確かめる。この条件の面子手は二盃口形になる。
+ *
+ * 待ち変化（machi-henka）だけは和了形そのものではなく、和了牌を抜いた聴牌形の
+ * 別の待ちと比べる。和了形の答え合わせで、別の待ちの問題（関連問題）へ誘導する
+ * 根拠になる。聴牌形の答え合わせは待ちごとの違いを初めから並べるので判定しない。
  */
 export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
   {
@@ -196,6 +201,13 @@ export const AGARI_TEHAI_PATTERNS: readonly TehaiPattern[] = [
         return undefined;
       const candidate = candidates[0];
       return candidate ? { kind: "chiitoitsu", candidate, pairs } : undefined;
+    },
+  },
+  {
+    key: "machi-henka",
+    detectAgari: (question) => {
+      const henka = resolveMachiHenka(question);
+      return henka ? { kind: "machi-henka", henka } : undefined;
     },
   },
 ];
