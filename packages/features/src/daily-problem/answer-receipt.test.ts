@@ -54,7 +54,7 @@ describe("buildDailyAnswerSnapshot", () => {
   it("適格な盤面の標準ルールの正解と属性を、採点の版とデプロイ付きで写す", () => {
     expect(snapshotOf()).toMatchObject({
       v: 1,
-      scoringVersion: 1,
+      scoringVersion: 2,
       revision: "selection-build",
       answer: {
         han: 2,

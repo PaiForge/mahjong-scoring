@@ -36,13 +36,18 @@
  * 見える）。親は `ON CONFLICT DO NOTHING` で入れ、入らなかった（別の経路が先に書いた）
  * ときは子を書かない。行は書いた後に書き換えない。
  *
+ * @design 三麻の盤面は属性を持たず、不足にも数えない
+ * 属性を使うのは四麻の関連練習と管理画面の分類だけなので、四麻の保存形式の版で絞って
+ * 計算する（理由は features の `problem-facets/compute.ts`）。絞らないと、三麻の問題が
+ * 不足として残り続け、保存の古い順に読む補充の枠を使う。
+ *
  * @design インデックスは足していない（既知のトレードオフ）
  * 不足の検索は `practice_problems` の全表走査 + 親の主キーの照合になる。行数とクエリを
  * 測ってから足す。
  */
 import "server-only";
 
-import { SCORING_VERSION } from "@mahjong-scoring/core";
+import { ARCHIVE_SCHEMA_VERSION, SCORING_VERSION } from "@mahjong-scoring/core";
 import {
   computeProblemFacets,
   type ProblemFacets,
@@ -108,6 +113,11 @@ export interface FillProblemFacetsResult {
   readonly errored: number;
   /** 掛かった時間（ミリ秒） */
   readonly elapsedMs: number;
+}
+
+/** 属性を計算する対象の問題（四麻の盤面）、という条件 */
+function facetTarget() {
+  return eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSION);
 }
 
 /** この版の属性の行をまだ持たない問題、という条件 */
@@ -198,6 +208,7 @@ export async function fillMissingProblemFacets({
     .from(practiceProblems)
     .where(
       and(
+        facetTarget(),
         missingFacetSet(),
         problemIds ? inArray(practiceProblems.id, [...problemIds]) : undefined,
       ),
@@ -235,7 +246,7 @@ export async function fillMissingProblemFacets({
 export interface ProblemFacetCoverage {
   /** 種別（`practice_problems.kind` の生の値） */
   readonly kind: string;
-  /** 保存問題の数 */
+  /** 属性を計算する対象の保存問題の数（四麻の盤面だけ） */
   readonly total: number;
   /** この版で計算でき、属性の行がある */
   readonly ok: number;
@@ -272,6 +283,7 @@ export async function countProblemFacetCoverage(): Promise<
         eq(practiceProblemFacetSets.scoringVersion, SCORING_VERSION),
       ),
     )
+    .where(facetTarget())
     .groupBy(practiceProblems.kind);
   return rows.map((row) => ({
     kind: row.kind,
