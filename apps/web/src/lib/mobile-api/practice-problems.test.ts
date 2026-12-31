@@ -17,6 +17,7 @@ const {
   mockHasDeletionRequest,
   mockGetClientIp,
   mockInsert,
+  mockSelect,
 } = vi.hoisted(() => {
   const getUser = vi.fn();
   return {
@@ -26,6 +27,7 @@ const {
     mockHasDeletionRequest: vi.fn(),
     mockGetClientIp: vi.fn(),
     mockInsert: vi.fn(),
+    mockSelect: vi.fn(),
   };
 });
 
@@ -47,7 +49,7 @@ vi.mock("../db/queries", () => ({
 }));
 vi.mock("../db", async () => ({
   ...(await import("../db/schema")),
-  db: { insert: mockInsert },
+  db: { insert: mockInsert, select: mockSelect },
 }));
 vi.mock("../log-error", async () => await import("@/test/log-error-mock"));
 
@@ -91,8 +93,10 @@ function signedInAs(userId: string, username: string | undefined = "alice") {
 beforeEach(() => {
   vi.clearAllMocks();
   _resetStore();
+  // INSERT は既存の行に当たって何も返さず、続く読み取りがその行を返す
   chain = createQueryChain([]);
   mockInsert.mockReturnValue(chain);
+  mockSelect.mockImplementation(() => createQueryChain([{ id: "problem-1" }]));
   mockGetClientIp.mockResolvedValue("203.0.113.1");
   mockHasDeletionRequest.mockResolvedValue(false);
   signedInAs("user-1");

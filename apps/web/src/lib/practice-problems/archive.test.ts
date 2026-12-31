@@ -44,8 +44,10 @@ function insertedRow(call = 0): Record<string, unknown> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // INSERT は既存の行に当たって何も返さず、続く読み取りがその行を返す
   chain = createQueryChain([]);
   mockInsert.mockReturnValue(chain);
+  mockSelect.mockImplementation(() => createQueryChain([{ id: "existing" }]));
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -86,13 +88,18 @@ describe("archivePracticeProblem", () => {
       payload: expect.objectContaining({ agariHai: 5, isTsumo: true }),
       source: "ios",
     });
-    expect(chain.onConflictDoNothing).toHaveBeenCalledWith({
-      target: [
-        practiceProblems.kind,
-        practiceProblems.identityVersion,
-        practiceProblems.contentHash,
-      ],
+    // 対象を絞ると、同時に保存した側が公開 ID の一意制約でエラーになる
+    expect(chain.onConflictDoNothing).toHaveBeenCalledWith();
+  });
+
+  it("INSERT が衝突したのに同じ盤面の行が無ければ（公開 ID だけの衝突）、保存できたことにせず saveFailed を返す", async () => {
+    mockSelect.mockReturnValue(createQueryChain([]));
+
+    expect(await archivePracticeProblem(meldedAgariRequest(), "web")).toEqual({
+      ok: false,
+      error: { type: "saveFailed" },
     });
+    expect(logExternalError).toHaveBeenCalledOnce();
   });
 
   it("鳴き元だけ違う盤面は同じハッシュになり、payload には鳴き元を残す", async () => {
@@ -208,6 +215,7 @@ describe("ensurePracticeProblem", () => {
   it("出題時の保存と同じ行を 1 回の INSERT ... ON CONFLICT DO NOTHING RETURNING で入れ、入った行の ID を返す", async () => {
     await archivePracticeProblem(meldedAgariRequest(), "web");
     const archived = insertedRow();
+    mockSelect.mockClear();
     chain = createQueryChain([{ id: "problem-1" }]);
     mockInsert.mockReturnValue(chain);
 
@@ -218,19 +226,13 @@ describe("ensurePracticeProblem", () => {
 
     expect(id).toBe("problem-1");
     expect(insertedRow()).toEqual(archived);
-    expect(chain.onConflictDoNothing).toHaveBeenCalledWith({
-      target: [
-        practiceProblems.kind,
-        practiceProblems.identityVersion,
-        practiceProblems.contentHash,
-      ],
-    });
+    expect(chain.onConflictDoNothing).toHaveBeenCalledWith();
     expect(chain.returning).toHaveBeenCalledWith({ id: practiceProblems.id });
     expect(mockSelect).not.toHaveBeenCalled();
     expect(mockFillFacets).toHaveBeenCalledWith({ problemIds: ["problem-1"] });
   });
 
-  it("同じ盤面が既にあれば、一意制約の列で読み直して既存の行の ID を返す", async () => {
+  it("同じ盤面が既にあれば、同一性の列で読み直して既存の行の ID を返す", async () => {
     mockInsert.mockReturnValue(createQueryChain([]));
     const selected = createQueryChain([{ id: "existing" }]);
     mockSelect.mockReturnValue(selected);
@@ -243,6 +245,14 @@ describe("ensurePracticeProblem", () => {
     expect(id).toBe("existing");
     expect(selected.from).toHaveBeenCalledWith(practiceProblems);
     expect(selected.where).toHaveBeenCalledTimes(1);
+  });
+
+  it("INSERT が衝突したのに同じ盤面の行が無ければ（公開 ID だけの衝突）投げる", async () => {
+    mockSelect.mockReturnValue(createQueryChain([]));
+
+    await expect(
+      ensurePracticeProblem(parsedRequest(meldedAgariRequest()), "web"),
+    ).rejects.toThrow("no practice problem has the same identity");
   });
 
   it("停止スイッチが立っていても保存する（報告は盤面が無いと調べられない）", async () => {
