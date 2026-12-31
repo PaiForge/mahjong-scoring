@@ -1,13 +1,13 @@
 {
   "schema": 3,
   "kind": "dedupe",
-  "nextId": 120,
-  "nextFindingId": 7,
-  "nextKeptId": 51,
+  "nextId": 130,
+  "nextFindingId": 10,
+  "nextKeptId": 57,
   "scan": {
-    "lastFullScanAt": "2026-12-31T10:05:51+09:00",
-    "lastFullScanCommit": "06f47c477fbecdf2994290866b9905c29f727397",
-    "lastScanCommit": "06f47c477fbecdf2994290866b9905c29f727397"
+    "lastFullScanAt": "2026-12-31T17:12:51+09:00",
+    "lastFullScanCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+    "lastScanCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
   },
   "items": [
     {
@@ -167,7 +167,7 @@
       "plan": "operator-mail.ts に sendOperatorMail を足し、3 箇所はそれを呼ぶ（3 → 1）",
       "impact": "4 ファイル。各送信のテストあり",
       "createdRun": "2026-12-10",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "refactor/dedupe-2026-12-10",
       "commit": "7dab827f5",
@@ -182,6 +182,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -598,7 +604,7 @@
       "plan": "ContentActionKind に CloseProblemReport、ContentActionTargetType に PracticeProblem を足して recordContentAction を呼ぶ（行の書き方 2 → 1）。保存する値は同じ。監査ログの絞り込みに close_problem_report が出るようになる（今は一覧から漏れている）",
       "impact": "3 ファイル。close-problem-report.test.ts が action の値を守る",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "74ab855b1",
@@ -613,6 +619,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -631,7 +643,7 @@
       "plan": "lib/billing に retrieveCheckoutSession(sessionId) を置く（4 → 1）。expand を付け忘れた経路は missingLineItems で黙って記録されない",
       "impact": "4 ファイル。billing のテストがモックで守る（モックの対象の調整が要る可能性）",
       "createdRun": "2026-12-22",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-22",
       "commit": "492ac717b",
@@ -646,6 +658,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -1188,7 +1206,7 @@
       "plan": "pro-buyers を activeEntitlementConditions(purchases, now) に寄せる（2 → 1）",
       "impact": "1 ファイル。pro-buyers のテストは無し",
       "createdRun": "2026-12-27",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-27",
       "commit": "ab07a607774fcf96e06a130bf726d8a6553f0be3",
@@ -1203,6 +1221,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -1221,7 +1245,7 @@
       "plan": "lib/daily-problem に候補の条件の関数を置き、dailyProblemPayloadOf を export して在庫表示から使う（4 → 2）",
       "impact": "2〜3 ファイル。選出側は today.test.ts が守る。在庫表示のテストは無し",
       "createdRun": "2026-12-27",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-27",
       "commit": "bf858839615a0ca4f80fe992bdff1dca4508e10e",
@@ -1236,6 +1260,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -1522,7 +1552,7 @@
       "plan": "isFullyRefunded に寄せる（2 → 1）",
       "impact": "1 ファイル。webhook-handlers.test.ts あり",
       "createdRun": "2026-12-27",
-      "updatedRun": "2026-12-28-78ddc0692eb0",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "attempts": 0,
       "branch": "worktree-refactor-dedupe-2026-12-27",
       "commit": "d797f80fa4246d6c0aa539f8223ec57406e72d3b",
@@ -1530,7 +1560,15 @@
       "issue": null,
       "reason": "人が表で承認: 全額返金の判定は、記録側・照合側とも amount_refunded >= amount の 1 つにする（0 円の Charge は Stripe に無い）",
       "sitesBefore": 2,
-      "sitesAfter": 1
+      "sitesAfter": 1,
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "id": "D-0060",
@@ -2150,7 +2188,7 @@
       "plan": "isExamPassed を使う（2 → 1）。条件が変わると合否の表示と主ボタンの行き先が食い違う",
       "impact": "1 ファイル",
       "createdRun": "2026-12-28-78ddc0692eb0",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-28",
       "commit": "fceb02614ce4d104907a9bd9df0893e9ca0b5a51",
       "pr": null,
@@ -2166,6 +2204,12 @@
           "outcome": "maintained",
           "reason": "2026-12-31 の全体の走査で、寄せ先が使われ複製が再発していないことを確かめた",
           "commit": "06f47c477fbecdf2994290866b9905c29f727397"
+        },
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
         }
       ]
     },
@@ -2550,7 +2594,15 @@
       "sitesBefore": 3,
       "sitesAfter": 1,
       "target": "packages/features/src/daily-problem/question.ts#ruleConfigOfSettings",
-      "implementedRun": "2026-12-31-a425ebd39c46"
+      "implementedRun": "2026-12-31-a425ebd39c46",
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "cloneKeys": [],
@@ -2579,7 +2631,15 @@
       "sitesBefore": 4,
       "sitesAfter": 1,
       "target": "packages/features/src/score-table/kiriage-mangan.ts#tableUsesKiriageMangan",
-      "implementedRun": "2026-12-31-a425ebd39c46"
+      "implementedRun": "2026-12-31-a425ebd39c46",
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "cloneKeys": [],
@@ -2606,7 +2666,15 @@
       "sitesBefore": 2,
       "sitesAfter": 1,
       "target": "packages/features/src/session/with-retries.ts#withRetries",
-      "implementedRun": "2026-12-31-a425ebd39c46"
+      "implementedRun": "2026-12-31-a425ebd39c46",
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "cloneKeys": [],
@@ -2635,7 +2703,15 @@
       "sitesBefore": 4,
       "sitesAfter": 1,
       "target": "apps/web/src/lib/users/avatar-bucket.ts#AVATAR_BUCKET",
-      "implementedRun": "2026-12-31-a425ebd39c46"
+      "implementedRun": "2026-12-31-a425ebd39c46",
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "cloneKeys": [],
@@ -2661,7 +2737,15 @@
       "sitesBefore": 2,
       "sitesAfter": 1,
       "target": "packages/core/src/index.ts#getPaymentTotal",
-      "implementedRun": "2026-12-31-a425ebd39c46"
+      "implementedRun": "2026-12-31-a425ebd39c46",
+      "reviews": [
+        {
+          "run": "2026-12-31-a32e59cea956",
+          "outcome": "maintained",
+          "reason": "2026-12-31 の 2 回目の走査で、寄せ先が使われ複製が再発していないことを検索で確かめた",
+          "commit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+        }
+      ]
     },
     {
       "cloneKeys": [],
@@ -3158,6 +3242,274 @@
       "reason": "dev-seed だけ [::1] を許さない。寄せると許すようになり振る舞いが変わる",
       "sitesBefore": null,
       "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0120",
+      "title": "和了形・聴牌形の盤面の出題条件の適用と無料枠の受け取り",
+      "lens": 1,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board.tsx:126",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/tenpai-score/_components/tenpai-score-board.tsx:104",
+        "apps/web/src/app/[locale]/(user)/(public)/practice/tenpai-score/_hooks/use-tenpai-score-query.ts:38"
+      ],
+      "plan": "practice/_hooks の共通フックに寄せ、ストア・練習・条件の読み取りだけを盤面が渡す（2→1）",
+      "impact": "6 ファイル前後。両盤面のテストが固定の問題・無料枠・再開を覆う",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": "worktree-refactor-dedupe-2026-12-31b",
+      "commit": "b6902e0f3",
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": 2,
+      "sitesAfter": 1,
+      "target": "apps/web/src/app/[locale]/(user)/(public)/practice/_hooks/use-score-board-question.ts#useScoreBoardQuestion",
+      "implementedRun": "2026-12-31-a32e59cea956"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0121",
+      "title": "実 DB テストの表ごとのマイグレーションの組",
+      "lens": 5,
+      "priority": "medium",
+      "status": "pr-open",
+      "locations": [
+        "apps/web/src/lib/billing/test-database.ts",
+        "apps/web/src/lib/notifications/announcements.integration.test.ts:24",
+        "apps/web/src/lib/problem-reports/test-database.ts:17",
+        "apps/web/src/lib/daily-problem/test-database.ts:19",
+        "apps/web/src/lib/yaku-answers/test-database.ts:12",
+        "apps/web/src/lib/practice-problems/test-database.ts:16",
+        "apps/web/src/lib/practice-problems/facets-data.integration.test.ts:14",
+        "apps/web/src/lib/practice-problems/permalink.integration.test.ts:19"
+      ],
+      "plan": "退会受付・保存問題・本日の問題の組を apps/web/src/lib/db の定数にする（14→3）",
+      "impact": "9 ファイル。テストの準備だけ",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": "worktree-refactor-dedupe-2026-12-31b",
+      "commit": "75ab95cd8",
+      "pr": null,
+      "issue": null,
+      "reason": "属性の 2 表の組は 2 か所だけなので残した",
+      "sitesBefore": 14,
+      "sitesAfter": 3,
+      "target": "apps/web/src/lib/db/test-migrations.ts#ACCOUNT_DELETIONS_MIGRATIONS",
+      "implementedRun": "2026-12-31-a32e59cea956"
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0122",
+      "title": "問題の公開 ID のパスの形",
+      "lens": 2,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/i18n/route-policy.ts:104",
+        "apps/web/src/i18n/translated-publications.ts:375",
+        "packages/features/src/practice/problem-permalink.ts:23"
+      ],
+      "plan": "problem-permalink.ts の定義を読む（3→1）。seo-audit の写しは意図的に独立",
+      "impact": "3 ファイル",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0123",
+      "title": "Maestro の初期化して起動しホームを待つ手順",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/mobile/.maestro/_start-signed-in.yaml",
+        "apps/mobile/.maestro/exam-play.yaml",
+        "apps/mobile/.maestro/lesson-free-practice.yaml",
+        "apps/mobile/.maestro/preferences-pro-rows.yaml"
+      ],
+      "plan": "_start-guest.yaml を作って呼ぶ（41→1）。clearKeychain の無い bottom-sheet・challenge-countdown・practice-list-columns は対象外。D-0115 と一緒に行うのが自然",
+      "impact": "約 41 フロー。シミュレーターでの確認が要る",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": "D-0073",
+      "id": "D-0124",
+      "title": "一時テーブル account_deletions の DDL",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/lib/apple/refresh-tokens.integration.test.ts:66",
+        "apps/web/src/lib/mobile-api/app-usage.integration.test.ts:52",
+        "apps/web/src/lib/challenge/attempts.integration.test.ts:61"
+      ],
+      "plan": "lib/challenge/test-database.ts に寄せる（3→1）。D-0073 の取りこぼし",
+      "impact": "4 ファイル。テストの準備だけ",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0125",
+      "title": "log-error のモックの手書き",
+      "lens": 5,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(protected)/(confirmed)/mypage/account/_actions/__tests__/unlink-login-identity.test.ts:42",
+        "apps/web/src/app/admin/practice-problems/_actions/set-daily-problem-visibility.test.ts:19",
+        "apps/web/src/app/admin/problem-reports/_actions/__tests__/close-problem-report.test.ts:17"
+      ],
+      "plan": "test/log-error-mock.ts を使う（4→1）",
+      "impact": "3 ファイル。テストの準備だけ",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0126",
+      "title": "副露の条件の文",
+      "lens": 1,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/problems/[id]/_lib/problem-metadata.ts:51",
+        "apps/web/src/app/[locale]/(user)/(public)/problems/[id]/_components/problem-conditions.tsx:107"
+      ],
+      "plan": "_lib/tile-names.ts に寄せる（2→1）",
+      "impact": "3 ファイル",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0127",
+      "title": "本日の問題を非公開にする理由の文字数の上限",
+      "lens": 2,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/admin/practice-problems/_actions/set-daily-problem-visibility.ts:19",
+        "apps/web/src/app/admin/practice-problems/_components/daily-problem-control.tsx:52"
+      ],
+      "plan": "500 を 1 つの定数にする（2→1）",
+      "impact": "2〜3 ファイル",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0128",
+      "title": "管理画面のレッスン統計の章のパス",
+      "lens": 2,
+      "priority": "low",
+      "status": "open",
+      "locations": [
+        "apps/web/src/app/admin/lessons/_components/lesson-stats-table.tsx:69",
+        "packages/features/src/routes.ts:73"
+      ],
+      "plan": "chapterHref を呼ぶ（2→1）",
+      "impact": "1 ファイル",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": null,
+      "sitesBefore": null,
+      "sitesAfter": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "recurrenceOf": null,
+      "id": "D-0129",
+      "title": "入力の上限と DB の varchar の幅",
+      "lens": 4,
+      "priority": "low",
+      "status": "needs-decision",
+      "locations": [
+        "packages/features/src/profile/validation.ts:17",
+        "apps/web/src/app/admin/ads/_lib/validation.ts:91",
+        "apps/web/src/app/admin/announcements/_lib/validation.ts:53",
+        "apps/web/src/lib/db/schema.ts:111"
+      ],
+      "plan": "値は寄せず、上限と列の幅の一致を確かめるテストを足す",
+      "impact": "1 ファイル",
+      "createdRun": "2026-12-31-a32e59cea956",
+      "updatedRun": "2026-12-31-a32e59cea956",
+      "branch": null,
+      "commit": null,
+      "pr": null,
+      "issue": null,
+      "reason": "schema.ts は変更制限の対象。定数を共有するか、一致を確かめるテストだけにするかを決める",
+      "sitesBefore": null,
+      "sitesAfter": null
     }
   ],
   "findings": [
@@ -3214,6 +3566,33 @@
       "status": "open",
       "issue": null,
       "createdRun": "2026-12-31-a425ebd39c46"
+    },
+    {
+      "id": "F-0007",
+      "title": "ユーザー詳細の ID 判定が他の管理画面より厳しい",
+      "location": "apps/web/src/app/admin/users/[id]/_lib/queries.ts:73",
+      "note": "ここだけ z.uuid() で、他は isUuidShape（admin/_lib/uuid.ts）。寄せると受け付ける形が変わる",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-31-a32e59cea956"
+    },
+    {
+      "id": "F-0008",
+      "title": "退会処理が途中で止まった人が管理画面で有効に見える可能性",
+      "location": "apps/web/src/app/admin/users/_lib/user-status.ts:59",
+      "note": "admin/_lib/dashboard/signups.ts:84 も同じ。コードの読みだけの指摘で、再現は未確認",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-31-a32e59cea956"
+    },
+    {
+      "id": "F-0009",
+      "title": "クラウドの準備スクリプトの SEED_USERS に ivan が無い",
+      "location": "scripts/claude-cloud/config.sh",
+      "note": "db:seed:dev は ivan も投入する。意図的かどうかは未確認",
+      "status": "open",
+      "issue": null,
+      "createdRun": "2026-12-31-a32e59cea956"
     }
   ],
   "kept": [
@@ -4052,30 +4431,114 @@
       "decidedCommit": "06f47c477fbecdf2994290866b9905c29f727397",
       "expiredRun": null,
       "expiredReason": null
-    }
-  ],
-  "pendingRun": {
-    "runId": "2026-12-31-a32e59cea956",
-    "branch": "worktree-refactor-dedupe-2026-12-31b",
-    "baseBranch": "main",
-    "baseSha": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
-    "startedAt": "2026-12-31T15:45:23+09:00",
-    "reconcile": {
-      "done": [
-        "D-0096",
-        "D-0097",
-        "D-0098",
-        "D-0099",
-        "D-0100"
-      ],
-      "stale": [],
-      "expired": [
-        "K-0031"
-      ]
     },
-    "scanned": null,
-    "changedFiles": 82,
-    "since": "06f47c477fbecdf2994290866b9905c29f727397",
-    "scanHead": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
-  }
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0051",
+      "title": "アプリ向け API の実認証を通すテストの準備",
+      "lens": 5,
+      "locations": [
+        "apps/web/src/lib/mobile-api/practice-problems.test.ts",
+        "apps/web/src/lib/mobile-api/problem-permalink.test.ts",
+        "apps/web/src/lib/mobile-api/auth.test.ts"
+      ],
+      "reason": "同形は 2 ファイルだけで、auth.test は確かめる内容が違う",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0052",
+      "title": "RLS を確かめるロールの切り替え",
+      "lens": 5,
+      "locations": [
+        "apps/web/src/lib/problem-reports/test-database.ts:49",
+        "apps/web/src/lib/practice-problems/test-database.ts:48"
+      ],
+      "reason": "2 か所で、付ける権限と問い合わせが違う。3 つ目ができたら見直す",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0053",
+      "title": "開発用シードの購入と期限切れ通知",
+      "lens": 1,
+      "locations": [
+        "apps/web/scripts/dev-seed/notifications.ts:91",
+        "apps/web/src/lib/billing/purchases.ts:194"
+      ],
+      "reason": "取り消しの扱いが違い、詰め替えが要って行がほぼ減らない",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0054",
+      "title": "本日の問題と問題ページの layout",
+      "lens": 1,
+      "locations": [
+        "apps/web/src/app/[locale]/(user)/(public)/daily-problem/layout.tsx",
+        "apps/web/src/app/[locale]/(user)/(public)/problems/[id]/layout.tsx"
+      ],
+      "reason": "2 か所の薄い組み合わせ。ページごとに変わりうる",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0055",
+      "title": "SQL の中の Asia/Tokyo",
+      "lens": 2,
+      "locations": [
+        "apps/web/src/lib/db/get-exp-heatmap-data.ts:121",
+        "apps/web/src/app/admin/practice-problems/_lib/queries.ts:126"
+      ],
+      "reason": "値が変わらず、パラメータにすると GROUP BY の式が一致しなくなりうる",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    },
+    {
+      "cloneKeys": [],
+      "clonePairs": [],
+      "id": "K-0056",
+      "title": "Maestro のチャレンジ中止の手順",
+      "lens": 5,
+      "locations": [
+        "apps/mobile/.maestro/bottom-sheet-recorded.yaml",
+        "apps/mobile/.maestro/challenge-countdown.yaml",
+        "apps/mobile/.maestro/challenge-pause-recorded.yaml",
+        "apps/mobile/.maestro/challenge-quit-recorded.yaml",
+        "apps/mobile/.maestro/design-surfaces.yaml",
+        "apps/mobile/.maestro/session-modal.yaml",
+        "apps/mobile/.maestro/toast-exits.yaml"
+      ],
+      "reason": "途中の撮影と確認がフローごとに違う",
+      "status": "active",
+      "decidedRun": "2026-12-31-a32e59cea956",
+      "decidedCommit": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+      "expiredRun": null,
+      "expiredReason": null
+    }
+  ]
 }
