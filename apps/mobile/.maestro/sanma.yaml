@@ -31,7 +31,8 @@ appId: help.mahjong.score
 - extendedWaitUntil:
     visible: "四麻と違うところ"
     timeout: 5000
-- assertVisible: "抜きドラとツモ損のある三麻の手牌で.*"
+- assertVisible:
+    id: "practical-practice-card-agari-score"
 - assertNotVisible: "本日の問題"
 - takeScreenshot: sanma-home
 - tapOn: "ツモ損・抜きドラ・使う牌"
@@ -166,8 +167,9 @@ appId: help.mahjong.score
 - tapOn:
     id: "table-mode-sheet-yonma"
 - extendedWaitUntil:
-    visible: "切り上げ満貫：.*"
+    notVisible:
+      id: "table-mode-badge"
     timeout: 5000
-- assertNotVisible:
-    id: "table-mode-badge"
+- assertVisible: "※ ツモの点数は.*"
+- assertNotVisible: "※ 三麻のツモは.*"
 - takeScreenshot: sanma-back-to-yonma
