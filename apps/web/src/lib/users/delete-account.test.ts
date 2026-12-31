@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
 
 const mocks = vi.hoisted(() => ({
   authDelete: vi.fn(),
+  storageFrom: vi.fn(),
   storageList: vi.fn(),
   storageRemove: vi.fn(),
   lockForDeletion: vi.fn(),
@@ -39,7 +40,10 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     auth: { admin: { deleteUser: mocks.authDelete } },
     storage: {
-      from: () => ({ list: mocks.storageList, remove: mocks.storageRemove }),
+      from: (bucket: string) => {
+        mocks.storageFrom(bucket);
+        return { list: mocks.storageList, remove: mocks.storageRemove };
+      },
     },
   }),
 }));
@@ -202,6 +206,8 @@ describe("requestAccountDeletion", () => {
 
     expect(state.calls.slice(0, 3)).toEqual(["lock", "insert", "data"]);
     expect(order).toEqual(["storage", "auth"]);
+    expect(mocks.storageFrom).toHaveBeenCalledWith("avatars");
+    expect(mocks.storageRemove).toHaveBeenCalledWith([`${USER}/avatar.webp`]);
     expect(mocks.authDelete).toHaveBeenCalledWith(USER, true);
     expect(state.row).toMatchObject({
       dataDeletedAt: expect.any(Date),
