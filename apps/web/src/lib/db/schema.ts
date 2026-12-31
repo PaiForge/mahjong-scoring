@@ -298,14 +298,14 @@ export type NewChallengeResult = typeof challengeResults.$inferInsert;
  * このテーブルはマテリアライズドキャッシュ。データ修正が必要な場合、
  * `challenge_results` から `DISTINCT ON` で再計算できる。
  *
- * @design 主キーを 3 列のまま残し、4 列の一意索引を足している（移行の途中）
+ * @design 主キーは 4 列で、張り替えは 2 回のデプロイに分けた
  *
- * 1 行は形式ごとなので、本来の主キーは形式を含む 4 列。だが本番のマイグレーションは
- * ビルド中に走り、その間は古い版のコードが動いている。古い UPSERT の衝突対象は
- * 3 列（`ON CONFLICT (user_id, menu_type, leaderboard_key)`）で、3 列ちょうどの
- * 一意制約が無くなると実行時エラーになり、成績の確定がすべて失敗する。そのため
- * まず 4 列の一意索引を足して UPSERT の対象をそちらへ移し、その版が本番で
- * 動いてから主キーを張り替える。3 列の主キーがある間は三麻のベストを入れられない。
+ * 形式の列を足す前の主キーは 3 列だった。本番のマイグレーションはビルド中に走り、
+ * その間は古い版のコードが動いているので、列を足すのと同時に主キーを張り替えると、
+ * 古い UPSERT の `ON CONFLICT (user_id, menu_type, leaderboard_key)` に合う一意制約が
+ * 無くなり、成績の確定がすべて失敗する。そのため先に 4 列の一意索引を足して
+ * UPSERT の衝突対象を移した版を出し、それが動いてから主キーを張り替えた。
+ * 主キーの列を次に変えるときも同じ順で分ける。
  */
 export const challengeBestScores = pgTable(
   "challenge_best_scores",
@@ -320,14 +320,15 @@ export const challengeBestScores = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [table.userId, table.menuType, table.leaderboardKey],
+      // 列名を並べた既定の名前は Postgres の上限（63 字）を超えて切り詰められる
+      name: "challenge_best_scores_pk",
+      columns: [
+        table.userId,
+        table.menuType,
+        table.leaderboardKey,
+        table.tableFormat,
+      ],
     }),
-    uniqueIndex("uq_cbs_board").on(
-      table.userId,
-      table.menuType,
-      table.leaderboardKey,
-      table.tableFormat,
-    ),
     index("idx_cbs_ranking").on(
       table.menuType,
       table.leaderboardKey,
