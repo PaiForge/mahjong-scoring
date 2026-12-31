@@ -34,11 +34,13 @@ const YAOCHU: readonly HaiKindId[] = [
  * 中張牌生成
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param suitBases - 選ぶ花色（既定は萬子・筒子・索子）。三麻は `tableSuitBases` を渡す
  */
 export function randomSimple(
   rng: RandomSource = defaultRandomSource,
+  suitBases: readonly HaiKindId[] = SUIT_BASES,
 ): HaiKindId {
-  const base = randomChoice(SUIT_BASES, rng);
+  const base = randomChoice(suitBases, rng);
   const num = randomInt(2, 8, rng);
   const id = base + num - 1;
   return validateHaiKindId(id).unwrapOr(HaiKind.ManZu5);
@@ -47,6 +49,8 @@ export function randomSimple(
 /**
  * ランダムな么九牌（1,9,字牌）を生成する
  * 么九牌生成
+ *
+ * 三麻でも同じ 13 種から選ぶ（使わないのは中張牌の二萬〜八萬だけ）。
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
  */
@@ -57,15 +61,17 @@ export function randomYaochu(
 }
 
 /**
- * 全34種からランダムな牌種IDを生成する
+ * ランダムな牌種IDを生成する
  * ランダム牌種生成
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param hais - 選ぶ牌種（既定は全 34 種）。三麻は `tableHais` を渡す
  */
 export function randomHaiKindId(
   rng: RandomSource = defaultRandomSource,
+  hais: readonly HaiKindId[] = ALL_HAI_KINDS,
 ): HaiKindId {
-  return randomChoice(ALL_HAI_KINDS, rng);
+  return randomChoice(hais, rng);
 }
 
 /**
@@ -94,19 +100,21 @@ export function pickAvailableHai(
 }
 
 /**
- * 指定した牌を除く33種からランダムな牌種IDを生成する
+ * 指定した牌を除く牌種からランダムな牌種IDを生成する
  * 相違牌生成
  *
  * @param exclude - 除外する牌種ID
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param hais - 選ぶ牌種（既定は全 34 種）。三麻は `tableHais` を渡す
  */
 export function randomHaiKindIdExcluding(
   exclude: HaiKindId,
   rng: RandomSource = defaultRandomSource,
+  hais: readonly HaiKindId[] = ALL_HAI_KINDS,
 ): HaiKindId {
-  let hai = randomHaiKindId(rng);
+  let hai = randomHaiKindId(rng, hais);
   while (hai === exclude) {
-    hai = randomHaiKindId(rng);
+    hai = randomHaiKindId(rng, hais);
   }
   return hai;
 }
