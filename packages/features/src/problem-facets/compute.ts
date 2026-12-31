@@ -59,6 +59,7 @@
 import {
   DEFAULT_RULE_SETTINGS,
   extractScoreFacts,
+  getPaymentTotal,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
   rebuildTenpaiQuestion,
@@ -202,22 +203,6 @@ const ALL_YAKUMAN_RULES_SETTINGS: RuleSettings = {
   fukugouYakuman: true,
 };
 
-/**
- * 和了者の収入の合計
- *
- * ロンは放銃者の支払い、親ツモは子 3 人が同額、子ツモは子 2 人 + 親。
- */
-function totalPointsOf(payment: ScoreFacts["answer"]["payment"]): number {
-  switch (payment.type) {
-    case "ron":
-      return payment.amount;
-    case "oyaTsumo":
-      return payment.amount * 3;
-    case "koTsumo":
-      return payment.amount[0] * 2 + payment.amount[1];
-  }
-}
-
 /** 組み立てた問題 1 つを和了の結果にする。役 ID に写せなければ undefined */
 function entryOfQuestion(question: ScoreQuestion): AgariEntry | undefined {
   const facts = extractScoreFacts(question);
@@ -347,7 +332,7 @@ export function computeProblemFacets(input: ProblemFacetInput): ProblemFacets {
       fu: answer.fu,
       scoreLevel: answer.scoreLevel,
       yakumanMultiplier: answer.yakumanMultiplier,
-      points: totalPointsOf(answer.payment),
+      points: getPaymentTotal(answer.payment),
       yaku: answer.yaku.map(({ id }) => id),
       doraHan: answer.doraHan,
       uraDoraHan: answer.uraDoraHan,
