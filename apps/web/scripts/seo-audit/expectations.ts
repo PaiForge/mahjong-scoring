@@ -23,6 +23,8 @@ import {
 } from "@mahjong-scoring/features/i18n/locales";
 import { PRODUCTION_SITE_URL } from "@mahjong-scoring/features/site-url";
 
+import { difference } from "./_lib/report";
+
 /** 監査する言語（先頭が既定の言語。公開 URL に接頭辞を持たない） */
 export const AUDIT_LOCALES: readonly string[] = [
   DEFAULT_LOCALE,
@@ -251,9 +253,17 @@ export const EN_NOINDEX_PATHS: readonly string[] = [
  * しない（`route-policy.ts` の `TEMPLATE_EXPANSIONS` が空）。監査は日本語の URL に
  * `/en` を付けた未公開の英語の検査（hard 404）からこの形のパスを外し、未知の slug は
  * 「404 か noindex」の 1 件で見る（`http.ts` の `/en/announcements/__audit_unknown__`）。
+ *
+ * 問題ページ（`/problems/[id]`）も DB 由来で、具体的なパスへ展開しない。日本語では
+ * 本日の問題として出した問題だけを索引させて sitemap に載せるが、英語はどの問題も
+ * noindex で出す。日本語の sitemap にある問題の URL に `/en` を付けると 200 が返るので、
+ * ここに無いと監査が「未公開の英語なのに 404 でない」と誤って指摘する。お知らせと
+ * 違い ID の形（小文字の 16 進 16 桁）が決まっているので、形に合わないパスは未公開の
+ * まま（hard 404 を期待する側）に残す。
  */
 export const EN_NOINDEX_TEMPLATES: ReadonlyMap<string, RegExp> = new Map([
   ["/announcements/[slug]", /^\/announcements\/[^/]+$/],
+  ["/problems/[id]", /^\/problems\/[0-9a-f]{16}$/],
 ]);
 
 /**
@@ -337,10 +347,46 @@ export const EN_ROBOTS_DISALLOW_ADDITIONS: readonly string[] = [];
 export const ALLOWED_NEW_JA_STATIC: readonly string[] = ["/lessons"];
 
 /**
+ * ビルド時に日本語のページを 1 枚も作らず、要求時に生成してよいルート
+ * （テンプレート → 当てるパスの形）
+ *
+ * `generateStaticParams` が日本語で 0 件のルートは、値の列挙が壊れて静的な URL が
+ * 丸ごと消えた兆候なので、build 監査は失敗にする。例外は問題ページ
+ * （`/problems/[id]`）だけ — ID は DB の行でビルド時に列挙せず、意図して空配列を
+ * 返して最初の要求で生成する。動的（ƒ）にすると loading.tsx が要り、存在しない ID が
+ * 200 のソフト 404 になるため、お知らせの詳細のような動的ルートにはしていない。
+ *
+ * 許可したのに 0 件でなくなった（動的に変わった・列挙するようになった）ルートも
+ * 失敗にする（{@link matchStaticMigrations} と同じく、空振りした許可を残さない）。
+ *
+ * 移行の後に足したルートで、sitemap に載る問題は本日の問題として 1 日 1 件ずつ増え、
+ * 非公開にすれば減る。移行前で固定した baseline とは件数も並びも一致しようが無いので、
+ * 監査はこの形のパスを「ページの台帳の増加」（build）と「sitemap の baseline との
+ * 比較」（build・HTTP）から外す。外すのは比較だけで、hreflang・重複・英語の混入はほかの URL と同じく見る。
+ */
+export const JA_ON_DEMAND_TEMPLATES: ReadonlyMap<string, RegExp> = new Map([
+  ["/problems/[id]", /^\/problems\/[0-9a-f]{16}$/],
+]);
+
+/**
+ * 要求時に生成するルートのパスか（{@link JA_ON_DEMAND_TEMPLATES} の形に合う）
+ *
+ * @param path - ロケール非依存のパス
+ */
+export function isJaOnDemand(path: string): boolean {
+  return [...JA_ON_DEMAND_TEMPLATES.values()].some((pattern) =>
+    pattern.test(path),
+  );
+}
+
+/**
  * 動的 → 静的の移行を許可の一覧と突き合わせる
  *
  * 台帳の差分（移行前と比べて静的の側へ移ったパス）を、許可したものと許可して
  * いないものに分け、許可したのに差分に現れなかったものを返す。どちらも空なら合格。
+ *
+ * 要求時に生成するルートの許可（{@link JA_ON_DEMAND_TEMPLATES}）の突き合わせにも使う
+ * （`moved` に 0 件だったテンプレート、`allowed` にその一覧を渡す）。
  *
  * @param moved - 静的の側へ移ったパス。静的生成の台帳では新たに静的生成された
  *   日本語のパス、動的ルートの台帳では移行前は動的でいまは動的でないテンプレート
@@ -428,4 +474,49 @@ export function parseSiteUrl(
     }
   }
   return { locale: DEFAULT_LOCALE, path: pathname };
+}
+
+/**
+ * sitemap の掲載 URL を baseline と突き合わせる（HTTP 監査）
+ *
+ * 日本語は移行前と同じ集合を期待する。ただし問題ページ（{@link isJaOnDemand}）は
+ * 本日の問題として日ごとに増減し、移行前で固定した baseline とは一致しようが無い
+ * ので、日本語の URL に限って両側から外す（200・canonical・hreflang は呼び出し側が
+ * ほかの URL と同じく実応答で見る）。英語は移行前に無いので baseline とは比べず、
+ * 索引させないもの（英語の問題ページを含む）が載っていれば失敗にする。
+ *
+ * @param locs - いまの sitemap の掲載 URL（本番の絶対 URL）
+ * @param baselineLocs - 移行前の sitemap の掲載 URL
+ * @returns 失敗の理由（空なら合格）
+ */
+export function sitemapLocProblems(
+  locs: readonly string[],
+  baselineLocs: readonly string[],
+): readonly string[] {
+  const isCompared = (loc: string) => {
+    const target = parseSiteUrl(loc);
+    return target?.locale === DEFAULT_LOCALE && !isJaOnDemand(target.path);
+  };
+  const japanese = new Set(locs.filter(isCompared));
+  const before = new Set(
+    baselineLocs.filter((loc) => {
+      const target = parseSiteUrl(loc);
+      return target === undefined || !isJaOnDemand(target.path);
+    }),
+  );
+  const notIndexableEnglish = locs.filter((loc) => {
+    const target = parseSiteUrl(loc);
+    return (
+      target !== undefined &&
+      target.locale !== DEFAULT_LOCALE &&
+      !isEnIndexable(target.path)
+    );
+  });
+  return [
+    ...difference(before, japanese).map((loc) => `missing: ${loc}`),
+    ...difference(japanese, before).map((loc) => `unexpected-ja: ${loc}`),
+    ...notIndexableEnglish.map(
+      (loc) => `英語の未公開 / noindex が載っている: ${loc}`,
+    ),
+  ];
 }
