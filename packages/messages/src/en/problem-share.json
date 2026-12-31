@@ -1,0 +1,21 @@
+{
+  "button": "Share",
+  "title": "Share this problem",
+  "link": "Link to this problem",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "We could not copy the link. Select it and copy it yourself.",
+  "preparing": "Creating link...",
+  "services": {
+    "x": "X",
+    "line": "LINE",
+    "facebook": "Facebook",
+    "more": "More"
+  },
+  "openService": "Share on {service}",
+  "more": "Share with another app",
+  "text": {
+    "agariScore": "How many points is this hand worth? A mahjong scoring problem",
+    "tenpaiScore": "How many points is each wait worth in this tenpai hand? A mahjong scoring problem"
+  }
+}

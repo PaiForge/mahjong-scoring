@@ -49,6 +49,7 @@ import appDownload from "./ja/app-download.json";
 import dailyProblem from "./ja/daily-problem.json";
 import problem from "./ja/problem.json";
 import problemReport from "./ja/problem-report.json";
+import problemShare from "./ja/problem-share.json";
 import tehaiPatterns from "./ja/tehai-patterns.json";
 import tehaiPatternGuides from "./ja/tehai-pattern-guides.json";
 import terms from "./ja/terms.json";
@@ -212,6 +213,7 @@ export const messages = {
   dailyProblem,
   problem,
   problemReport,
+  problemShare,
   tehaiPatterns,
   tehaiPatternGuides,
 };

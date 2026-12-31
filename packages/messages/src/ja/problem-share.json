@@ -1,0 +1,21 @@
+{
+  "button": "共有",
+  "title": "この問題を共有",
+  "link": "問題のリンク",
+  "copy": "コピー",
+  "copied": "コピーしました",
+  "copyFailed": "コピーできませんでした。リンクを長押しするか選択してコピーしてください。",
+  "preparing": "リンクを作成中...",
+  "services": {
+    "x": "X",
+    "line": "LINE",
+    "facebook": "Facebook",
+    "more": "その他"
+  },
+  "openService": "{service}で共有",
+  "more": "ほかのアプリで共有",
+  "text": {
+    "agariScore": "この手、何点？ 麻雀の点数計算の問題です",
+    "tenpaiScore": "この聴牌、どの牌で和了すると何点？ 麻雀の点数計算の問題です"
+  }
+}

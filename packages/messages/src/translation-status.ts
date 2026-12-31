@@ -105,6 +105,9 @@ export type MessagesShape = DictionaryShape<typeof jaMessages>;
  * 出題した問題の誤りの報告（和了形・聴牌形の点数計算の play と本日の問題のボタンと
  * フォーム）は `problemReport` を最初から完訳で足した。
  *
+ * 出題した問題の共有（和了形・聴牌形の点数計算の答え合わせのボタンとシート。アプリは
+ * ボタンの読み上げ名だけ）は `problemShare` を最初から完訳で足した。
+ *
  * 点数に効く手牌の形の注意書き（和了形・聴牌形の点数計算の答え合わせ）は
  * `tehaiPatterns` を最初から完訳で足した。
  *
@@ -207,6 +210,7 @@ export const EN_TRANSLATED_NAMESPACES = [
   "dailyProblem",
   "problem",
   "problemReport",
+  "problemShare",
   "tehaiPatterns",
 ] as const satisfies readonly MessageNamespace[];
 
@@ -620,7 +624,8 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
  *   関連レッスン（`learnCurriculum`）、残り回数（`practiceQuota`）、広告
  * - 練習・昇級試験の説明・play・training・result — {@link practiceMenuRoutes}
  * - `/practice/agari-score`・`/practice/tenpai-score` と `/play` —
- *   {@link EN_ENDLESS_PRACTICE_NAMESPACES}。`/play` は問題の誤りの報告（`problemReport`）も読む
+ *   {@link EN_ENDLESS_PRACTICE_NAMESPACES}。`/play` は問題の誤りの報告（`problemReport`）と
+ *   共有（`problemShare`）も読む
  * - `/dojo` — 段級位と行程（`dojo`・`ranks`・`learnCurriculum`・`practice`・全練習の名前空間）
  * - `/dojo/ranks/[slug]` — 級の詳細（`dojo`・`ranks`）、前提のレッスン（`learnCurriculum`）、
  *   試験の案内（`ranks`）、広告
@@ -778,6 +783,7 @@ export const EN_ROUTE_NAMESPACES = {
   "/practice/agari-score/play": [
     ...EN_ENDLESS_PRACTICE_NAMESPACES,
     "problemReport",
+    "problemShare",
   ],
   "/practice/tenpai-score": [
     ...EN_ENDLESS_PRACTICE_NAMESPACES,
@@ -788,6 +794,7 @@ export const EN_ROUTE_NAMESPACES = {
     ...EN_ENDLESS_PRACTICE_NAMESPACES,
     "tenpaiScore",
     "problemReport",
+    "problemShare",
   ],
   "/getting-started": [...EN_SHELL_NAMESPACES, "gettingStarted"],
   "/try/agari-score": [
@@ -837,6 +844,7 @@ export const EN_ROUTE_NAMESPACES = {
     ...EN_ENDLESS_PRACTICE_NAMESPACES,
     "tenpaiScore",
     "problemReport",
+    "problemShare",
     "problem",
     "notFound",
   ],
