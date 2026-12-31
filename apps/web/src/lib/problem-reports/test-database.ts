@@ -1,4 +1,8 @@
 import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
+import {
+  ACCOUNT_DELETIONS_MIGRATIONS,
+  PRACTICE_PROBLEMS_MIGRATIONS,
+} from "../db/test-migrations";
 
 /**
  * 問題の報告の統合テスト用の DB
@@ -15,11 +19,9 @@ const testDb = createIsolatedSchemaTestDb({
   prefix: "problem_reports",
   // 流すマイグレーション（依存の順）
   migrations: [
-    "20261008085348_create_account_deletions.sql",
-    "20261008222040_add_apple_refresh_tokens.sql",
-    "20261115230546_create_practice_problems.sql",
+    ...ACCOUNT_DELETIONS_MIGRATIONS,
+    ...PRACTICE_PROBLEMS_MIGRATIONS,
     "20261120214035_create_problem_reports.sql",
-    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 const { namespace } = testDb;

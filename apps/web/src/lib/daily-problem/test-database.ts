@@ -1,6 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
+import {
+  ACCOUNT_DELETIONS_MIGRATIONS,
+  PRACTICE_PROBLEMS_MIGRATIONS,
+  DAILY_PROBLEMS_MIGRATIONS,
+} from "../db/test-migrations";
 
 /**
  * 本日の問題の統合テスト用の DB
@@ -17,13 +22,9 @@ const testDb = createIsolatedSchemaTestDb({
   prefix: "daily_problem",
   // 流すマイグレーション（依存の順）
   migrations: [
-    "20261008085348_create_account_deletions.sql",
-    "20261008222040_add_apple_refresh_tokens.sql",
-    "20261115230546_create_practice_problems.sql",
-    "20261117104232_create_daily_problems.sql",
-    "20261117223813_add_daily_problem_visibility.sql",
-    "20261122001626_add_daily_answer_statistics.sql",
-    "20261231031230_add_practice_problems_public_id.sql",
+    ...ACCOUNT_DELETIONS_MIGRATIONS,
+    ...PRACTICE_PROBLEMS_MIGRATIONS,
+    ...DAILY_PROBLEMS_MIGRATIONS,
   ],
 });
 

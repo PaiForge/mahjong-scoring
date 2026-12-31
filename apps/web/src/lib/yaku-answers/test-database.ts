@@ -1,4 +1,5 @@
 import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
+import { ACCOUNT_DELETIONS_MIGRATIONS } from "../db/test-migrations";
 
 /**
  * 役の解答の記録の統合テスト用の DB
@@ -10,8 +11,7 @@ import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
 const testDb = createIsolatedSchemaTestDb({
   prefix: "yaku_answers",
   migrations: [
-    "20261008085348_create_account_deletions.sql",
-    "20261008222040_add_apple_refresh_tokens.sql",
+    ...ACCOUNT_DELETIONS_MIGRATIONS,
     "20261222102512_create_yaku_answer_records.sql",
   ],
 });

@@ -1,5 +1,6 @@
 import { createIsolatedSchemaTestDb } from "../db/isolated-schema-test-db";
 import { practiceProblems, type PracticeProblem } from "../db/schema";
+import { PRACTICE_PROBLEMS_MIGRATIONS } from "../db/test-migrations";
 
 /**
  * 問題の保存の統合テスト用の DB
@@ -14,11 +15,10 @@ import { practiceProblems, type PracticeProblem } from "../db/schema";
 const testDb = createIsolatedSchemaTestDb({
   prefix: "practice_problems",
   migrations: [
-    "20261115230546_create_practice_problems.sql",
+    ...PRACTICE_PROBLEMS_MIGRATIONS,
     // 保存の入口が属性の行も書く（`facets.ts`）
     "20261122002406_create_practice_problem_facets.sql",
     "20261122064739_allow_unmapped_yaku_facet_error.sql",
-    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 const { namespace } = testDb;
