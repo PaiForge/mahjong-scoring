@@ -91,6 +91,7 @@ import mobilePlan from "./en/mobile-plan.json";
 import mobileApp from "./en/mobile-app.json";
 import appDownload from "./en/app-download.json";
 import dailyProblem from "./en/daily-problem.json";
+import problem from "./en/problem.json";
 import problemReport from "./en/problem-report.json";
 import tehaiPatterns from "./en/tehai-patterns.json";
 import type {
@@ -210,6 +211,7 @@ export const messages = {
   mobileApp,
   appDownload,
   dailyProblem,
+  problem,
   problemReport,
   tehaiPatterns,
 } satisfies Pick<MessagesShape, EnTranslatedNamespace>;

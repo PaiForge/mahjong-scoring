@@ -30,6 +30,12 @@ export const RELATED_PROBLEM_PARAM = "problem";
  * おらず、アプリでは後続の通常の問題にまで掛かっていた。翻数・符の内訳は
  * 答え合わせの表に常に出るので、関連問題の意図（待ちやツモ・ロンで符が
  * 変わる）は強制しなくても読める。
+ *
+ * 保存した問題を指す短い URL（`/problems/<公開 ID>`）ができても、アプリ内の関連問題の
+ * リンクはこの形のままにする。短い URL は問題を保存して初めて決まるが、関連問題の
+ * リンクは解説 1 つに複数あり、描くたびに保存の通信をするのは見合わない。盤面を
+ * クエリに載せるこの形なら、未ログインでも通信なしで作れる。URL は長くなるが、play は
+ * noindex なので検索には影響しない。
  */
 export function relatedPracticeHref(
   problem: PracticeProblemArchiveRequest,
