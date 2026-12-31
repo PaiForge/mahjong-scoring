@@ -157,6 +157,9 @@ describe("parseMobileChallengeStatus", () => {
 
   it("再開に要る状態を読む", () => {
     expect(parseMobileChallengeStatus(status)).toEqual(status);
+    // 三麻のチャレンジだけが持つ項目
+    const sanma = { ...status, table: "sanma-tenhou" };
+    expect(parseMobileChallengeStatus(sanma)).toEqual(sanma);
   });
 
   it("項目が欠けていれば undefined", () => {

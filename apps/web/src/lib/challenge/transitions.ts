@@ -10,6 +10,7 @@ import {
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import { finishReasonAfterAnswer } from "@mahjong-scoring/features/session/finish-decision";
 import type {
+  ChallengeConditions,
   ChallengeQuestion,
   ChallengeState,
 } from "@mahjong-scoring/features/challenge/types";
@@ -94,10 +95,7 @@ function isChallengeStale(state: ChallengeState, now: number): boolean {
 
 /** 開始直後の状態。カウントダウンが終わるまで時計も回答も止めておく。 */
 export function startedChallenge(
-  fields: Pick<
-    ChallengeState,
-    "menuType" | "variant" | "settings" | "question"
-  >,
+  fields: ChallengeConditions & Pick<ChallengeState, "question">,
   now: number,
 ): ChallengeState {
   return {

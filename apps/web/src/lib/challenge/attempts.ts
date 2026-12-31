@@ -1,5 +1,5 @@
 import "server-only";
-import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
+import { tableFormatOf } from "@mahjong-scoring/core";
 import { and, eq } from "drizzle-orm";
 import { db, challengeAttempts, type TransactionClient } from "../db";
 import { isExamMenuType } from "@mahjong-scoring/features/practice-menu-types";
@@ -62,6 +62,11 @@ export interface BeginAttemptOptions {
    */
   readonly requestedId?: unknown;
   /**
+   * 対局の形式の URL トークン（`sanma-tenhou` 等）。省略は四麻。読めない値・
+   * 三麻に対応していない練習では開始しない（`parseBeginRequest`）
+   */
+  readonly table?: unknown;
+  /**
    * 時計。受験資格を確かめ出題を作った後に読むので、時刻ではなく関数で受ける
    */
   readonly clock?: () => number;
@@ -71,7 +76,7 @@ export interface BeginAttemptOptions {
  * 認証済み本人の挑戦を開始する。出題と条件をDBに固定する。
  * 新しく始めたら、その日の利用として記録する（`recordActivityDay`）。
  *
- * 省略できる項目（冪等にする挑戦 ID・時計）は {@link BeginAttemptOptions}。
+ * 省略できる項目（冪等にする挑戦 ID・対局の形式・時計）は {@link BeginAttemptOptions}。
  */
 export async function beginAttempt(
   userId: string,
@@ -80,8 +85,14 @@ export async function beginAttempt(
   settings: unknown,
   options: BeginAttemptOptions = {},
 ) {
-  const { requestedId, clock = Date.now } = options;
-  const request = parseBeginRequest(menuType, variant, settings, requestedId);
+  const { requestedId, table, clock = Date.now } = options;
+  const request = parseBeginRequest(
+    menuType,
+    variant,
+    settings,
+    requestedId,
+    table,
+  );
   if (!request) return undefined;
   const { id } = request;
   if (id !== undefined) {
@@ -94,11 +105,7 @@ export async function beginAttempt(
       ?.kind === "locked"
   )
     return undefined;
-  const question = generateChallengeQuestion(
-    request.menuType,
-    request.variant,
-    request.settings,
-  );
+  const question = generateChallengeQuestion(request);
   if (!question) return undefined;
   const state = startedChallenge({ ...request, question }, clock());
   // 退会を受け付けた後には挑戦を作らない（受付と競合しても、ロックで直列になる）
@@ -269,12 +276,7 @@ function swappedOnResume(
   now: number,
 ): ChallengeState | undefined {
   const askedQuestions = askedChallengeQuestions(state);
-  const next = generateChallengeQuestion(
-    state.menuType,
-    state.variant,
-    state.settings,
-    askedQuestions,
-  );
+  const next = generateChallengeQuestion(state, askedQuestions);
   if (!next) return undefined;
   return {
     ...resumedChallenge(state, next, now),
@@ -359,7 +361,7 @@ async function recordOutcome(
       userId,
       menuType: state.menuType,
       leaderboardKey: state.variant,
-      tableFormat: DEFAULT_TABLE_FORMAT,
+      tableFormat: tableFormatOf(state.sanma),
       score: state.score,
       incorrectAnswers: state.incorrectAnswers,
       timeTaken,
