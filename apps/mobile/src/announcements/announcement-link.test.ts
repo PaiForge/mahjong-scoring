@@ -131,6 +131,7 @@ describe("resolveAnnouncementLink", () => {
   it("本日の問題・設定・マイページのアプリにある画面はアプリで開く", () => {
     for (const path of [
       "/daily-problem",
+      "/daily-problem/sanma",
       "/preferences",
       "/preferences/yaku-order",
       "/preferences#renpuu",

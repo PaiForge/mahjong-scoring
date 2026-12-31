@@ -37,6 +37,7 @@ describe("backFallbackHref", () => {
 
   it("本日の問題は入口のホームへ", () => {
     expect(backFallbackHref("/daily-problem")).toBe("/");
+    expect(backFallbackHref("/daily-problem/sanma")).toBe("/");
   });
 
   it("マイページの下はマイページへ、マイページは入口のホームへ", () => {

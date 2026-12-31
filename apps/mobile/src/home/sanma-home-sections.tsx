@@ -13,14 +13,15 @@ import { useGoToTab } from "../hooks/use-go-to-tab";
 import { PracticalPracticeCard } from "../practice/components/practical-practice-card";
 import { practiceScreensFor } from "../practice/registry";
 import { SanmaRulesSheet } from "../sanma/sanma-rules-sheet";
+import { DailyProblemSection } from "./daily-problem-section";
 
 /**
  * 三麻のモードのホームの中身（web の `SanmaHomeSections`）
  * 三麻のホーム
  *
- * 「おすすめの練習」（和了形の点数計算）→「三麻の練習」→「四麻と違うところ」。
- * 四麻のホームの「次にやること」（段級位の行程）・「本日の問題」・「レッスンの続き」は、
- * どれも四麻の問題か四麻の記録で決まるので出さない。
+ * 「本日の問題（三麻）」→「おすすめの練習」（和了形の点数計算）→「三麻の練習」→
+ * 「四麻と違うところ」。四麻のホームの「次にやること」（段級位の行程）と「レッスンの
+ * 続き」は、どちらも四麻の問題か四麻の記録で決まるので出さない。
  */
 export function SanmaHomeSections() {
   const t = useTranslations("dashboard");
@@ -35,6 +36,8 @@ export function SanmaHomeSections() {
 
   return (
     <>
+      <DailyProblemSection tableFormat="sanma" />
+
       <View style={styles.section}>
         <SectionTitle>{t("recommendedPracticeTitle")}</SectionTitle>
         <PracticalPracticeCard menu="agari-score" tableFormat="sanma" />

@@ -1,7 +1,8 @@
+import type { TableFormat } from "@mahjong-scoring/core";
 import {
   MOBILE_DAILY_PROBLEM_ANSWER_API_PATH,
-  MOBILE_DAILY_PROBLEM_API_PATH,
   isMobileDailyProblemErrorCode,
+  mobileDailyProblemApiPath,
   parseMobileDailyProblemAnswerResponse,
   parseMobileDailyProblemResponse,
   type MobileDailyProblemAnswerRequest,
@@ -31,6 +32,9 @@ import {
  *   今日は問題が無い日も成功（`problem: null`）
  * - POST `/api/mobile/v1/daily-problem/answer` — 自分の解答を記録する
  *
+ * 四麻と三麻は別々の 1 問で、どちらかを `tableFormat` で選ぶ。四麻では何も付けない
+ * （三麻を知らない版のサーバーにも、これまでどおりの要求を送る）。
+ *
  * どちらも返すのは自分の解答だけで、他の利用者の情報（正解率・解答者数等）は
  * 返さない — アプリには他の利用者を見せる画面を持ち込まない。正解も返らない
  * （盤面を端末のルール設定で組み立て、その場で採点して答え合わせを出し、正誤と
@@ -49,6 +53,15 @@ import {
 export type DailyProblemApiFailure =
   ApiFailure | MobileDailyProblemErrorCode | "serverError";
 
+/**
+ * どの本日の問題か（日付と対局の形式）
+ * 本日の問題の指定
+ */
+interface DailyProblemTarget {
+  readonly day: string;
+  readonly tableFormat: TableFormat;
+}
+
 /** 失敗の応答を、本日の問題に固有の理由・サーバーの失敗・共通の理由に丸める */
 function dailyProblemFailureOf(
   response: Response,
@@ -61,15 +74,17 @@ function dailyProblemFailureOf(
  * 本日の問題取得
  *
  * `useFocusRead` にそのまま渡せる `T | { error }` の形で返す。読んでいる間に
- * 別のユーザーへ切り替わったら送らない（`asUser`）。
+ * 別のユーザーへ切り替わったら送らない（`asUser`）。頼んだ形式と違う盤面が返ったら
+ * 「今日は問題が無い」になる（`parseMobileDailyProblemResponse`）。
  */
 export function fetchDailyProblem(
   userId: string,
+  tableFormat: TableFormat,
 ): Promise<MobileApiValue<MobileDailyProblemResponse, DailyProblemApiFailure>> {
   return readMobileApi(
-    MOBILE_DAILY_PROBLEM_API_PATH,
+    mobileDailyProblemApiPath(tableFormat),
     { asUser: userId },
-    parseMobileDailyProblemResponse,
+    (body) => parseMobileDailyProblemResponse(body, tableFormat),
     dailyProblemFailureOf,
   );
 }
@@ -83,19 +98,20 @@ export function fetchDailyProblem(
  * で弾かれる（前日の問題を今日の解答として残さない）。
  *
  * @param userId - 送る名義。ログインが別のユーザーに替わっていれば送らない
- * @param day - 読んだ問題の日付（JST の `YYYY-MM-DD`）
+ * @param target - 読んだ問題の日付（JST の `YYYY-MM-DD`）と対局の形式
  * @param answer - 端末で採点した正誤と、解答した瞬間に組み立てた詳細。詳細を
  *   持たないのは、詳細を送らない版が端末に預けた旧形式の解答だけ
  */
 export async function sendDailyProblemAnswer(
   userId: string,
-  day: string,
+  { day, tableFormat }: DailyProblemTarget,
   answer: DailyAnswerPending,
 ): Promise<
   MobileApiResult<MobileDailyProblemAnswerResponse, DailyProblemApiFailure>
 > {
   const body: MobileDailyProblemAnswerRequest = {
     day,
+    ...(tableFormat === "yonma" ? {} : { tableFormat }),
     isCorrect: answer.isCorrect,
     ...(answer.detail === undefined ? {} : { detail: answer.detail }),
   };

@@ -60,8 +60,8 @@ const ENTRY_SIZE = 28;
  * API も呼ばない）。
  *
  * ログイン中は、ヘッダー右の先頭に四麻 / 三麻の切り替え（{@link TableModeSwitch}）を
- * 置く。三麻のあいだは、段級位の行程・本日の問題・レッスンの続きの代わりに三麻の
- * 練習を並べる（{@link SanmaHomeSections}）。
+ * 置く。三麻のあいだは、段級位の行程・レッスンの続きの代わりに三麻の練習を並べ、
+ * 本日の問題は三麻のものを出す（{@link SanmaHomeSections}）。
  *
  * web と違うもの:
  * - 進み具合はログイン中ならサーバーの記録と端末の未送信・ゲストの記録、
@@ -151,7 +151,7 @@ export default function HomeScreen() {
       ) : (
         <>
           {pending ? <NextStepSkeleton /> : <NextStepCard journey={journey} />}
-          <DailyProblemSection />
+          <DailyProblemSection tableFormat="yonma" />
           {!pending && nextChapter !== undefined && (
             <ContinueLearningSection
               completedSlugs={input.completedLessonSlugs}

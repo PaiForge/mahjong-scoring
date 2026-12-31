@@ -8,13 +8,15 @@ import {
 import { isDailyAnswerSaveProblem } from "@mahjong-scoring/features/daily-problem/save-status";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
-import { isOya } from "@mahjong-scoring/core";
+import { isOya, tableFormatOfPayload } from "@mahjong-scoring/core";
+import { questionAnswerRules } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
 import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import type {
   AgariProblemPayload,
   JudgementResult,
   RuleSettings,
+  TableFormat,
   UserAnswer,
 } from "@mahjong-scoring/core";
 import { buildDailyAnswerDetail } from "@mahjong-scoring/features/daily-problem/build-answer-detail";
@@ -46,6 +48,7 @@ import {
 } from "../hooks/use-display-settings-store";
 import { useOpenFromModal } from "../hooks/use-open-from-modal";
 import { useRuleSettingsStore } from "../hooks/use-rule-settings-store";
+import { useTableMode, useTableModeStore } from "../hooks/use-table-mode";
 import { hapticJudgement } from "../lib/haptics";
 import { themed } from "../lib/use-theme";
 import { useFocusRead } from "../lib/use-focus-read";
@@ -75,8 +78,11 @@ interface DailyProblemAttempt {
 }
 
 /**
- * 本日の問題の出題画面（web の `/daily-problem`）
+ * 本日の問題の出題画面（web の `/daily-problem` と `/daily-problem/sanma`）
  * 本日の問題画面
+ *
+ * 四麻と三麻は別々の 1 問で、どちらを出すかはルートが決める（アプリの四麻 / 三麻の
+ * モードは見ない。リンクで開いたときも、そのパスの問題が出る）。
  *
  * 解答中の画面と同じく `(session)` の全画面のモーダルで出し、ヘッダー左の × で
  * 閉じて下の画面（ホーム）へ戻る（`useCloseSession`。ディープリンクで直接開いた
@@ -88,12 +94,18 @@ interface DailyProblemAttempt {
  * 端末側に解答済みを残す仕組みが無い）。読めなかった・今日は問題が無いときは
  * 問題なしと読込失敗を区別し、失敗では再読込を案内する。
  */
-export function DailyProblemScreen() {
+export function DailyProblemScreen({
+  tableFormat,
+}: {
+  /** 四麻と三麻のどちらの本日の問題か */
+  readonly tableFormat: TableFormat;
+}) {
   const { status, user } = useAuth();
   const userId = status === "signedIn" ? user?.id : undefined;
   return (
     <AccountDailyProblemScreen
       key={userId ?? status}
+      tableFormat={tableFormat}
       userId={userId}
       loading={status === "loading"}
     />
@@ -102,9 +114,11 @@ export function DailyProblemScreen() {
 
 /** 読込済みの盤面と解答はアカウントごとに持つ。 */
 function AccountDailyProblemScreen({
+  tableFormat,
   userId,
   loading,
 }: {
+  readonly tableFormat: TableFormat;
   readonly userId?: string;
   readonly loading: boolean;
 }) {
@@ -116,8 +130,10 @@ function AccountDailyProblemScreen({
   const { state, reload } = useFocusRead(
     useMemo(
       () =>
-        userId === undefined ? undefined : () => fetchDailyProblem(userId),
-      [userId],
+        userId === undefined
+          ? undefined
+          : () => fetchDailyProblem(userId, tableFormat),
+      [userId, tableFormat],
     ),
   );
   usePullToRefresh(reload);
@@ -161,7 +177,7 @@ function AccountDailyProblemScreen({
   return (
     <Screen
       ref={scrollRef}
-      title={t("title")}
+      title={tableFormat === "sanma" ? t("sanma.title") : t("title")}
       back
       backIcon="close"
       onBack={close}
@@ -206,6 +222,12 @@ function AccountDailyProblemScreen({
  * 正解が変わらないものに絞ってある。組み立てに失敗したら（保存形式と現行の
  * ルールの食い違い等）「出題できない」とだけ出す。
  *
+ * @design 三麻かどうかは盤面から決め、アプリのモードは見ない（web と同じ）
+ * 三麻の盤面は端末の三麻のルール（天鳳 / 雀魂。設定の「三麻で使うルール」）で組み立て、
+ * 採点・記録も三麻になる。答え合わせの中の関連する練習（役・符の 3 問練習）は四麻の
+ * 保存問題から引くので、三麻では入口を出さない（和了形の点数計算と同じ）。「もっと解く」の
+ * カードだけは、押した先（和了形の点数計算の設定）が今のモードで始まるので、モードに合わせる。
+ *
  * @design 回答する項目は解答前だけヘッダー右から切り替えられる
  * 和了形の点数計算の play と同じ {@link AnswerSettings} を出し、同じ設定ストアへ
  * 書く（設定画面へ行って戻らずに済む）。切り替えはその問題から効き、回答欄は
@@ -238,7 +260,7 @@ function DailyProblemBoard({
   readonly userId: string;
   /** 問題の日付（JST の `YYYY-MM-DD`）。記録の API へそのまま送る */
   readonly day: string;
-  /** 今日の問題の盤面 */
+  /** 今日の問題の盤面。三麻の盤面なら三麻の本日の問題として扱う */
   readonly payload: AgariProblemPayload;
   /** 今日すでに解答していればその記録（最初の解答） */
   readonly initialAnswer: DailyProblemAnswerState | undefined;
@@ -256,9 +278,12 @@ function DailyProblemBoard({
   // ストアの状態は RuleSettings の全項目を持つ（setter を足した形）。参照は値が
   // 変わったときだけ変わるので、そのまま組み立ての依存にする
   const settings: RuleSettings = useRuleSettingsStore();
+  const tableFormat = tableFormatOfPayload(payload);
+  const sanmaRule = useTableModeStore((s) => s.sanmaRule);
+  const { tableFormat: modeFormat } = useTableMode();
   const built = useMemo(
-    () => buildDailyProblemQuestion(payload, settings),
-    [payload, settings],
+    () => buildDailyProblemQuestion(payload, settings, sanmaRule),
+    [payload, settings, sanmaRule],
   );
   const question = built.isOk() ? built.value : undefined;
 
@@ -277,7 +302,11 @@ function DailyProblemBoard({
 
   const send = useCallback(
     async (answer: DailyAnswerPending): Promise<DailyAnswerSaveResult> => {
-      const response = await sendDailyProblemAnswer(userId, day, answer);
+      const response = await sendDailyProblemAnswer(
+        userId,
+        { day, tableFormat },
+        answer,
+      );
       if ("value" in response) return "saved";
       if (response.error === "staleDay") return "staleDay";
       if (response.error === "invalidDetail") return "invalidDetail";
@@ -290,7 +319,7 @@ function DailyProblemBoard({
       // unsupportedDetail（切り替え中の古いサーバー）は、同じ内容を後で送り直せる
       return "failed";
     },
-    [userId, day],
+    [userId, day, tableFormat],
   );
   // 点数の入力方式。回答フォームが読むのと同じ表示設定で、詳細に解答時の値を残す
   const scoreInput = useScoreInput();
@@ -303,14 +332,17 @@ function DailyProblemBoard({
         answer,
         mode,
         ruleSettings: settings,
+        // 三麻の問題だけが持つ。四麻の詳細に付けるとサーバーが形の違いとして断る
+        sanmaRule: question?.sanma?.rule,
         build: APP_VERSION,
         scoreInput,
         storedKoTsumoInput,
       }),
-    [mode, settings, scoreInput, storedKoTsumoInput],
+    [mode, settings, question, scoreInput, storedKoTsumoInput],
   );
   const { ready, status, record, retry } = useAnswerRecord({
     day,
+    tableFormat,
     userId,
     storage: AsyncStorage,
     send,
@@ -346,6 +378,18 @@ function DailyProblemBoard({
   if (question === undefined) {
     return <Text style={styles.notice}>{t("board.unsupported")}</Text>;
   }
+
+  const resultDisplay = attempt && (
+    <ResultDisplay
+      question={question}
+      userAnswer={attempt.userAnswer}
+      result={attempt.result}
+      {...mode}
+      // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた入口を
+      // 添える（和了形の点数計算と同じ）
+      notes={<AgariTehaiPatternNotes question={question} placement="divided" />}
+    />
+  );
 
   return (
     <>
@@ -393,27 +437,18 @@ function DailyProblemBoard({
           {isAnswered ? (
             <View style={styles.result}>
               <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-              <YakuPracticeContext.Provider
-                value={{
-                  origin: question,
-                  mode,
-                }}
-              >
-                <ResultDisplay
-                  question={question}
-                  userAnswer={attempt.userAnswer}
-                  result={attempt.result}
-                  {...mode}
-                  // 間違えやすい形に当たる問題だけ、答え合わせの一覧の末尾に閉じた入口を
-                  // 添える（和了形の点数計算と同じ）
-                  notes={
-                    <AgariTehaiPatternNotes
-                      question={question}
-                      placement="divided"
-                    />
-                  }
-                />
-              </YakuPracticeContext.Provider>
+              {question.sanma === undefined ? (
+                <YakuPracticeContext.Provider
+                  value={{
+                    origin: question,
+                    mode,
+                  }}
+                >
+                  {resultDisplay}
+                </YakuPracticeContext.Provider>
+              ) : (
+                resultDisplay
+              )}
             </View>
           ) : !ready ? (
             <LoadingIndicator />
@@ -426,6 +461,8 @@ function DailyProblemBoard({
                 isTsumo={question.isTsumo}
                 isOya={isOya(question.jikaze)}
                 {...mode}
+                // 三麻の問題は、選択肢（切り上げ満貫・ダブル役満）を問題のルールで決める
+                rules={questionAnswerRules(question)}
                 autoSubmit
                 submitInFooter
               />
@@ -439,7 +476,11 @@ function DailyProblemBoard({
         <SessionColumn gap={32}>
           <View style={styles.more} testID="daily-problem-more">
             <SectionTitle>{t("more.title")}</SectionTitle>
-            <PracticalPracticeCard menu="agari-score" onOpen={openFromModal} />
+            <PracticalPracticeCard
+              menu="agari-score"
+              tableFormat={modeFormat}
+              onOpen={openFromModal}
+            />
           </View>
           <View style={styles.home}>
             <TextLink onPress={onClose} testID="daily-problem-home">

@@ -31,6 +31,23 @@ const PAYLOAD = {
   riichi: null,
 };
 
+/** 四麻の `PAYLOAD` と同じ形を、三麻で使う牌だけで組んだ盤面（北を 1 枚抜いた東家） */
+const SANMA_PAYLOAD = {
+  hand: {
+    closed: [0, 0, 0, 12, 13, 14, 19, 20, 21, 24, 25, 26, 27, 27],
+    exposed: [],
+  },
+  agariHai: 20,
+  isTsumo: true,
+  jikaze: 27,
+  bakaze: 27,
+  doraMarkers: [31],
+  riichi: null,
+  sanma: { nukiPeiCount: 1 },
+};
+
+const YONMA_DAY = { day: "2026-11-17", tableFormat: "yonma" } as const;
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -44,7 +61,7 @@ describe("fetchDailyProblem", () => {
     };
     callMobileApi.mockResolvedValue(jsonResponse(200, body));
 
-    expect(await fetchDailyProblem("user-a")).toEqual(body);
+    expect(await fetchDailyProblem("user-a", "yonma")).toEqual(body);
     expect(callMobileApi).toHaveBeenCalledWith("/api/mobile/v1/daily-problem", {
       asUser: "user-a",
     });
@@ -54,7 +71,38 @@ describe("fetchDailyProblem", () => {
     const body = { day: "2026-11-17", problem: null, answer: null };
     callMobileApi.mockResolvedValue(jsonResponse(200, body));
 
-    expect(await fetchDailyProblem("user-a")).toEqual(body);
+    expect(await fetchDailyProblem("user-a", "yonma")).toEqual(body);
+  });
+
+  it("三麻は三麻の問題を頼んで読む", async () => {
+    const body = {
+      day: "2026-11-17",
+      problem: { payload: SANMA_PAYLOAD },
+      answer: { isCorrect: true },
+    };
+    callMobileApi.mockResolvedValue(jsonResponse(200, body));
+
+    expect(await fetchDailyProblem("user-a", "sanma")).toEqual(body);
+    expect(callMobileApi).toHaveBeenCalledWith(
+      "/api/mobile/v1/daily-problem?tableFormat=sanma",
+      { asUser: "user-a" },
+    );
+  });
+
+  it("三麻を頼んで四麻が返ったら（三麻を知らない版のサーバー）、今日は問題が無い", async () => {
+    callMobileApi.mockResolvedValue(
+      jsonResponse(200, {
+        day: "2026-11-17",
+        problem: { payload: PAYLOAD },
+        answer: { isCorrect: true },
+      }),
+    );
+
+    expect(await fetchDailyProblem("user-a", "sanma")).toEqual({
+      day: "2026-11-17",
+      problem: null,
+      answer: null,
+    });
   });
 
   it("盤面が壊れていれば unknown（問題なしと取り違えない）", async () => {
@@ -66,13 +114,17 @@ describe("fetchDailyProblem", () => {
       }),
     );
 
-    expect(await fetchDailyProblem("user-a")).toEqual({ error: "unknown" });
+    expect(await fetchDailyProblem("user-a", "yonma")).toEqual({
+      error: "unknown",
+    });
   });
 
   it("送れなかった理由はそのまま返す", async () => {
     callMobileApi.mockResolvedValue("network");
 
-    expect(await fetchDailyProblem("user-a")).toEqual({ error: "network" });
+    expect(await fetchDailyProblem("user-a", "yonma")).toEqual({
+      error: "network",
+    });
   });
 });
 
@@ -83,7 +135,7 @@ describe("sendDailyProblemAnswer", () => {
     );
 
     expect(
-      await sendDailyProblemAnswer("user-a", "2026-11-17", {
+      await sendDailyProblemAnswer("user-a", YONMA_DAY, {
         isCorrect: false,
       }),
     ).toEqual({ value: { answer: { isCorrect: false } } });
@@ -92,6 +144,27 @@ describe("sendDailyProblemAnswer", () => {
       {
         method: "POST",
         body: { day: "2026-11-17", isCorrect: false },
+        asUser: "user-a",
+      },
+    );
+  });
+
+  it("三麻の解答は、三麻の問題への解答だと分かる本文で送る", async () => {
+    callMobileApi.mockResolvedValue(
+      jsonResponse(200, { answer: { isCorrect: true } }),
+    );
+
+    await sendDailyProblemAnswer(
+      "user-a",
+      { day: "2026-11-17", tableFormat: "sanma" },
+      { isCorrect: true },
+    );
+
+    expect(callMobileApi).toHaveBeenCalledWith(
+      "/api/mobile/v1/daily-problem/answer",
+      {
+        method: "POST",
+        body: { day: "2026-11-17", tableFormat: "sanma", isCorrect: true },
         asUser: "user-a",
       },
     );
@@ -119,7 +192,7 @@ describe("sendDailyProblemAnswer", () => {
       },
     };
 
-    await sendDailyProblemAnswer("user-a", "2026-11-17", {
+    await sendDailyProblemAnswer("user-a", YONMA_DAY, {
       isCorrect: false,
       detail,
     });
@@ -140,7 +213,7 @@ describe("sendDailyProblemAnswer", () => {
       callMobileApi.mockResolvedValue(jsonResponse(422, { error }));
 
       expect(
-        await sendDailyProblemAnswer("user-a", "2026-11-17", {
+        await sendDailyProblemAnswer("user-a", YONMA_DAY, {
           isCorrect: true,
         }),
       ).toEqual({ error });
@@ -151,7 +224,11 @@ describe("sendDailyProblemAnswer", () => {
     callMobileApi.mockResolvedValue(jsonResponse(409, { error: "staleDay" }));
 
     expect(
-      await sendDailyProblemAnswer("user-a", "2026-11-16", { isCorrect: true }),
+      await sendDailyProblemAnswer(
+        "user-a",
+        { ...YONMA_DAY, day: "2026-11-16" },
+        { isCorrect: true },
+      ),
     ).toEqual({
       error: "staleDay",
     });
@@ -161,7 +238,7 @@ describe("sendDailyProblemAnswer", () => {
     callMobileApi.mockResolvedValue(jsonResponse(500, {}));
 
     expect(
-      await sendDailyProblemAnswer("user-a", "2026-11-17", { isCorrect: true }),
+      await sendDailyProblemAnswer("user-a", YONMA_DAY, { isCorrect: true }),
     ).toEqual({
       error: "serverError",
     });
@@ -174,14 +251,14 @@ describe("subscribeDailyProblemAnswers", () => {
     const unsubscribe = subscribeDailyProblemAnswers(listener);
     try {
       callMobileApi.mockResolvedValue(jsonResponse(500, {}));
-      await sendDailyProblemAnswer("user-a", "2026-11-17", {
+      await sendDailyProblemAnswer("user-a", YONMA_DAY, {
         isCorrect: false,
       });
       expect(listener).not.toHaveBeenCalled();
       callMobileApi.mockResolvedValue(
         jsonResponse(200, { answer: { isCorrect: false } }),
       );
-      await sendDailyProblemAnswer("user-a", "2026-11-17", {
+      await sendDailyProblemAnswer("user-a", YONMA_DAY, {
         isCorrect: false,
       });
       expect(listener).toHaveBeenCalledExactlyOnceWith("user-a");
@@ -189,7 +266,7 @@ describe("subscribeDailyProblemAnswers", () => {
       callMobileApi.mockResolvedValue(
         jsonResponse(200, { answer: { isCorrect: true } }),
       );
-      await sendDailyProblemAnswer("user-b", "2026-11-17", { isCorrect: true });
+      await sendDailyProblemAnswer("user-b", YONMA_DAY, { isCorrect: true });
       expect(listener).toHaveBeenCalledTimes(1);
     } finally {
       unsubscribe();
