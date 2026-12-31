@@ -35,6 +35,7 @@ import { GenerationFailedNotice } from "../../agari-score/_components/generation
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { ProblemReportButton } from "../../_components/problem-report-button";
+import { ProblemShareButton } from "../../_components/problem-share-button";
 import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 import { useTenpaiScoreStore } from "../_hooks/use-tenpai-score-store";
 import { useTenpaiScoreSettingsStore } from "../_hooks/use-tenpai-score-settings-store";
@@ -290,6 +291,16 @@ function TenpaiScoreBoardInner({ pinnedProblem }: TenpaiScoreBoardProps) {
               onAssign={assignAnswer}
               onSubmit={handleSubmitCells}
             />
+          )}
+
+          {phase === "result" && (
+            <div className="flex justify-end">
+              <ProblemShareButton
+                key={questionSeq}
+                problem={() => tenpaiArchiveRequestOf(currentQuestion)}
+                publicId={pinnedProblem?.publicId}
+              />
+            </div>
           )}
 
           {phase === "result" && (

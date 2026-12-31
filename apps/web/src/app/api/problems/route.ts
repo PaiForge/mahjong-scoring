@@ -1,3 +1,5 @@
+import type { ProblemPermalinkResponse } from "@mahjong-scoring/features/practice/problem-share/mobile-api";
+
 import { authorizeApiRequest } from "@/lib/api-auth";
 import { jsonPrivate } from "@/lib/api-response";
 import { PRACTICE_PROBLEM_ARCHIVE_BODY_MAX_BYTES } from "@/lib/practice-problems/archive";
@@ -29,9 +31,8 @@ import { readJsonBody } from "@/lib/request-body";
  * @design 停止スイッチ（`PRACTICE_PROBLEM_ARCHIVE_DISABLED`）を見ない
  * 出題ごとの収集を止めるためのもので、人の操作 1 回の発行は止めない。
  *
- * @design アプリ向けの入口（`/api/mobile/v1/*`）は作っていない
- * ストアに出た版は古い応答の形のまま読み続ける。応答の契約は、アプリに発行の
- * ボタンを作るときに一緒に決める。
+ * 応答の形の契約は features の `practice/problem-share/mobile-api.ts`。アプリ向けの
+ * 入口（`POST /api/mobile/v1/problems`）も同じ形を返す。
  */
 export async function POST(request: Request): Promise<Response> {
   const auth = await authorizeApiRequest(request, "issueProblemPermalink");
@@ -50,5 +51,5 @@ export async function POST(request: Request): Promise<Response> {
       ? jsonPrivate({ error: "invalidRequest" }, { status: 400 })
       : jsonPrivate({ error: "serverError" }, { status: 500 });
   }
-  return jsonPrivate({ id: result.publicId });
+  return jsonPrivate<ProblemPermalinkResponse>({ id: result.publicId });
 }

@@ -25,6 +25,7 @@ export function AgariQuestionPanel({
   isAnswered,
   questionSeq,
   handleSubmit,
+  share,
   children,
 }: {
   currentQuestion: ScoreQuestion;
@@ -34,6 +35,8 @@ export function AgariQuestionPanel({
   isAnswered: boolean;
   questionSeq: number;
   handleSubmit: (answer: UserAnswer) => void;
+  /** 答え合わせで面子分解の左に並べる「共有」（`ProblemShareButton`）。置かない画面では渡さない */
+  share?: ReactNode;
   children?: ReactNode;
 }) {
   const { requireYaku, requireHanFu, exactHan, requireFuForMangan } = mode;
@@ -56,10 +59,14 @@ export function AgariQuestionPanel({
       {isAnswered ? (
         <div className="space-y-4 sm:space-y-6">
           <div className="space-y-4">
-            <TehaiMentsuBreakdown
-              tehai={currentQuestion.tehai}
-              context={currentQuestion}
-            />
+            {/* どちらも無い手（変則手で共有も置かない画面）では行ごと消す */}
+            <div className="flex justify-end gap-6 empty:hidden">
+              {share}
+              <TehaiMentsuBreakdown
+                tehai={currentQuestion.tehai}
+                context={currentQuestion}
+              />
+            </div>
             <ResultDisplay
               question={currentQuestion}
               userAnswer={userAnswer}

@@ -110,6 +110,7 @@ export default async function ProblemPage({
   const pinnedProblem = {
     problem: JSON.stringify(request),
     key: `problem:${id}`,
+    publicId: id,
   };
 
   return (

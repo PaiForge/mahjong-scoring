@@ -37,10 +37,11 @@
  * 出題時の保存は取りこぼしを許すので、クライアントは行の ID を知らない。利用者の
  * 操作を問題に結び付ける機能は操作の時点で行の ID を得る、という `archive.ts` の
  * 方針どおり {@link ensurePracticeProblem} を使う。
- * - 入口は web の `POST /api/problems` だけ。アプリ向けの入口は、応答の契約を
- *   発行のボタンの実装と一緒に決めるほうが、古い版との互換を持ち込まずに済む
+ * - 入口は web の `POST /api/problems` とアプリの `POST /api/mobile/v1/problems`。
+ *   どちらも答え合わせの「共有」が押されたときだけ呼ぶ
  * - 発行できるのはログイン済みの利用者だけ。匿名の書き込み口を作らない方針を保つ。
- *   未ログインの共有は、既存の長い URL（play の `?problem=`）で足りる
+ *   未ログインの共有は、既存の長い URL（play の `?problem=`）で足りる（features の
+ *   `practice/problem-share/share.ts` が落とす）
  * - 回数の枠は IP とアカウントの単位（`rate-limit-ip.ts` の `issueProblemPermalink`）
  * - 停止スイッチ（`PRACTICE_PROBLEM_ARCHIVE_DISABLED`）は見ない。出題ごとの収集を
  *   止めるためのもので、人の操作 1 回の発行は問題の報告と同じく止めない
