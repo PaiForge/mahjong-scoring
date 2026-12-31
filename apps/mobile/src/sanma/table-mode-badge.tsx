@@ -28,17 +28,16 @@ export function TableModeBadge() {
   const t = useTranslations("common");
   const { tableFormat } = useTableMode();
   const [isOpen, setIsOpen] = useState(false);
-  const badge = t("sanma.badge");
   return (
     <>
       {tableFormat === "sanma" && (
         <HeaderIconButton
           testID="table-mode-badge"
-          label={t("tableFormat.change", { format: badge })}
+          label={t("tableFormat.change", { format: t("sanma.badge") })}
           onPress={() => setIsOpen(true)}
           element={
             <Chip tone="primary" fixedTextSize>
-              {badge}
+              {t("tableFormat.short.sanma")}
             </Chip>
           }
         />

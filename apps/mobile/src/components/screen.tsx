@@ -41,6 +41,7 @@ import { themed, useColors } from "../lib/use-theme";
 import {
   contentColumn,
   SESSION_GUTTER,
+  useContentWidth,
   useLayoutClass,
   useSessionLayout,
   wideContentColumn,
@@ -476,6 +477,7 @@ export function Screen({
   const tabTitleInBody = tabTitle && Platform.OS === "ios" && regularWindow;
   const tabTitleInToolbar =
     tabTitle && Platform.OS === "ios" && !tabTitleInBody;
+  const contentWidth = useContentWidth();
   const leftLabel = leftKind === "close" ? t("close") : t("back");
   const leftElement = useMemo(
     () =>
@@ -587,7 +589,16 @@ export function Screen({
                   numberOfLines={1}
                   // OS のヘッダーの見出しは文字サイズの設定に追従しない
                   allowFontScaling={false}
-                  style={styles.tabTitle}
+                  adjustsFontSizeToFit
+                  style={[
+                    styles.tabTitle,
+                    {
+                      maxWidth: tabTitleMaxWidth(
+                        contentWidth,
+                        rightElements.length,
+                      ),
+                    },
+                  ]}
                 >
                   {title}
                 </Text>
@@ -780,6 +791,29 @@ const HARD_TOP_EDGE_OPTIONS = { scrollEdgeEffects: { top: "hard" } } as const;
  * 見出しの文字は `useStackScreenOptions()` が OS のヘッダーに渡すものと同じ値
  * （渡さないと OS の既定の文字に戻る）。
  */
+/**
+ * タブの入口の見出しに使える幅
+ *
+ * 見出しと右のボタンが 1 行に収まらないと、OS は見出しを丸ごと消し、右のボタンも
+ * 「…」に畳む（iOS 26.5 の幅 375pt で、英語の点数表の見出しに「三麻」の札が付いた
+ * ときに確かめた）。収まる幅を渡して、長い見出しは文字を縮めて残す。
+ *
+ * @param contentWidth 本文の列の幅（見出しをヘッダーに置くのは狭い窓だけなので、
+ *   窓の幅と同じ）
+ * @param actionCount ヘッダー右のボタンの数
+ */
+function tabTitleMaxWidth(contentWidth: number, actionCount: number): number {
+  return (
+    contentWidth - HEADER_EDGE_INSET * 2 - HEADER_ACTION_WIDTH * actionCount
+  );
+}
+
+/** OS がヘッダーの要素と画面の端との間に空ける幅 */
+const HEADER_EDGE_INSET = 20;
+
+/** ヘッダー右のボタン 1 つに見込む幅（ガラスの面 48pt と、隣との間） */
+const HEADER_ACTION_WIDTH = 64;
+
 const useHeaderStyles = themed((colors) => ({
   title: headerTitleStyle(colors),
   tabTitle: headerTabTitleStyle(colors),

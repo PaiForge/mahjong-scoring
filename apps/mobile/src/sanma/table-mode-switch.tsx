@@ -26,9 +26,14 @@ function TableModeToggle() {
   const { tableFormat } = useTableMode();
   const setTableFormat = useTableModeStore((s) => s.setTableFormat);
   const { formatOptions } = useTableFormatOptions();
+  const options = formatOptions.map(({ value, label, shortLabel }) => ({
+    value,
+    label: shortLabel,
+    accessibilityLabel: label,
+  }));
   return (
     <ToggleGroup
-      groups={[formatOptions]}
+      groups={[options]}
       selected={tableFormat}
       onSelect={setTableFormat}
       accessibilityLabel={t("tableFormat.title")}

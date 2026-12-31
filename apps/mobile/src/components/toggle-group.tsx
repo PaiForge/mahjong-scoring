@@ -14,6 +14,8 @@ export interface ToggleOption<T extends string> {
    * 選択状態に合わせる
    */
   readonly label: string | ReactNode;
+  /** 読み上げの文言。見える文言を短く詰めたときに、詰める前の文言を渡す */
+  readonly accessibilityLabel?: string;
 }
 
 interface ToggleGroupProps<T extends string> {
@@ -99,6 +101,7 @@ export function ToggleGroup<T extends string>({
               testID === undefined ? undefined : `${testID}-${option.value}`
             }
             accessibilityRole="radio"
+            accessibilityLabel={option.accessibilityLabel}
             accessibilityState={{ selected: isActive, disabled }}
             hitSlop={size === "lg" ? HIT_SLOP_LG : HIT_SLOP_SM}
             style={[

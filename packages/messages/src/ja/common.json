@@ -18,6 +18,10 @@
     "title": "対局の形式",
     "yonma": "四麻",
     "sanma": "三麻",
+    "short": {
+      "yonma": "四麻",
+      "sanma": "三麻"
+    },
     "long": {
       "yonma": "四人麻雀",
       "sanma": "三人麻雀"

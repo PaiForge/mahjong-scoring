@@ -18,6 +18,10 @@
     "title": "Table",
     "yonma": "4-player",
     "sanma": "3-player",
+    "short": {
+      "yonma": "4P",
+      "sanma": "3P"
+    },
     "long": {
       "yonma": "Four-player mahjong",
       "sanma": "Three-player mahjong"
