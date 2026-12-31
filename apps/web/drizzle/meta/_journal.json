@@ -414,6 +414,13 @@
       "when": 1798686750740,
       "tag": "20261231031230_add_practice_problems_public_id",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798706936351,
+      "tag": "20261231084856_add_table_format_to_challenge_records",
+      "breakpoints": true
     }
   ]
 }

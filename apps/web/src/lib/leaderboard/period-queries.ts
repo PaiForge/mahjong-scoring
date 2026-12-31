@@ -10,6 +10,7 @@ import {
   getUserAllTimeRankedRow,
   getUserMonthlyRankedRow,
 } from "../db/user-rank-queries";
+import type { TableFormat } from "@mahjong-scoring/core";
 import { jstCalendarDate } from "@mahjong-scoring/features/jst";
 
 import type { LeaderboardPeriod } from "@mahjong-scoring/features/leaderboard/boards";
@@ -17,6 +18,7 @@ import type { LeaderboardPeriod } from "@mahjong-scoring/features/leaderboard/bo
 type RankingFn = (
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   offset: number,
   limit: number,
 ) => Promise<LeaderboardPage>;
@@ -25,6 +27,7 @@ type UserRankedRowFn = (
   userId: string,
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
 ) => Promise<RankedLeaderboardRow | undefined>;
 
 interface PeriodQueries {
@@ -67,10 +70,23 @@ export function getQueriesForPeriod(
       };
     case "monthly":
       return {
-        getRanking: (menuType, leaderboardKey, offset, limit) =>
-          getMonthlyRanking(menuType, leaderboardKey, offset, limit, now),
-        getUserRankedRow: (userId, menuType, leaderboardKey) =>
-          getUserMonthlyRankedRow(userId, menuType, leaderboardKey, now),
+        getRanking: (menuType, leaderboardKey, tableFormat, offset, limit) =>
+          getMonthlyRanking(
+            menuType,
+            leaderboardKey,
+            tableFormat,
+            offset,
+            limit,
+            now,
+          ),
+        getUserRankedRow: (userId, menuType, leaderboardKey, tableFormat) =>
+          getUserMonthlyRankedRow(
+            userId,
+            menuType,
+            leaderboardKey,
+            tableFormat,
+            now,
+          ),
         cacheKey: monthlyCacheKey(now),
       };
   }

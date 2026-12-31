@@ -1,9 +1,9 @@
 import { revalidateTag } from "next/cache";
 
 import {
-  practiceBoardKey,
-  type PracticeBoard,
-} from "@mahjong-scoring/features/practice-menu-types";
+  recordBoardKey,
+  type RecordBoard,
+} from "@mahjong-scoring/features/challenge/record-board";
 
 /**
  * ランキングのキャッシュタグ
@@ -43,10 +43,11 @@ export function purgeLeaderboardCache(): void {
  * 一覧と自分の順位のキャッシュは {@link LEADERBOARD_CACHE_TAG} に加えてこの
  * タグも持つ。成績の保存で捨てるのはその土俵の分だけにし、他の土俵の
  * キャッシュを巻き込まない（全土俵を捨てると、挑戦があるたびに全ランキングが
- * キャッシュミスになる）。全期間・月間は同じタグで、どちらも同じ保存で変わる。
+ * キャッシュミスになる）。四麻と三麻も別の土俵なので別のタグになる。
+ * 全期間・月間は同じタグで、どちらも同じ保存で変わる。
  */
-export function leaderboardBoardCacheTag(board: PracticeBoard): string {
-  return `${LEADERBOARD_CACHE_TAG}:${practiceBoardKey(board)}`;
+export function leaderboardBoardCacheTag(board: RecordBoard): string {
+  return `${LEADERBOARD_CACHE_TAG}:${recordBoardKey(board)}`;
 }
 
 /**
@@ -59,7 +60,7 @@ export function leaderboardBoardCacheTag(board: PracticeBoard): string {
  * 直後の 1 回は古い一覧を返す（保存の直後に開くのがまさにその 1 回）。
  * `updateTag` はアプリ向け API（Route Handler）からも通る保存の経路では使えない。
  */
-export function expireLeaderboardBoardCache(board: PracticeBoard): void {
+export function expireLeaderboardBoardCache(board: RecordBoard): void {
   revalidateTag(leaderboardBoardCacheTag(board), { expire: 0 });
 }
 

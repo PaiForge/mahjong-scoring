@@ -3,6 +3,7 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import type {
   MobileAnswerChallengeRequest,
   MobileAnswerChallengeResponse,
@@ -375,6 +376,7 @@ async function readComparison(
         userId,
         result.menuType,
         result.variant,
+        DEFAULT_TABLE_FORMAT,
         result.challengeResultId,
       ),
     );

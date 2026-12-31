@@ -20,7 +20,7 @@ vi.mock("../schema", async () => await import("@/test/schema-mock"));
 
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
-import { asc, desc, lte, ne } from "drizzle-orm";
+import { asc, desc, eq, lte, ne } from "drizzle-orm";
 
 import { getScoreComparison } from "../score-comparison-queries";
 
@@ -54,6 +54,7 @@ describe("getScoreComparison", () => {
       USER_ID,
       MENU_TYPE,
       "default",
+      "yonma",
       CURRENT_ID,
     );
 
@@ -68,10 +69,38 @@ describe("getScoreComparison", () => {
     expect(lte).toHaveBeenCalledWith("created_at", CURRENT_ROW.createdAt);
   });
 
+  it("今回の行も過去の記録も、渡した対局の形式だけから引く", async () => {
+    selectSequence.setResults([CURRENT_ROW], [BEST_SCORE], [LAST_SCORE]);
+
+    await getScoreComparison(
+      USER_ID,
+      "score_calculation",
+      "default",
+      "sanma",
+      CURRENT_ID,
+    );
+
+    // 今回の行を引く条件と、過去の記録（ベスト・前回で共有）の条件の 2 回
+    expect(
+      vi
+        .mocked(eq)
+        .mock.calls.filter(([column]) => String(column) === "table_format"),
+    ).toEqual([
+      ["table_format", "sanma"],
+      ["table_format", "sanma"],
+    ]);
+  });
+
   it("ベストはランキングと同じ順序で引く", async () => {
     selectSequence.setResults([CURRENT_ROW], [BEST_SCORE], [LAST_SCORE]);
 
-    await getScoreComparison(USER_ID, MENU_TYPE, "default", CURRENT_ID);
+    await getScoreComparison(
+      USER_ID,
+      MENU_TYPE,
+      "default",
+      "yonma",
+      CURRENT_ID,
+    );
 
     // 「これまでのベスト」は自己ベスト更新の判定と同じ順序規則で決まる。
     // スコア降順だけで引くと、同点でミスが少ない回がベストにならない
@@ -96,6 +125,7 @@ describe("getScoreComparison", () => {
       USER_ID,
       MENU_TYPE,
       "default",
+      "yonma",
       CURRENT_ID,
     );
 
@@ -116,6 +146,7 @@ describe("getScoreComparison", () => {
       USER_ID,
       MENU_TYPE,
       "default",
+      "yonma",
       undefined,
     );
 
@@ -134,6 +165,7 @@ describe("getScoreComparison", () => {
       USER_ID,
       MENU_TYPE,
       "default",
+      "yonma",
       CURRENT_ID,
     );
 

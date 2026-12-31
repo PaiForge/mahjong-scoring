@@ -671,6 +671,9 @@ export function resultStorageKeyFor(slug: PracticeMenuSlug): string {
  * 難易度が違うため、同じ練習でも別の土俵になる（子だけの点数表と全部の
  * 点数表を同じ順位表に並べない・混ぜて平均を取らない）。設定を持たない
  * 練習の `variant` は {@link DEFAULT_VARIANT}。
+ *
+ * 対局の形式（四麻 / 三麻）は含まない。記録を引く所は形式まで決めた
+ * `RecordBoard`（`challenge/record-board.ts`）を使う。
  */
 export interface PracticeBoard {
   readonly menuType: PracticeMenuType;

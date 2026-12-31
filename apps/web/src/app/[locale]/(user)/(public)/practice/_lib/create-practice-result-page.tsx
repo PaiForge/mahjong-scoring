@@ -20,6 +20,7 @@ import { getExpInfoByChallengeResultId } from "@/lib/db/save-exp";
 import { getScoreComparison } from "@/lib/db/score-comparison-queries";
 import { getOptionalUser } from "@/lib/auth";
 
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import { isExamPassed } from "@mahjong-scoring/features/exam/exam-outcome";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import { ExamResultSummary } from "@/app/[locale]/(user)/(public)/exam/_components/exam-result-summary";
@@ -376,7 +377,13 @@ async function AsyncResultBlock({
         )
       : undefined,
     tryFetch(LOG_TAG, "failed to fetch score comparison", () =>
-      getScoreComparison(userId, menuType, variant, grantId),
+      getScoreComparison(
+        userId,
+        menuType,
+        variant,
+        DEFAULT_TABLE_FORMAT,
+        grantId,
+      ),
     ),
   ]);
 
