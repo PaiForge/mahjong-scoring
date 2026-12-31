@@ -4,8 +4,9 @@
 #    行から三麻のルールの説明のシートが開く
 # 2. 道場: 段級位は四麻だけという注記と「三麻」の札が出る
 # 3. 練習: 三麻で出題できる練習だけが並ぶ（聴牌形の点数計算と基礎 / 実戦の切り替えは出ない）
-#    点数即答・満貫以上の点数計算・翻数即答も並ぶ。翻数即答を開いてトレーニングを始めると、
-#    見本も問題も三麻（盤面の状況行の先頭に「三麻」）になる
+#    符・役・点数の練習が並び、点数表早引きは出ない。役の選択と翻数即答を開いてトレーニングを
+#    始めると、見本も問題も三麻（盤面の状況行の先頭に「三麻」）になる。役の選択の一覧には、
+#    三麻で成立しない三色同順が無い
 # 4. 和了形の設定: 三麻のルール（既定は天鳳）と注記が出る。四麻と三麻の切り替えは無い
 # 5. 雀魂にして開始: 盤面の状況行の先頭に「三麻」が出る。「わからない」で答え合わせへ進み、
 #    点数の行を押すと点数表の抜粋が開く（撮るだけ。ツモなら合計の補足と合計つきの抜粋が写る。
@@ -79,19 +80,49 @@ appId: help.mahjong.score
 - takeScreenshot: sanma-practice
 - scrollUntilVisible:
     element:
+      id: "practice-card-yaku"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: sanma-practice-yaku
+- tapOn:
+    id: "practice-card-yaku"
+- extendedWaitUntil:
+    visible:
+      id: "start-training"
+    timeout: 15000
+- takeScreenshot: sanma-yaku-intro
+- tapOn:
+    id: "start-training"
+- extendedWaitUntil:
+    visible: "三麻.*"
+    timeout: 15000
+- takeScreenshot: sanma-yaku-training
+# 練習の一覧へ戻す（一覧は前のスクロール位置のまま開く）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- extendedWaitUntil:
+    visible:
+      id: "practice-card-yaku"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "practice-card-jantou-fu"
+    direction: DOWN
+- takeScreenshot: sanma-practice-fu
+- scrollUntilVisible:
+    element:
       id: "practice-card-score-calculation"
     direction: DOWN
 - assertNotVisible:
-    id: "practice-card-jantou-fu"
-- takeScreenshot: sanma-practice-basic
-- scrollUntilVisible:
-    element:
-      id: "practice-card-mangan-score-calculation"
-    direction: UP
+    id: "practice-card-score-table"
+- takeScreenshot: sanma-practice-score
 - scrollUntilVisible:
     element:
       id: "practice-card-han-count"
     direction: UP
+    centerElement: true
 - tapOn:
     id: "practice-card-han-count"
 - extendedWaitUntil:
