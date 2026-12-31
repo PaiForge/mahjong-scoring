@@ -64,6 +64,7 @@ const DYNAMIC_ROUTE_SAMPLES: Readonly<Record<string, readonly string[]>> = {
   "/announcements/[slug]": ["/announcements/sample-announcement"],
   "/dojo/ranks/[slug]": RANK_SLUGS.map(rankHref),
   "/reference/glossary/[slug]": GLOSSARY_TERM_SLUGS.map(glossaryTermHref),
+  "/problems/[id]": ["/problems/0123456789abcdef"],
   "/leaderboard/[period]/[module]": ["/leaderboard/monthly/jantou-fu"],
   "/u/[username]": ["/u/alice"],
 };
@@ -81,6 +82,17 @@ const SITEMAP_PATHS: ReadonlySet<string> = new Set([
   ...INDEXABLE_PATHS,
   ...GLOSSARY_SITEMAP_PATHS,
   ...RANK_SITEMAP_PATHS,
+]);
+
+/**
+ * sitemap が DB から実行時に引く、日本語で索引対象に分類するテンプレート
+ *
+ * 問題ページは ID の形だけで分類し、本日の問題として出していない問題はページが
+ * noindex を返す。
+ */
+const DB_INDEXABLE_TEMPLATES: ReadonlySet<string> = new Set([
+  "/announcements/[slug]",
+  "/problems/[id]",
 ]);
 
 describe("日本語の公開状態は既存の分類を取り込む", () => {
@@ -111,7 +123,7 @@ describe("日本語の公開状態は既存の分類を取り込む", () => {
     (template) => {
       for (const path of concretePaths(template)) {
         const expected: Publication =
-          SITEMAP_PATHS.has(path) || template === "/announcements/[slug]"
+          SITEMAP_PATHS.has(path) || DB_INDEXABLE_TEMPLATES.has(template)
             ? "published-indexable"
             : "published-noindex";
         expect(getPublication(path, "ja")).toBe(expected);
@@ -280,6 +292,22 @@ describe("英語は許可リストで公開する", () => {
       expect(getPublication(path, "en"), path).toBe("published-noindex");
     }
     expect(getPublication("/announcements/a/b", "en")).toBe("unpublished");
+  });
+
+  it("DB 由来の問題ページは展開せず、公開 ID の形だけを日本語で索引対象・英語で noindex に分類する", () => {
+    expect(TEMPLATE_EXPANSIONS["/problems/[id]"]).toEqual([]);
+    const path = "/problems/0123456789abcdef";
+    expect(getPublication(path, "ja")).toBe("published-indexable");
+    expect(getPublication(path, "en")).toBe("published-noindex");
+    for (const malformed of [
+      "/problems",
+      "/problems/abc",
+      "/problems/0123456789ABCDEF",
+      "/problems/0123456789abcdef/extra",
+    ]) {
+      expect(getPublication(malformed, "ja"), malformed).toBe("unpublished");
+      expect(getPublication(malformed, "en"), malformed).toBe("unpublished");
+    }
   });
 
   it.each([...userPages.keys()].map((template) => [template]))(

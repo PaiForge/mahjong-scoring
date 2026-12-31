@@ -175,6 +175,7 @@ describe("英語で公開するルートの依存", () => {
       "/try/agari-score",
       "/try/mentsu-fu",
       "/daily-problem",
+      "/problems/[id]",
       "/dojo",
       "/dojo/ranks/[slug]",
       ...MEMBER_ROUTES,
@@ -201,6 +202,16 @@ describe("英語で公開するルートの依存", () => {
       expect.arrayContaining(["announcements", "pagination", "nativeAd"]),
     );
     expect(routeNamespaces("/announcements/[slug]")).toContain("announcements");
+  });
+
+  it("問題ページは条件の文と、和了形・聴牌形の両方の盤面の名前空間を読む", () => {
+    expect(routeNamespaces("/problems/[id]")).toEqual(
+      expect.arrayContaining([
+        "problem",
+        ...routeNamespaces("/practice/agari-score/play"),
+        ...routeNamespaces("/practice/tenpai-score/play"),
+      ]),
+    );
   });
 
   it("会員の画面は 19 ルートで、それぞれ自分の画面の名前空間を読む", () => {

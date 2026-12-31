@@ -23,13 +23,13 @@
  * お問い合わせの入力・料金、索引させないページとして練習 / 昇級試験の play・
  * training・result、和了形と聴牌形の play、道場と段級位の詳細、会員の画面
  * （認証・ダッシュボード・マイページ・設定の 19 ページ）、お問い合わせの確認・完了、
- * お知らせの一覧と詳細（英語で書いた行だけ。日本語へ fallback しない）。
+ * お知らせの一覧と詳細（英語で書いた行だけ。日本語へ fallback しない）、問題ページ。
  * 許可リストの実体はクライアントからも読める
  * `translated-publications.ts` にある（理由と公開単位の一覧は同ファイルの TSDoc）。
  * 英語のページを足すときはそちらに 1 行足す。動的ルートのテンプレート（用語の
- * ページ・段級位の詳細・お知らせの詳細）は同ファイルが形だけで判定し、具体的な
- * パスの列挙は下の {@link EN_PUBLISHED_PATHS} がレジストリで展開する（DB 由来の
- * お知らせは展開しない）。
+ * ページ・段級位の詳細・お知らせの詳細・問題ページ）は同ファイルが形だけで判定し、
+ * 具体的なパスの列挙は下の {@link EN_PUBLISHED_PATHS} がレジストリで展開する
+ * （DB 由来のお知らせと問題は展開しない）。
  *
  * **日本語は既存の分類をそのまま取り込む。** sitemap に載るページ
  * （`sitemap-routes.ts`）が `published-indexable`、それ以外の実在するページ
@@ -89,8 +89,20 @@ const JA_INDEXABLE_PATHS: ReadonlySet<string> = new Set([
  *
  * お知らせ詳細は DB 由来で、sitemap が公開済みの slug を実行時に引く。
  * 存在しない slug はページが 404 にする。
+ *
+ * 問題ページ（`/problems/<公開 ID>`）は、ここでは ID の形だけで索引対象に分類する。
+ * 実際に索引させるのは本日の問題として出した問題（非公開にしていない日の分）だけで、
+ * それ以外はページが noindex を返す。sitemap が該当する ID を実行時に引く。生成した
+ * 問題は事実上無限にあって互いによく似ており、全部を索引させると薄い・重複した
+ * ページが大量に載ってサイト全体の評価を下げる。本日の問題は 1 日 1 件ずつ増え、
+ * 適格判定を通り、管理画面で日単位に非公開にできる。1 件も索引させない案は、検索の
+ * 受け皿が無くなるので採らなかった。`/daily-problem` 自体は日付で中身が変わるので
+ * noindex のまま。
  */
-const JA_INDEXABLE_PATTERNS: readonly RegExp[] = [/^\/announcements\/[^/]+$/];
+const JA_INDEXABLE_PATTERNS: readonly RegExp[] = [
+  /^\/announcements\/[^/]+$/,
+  /^\/problems\/[0-9a-f]{16}$/,
+];
 
 /** チャレンジ型の練習（昇級試験を含む）の、説明ページ配下の画面 */
 const PRACTICE_SUBPAGE_PATHS: readonly string[] = PRACTICE_MENU_SLUGS.flatMap(
@@ -171,7 +183,7 @@ function classifyJapanese(path: string): Publication {
  *
  * 動的ルートは具体的なパス（`/reference/glossary/<slug>`）で渡す。
  * 日本語の動的ルートのうち、値がレジストリにあるもの（用語・段級位）は
- * レジストリの値だけが公開。DB 由来のもの（お知らせ・プロフィール・
+ * レジストリの値だけが公開。DB 由来のもの（お知らせ・問題・プロフィール・
  * ランキング詳細）は形だけで判定し、値の実在はページが確かめる。
  *
  * 契約上 `path` は query・hash を含まないが、含んでいれば落としてから判定する
@@ -212,12 +224,14 @@ export function isPublished(publication: Publication): boolean {
  * 定数として列挙できない。英語のお知らせは noindex（動的のまま）なので sitemap・
  * 言語切替の表に載せる必要が無く、空でよい。英語のお知らせを索引させるときは、
  * sitemap が DB から言語ごとに公開 slug を引く別の仕組み（と詳細の静的化）が要る。
+ * 問題ページ（`/problems/[id]`）も同じ理由で空配列にする。
  */
 export const TEMPLATE_EXPANSIONS: Readonly<Record<string, readonly string[]>> =
   {
     "/reference/glossary/[slug]": GLOSSARY_TERM_SLUGS.map(glossaryTermHref),
     "/dojo/ranks/[slug]": RANK_SLUGS.map(rankHref),
     "/announcements/[slug]": [],
+    "/problems/[id]": [],
   };
 
 /**
@@ -225,7 +239,7 @@ export const TEMPLATE_EXPANSIONS: Readonly<Record<string, readonly string[]>> =
  *
  * 許可リストの完全一致の行と、動的ルートのテンプレートを
  * {@link TEMPLATE_EXPANSIONS} で展開した具体的なパス（用語 64 件・段級位 6 件。
- * お知らせの詳細は展開しないので含まない）。
+ * お知らせの詳細と問題ページは展開しないので含まない）。
  * `published-noindex` のページも含む（索引させるかは {@link getPublication} で
  * 引く。sitemap は `published-indexable` だけを載せる）。並びは
  * 完全一致の行（許可リストの順）→ テンプレートの展開（レジストリの順）。

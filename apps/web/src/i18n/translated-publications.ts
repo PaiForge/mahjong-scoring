@@ -235,6 +235,7 @@ const EN_CONTACT_FLOW_PATHS = ["/contact/confirm", "/contact/success"] as const;
  * - お問い合わせの確認・完了（{@link EN_CONTACT_FLOW_PATHS}）
  * - お知らせの一覧 `/announcements` と詳細 `/announcements/[slug]`（テンプレート）
  * - 本日の問題 `/daily-problem`（日付で中身が変わる動的ページ。日本語でも noindex）
+ * - 問題ページ `/problems/[id]`（テンプレート。保存した問題 1 問の公開 URL）
  *
  * @design 索引させるのは「日本語で索引対象かつ静的」なページだけ
  * 英語の索引対象は、クローラーが見る初期 HTML を静的生成で返すのが規約。道場の
@@ -270,6 +271,13 @@ const EN_CONTACT_FLOW_PATHS = ["/contact/confirm", "/contact/success"] as const;
  * お知らせが増えて索引させたくなったら、静的化と sitemap の言語ごとの列挙を
  * 一緒に足す。詳細はテンプレート（`/announcements/[slug]`）で持ち、形は日本語の
  * 索引対象の判定（`route-policy.ts` の `JA_INDEXABLE_PATTERNS`）と同じ。
+ *
+ * @design 問題ページは英語で出すが索引させない
+ * 問題ページの ID は DB の行で、ビルド時に列挙できない。英語で索引させるページは
+ * 静的生成が要る（お知らせの詳細と同じ扱い）ので、英語は noindex で出し、sitemap・
+ * hreflang に載せない。日本語で索引させるのも本日の問題として出した問題だけで、
+ * その判断はページが行う（`route-policy.ts` の `JA_INDEXABLE_PATTERNS`）。形は
+ * 日本語と同じ小文字の 16 進 16 桁だけを通し、合わないパスは proxy が 404 にする。
  *
  * @design ランキング・公開プロフィールは英語で出さない
  * ランキングと公開プロフィールは他の利用者の自由入力を見せる画面で、英語では
@@ -360,6 +368,11 @@ const TRANSLATED_PUBLICATIONS: Readonly<
       {
         template: "/announcements/[slug]",
         pattern: /^\/announcements\/[^/]+$/,
+        publication: "published-noindex",
+      },
+      {
+        template: "/problems/[id]",
+        pattern: /^\/problems\/[0-9a-f]{16}$/,
         publication: "published-noindex",
       },
     ],
