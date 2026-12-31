@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "titleAgari": "点数計算の問題：{bakaze}場・{jikaze}家・{winType, select, tsumo {ツモ} other {ロン}} {agariHai}{riichi, select, yes {・リーチ} other {}}",
+    "titleTenpai": "聴牌形の点数計算の問題：{bakaze}場・{jikaze}家{riichi, select, yes {・リーチ} other {}}",
+    "descriptionAgari": "{bakaze}場・{jikaze}家{riichi, select, yes {・リーチ} other {}}、{agariHai}で{winType, select, tsumo {ツモ} other {ロン}}和了。手牌は{closed}{hasExposed, select, yes {、副露は{exposed}} other {}}、ドラ表示牌は{doraMarkers}。何点でしょう。",
+    "descriptionTenpai": "{bakaze}場・{jikaze}家{riichi, select, yes {・リーチ} other {}}の聴牌形。手牌は{closed}{hasExposed, select, yes {、副露は{exposed}} other {}}、ドラ表示牌は{doraMarkers}。どの牌で和了すると何点でしょう。"
+  },
+  "conditions": {
+    "title": "この問題の条件",
+    "labels": {
+      "kind": "種別",
+      "bakaze": "場風",
+      "jikaze": "自風",
+      "agari": "和了",
+      "riichi": "リーチ",
+      "doraMarkers": "ドラ表示牌",
+      "closed": "手牌",
+      "exposed": "副露"
+    },
+    "values": {
+      "agariScore": "和了形の点数計算",
+      "tenpaiScore": "聴牌形の点数計算",
+      "tsumo": "ツモ（{agariHai}）",
+      "ron": "ロン（{agariHai}）",
+      "yes": "あり",
+      "no": "なし",
+      "meld": "{type, select, chi {チー} pon {ポン} daiminkan {大明槓} kakan {加槓} other {暗槓}}（{hais}）"
+    }
+  },
+  "links": {
+    "title": "関連ページ",
+    "agariScore": "和了形の点数計算の練習",
+    "tenpaiScore": "聴牌形の点数計算の練習",
+    "scoreTable": "点数表"
+  }
+}

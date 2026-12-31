@@ -107,6 +107,9 @@ export type MessagesShape = DictionaryShape<typeof jaMessages>;
  *
  * 点数に効く手牌の形の注意書き（和了形・聴牌形の点数計算の答え合わせ）は
  * `tehaiPatterns` を最初から完訳で足した。
+ *
+ * 問題 1 問ごとのページ（title・description・「この問題の条件」・関連ページ）は
+ * `problem` を最初から完訳で足した。
  */
 export const EN_TRANSLATED_NAMESPACES = [
   "metadata",
@@ -202,6 +205,7 @@ export const EN_TRANSLATED_NAMESPACES = [
   "mobileApp",
   "appDownload",
   "dailyProblem",
+  "problem",
   "problemReport",
   "tehaiPatterns",
 ] as const satisfies readonly MessageNamespace[];

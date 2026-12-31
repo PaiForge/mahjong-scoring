@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "titleAgari": "Scoring problem: {bakaze} round, {jikaze} seat, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}{riichi, select, yes {, riichi} other {}}",
+    "titleTenpai": "Tenpai hand scoring problem: {bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}",
+    "descriptionAgari": "{bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}. Hand: {closed}. {hasExposed, select, yes {Called sets and kans: {exposed}. } other {}}Dora indicator: {doraMarkers}. How many points is it worth?",
+    "descriptionTenpai": "A tenpai hand: {bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}. Hand: {closed}. {hasExposed, select, yes {Called sets and kans: {exposed}. } other {}}Dora indicator: {doraMarkers}. Which tiles win, and how many points is each worth?"
+  },
+  "conditions": {
+    "title": "Conditions of this problem",
+    "labels": {
+      "kind": "Type",
+      "bakaze": "Round wind",
+      "jikaze": "Seat wind",
+      "agari": "Win",
+      "riichi": "Riichi",
+      "doraMarkers": "Dora indicator",
+      "closed": "Hand",
+      "exposed": "Called sets and kans"
+    },
+    "values": {
+      "agariScore": "Scoring a winning hand",
+      "tenpaiScore": "Scoring a tenpai hand",
+      "tsumo": "Tsumo ({agariHai})",
+      "ron": "Ron ({agariHai})",
+      "yes": "Yes",
+      "no": "No",
+      "meld": "{type, select, chi {Chii} pon {Pon} daiminkan {Daiminkan} kakan {Added kan} other {Closed kan}} ({hais})"
+    }
+  },
+  "links": {
+    "title": "Related pages",
+    "agariScore": "Winning Hand Scoring Practice",
+    "tenpaiScore": "Tenpai Hand Scoring Practice",
+    "scoreTable": "Scoring Table"
+  }
+}
