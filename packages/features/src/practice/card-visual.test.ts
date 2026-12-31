@@ -8,10 +8,12 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { HaiKind } from "@mahjong-scoring/core";
 import { messages as messagesJson } from "@mahjong-scoring/messages/ja";
 
 import { hasPracticeCardVisual, practiceCardVisual } from "./card-visual";
 import { listedPracticeMenus } from "@mahjong-scoring/features/practice/catalog";
+import { listedPracticeMenusFor } from "@mahjong-scoring/features/practice/table-formats";
 import { PRACTICE_MENU_SLUGS } from "@mahjong-scoring/features/practice-menu-types";
 
 /** キーをそのまま返すスタブ（文言そのものは検証しない） */
@@ -53,6 +55,22 @@ describe("練習カードの例示", () => {
     expect(hands.length).toBeGreaterThan(0);
     for (const hand of hands) {
       expect(hand.tiles).toHaveLength(14);
+    }
+  });
+
+  it("三麻の一覧の手牌の例示は、14 枚で、三麻の卓に無い二萬〜八萬を含まない", () => {
+    const menus = listedPracticeMenusFor("sanma");
+    expect(menus.length).toBeGreaterThan(0);
+    for (const { slug } of menus) {
+      const subject = practiceCardVisual(slug, t, "sanma")?.subject;
+      if (subject?.kind !== "hand") continue;
+      expect(subject.tiles, slug).toHaveLength(14);
+      expect(
+        subject.tiles.filter(
+          (hai) => hai > HaiKind.ManZu1 && hai < HaiKind.ManZu9,
+        ),
+        slug,
+      ).toEqual([]);
     }
   });
 

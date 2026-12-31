@@ -27,7 +27,7 @@ interface CatalogPracticeCardProps {
   readonly variant?: string;
   /**
    * どちらの形式の一覧に並べるか（既定は四麻）。段級位は四麻だけなので、三麻の
-   * 一覧では級の印を出さない
+   * 一覧では級の印を出さず、例示の手牌を三麻のものにする
    */
   readonly tableFormat?: TableFormat;
 }
@@ -70,7 +70,7 @@ export async function CatalogPracticeCard({
 
   return (
     <PracticeCard
-      visual={practiceCardVisual(slug, t)}
+      visual={practiceCardVisual(slug, t, tableFormat)}
       href={hrefFor(practiceHref(slug, variant))}
       title={title}
       menuType={practiceMenuBySlug(slug).menuType}
