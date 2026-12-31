@@ -234,7 +234,8 @@ export const IP_RATE_LIMITS = {
   // 1 アカウントで枠を増やせる。枠はインメモリでインスタンスごとなので、
   // 全体の厳密な上限ではない（このモジュールの頭の制限事項）
   archivePracticeProblem: { maxRequests: 120, windowMs: 600_000 },
-  // 問題の公開 URL の発行（web の POST /api/problems）。人が共有のために押す操作で、
+  // 問題の公開 URL の発行（web の POST /api/problems とアプリの POST
+  // /api/mobile/v1/problems が同じ枠を使う）。人が共有のために押す操作で、
   // 出題のたびには飛ばない。同じ問題を発行し直しても行は増えないが、手作りの盤面を
   // 送れば行が増えるので、出題の保存より絞る。IP とアカウントの両方で数える
   issueProblemPermalink: { maxRequests: 30, windowMs: 600_000 },
