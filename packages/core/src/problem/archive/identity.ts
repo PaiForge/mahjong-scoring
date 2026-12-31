@@ -23,6 +23,13 @@
  *
  * 規約を変えると旧行と新行が別の問題として並ぶ。変えるときは
  * {@link ARCHIVE_IDENTITY_VERSION} を上げ、旧行の移行を別に設計する。
+ *
+ * そのとき、発行済みの問題の公開 URL（`/problems/<公開 ID>`）を保つ。公開 ID は
+ * 保存先の表（`practice_problems.public_id`）がハッシュ（`content_hash`）の先頭
+ * 16 桁から作る生成列なので、旧行のハッシュを計算し直すと公開 ID も変わり、
+ * 配った URL が切れる。計算し直す前に生成式を外して今の値を残す（PostgreSQL の
+ * `ALTER TABLE ... ALTER COLUMN ... DROP EXPRESSION`）。外した後は DB が値を作らない
+ * ので、新しい行の公開 ID は保存の経路が書く。
  */
 import { sortHaiCodes } from "@pai-forge/riichi-mahjong";
 import { compareNumbers } from "../../core/compare";

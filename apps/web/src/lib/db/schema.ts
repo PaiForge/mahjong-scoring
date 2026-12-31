@@ -8,6 +8,7 @@ import type {
   SubmittedDailyAnswer,
 } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import type { DailyAnswerSnapshot } from "@mahjong-scoring/features/daily-problem/answer-snapshot";
+import { PROBLEM_PUBLIC_ID_LENGTH } from "@mahjong-scoring/features/practice/problem-permalink";
 import { PROBLEM_FACET_ERRORS } from "@mahjong-scoring/features/problem-facets/errors";
 import {
   PROBLEM_REPORT_CONTEXTS,
@@ -1655,6 +1656,26 @@ export const appleRefreshTokens = pgTable("apple_refresh_tokens", {
  * 想定外の盤面が混ざったとき、経路と時期（`created_at`）で切り分けられる最小の情報。
  * ユーザー ID を持つと退会の工程で消す・匿名化する連動が要る。アプリの値は要求の
  * 申告（`X-App-Platform`）で偽れるので、権利や制限の判断には使わない。
+ *
+ * @design 公開 ID（`public_id`）は `content_hash` の先頭 16 桁の生成列
+ * 問題の公開 URL（`/problems/<公開 ID>`）に載せる値。`content_hash` から DB が作る
+ * STORED の生成列なので、既存の行にも自動で付き、保存の経路（出題時の保存・報告・
+ * 開発用シード・テスト）を 1 つも変えずに済む。同じ盤面はどの環境でも同じ URL になり、
+ * 小文字の 16 進だけなので大文字小文字の揺れも無い。
+ *
+ * 16 桁（64 ビット）なら、1,000 万行でもどこかで衝突する確率は約 3×10⁻⁶。衝突したら
+ * 一意制約 `uq_practice_problems_public_id` で後から来た行の保存が失敗する（その
+ * 1 盤面が保存できないだけで、配った URL の指す先は変わらない）。
+ *
+ * 推測されて困る情報は無い（盤面は URL を開けば見える）。それでも連番にしないのは、
+ * 全件を順にたどれるため。ほかに採らなかった案:
+ * - 行の `id`（UUID）: 移行は要らないが、36 文字で URL が長い
+ * - ランダムな 10 文字: 生成関数か、保存の経路の変更が要る
+ * - 先頭 12 桁: 100 万行で衝突の確率が 0.2% になる
+ *
+ * `content_hash` を計算し直すとこの値も変わり、配った URL が切れる。同一性の規約を
+ * 変えるときの扱いは `archiveIdentityInput` のモジュール（core の
+ * `problem/archive/identity.ts`）の説明にある。
  */
 export const practiceProblems = pgTable(
   "practice_problems",
@@ -1668,6 +1689,12 @@ export const practiceProblems = pgTable(
     identityVersion: integer("identity_version").notNull(),
     /** 同一性の入力の SHA-256（16 進 64 文字）。サーバーが計算する */
     contentHash: text("content_hash").notNull(),
+    /** 公開 URL に載せる ID（`content_hash` の先頭 16 桁）。DB が作るので INSERT に含めない */
+    publicId: text("public_id")
+      .notNull()
+      .generatedAlwaysAs(
+        sql`substr(content_hash, 1, ${sql.raw(String(PROBLEM_PUBLIC_ID_LENGTH))})`,
+      ),
     /** 検証済みの盤面（鳴き元を含む） */
     payload: jsonb("payload")
       .$type<PracticeProblemArchiveRequest["payload"]>()
@@ -1683,6 +1710,7 @@ export const practiceProblems = pgTable(
       table.identityVersion,
       table.contentHash,
     ),
+    unique("uq_practice_problems_public_id").on(table.publicId),
     check(
       "practice_problems_chk_kind",
       sql`${table.kind} IN (${sqlInList(ARCHIVE_KINDS)})`,
