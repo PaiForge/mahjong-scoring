@@ -19,19 +19,20 @@ import {
 const testDb = await vi.hoisted(async () => {
   const { createIsolatedSchemaTestDb } =
     await import("../db/isolated-schema-test-db");
+  const {
+    ACCOUNT_DELETIONS_MIGRATIONS,
+    PRACTICE_PROBLEMS_MIGRATIONS,
+    DAILY_PROBLEMS_MIGRATIONS,
+  } = await import("../db/test-migrations");
   return createIsolatedSchemaTestDb({
     prefix: "problem_permalink",
     // 流すマイグレーション（依存の順）
     migrations: [
-      "20261008085348_create_account_deletions.sql",
-      "20261008222040_add_apple_refresh_tokens.sql",
-      "20261115230546_create_practice_problems.sql",
-      "20261117104232_create_daily_problems.sql",
-      "20261117223813_add_daily_problem_visibility.sql",
-      "20261122001626_add_daily_answer_statistics.sql",
+      ...ACCOUNT_DELETIONS_MIGRATIONS,
+      ...PRACTICE_PROBLEMS_MIGRATIONS,
+      ...DAILY_PROBLEMS_MIGRATIONS,
       "20261122002406_create_practice_problem_facets.sql",
       "20261122064739_allow_unmapped_yaku_facet_error.sql",
-      "20261231031230_add_practice_problems_public_id.sql",
     ],
   });
 });

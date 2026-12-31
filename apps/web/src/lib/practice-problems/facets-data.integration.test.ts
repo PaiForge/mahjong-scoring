@@ -8,16 +8,17 @@ import {
   practiceProblemFacets,
   dailyProblems,
 } from "../db/schema";
+import {
+  PRACTICE_PROBLEMS_MIGRATIONS,
+  DAILY_PROBLEMS_MIGRATIONS,
+} from "../db/test-migrations";
 
 const testDb = createIsolatedSchemaTestDb({
   prefix: "facets_data",
   migrations: [
-    "20261115230546_create_practice_problems.sql",
-    "20261117104232_create_daily_problems.sql",
-    "20261117223813_add_daily_problem_visibility.sql",
-    "20261122001626_add_daily_answer_statistics.sql",
+    ...PRACTICE_PROBLEMS_MIGRATIONS,
+    ...DAILY_PROBLEMS_MIGRATIONS,
     "20261122002406_create_practice_problem_facets.sql",
-    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 

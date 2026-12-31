@@ -19,6 +19,7 @@ import {
   notifications,
   profiles,
 } from "../db/schema";
+import { ACCOUNT_DELETIONS_MIGRATIONS } from "../db/test-migrations";
 
 const testDb = createIsolatedSchemaTestDb({
   prefix: "announcement_unread",
@@ -28,8 +29,7 @@ const testDb = createIsolatedSchemaTestDb({
     "20260625030803_add_bio_and_social_to_profiles.sql",
     "20260823102421_add_hidden_from_leaderboard_to_profiles.sql",
     "20261002125751_create_notifications.sql",
-    "20261008085348_create_account_deletions.sql",
-    "20261008222040_add_apple_refresh_tokens.sql",
+    ...ACCOUNT_DELETIONS_MIGRATIONS,
   ],
 });
 

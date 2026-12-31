@@ -11,7 +11,7 @@ import {
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routerPush, setSearchParams } from "@/test/navigation-mock";
-import type { PinnedProblem } from "./agari-score-board";
+import type { PinnedProblem } from "../../_hooks/use-score-board-question";
 import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 
 // driver.js は実際には起動せず、「?」から渡った手順と drive() の呼び出しだけを見る

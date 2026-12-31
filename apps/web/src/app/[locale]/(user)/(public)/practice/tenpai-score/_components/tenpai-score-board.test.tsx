@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDisplaySettingsStore } from "@/app/_hooks/use-display-settings-store";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import { isOya } from "@mahjong-scoring/core";
-import type { PinnedProblem } from "../../agari-score/_components/agari-score-board";
+import type { PinnedProblem } from "../../_hooks/use-score-board-question";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
