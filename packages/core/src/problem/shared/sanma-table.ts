@@ -1,15 +1,19 @@
 import {
   HaiKind,
   type HaiKindId,
+  type Kazehai,
   type NukiPeiCount,
 } from "@pai-forge/riichi-mahjong";
+import { ALL_HAI_KINDS, KAZEHAI, SUIT_BASES } from "../../core/constants";
 import { HaiUsageTracker } from "../../core/hai-tracker";
 import { randomFloat, type RandomSource } from "../../core/random";
 import { isHaiKindId } from "../../core/type-guards";
 import {
+  SANMA_JIKAZE,
   SANMA_RULES,
   sanmaUnusedHais,
   type SanmaRule,
+  type SanmaRuleId,
   type SanmaScene,
 } from "../../rules/sanma";
 
@@ -70,4 +74,78 @@ export function drawNukiPeiCount(
     rest -= weight;
   }
   return 0;
+}
+
+/**
+ * 抜きドラを扱わない出題（符・役の練習）の局面を作る
+ * 北抜きなしの三麻局面
+ *
+ * 抜いた北は符にも役にも効かず、これらの問題は抜いた北を盤面に出さない。
+ * 0 枚に固定し、北 4 枚がすべて手牌・表示牌に使える状態にする（枚数を抽選
+ * すると、見えない理由で北が出にくくなるだけになる）。
+ */
+export function sanmaSceneWithoutNukiPei(
+  rule: SanmaRuleId | undefined,
+): SanmaScene | undefined {
+  return rule === undefined ? undefined : { rule, nukiPeiCount: 0 };
+}
+
+/**
+ * その卓にある牌種（ID の昇順）
+ * 卓の牌種
+ *
+ * 枚数を数えない出題（待ちの符・雀頭の符のように牌を数枚だけ見せるもの）が
+ * 牌を選ぶときの候補。手牌を組む出題は {@link createTableTracker} を使う。
+ *
+ * @param sanma - 三麻のルールの名前。省略すると四麻（34 種すべて）
+ */
+export function tableHais(sanma?: SanmaRuleId): readonly HaiKindId[] {
+  if (sanma === undefined) return ALL_HAI_KINDS;
+  const unused = new Set(sanmaUnusedHais(SANMA_RULES[sanma]));
+  return ALL_HAI_KINDS.filter((hai) => !unused.has(hai));
+}
+
+/**
+ * 1〜9 がそろっている花色（1 の牌の ID）
+ * 順子を作れる花色
+ *
+ * 順子・塔子・中張牌はここから選ぶ。一萬・九萬しか無い三麻の萬子は、順子も
+ * 中張牌も作れないので入らない（么九牌としては {@link tableHais} に残る）。
+ *
+ * @param sanma - 三麻のルールの名前。省略すると四麻（萬子・筒子・索子）
+ */
+export function tableSuitBases(sanma?: SanmaRuleId): readonly HaiKindId[] {
+  if (sanma === undefined) return SUIT_BASES;
+  // 使わない牌は 2〜8 をまとめて抜くので、花色ごとに 2 の有無だけを見る
+  const unused = new Set<number>(sanmaUnusedHais(SANMA_RULES[sanma]));
+  return SUIT_BASES.filter((base) => !unused.has(base + 1));
+}
+
+/**
+ * その卓にいる家の風（自風の候補）
+ * 卓の自風
+ *
+ * @param sanma - 三麻のルールの名前。省略すると四麻（東南西北）
+ */
+export function tableJikaze(sanma?: SanmaRuleId): readonly Kazehai[] {
+  return sanma === undefined ? KAZEHAI : SANMA_JIKAZE;
+}
+
+/**
+ * 連風牌の雀頭を 4 符とするかを決める
+ * 連風牌ルール解決
+ *
+ * 三麻では三麻のルールが決め、端末の設定（`/preferences`）は読まない
+ * （`SanmaRule` の TSDoc）。
+ *
+ * @param renfonpaiAs4Fu - 端末の設定（四麻のときだけ使う）
+ * @param sanma - 三麻のルールの名前。省略すると四麻
+ */
+export function resolveRenfonpaiAs4Fu(
+  renfonpaiAs4Fu: boolean,
+  sanma?: SanmaRuleId,
+): boolean {
+  return sanma === undefined
+    ? renfonpaiAs4Fu
+    : SANMA_RULES[sanma].renfonpaiAs4Fu;
 }

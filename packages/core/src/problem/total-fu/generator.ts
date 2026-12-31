@@ -6,7 +6,7 @@ import {
   type ScoreResult,
   type Tehai14,
 } from "@pai-forge/riichi-mahjong";
-import { BAKAZE_OPTIONS, KAZEHAI } from "../../core/constants";
+import { BAKAZE_OPTIONS } from "../../core/constants";
 import { defaultIdGenerator, type IdGenerator } from "../../core/id";
 import {
   randomBool,
@@ -20,7 +20,13 @@ import { generateChiitoiTehai } from "../score/strategies/chiitoi-strategy";
 import { generateMentsuTehai } from "../score/strategies/mentsu-strategy";
 import type { AgariContext } from "../shared/agari-context";
 import type { TotalFuQuestion } from "./types";
+import {
+  SANMA_RULES,
+  toSanmaRuleConfig,
+  type SanmaRuleId,
+} from "../../rules/sanma";
 import { doubleWindJantouFu } from "../../rules/settings";
+import { sanmaSceneWithoutNukiPei, tableJikaze } from "../shared/sanma-table";
 import { retryGenerate } from "../retry-generate";
 import { pickTotalFuBand, type TotalFuBand, type TotalFuRange } from "./range";
 
@@ -51,8 +57,17 @@ function calculateFuSource(
   return result.isErr() ? undefined : result.value;
 }
 
-/** 符の練習が採点に使うルール設定（符に効くのは連風牌の雀頭符だけ） */
-function fuRuleConfig(renfonpaiAs4Fu: boolean): RuleConfig {
+/**
+ * 符の練習が採点に使うルール設定（符に効くのは連風牌の雀頭符だけ）
+ *
+ * 三麻では三麻のルールがすべてを決め、端末の設定（`renfonpaiAs4Fu`）は
+ * 読まない。
+ */
+function fuRuleConfig(
+  renfonpaiAs4Fu: boolean,
+  sanma?: SanmaRuleId,
+): RuleConfig {
+  if (sanma !== undefined) return toSanmaRuleConfig(SANMA_RULES[sanma]);
   return { doubleWindJantouFu: doubleWindJantouFu(renfonpaiAs4Fu) };
 }
 
@@ -96,8 +111,10 @@ export function calculateTotalFu(
 function jikazeOptions(
   bakaze: Kazehai,
   excludeRenfonpai: boolean,
+  sanma: SanmaRuleId | undefined,
 ): readonly Kazehai[] {
-  return excludeRenfonpai ? KAZEHAI.filter((kaze) => kaze !== bakaze) : KAZEHAI;
+  const seats = tableJikaze(sanma);
+  return excludeRenfonpai ? seats.filter((kaze) => kaze !== bakaze) : seats;
 }
 
 /** {@link generateTotalFuQuestion} の出題条件（各項目の意味はそちらの `@param`） */
@@ -105,6 +122,7 @@ export interface TotalFuGeneratorOptions {
   readonly renfonpaiAs4Fu?: boolean;
   readonly excludeRenfonpai?: boolean;
   readonly fuBand?: TotalFuBand;
+  readonly sanma?: SanmaRuleId;
   readonly idGen?: IdGenerator;
   readonly rng?: RandomSource;
 }
@@ -116,9 +134,11 @@ export interface TotalFuGeneratorOptions {
  * 平和ツモ（20符）・食い平和（30符）・七対子（25符）といった特例は
  * ライブラリの符計算がそのまま扱うため、ここでは分岐を持たない。
  *
- * @param options.renfonpaiAs4Fu - 連風牌の雀頭を4符として扱うか（既定 false=2符）
+ * @param options.renfonpaiAs4Fu - 連風牌の雀頭を4符として扱うか（既定 false=2符）。
+ *   三麻では読まない（三麻のルールが決める）
  * @param options.excludeRenfonpai - 場風＝自風の局面を出題しないか（既定 false）
  * @param options.fuBand - 正解の符をこの帯に限る（帯の外なら undefined。既定は限らない）
+ * @param options.sanma - 三麻で出題するときのルールの名前（既定: 四麻）
  * @param options.idGen - 問題 ID の採番（既定 crypto.randomUUID）
  * @param options.rng - 乱数供給源（既定 Math.random）
  */
@@ -129,24 +149,26 @@ export function generateTotalFuQuestion(
     renfonpaiAs4Fu = false,
     excludeRenfonpai = false,
     fuBand,
+    sanma,
     idGen = defaultIdGenerator,
     rng = defaultRandomSource,
   } = options;
 
   // 1. 手牌の生成（七対子 or 面子手）
+  const scene = sanmaSceneWithoutNukiPei(sanma);
   const tehaiResult = randomBool(CHIITOI_RATE, rng)
-    ? generateChiitoiTehai(rng)
-    : generateMentsuTehai(true, rng);
+    ? generateChiitoiTehai(rng, scene)
+    : generateMentsuTehai(true, rng, scene);
   if (!tehaiResult) return undefined;
 
   // 2. 和了状況の決定
   const bakaze = randomChoice(BAKAZE_OPTIONS, rng);
-  const ruleConfig = fuRuleConfig(renfonpaiAs4Fu);
+  const ruleConfig = fuRuleConfig(renfonpaiAs4Fu, sanma);
   const context: TotalFuQuestion["context"] = {
     agariHai: tehaiResult.agariHai,
     isTsumo: randomBool(0.5, rng),
     bakaze,
-    jikaze: randomChoice(jikazeOptions(bakaze, excludeRenfonpai), rng),
+    jikaze: randomChoice(jikazeOptions(bakaze, excludeRenfonpai, sanma), rng),
     ruleConfig,
   };
 
@@ -186,6 +208,12 @@ export function generateTotalFuQuestion(
  * 約 0.04%/問で生成に失敗する（盤面がプレースホルダのまま固まり、
  * チャレンジのタイマーだけが進む）。500 回なら失敗確率は 1e-17 程度で
  * 実質ゼロになり、平均の試行回数は 15 回前後にとどまる。
+ *
+ * 三麻は四麻より成立しやすく、同じ予算でよい。10 万回の試行で、成立は約 57%、
+ * 50・60符の帯に入るのは 1 試行あたり約 9.9%（500 回で失敗確率 1e-23 程度）。
+ * チーになるはずの副露がポンになり、字牌の割合も上がる（34 種中 7 種 → 27 種中
+ * 7 種）ので、刻子・槓子が 1 手あたり 1.4 → 2.1 個に、役牌の付く手が 19% → 32%
+ * に増えるため。
  */
 export const TOTAL_FU_RANGE_MAX_ATTEMPTS = 500;
 
