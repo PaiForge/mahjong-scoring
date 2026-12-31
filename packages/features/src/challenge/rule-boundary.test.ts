@@ -55,7 +55,12 @@ describe("ruleBoundaryExclusions", () => {
   );
 });
 
-const SEED_COUNT = 1500;
+/**
+ * 出題の列に使う seed。ルールで正解が割れる手はまれ（1500 問に 1〜3 問）なので、
+ * それを含むと分かっている範囲に絞る。生成器を変えて範囲から外れたら、下の
+ * 「トレーニングでは割れる」の検査が落ちるので、含む範囲を探し直す
+ */
+const SEEDS = Array.from({ length: 200 }, (_, index) => 601 + index);
 
 const YONMA_RULES = {
   renfonpaiAs4Fu: false,
@@ -67,8 +72,8 @@ const YONMA_RULES = {
 function questionsOf(
   options: QuestionGeneratorOptions,
 ): readonly (ScoreQuestion | undefined)[] {
-  return Array.from({ length: SEED_COUNT }, (_, seed) =>
-    generateValidScoreQuestion({ ...options, rng: mulberry32(seed + 1) }),
+  return SEEDS.map((seed) =>
+    generateValidScoreQuestion({ ...options, rng: mulberry32(seed) }),
   );
 }
 
@@ -83,19 +88,22 @@ function visibleQuestion(question: ScoreQuestion | undefined) {
 describe("三麻のチャレンジの出題は、三麻のルールで変わらない", () => {
   const cases: readonly {
     readonly name: string;
-    readonly optionsOf: (rule: SanmaRuleId) => QuestionGeneratorOptions;
+    readonly optionsOf: (
+      rule: SanmaRuleId,
+      isTraining: boolean,
+    ) => QuestionGeneratorOptions;
   }[] = [
     {
       name: "点数即答",
-      optionsOf: (rule) =>
-        scoreCalculationGenerateOptions(YONMA_RULES, false, rule),
+      optionsOf: (rule, isTraining) =>
+        scoreCalculationGenerateOptions(YONMA_RULES, isTraining, rule),
     },
     {
       name: "満貫以上の点数計算",
-      optionsOf: (rule) =>
+      optionsOf: (rule, isTraining) =>
         manganScoreCalculationGenerateOptions(
           YONMA_RULES.yakumanRules,
-          false,
+          isTraining,
           rule,
         ),
     },
@@ -103,11 +111,21 @@ describe("三麻のチャレンジの出題は、三麻のルールで変わら�
 
   it.each(cases)("$name", ({ optionsOf }) => {
     const [base, ...others] = SANMA_RULE_IDS.map((rule) =>
-      questionsOf(optionsOf(rule)).map(visibleQuestion),
+      questionsOf(optionsOf(rule, false)).map(visibleQuestion),
     );
     expect(base?.every((question) => question !== undefined)).toBe(true);
     for (const other of others) expect(other).toEqual(base);
   });
+
+  it.each(cases)(
+    "$name は、手を落とさないトレーニングでは同じ列の正解が割れる",
+    ({ optionsOf }) => {
+      const [base, ...others] = SANMA_RULE_IDS.map((rule) =>
+        questionsOf(optionsOf(rule, true)).map((question) => question?.answer),
+      );
+      for (const other of others) expect(other).not.toEqual(base);
+    },
+  );
 
   it("翻数即答は、ルールが違っても正解の区分が同じ", () => {
     const [base, ...others] = SANMA_RULE_IDS.map((rule) =>
