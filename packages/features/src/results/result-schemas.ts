@@ -281,4 +281,5 @@ export const questionTilesSnapshotSchema = z.object({
   agariHai: z.string(),
   bakaze: z.string(),
   jikaze: z.string(),
+  sanma: sanmaSceneSchema.optional(),
 }) satisfies z.ZodType<QuestionTilesSnapshot>;

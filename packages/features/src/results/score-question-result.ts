@@ -11,7 +11,6 @@ import type {
   FuDetail,
   RuleConfig,
   AgariTehaiPatternQuestion,
-  SanmaScene,
   SanmaTsumoTotals,
   ScoreQuestion,
   ScoreTableAnswer,
@@ -30,7 +29,6 @@ import {
   fuDetailSchema,
   questionTilesSnapshotSchema,
   ruleConfigSchema,
-  sanmaSceneSchema,
   scoreTableAnswerSchema,
   toAnswerOutcome,
   yakuDetailSchema,
@@ -75,10 +73,6 @@ export interface ScoreQuestionSnapshot extends QuestionTilesSnapshot {
    * 結果ページの面子分解で候補を正解と同じ設定で評価するために持つ。
    */
   readonly ruleConfig: RuleConfig;
-  /**
-   * 三麻の局面。三麻の問題だけが持ち、四麻の結果にはキーごと無い
-   */
-  readonly sanma?: SanmaScene;
   /**
    * 三麻のツモで受け取る合計と、四麻でツモったときの合計
    *
@@ -202,7 +196,6 @@ export const scoreQuestionSnapshotSchema: z.ZodType<ScoreQuestionSnapshot> =
     yakuDetails: z.array(yakuDetailSchema),
     fuDetails: z.array(fuDetailSchema).optional(),
     ruleConfig: ruleConfigSchema,
-    sanma: sanmaSceneSchema.optional(),
     sanmaTsumoTotals: z
       .object({ total: z.number(), yonmaTotal: z.number() })
       .optional(),
