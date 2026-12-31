@@ -51,6 +51,7 @@ const validInput: ChallengeResultInput = {
   userId: "user-123",
   menuType: "jantou_fu",
   leaderboardKey: "default",
+  tableFormat: "yonma",
   score: 10,
   incorrectAnswers: 2,
   timeTaken: 45,
@@ -132,6 +133,7 @@ describe("saveChallengeResult", () => {
         userId: "user-123",
         menuType: "jantou_fu",
         leaderboardKey: "default",
+        tableFormat: "yonma",
         score: 10,
         incorrectAnswers: 2,
         timeTaken: 45,
@@ -151,6 +153,7 @@ describe("saveChallengeResult", () => {
         userId: "user-123",
         menuType: "jantou_fu",
         leaderboardKey: "default",
+        tableFormat: "yonma",
         score: 10,
         incorrectAnswers: 2,
         timeTaken: 45,
@@ -171,7 +174,13 @@ describe("saveChallengeResult", () => {
 
       expect(mockOnConflictDoUpdate).toHaveBeenCalledOnce();
       const upsertArg = mockOnConflictDoUpdate.mock.calls[0][0];
-      expect(upsertArg).toHaveProperty("target");
+      // 形式を欠くと、三麻の記録が同じ人の四麻の自己ベストを書き換える
+      expect(upsertArg.target).toEqual([
+        "user_id",
+        "menu_type",
+        "leaderboard_key",
+        "table_format",
+      ]);
       expect(upsertArg).toHaveProperty("set");
       expect(upsertArg).toHaveProperty("setWhere");
     });
@@ -186,6 +195,7 @@ describe("saveChallengeResult", () => {
         challengeResultId: "challenge-result-1",
         menuType: "jantou_fu",
         leaderboardKey: "default",
+        tableFormat: "yonma",
         score: 10,
         incorrectAnswers: 2,
         timeTaken: 45,
@@ -284,6 +294,18 @@ describe("saveChallengeResult", () => {
 
       expect(leaderboardRevalidations()).toEqual([
         ["leaderboard:jantou_fu:default", { expire: 0 }],
+      ]);
+    });
+
+    it("expires only the sanma board when a sanma result is saved", async () => {
+      await saveChallengeResult({
+        ...validInput,
+        menuType: "score_calculation",
+        tableFormat: "sanma",
+      });
+
+      expect(leaderboardRevalidations()).toEqual([
+        ["leaderboard:score_calculation:default:sanma", { expire: 0 }],
       ]);
     });
 

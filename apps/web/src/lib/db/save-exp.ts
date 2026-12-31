@@ -11,7 +11,7 @@
  * @see {@link ./save-challenge-result.ts} 呼び出し元のトランザクション
  */
 import { buildExpInfo, calculateExp } from "@mahjong-scoring/core";
-import type { ExpInfo } from "@mahjong-scoring/core";
+import type { ExpInfo, TableFormat } from "@mahjong-scoring/core";
 import type { TransactionClient } from "./index";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -28,6 +28,7 @@ interface GrantChallengeExpParams {
   readonly incorrectAnswers: number;
   readonly timeTaken: number;
   readonly leaderboardKey: string;
+  readonly tableFormat: TableFormat;
 }
 
 /**
@@ -57,6 +58,7 @@ export async function grantChallengeExp(
     incorrectAnswers,
     timeTaken,
     leaderboardKey,
+    tableFormat,
   } = params;
 
   const expResult = calculateExp({ score, incorrectAnswers, menuType });
@@ -86,6 +88,7 @@ export async function grantChallengeExp(
         incorrectAnswers,
         timeTaken,
         leaderboardKey,
+        tableFormat,
         baseExp: expResult.baseExp,
         accuracyMultiplier: expResult.accuracyMultiplier,
       },

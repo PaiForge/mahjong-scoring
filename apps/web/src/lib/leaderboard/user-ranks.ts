@@ -1,13 +1,15 @@
 import { unstable_cache } from "next/cache";
 
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
+import {
+  recordBoardKey,
+  type RecordBoard,
+} from "@mahjong-scoring/features/challenge/record-board";
 import {
   LEADERBOARD_BOARDS,
   type LeaderboardPeriod,
 } from "@mahjong-scoring/features/leaderboard/boards";
-import {
-  practiceBoardKey,
-  type PracticeBoard,
-} from "@mahjong-scoring/features/practice-menu-types";
+import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
 
 import {
   LEADERBOARD_CACHE_TAG,
@@ -31,6 +33,7 @@ export interface UserRankInfo extends PracticeBoard {
  * ユーザーランク一括取得
  *
  * web のランキング一覧とアプリ向け API で共有する。順位の無い土俵は含めない。
+ * どちらの一覧も四麻の土俵だけを並べるので、四麻の順位だけを引く。
  *
  * 土俵ごとの取得が失敗しても他の土俵のランクは返す（1 つの土俵の障害で
  * 一覧全体のランク表示を消さない）。失敗は土俵のキー付きで記録し、その
@@ -52,8 +55,12 @@ export async function getUserRanks(
   const { getUserRankedRow, cacheKey } = getQueriesForPeriod(period, now);
 
   const fetchRank = async (
-    board: PracticeBoard,
+    practiceBoard: PracticeBoard,
   ): Promise<UserRankInfo | undefined> => {
+    const board: RecordBoard = {
+      ...practiceBoard,
+      tableFormat: DEFAULT_TABLE_FORMAT,
+    };
     try {
       const rank = await unstable_cache(
         async () => {
@@ -61,20 +68,21 @@ export async function getUserRanks(
             userId,
             board.menuType,
             board.variant,
+            board.tableFormat,
           );
           return row?.rank;
         },
-        ["user-rank", userId, cacheKey, practiceBoardKey(board)],
+        ["user-rank", userId, cacheKey, recordBoardKey(board)],
         {
           revalidate: LEADERBOARD_REVALIDATE_SECONDS,
           tags: [LEADERBOARD_CACHE_TAG, leaderboardBoardCacheTag(board)],
         },
       )();
-      return rank === undefined ? undefined : { ...board, rank };
+      return rank === undefined ? undefined : { ...practiceBoard, rank };
     } catch (error) {
       logExternalError(
         "getUserRanks",
-        `${practiceBoardKey(board)}: failed to fetch user rank`,
+        `${recordBoardKey(board)}: failed to fetch user rank`,
         error,
       );
       return undefined;

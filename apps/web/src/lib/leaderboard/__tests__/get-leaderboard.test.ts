@@ -32,7 +32,11 @@ vi.mock("../period-queries", () => ({
 import { getLeaderboard } from "../get-leaderboard";
 
 /** 設定を持たない練習の土俵 */
-const JANTOU_FU = { menuType: "jantou_fu", variant: "default" } as const;
+const JANTOU_FU = {
+  menuType: "jantou_fu",
+  variant: "default",
+  tableFormat: "yonma",
+} as const;
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -99,7 +103,7 @@ describe("getLeaderboard", () => {
   describe("input validation", () => {
     it("returns empty result for invalid module", async () => {
       const result = await getLeaderboard(
-        { menuType: "invalid" as "jantou_fu", variant: "default" },
+        { ...JANTOU_FU, menuType: "invalid" as "jantou_fu" },
         "all-time",
         1,
       );
@@ -147,7 +151,7 @@ describe("getLeaderboard", () => {
 
     it("does not call ranking queries when module is invalid", async () => {
       await getLeaderboard(
-        { menuType: "invalid" as "jantou_fu", variant: "default" },
+        { ...JANTOU_FU, menuType: "invalid" as "jantou_fu" },
         "all-time",
         1,
       );
@@ -267,6 +271,7 @@ describe("getLeaderboard", () => {
         1,
         "jantou_fu",
         "default",
+        "yonma",
         160,
         20,
       );
@@ -274,6 +279,7 @@ describe("getLeaderboard", () => {
         2,
         "jantou_fu",
         "default",
+        "yonma",
         20,
         20,
       );
@@ -296,6 +302,7 @@ describe("getLeaderboard", () => {
       expect(mockGetRanking).toHaveBeenLastCalledWith(
         "jantou_fu",
         "default",
+        "yonma",
         0,
         20,
       );
@@ -330,6 +337,7 @@ describe("getLeaderboard", () => {
         "user-99",
         "jantou_fu",
         "default",
+        "yonma",
       );
       expect(result?.currentUserRank).toEqual(rankedRow);
     });

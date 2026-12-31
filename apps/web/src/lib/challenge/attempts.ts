@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import { and, eq } from "drizzle-orm";
 import { db, challengeAttempts, type TransactionClient } from "../db";
 import { isExamMenuType } from "@mahjong-scoring/features/practice-menu-types";
@@ -358,6 +359,7 @@ async function recordOutcome(
       userId,
       menuType: state.menuType,
       leaderboardKey: state.variant,
+      tableFormat: DEFAULT_TABLE_FORMAT,
       score: state.score,
       incorrectAnswers: state.incorrectAnswers,
       timeTaken,

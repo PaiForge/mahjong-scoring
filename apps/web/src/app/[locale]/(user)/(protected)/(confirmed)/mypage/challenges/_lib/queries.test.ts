@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockSelect } = vi.hoisted(() => ({ mockSelect: vi.fn() }));
+const { mockSelect, mockSelectDistinct } = vi.hoisted(() => ({
+  mockSelect: vi.fn(),
+  mockSelectDistinct: vi.fn(),
+}));
 
-vi.mock("@/lib/db", () => ({ db: { select: mockSelect } }));
+vi.mock("@/lib/db", () => ({
+  db: { select: mockSelect, selectDistinct: mockSelectDistinct },
+}));
 vi.mock("@/lib/db/schema", async () => await import("@/test/schema-mock"));
 vi.mock("drizzle-orm", async () => {
   const operators = await import("@/test/drizzle-orm-mock");
@@ -15,7 +20,11 @@ vi.mock("drizzle-orm", async () => {
 
 import { createQueryChain } from "@/test/drizzle-mock";
 
-import { getChallengeResultsPaginated } from "./queries";
+import {
+  fetchAvailableBoards,
+  fetchChallengeAttempts,
+  getChallengeResultsPaginated,
+} from "./queries";
 
 const ROW = {
   id: "r1",
@@ -84,5 +93,51 @@ describe("getChallengeResultsPaginated", () => {
     const result = await getChallengeResultsPaginated("u1", 9);
 
     expect(result).toEqual({ items: [], totalPages: 1, currentPage: 1 });
+  });
+});
+
+// マイレコードは形式を表す項目を持たないので、三麻の記録が混ざると四麻の
+// 推移・平均・全履歴に見分けのつかない行が入る
+describe("対局の形式", () => {
+  const YONMA_ONLY = expect.objectContaining({
+    args: expect.arrayContaining([
+      { op: "eq", args: ["table_format", "yonma"] },
+    ]),
+  });
+  const BOARD = { menuType: "score_calculation", variant: "default" } as const;
+  const DAY = new Date("2026-12-01T00:00:00.000Z");
+
+  it("全履歴は件数も行も四麻だけ", async () => {
+    const chains = [
+      createQueryChain([{ count: 1 }]),
+      createQueryChain([ROW]),
+    ] as const;
+    mockSelect.mockReturnValueOnce(chains[0]).mockReturnValueOnce(chains[1]);
+
+    await getChallengeResultsPaginated("u1", 1);
+
+    for (const chain of chains) {
+      expect(chain.where).toHaveBeenCalledWith(YONMA_ONLY);
+    }
+  });
+
+  it("期間の成績は今回も前回も四麻だけ", async () => {
+    const chains = [createQueryChain([ROW]), createQueryChain([])] as const;
+    mockSelect.mockReturnValueOnce(chains[0]).mockReturnValueOnce(chains[1]);
+
+    await fetchChallengeAttempts("u1", BOARD, DAY, DAY, DAY, DAY);
+
+    for (const chain of chains) {
+      expect(chain.where).toHaveBeenCalledWith(YONMA_ONLY);
+    }
+  });
+
+  it("記録のある土俵の一覧は四麻の記録からだけ作る", async () => {
+    const chain = createQueryChain([]);
+    mockSelectDistinct.mockReturnValueOnce(chain);
+
+    await fetchAvailableBoards("u1");
+
+    expect(chain.where).toHaveBeenCalledWith(YONMA_ONLY);
   });
 });

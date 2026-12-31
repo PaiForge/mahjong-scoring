@@ -176,12 +176,12 @@ async function rebuildBestScores(
 
   await db.execute(sql`
     INSERT INTO challenge_best_scores
-      (user_id, menu_type, leaderboard_key, score, incorrect_answers, time_taken, achieved_at, updated_at)
-    SELECT DISTINCT ON (user_id, menu_type, leaderboard_key)
-      user_id, menu_type, leaderboard_key, score, incorrect_answers, time_taken, created_at, now()
+      (user_id, menu_type, leaderboard_key, table_format, score, incorrect_answers, time_taken, achieved_at, updated_at)
+    SELECT DISTINCT ON (user_id, menu_type, leaderboard_key, table_format)
+      user_id, menu_type, leaderboard_key, table_format, score, incorrect_answers, time_taken, created_at, now()
     FROM challenge_results
     WHERE user_id IN (${ids})
-    ORDER BY user_id, menu_type, leaderboard_key, ${rankingOrderSql("challenge_results")}
+    ORDER BY user_id, menu_type, leaderboard_key, table_format, ${rankingOrderSql("challenge_results")}
   `);
 }
 

@@ -21,6 +21,7 @@ import {
   ARCHIVE_REBUILD_ERRORS,
   type PracticeProblemArchiveRequest,
 } from "@mahjong-scoring/core/problem/archive/types";
+import type { TableFormat } from "@mahjong-scoring/core/rules/sanma";
 import { ScoreLevel } from "@mahjong-scoring/core/core/score-level";
 import {
   FIELD_JUDGEMENTS,
@@ -185,6 +186,11 @@ function scoreTupleColumns() {
     menuType: varchar("menu_type", { length: 30 }).notNull(),
     /** ランキングセグメントキー */
     leaderboardKey: varchar("leaderboard_key", { length: 20 }).notNull(),
+    /** 対局の形式（四麻 / 三麻）。土俵の一部（`challenge_results` の TSDoc） */
+    tableFormat: varchar("table_format", { length: 10 })
+      .$type<TableFormat>()
+      .notNull()
+      .default("yonma"),
     /** 正答数 */
     score: integer("score").notNull(),
     /** 誤答数 */
@@ -223,6 +229,22 @@ function scoreTupleColumns() {
  * 練習内でランキングを細分化するためのキー。出題設定のバリアントで、
  * 値はレジストリの `variants`（設定を持たない練習は `DEFAULT_VARIANT`）。
  *
+ * @design tableFormat — 対局の形式（四麻 / 三麻）
+ *
+ * 土俵は (menuType, leaderboardKey, tableFormat) の組。三麻はツモの支払いも
+ * ドラの数も違う別の種目なので、四麻と順位・自己ベスト・推移を混ぜない。
+ * 記録を読むクエリはこの列で必ず絞る（形式を取り違えると、四麻の画面と段級位の
+ * 行程に三麻の記録が混ざる）。例外は管理画面の件数と、退会の削除だけ。
+ *
+ * `leaderboard_key` の接頭辞（`sanma_all` 等）にせず列にしたのは、キーが
+ * レジストリのバリアント・URL・辞書キーと同じ文字列である決まりを崩さないため。
+ * 値は形式だけで、三麻のルール（天鳳 / 雀魂）は区別しない — 正解の割れる手を
+ * 三麻のチャレンジに出さないので、ルールで難しさが変わらず、練習ごとの土俵は
+ * 1 つで足りる（`packages/features/src/challenge/rule-boundary.ts`）。
+ *
+ * 既定値が四麻なのは、列の無かった頃の記録も、列を知らない古い版のコードが
+ * デプロイの途中で入れる記録も、すべて四麻だから。
+ *
  * @design ランキング基準: score DESC, incorrectAnswers ASC, timeTaken ASC
  *
  * 3段階の順位決定: スコアが高い順 → ミスが少ない順 → 時間が短い順。
@@ -249,6 +271,7 @@ export const challengeResults = pgTable(
     index("idx_cr_period_ranking").on(
       table.menuType,
       table.leaderboardKey,
+      table.tableFormat,
       table.createdAt,
       table.score,
       table.incorrectAnswers,
@@ -265,7 +288,7 @@ export type NewChallengeResult = typeof challengeResults.$inferInsert;
  * チャレンジベストスコア — ユーザー/練習/キーごとの全期間ベスト
  *
  * @description
- * (userId, menuType, leaderboardKey) の組み合わせごとに1行を保持し、
+ * (userId, menuType, leaderboardKey, tableFormat) の組み合わせごとに1行を保持し、
  * 全期間のベストスコアを表す。チャレンジ完了時に UPSERT で更新:
  * 新結果がタプル比較 `(score, -incorrect_answers, -time_taken)` で
  * 既存より良い場合のみ更新する。
@@ -274,6 +297,15 @@ export type NewChallengeResult = typeof challengeResults.$inferInsert;
  *
  * このテーブルはマテリアライズドキャッシュ。データ修正が必要な場合、
  * `challenge_results` から `DISTINCT ON` で再計算できる。
+ *
+ * @design 主キーを 3 列のまま残し、4 列の一意索引を足している（移行の途中）
+ *
+ * 1 行は形式ごとなので、本来の主キーは形式を含む 4 列。だが本番のマイグレーションは
+ * ビルド中に走り、その間は古い版のコードが動いている。古い UPSERT の衝突対象は
+ * 3 列（`ON CONFLICT (user_id, menu_type, leaderboard_key)`）で、3 列ちょうどの
+ * 一意制約が無くなると実行時エラーになり、成績の確定がすべて失敗する。そのため
+ * まず 4 列の一意索引を足して UPSERT の対象をそちらへ移し、その版が本番で
+ * 動いてから主キーを張り替える。3 列の主キーがある間は三麻のベストを入れられない。
  */
 export const challengeBestScores = pgTable(
   "challenge_best_scores",
@@ -290,9 +322,16 @@ export const challengeBestScores = pgTable(
     primaryKey({
       columns: [table.userId, table.menuType, table.leaderboardKey],
     }),
+    uniqueIndex("uq_cbs_board").on(
+      table.userId,
+      table.menuType,
+      table.leaderboardKey,
+      table.tableFormat,
+    ),
     index("idx_cbs_ranking").on(
       table.menuType,
       table.leaderboardKey,
+      table.tableFormat,
       table.score,
       table.incorrectAnswers,
       table.timeTaken,

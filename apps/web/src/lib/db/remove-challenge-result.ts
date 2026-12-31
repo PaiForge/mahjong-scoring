@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { TableFormat } from "@mahjong-scoring/core";
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { liveChallengeResult } from "./challenge-results-visibility";
@@ -22,6 +23,7 @@ export interface RemovedChallengeResult {
   readonly userId: string;
   readonly menuType: string;
   readonly leaderboardKey: string;
+  readonly tableFormat: TableFormat;
   readonly score: number;
   readonly incorrectAnswers: number;
   readonly timeTaken: number;
@@ -41,7 +43,7 @@ export interface RemovedChallengeResult {
  * 呼び出し側のトランザクション（`tx`）の中で、次の順に行う。監査ログを同じ
  * トランザクションで書けるよう、コミットは呼び出し側に任せる。
  * 1. 記録の行を有効なものに限ってロックして読む（`FOR UPDATE`）
- * 2. その土俵（ユーザー × 練習 × バリアント）の自己ベストの行をロックして読む
+ * 2. その土俵（ユーザー × 練習 × バリアント × 対局の形式）の自己ベストの行をロックして読む
  * 3. 記録に `deleted_at` を入れる
  * 4. 残った有効な記録のうち最良の 1 件を、ランキングと同じ順序で読む
  * 5. 自己ベストの行をそれで書き換える（無かったら入れる・何も残らなければ消す）
@@ -85,6 +87,7 @@ export async function removeChallengeResult(
       userId: challengeResults.userId,
       menuType: challengeResults.menuType,
       leaderboardKey: challengeResults.leaderboardKey,
+      tableFormat: challengeResults.tableFormat,
       score: challengeResults.score,
       incorrectAnswers: challengeResults.incorrectAnswers,
       timeTaken: challengeResults.timeTaken,
@@ -96,11 +99,12 @@ export async function removeChallengeResult(
 
   if (!result) return null;
 
-  const { userId, menuType, leaderboardKey } = result;
+  const { userId, menuType, leaderboardKey, tableFormat } = result;
   const bestScope = and(
     eq(challengeBestScores.userId, userId),
     eq(challengeBestScores.menuType, menuType),
     eq(challengeBestScores.leaderboardKey, leaderboardKey),
+    eq(challengeBestScores.tableFormat, tableFormat),
   );
 
   // 2. 書く前に自己ベストの行をロックする（TSDoc）
@@ -135,6 +139,7 @@ export async function removeChallengeResult(
         eq(challengeResults.userId, userId),
         eq(challengeResults.menuType, menuType),
         eq(challengeResults.leaderboardKey, leaderboardKey),
+        eq(challengeResults.tableFormat, tableFormat),
         liveChallengeResult(),
       ),
     )
@@ -165,6 +170,7 @@ export async function removeChallengeResult(
         userId,
         menuType,
         leaderboardKey,
+        tableFormat,
         ...bestAfter,
         achievedAt: next.createdAt,
       });

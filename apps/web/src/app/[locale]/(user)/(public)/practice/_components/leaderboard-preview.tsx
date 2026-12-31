@@ -6,6 +6,7 @@ import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { LeaderboardTableHeader } from "@/app/[locale]/(user)/(public)/leaderboard/_components/leaderboard-table-header";
 import { LeaderboardTableRow } from "@/app/[locale]/(user)/(public)/leaderboard/_components/leaderboard-table-row";
 import type { RankedLeaderboardRow } from "@/lib/db/leaderboard-queries";
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import { getLeaderboard } from "@/lib/leaderboard/get-leaderboard";
 import { getOptionalUser } from "@/lib/auth";
 import { getBlockedUserIds, withoutBlocked } from "@/lib/blocks/blocks";
@@ -89,7 +90,11 @@ export async function BoardLeaderboardPreview({
 }) {
   const user = await getOptionalUser();
   const [result, blockedIds] = await Promise.all([
-    getLeaderboard(board, "all-time", 1),
+    getLeaderboard(
+      { ...board, tableFormat: DEFAULT_TABLE_FORMAT },
+      "all-time",
+      1,
+    ),
     getBlockedUserIds(user?.id),
   ]);
 

@@ -44,6 +44,7 @@ export interface ChallengeCounts {
  * 問いは「どの練習が挑戦されているか」で、範囲の選ばれ方ではない。バリアントで
  * 分けると練習ごとの行が散り、0 件の土俵の行も増える。バリアント別の内訳が
  * 要るようになったら、`GROUP BY menu_type, leaderboard_key` の別の集計として足す。
+ * 対局の形式（四麻 / 三麻）も同じ理由で分けず、合わせて数える。
  *
  * @design 集計は DB に任せる
  * `GROUP BY menu_type` で `count(*)`・期間内の `count(*) FILTER`・期間内の

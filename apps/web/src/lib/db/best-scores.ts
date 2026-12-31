@@ -15,6 +15,7 @@ export type BestScoreCandidate = Readonly<
       | "userId"
       | "menuType"
       | "leaderboardKey"
+      | "tableFormat"
       | "score"
       | "incorrectAnswers"
       | "timeTaken"
@@ -46,6 +47,7 @@ export async function upsertBestScoreIfBetter(
         challengeBestScores.userId,
         challengeBestScores.menuType,
         challengeBestScores.leaderboardKey,
+        challengeBestScores.tableFormat,
       ],
       set: {
         score: sql`EXCLUDED.score`,

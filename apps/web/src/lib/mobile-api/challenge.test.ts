@@ -362,11 +362,12 @@ describe("handleFinishChallenge", () => {
     });
     expect(mockFinish).toHaveBeenCalledWith(USER_ID, ATTEMPT_ID, false);
     expect(mockExp).toHaveBeenCalledWith(USER_ID, "result-1");
-    // 比べるのは今回と同じ土俵（練習種別とバリアント）の記録
+    // 比べるのは今回と同じ土俵（練習種別・バリアント・対局の形式）の記録
     expect(mockComparison).toHaveBeenCalledWith(
       USER_ID,
       "jantou_fu",
       "default",
+      "yonma",
       "result-1",
     );
   });
