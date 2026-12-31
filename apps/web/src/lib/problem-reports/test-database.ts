@@ -19,6 +19,7 @@ const testDb = createIsolatedSchemaTestDb({
     "20261008222040_add_apple_refresh_tokens.sql",
     "20261115230546_create_practice_problems.sql",
     "20261120214035_create_problem_reports.sql",
+    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 const { namespace } = testDb;

@@ -18,6 +18,7 @@ const testDb = createIsolatedSchemaTestDb({
     // 保存の入口が属性の行も書く（`facets.ts`）
     "20261122002406_create_practice_problem_facets.sql",
     "20261122064739_allow_unmapped_yaku_facet_error.sql",
+    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 const { namespace } = testDb;
@@ -72,7 +73,8 @@ let insertedProblems = 0;
 /**
  * 保存の入口を通さずに盤面を 1 行入れて ID を返す（属性の行は無い）
  *
- * 同一性のハッシュは行ごとに別の値にする（一意制約に当たらないように）。
+ * 同一性のハッシュは行ごとに別の値にする（一意制約に当たらないように）。公開 ID は
+ * ハッシュの先頭 16 桁なので、行ごとの違いをその中に置く。
  * 保存の日時は入れた順に 1 秒ずつ新しくする（古い順・新しい順に読むことを
  * 確かめられるように）。
  *
@@ -90,7 +92,10 @@ export async function insertPracticeProblem(
       kind,
       schemaVersion: 1,
       identityVersion: 1,
-      contentHash: insertedProblems.toString(16).padStart(64, "0"),
+      contentHash: insertedProblems
+        .toString(16)
+        .padStart(16, "0")
+        .padEnd(64, "0"),
       payload,
       source: "web",
       createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, insertedProblems)),
