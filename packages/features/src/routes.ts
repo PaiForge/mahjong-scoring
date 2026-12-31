@@ -43,8 +43,10 @@ import {
  * 三麻に対応した練習（レジストリの `supportsSanma`）は、三麻のルールを
  * `?table=<トークン>`（`practice/score/table-param.ts`）で play / training /
  * result へ運ぶ。四麻は載せない — 形式の無い既存の URL は四麻のまま開く。
- * 説明ページ（`practiceHref`）には載せない。説明ページは四麻の開始ボタンしか
- * 持たず、形式の付いた URL が四麻を始めることになる。
+ * 説明ページ（`practiceHref`）には載せない。説明ページの開始ボタンは、利用者が
+ * 選んでいるモード（`sanma/table-mode.ts`）の形式を play / training の URL に
+ * 付ける。説明ページの URL にも形式を持たせると、URL とモードのどちらに従うかを
+ * 決める所が増え、練習 1 つに同じ内容の URL が形式の数だけできる。
  *
  * @design パスの単数・複数
  * 同じ種類の文書が並ぶ一覧（1 件 = 1 ページ）は複数形にする（`/lessons`,

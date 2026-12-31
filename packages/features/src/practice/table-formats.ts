@@ -1,31 +1,27 @@
 import type { TableFormat } from "@mahjong-scoring/core";
 
-import type { PracticeMenuSlug } from "../practice-menu-types";
+import {
+  practiceMenuBySlug,
+  type PracticeMenuSlug,
+} from "../practice-menu-types";
 import { listedPracticeMenus, type PracticeMenu } from "./catalog";
-
-/**
- * 三麻で出題できる練習
- * 三麻対応の練習
- *
- * 記録の残る練習（レジストリの slug）だけを持つ。終わりの無い点数計算は slug が
- * 無く、和了形は三麻に対応し、聴牌形は四麻だけ（それぞれの画面が直接書く）。
- *
- * 三麻のモードの一覧・ホームに並ぶのはここに載せた練習だけ。四麻はすべての練習を
- * 出せるので一覧を持たない。載せる条件は、play と training が `?table=` を読んで
- * 三麻で出題し、記録が四麻と分かれていること。先に載せると、三麻の一覧から四麻の
- * 問題が始まる。
- */
-const SANMA_PRACTICES: ReadonlySet<PracticeMenuSlug> = new Set([]);
 
 /**
  * その練習を、その対局の形式で出題できるか
  * 練習の形式対応判定
+ *
+ * 四麻はすべての練習を出せる。三麻に対応した練習はレジストリの `supportsSanma` が
+ * 決め、ここに一覧を持たない — URL に `?table=` を付ける側（`routes.ts`）も同じ欄を
+ * 見るので、三麻の一覧に並ぶのに四麻の問題が始まる、という食い違いが起きない。
+ *
+ * 記録の残る練習（レジストリの slug）だけの判定。終わりの無い点数計算は slug が
+ * 無く、和了形は三麻に対応し、聴牌形は四麻だけ（それぞれの画面が直接書く）。
  */
 export function practiceSupportsTableFormat(
   slug: PracticeMenuSlug,
   tableFormat: TableFormat,
 ): boolean {
-  return tableFormat === "yonma" || SANMA_PRACTICES.has(slug);
+  return tableFormat === "yonma" || practiceMenuBySlug(slug).supportsSanma;
 }
 
 /**
