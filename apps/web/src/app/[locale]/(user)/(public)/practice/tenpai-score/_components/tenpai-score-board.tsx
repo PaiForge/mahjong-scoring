@@ -30,6 +30,7 @@ import {
   PracticeFooterActions,
 } from "../../_components/practice-footer-actions";
 import { parseMeasureTimeFromParams } from "../../agari-score/_lib/parse-practice-params";
+import type { PinnedProblem } from "../../agari-score/_components/agari-score-board";
 import { GenerationFailedNotice } from "../../agari-score/_components/generation-failed-notice";
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
@@ -49,7 +50,26 @@ import { TenpaiMachiPhase } from "./tenpai-machi-phase";
 import { TenpaiScoreResult } from "./tenpai-score-result";
 import { TenpaiDisplay } from "./tenpai-display";
 
-function TenpaiScoreBoardInner() {
+/** {@link TenpaiScoreBoard} の props */
+interface TenpaiScoreBoardProps {
+  /**
+   * URL が指す 1 問（問題ページ用）。渡さなければ、クエリの出題条件で
+   * 出題し続ける play の盤面になる
+   *
+   * - 無料枠を通さない（出題の許可も残数も聞かず、上限に達していても問題を
+   *   隠さない）。共有や検索で初めて来た人が、その日の枠（未ログインは各練習
+   *   1 問）を使い切っていても解けるようにするため。開けるのは保存済みの問題
+   *   だけで ID は列挙できず、続きは通常の枠を通るので、抜け道としては小さい
+   * - 「次の問題へ」はその場で出題せず、同じ練習の play へ移る。URL は常に
+   *   その 1 問を指すので、同じ URL のまま別の問題に差し替えない
+   * - 正解は開いた人のルール設定で決める。そのルールで組み立てられない盤面は
+   *   「出題できない」案内を出し、ランダムな問題に差し替えない
+   * - URL のクエリ（出題条件・`problem`・回答時間の計測）は読まない
+   */
+  readonly pinnedProblem?: PinnedProblem;
+}
+
+function TenpaiScoreBoardInner({ pinnedProblem }: TenpaiScoreBoardProps) {
   const t = useTranslations("tenpaiScore");
   const tScore = useTranslations("agariScore");
   const tt = useTranslations("training");
@@ -80,10 +100,25 @@ function TenpaiScoreBoardInner() {
 
   const isClient = useIsClient();
   const tq = useTranslations("practiceQuota");
-  const { requestQuestion, refreshGate, isChecking, gate } = usePracticeQuota(
-    "tenpai-score",
-    () => useTenpaiScoreStore.getState().generateNewQuestion(),
-  );
+  const quota = usePracticeQuota("tenpai-score", () => {
+    const store = useTenpaiScoreStore.getState();
+    // 返事は盤面を離れた後にも届く。「次の問題へ」で play へ移った直後に
+    // 戻ると、ストアはもう問題ページの固定の問題を出しているので、play の
+    // 返事でランダムな問題に差し替えない。同じ play の中では条件が必ず一致
+    // するので、ここで止まるのは固定の問題に替わっているときだけ
+    if (
+      store.isRelatedQuestion &&
+      store.appliedQuery !== searchParams.toString()
+    ) {
+      return;
+    }
+    store.generateNewQuestion();
+  });
+  const { requestQuestion, refreshGate } = quota;
+  // 固定の問題は無料枠を通さないので、同じ練習で前に残ったゲート（ペイウォール・
+  // 残数・レート制限・返事待ち）を盤面に効かせない
+  const gate = pinnedProblem === undefined ? quota.gate : undefined;
+  const isChecking = pinnedProblem === undefined && quota.isChecking;
 
   useEffect(() => {
     if (gate?.kind === "rateLimited") toast.error(tq("rateLimited"));
@@ -92,7 +127,13 @@ function TenpaiScoreBoardInner() {
 
   // 問題ができるのを待たずに送る（理由は agari-score-board と同じ）
   useScrollToElement(PRACTICE_SCROLL_ANCHOR_ID);
-  useTenpaiScoreQuery({ isClient, searchParams, requestQuestion, refreshGate });
+  useTenpaiScoreQuery({
+    isClient,
+    searchParams,
+    requestQuestion,
+    refreshGate,
+    pinnedProblem,
+  });
 
   // 答え方は出題条件と分けて、保存した設定ストアから読む（理由は
   // agari-score-board と同じ。切り替えは出題ではないので、問題・成績・無料枠・
@@ -125,6 +166,11 @@ function TenpaiScoreBoardInner() {
   };
 
   const handleNext = () => {
+    // 固定の問題では同じ練習の play へ移る（URL は常にその 1 問を指す）
+    if (pinnedProblem !== undefined) {
+      router.push(`${TENPAI_SCORE_PRACTICE_HREF}/play`);
+      return;
+    }
     if (isChecking) return;
     scrollToPracticeAnchor();
     void requestQuestion();
@@ -311,14 +357,17 @@ function TenpaiScoreBoardInner() {
  * 1 問を「待ち牌を選ぶ → マスに点数を当てはめる → 答え合わせ」の 3 段階で
  * 解く。段階の状態はストア（{@link useTenpaiScoreStore}）が持ち、この
  * コンポーネントは段階ごとの画面を切り替えるだけ。
+ *
+ * play（クエリの出題条件で出題し続ける）と、問題ページ（`pinnedProblem` の
+ * 1 問だけを解く）が使う。
  */
-export function TenpaiScoreBoard() {
+export function TenpaiScoreBoard({ pinnedProblem }: TenpaiScoreBoardProps) {
   return (
     <Suspense fallback={<TenpaiScoreBoardSkeleton />}>
       {/* 手牌の見せ方が決まるまで盤面をマウントしない。出題の開始・再開の
           判定（クエリの適用・回数制限のゲート）は盤面の effect のまま */}
       <HandPresentationProvider fallback={<TenpaiScoreBoardSkeleton />}>
-        <TenpaiScoreBoardInner />
+        <TenpaiScoreBoardInner pinnedProblem={pinnedProblem} />
       </HandPresentationProvider>
     </Suspense>
   );
