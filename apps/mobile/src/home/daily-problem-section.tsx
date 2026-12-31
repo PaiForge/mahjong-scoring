@@ -63,8 +63,9 @@ import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
  * 解く」（解き直しても記録は変わらないので、始める面にはしない）。手牌の
  * プレビューは解答の有無に依らず出す。
  *
- * 四麻と三麻は別々の 1 問で、ホームはモードに合う方だけを出す。三麻の問題が貯まる
- * までは三麻の「今日は問題が無い」日が続き、その間は節ごと出ない。
+ * 四麻と三麻は別々の 1 問で、ホームはモードに合う方だけを出す。見出しは三麻でも
+ * 「本日の問題」のまま — どちらの形式かはヘッダーの切り替えが示している（web と同じ）。
+ * 三麻の問題が貯まるまでは三麻の「今日は問題が無い」日が続き、その間は節ごと出ない。
  */
 export function DailyProblemSection({
   tableFormat,
@@ -106,8 +107,7 @@ function AccountDailyProblemSection({
       }),
     [reload, userId],
   );
-  if (state.kind === "loading")
-    return <DailyProblemSkeleton tableFormat={tableFormat} />;
+  if (state.kind === "loading") return <DailyProblemSkeleton />;
   if (state.kind !== "loaded") return null;
   const { problem, answer } = state.value;
   if (problem === null) return null;
@@ -117,20 +117,6 @@ function AccountDailyProblemSection({
       payload={problem.payload}
       answer={answer}
     />
-  );
-}
-
-/** 節の見出し（「本日の問題」/「本日の問題（三麻）」） */
-function DailyProblemTitle({
-  tableFormat,
-}: {
-  readonly tableFormat: TableFormat;
-}) {
-  const t = useTranslations("dailyProblem");
-  return (
-    <SectionTitle>
-      {tableFormat === "sanma" ? t("sanma.title") : t("title")}
-    </SectionTitle>
   );
 }
 
@@ -159,7 +145,7 @@ function DailyProblemCard({
 
   return (
     <View style={styles.section} testID="home-daily-problem">
-      <DailyProblemTitle tableFormat={tableFormat} />
+      <SectionTitle>{t("title")}</SectionTitle>
       <View style={styles.card}>
         {question !== undefined && (
           <View style={styles.preview} {...hiddenFromAccessibility()}>
@@ -217,15 +203,12 @@ const PREVIEW_NATURAL_HEIGHT = HAI_SM_HEIGHT + AGARI_LABEL_HEIGHT;
  * 解答済みのカード（チップと文字の操作）はこれより低いので、解答済みの人では
  * 読めたときに少し詰まる。
  */
-function DailyProblemSkeleton({
-  tableFormat,
-}: {
-  readonly tableFormat: TableFormat;
-}) {
+function DailyProblemSkeleton() {
+  const t = useTranslations("dailyProblem");
   const styles = useStyles();
   return (
     <View style={styles.section} testID="home-daily-problem-loading">
-      <DailyProblemTitle tableFormat={tableFormat} />
+      <SectionTitle>{t("title")}</SectionTitle>
       <SkeletonGroup style={styles.card}>
         <SkeletonBlock style={styles.previewSkeleton}>
           <AutoScale

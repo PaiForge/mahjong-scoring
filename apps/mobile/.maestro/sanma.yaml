@@ -31,13 +31,16 @@ appId: help.mahjong.score
 - takeScreenshot: sanma-home-yonma
 - tapOn:
     id: "table-mode-sanma"
-- extendedWaitUntil:
-    visible: "三麻の練習"
-    timeout: 5000
-- assertVisible:
-    id: "practical-practice-card-agari-score"
-- assertNotVisible: "本日の問題"
+# 先頭の本日の問題のカードは今日の問題がある日だけ出る（sanma-daily-problem.yaml で見る）
+- scrollUntilVisible:
+    element:
+      id: "practical-practice-card-agari-score"
+    direction: DOWN
+- assertNotVisible: "次にやること"
 - takeScreenshot: sanma-home
+- scrollUntilVisible:
+    element: "三麻の練習"
+    direction: DOWN
 - scrollUntilVisible:
     element: "ツモ損・抜きドラ・使う牌"
     direction: DOWN
