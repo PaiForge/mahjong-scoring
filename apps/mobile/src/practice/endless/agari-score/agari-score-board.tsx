@@ -8,6 +8,7 @@ import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
+import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import type { ScorePracticePick } from "@mahjong-scoring/features/practice/score/lesson-practices";
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 
@@ -29,6 +30,7 @@ import { EndlessFooterActions } from "../endless-footer-actions";
 import { EndlessNextButton } from "../endless-next-button";
 import { GenerationFailedNotice } from "../generation-failed-notice";
 import { AnswerSettings, useSavedAnswerMode } from "../answer-settings";
+import { ProblemShareButton } from "../problem-share-button";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
 import { readGeneratorOptions } from "./practice-conditions";
 
@@ -182,8 +184,10 @@ function AgariScoreBoardInner({
         onBack={handleBackToSetup}
         // 回答する項目の切り替えは常に出し、回答中だけ回答欄の各項目の説明
         // （「?」）を並べる（答え合わせでは「?」を出さない。web と同じ）。
-        // 切り替えを先に置く: ヘッダー右は登録順に並び、「?」は問題ごとに
-        // 外れて付け直されるので、後に置くと 2 問目から並びが入れ替わる
+        // 答え合わせでは「?」の場所に共有を出す（三麻の問題は URL に載せられない
+        // ので出さない）。切り替えを先に置く: ヘッダー右は登録順に並び、「?」と
+        // 共有は問題ごとに外れて付け直されるので、後に置くと 2 問目から並びが
+        // 入れ替わる
         titleAction={
           <>
             <AnswerSettings
@@ -198,6 +202,14 @@ function AgariScoreBoardInner({
                 requireFuForMangan={requireFuForMangan}
               />
             )}
+            {isAnswered &&
+              currentQuestion !== undefined &&
+              currentQuestion.sanma === undefined && (
+                <ProblemShareButton
+                  key={questionSeq}
+                  problem={() => agariArchiveRequestOf(currentQuestion)}
+                />
+              )}
           </>
         }
         contentStyle={styles.content}

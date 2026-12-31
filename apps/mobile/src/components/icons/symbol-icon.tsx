@@ -25,6 +25,7 @@ export type SymbolName =
   | "lessons"
   | "scoreTable"
   | "tune"
+  | "share"
   | "lock";
 
 /**
@@ -37,6 +38,9 @@ export type SymbolName =
  * ヘッダーのボタン。歯車（`settings`）はアプリの設定（マイページ）の記号で、押すと
  * 設定画面へ移ると読めるので使わない。見た目は無彩色のまま（`HeaderButton` の色）で、
  * 緑にしない（緑は「押して始める面」と「?」の記号に取ってある）。
+ *
+ * `share`（共有）は OS ごとに形が違う（iOS は箱から出る上向きの矢印、Android は
+ * 3 点を結ぶ枝）。利用者が見慣れた自分の OS の形を出す。
  */
 const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
   chevronRight: { ios: "chevron.right", android: "chevron_right" },
@@ -57,6 +61,7 @@ const SYMBOLS: Readonly<Record<SymbolName, SymbolViewProps["name"]>> = {
   lessons: { ios: "book", android: "menu_book" },
   scoreTable: { ios: "tablecells", android: "table_chart" },
   tune: { ios: "slider.horizontal.3", android: "tune" },
+  share: { ios: "square.and.arrow.up", android: "share" },
   lock: { ios: "lock", android: "lock" },
 };
 

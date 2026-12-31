@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { isOya } from "@mahjong-scoring/core";
+import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
 import { cellAnswerFormatters } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
@@ -26,6 +27,7 @@ import {
 import { EndlessFooterActions } from "../endless-footer-actions";
 import { GenerationFailedNotice } from "../generation-failed-notice";
 import { AnswerSettings, useSavedAnswerMode } from "../answer-settings";
+import { ProblemShareButton } from "../problem-share-button";
 import { useEndlessBoardShell } from "../use-endless-board-shell";
 import { readGeneratorOptions } from "../agari-score/practice-conditions";
 import { CellsPhase } from "./cells-phase";
@@ -259,8 +261,8 @@ function TenpaiScoreBoardInner({
         backIcon="close"
         onBack={handleBackToSetup}
         // 回答する項目の切り替えは常に出し、段階ごとにその画面にある要素の説明
-        // （「?」）を並べる（答え合わせでは「?」を出さない）。切り替えを先に置く:
-        // ヘッダー右は登録順に並び、「?」は問題ごとに外れて付け直されるので、
+        // （「?」）を並べる（答え合わせでは「?」の場所に共有を出す）。切り替えを先に置く:
+        // ヘッダー右は登録順に並び、「?」と共有は問題ごとに外れて付け直されるので、
         // 後に置くと 2 問目から並びが入れ替わる
         titleAction={
           <>
@@ -276,6 +278,12 @@ function TenpaiScoreBoardInner({
               <TenpaiScoreOperationHelp
                 phase={phase}
                 requireHanFu={modeFlags.requireHanFu}
+              />
+            )}
+            {phase === "result" && currentQuestion !== undefined && (
+              <ProblemShareButton
+                key={questionSeq}
+                problem={() => tenpaiArchiveRequestOf(currentQuestion)}
               />
             )}
           </>

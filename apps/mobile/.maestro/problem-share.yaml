@@ -1,0 +1,80 @@
+# 答え合わせの共有（ヘッダー右の共有の記号）。bob（Pro。回数制限に掛からない）で開く。
+# 1. 和了形: 回答中は「?」で共有は無い。答え合わせで共有に替わり、押すと OS の共有シートが
+#    開く。シートの見出しに web の URL（ホスト名）が出る
+# 2. シートを閉じて次の問題へ進むと、共有が消えて「?」に戻る
+# 3. 聴牌形: 答え合わせに共有が出る
+# 共有シートは OS の部品で testID が無いので、文言と座標で扱う
+appId: help.mahjong.score
+---
+- runFlow:
+    file: _start-signed-in.yaml
+    env:
+      EMAIL: bob@example.local
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/agari-score/play"
+# 1. 和了形
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertVisible:
+    id: "header-help"
+- assertNotVisible:
+    id: "header-share"
+- scrollUntilVisible:
+    element: "わからない"
+    direction: DOWN
+- tapOn: "わからない"
+- extendedWaitUntil:
+    visible:
+      id: "header-share"
+    timeout: 10000
+- assertNotVisible:
+    id: "header-help"
+- waitForAnimationToEnd
+- takeScreenshot: problem-share-header
+- tapOn:
+    id: "header-share"
+- extendedWaitUntil:
+    visible: "コピー"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: problem-share-sheet
+# 2. 閉じて次の問題へ
+- swipe:
+    start: 50%, 60%
+    end: 50%, 98%
+    duration: 300
+- extendedWaitUntil:
+    notVisible: "コピー"
+    timeout: 5000
+- tapOn:
+    id: "endless-next"
+- extendedWaitUntil:
+    visible:
+      id: "header-help"
+    timeout: 15000
+- assertNotVisible:
+    id: "header-share"
+# 3. 聴牌形
+- tapOn:
+    id: "screen-close"
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/tenpai-score/play"
+- scrollUntilVisible:
+    element: "わからない"
+    direction: DOWN
+    timeout: 15000
+- assertNotVisible:
+    id: "header-share"
+- tapOn: "わからない"
+- extendedWaitUntil:
+    visible:
+      id: "header-share"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: problem-share-tenpai
