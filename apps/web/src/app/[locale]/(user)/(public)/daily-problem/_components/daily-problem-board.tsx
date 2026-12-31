@@ -10,7 +10,12 @@ import {
   type DailyAnswerSaveResult,
 } from "@mahjong-scoring/features/daily-problem/use-answer-record";
 import { isDailyAnswerSaveProblem } from "@mahjong-scoring/features/daily-problem/save-status";
-import { ARCHIVE_SCHEMA_VERSION, isOya } from "@mahjong-scoring/core";
+import {
+  agariArchiveRequest,
+  DEFAULT_SANMA_RULE_ID,
+  isOya,
+  tableFormatOfPayload,
+} from "@mahjong-scoring/core";
 import type {
   AgariProblemPayload,
   JudgementResult,
@@ -36,8 +41,10 @@ import {
   useKoTsumoInput,
   useScoreInput,
 } from "@/app/_hooks/use-display-settings-store";
+import { useHydrated } from "@/app/_hooks/use-hydrated";
 import { useIsClient } from "@/app/_hooks/use-is-client";
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
+import { useTableModeStore } from "@/app/_hooks/use-table-mode";
 import {
   PracticeFooterAction,
   PracticeFooterActions,
@@ -57,6 +64,7 @@ import { ScorePracticeAnswerForm } from "@/app/[locale]/(user)/(public)/practice
 import { ScoreAnswerFormSkeleton } from "@/app/[locale]/(user)/(public)/practice/agari-score/_components/agari-score-board-skeleton";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
 import { ProblemReportButton } from "@/app/[locale]/(user)/(public)/practice/_components/problem-report-button";
+import { questionAnswerRules } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
 import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 
@@ -74,7 +82,10 @@ interface DailyProblemAttempt {
 
 interface DailyProblemBoardProps {
   readonly userId?: string;
-  /** 今日（JST）の問題の盤面。閲覧者のルール設定で問題に組み立てる */
+  /**
+   * 今日（JST）の問題の盤面。閲覧者のルール設定で問題に組み立てる。三麻の盤面なら
+   * 三麻の本日の問題として扱う（採点・記録・報告が三麻になる）
+   */
   readonly payload: AgariProblemPayload;
   /** 問題の日付（JST の `YYYY-MM-DD`）。記録の Action へそのまま送る */
   readonly day: string;
@@ -120,6 +131,12 @@ interface DailyProblemBoardProps {
  * 盤面はどの設定でも正解が変わらないものに絞ってある。組み立てに失敗したら
  * （保存形式と現行のルールの食い違い等）「出題できない」とだけ出す。
  *
+ * @design 三麻かどうかは盤面から決め、端末のモードは見ない
+ * 三麻の盤面は閲覧者の三麻のルール（天鳳 / 雀魂。設定の「三麻のルール」に保存した値）で
+ * 組み立てる。四麻に切り替えている人・未ログインの人が開いても三麻の問題のまま。
+ * 答え合わせの中の関連する練習（役・符の 3 問練習）は四麻の保存問題から引くので、
+ * 三麻では入口を出さない（和了形の点数計算と同じ）。
+ *
  * @design 回答する項目は解答前だけ見出しの右から切り替えられる
  * 和了形の点数計算の play と同じ `AnswerSettingsButton` を見出しの右に置き、同じ
  * 設定ストアへ書く（設定画面へ行って戻らずに済む）。見出しはページが描き、出すか
@@ -158,6 +175,11 @@ export function DailyProblemBoard({
   // ストアの状態は RuleSettings の全項目を持つ（setter を足した形）。参照は値が
   // 変わったときだけ変わるので、そのまま組み立ての依存にする
   const settings: RuleSettings = useRuleSettingsStore();
+  const tableFormat = tableFormatOfPayload(payload);
+  const sanmaRule = useHydrated(
+    useTableModeStore((s) => s.sanmaRule),
+    DEFAULT_SANMA_RULE_ID,
+  );
   const [attempt, setAttempt] = useState<DailyProblemAttempt | undefined>(
     undefined,
   );
@@ -190,8 +212,8 @@ export function DailyProblemBoard({
   const storedKoTsumoInput = useKoTsumoInput();
 
   const built = useMemo(
-    () => buildDailyProblemQuestion(payload, settings),
-    [payload, settings],
+    () => buildDailyProblemQuestion(payload, settings, sanmaRule),
+    [payload, settings, sanmaRule],
   );
 
   // 練習の play 画面・体験ページと同じく、開いた直後に盤面を画面最上部へ出す
@@ -205,6 +227,7 @@ export function DailyProblemBoard({
       if (userId === undefined) return "anonymous";
       const response = await recordDailyProblemAnswerAction({
         day,
+        tableFormat,
         isCorrect,
         userId,
         detail,
@@ -217,10 +240,11 @@ export function DailyProblemBoard({
       }
       return "skipped" in response ? "anonymous" : "saved";
     },
-    [day, userId],
+    [day, tableFormat, userId],
   );
   const { ready, status, record, retry } = useAnswerRecord({
     day,
+    tableFormat,
     userId,
     storage: answerStorage,
     send,
@@ -240,12 +264,15 @@ export function DailyProblemBoard({
         answer,
         mode: { requireYaku, requireHanFu, exactHan, requireFuForMangan },
         ruleSettings: settings,
+        // 三麻の問題だけが持つ。四麻の詳細に付けるとサーバーが形の違いとして断る
+        sanmaRule: question?.sanma?.rule,
         build: APP_BUILD_ID,
         scoreInput,
         storedKoTsumoInput,
       }),
     [
       settings,
+      question,
       requireYaku,
       requireHanFu,
       exactHan,
@@ -295,6 +322,21 @@ export function DailyProblemBoard({
       </p>
     );
   }
+
+  const resultDisplay = attempt && (
+    <ResultDisplay
+      question={question}
+      userAnswer={attempt.userAnswer}
+      result={attempt.result}
+      requireYaku={requireYaku}
+      requireHanFu={requireHanFu}
+      exactHan={exactHan}
+      requireFuForMangan={requireFuForMangan}
+      // 間違えやすい形に当たる問題だけ、答え合わせの面の末尾に閉じた入口を
+      // 添える（和了形の点数計算と同じ）
+      notes={<AgariTehaiPatternNotes question={question} flush />}
+    />
+  );
 
   return (
     <>
@@ -346,25 +388,18 @@ export function DailyProblemBoard({
         {isAnswered ? (
           <div className="space-y-4">
             <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-            <YakuPracticeContext.Provider
-              value={{
-                origin: question,
-                mode: answerMode,
-              }}
-            >
-              <ResultDisplay
-                question={question}
-                userAnswer={attempt.userAnswer}
-                result={attempt.result}
-                requireYaku={requireYaku}
-                requireHanFu={requireHanFu}
-                exactHan={exactHan}
-                requireFuForMangan={requireFuForMangan}
-                // 間違えやすい形に当たる問題だけ、答え合わせの面の末尾に閉じた入口を
-                // 添える（和了形の点数計算と同じ）
-                notes={<AgariTehaiPatternNotes question={question} flush />}
-              />
-            </YakuPracticeContext.Provider>
+            {question.sanma === undefined ? (
+              <YakuPracticeContext.Provider
+                value={{
+                  origin: question,
+                  mode: answerMode,
+                }}
+              >
+                {resultDisplay}
+              </YakuPracticeContext.Provider>
+            ) : (
+              resultDisplay
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -379,6 +414,8 @@ export function DailyProblemBoard({
                 requireHanFu={requireHanFu}
                 exactHan={exactHan}
                 requireFuForMangan={requireFuForMangan}
+                // 三麻の問題は、選択肢（切り上げ満貫・ダブル役満）を問題のルールで決める
+                rules={questionAnswerRules(question)}
                 autoSubmit
               />
             ) : (
@@ -424,12 +461,9 @@ export function DailyProblemBoard({
       <div aria-hidden className="h-11 md:hidden" />
       {isAnswered && (
         <ProblemReportButton
-          problem={() => ({
-            kind: "agari-score",
-            schemaVersion: ARCHIVE_SCHEMA_VERSION,
-            payload,
-          })}
+          problem={() => agariArchiveRequest(payload)}
           context="daily-problem"
+          sanmaRule={question.sanma?.rule}
         />
       )}
     </>

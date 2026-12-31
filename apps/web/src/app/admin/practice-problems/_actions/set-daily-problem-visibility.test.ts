@@ -22,6 +22,7 @@ import { setDailyProblemVisibility } from "./set-daily-problem-visibility";
 
 const input = {
   day: "2026-11-18",
+  tableFormat: "yonma",
   hidden: true,
   reason: "Scoring requires review",
 };
@@ -41,6 +42,8 @@ describe("daily problem visibility", () => {
     { ...input, reason: " " },
     { ...input, day: "2026-02-30" },
     { ...input, hidden: "yes" },
+    { ...input, tableFormat: "gonma" },
+    { ...input, tableFormat: undefined },
   ])("rejects invalid input", async (value) => {
     expect(await setDailyProblemVisibility(value)).toEqual({
       error: "invalidInput",
@@ -78,6 +81,23 @@ describe("daily problem visibility", () => {
       expect(mockRevalidatePath).toHaveBeenCalledWith("/ja/dashboard");
     },
   );
+  it("records which table format was changed for a three-player problem", async () => {
+    const select = createQueryChain([{ day: input.day, withheldReason: null }]);
+    const update = createQueryChain([]);
+    const tx = { select: select.select, update: update.update };
+    mocks.transaction.mockImplementation((body) => body(tx));
+    expect(
+      await setDailyProblemVisibility({ ...input, tableFormat: "sanma" }),
+    ).toEqual({ success: true });
+    // 四麻の同じ日の操作と、監査ログの対象で見分けられる
+    expect(mocks.audit).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        target: { type: "daily_problem", key: `${input.day}:sanma` },
+      }),
+    );
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/en/daily-problem/sanma");
+  });
   it("does not manufacture a problem for a missing day", async () => {
     const select = createQueryChain([]);
     mocks.transaction.mockImplementation((body) =>

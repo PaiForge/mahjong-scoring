@@ -3,10 +3,10 @@
  * 本日の問題の選出
  *
  * @description
- * 本日の問題は全員に同じ和了形の点数計算 1 問を 1 日 1 問出す。web の画面と
- * アプリ向け API はここから今日の盤面を受け取り、閲覧者のルール設定で問題に
- * 組み立てる。盤面は `practice_problems` の行で、どの行を出すかは表
- * `daily_problems` に日付ごとに固定する。
+ * 本日の問題は全員に同じ和了形の点数計算 1 問を、四麻と三麻で別々に 1 日 1 問出す。
+ * web の画面とアプリ向け API はここから今日の盤面を受け取り、閲覧者のルール設定
+ * （三麻は三麻のルール）で問題に組み立てる。盤面は `practice_problems` の行で、
+ * どの行を出すかは表 `daily_problems` に日付と形式ごとに固定する。
  *
  * @design 表に固定し、その日の最初の読み取りで遅延して選ぶ
  * その日の行が無ければ候補から 1 行選び、`INSERT ... ON CONFLICT DO NOTHING` の
@@ -18,8 +18,8 @@
  * 表に固定すれば全員が同じ盤面を見て、既出の除外も引ける。
  *
  * @design 候補は無作為に最大 30 行引き、適格判定を通った最初の 1 行
- * 候補の条件は `kind = 'agari-score'`・`schema_version = 1`・今日（JST）の 0:00 より
- * 前に保存・既出でない行。そこから `ORDER BY random() LIMIT 30` で引き、
+ * 候補の条件は `kind = 'agari-score'`・その形式の `schema_version`（四麻 1・三麻 2）・
+ * 今日（JST）の 0:00 より前に保存・既出でない行。そこから `ORDER BY random() LIMIT 30` で引き、
  * {@link isDailyProblemEligible} を通った最初の 1 行を選ぶ。通る行が無ければ検査済みの行を除外して最大3回まで引く。
  * それでも見つからなければ「問題なし」（次の読み取りでまた選ぶ）。
  * 候補をすべて検査した場合と検査上限に達した場合は、日付と検査数をログで区別する。
@@ -28,6 +28,11 @@
  * - 当日に保存された行を外すのは、出る直前に狙った盤面を差し込めなくするため
  * - `ORDER BY random()` は全件走査だが、行数が小さい間は問題にならない（既知の
  *   トレードオフ。実測はしていない）
+ *
+ * @design 三麻は、最初の 1 問を出すまで「候補が無い」を異常として扱わない
+ * 三麻の盤面は、三麻の練習が公開されてから貯まり始める。それまでは候補が無いのが
+ * 当たり前で、ホームが開かれるたびにエラーを残すと本当の在庫切れが埋もれる。1 度でも
+ * 出した後に候補が無くなれば、四麻と同じくエラーとして残す。
  *
  * @design 選ぶときに、その時点の正解と属性を同じ行へ写す（`answer_snapshot`）
  * 統計が「選出時の分類」で解答を数えるための値で、選んだ後は書き換えない。
@@ -41,7 +46,7 @@
  * 日の途中で問題を差し替えると、先に解いた人と後の人で問題が変わるため。
  *
  * @design 停止スイッチ（`DAILY_PROBLEM_DISABLED=1`）
- * {@link isDailyProblemDisabled} が真なら DB を読まずに「問題なし」として扱う。
+ * {@link isDailyProblemDisabled} が真なら DB を読まずに「問題なし」として扱う（両方の形式）。
  * 想定外の盤面が選ばれたとき・負荷が問題になったときに、環境変数が実行プロセスへ反映された後にカードを
  * 消せる（ホスティング側で再デプロイが必要な場合がある）。管理画面では理由付きで日単位に非公開にできる。差し替えは持たない。turbo の `build` / `dev` がこの
  * 変数を通す（`turbo.json`）。
@@ -49,9 +54,10 @@
 import "server-only";
 
 import {
-  ARCHIVE_SCHEMA_VERSION,
+  ARCHIVE_SCHEMA_VERSIONS,
   parsePracticeProblemArchiveRequest,
   type AgariProblemPayload,
+  type TableFormat,
 } from "@mahjong-scoring/core";
 import { jstDayKey, jstDayStartIso } from "@mahjong-scoring/features/jst";
 import { and, eq, lt, notInArray, sql, type SQL } from "drizzle-orm";
@@ -70,7 +76,10 @@ import { isDailyProblemEligible } from "@mahjong-scoring/features/daily-problem/
 export interface DailyProblem {
   /** JST の日付（`YYYY-MM-DD`。`jstDayKey`） */
   readonly day: string;
-  /** 和了形の盤面（閲覧者のルール設定で問題に組み立てる） */
+  /**
+   * 和了形の盤面（閲覧者のルール設定で問題に組み立てる）。形式は頼んだもの
+   * （三麻を頼めば三麻の局面 `sanma` を持つ）
+   */
   readonly payload: AgariProblemPayload;
 }
 
@@ -96,17 +105,21 @@ export function isDailyProblemDisabled(): boolean {
 }
 
 /**
- * その日に出せる候補の行の条件（モジュールの説明の「候補の条件」）
+ * その日のその形式の問題に出せる候補の行の条件（モジュールの説明の「候補の条件」）
  * 本日の問題候補条件
  *
  * 盤面の中身は見ないので、選ぶ側は続けて {@link dailyProblemPayloadOf} に通す。
  * 管理画面の在庫の集計（`admin/practice-problems/_lib/daily-problem-status.ts`）も
- * 同じ条件で数える。
+ * 同じ条件で数える。同じ問題は形式を問わず 2 度出さないが、保存形式の版で絞るので
+ * 形式をまたいで候補が重なることは無い。
  */
-export function dailyProblemCandidateConditions(day: string): SQL[] {
+export function dailyProblemCandidateConditions(
+  day: string,
+  tableFormat: TableFormat,
+): SQL[] {
   return [
     eq(practiceProblems.kind, "agari-score"),
-    eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSION),
+    eq(practiceProblems.schemaVersion, ARCHIVE_SCHEMA_VERSIONS[tableFormat]),
     lt(practiceProblems.createdAt, new Date(jstDayStartIso(day))),
     sql`${practiceProblems.id} NOT IN (SELECT ${dailyProblems.problemId} FROM ${dailyProblems})`,
   ];
@@ -133,9 +146,10 @@ export function dailyProblemPayloadOf(
   return isDailyProblemEligible(payload) ? payload : undefined;
 }
 
-/** その日に固定した問題の保存行（無ければ undefined） */
+/** その日のその形式に固定した問題の保存行（無ければ undefined） */
 async function readFixedProblem(
   day: string,
+  tableFormat: TableFormat,
 ): Promise<StoredProblem | undefined> {
   const [row] = await db
     .select({
@@ -149,19 +163,37 @@ async function readFixedProblem(
       practiceProblems,
       eq(dailyProblems.problemId, practiceProblems.id),
     )
-    .where(eq(dailyProblems.day, day))
+    .where(
+      and(
+        eq(dailyProblems.day, day),
+        eq(dailyProblems.tableFormat, tableFormat),
+      ),
+    )
     .limit(1);
   return row;
 }
 
+/** その形式の本日の問題を、これまでに 1 度でも出したか */
+async function hasServedProblem(tableFormat: TableFormat): Promise<boolean> {
+  const rows = await db
+    .select({ day: dailyProblems.day })
+    .from(dailyProblems)
+    .where(eq(dailyProblems.tableFormat, tableFormat))
+    .limit(1);
+  return rows.length > 0;
+}
+
 /**
- * 候補から 1 行選んでその日に固定し、固定された行を読み直す
+ * 候補から 1 行選んでその日のその形式に固定し、固定された行を読み直す
  *
- * 一意制約（日付・問題）のどちらに当たっても入れずに読み直す。日付で当たれば
+ * 一意制約（日付と形式・問題）のどちらに当たっても入れずに読み直す。日付で当たれば
  * 並行した要求が先に固定した行が返る。問題で当たる（日付の境目に別の日が同じ
  * 行を選んだ）ときは、検査済みの行を除いて限定回数だけ選び直す。
  */
-async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
+async function chooseProblem(
+  day: string,
+  tableFormat: TableFormat,
+): Promise<StoredProblem | undefined> {
   const examined: string[] = [];
   for (let attempt = 0; attempt < 3; attempt++) {
     const candidates = await db
@@ -177,7 +209,7 @@ async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
           examined.length === 0
             ? undefined
             : notInArray(practiceProblems.id, examined),
-          ...dailyProblemCandidateConditions(day),
+          ...dailyProblemCandidateConditions(day, tableFormat),
         ),
       )
       .orderBy(sql`random()`)
@@ -194,26 +226,29 @@ async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
       if (answerSnapshot === undefined) continue;
       await db
         .insert(dailyProblems)
-        .values({ day, problemId: chosen.id, answerSnapshot })
+        .values({ day, tableFormat, problemId: chosen.id, answerSnapshot })
         .onConflictDoNothing();
-      const fixed = await readFixedProblem(day);
+      const fixed = await readFixedProblem(day, tableFormat);
       if (fixed) return fixed;
       // 別の日に同じ問題が固定された場合は、同じ候補群の残りも試す。
     }
-    const fixed = await readFixedProblem(day);
+    const fixed = await readFixedProblem(day, tableFormat);
     if (fixed) return fixed;
     if (candidates.length < CANDIDATE_LIMIT) {
-      logExternalError("getDailyProblem", "出題できる未出題の問題がない", {
-        day,
-        examined: examined.length,
-      });
+      // 在庫がまだ貯まっていない三麻は、異常として残さない（モジュールの説明）
+      if (tableFormat === "yonma" || (await hasServedProblem(tableFormat)))
+        logExternalError("getDailyProblem", "出題できる未出題の問題がない", {
+          day,
+          tableFormat,
+          examined: examined.length,
+        });
       return undefined;
     }
   }
   logExternalError(
     "getDailyProblem",
     "候補の検査上限に達したため選出できなかった",
-    { day, examined: examined.length },
+    { day, tableFormat, examined: examined.length },
   );
   return undefined;
 }
@@ -225,15 +260,19 @@ async function chooseProblem(day: string): Promise<StoredProblem | undefined> {
  * 選び方・固定の仕方・停止スイッチはモジュールの説明のとおり。
  *
  * @param now - 今の時刻（JST の日付に直して使う）
+ * @param tableFormat - どの形式の本日の問題か（四麻と三麻は別々の 1 問）
  * @returns 今日の問題。停止中・候補なし・固定済みの盤面が検証を通らないときは undefined
  * @throws DB の読み書きに失敗したとき（握り潰さない。呼び出し側が扱う）
  */
 export async function getDailyProblem(
   now: Date,
+  tableFormat: TableFormat,
 ): Promise<DailyProblem | undefined> {
   if (isDailyProblemDisabled()) return undefined;
   const day = jstDayKey(now);
-  const stored = (await readFixedProblem(day)) ?? (await chooseProblem(day));
+  const stored =
+    (await readFixedProblem(day, tableFormat)) ??
+    (await chooseProblem(day, tableFormat));
   if (!stored || stored.withheldReason) return undefined;
   const payload = dailyProblemPayloadOf(stored);
   if (!payload) {
@@ -241,7 +280,7 @@ export async function getDailyProblem(
     logExternalError(
       "getDailyProblem",
       "固定済みの本日の問題が現行の検証を通らない",
-      day,
+      { day, tableFormat },
     );
     return undefined;
   }

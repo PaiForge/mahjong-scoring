@@ -108,6 +108,8 @@ export const TRANSLATION_AUDIT_ALLOW: Readonly<Record<string, string>> = {
     "「25符の1パターン」の 1 は「常に同じ」の意味で、英語は always 25 fu と書く",
   "number:dailyProblem.meta.description":
     "「0:00（日本時間）」は英語で midnight Japan time と書く",
+  "number:dailyProblem.sanma.meta.description":
+    "「0:00（日本時間）」は英語で midnight Japan time と書く",
   "number:dailyProblem.save.staleDay":
     "「0:00（日本時間）」は英語で midnight Japan time と書く",
   "number:examTraining.hint": "「1問ごと」は英語で after each question と書く",

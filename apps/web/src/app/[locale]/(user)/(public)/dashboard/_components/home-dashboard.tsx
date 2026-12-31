@@ -11,7 +11,7 @@ import { logExternalError } from "@/lib/log-error";
 import { selectDashboardGuidance } from "@mahjong-scoring/features/dashboard/guidance";
 import type { DailyProblemAnswerState } from "@mahjong-scoring/features/daily-problem/mobile-api";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
-import type { AgariProblemPayload } from "@mahjong-scoring/core";
+import type { AgariProblemPayload, TableFormat } from "@mahjong-scoring/core";
 
 import { fetchAchievedRankSlugs } from "../_lib/achieved-ranks";
 import { fetchAttemptedPractices } from "../_lib/attempted-practices";
@@ -40,21 +40,30 @@ interface HomeDailyProblem {
 }
 
 /**
- * 本日の問題と本人の今日の解答を読む。出せないときは undefined
+ * その形式の本日の問題と本人の今日の解答を読む。出せないときは undefined
  *
- * 停止中・候補が無い日は問題が無い。DB の失敗はログに残して undefined を返し、
+ * 停止中・候補が無い日は問題が無い（三麻は、三麻の問題が貯まるまで無い）。DB の失敗はログに残して undefined を返し、
  * カードだけを出さない — 日課の読み取りの失敗でホームごと落とさない。
  */
 async function fetchHomeDailyProblem(
   userId: string,
+  tableFormat: TableFormat,
 ): Promise<HomeDailyProblem | undefined> {
   try {
-    const problem = await getDailyProblem(new Date());
+    const problem = await getDailyProblem(new Date(), tableFormat);
     if (problem === undefined) return undefined;
-    const answer = await readDailyProblemAnswer(userId, problem.day);
+    const answer = await readDailyProblemAnswer(
+      userId,
+      problem.day,
+      tableFormat,
+    );
     return { payload: problem.payload, answer };
   } catch (error: unknown) {
-    logExternalError("HomeDashboard", "本日の問題を読めなかった", error);
+    logExternalError(
+      "HomeDashboard",
+      `本日の問題を読めなかった（${tableFormat}）`,
+      error,
+    );
     return undefined;
   }
 }
@@ -87,9 +96,9 @@ async function fetchHomeDailyProblem(
  * 組み直す。
  *
  * 見出しの右に四麻 / 三麻の切り替え（{@link TableModeSwitch}）を置く。三麻のあいだは
- * 上の並びの代わりに {@link SanmaHomeSections} を出す。お知らせと
+ * 上の並びの代わりに、三麻の本日の問題と {@link SanmaHomeSections} を出す。お知らせと
  * {@link PendingLessonSync} は形式によらない。モードは端末にあるので、両方を描いて
- * クライアントに選ばせる。
+ * クライアントに選ばせる。本日の問題も両方の形式を読む（1 日 1 行を主キーで引くだけ）。
  */
 export async function HomeDashboard({ userId, locale }: HomeDashboardProps) {
   const [
@@ -98,12 +107,14 @@ export async function HomeDashboard({ userId, locale }: HomeDashboardProps) {
     attemptedPractices,
     achievedRankSlugs,
     dailyProblem,
+    sanmaDailyProblem,
   ] = await Promise.all([
     getTranslations("nav"),
     fetchCompletedLessonSlugs(),
     fetchAttemptedPractices(),
     fetchAchievedRankSlugs(),
-    fetchHomeDailyProblem(userId),
+    fetchHomeDailyProblem(userId, "yonma"),
+    fetchHomeDailyProblem(userId, "sanma"),
   ]);
 
   const { journey, nextChapter, showAgariScorePractice } =
@@ -121,7 +132,18 @@ export async function HomeDashboard({ userId, locale }: HomeDashboardProps) {
         <PendingLessonSync userId={userId} />
 
         <TableModeContent
-          sanma={<SanmaHomeSections locale={locale} />}
+          sanma={
+            <>
+              {sanmaDailyProblem && (
+                <DailyProblemSection
+                  payload={sanmaDailyProblem.payload}
+                  answer={sanmaDailyProblem.answer}
+                  locale={locale}
+                />
+              )}
+              <SanmaHomeSections locale={locale} />
+            </>
+          }
           yonma={
             <>
               <NextStepSection journey={journey} locale={locale} />

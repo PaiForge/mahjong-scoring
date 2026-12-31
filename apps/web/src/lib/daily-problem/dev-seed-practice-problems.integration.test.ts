@@ -13,6 +13,7 @@ import { practiceProblems } from "../db/schema";
 
 import {
   SEED_DAILY_PROBLEMS,
+  SEED_SANMA_DAILY_PROBLEMS,
   seedPracticeProblems,
 } from "../../../scripts/dev-seed/practice-problems";
 
@@ -23,13 +24,16 @@ describe.skipIf(!url)("開発用シードの保存問題（PostgreSQL）", () =>
   beforeAll(setupDailyProblemTestDb);
   afterAll(closeDailyProblemTestDb);
 
-  it("何度入れても 1 盤面 1 行で、入れた直後から本日の問題が出る", async () => {
+  it("何度入れても 1 盤面 1 行で、入れた直後から四麻も三麻も本日の問題が出る", async () => {
     const now = new Date();
     await seedPracticeProblems(dailyProblemTestDb(), now);
     await seedPracticeProblems(dailyProblemTestDb(), now);
 
     const rows = await dailyProblemTestDb().select().from(practiceProblems);
-    expect(rows).toHaveLength(SEED_DAILY_PROBLEMS.length);
-    expect(await getDailyProblem(now)).toBeDefined();
+    expect(rows).toHaveLength(
+      SEED_DAILY_PROBLEMS.length + SEED_SANMA_DAILY_PROBLEMS.length,
+    );
+    expect(await getDailyProblem(now, "yonma")).toBeDefined();
+    expect(await getDailyProblem(now, "sanma")).toBeDefined();
   });
 });

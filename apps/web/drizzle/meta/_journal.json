@@ -428,6 +428,13 @@
       "when": 1798707065914,
       "tag": "20261231085105_add_table_format_to_best_score_key",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798715997017,
+      "tag": "20261231111957_add_table_format_to_daily_problems",
+      "breakpoints": true
     }
   ]
 }

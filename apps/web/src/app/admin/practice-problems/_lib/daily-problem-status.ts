@@ -1,5 +1,6 @@
 import "server-only";
-import { and, count, desc } from "drizzle-orm";
+import type { TableFormat } from "@mahjong-scoring/core";
+import { and, count, desc, eq } from "drizzle-orm";
 import { jstDayKey } from "@mahjong-scoring/features/jst";
 import {
   dailyProblemCandidateConditions,
@@ -8,14 +9,19 @@ import {
 import { dailyProblems, db, practiceProblems } from "@/lib/db";
 
 /**
- * 本日の問題の候補在庫と直近の公開状態を読む。選出・固定はしない。
+ * その形式の本日の問題の候補在庫と直近の公開状態を読む。選出・固定はしない。
  * 本日の問題運用状況
  *
  * 全候補の再採点はせず、最大300件の標本で適格数を数える。標本が全件なら
  * 在庫の正確な数、一部なら下限。公開ページの要求ではこの検査を実行しない。
  */
-export async function readDailyProblemStatus(now: Date) {
-  const candidate = and(...dailyProblemCandidateConditions(jstDayKey(now)));
+export async function readDailyProblemStatus(
+  now: Date,
+  tableFormat: TableFormat,
+) {
+  const candidate = and(
+    ...dailyProblemCandidateConditions(jstDayKey(now), tableFormat),
+  );
   const [totals, sample, recent] = await Promise.all([
     db.select({ total: count() }).from(practiceProblems).where(candidate),
     db
@@ -28,7 +34,12 @@ export async function readDailyProblemStatus(now: Date) {
       .where(candidate)
       .orderBy(practiceProblems.id)
       .limit(300),
-    db.select().from(dailyProblems).orderBy(desc(dailyProblems.day)).limit(14),
+    db
+      .select()
+      .from(dailyProblems)
+      .where(eq(dailyProblems.tableFormat, tableFormat))
+      .orderBy(desc(dailyProblems.day))
+      .limit(14),
   ]);
   const eligible = sample.filter(
     (row) => dailyProblemPayloadOf(row) !== undefined,

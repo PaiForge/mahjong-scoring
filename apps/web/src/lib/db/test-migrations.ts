@@ -27,4 +27,5 @@ export const DAILY_PROBLEMS_MIGRATIONS = [
   "20261117104232_create_daily_problems.sql",
   "20261117223813_add_daily_problem_visibility.sql",
   "20261122001626_add_daily_answer_statistics.sql",
+  "20261231111957_add_table_format_to_daily_problems.sql",
 ] as const;

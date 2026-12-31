@@ -1,4 +1,5 @@
 "use client";
+import type { TableFormat } from "@mahjong-scoring/core";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { adminButtonClasses } from "../../_lib/button-classes";
@@ -8,9 +9,11 @@ import { setDailyProblemVisibility } from "../_actions/set-daily-problem-visibil
 /** 本日の問題の公開状態を、理由を残して切り替える。 */
 export function DailyProblemControl({
   day,
+  tableFormat,
   withheldReason,
 }: {
   readonly day: string;
+  readonly tableFormat: TableFormat;
   readonly withheldReason: string | null;
 }) {
   const t = useTranslations("admin.dailyProblem");
@@ -26,6 +29,7 @@ export function DailyProblemControl({
           try {
             const result = await setDailyProblemVisibility({
               day,
+              tableFormat,
               hidden: !withheldReason,
               reason,
             });

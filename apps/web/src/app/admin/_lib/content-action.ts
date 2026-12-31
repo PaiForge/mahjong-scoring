@@ -1,3 +1,5 @@
+import { DEFAULT_TABLE_FORMAT, type TableFormat } from "@mahjong-scoring/core";
+
 import { moderationActions } from "../../../lib/db";
 import type { TransactionClient } from "../../../lib/db";
 
@@ -42,6 +44,7 @@ export type ContentActionKind =
  *   鍵にするので、改題すると同じ束を鍵で追えなくなる（行の id は metadata に残す）
  * - `ad_network_setting` — {@link adNetworkSettingKey} の形（`amazon_jp:web`）
  * - `announcement` — お知らせの id
+ * - `daily_problem` — {@link dailyProblemTargetKey} の形（`2026-11-17`・`2026-11-17:sanma`）
  * - `practice_problem` — 問題の id（`practice_problems.id`）。問題の報告を閉じる
  *   操作の対象は報告ではなく問題で、閉じた報告の id は metadata に残す
  */
@@ -59,6 +62,18 @@ export type ContentActionTargetType =
 /** 広告ネットワーク設定の `target_key`（`<network>:<platform>`） */
 export function adNetworkSettingKey(network: string, platform: string): string {
   return `${network}:${platform}`;
+}
+
+/**
+ * 本日の問題の `target_key`。四麻は日付だけ、三麻は `<日付>:sanma`
+ *
+ * 四麻を日付だけにするのは、三麻を分ける前に残した記録と同じ鍵で追えるようにするため。
+ */
+export function dailyProblemTargetKey(
+  day: string,
+  tableFormat: TableFormat,
+): string {
+  return tableFormat === DEFAULT_TABLE_FORMAT ? day : `${day}:${tableFormat}`;
 }
 
 /** コンテンツ操作の対象 */

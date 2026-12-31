@@ -234,7 +234,7 @@ const EN_CONTACT_FLOW_PATHS = ["/contact/confirm", "/contact/success"] as const;
  *   メール確認待ち・パスワードの再設定・BAN 通知）・ダッシュボード・マイページ・設定
  * - お問い合わせの確認・完了（{@link EN_CONTACT_FLOW_PATHS}）
  * - お知らせの一覧 `/announcements` と詳細 `/announcements/[slug]`（テンプレート）
- * - 本日の問題 `/daily-problem`（日付で中身が変わる動的ページ。日本語でも noindex）
+ * - 本日の問題 `/daily-problem`・三麻の `/daily-problem/sanma`（日付で中身が変わる動的ページ。日本語でも noindex）
  * - 問題ページ `/problems/[id]`（テンプレート。保存した問題 1 問の公開 URL）
  *
  * @design 索引させるのは「日本語で索引対象かつ静的」なページだけ
@@ -353,6 +353,7 @@ const TRANSLATED_PUBLICATIONS: Readonly<
       ),
       ["/announcements", "published-noindex"],
       ["/daily-problem", "published-noindex"],
+      ["/daily-problem/sanma", "published-noindex"],
     ]),
     templates: [
       {

@@ -175,6 +175,7 @@ describe("英語で公開するルートの依存", () => {
       "/try/agari-score",
       "/try/mentsu-fu",
       "/daily-problem",
+      "/daily-problem/sanma",
       "/problems/[id]",
       "/dojo",
       "/dojo/ranks/[slug]",

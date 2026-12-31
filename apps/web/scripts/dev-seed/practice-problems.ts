@@ -5,7 +5,7 @@
  * 本日の問題（`src/lib/daily-problem/today.ts`）は `practice_problems` の行から
  * 選ぶ。手元の DB は空なので、そのままではダッシュボードの本日の問題が出ない。
  * 本日の問題の候補になる和了形の盤面（どのルール設定でも正解が同じで、役満でない
- * 手）を固定で入れ、ログインするだけで確かめられるようにする。
+ * 手）を四麻と三麻の両方で固定で入れ、ログインするだけで確かめられるようにする。
  *
  * - 盤面は乱数に依らない固定値。どれも保存の検証と本日の問題の適格判定を通る
  *   （`src/lib/daily-problem/dev-seed-practice-problems.test.ts` が固定する）
@@ -22,7 +22,7 @@
 // index ではなく定数だけのモジュールを読む（理由はモジュールの説明）
 import {
   ARCHIVE_IDENTITY_VERSION,
-  ARCHIVE_SCHEMA_VERSION,
+  ARCHIVE_SCHEMA_VERSIONS,
   type AgariProblemPayload,
 } from "@mahjong-scoring/core/problem/archive/types";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
@@ -233,26 +233,237 @@ export const SEED_DAILY_PROBLEMS: readonly SeedDailyProblem[] = [
 ];
 
 /**
+ * 三麻の本日の問題の候補になる和了形の盤面（牌種 ID は四麻と同じ。二萬〜八萬は無い）
+ *
+ * 三麻の盤面は四麻と同じ表に入り、`sanma`（抜いた北の枚数）を持つ。ツモ / ロン・副露・
+ * 親 / 子・抜いた枚数がばらけるように選んである。
+ */
+export const SEED_SANMA_DAILY_PROBLEMS: readonly SeedDailyProblem[] = [
+  // ロン / 副露 / 親 / 4 枚抜き
+  {
+    contentHash:
+      "26e01a2deb8a318c8474328359d3db59387685f0cccf5a85fbd2c8d38f6753e1",
+    payload: {
+      hand: {
+        closed: [9, 9, 9, 10, 10, 15, 16, 17, 32, 32, 32],
+        exposed: [{ type: "ankan", hais: [19, 19, 19, 19] }],
+      },
+      jikaze: 27,
+      bakaze: 28,
+      doraMarkers: [8, 16],
+      riichi: { uraDoraMarkers: [27, 10] },
+      agariHai: 10,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 4 },
+    },
+  },
+  // ツモ / 副露 / 子 / 3 枚抜き
+  {
+    contentHash:
+      "7b4ff91e17173a5d7221d09e020e47e0df2d545ef9349b6beb8d92068491a1a9",
+    payload: {
+      hand: {
+        closed: [19, 19, 21, 22, 23, 23, 24, 25],
+        exposed: [
+          { type: "pon", hais: [29, 29, 29], from: "kamicha" },
+          { type: "pon", hais: [8, 8, 8], from: "kamicha" },
+        ],
+      },
+      jikaze: 29,
+      bakaze: 27,
+      doraMarkers: [14],
+      riichi: null,
+      agariHai: 21,
+      isTsumo: true,
+      sanma: { nukiPeiCount: 3 },
+    },
+  },
+  // ツモ / 門前 / 親 / 3 枚抜き
+  {
+    contentHash:
+      "7b330f813f960e12c15cc610d852bbf4119a78aa09c7fb32d62a332b05c329ed",
+    payload: {
+      hand: {
+        closed: [14, 15, 16, 22, 23, 24, 24, 25, 25, 25, 26, 28, 28, 28],
+        exposed: [],
+      },
+      jikaze: 27,
+      bakaze: 28,
+      doraMarkers: [17],
+      riichi: null,
+      agariHai: 16,
+      isTsumo: true,
+      sanma: { nukiPeiCount: 3 },
+    },
+  },
+  // ロン / 副露 / 親 / 3 枚抜き
+  {
+    contentHash:
+      "1541e06f9ee6662b0c09421566a69c34c13d0d7e124b86c39bd49129b7e92610",
+    payload: {
+      hand: {
+        closed: [13, 13, 13, 22, 22, 29, 29, 29],
+        exposed: [
+          { type: "pon", hais: [19, 19, 19], from: "shimocha" },
+          { type: "pon", hais: [11, 11, 11], from: "kamicha" },
+        ],
+      },
+      jikaze: 27,
+      bakaze: 27,
+      doraMarkers: [29],
+      riichi: null,
+      agariHai: 13,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 3 },
+    },
+  },
+  // ツモ / 門前 / 子 / 2 枚抜き
+  {
+    contentHash:
+      "adc38da3e6a0cd22284396d6465bf7af1a33c4590028a328f792f7d48c986294",
+    payload: {
+      hand: {
+        closed: [9, 10, 10, 11, 11, 11, 11, 12, 13, 13, 13, 13, 14, 15],
+        exposed: [],
+      },
+      jikaze: 29,
+      bakaze: 28,
+      doraMarkers: [25],
+      riichi: null,
+      agariHai: 11,
+      isTsumo: true,
+      sanma: { nukiPeiCount: 2 },
+    },
+  },
+  // ロン / 門前 / 子 / 2 枚抜き
+  {
+    contentHash:
+      "6333b7514dfd47c9a4fb1a16da2f2b334e08d60086fe14df4cea207dd1b9039d",
+    payload: {
+      hand: {
+        closed: [10, 11, 12, 13, 13, 14, 15, 16, 21, 21, 21, 22, 23, 24],
+        exposed: [],
+      },
+      jikaze: 29,
+      bakaze: 27,
+      doraMarkers: [12],
+      riichi: null,
+      agariHai: 13,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 2 },
+    },
+  },
+  // ツモ / 副露 / 親 / 0 枚抜き
+  {
+    contentHash:
+      "99264b4904030796da71279b3804660cf80116b8d469f335883c0f06708eba6d",
+    payload: {
+      hand: {
+        closed: [11, 11, 12, 13, 14, 14, 15, 16, 19, 20, 21],
+        exposed: [{ type: "pon", hais: [15, 15, 15], from: "shimocha" }],
+      },
+      jikaze: 27,
+      bakaze: 27,
+      doraMarkers: [26],
+      riichi: null,
+      agariHai: 12,
+      isTsumo: true,
+      sanma: { nukiPeiCount: 0 },
+    },
+  },
+  // ロン / 副露 / 子 / 0 枚抜き
+  {
+    contentHash:
+      "e34a4585a27bcec99c8d5f89aa4cbd37c86674a3f3ecb905011c6624bf98bff9",
+    payload: {
+      hand: {
+        closed: [13, 14, 15, 21, 21, 22, 23, 24],
+        exposed: [
+          { type: "pon", hais: [33, 33, 33], from: "kamicha" },
+          { type: "pon", hais: [25, 25, 25], from: "shimocha" },
+        ],
+      },
+      jikaze: 28,
+      bakaze: 28,
+      doraMarkers: [13],
+      riichi: null,
+      agariHai: 22,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 0 },
+    },
+  },
+  // ロン / 副露 / 親 / 2 枚抜き
+  {
+    contentHash:
+      "7937a0b04f6d2dea34d60f78f3e982c3cb5e087bdf568cde840ae79ffff5dad6",
+    payload: {
+      hand: {
+        closed: [18, 19, 20, 21, 21, 24, 25, 26],
+        exposed: [
+          { type: "pon", hais: [33, 33, 33], from: "kamicha" },
+          { type: "ankan", hais: [29, 29, 29, 29] },
+        ],
+      },
+      jikaze: 27,
+      bakaze: 27,
+      doraMarkers: [24, 25],
+      riichi: null,
+      agariHai: 25,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 2 },
+    },
+  },
+  // ロン / リーチ / 親 / 1 枚抜き
+  {
+    contentHash:
+      "57fd088acf44c0ae53d4334bbbc1f253de8da9613d9d37571611b03311e1ad45",
+    payload: {
+      hand: {
+        closed: [10, 11, 12, 12, 13, 14, 21, 21, 30, 30, 30, 33, 33, 33],
+        exposed: [],
+      },
+      jikaze: 27,
+      bakaze: 28,
+      doraMarkers: [28],
+      riichi: { uraDoraMarkers: [14] },
+      agariHai: 33,
+      isTsumo: false,
+      sanma: { nukiPeiCount: 1 },
+    },
+  },
+];
+
+/** 盤面の一覧を、その保存形式の版の行にする（i 番目は `now` の (i + 1) 日前に保存） */
+function seedRows(
+  seeds: readonly SeedDailyProblem[],
+  schemaVersion: number,
+  now: Date,
+): readonly NewPracticeProblem[] {
+  return seeds.map(({ contentHash, payload }, index) => ({
+    kind: "agari-score",
+    schemaVersion,
+    identityVersion: ARCHIVE_IDENTITY_VERSION,
+    contentHash,
+    payload,
+    source: "web",
+    createdAt: new Date(now.getTime() - (index + 1) * DAY_MS),
+  }));
+}
+
+/**
  * 本日の問題の候補になる保存問題を入れる（同じ盤面があれば何もしない）
  * 保存問題投入
  *
- * @param now - 基準の時刻。`created_at` は i 番目の盤面を `now` の (i + 1) 日前にする
+ * @param now - 基準の時刻。`created_at` は形式ごとに、i 番目の盤面を `now` の (i + 1) 日前にする
  * @returns 宣言した盤面の数（既にあった行も数える）
  */
 export async function seedPracticeProblems<
   TSchema extends Record<string, unknown>,
 >(db: PostgresJsDatabase<TSchema>, now: Date = new Date()): Promise<number> {
-  const rows: NewPracticeProblem[] = SEED_DAILY_PROBLEMS.map(
-    ({ contentHash, payload }, index) => ({
-      kind: "agari-score",
-      schemaVersion: ARCHIVE_SCHEMA_VERSION,
-      identityVersion: ARCHIVE_IDENTITY_VERSION,
-      contentHash,
-      payload,
-      source: "web",
-      createdAt: new Date(now.getTime() - (index + 1) * DAY_MS),
-    }),
-  );
+  const rows = [
+    ...seedRows(SEED_DAILY_PROBLEMS, ARCHIVE_SCHEMA_VERSIONS.yonma, now),
+    ...seedRows(SEED_SANMA_DAILY_PROBLEMS, ARCHIVE_SCHEMA_VERSIONS.sanma, now),
+  ];
   await db
     .insert(practiceProblems)
     .values(rows)

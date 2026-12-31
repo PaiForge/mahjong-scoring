@@ -11,7 +11,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RULE_SETTINGS, SCORING_VERSION } from "@mahjong-scoring/core";
 import { useDisplaySettingsStore } from "@/app/_hooks/use-display-settings-store";
 import { useAgariScoreSettingsStore } from "@/app/[locale]/(user)/(public)/practice/agari-score/_hooks/use-agari-score-settings-store";
-import { eligibleAgariPayload } from "@/lib/daily-problem/test-payloads";
+import {
+  eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
+} from "@/lib/daily-problem/test-payloads";
+import { useTableModeStore } from "@/app/_hooks/use-table-mode";
 import { useAuth as mockUseAuth } from "@/test/auth-context-mock";
 
 const { mockRecord, mockPeek } = vi.hoisted(() => ({
@@ -84,6 +88,7 @@ beforeEach(() => {
     benefits: [],
   });
   useDisplaySettingsStore.setState({ scoreInput: "select" });
+  useTableModeStore.setState({ tableFormat: "yonma", sanmaRule: "tenhou" });
   useAgariScoreSettingsStore.setState({
     requireYaku: false,
     requireHanFu: false,
@@ -104,6 +109,7 @@ describe("DailyProblemBoard", () => {
     await waitFor(() =>
       expect(mockRecord).toHaveBeenLastCalledWith({
         day: "2026-11-18",
+        tableFormat: "yonma",
         isCorrect: false,
         userId: "alice",
         detail: expect.objectContaining({ outcome: "gaveUp" }),
@@ -185,6 +191,7 @@ describe("DailyProblemBoard", () => {
     // このテストは select 入力に固定している（beforeEach）
     expect(mockRecord).toHaveBeenCalledWith({
       day: DAY,
+      tableFormat: "yonma",
       isCorrect: false,
       userId: "alice",
       detail: {
@@ -271,6 +278,61 @@ describe("DailyProblemBoard", () => {
     expect(
       localStorage.getItem(`daily-problem-answer:alice:${DAY}`),
     ).toBeNull();
+  });
+
+  describe("三麻の盤面", () => {
+    function sanmaPage() {
+      return (
+        <DailyProblemAnswerSettingsProvider>
+          <PageTitle action={<DailyProblemAnswerSettings />}>title</PageTitle>
+          <DailyProblemBoard
+            userId="alice"
+            payload={eligibleSanmaAgariPayload()}
+            day={DAY}
+            {...TARGETS}
+          />
+        </DailyProblemAnswerSettingsProvider>
+      );
+    }
+
+    it.each(["yonma", "sanma"] as const)(
+      "端末のモードが %s でも三麻の問題として出し、保存した三麻のルールを添えて三麻へ記録する",
+      async (tableFormat) => {
+        useTableModeStore.setState({ tableFormat, sanmaRule: "mahjongSoul" });
+        render(sanmaPage());
+        await screen.findByRole("button", { name: "revealButton" });
+        expect(screen.getByText("sanma.badge")).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
+
+        await waitFor(() => expect(mockRecord).toHaveBeenCalledTimes(1));
+        expect(mockRecord).toHaveBeenCalledWith(
+          expect.objectContaining({
+            day: DAY,
+            tableFormat: "sanma",
+            detail: expect.objectContaining({
+              client: expect.objectContaining({ sanmaRule: "mahjongSoul" }),
+            }),
+          }),
+        );
+      },
+    );
+
+    it("保存に失敗した解答は、四麻とは別の預かりに残す", async () => {
+      mockRecord.mockResolvedValue({ error: "recordFailed" });
+      render(sanmaPage());
+      await screen.findByRole("button", { name: "revealButton" });
+
+      fireEvent.click(screen.getByRole("button", { name: "revealButton" }));
+
+      await screen.findByText("save.failed");
+      expect(
+        localStorage.getItem(`daily-problem-answer:alice:sanma:${DAY}`),
+      ).not.toBeNull();
+      expect(
+        localStorage.getItem(`daily-problem-answer:alice:${DAY}`),
+      ).toBeNull();
+    });
   });
 
   it("記録の失敗は答え合わせを止めない", async () => {

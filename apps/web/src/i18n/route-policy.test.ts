@@ -224,6 +224,7 @@ describe("英語は許可リストで公開する", () => {
       "/contact/success",
       "/announcements",
       "/daily-problem",
+      "/daily-problem/sanma",
       ...RANK_SLUGS.map(rankHref),
     ];
     expect([...EN_PUBLISHED_PATHS].sort()).toEqual(

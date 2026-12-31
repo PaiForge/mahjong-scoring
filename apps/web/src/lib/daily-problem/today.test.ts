@@ -38,13 +38,13 @@ describe("isDailyProblemDisabled", () => {
 describe("getDailyProblem", () => {
   it("停止中は DB を読まずに問題なしを返す", async () => {
     vi.stubEnv("DAILY_PROBLEM_DISABLED", "1");
-    expect(await getDailyProblem(new Date())).toBeUndefined();
+    expect(await getDailyProblem(new Date(), "yonma")).toBeUndefined();
     expect(touched).not.toHaveBeenCalled();
   });
 
   it("DB の失敗は握り潰さずに投げる", async () => {
     vi.stubEnv("DAILY_PROBLEM_DISABLED", "");
-    await expect(getDailyProblem(new Date())).rejects.toThrow(
+    await expect(getDailyProblem(new Date(), "yonma")).rejects.toThrow(
       "DB must not be touched",
     );
   });

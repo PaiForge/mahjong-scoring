@@ -32,11 +32,14 @@ import {
   readDailyProblemAnswer,
   recordDailyProblemAnswer,
   type DailyAnswerSubmission,
+  type DailyProblemTarget,
 } from "./answers";
 import {
   eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
   kiriageBoundaryAgariPayload,
   otherEligibleAgariPayload,
+  sanmaYakumanAgariPayload,
   tenpaiPayload,
 } from "./test-payloads";
 import {
@@ -61,6 +64,14 @@ const SAVED_YESTERDAY = new Date("2026-11-16T03:00:00Z");
 const SAVED_LAST_SECOND_OF_YESTERDAY = new Date("2026-11-16T14:59:59Z");
 /** 当日（JST）の 0:00 ちょうど */
 const SAVED_TODAY = new Date("2026-11-16T15:00:00Z");
+
+/** その日の四麻の本日の問題（解答の対象） */
+function yonma(day: string): DailyProblemTarget {
+  return { day, tableFormat: "yonma" };
+}
+
+/** 今日の三麻の本日の問題（解答の対象） */
+const SANMA_TODAY: DailyProblemTarget = { day: TODAY, tableFormat: "sanma" };
 
 /** 固定された日付と問題の行 */
 async function fixedRows() {
@@ -99,7 +110,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         payload: eligibleAgariPayload(),
         createdAt: SAVED_YESTERDAY,
       });
-      expect(await getDailyProblem(NOW)).toBeDefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeDefined();
     });
     it("reports the bounded sample separately from exhausted inventory", async () => {
       for (let i = 0; i < 95; i++)
@@ -108,11 +119,11 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           payload: kiriageBoundaryAgariPayload(),
           createdAt: SAVED_YESTERDAY,
         });
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
       expect(logExternalError).toHaveBeenCalledWith(
         "getDailyProblem",
         expect.any(String),
-        { day: TODAY, examined: 90 },
+        { day: TODAY, tableFormat: "yonma", examined: 90 },
       );
     });
     it("can fill both days across midnight without reusing a problem", async () => {
@@ -126,8 +137,8 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           createdAt: SAVED_YESTERDAY,
         });
       const results = await Promise.all([
-        getDailyProblem(NOW),
-        getDailyProblem(new Date("2026-11-17T15:00:00Z")),
+        getDailyProblem(NOW, "yonma"),
+        getDailyProblem(new Date("2026-11-17T15:00:00Z"), "yonma"),
       ]);
       expect(results.every(Boolean)).toBe(true);
       const rows = await fixedRows();
@@ -139,22 +150,22 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         payload: eligibleAgariPayload(),
         createdAt: SAVED_YESTERDAY,
       });
-      await getDailyProblem(NOW);
+      await getDailyProblem(NOW, "yonma");
       const before = await fixedProblemId(TODAY);
       await dailyProblemTestDb()
         .update(dailyProblems)
         .set({ withheldReason: "review" })
         .where(eq(dailyProblems.day, TODAY));
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
       expect(
-        await recordDailyProblemAnswer(randomUUID(), TODAY, true, NOW),
+        await recordDailyProblemAnswer(randomUUID(), yonma(TODAY), true, NOW),
       ).toEqual({ kind: "staleDay" });
       expect(await fixedProblemId(TODAY)).toBe(before);
       await dailyProblemTestDb()
         .update(dailyProblems)
         .set({ withheldReason: null })
         .where(eq(dailyProblems.day, TODAY));
-      expect(await getDailyProblem(NOW)).toBeDefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeDefined();
     });
     it("同じ日に並行して何度読んでも、最初に固定された 1 行に全員が揃う", async () => {
       for (let i = 0; i < 6; i++)
@@ -166,9 +177,9 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         });
 
       const first = await Promise.all(
-        Array.from({ length: 8 }, () => getDailyProblem(NOW)),
+        Array.from({ length: 8 }, () => getDailyProblem(NOW, "yonma")),
       );
-      const again = await getDailyProblem(NOW);
+      const again = await getDailyProblem(NOW, "yonma");
 
       expect(await fixedRows()).toHaveLength(1);
       expect(first.every((problem) => problem?.day === TODAY)).toBe(true);
@@ -187,7 +198,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         });
 
       const [first] = await Promise.all(
-        Array.from({ length: 8 }, () => getDailyProblem(NOW)),
+        Array.from({ length: 8 }, () => getDailyProblem(NOW, "yonma")),
       );
       if (!first) throw new Error("problem expected");
 
@@ -198,7 +209,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       );
       // 読み直しても選出時の値を書き換えない
       vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "later-sha");
-      await getDailyProblem(NOW);
+      await getDailyProblem(NOW, "yonma");
       expect((await fixedRows())[0].answerSnapshot?.revision).toBe(
         "selection-sha",
       );
@@ -211,7 +222,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         payload: eligibleAgariPayload(),
         createdAt: SAVED_YESTERDAY,
       });
-      await getDailyProblem(NOW);
+      await getDailyProblem(NOW, "yonma");
       expect((await fixedRows())[0].answerSnapshot).toMatchObject({
         v: 1,
         scoringVersion: SCORING_VERSION,
@@ -234,7 +245,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         createdAt: SAVED_YESTERDAY,
       });
 
-      expect(await getDailyProblem(NOW)).toEqual({
+      expect(await getDailyProblem(NOW, "yonma")).toEqual({
         day: TODAY,
         payload: otherEligibleAgariPayload(),
       });
@@ -247,14 +258,14 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         payload: eligibleAgariPayload(),
         createdAt: SAVED_TODAY,
       });
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
 
       const lastSecond = await insertPracticeProblem({
         kind: "agari-score",
         payload: otherEligibleAgariPayload(),
         createdAt: SAVED_LAST_SECOND_OF_YESTERDAY,
       });
-      expect(await getDailyProblem(NOW)).toBeDefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeDefined();
       expect(await fixedProblemId(TODAY)).toBe(lastSecond);
     });
 
@@ -276,7 +287,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         schemaVersion: 2,
       });
 
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
       expect(await fixedRows()).toHaveLength(0);
     });
 
@@ -288,7 +299,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         createdAt: SAVED_YESTERDAY,
       });
 
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
       expect(await fixedRows()).toHaveLength(0);
     });
 
@@ -307,14 +318,177 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         createdAt: SAVED_YESTERDAY,
       });
 
-      expect(await getDailyProblem(NOW)).toBeUndefined();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
       expect(logExternalError).toHaveBeenCalledWith(
         "getDailyProblem",
         expect.any(String),
-        TODAY,
+        { day: TODAY, tableFormat: "yonma" },
       );
       expect(await fixedProblemId(TODAY)).toBe(stale);
     });
+  });
+
+  describe("四麻と三麻", () => {
+    /** 三麻の保存問題を 1 つ入れる */
+    async function insertSanma(payload: unknown = eligibleSanmaAgariPayload()) {
+      return insertPracticeProblem({
+        kind: "agari-score",
+        payload,
+        createdAt: SAVED_YESTERDAY,
+        schemaVersion: 2,
+      });
+    }
+
+    it("同じ日に、それぞれの形式の盤面を 1 問ずつ固定する", async () => {
+      await insertSanma();
+      await insertPracticeProblem({
+        kind: "agari-score",
+        payload: eligibleAgariPayload(),
+        createdAt: SAVED_YESTERDAY,
+      });
+
+      const [yonmaProblem, sanmaProblem] = await Promise.all([
+        getDailyProblem(NOW, "yonma"),
+        getDailyProblem(NOW, "sanma"),
+      ]);
+
+      expect(yonmaProblem?.payload).toEqual(eligibleAgariPayload());
+      expect(sanmaProblem?.payload).toEqual(eligibleSanmaAgariPayload());
+      const rows = await fixedRows();
+      expect(rows.map((row) => row.tableFormat).sort()).toEqual([
+        "sanma",
+        "yonma",
+      ]);
+      // 読み直しても、もう一方の形式の行を拾わない
+      expect((await getDailyProblem(NOW, "sanma"))?.payload).toEqual(
+        eligibleSanmaAgariPayload(),
+      );
+    });
+
+    it("三麻の盤面は四麻の候補にならない（逆も同じ）", async () => {
+      await insertSanma();
+      expect(await getDailyProblem(NOW, "yonma")).toBeUndefined();
+      await clearDailyProblemTestDb();
+      await insertPracticeProblem({
+        kind: "agari-score",
+        payload: eligibleAgariPayload(),
+        createdAt: SAVED_YESTERDAY,
+      });
+      expect(await getDailyProblem(NOW, "sanma")).toBeUndefined();
+      expect(await fixedRows()).toHaveLength(0);
+    });
+
+    it("三麻は 1 問も出していないうちは候補が無くてもログに残さず、出した後の在庫切れは残す", async () => {
+      await insertSanma(sanmaYakumanAgariPayload());
+      expect(await getDailyProblem(NOW, "sanma")).toBeUndefined();
+      expect(logExternalError).not.toHaveBeenCalled();
+
+      const served = await insertSanma();
+      await dailyProblemTestDb().insert(dailyProblems).values({
+        day: YESTERDAY,
+        tableFormat: "sanma",
+        problemId: served,
+      });
+      expect(await getDailyProblem(NOW, "sanma")).toBeUndefined();
+      expect(logExternalError).toHaveBeenCalledWith(
+        "getDailyProblem",
+        expect.any(String),
+        { day: TODAY, tableFormat: "sanma", examined: 1 },
+      );
+    });
+
+    it("解答は形式ごとに別々に残り、片方の解答がもう片方を埋めない", async () => {
+      await insertSanma();
+      await insertPracticeProblem({
+        kind: "agari-score",
+        payload: eligibleAgariPayload(),
+        createdAt: SAVED_YESTERDAY,
+      });
+      await getDailyProblem(NOW, "yonma");
+      await getDailyProblem(NOW, "sanma");
+      const user = randomUUID();
+
+      expect(
+        await recordDailyProblemAnswer(user, SANMA_TODAY, false, NOW),
+      ).toEqual({ kind: "recorded", answer: { isCorrect: false } });
+      expect(
+        await readDailyProblemAnswer(user, TODAY, "yonma"),
+      ).toBeUndefined();
+      expect(
+        await recordDailyProblemAnswer(user, yonma(TODAY), true, NOW),
+      ).toEqual({ kind: "recorded", answer: { isCorrect: true } });
+      expect(await readDailyProblemAnswer(user, TODAY, "sanma")).toEqual({
+        isCorrect: false,
+      });
+    });
+
+    it("四麻しか無い日に三麻の解答が届いても記録しない", async () => {
+      await insertPracticeProblem({
+        kind: "agari-score",
+        payload: eligibleAgariPayload(),
+        createdAt: SAVED_YESTERDAY,
+      });
+      await getDailyProblem(NOW, "yonma");
+
+      expect(
+        await recordDailyProblemAnswer(randomUUID(), SANMA_TODAY, true, NOW),
+      ).toEqual({ kind: "staleDay" });
+      expect(
+        await dailyProblemTestDb().select().from(dailyProblemAnswers),
+      ).toHaveLength(0);
+    });
+
+    it.each(["tenhou", "mahjongSoul"] as const)(
+      "三麻の詳細付きの解答を、三麻のルールで採点して残す（%s）",
+      async (sanmaRule) => {
+        await insertSanma();
+        await getDailyProblem(NOW, "sanma");
+
+        const result = await recordDailyProblemAnswer(
+          randomUUID(),
+          SANMA_TODAY,
+          true,
+          NOW,
+          {
+            source: "web",
+            detail: {
+              v: 1,
+              outcome: "answered",
+              mode: {
+                requireYaku: false,
+                requireHanFu: false,
+                exactHan: false,
+                requireFuForMangan: false,
+              },
+              answer: { scoreFromKo: 2000, scoreFromOya: 4000, yaku: [] },
+              client: {
+                scoringVersion: SCORING_VERSION,
+                build: "web",
+                ruleSettings: DEFAULT_RULE_SETTINGS,
+                sanmaRule,
+                scoreInput: "select",
+                koTsumoInput: "split",
+              },
+            },
+          },
+        );
+
+        expect(result).toEqual({
+          kind: "recorded",
+          answer: { isCorrect: true },
+        });
+        const [row] = await dailyProblemTestDb()
+          .select()
+          .from(dailyProblemAnswers);
+        expect(row).toMatchObject({
+          tableFormat: "sanma",
+          judgedCorrect: true,
+          snapshotConsistent: true,
+          judgeError: null,
+        });
+        expect(row?.client).toMatchObject({ sanmaRule });
+      },
+    );
   });
 
   describe("recordDailyProblemAnswer", () => {
@@ -322,10 +496,14 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       await fixToday();
       const userId = randomUUID();
       await dailyProblemTestDb().insert(accountDeletions).values({ userId });
-      expect(await recordDailyProblemAnswer(userId, TODAY, true, NOW)).toEqual({
+      expect(
+        await recordDailyProblemAnswer(userId, yonma(TODAY), true, NOW),
+      ).toEqual({
         kind: "deleted",
       });
-      expect(await readDailyProblemAnswer(userId, TODAY)).toBeUndefined();
+      expect(
+        await readDailyProblemAnswer(userId, TODAY, "yonma"),
+      ).toBeUndefined();
     });
     it("serializes a pending answer behind deletion acceptance", async () => {
       await fixToday();
@@ -342,12 +520,14 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       try {
         await dailyProblemTestDb().transaction(async (tx) => {
           await accountLocks.lockAccountForDeletion(tx, userId);
-          answer = recordDailyProblemAnswer(userId, TODAY, true, NOW);
+          answer = recordDailyProblemAnswer(userId, yonma(TODAY), true, NOW);
           await entered.promise;
           await tx.insert(accountDeletions).values({ userId });
         });
         expect(await answer).toEqual({ kind: "deleted" });
-        expect(await readDailyProblemAnswer(userId, TODAY)).toBeUndefined();
+        expect(
+          await readDailyProblemAnswer(userId, TODAY, "yonma"),
+        ).toBeUndefined();
       } finally {
         spy.mockRestore();
       }
@@ -366,7 +546,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           await release.promise;
           return allowed;
         });
-      const answer = recordDailyProblemAnswer(userId, TODAY, true, NOW);
+      const answer = recordDailyProblemAnswer(userId, yonma(TODAY), true, NOW);
       try {
         await locked.promise;
         const deletion = dailyProblemTestDb()
@@ -385,7 +565,9 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           answer: { isCorrect: true },
         });
         await deletion;
-        expect(await readDailyProblemAnswer(userId, TODAY)).toBeUndefined();
+        expect(
+          await readDailyProblemAnswer(userId, TODAY, "yonma"),
+        ).toBeUndefined();
       } finally {
         release.resolve();
         spy.mockRestore();
@@ -399,7 +581,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       expect(
         await recordDailyProblemAnswer(
           randomUUID(),
-          TODAY,
+          yonma(TODAY),
           true,
           new Date(instant),
         ),
@@ -409,10 +591,14 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       await fixToday();
       vi.stubEnv("DAILY_PROBLEM_DISABLED", "1");
       const userId = randomUUID();
-      expect(await recordDailyProblemAnswer(userId, TODAY, true, NOW)).toEqual({
+      expect(
+        await recordDailyProblemAnswer(userId, yonma(TODAY), true, NOW),
+      ).toEqual({
         kind: "staleDay",
       });
-      expect(await readDailyProblemAnswer(userId, TODAY)).toBeUndefined();
+      expect(
+        await readDailyProblemAnswer(userId, TODAY, "yonma"),
+      ).toBeUndefined();
     });
 
     /** 今日の問題を固定しておく */
@@ -431,16 +617,22 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       await fixToday();
       const user = randomUUID();
 
-      expect(await readDailyProblemAnswer(user, TODAY)).toBeUndefined();
-      expect(await recordDailyProblemAnswer(user, TODAY, false, NOW)).toEqual({
+      expect(
+        await readDailyProblemAnswer(user, TODAY, "yonma"),
+      ).toBeUndefined();
+      expect(
+        await recordDailyProblemAnswer(user, yonma(TODAY), false, NOW),
+      ).toEqual({
         kind: "recorded",
         answer: { isCorrect: false },
       });
-      expect(await recordDailyProblemAnswer(user, TODAY, true, NOW)).toEqual({
+      expect(
+        await recordDailyProblemAnswer(user, yonma(TODAY), true, NOW),
+      ).toEqual({
         kind: "recorded",
         answer: { isCorrect: false },
       });
-      expect(await readDailyProblemAnswer(user, TODAY)).toEqual({
+      expect(await readDailyProblemAnswer(user, TODAY, "yonma")).toEqual({
         isCorrect: false,
       });
     });
@@ -451,7 +643,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
 
       const results = await Promise.all(
         Array.from({ length: 6 }, (_, i) =>
-          recordDailyProblemAnswer(user, TODAY, i % 2 === 0, NOW),
+          recordDailyProblemAnswer(user, yonma(TODAY), i % 2 === 0, NOW),
         ),
       );
 
@@ -471,10 +663,12 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       const user = randomUUID();
 
       expect(
-        await recordDailyProblemAnswer(user, YESTERDAY, true, NOW),
+        await recordDailyProblemAnswer(user, yonma(YESTERDAY), true, NOW),
       ).toEqual({ kind: "staleDay" });
       await clearDailyProblemTestDb();
-      expect(await recordDailyProblemAnswer(user, TODAY, true, NOW)).toEqual({
+      expect(
+        await recordDailyProblemAnswer(user, yonma(TODAY), true, NOW),
+      ).toEqual({
         kind: "staleDay",
       });
       expect(
@@ -537,13 +731,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           payload: eligibleAgariPayload(),
           createdAt: SAVED_YESTERDAY,
         });
-        await getDailyProblem(NOW);
+        await getDailyProblem(NOW, "yonma");
 
         // 端末は不正解と表示したが、受付時の採点では正解
         expect(
           await recordDailyProblemAnswer(
             randomUUID(),
-            TODAY,
+            yonma(TODAY),
             false,
             NOW,
             answered,
@@ -571,7 +765,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
 
       it("誤答は欄ごとの判定を残す", async () => {
         await fixBoard(eligibleAgariPayload());
-        await recordDailyProblemAnswer(randomUUID(), TODAY, true, NOW, {
+        await recordDailyProblemAnswer(randomUUID(), yonma(TODAY), true, NOW, {
           source: "android",
           detail: {
             v: 1,
@@ -602,7 +796,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         await fixBoard(eligibleAgariPayload());
         await recordDailyProblemAnswer(
           randomUUID(),
-          TODAY,
+          yonma(TODAY),
           true,
           NOW,
           answered,
@@ -614,7 +808,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           eligibleAgariPayload(),
           buildDailyAnswerSnapshot(otherEligibleAgariPayload(), null),
         );
-        await recordDailyProblemAnswer(randomUUID(), TODAY, true, NOW, gaveUp);
+        await recordDailyProblemAnswer(
+          randomUUID(),
+          yonma(TODAY),
+          true,
+          NOW,
+          gaveUp,
+        );
         expect(await onlyRow()).toMatchObject({
           outcome: "gaveUp",
           judgedCorrect: false,
@@ -627,7 +827,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           eligibleAgariPayload(),
           buildDailyAnswerSnapshot(eligibleAgariPayload(), null),
         );
-        await recordDailyProblemAnswer(randomUUID(), TODAY, false, NOW, gaveUp);
+        await recordDailyProblemAnswer(
+          randomUUID(),
+          yonma(TODAY),
+          false,
+          NOW,
+          gaveUp,
+        );
         expect(await onlyRow()).toMatchObject({
           outcome: "gaveUp",
           submitted: null,
@@ -653,7 +859,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           );
           const user = randomUUID();
           expect(
-            await recordDailyProblemAnswer(user, TODAY, true, NOW, submission),
+            await recordDailyProblemAnswer(
+              user,
+              yonma(TODAY),
+              true,
+              NOW,
+              submission,
+            ),
           ).toEqual({ kind: "recorded", answer: { isCorrect: true } });
           expect(await onlyRow()).toMatchObject({
             outcome: submission.detail.outcome,
@@ -670,7 +882,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         await fixBoard({ broken: true });
         await recordDailyProblemAnswer(
           randomUUID(),
-          TODAY,
+          yonma(TODAY),
           true,
           NOW,
           answered,
@@ -683,7 +895,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           eligibleAgariPayload(),
           buildDailyAnswerSnapshot(eligibleAgariPayload(), null),
         );
-        await recordDailyProblemAnswer(randomUUID(), TODAY, true, NOW);
+        await recordDailyProblemAnswer(randomUUID(), yonma(TODAY), true, NOW);
         expect(await onlyRow()).toMatchObject({
           isCorrect: true,
           detailVersion: null,
@@ -699,9 +911,15 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       it("旧記録が先に入った日は、後から詳細を送っても書き換えない", async () => {
         await fixBoard(eligibleAgariPayload());
         const user = randomUUID();
-        await recordDailyProblemAnswer(user, TODAY, false, NOW);
+        await recordDailyProblemAnswer(user, yonma(TODAY), false, NOW);
         expect(
-          await recordDailyProblemAnswer(user, TODAY, true, NOW, answered),
+          await recordDailyProblemAnswer(
+            user,
+            yonma(TODAY),
+            true,
+            NOW,
+            answered,
+          ),
         ).toEqual({ kind: "recorded", answer: { isCorrect: false } });
         expect((await onlyRow()).detailVersion).toBeNull();
       });
@@ -711,7 +929,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         const user = randomUUID();
         await Promise.all(
           Array.from({ length: 6 }, () =>
-            recordDailyProblemAnswer(user, TODAY, true, NOW, answered),
+            recordDailyProblemAnswer(user, yonma(TODAY), true, NOW, answered),
           ),
         );
         expect(await onlyRow()).toMatchObject({
@@ -725,7 +943,7 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
         expect(
           await recordDailyProblemAnswer(
             randomUUID(),
-            YESTERDAY,
+            yonma(YESTERDAY),
             true,
             NOW,
             answered,
@@ -736,7 +954,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
           .insert(accountDeletions)
           .values({ userId: deleted });
         expect(
-          await recordDailyProblemAnswer(deleted, TODAY, true, NOW, answered),
+          await recordDailyProblemAnswer(
+            deleted,
+            yonma(TODAY),
+            true,
+            NOW,
+            answered,
+          ),
         ).toEqual({ kind: "deleted" });
         expect(
           await dailyProblemTestDb().select().from(dailyProblemAnswers),
@@ -749,13 +973,13 @@ describe.skipIf(!url)("本日の問題（PostgreSQL）", () => {
       const alice = randomUUID();
       const bob = randomUUID();
 
-      await recordDailyProblemAnswer(alice, TODAY, true, NOW);
-      await recordDailyProblemAnswer(bob, TODAY, false, NOW);
+      await recordDailyProblemAnswer(alice, yonma(TODAY), true, NOW);
+      await recordDailyProblemAnswer(bob, yonma(TODAY), false, NOW);
 
-      expect(await readDailyProblemAnswer(alice, TODAY)).toEqual({
+      expect(await readDailyProblemAnswer(alice, TODAY, "yonma")).toEqual({
         isCorrect: true,
       });
-      expect(await readDailyProblemAnswer(bob, TODAY)).toEqual({
+      expect(await readDailyProblemAnswer(bob, TODAY, "yonma")).toEqual({
         isCorrect: false,
       });
     });

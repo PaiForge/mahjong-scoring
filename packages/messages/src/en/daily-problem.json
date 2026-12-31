@@ -4,6 +4,13 @@
     "title": "Daily problem",
     "description": "One riichi mahjong scoring question a day, the same for everyone. A new one starts at midnight Japan time (JST). Read the winning hand and the situation, then answer the han, fu and points."
   },
+  "sanma": {
+    "title": "Daily problem (3-player)",
+    "meta": {
+      "title": "Daily problem (3-player)",
+      "description": "One three-player mahjong scoring question a day, the same for everyone. A new one starts at midnight Japan time (JST). Take nuki dora and tsumo loss into account, then answer the han, fu and points."
+    }
+  },
   "card": {
     "start": "Solve",
     "answeredCorrect": "Answered · Correct",

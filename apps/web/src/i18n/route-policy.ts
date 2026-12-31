@@ -94,10 +94,10 @@ const JA_INDEXABLE_PATHS: ReadonlySet<string> = new Set([
  * 実際に索引させるのは本日の問題として出した問題（非公開にしていない日の分）だけで、
  * それ以外はページが noindex を返す。sitemap が該当する ID を実行時に引く。生成した
  * 問題は事実上無限にあって互いによく似ており、全部を索引させると薄い・重複した
- * ページが大量に載ってサイト全体の評価を下げる。本日の問題は 1 日 1 件ずつ増え、
+ * ページが大量に載ってサイト全体の評価を下げる。本日の問題は四麻と三麻で 1 日 1 件ずつ増え、
  * 適格判定を通り、管理画面で日単位に非公開にできる。1 件も索引させない案は、検索の
- * 受け皿が無くなるので採らなかった。`/daily-problem` 自体は日付で中身が変わるので
- * noindex のまま。
+ * 受け皿が無くなるので採らなかった。`/daily-problem`（三麻は `/daily-problem/sanma`）
+ * 自体は日付で中身が変わるので noindex のまま。
  */
 const JA_INDEXABLE_PATTERNS: readonly RegExp[] = [
   /^\/announcements\/[^/]+$/,
@@ -152,6 +152,7 @@ const JA_NOINDEX_PATHS: ReadonlySet<string> = new Set([
   "/banned",
   // 本日の問題（日付で中身が変わる。検索の受け皿は練習の説明ページが担う）
   "/daily-problem",
+  "/daily-problem/sanma",
 ]);
 
 /**

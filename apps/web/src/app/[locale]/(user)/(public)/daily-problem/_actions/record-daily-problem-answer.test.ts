@@ -59,7 +59,7 @@ describe("recordDailyProblemAnswerAction", () => {
     expect(result).toEqual({ success: true });
     expect(mockRecordDailyProblemAnswer).toHaveBeenCalledWith(
       USER.id,
-      DAY,
+      { day: DAY, tableFormat: "yonma" },
       true,
       expect.any(Date),
       undefined,
@@ -103,6 +103,57 @@ describe("recordDailyProblemAnswerAction", () => {
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
+  it("三麻の解答は、三麻のルールを持つ詳細と一緒に三麻の本日の問題へ記録する", async () => {
+    const detail = {
+      v: 1,
+      outcome: "gaveUp",
+      mode: {
+        requireYaku: false,
+        requireHanFu: false,
+        exactHan: false,
+        requireFuForMangan: false,
+      },
+      client: {
+        scoringVersion: 2,
+        build: "dpl_answer_time",
+        ruleSettings: DEFAULT_RULE_SETTINGS,
+        sanmaRule: "mahjongSoul",
+        scoreInput: "tiles",
+        koTsumoInput: "combined",
+      },
+    };
+    const result = await recordDailyProblemAnswerAction({
+      day: DAY,
+      tableFormat: "sanma",
+      isCorrect: false,
+      detail,
+    });
+
+    expect(result).toEqual({ success: true });
+    expect(mockRecordDailyProblemAnswer).toHaveBeenCalledWith(
+      USER.id,
+      { day: DAY, tableFormat: "sanma" },
+      false,
+      expect.any(Date),
+      { detail, source: "web" },
+    );
+    // 詳細の無い三麻の解答は、どのルールで解いたか分からないので受け取らない
+    expect(
+      await recordDailyProblemAnswerAction({
+        day: DAY,
+        tableFormat: "sanma",
+        isCorrect: true,
+      }),
+    ).toEqual({ error: "invalidDetail" });
+    expect(
+      await recordDailyProblemAnswerAction({
+        day: DAY,
+        tableFormat: "gonma",
+        isCorrect: true,
+      }),
+    ).toEqual({ error: "invalidInput" });
+  });
+
   describe("解答の詳細", () => {
     const detail = {
       v: 1,
@@ -132,7 +183,7 @@ describe("recordDailyProblemAnswerAction", () => {
       expect(result).toEqual({ success: true });
       expect(mockRecordDailyProblemAnswer).toHaveBeenCalledWith(
         USER.id,
-        DAY,
+        { day: DAY, tableFormat: "yonma" },
         false,
         expect.any(Date),
         { detail, source: "web" },

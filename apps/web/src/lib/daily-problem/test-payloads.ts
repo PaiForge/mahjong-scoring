@@ -13,9 +13,11 @@ import type { TenpaiProblemPayload } from "@mahjong-scoring/core";
 // 和了形の盤面は適格判定のテスト（features）と同じものを使う
 export {
   eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
   kiriageBoundaryAgariPayload,
   otherEligibleAgariPayload,
   renfonpaiAgariPayload,
+  sanmaYakumanAgariPayload,
   yakumanAgariPayload,
 } from "@mahjong-scoring/features/daily-problem/test-fixtures";
 
