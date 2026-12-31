@@ -105,9 +105,6 @@ export function tableHais(sanma?: SanmaRuleId): readonly HaiKindId[] {
   return ALL_HAI_KINDS.filter((hai) => !unused.has(hai));
 }
 
-/** 1 つの花色の牌種の数（1〜9） */
-const SUIT_LENGTH = 9;
-
 /**
  * 1〜9 がそろっている花色（1 の牌の ID）
  * 順子を作れる花色
@@ -119,10 +116,9 @@ const SUIT_LENGTH = 9;
  */
 export function tableSuitBases(sanma?: SanmaRuleId): readonly HaiKindId[] {
   if (sanma === undefined) return SUIT_BASES;
-  const unused = sanmaUnusedHais(SANMA_RULES[sanma]);
-  return SUIT_BASES.filter(
-    (base) => !unused.some((hai) => hai >= base && hai < base + SUIT_LENGTH),
-  );
+  // 使わない牌は 2〜8 をまとめて抜くので、花色ごとに 2 の有無だけを見る
+  const unused = new Set<number>(sanmaUnusedHais(SANMA_RULES[sanma]));
+  return SUIT_BASES.filter((base) => !unused.has(base + 1));
 }
 
 /**
