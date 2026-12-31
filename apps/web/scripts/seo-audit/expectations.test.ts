@@ -22,6 +22,8 @@ import {
   expectedUrl,
   isEnIndexable,
   isEnNoindex,
+  isJaOnDemand,
+  JA_ON_DEMAND_TEMPLATES,
   matchStaticMigrations,
   parseSiteUrl,
 } from "./expectations";
@@ -70,6 +72,10 @@ const SAMPLE_PATHS: readonly string[] = [
   "/contact/confirm",
   "/announcements/__audit_unknown__",
   "/announcements/a/b",
+  "/problems/0123456789abcdef",
+  "/problems/0123456789ABCDEF",
+  "/problems/__audit_unknown__",
+  "/problems/0123456789abcdef/extra",
 ];
 
 describe("監査の期待値とアプリの公開状態", () => {
@@ -127,14 +133,19 @@ describe("監査の期待値とアプリの公開状態", () => {
     },
   );
 
-  it("英語の noindex のテンプレートはお知らせの詳細だけで、具体的な URL へ展開しない", () => {
-    expect([...EN_NOINDEX_TEMPLATES.keys()]).toEqual(["/announcements/[slug]"]);
-    expect(
-      EN_PUBLISHED_PATHS.filter((path) => path.startsWith("/announcements/")),
-    ).toEqual([]);
-    expect(
-      EN_NOINDEX_PATHS.filter((path) => path.startsWith("/announcements/")),
-    ).toEqual([]);
+  it("英語の noindex のテンプレートはお知らせの詳細と問題ページだけで、具体的な URL へ展開しない", () => {
+    expect([...EN_NOINDEX_TEMPLATES.keys()]).toEqual([
+      "/announcements/[slug]",
+      "/problems/[id]",
+    ]);
+    for (const prefix of ["/announcements/", "/problems/"]) {
+      expect(
+        EN_PUBLISHED_PATHS.filter((path) => path.startsWith(prefix)),
+      ).toEqual([]);
+      expect(
+        EN_NOINDEX_PATHS.filter((path) => path.startsWith(prefix)),
+      ).toEqual([]);
+    }
   });
 
   it("英語の料金とお知らせの一覧は baseline の 404 から 200 に変わる", () => {
@@ -272,6 +283,46 @@ describe("監査の期待値とアプリの公開状態", () => {
   it("本番の origin でない URL は解釈しない", () => {
     expect(parseSiteUrl("https://example.com/practice")).toBeUndefined();
     expect(parseSiteUrl("https://score.mahjong.help.evil/x")).toBeUndefined();
+  });
+});
+
+describe("要求時に生成するルートの許可", () => {
+  const templates = [...JA_ON_DEMAND_TEMPLATES.keys()];
+
+  it("問題ページだけが、日本語で 0 件でも合格になる", () => {
+    expect(templates).toEqual(["/problems/[id]"]);
+    expect(matchStaticMigrations(["/problems/[id]"], templates)).toEqual({
+      unexpected: [],
+      unused: [],
+    });
+  });
+
+  it("ほかのルートが日本語で 0 件になったら、これまでどおり失敗にする", () => {
+    expect(
+      matchStaticMigrations(
+        ["/problems/[id]", "/reference/glossary/[slug]"],
+        templates,
+      ).unexpected,
+    ).toEqual(["/reference/glossary/[slug]"]);
+  });
+
+  it("問題ページが 0 件の静的ルートでなくなったら（動的に変わった等）失敗にする", () => {
+    expect(matchStaticMigrations([], templates).unused).toEqual([
+      "/problems/[id]",
+    ]);
+  });
+
+  it("baseline との比較から外すのは公開 ID の形の問題ページだけ", () => {
+    expect(isJaOnDemand("/problems/0123456789abcdef")).toBe(true);
+    for (const path of [
+      "/problems",
+      "/problems/abc",
+      "/problems/0123456789abcdef/extra",
+      "/announcements/sample-announcement",
+      "/practice",
+    ]) {
+      expect(isJaOnDemand(path), path).toBe(false);
+    }
   });
 });
 
