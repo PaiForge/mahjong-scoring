@@ -2532,7 +2532,7 @@
       "title": "ルール設定から RuleConfig への変換",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/practice/related-practice.ts:76",
         "apps/web/src/app/[locale]/(user)/(public)/try/agari-score/_lib/try-question.ts:20",
@@ -2541,7 +2541,7 @@
       "plan": "ruleConfigOfSettings に寄せる（3→1）。RuleConfig は全項目が任意なので、設定項目を足したときの直し漏れが型エラーにならず設定を黙って無視する",
       "impact": "2 ファイル。related-practice.test・question.test あり",
       "createdRun": "2026-12-31-a425ebd39c46",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-31",
       "commit": "eb2c20807c3b6535f742044e0ca6655a747e1534",
       "pr": null,
@@ -2560,7 +2560,7 @@
       "title": "三麻の点数表に切り上げ満貫を効かせない条件",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/app/[locale]/(user)/(public)/reference/score-table/_components/score-table.tsx:132",
         "apps/web/src/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-excerpt.tsx:65",
@@ -2570,7 +2570,7 @@
       "plan": "features の score-table に純関数を置く（4→1）。直し漏れると画面によって三麻の同じ手の点数が変わる",
       "impact": "5 ファイル + 単体テスト。web の三麻の表のテストあり",
       "createdRun": "2026-12-31-a425ebd39c46",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-31",
       "commit": "aadec659c1223ea3908ece036b9a874afe8ae695",
       "pr": null,
@@ -2589,7 +2589,7 @@
       "title": "Apple の認可コードの受け渡しの再送（D-0002 と同種）",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/mobile/src/auth/apple-sign-in.ts:151",
         "packages/features/src/session/with-retries.ts:32"
@@ -2597,7 +2597,7 @@
       "plan": "features の withRetries に寄せる（2→1）。回数・待ち時間・例外の扱いは同じ",
       "impact": "1 ファイル。テストが無いので先に特性テストを足す",
       "createdRun": "2026-12-31-a425ebd39c46",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-31",
       "commit": "c157f231b839441f6f2180b60e207258135b8f3e",
       "pr": null,
@@ -2616,7 +2616,7 @@
       "title": "アバターの Storage バケット名",
       "lens": 3,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "apps/web/src/lib/users/avatar.ts:94",
         "apps/web/src/lib/users/avatar.ts:108",
@@ -2626,7 +2626,7 @@
       "plan": "定数 AVATAR_BUCKET に寄せる（4→1）。食い違うと退会者の画像が残る",
       "impact": "2 ファイル。アバターの Route と退会のテストあり",
       "createdRun": "2026-12-31-a425ebd39c46",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-31",
       "commit": "4f5f1e62ed8216e1d544141006233ffbdb637a31",
       "pr": null,
@@ -2645,14 +2645,14 @@
       "title": "和了者の収入の合計",
       "lens": 2,
       "priority": "medium",
-      "status": "pr-open",
+      "status": "done",
       "locations": [
         "packages/features/src/problem-facets/compute.ts:210"
       ],
       "plan": "ライブラリの getPaymentTotal を core から再公開して使う（2→1）。人数を掛ける式をアプリで持つと三麻でずれる（今は三麻が来ないので実害なし）",
       "impact": "2 ファイル。compute.test あり",
       "createdRun": "2026-12-31-a425ebd39c46",
-      "updatedRun": "2026-12-31-a425ebd39c46",
+      "updatedRun": "2026-12-31-a32e59cea956",
       "branch": "worktree-refactor-dedupe-2026-12-31",
       "commit": "9ed62a05eaedeeb48a85263de9aa2adcb4a507a3",
       "pr": null,
@@ -3716,11 +3716,11 @@
         "apps/web/src/app/[locale]/(user)/(public)/practice/tenpai-score/_hooks/use-tenpai-score-query.ts:35"
       ],
       "reason": "2 箇所のみ。ストアが別で、寄せるとストアごとのコールバックを何本も渡す形になる",
-      "status": "active",
+      "status": "expired",
       "decidedRun": "2026-12-27",
       "decidedCommit": "c82eb9caa5344f2974052539cf93a9b16abd46cf",
-      "expiredRun": null,
-      "expiredReason": null
+      "expiredRun": "2026-12-31-a32e59cea956",
+      "expiredReason": "apps/web/src/app/[locale]/(user)/(public)/practice/tenpai-score/_hooks/use-tenpai-score-query.ts changed substantially since the decision (+47 -9, 69 lines at the time of the decision)"
     },
     {
       "id": "K-0032",
@@ -4053,5 +4053,29 @@
       "expiredRun": null,
       "expiredReason": null
     }
-  ]
+  ],
+  "pendingRun": {
+    "runId": "2026-12-31-a32e59cea956",
+    "branch": "worktree-refactor-dedupe-2026-12-31b",
+    "baseBranch": "main",
+    "baseSha": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e",
+    "startedAt": "2026-12-31T15:45:23+09:00",
+    "reconcile": {
+      "done": [
+        "D-0096",
+        "D-0097",
+        "D-0098",
+        "D-0099",
+        "D-0100"
+      ],
+      "stale": [],
+      "expired": [
+        "K-0031"
+      ]
+    },
+    "scanned": null,
+    "changedFiles": 82,
+    "since": "06f47c477fbecdf2994290866b9905c29f727397",
+    "scanHead": "b3dc4aa80d05e7b046f8a7b8262ca815352fc05e"
+  }
 }
