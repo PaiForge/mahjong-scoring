@@ -32,6 +32,7 @@ function TableModeToggle() {
       selected={tableFormat}
       onSelect={setTableFormat}
       accessibilityLabel={t("tableFormat.title")}
+      fixedTextSize
       testID="table-mode"
     />
   );

@@ -74,8 +74,8 @@ export default function DojoPage() {
       title={t("title")}
       titleAction={
         <>
-          <TableModeBadge />
           <DojoHelp />
+          <TableModeBadge />
         </>
       }
       contentStyle={styles.content}

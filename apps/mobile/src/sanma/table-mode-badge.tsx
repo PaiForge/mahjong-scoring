@@ -36,7 +36,11 @@ export function TableModeBadge() {
           testID="table-mode-badge"
           label={t("tableFormat.change", { format: badge })}
           onPress={() => setIsOpen(true)}
-          element={<Chip tone="primary">{badge}</Chip>}
+          element={
+            <Chip tone="primary" fixedTextSize>
+              {badge}
+            </Chip>
+          }
         />
       )}
       <TableModeSheet isOpen={isOpen} onClose={() => setIsOpen(false)} />

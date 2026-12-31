@@ -54,18 +54,29 @@ const tonesFor = byScheme(
 export function Chip({
   tone,
   icon,
+  fixedTextSize = false,
   children,
 }: {
   readonly tone: ChipTone;
   /** 文字の前に置く印（チェック等）。色は {@link chipForeground} で合わせる */
   readonly icon?: ReactNode;
+  /**
+   * 文字を OS の文字サイズの設定に追従させない。ヘッダーに置くときだけ渡す
+   * （理由は `HeaderControl`）
+   */
+  readonly fixedTextSize?: boolean;
   readonly children: string;
 }) {
   const { bg, fg } = tonesFor(useTheme().scheme)[tone];
   return (
     <View style={[styles.chip, { backgroundColor: bg }]}>
       {icon}
-      <Text style={[styles.label, { color: fg }]}>{children}</Text>
+      <Text
+        allowFontScaling={!fixedTextSize}
+        style={[styles.label, { color: fg }]}
+      >
+        {children}
+      </Text>
     </View>
   );
 }
