@@ -1,11 +1,4 @@
-import {
-  DEFAULT_SANMA_RULE_ID,
-  DEFAULT_TABLE_FORMAT,
-  SCORE_RANGES,
-  type SanmaRuleId,
-  type ScoreRange,
-  type TableFormat,
-} from "@mahjong-scoring/core";
+import { SCORE_RANGES, type ScoreRange } from "@mahjong-scoring/core";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -47,23 +40,6 @@ export interface ScoreSettingsState {
   /** 子を出題に含めるかどうか */
   includeChild: boolean;
   setIncludeChild: (enabled: boolean) => void;
-  /**
-   * 対局の形式（四麻 / 三麻）。既定は四麻
-   *
-   * 和了形の点数計算だけが読む。聴牌形の点数計算も同じストアの型を使うが、
-   * 三麻に対応していないので設定画面に出さず、値も読まない。
-   * 保存値は検証せずに届くので、読む側は `resolveSanmaRuleId` を通す
-   * （知らない値は四麻として読む）
-   */
-  tableFormat: TableFormat;
-  setTableFormat: (format: TableFormat) => void;
-  /**
-   * 三麻のルール。三麻を選んでいる間だけ意味を持つ
-   *
-   * 四麻に戻しても消さない（三麻に戻したとき、前に選んだルールで始まる）
-   */
-  sanmaRule: SanmaRuleId;
-  setSanmaRule: (rule: SanmaRuleId) => void;
 }
 
 /**
@@ -71,7 +47,9 @@ export interface ScoreSettingsState {
  * 点数練習設定ストア生成
  *
  * 和了形の点数計算と聴牌形の点数計算は同じ設定項目を持つが、片方で変えた
- * 設定がもう片方に及ばないよう、練習ごとに別の保存名で持つ。
+ * 設定がもう片方に及ばないよう、練習ごとに別の保存名で持つ。対局の形式と三麻の
+ * ルールは練習の設定ではなくアプリ全体のモードなので、ここには持たない
+ * （`use-table-mode-store.ts`）。
  *
  * @design 保存値の版は持たず、移行もしない
  * persist の `version` と `migrate` は使わない（他の端末ローカル設定ストアと
@@ -119,10 +97,6 @@ export function createScoreSettingsStore(
         setIncludeParent: (includeParent) => set({ includeParent }),
         includeChild: true,
         setIncludeChild: (includeChild) => set({ includeChild }),
-        tableFormat: DEFAULT_TABLE_FORMAT,
-        setTableFormat: (tableFormat) => set({ tableFormat }),
-        sanmaRule: DEFAULT_SANMA_RULE_ID,
-        setSanmaRule: (sanmaRule) => set({ sanmaRule }),
       }),
       {
         name,

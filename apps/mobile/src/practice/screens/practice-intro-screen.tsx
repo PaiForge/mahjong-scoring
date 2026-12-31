@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
 import { useTranslations } from "use-intl";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
+import { practiceSupportsTableFormat } from "@mahjong-scoring/features/practice/table-formats";
 import {
   practiceMenuBySlug,
   type PracticeMenuSlug,
@@ -9,6 +10,7 @@ import {
 import { NativeAdSection } from "../../ads/native-ad-section";
 import { useNativeAds } from "../../ads/use-native-ads";
 import { Screen } from "../../components/screen";
+import { YonmaOnlyNotice } from "../../sanma/yonma-only-notice";
 import { HowToPlaySection } from "../components/how-to-play-section";
 import { PracticeRelatedChapters } from "../components/practice-chapter-section";
 import { PracticeStartCta } from "../components/practice-start-cta";
@@ -63,6 +65,10 @@ export function PracticeIntroScreen({
         ) : undefined
       }
     >
+      {!practiceSupportsTableFormat(slug, "sanma") && (
+        <YonmaOnlyNotice subject="practice" />
+      )}
+
       <HowToPlaySection namespace={namespace} Demo={Demo} />
 
       {setup?.ready === true && (

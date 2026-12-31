@@ -1,8 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { HaiKind } from "@mahjong-scoring/core";
-import { DEMO_MENTSU_HAND } from "@mahjong-scoring/features/board/demo-score-question";
+import { HaiKind, type TableFormat } from "@mahjong-scoring/core";
+import {
+  DEMO_MENTSU_HAND,
+  DEMO_SANMA_HAND,
+} from "@mahjong-scoring/features/board/demo-score-question";
 import { splitAgariHai } from "@mahjong-scoring/features/board/agari-hai";
 import {
   AGARI_SCORE_PRACTICE_HREF,
@@ -44,8 +47,14 @@ const WAIT_TILES = [HaiKind.PinZu3, HaiKind.PinZu6] as const;
 export function PracticalPracticeCard({
   menu,
   onOpen,
+  tableFormat = "yonma",
 }: {
   readonly menu: "agari-score" | "tenpai-score";
+  /**
+   * 三麻のモードの画面に出すときは `"sanma"`（牌姿と説明が三麻になる）。
+   * 聴牌形は三麻に対応していないので、和了形にだけ渡す
+   */
+  readonly tableFormat?: TableFormat;
   /**
    * 説明画面へ移る方法。既定は `router.push`。モーダルの中（本日の問題）から
    * 開くときは、上のモーダルを閉じてから積む `useOpenFromModal` を渡す
@@ -61,6 +70,8 @@ export function PracticalPracticeCard({
   const key = isScore ? "agariScoreBanner" : "tenpaiScoreBanner";
   const href = isScore ? AGARI_SCORE_PRACTICE_HREF : TENPAI_SCORE_PRACTICE_HREF;
   const title = t(`${key}.title`);
+  const isSanma = isScore && tableFormat === "sanma";
+  const scoreHand = isSanma ? DEMO_SANMA_HAND : DEMO_MENTSU_HAND;
 
   return (
     <View style={styles.entry}>
@@ -76,10 +87,10 @@ export function PracticalPracticeCard({
         <View style={styles.preview} {...hiddenFromAccessibility()}>
           <TehaiHand
             tehai={{
-              closed: isScore ? DEMO_MENTSU_HAND.closed : TENPAI_TILES,
+              closed: isScore ? scoreHand.closed : TENPAI_TILES,
               exposed: [],
             }}
-            agariHai={isScore ? DEMO_MENTSU_HAND.agariHai : undefined}
+            agariHai={isScore ? scoreHand.agariHai : undefined}
             agariLabel={isScore ? t("preview.tsumo") : undefined}
           />
           {isScore ? (
@@ -99,7 +110,13 @@ export function PracticalPracticeCard({
             </View>
           )}
         </View>
-        <Text style={styles.description}>{t(`${key}.description`)}</Text>
+        <Text style={styles.description}>
+          {t(
+            isSanma
+              ? "agariScoreBanner.sanmaDescription"
+              : `${key}.description`,
+          )}
+        </Text>
         <View style={styles.footer}>
           <Text style={styles.detail}>{t("detail")}</Text>
           <ChevronRightIcon size={16} color={colors.action} />

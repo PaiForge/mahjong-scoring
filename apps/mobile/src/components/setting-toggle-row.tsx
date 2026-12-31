@@ -220,6 +220,8 @@ export function SettingToggleRow({
 
 interface SettingChoiceRowProps<T extends string> {
   readonly title: string;
+  /** 見出しの右に添える操作（説明を開く「?」等） */
+  readonly titleAction?: ReactNode;
   /** 補足説明。辞書の改行はつないでスマホの幅で折り返す（{@link joinDescriptionLines}） */
   readonly description?: string;
   readonly options: readonly ToggleOption<T>[];
@@ -245,6 +247,7 @@ interface SettingChoiceRowProps<T extends string> {
  */
 export function SettingChoiceRow<T extends string>({
   title,
+  titleAction,
   description,
   options,
   selected,
@@ -261,7 +264,10 @@ export function SettingChoiceRow<T extends string>({
       onLayout={anchorTarget?.onLayout}
       style={[styles.choiceRow, anchorTarget !== undefined && styles.targeted]}
     >
-      <Text style={styles.title}>{title}</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{title}</Text>
+        {titleAction}
+      </View>
       {description !== undefined && (
         <Text style={styles.description}>
           {joinDescriptionLines(description, locale)}

@@ -511,11 +511,17 @@ export function Screen({
   );
   const rightElements = useMemo(
     () =>
-      [...actions].map(([id, action]) => (
-        <Stack.Toolbar.View key={id}>
-          <HeaderButton action={action} />
-        </Stack.Toolbar.View>
-      )),
+      [...actions].map(([id, action]) =>
+        "control" in action ? (
+          <Stack.Toolbar.View key={id} hidesSharedBackground>
+            {action.control}
+          </Stack.Toolbar.View>
+        ) : (
+          <Stack.Toolbar.View key={id}>
+            <HeaderButton action={action} />
+          </Stack.Toolbar.View>
+        ),
+      ),
     [actions],
   );
 

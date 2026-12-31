@@ -23,6 +23,8 @@ import { usePracticeModeStore } from "../../../hooks/use-practice-mode-store";
 import { DojoSkeleton } from "../../../dojo/dojo-skeleton";
 import { useAccountProgress } from "../../../records/use-account-progress";
 import { useGoToTab } from "../../../hooks/use-go-to-tab";
+import { TableModeBadge } from "../../../sanma/table-mode-badge";
+import { YonmaOnlyNotice } from "../../../sanma/yonma-only-notice";
 
 /**
  * 道場
@@ -49,6 +51,8 @@ import { useGoToTab } from "../../../hooks/use-go-to-tab";
  * 初段（黒帯）を取った人には、バーの下に実戦練習への案内を出す（web と同じ）。
  * 練習一覧の表示はストアが持つので、実戦に切り替えてから練習のタブへ移る。
  *
+ * 三麻のモードでは、段級位が四麻だけであることを先頭に断る。
+ *
  * @flow
  * 1. 次の目標の級から、レッスン / 練習 / 試験へ進む
  * 2. 級名を押すと級の詳細へ
@@ -68,9 +72,15 @@ export default function DojoPage() {
   return (
     <Screen
       title={t("title")}
-      titleAction={<DojoHelp />}
+      titleAction={
+        <>
+          <TableModeBadge />
+          <DojoHelp />
+        </>
+      }
       contentStyle={styles.content}
     >
+      <YonmaOnlyNotice subject="rank" />
       {pending ? (
         <DojoSkeleton />
       ) : (

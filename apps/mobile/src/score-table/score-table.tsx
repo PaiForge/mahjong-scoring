@@ -38,7 +38,8 @@ interface ScoreTableProps {
   readonly initialWinType?: WinType;
   /**
    * 開いたときの対局の形式（既定は四麻）。三麻の練習の答え合わせから開くときに
-   * 三麻を渡す
+   * 三麻を渡す。開いたまま値が変わったら（タブは残るので、ホームでモードを
+   * 切り替えたとき）、表の中で選んだ形式を捨ててこの値に合わせる
    */
   readonly initialTableFormat?: TableFormat;
   /**
@@ -96,6 +97,11 @@ export function ScoreTable({
   const tCommon = useTranslations("common");
   const { formatOptions } = useTableFormatOptions();
   const [tableFormat, setTableFormat] = useState(initialTableFormat);
+  const [appliedFormat, setAppliedFormat] = useState(initialTableFormat);
+  if (appliedFormat !== initialTableFormat) {
+    setAppliedFormat(initialTableFormat);
+    setTableFormat(initialTableFormat);
+  }
   const isSanma = tableFormat === "sanma";
   const [showSanmaRules, setShowSanmaRules] = useState(false);
   const {

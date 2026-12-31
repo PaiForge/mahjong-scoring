@@ -27,6 +27,7 @@ import {
   useCompletedLessons,
 } from "../../../records/use-account-progress";
 import { themed } from "../../../lib/use-theme";
+import { TableModeBadge } from "../../../sanma/table-mode-badge";
 import {
   CurriculumProgressBar,
   CurriculumProgressBarSkeleton,
@@ -119,7 +120,7 @@ function AllLessonsIndex() {
   const ads = useNativeAds(MOBILE_AD_SLOTS.learnIndex);
 
   return (
-    <Screen title={t("pageTitle")}>
+    <Screen title={t("pageTitle")} titleAction={<TableModeBadge />}>
       <View style={styles.page}>
         {pending ? (
           <CurriculumProgressBarSkeleton />
@@ -198,7 +199,7 @@ function RankLessonsIndex({
   const next = lessons.find((chapter) => !completedSlugs.has(chapter.slug));
 
   return (
-    <Screen title={t("pageTitle")}>
+    <Screen title={t("pageTitle")} titleAction={<TableModeBadge />}>
       <View style={styles.rankPage}>
         <SectionTitle>
           {t("rankFilterTitle", { rank: tRanks(`names.${rank.slug}`) })}

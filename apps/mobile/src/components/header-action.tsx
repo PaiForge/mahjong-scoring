@@ -4,6 +4,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { Pressable, StyleSheet } from "react-native";
@@ -11,8 +12,16 @@ import { Pressable, StyleSheet } from "react-native";
 import { useColors } from "../lib/use-theme";
 import { SymbolIcon, type SymbolName } from "./icons/symbol-icon";
 
-/** ヘッダーのボタン 1 つ分（`Screen` が並べる） */
-export interface HeaderAction {
+/** ヘッダー右の要素 1 つ分（`Screen` が並べる）。ボタンか、自分で操作を持つ部品 */
+export type HeaderAction = HeaderButtonAction | HeaderControlAction;
+
+/** 自分で操作を持つ部品（{@link HeaderControl}） */
+interface HeaderControlAction {
+  readonly control: ReactElement;
+}
+
+/** ヘッダーのボタン 1 つ分 */
+interface HeaderButtonAction {
   readonly label: string;
   readonly testID?: string;
   readonly icon?: SymbolName;
@@ -99,12 +108,43 @@ export function HeaderIconButton({
 }
 
 /**
+ * 最寄りの `Screen` のヘッダー右に、自分で操作を持つ部品を出す（自分は何も描かない）
+ * ヘッダーの部品
+ *
+ * 押す場所が 2 つ以上ある部品（切り替えの `ToggleGroup`）のためのもの。1 つの
+ * 操作のボタンは {@link HeaderIconButton} を使う。部品は自分の枠を持つので、
+ * `Screen` は OS のガラスの面を付けない。
+ *
+ * @param element ヘッダーに描く部品。ナビゲーターが描くので画面の中の Context に
+ *   頼らず、値はストアから読む。描くたびに新しい要素を渡すとヘッダーも描き直すので、
+ *   モジュールの定数を渡す
+ */
+export function HeaderControl({
+  element,
+}: {
+  readonly element: ReactElement;
+}): null {
+  const registry = use(HeaderActionContext);
+  const id = useId();
+  useLayoutEffect(() => {
+    if (registry === undefined) return;
+    registry.set(id, { control: element });
+    return () => registry.remove(id);
+  }, [registry, id, element]);
+  return null;
+}
+
+/**
  * ヘッダーに置くボタンの見た目（`Screen` が左右の要素に使う）
  *
  * 当たり判定は 36pt 四方 + `hitSlop`（44pt 以上）。押したときは薄くする
  * （ガラスの面の上なので地の色を塗らない）。
  */
-export function HeaderButton({ action }: { readonly action: HeaderAction }) {
+export function HeaderButton({
+  action,
+}: {
+  readonly action: HeaderButtonAction;
+}) {
   const colors = useColors();
   return (
     <Pressable

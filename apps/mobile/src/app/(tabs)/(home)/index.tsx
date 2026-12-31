@@ -20,12 +20,15 @@ import { HomeAnnouncements } from "../../../home/home-announcements";
 import { HomeNotifications } from "../../../home/home-benefit-grant-card";
 import { NextStepCard, NextStepSkeleton } from "../../../home/next-step-card";
 import { RecordCtaCard } from "../../../home/record-cta-card";
+import { SanmaHomeSections } from "../../../home/sanma-home-sections";
+import { useTableMode } from "../../../hooks/use-table-mode";
 import { UNPORTED_LESSON_SLUGS } from "../../../lessons/ported-lessons";
 import { useColors } from "../../../lib/use-theme";
 import { UserAvatar } from "../../../mypage/user-avatar";
 import { UnreadCountBadge } from "../../../notifications/unread-count-badge";
 import { useUnreadTotal } from "../../../notifications/use-unread-total";
 import { useAccountProgress } from "../../../records/use-account-progress";
+import { TableModeSwitch } from "../../../sanma/table-mode-switch";
 
 /**
  * ヘッダー右のアバターの直径。人型のアイコン（24）より一回り大きくし、
@@ -55,6 +58,10 @@ const ENTRY_SIZE = 28;
  * まま出す。カードはログイン中だけ — ホームはゲストにも開く画面だが、ゲストに
  * 出すには端末側に「解答済み」を残す仕組みが要り、初版の範囲を超える（ゲストには
  * API も呼ばない）。
+ *
+ * ログイン中は、ヘッダー右の先頭に四麻 / 三麻の切り替え（{@link TableModeSwitch}）を
+ * 置く。三麻のあいだは、段級位の行程・本日の問題・レッスンの続きの代わりに三麻の
+ * 練習を並べる（{@link SanmaHomeSections}）。
  *
  * web と違うもの:
  * - 進み具合はログイン中ならサーバーの記録と端末の未送信・ゲストの記録、
@@ -88,7 +95,8 @@ const ENTRY_SIZE = 28;
  *    ユーザー名の設定へ進む
  * 4. お知らせの行で詳細、「すべて見る」で一覧へ
  * 5. ログイン中は「本日の問題」の「解く」/「もう一度見る」で出題画面へ
- * 6. ヘッダーのベルで通知（ログイン中）、アバターでマイページへ
+ * 6. ヘッダーの「四麻 | 三麻」で、アプリ全体の対局の形式を切り替える（ログイン中）
+ * 7. ヘッダーのベルで通知（ログイン中）、アバターでマイページへ
  */
 export default function HomeScreen() {
   const t = useTranslations("nav");
@@ -96,6 +104,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { status, user } = useAuth();
   const signedIn = status === "signedIn";
+  const { tableFormat } = useTableMode();
   const unreadCount = useUnreadTotal(signedIn ? user?.id : undefined);
   const { input, pending } = useAccountProgress();
   const { journey, nextChapter, showAgariScorePractice } = useMemo(
@@ -114,6 +123,7 @@ export default function HomeScreen() {
         // ヘッダーは登録した順に並ぶ。ログインの状態を読み終えてからベルだけを足すと
         // アバターの右に付くので、key を替えて 2 つとも登録し直す
         <Fragment key={signedIn ? "signedIn" : "guest"}>
+          {signedIn && <TableModeSwitch />}
           {signedIn && (
             <HeaderIconButton
               testID="home-notifications"
@@ -136,15 +146,21 @@ export default function HomeScreen() {
       }
     >
       <HomeNotifications />
-      {pending ? <NextStepSkeleton /> : <NextStepCard journey={journey} />}
-      <DailyProblemSection />
-      {!pending && nextChapter !== undefined && (
-        <ContinueLearningSection
-          completedSlugs={input.completedLessonSlugs}
-          nextChapter={nextChapter}
-        />
+      {tableFormat === "sanma" ? (
+        <SanmaHomeSections />
+      ) : (
+        <>
+          {pending ? <NextStepSkeleton /> : <NextStepCard journey={journey} />}
+          <DailyProblemSection />
+          {!pending && nextChapter !== undefined && (
+            <ContinueLearningSection
+              completedSlugs={input.completedLessonSlugs}
+              nextChapter={nextChapter}
+            />
+          )}
+          {!pending && showAgariScorePractice && <AgariScorePracticeSection />}
+        </>
       )}
-      {!pending && showAgariScorePractice && <AgariScorePracticeSection />}
       <RecordCtaCard placement="home" />
       <HomeAnnouncements />
     </Screen>

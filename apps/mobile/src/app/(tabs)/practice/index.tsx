@@ -29,11 +29,14 @@ import { Screen } from "../../../components/screen";
 import { FilterChips } from "../../../components/filter-chips";
 import { ToggleGroup } from "../../../components/toggle-group";
 import { usePracticeModeStore } from "../../../hooks/use-practice-mode-store";
+import { useTableMode } from "../../../hooks/use-table-mode";
 import { PracticalPracticeCard } from "../../../practice/components/practical-practice-card";
 import { PracticeCard } from "../../../practice/components/practice-card";
 import { practiceScreensFor } from "../../../practice/registry";
 import { PracticeListGuides } from "../../../practice/components/practice-list-guides";
+import { SanmaPracticeList } from "../../../practice/components/sanma-practice-list";
 import { useAccountProgress } from "../../../records/use-account-progress";
+import { TableModeBadge } from "../../../sanma/table-mode-badge";
 
 /** 絞り込みの値（`all` / 段級位スラッグ / カテゴリ）。web の `?rank=` / `?category=` に当たる */
 type FilterValue = string;
@@ -83,6 +86,10 @@ function toListFilter(value: FilterValue): PracticeListFilter | undefined {
  * 「練習する」と同じ数え方）。昇級試験はカードにしない（入口は道場）。モバイルに盤面が無い練習は
  * まだ出さない。基礎練習のカードの並びに広告カードを 1 枚混ぜる（絞り込みの
  * 対象にはしない。web と同じ）。
+ *
+ * 三麻のモードでは、三麻で出題できる練習だけの一覧（{@link SanmaPracticeList}）に
+ * 替え、見出しの右に「三麻」の札を出す。`?rank=` は四麻の一覧の絞り込みなので、
+ * 三麻の一覧の見え方は変えない。
  *
  * カードは {@link CollectionGrid} に並べ、広い窓では 2 列になる（web の
  * `sm:grid-cols-2` に当たる）。そのため本文の列は一覧用の広い列（`wide`）にする。
@@ -148,9 +155,18 @@ export default function PracticeListPage() {
   );
   const adIndex = Math.min(AD_LIST_POSITION, visible.length);
   const listFilter = toListFilter(filter);
+  const { tableFormat } = useTableMode();
+
+  if (tableFormat === "sanma") {
+    return (
+      <Screen title={t("title")} titleAction={<TableModeBadge />} wide>
+        <SanmaPracticeList gap={LIST_GAP} />
+      </Screen>
+    );
+  }
 
   return (
-    <Screen title={t("title")} wide>
+    <Screen title={t("title")} titleAction={<TableModeBadge />} wide>
       <ToggleGroup<PracticeMode>
         accessibilityLabel={t("modes.label")}
         testID="practice-mode"
