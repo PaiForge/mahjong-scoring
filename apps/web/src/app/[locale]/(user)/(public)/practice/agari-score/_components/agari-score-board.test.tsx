@@ -10,7 +10,8 @@ import {
 // 牌を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setSearchParams } from "@/test/navigation-mock";
+import { routerPush, setSearchParams } from "@/test/navigation-mock";
+import type { PinnedProblem } from "./agari-score-board";
 import type { ScorePracticeModeFlags } from "@mahjong-scoring/features/practice/score/generator-options";
 
 // driver.js は実際には起動せず、「?」から渡った手順と drive() の呼び出しだけを見る
@@ -47,6 +48,8 @@ const { AgariScoreBoard } = await import("./agari-score-board");
 const { useAgariScoreStore } = await import("../_hooks/use-agari-score-store");
 const { useAgariScoreSettingsStore } =
   await import("../_hooks/use-agari-score-settings-store");
+const { useTrainingSettingsStore } =
+  await import("@/app/_hooks/use-training-settings-store");
 const { _resetPracticeQuota, usePracticeQuotaStore } =
   await import("../../_hooks/use-practice-quota");
 const { AGARI_SCORE_TOUR_ID } = await import("../_lib/tour-ids");
@@ -687,5 +690,236 @@ describe("回答する項目（答え方）", () => {
     });
     expect(useAgariScoreStore.getState().isAnswered).toBe(false);
     expect(hanField()).toBeNull();
+  });
+});
+
+// 問題ページの盤面。URL が指す 1 問だけを、無料枠を通さずに解かせる
+describe("固定の問題（pinnedProblem）", () => {
+  beforeEach(() => {
+    cleanup();
+    beginPracticeQuestion.mockClear();
+    peekPracticeQuota.mockClear();
+    routerPush.mockClear();
+    _resetPracticeQuota();
+    setSearchParams("");
+    useAgariScoreStore.getState().setQuestion(undefined);
+  });
+
+  /** 固定する盤面を 1 つ作り、ストアは空に戻す */
+  function makePinned() {
+    useAgariScoreStore.getState().generateNewQuestion();
+    const original = useAgariScoreStore.getState().currentQuestion;
+    if (!original) throw new Error("問題を作れなかった");
+    const request = agariArchiveRequestOf(original);
+    useAgariScoreStore.getState().setQuestion(undefined);
+    return {
+      request,
+      pinnedProblem: {
+        problem: JSON.stringify(request),
+        key: "problem:test0001",
+      },
+    };
+  }
+
+  async function visitPinned(pinnedProblem: PinnedProblem) {
+    await act(async () => {
+      render(<AgariScoreBoard pinnedProblem={pinnedProblem} />);
+    });
+  }
+
+  /** 今の盤面が固定した問題か */
+  function expectPinnedQuestion(request: unknown) {
+    const { currentQuestion } = useAgariScoreStore.getState();
+    if (!currentQuestion) throw new Error("問題が無い");
+    expect(agariArchiveRequestOf(currentQuestion)).toEqual(request);
+  }
+
+  it("出題の許可も残数も聞かずに、その盤面の問題を出す", async () => {
+    const { request, pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+
+    expectPinnedQuestion(request);
+    expect(screen.getByText("revealButton")).toBeDefined();
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+    expect(peekPracticeQuota).not.toHaveBeenCalled();
+    expect(screen.queryByText("remaining")).toBeNull();
+  });
+
+  it("無料枠を使い切った後でも、ペイウォールにせず問題を出す", async () => {
+    const { request, pinnedProblem } = makePinned();
+    beginPracticeQuestion.mockResolvedValueOnce({
+      success: true,
+      allowed: false,
+      remaining: 0,
+      limit: 1,
+      signedIn: false,
+      benefits: [],
+    });
+    await act(async () => {
+      render(<AgariScoreBoard />);
+    });
+    expect(screen.getByText("perksTitle")).toBeDefined();
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+
+    expect(screen.queryByText("perksTitle")).toBeNull();
+    expect(screen.getByText("revealButton")).toBeDefined();
+    expectPinnedQuestion(request);
+  });
+
+  it("URL のクエリの条件と盤面は読まない", async () => {
+    const { request, pinnedProblem } = makePinned();
+    setSearchParams("ranges=non&measure=1&problem=broken");
+    await visitPinned(pinnedProblem);
+
+    expectPinnedQuestion(request);
+    expect(useAgariScoreStore.getState().options.allowedRanges).toHaveLength(2);
+  });
+
+  it("「次の問題へ」はその場で出題せず、同じ練習の play へ移る", async () => {
+    const { request, pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    act(() => {
+      useAgariScoreStore.getState().revealAnswer();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "result.next" }));
+    });
+
+    expect(routerPush).toHaveBeenCalledTimes(1);
+    expect(routerPush).toHaveBeenCalledWith("/practice/agari-score/play");
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+    expectPinnedQuestion(request);
+  });
+
+  it("離れて戻っても作り直さず、解答中の状態を保つ", async () => {
+    const { pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    const { currentQuestion, questionSeq } = useAgariScoreStore.getState();
+    act(() => {
+      useAgariScoreStore.getState().revealAnswer();
+    });
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+
+    const state = useAgariScoreStore.getState();
+    expect(state.currentQuestion).toBe(currentQuestion);
+    expect(state.questionSeq).toBe(questionSeq);
+    expect(state.isAnswered).toBe(true);
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+  });
+
+  it("組み立てられない盤面は出題できない案内を出し、ランダムな問題に差し替えない", async () => {
+    await visitPinned({ problem: "{}", key: "problem:test0002" });
+
+    expect(screen.getByText("related.unavailable")).toBeDefined();
+    expect(useAgariScoreStore.getState().currentQuestion).toBeUndefined();
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+  });
+
+  // 自動で次へ進むと、URL が指す問題の答え合わせを見ないまま離れてしまう
+  it("正解で自動的に次へ進む設定でも、固定の問題では進まない", async () => {
+    useTrainingSettingsStore.setState({ autoAdvanceOnCorrect: true });
+    // 正解の点数を選ぶ操作は省き、どの点数を押しても正解と判定させる
+    const original = {
+      submitAnswer: useAgariScoreStore.getState().submitAnswer,
+    };
+    useAgariScoreStore.setState({
+      submitAnswer: (answer, mode) => {
+        original.submitAnswer(answer, mode);
+        useAgariScoreStore.setState((state) => ({
+          judgementResult: state.judgementResult && {
+            ...state.judgementResult,
+            isCorrect: true,
+          },
+        }));
+      },
+    });
+    const answerCorrectly = async () => {
+      const tile = [...document.querySelectorAll("form button")].find((b) =>
+        /^\d/.test(b.textContent ?? ""),
+      );
+      if (!tile) throw new Error("点数のタイルが無い");
+      await act(async () => {
+        fireEvent.click(tile);
+      });
+    };
+    try {
+      // 対照: play では正解すると次の 1 問を聞く
+      await act(async () => {
+        render(<AgariScoreBoard />);
+      });
+      await answerCorrectly();
+      expect(beginPracticeQuestion).toHaveBeenCalledTimes(2);
+
+      cleanup();
+      useAgariScoreStore.getState().setQuestion(undefined);
+      beginPracticeQuestion.mockClear();
+      const { request, pinnedProblem } = makePinned();
+      await visitPinned(pinnedProblem);
+      await answerCorrectly();
+
+      expect(beginPracticeQuestion).not.toHaveBeenCalled();
+      expect(routerPush).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "result.next" })).toBeDefined();
+      expectPinnedQuestion(request);
+    } finally {
+      useTrainingSettingsStore.setState(
+        useTrainingSettingsStore.getInitialState(),
+      );
+      useAgariScoreStore.setState(original);
+    }
+  });
+
+  // 「次の問題へ」で play へ移り、返事が届く前にブラウザで戻る経路
+  it("play の返事が戻った後に届いても、固定の問題を差し替えない", async () => {
+    const { request, pinnedProblem } = makePinned();
+    let release: (() => void) | undefined;
+    beginPracticeQuestion.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({
+              success: true,
+              allowed: true,
+              remaining: 2,
+              limit: 3,
+              signedIn: true,
+              benefits: [],
+            });
+        }),
+    );
+    await act(async () => {
+      render(<AgariScoreBoard />);
+    });
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+    const { currentQuestion } = useAgariScoreStore.getState();
+    await act(async () => release?.());
+
+    expect(useAgariScoreStore.getState().currentQuestion).toBe(currentQuestion);
+    expectPinnedQuestion(request);
+    expect(screen.queryByText("remaining")).toBeNull();
+  });
+
+  it("play へ移ると、play は自分の条件で許可を聞いて作り直す", async () => {
+    const { pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    const pinned = useAgariScoreStore.getState().currentQuestion;
+
+    cleanup();
+    await act(async () => {
+      render(<AgariScoreBoard />);
+    });
+
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    const state = useAgariScoreStore.getState();
+    expect(state.currentQuestion).toBeDefined();
+    expect(state.currentQuestion).not.toBe(pinned);
+    expect(state.isRelatedQuestion).toBe(false);
   });
 });

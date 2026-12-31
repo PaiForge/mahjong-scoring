@@ -47,6 +47,7 @@ import learnCurriculum from "./ja/learn-curriculum.json";
 import footer from "./ja/footer.json";
 import appDownload from "./ja/app-download.json";
 import dailyProblem from "./ja/daily-problem.json";
+import problem from "./ja/problem.json";
 import problemReport from "./ja/problem-report.json";
 import tehaiPatterns from "./ja/tehai-patterns.json";
 import tehaiPatternGuides from "./ja/tehai-pattern-guides.json";
@@ -209,6 +210,7 @@ export const messages = {
   yakuNames,
   appDownload,
   dailyProblem,
+  problem,
   problemReport,
   tehaiPatterns,
   tehaiPatternGuides,

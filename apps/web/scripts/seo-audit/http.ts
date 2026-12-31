@@ -22,7 +22,9 @@
  *    日本語の正規 URL に新しい 3xx / 404 が無い
  * 2. sitemap の実応答 — 掲載 URL がすべて 200・索引対象・自己 canonical で、
  *    HTML の hreflang が sitemap と同じ。hreflang の相手も 200・索引対象・自己 canonical
- *    （DB 由来のお知らせ詳細のような動的ページもここで見る）
+ *    （DB 由来のお知らせ詳細のような動的ページもここで見る）。日本語の掲載 URL は
+ *    移行前と同じ集合。日ごとに増減する問題ページ（`JA_ON_DEMAND_TEMPLATES`）だけは
+ *    移行前と比べない
  * 3. 未公開の英語 — 移行前の日本語の URL に `/en` を付けたものは、公開した英語
  *    （索引させるページ・用語のページのテンプレートに合うもの・索引させないページ
  *    `EN_NOINDEX_PATHS` とお知らせの詳細のテンプレート `EN_NOINDEX_TEMPLATES`。
@@ -71,7 +73,6 @@ import {
 } from "./_lib/html";
 import {
   createReport,
-  difference,
   printReport,
   readArg,
   type Report,
@@ -88,6 +89,7 @@ import {
   isEnNoindex,
   parseSiteUrl,
   SITE_ORIGIN,
+  sitemapLocProblems,
 } from "./expectations";
 import { SEED_PASSWORD } from "../dev-seed/users";
 
@@ -260,14 +262,9 @@ async function auditSitemapResponses(
   const japanese = locs.filter(
     (loc) => parseSiteUrl(loc)?.locale === DEFAULT_LOCALE,
   );
-  failures.push(
-    ...difference(baselineLocs, new Set(japanese)).map(
-      (loc) => `missing: ${loc}`,
-    ),
-    ...difference(japanese, new Set(baselineLocs)).map(
-      (loc) => `unexpected-ja: ${loc}`,
-    ),
-  );
+  // 問題ページは日ごとに増減するので baseline との比較だけ外す。下の実応答の検査
+  // （200・索引対象・自己 canonical・hreflang）は掲載 URL すべてに掛ける
+  failures.push(...sitemapLocProblems(locs, baselineLocs));
   const checkedTargets = new Set<string>();
   const checkIndexable = async (url: string, label: string) => {
     const path = toLocalPath(url);

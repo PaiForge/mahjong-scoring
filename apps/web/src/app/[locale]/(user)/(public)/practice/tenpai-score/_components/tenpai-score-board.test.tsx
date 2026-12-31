@@ -13,9 +13,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDisplaySettingsStore } from "@/app/_hooks/use-display-settings-store";
 import type { TenpaiScoreQuestion } from "@mahjong-scoring/core";
 import { isOya } from "@mahjong-scoring/core";
+import type { PinnedProblem } from "../../agari-score/_components/agari-score-board";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
+// 答え合わせの面子分解は features の共有フックが use-intl から辞書を読む
+vi.mock("use-intl", async () => await import("@/test/intl-mock"));
 // 盤面は手牌の見せ方を決める Provider の中にある。Provider がログイン状態を読む
 vi.mock(
   "@/app/_contexts/auth-context",
@@ -26,7 +29,7 @@ vi.mock(
   async () => await import("@/test/begin-practice-question-mock"),
 );
 
-const { beginPracticeQuestion } =
+const { beginPracticeQuestion, peekPracticeQuota } =
   await import("@/test/begin-practice-question-mock");
 const { TenpaiScoreBoard } = await import("./tenpai-score-board");
 const { useTenpaiScoreStore } =
@@ -35,8 +38,10 @@ const { useTenpaiScoreSettingsStore } =
   await import("../_hooks/use-tenpai-score-settings-store");
 const { cellKeyOf } =
   await import("@mahjong-scoring/features/practice/tenpai-score/cell-ref");
+const { useTrainingSettingsStore } =
+  await import("@/app/_hooks/use-training-settings-store");
 const { _resetPracticeQuota } = await import("../../_hooks/use-practice-quota");
-const { setSearchParams } = await import("@/test/navigation-mock");
+const { routerPush, setSearchParams } = await import("@/test/navigation-mock");
 
 /**
  * 盤面を mount し、待ちを正解して点数の回答（cells）まで進める。
@@ -521,5 +526,247 @@ describe("関連問題URLからの出題", () => {
     expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
     cleanup();
     setSearchParams("");
+  });
+});
+
+// 問題ページの盤面。URL が指す 1 問だけを、無料枠を通さずに解かせる
+describe("固定の問題（pinnedProblem）", () => {
+  beforeEach(() => {
+    cleanup();
+    beginPracticeQuestion.mockClear();
+    peekPracticeQuota.mockClear();
+    routerPush.mockClear();
+    _resetPracticeQuota();
+    setSearchParams("");
+    useTenpaiScoreStore.getState().setQuestion(undefined);
+  });
+
+  /** 固定する盤面を 1 つ作り、ストアは空に戻す */
+  function makePinned() {
+    useTenpaiScoreStore.getState().generateNewQuestion();
+    const original = useTenpaiScoreStore.getState().currentQuestion;
+    if (!original) throw new Error("問題を作れなかった");
+    const request = tenpaiArchiveRequestOf(original);
+    useTenpaiScoreStore.getState().setQuestion(undefined);
+    return {
+      request,
+      pinnedProblem: {
+        problem: JSON.stringify(request),
+        key: "problem:test0001",
+      },
+    };
+  }
+
+  async function visitPinned(pinnedProblem: PinnedProblem) {
+    await act(async () => {
+      render(<TenpaiScoreBoard pinnedProblem={pinnedProblem} />);
+    });
+  }
+
+  /** 今の盤面が固定した問題か */
+  function expectPinnedQuestion(request: unknown) {
+    const { currentQuestion } = useTenpaiScoreStore.getState();
+    if (!currentQuestion) throw new Error("問題が無い");
+    expect(tenpaiArchiveRequestOf(currentQuestion)).toEqual(request);
+  }
+
+  it("出題の許可も残数も聞かずに、その盤面の問題を出す", async () => {
+    const { request, pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+
+    expectPinnedQuestion(request);
+    expect(screen.getByText("revealButton")).toBeDefined();
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+    expect(peekPracticeQuota).not.toHaveBeenCalled();
+    expect(screen.queryByText("remaining")).toBeNull();
+  });
+
+  it("無料枠を使い切った後でも、ペイウォールにせず問題を出す", async () => {
+    const { request, pinnedProblem } = makePinned();
+    beginPracticeQuestion.mockResolvedValueOnce({
+      success: true,
+      allowed: false,
+      remaining: 0,
+      limit: 1,
+      signedIn: false,
+      benefits: [],
+    });
+    await act(async () => {
+      render(<TenpaiScoreBoard />);
+    });
+    expect(screen.getByText("perksTitle")).toBeDefined();
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+
+    expect(screen.queryByText("perksTitle")).toBeNull();
+    expect(screen.getByText("revealButton")).toBeDefined();
+    expectPinnedQuestion(request);
+  });
+
+  it("URL のクエリの条件と盤面は読まない", async () => {
+    const { request, pinnedProblem } = makePinned();
+    setSearchParams("ranges=non&measure=1&problem=broken");
+    await visitPinned(pinnedProblem);
+
+    expectPinnedQuestion(request);
+    expect(useTenpaiScoreStore.getState().options.allowedRanges).toHaveLength(
+      2,
+    );
+  });
+
+  it("「次の問題へ」はその場で出題せず、同じ練習の play へ移る", async () => {
+    const { request, pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    act(() => {
+      useTenpaiScoreStore.getState().revealAnswer();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "result.next" }));
+    });
+
+    expect(routerPush).toHaveBeenCalledTimes(1);
+    expect(routerPush).toHaveBeenCalledWith("/practice/tenpai-score/play");
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+    expectPinnedQuestion(request);
+  });
+
+  it("離れて戻っても作り直さず、解答中の状態を保つ", async () => {
+    const { pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    const { currentQuestion, questionSeq } = useTenpaiScoreStore.getState();
+    act(() => {
+      useTenpaiScoreStore.getState().revealAnswer();
+    });
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+
+    const state = useTenpaiScoreStore.getState();
+    expect(state.currentQuestion).toBe(currentQuestion);
+    expect(state.questionSeq).toBe(questionSeq);
+    expect(state.phase === "result").toBe(true);
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+  });
+
+  it("組み立てられない盤面は出題できない案内を出し、ランダムな問題に差し替えない", async () => {
+    await visitPinned({ problem: "{}", key: "problem:test0002" });
+
+    expect(screen.getByText("related.unavailable")).toBeDefined();
+    expect(useTenpaiScoreStore.getState().currentQuestion).toBeUndefined();
+    expect(beginPracticeQuestion).not.toHaveBeenCalled();
+  });
+
+  // 自動で次へ進むと、URL が指す問題の答え合わせを見ないまま離れてしまう
+  it("正解で自動的に次へ進む設定でも、固定の問題では進まない", async () => {
+    useTrainingSettingsStore.setState({ autoAdvanceOnCorrect: true });
+    // 全マスを正しく当てはめる操作は省き、判定を正解に差し替える
+    const original = {
+      submitCells: useTenpaiScoreStore.getState().submitCells,
+    };
+    useTenpaiScoreStore.setState({
+      submitCells: (mode) => {
+        original.submitCells(mode);
+        useTenpaiScoreStore.setState({ isAllCorrect: true });
+      },
+    });
+    const answerCorrectly = async () => {
+      act(() => {
+        const store = useTenpaiScoreStore.getState();
+        for (const wait of store.currentQuestion?.waits ?? [])
+          store.toggleMachi(wait.agariHai);
+        store.submitMachi();
+        store.proceedToCells();
+        // 1 マスずつ全部に当てはめ、「回答する」を押せる状態にする
+        for (const wait of store.currentQuestion?.waits ?? []) {
+          for (const isTsumo of [true, false]) {
+            useTenpaiScoreStore.setState({ selectedCells: [] });
+            store.toggleCell({ agariHai: wait.agariHai, isTsumo });
+            store.assignAnswer({ kind: "noYaku" });
+          }
+        }
+        useTenpaiScoreStore.setState({ selectedCells: [] });
+      });
+      await act(async () => {
+        fireEvent.click(submitButton());
+      });
+    };
+    try {
+      // 対照: play では正解すると次の 1 問を聞く
+      await act(async () => {
+        render(<TenpaiScoreBoard />);
+      });
+      await answerCorrectly();
+      expect(beginPracticeQuestion).toHaveBeenCalledTimes(2);
+
+      cleanup();
+      useTenpaiScoreStore.getState().setQuestion(undefined);
+      beginPracticeQuestion.mockClear();
+      const { request, pinnedProblem } = makePinned();
+      await visitPinned(pinnedProblem);
+      await answerCorrectly();
+
+      expect(beginPracticeQuestion).not.toHaveBeenCalled();
+      expect(routerPush).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "result.next" })).toBeDefined();
+      expectPinnedQuestion(request);
+    } finally {
+      useTrainingSettingsStore.setState(
+        useTrainingSettingsStore.getInitialState(),
+      );
+      useTenpaiScoreStore.setState(original);
+    }
+  });
+
+  // 「次の問題へ」で play へ移り、返事が届く前にブラウザで戻る経路
+  it("play の返事が戻った後に届いても、固定の問題を差し替えない", async () => {
+    const { request, pinnedProblem } = makePinned();
+    let release: (() => void) | undefined;
+    beginPracticeQuestion.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({
+              success: true,
+              allowed: true,
+              remaining: 2,
+              limit: 3,
+              signedIn: true,
+              benefits: [],
+            });
+        }),
+    );
+    await act(async () => {
+      render(<TenpaiScoreBoard />);
+    });
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    await visitPinned(pinnedProblem);
+    const { currentQuestion } = useTenpaiScoreStore.getState();
+    await act(async () => release?.());
+
+    expect(useTenpaiScoreStore.getState().currentQuestion).toBe(
+      currentQuestion,
+    );
+    expectPinnedQuestion(request);
+    expect(screen.queryByText("remaining")).toBeNull();
+  });
+
+  it("play へ移ると、play は自分の条件で許可を聞いて作り直す", async () => {
+    const { pinnedProblem } = makePinned();
+    await visitPinned(pinnedProblem);
+    const pinned = useTenpaiScoreStore.getState().currentQuestion;
+
+    cleanup();
+    await act(async () => {
+      render(<TenpaiScoreBoard />);
+    });
+
+    expect(beginPracticeQuestion).toHaveBeenCalledTimes(1);
+    const state = useTenpaiScoreStore.getState();
+    expect(state.currentQuestion).toBeDefined();
+    expect(state.currentQuestion).not.toBe(pinned);
+    expect(state.isRelatedQuestion).toBe(false);
   });
 });

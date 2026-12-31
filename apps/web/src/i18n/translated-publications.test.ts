@@ -198,11 +198,30 @@ describe("getTranslatedPublication", () => {
     }
   });
 
+  it("問題ページはテンプレートで出して索引させない（公開 ID の形だけを通し、行の有無はページが確かめる）", () => {
+    expect(getTranslatedPublication("/problems/0123456789abcdef", "en")).toBe(
+      "published-noindex",
+    );
+    expect(translatedTemplateOf("/problems/0123456789abcdef", "en")).toBe(
+      "/problems/[id]",
+    );
+    for (const path of [
+      "/problems",
+      "/problems/abc",
+      "/problems/0123456789ABCDEF",
+      "/problems/0123456789abcdef0",
+      "/problems/0123456789abcdef/extra",
+    ]) {
+      expect(getTranslatedPublication(path, "en"), path).toBe("unpublished");
+    }
+  });
+
   it("用語のページと段級位の詳細はテンプレートで公開し、全用語・全段級位が当たる", () => {
     expect(translatedPublishedTemplates("en")).toEqual([
       "/reference/glossary/[slug]",
       "/dojo/ranks/[slug]",
       "/announcements/[slug]",
+      "/problems/[id]",
     ]);
     for (const slug of GLOSSARY_TERM_SLUGS) {
       const path = glossaryTermHref(slug);

@@ -407,6 +407,13 @@
       "when": 1798152280654,
       "tag": "20261224224440_create_user_activity_days",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798686750740,
+      "tag": "20261231031230_add_practice_problems_public_id",
+      "breakpoints": true
     }
   ]
 }

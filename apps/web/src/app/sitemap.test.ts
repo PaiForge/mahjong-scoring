@@ -16,7 +16,12 @@ const announcementMocks = vi.hoisted(() => ({
   getPublishedAnnouncementSlugsForSitemap: vi.fn(),
 }));
 
+const problemMocks = vi.hoisted(() => ({
+  getIndexableProblemsForSitemap: vi.fn(),
+}));
+
 vi.mock("@/lib/announcements/queries", () => announcementMocks);
+vi.mock("@/lib/practice-problems/permalink", () => problemMocks);
 
 import sitemap from "./sitemap";
 
@@ -26,7 +31,13 @@ const PUBLISHED_ANNOUNCEMENTS = [
   { slug: "fixture-b", publishedAt: null },
 ];
 
-/** 英語の導入前と同じ日本語の掲載 URL（並び順を含む） */
+/** 本日の問題として出した問題の見本（日本語の sitemap に載る。英語は noindex） */
+const INDEXABLE_PROBLEMS = [
+  { publicId: "0123456789abcdef", day: "2026-11-17" },
+  { publicId: "fedcba9876543210", day: "2026-11-18" },
+];
+
+/** 英語の導入前と同じ日本語の掲載 URL（並び順を含む。末尾に問題ページ） */
 function japaneseLocs(): string[] {
   return [
     ...STATIC_SITEMAP_ROUTE_DEFS.map((route) => `${SITE_URL}${route.url}`),
@@ -39,6 +50,9 @@ function japaneseLocs(): string[] {
     ...RANK_SITEMAP_PATHS.map((path) => `${SITE_URL}${path}`),
     ...PUBLISHED_ANNOUNCEMENTS.map(
       ({ slug }) => `${SITE_URL}/announcements/${slug}`,
+    ),
+    ...INDEXABLE_PROBLEMS.map(
+      ({ publicId }) => `${SITE_URL}/problems/${publicId}`,
     ),
   ];
 }
@@ -57,6 +71,9 @@ describe("sitemap", () => {
   beforeEach(() => {
     announcementMocks.getPublishedAnnouncementSlugsForSitemap.mockResolvedValue(
       PUBLISHED_ANNOUNCEMENTS,
+    );
+    problemMocks.getIndexableProblemsForSitemap.mockResolvedValue(
+      INDEXABLE_PROBLEMS,
     );
   });
 
@@ -88,6 +105,30 @@ describe("sitemap", () => {
     expect(byUrl.get(`${SITE_URL}/practice`)).not.toHaveProperty(
       "lastModified",
     );
+  });
+
+  it("本日の問題として出した問題を、出した日を lastmod にして日本語だけに載せる", async () => {
+    const entries = await sitemap();
+    const problems = entries.filter(({ url }) => url.includes("/problems/"));
+    expect(problems).toEqual(
+      INDEXABLE_PROBLEMS.map(({ publicId, day }) => ({
+        url: `${SITE_URL}/problems/${publicId}`,
+        lastModified: day,
+        changeFrequency: "yearly",
+        priority: 0.3,
+        alternates: {
+          languages: {
+            ...getIndexableAlternates(`/problems/${publicId}`),
+          },
+        },
+      })),
+    );
+    for (const { alternates } of problems) {
+      expect(Object.keys(alternates?.languages ?? {})).toEqual([
+        "ja",
+        "x-default",
+      ]);
+    }
   });
 
   it("英語は published-indexable のページだけを 1 回ずつ載せる（未公開・noindex・お知らせを載せない）", async () => {

@@ -1,0 +1,2 @@
+ALTER TABLE "practice_problems" ADD COLUMN "public_id" text GENERATED ALWAYS AS (substr(content_hash, 1, 16)) STORED NOT NULL;--> statement-breakpoint
+ALTER TABLE "practice_problems" ADD CONSTRAINT "uq_practice_problems_public_id" UNIQUE("public_id");

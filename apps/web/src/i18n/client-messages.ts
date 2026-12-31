@@ -74,6 +74,8 @@ export const SERVER_ONLY_MESSAGE_NAMESPACES = [
   "notFound",
   "nativeAd",
   "pagination",
+  // 問題ページの title・description・「この問題の条件」（盤面は別の名前空間を引く）
+  "problem",
   // アプリだけが使う名前空間（web は引かない）
   "mobilePlan",
 ] as const satisfies readonly MessageNamespace[];

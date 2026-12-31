@@ -107,6 +107,9 @@ export type MessagesShape = DictionaryShape<typeof jaMessages>;
  *
  * 点数に効く手牌の形の注意書き（和了形・聴牌形の点数計算の答え合わせ）は
  * `tehaiPatterns` を最初から完訳で足した。
+ *
+ * 問題 1 問ごとのページ（title・description・「この問題の条件」・関連ページ）は
+ * `problem` を最初から完訳で足した。
  */
 export const EN_TRANSLATED_NAMESPACES = [
   "metadata",
@@ -202,6 +205,7 @@ export const EN_TRANSLATED_NAMESPACES = [
   "mobileApp",
   "appDownload",
   "dailyProblem",
+  "problem",
   "problemReport",
   "tehaiPatterns",
 ] as const satisfies readonly MessageNamespace[];
@@ -628,6 +632,9 @@ const EN_ENDLESS_PRACTICE_NAMESPACES = [
  *   `challenge`・`reference`・`practice`・`ranks`・`scoreCalculationChallenge`・
  *   `manganScoreCalculationChallenge`・役名の `yakuNames`・手牌の形の注意書き `tehaiPatterns`）、
  *   解答後の残り回数（`practiceQuota`）、問題の誤りの報告（`problemReport`）
+ * - `/problems/[id]` — 問題ページの title・条件・関連ページ（`problem`）、見つからないときの
+ *   title（`notFound`）と、借りている和了形・聴牌形の点数計算の盤面（`/practice/agari-score/play`・
+ *   `/practice/tenpai-score/play` と同じ。問題の種別でどちらかを描く）
  * - `/getting-started` — はじめ方（`gettingStarted`）
  * - `/lessons/about-this-app` — 章の共通と本文（`aboutThisApp`）、本文に借りている
  *   練習・チャレンジの見本（`practice`（章の共通に含む）・`challenge`・`tenpaiScore`・
@@ -825,6 +832,13 @@ export const EN_ROUTE_NAMESPACES = {
     "scoreCalculationChallenge",
     "manganScoreCalculationChallenge",
     "yakuNames",
+  ],
+  "/problems/[id]": [
+    ...EN_ENDLESS_PRACTICE_NAMESPACES,
+    "tenpaiScore",
+    "problemReport",
+    "problem",
+    "notFound",
   ],
   "/dojo": [
     ...EN_SHELL_NAMESPACES,

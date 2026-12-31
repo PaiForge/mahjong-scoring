@@ -27,7 +27,9 @@
  * 2. 動的ルートの台帳 — 日本語で要求ごとに描画するルートの集合が、移行前から
  *    `ALLOWED_NEW_JA_STATIC` を除いたものと同じ（新たに動的になったものは無い）。
  *    許可したパスは移行前に動的で、いまは動的でない。
- *    `generateStaticParams` が日本語で 0 件のルートは失敗（静的な URL が丸ごと消える）
+ *    `generateStaticParams` が日本語で 0 件のルートは失敗（静的な URL が丸ごと消える）。
+ *    要求時に生成すると決めたルート（`JA_ON_DEMAND_TEMPLATES`。問題ページ）だけは
+ *    0 件を期待し、0 件でなくなったら失敗
  * 3. 英語の成果物 — 英語は公開したページだけが 200 で、他は not-found の成果物。
  *    200 の静的な HTML を期待するのは、索引させるページ全部と、索引させない
  *    ページのうち日本語で静的なもの（baseline の静的生成の台帳で判定する）。
@@ -36,7 +38,7 @@
  *    meta robots が noindex。用語のページ（テンプレート）は baseline の日本語の
  *    索引対象のうちテンプレートに合うものを期待する（`expectedEnIndexablePaths`）。
  *    お知らせの一覧は日本語でも動的なので英語も動的な noindex（成果物に無くてよい）。
- *    お知らせの詳細（`EN_NOINDEX_TEMPLATES`）は DB 由来で具体的な URL を列挙せず、
+ *    お知らせの詳細と問題ページ（`EN_NOINDEX_TEMPLATES`）は DB 由来で具体的な URL を列挙せず、
  *    英語のプリレンダーを持たない（あれば「未公開なのに 200 で静的生成」で落ちる）
  * 4. canonical の台帳 — 移行前の HTML ごとの canonical の文字列と robots が同じ。
  *    canonical は 1 本だけ。公開 URL に内部の `/ja` が出ない。英語の索引対象は
@@ -49,7 +51,8 @@
  *    広告のリンク（`rel="sponsored"`）が無い（英語では広告を出さない）
  * 7. sitemap — 名前空間付きの XML として解析し、日本語の掲載 URL・lastmod・
  *    changefreq・priority・並びが移行前と同じ、英語は索引対象だけが 1 回ずつ、
- *    alternate が HTML と同じ、掲載 URL が noindex / 404 でない
+ *    alternate が HTML と同じ、掲載 URL が noindex / 404 でない。日ごとに増減する
+ *    問題ページ（`JA_ON_DEMAND_TEMPLATES`）は移行前との比較だけを外す
  * 8. SNS・構造化データ — 静的な索引対象のページの head に言語ごとの title・
  *    description・og・twitter があり、JSON-LD が解析でき、URL と言語が一致する
  *
@@ -93,6 +96,8 @@ import {
   expectedEnIndexablePaths,
   expectedUrl,
   isEnIndexable,
+  isJaOnDemand,
+  JA_ON_DEMAND_TEMPLATES,
   matchStaticMigrations,
   parseSiteUrl,
   SITE_ORIGIN,
@@ -329,7 +334,10 @@ function auditDynamicLedger(
   for (const route of ["/_not-found", "/_global-error"])
     baselineTemplates.delete(route);
   const lostPages = difference(baselineTemplates, currentTemplates);
-  const newPages = difference(currentTemplates, baselineTemplates);
+  // 要求時に生成するルートは移行の後に足したもの（実在は下の 0 件の検査が確かめる）
+  const newPages = difference(currentTemplates, baselineTemplates).filter(
+    (template) => !JA_ON_DEMAND_TEMPLATES.has(template),
+  );
   report.check(
     "ページの台帳（ルートのテンプレート）",
     `baseline ${baselineTemplates.size} 件 / 現在 ${currentTemplates.size} 件`,
@@ -354,13 +362,21 @@ function auditDynamicLedger(
       ),
     ],
   );
+  const { unexpected: emptyRoutes, unused: notOnDemand } =
+    matchStaticMigrations(ssgEmpty, [...JA_ON_DEMAND_TEMPLATES.keys()]);
   report.check(
     "generateStaticParams の日本語の値",
-    `日本語で 0 件のルート ${ssgEmpty.length} 件`,
-    ssgEmpty.map(
-      (template) =>
-        `${template}: generateStaticParams が日本語で 0 件（dynamicParams=false なら全 URL が 404）`,
-    ),
+    `日本語で 0 件のルート ${ssgEmpty.length} 件（要求時の生成を許可 ${JA_ON_DEMAND_TEMPLATES.size} 件）`,
+    [
+      ...emptyRoutes.map(
+        (template) =>
+          `${template}: generateStaticParams が日本語で 0 件（dynamicParams=false なら全 URL が 404）`,
+      ),
+      ...notOnDemand.map(
+        (template) =>
+          `unused-allowance: ${template}（要求時の生成を許可したが、日本語で 0 件の静的ルートではない）`,
+      ),
+    ],
   );
 }
 
@@ -724,9 +740,15 @@ function auditSitemap(
   }
   const isJapanese = (entry: SitemapEntry) =>
     parseSiteUrl(entry.loc)?.locale === DEFAULT_LOCALE;
-  const japanese = parsed.entries.filter(isJapanese);
+  // 問題ページは日ごとに増減するので、baseline との比較（掲載・並び・lastmod 等）から外す
+  const isOnDemand = (entry: SitemapEntry) =>
+    isJaOnDemand(parseSiteUrl(entry.loc)?.path ?? "");
+  const allJapanese = parsed.entries.filter(isJapanese);
+  const japanese = allJapanese.filter((entry) => !isOnDemand(entry));
   const english = parsed.entries.filter((entry) => !isJapanese(entry));
-  const baselineLocs = baseline.sitemap.entries.map((entry) => entry.loc);
+  const baselineLocs = baseline.sitemap.entries
+    .filter((entry) => !isOnDemand(entry))
+    .map((entry) => entry.loc);
   const missing = difference(
     baselineLocs,
     new Set(japanese.map((entry) => entry.loc)),
@@ -783,7 +805,12 @@ function auditSitemap(
       failures.push(`${entry.loc}: 本番の origin でない`);
       continue;
     }
-    const expected = expectedAlternatesOf(target.path, jaIndexable);
+    // sitemap に載る問題ページは日本語で索引させるので、ja と x-default を持つ
+    const expected = expectedAlternates(
+      target.path,
+      jaIndexable.has(target.path) || isJaOnDemand(target.path),
+      isEnIndexable(target.path),
+    );
     if (Object.keys(entry.alternates).length > 0) withAlternates += 1;
     if (!sameRecord(entry.alternates, expected)) {
       failures.push(
@@ -805,7 +832,7 @@ function auditSitemap(
   }
   report.check(
     "sitemap",
-    `URL ${parsed.entries.length} 件（日本語 ${japanese.length}・英語 ${english.length}、baseline ${baselineLocs.length}）、alternate を持つ URL ${withAlternates} 件、missing ${missing.length}・unexpected-ja ${unexpected.length}`,
+    `URL ${parsed.entries.length} 件（日本語 ${allJapanese.length}・うち要求時に生成 ${allJapanese.length - japanese.length}・英語 ${english.length}、baseline ${baselineLocs.length}）、alternate を持つ URL ${withAlternates} 件、missing ${missing.length}・unexpected-ja ${unexpected.length}`,
     failures,
   );
 }

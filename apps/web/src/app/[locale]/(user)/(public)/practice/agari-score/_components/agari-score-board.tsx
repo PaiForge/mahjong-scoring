@@ -57,7 +57,48 @@ import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/
 import { ProblemReportButton } from "../../_components/problem-report-button";
 import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 
-function AgariScoreBoardInner() {
+/**
+ * URL が指す 1 問を解かせるための盤面（問題ページ用）
+ * 固定の問題
+ *
+ * 和了形・聴牌形の盤面が同じ形で受け取る。
+ */
+export interface PinnedProblem {
+  /**
+   * 盤面の JSON 文字列（`readRelatedProblem` が読む形 =
+   * `JSON.stringify(PracticeProblemArchiveRequest)`）
+   */
+  readonly problem: string;
+  /**
+   * 適用済みの条件の目印（ストアの `appliedQuery`）に使う文字列
+   *
+   * 問題ごとに違う値にし、play のクエリ文字列と衝突させない（例:
+   * `problem:<公開 ID>`）。ストアは play と共有するので、衝突すると play が
+   * この問題を自分の条件の続きとみなして引き継ぐ。
+   */
+  readonly key: string;
+}
+
+/** {@link AgariScoreBoard} の props */
+interface AgariScoreBoardProps {
+  /**
+   * URL が指す 1 問（問題ページ用）。渡さなければ、クエリの出題条件で
+   * 出題し続ける play の盤面になる
+   *
+   * - 無料枠を通さない（出題の許可も残数も聞かず、上限に達していても問題を
+   *   隠さない）。共有や検索で初めて来た人が、その日の枠（未ログインは各練習
+   *   1 問）を使い切っていても解けるようにするため。開けるのは保存済みの問題
+   *   だけで ID は列挙できず、続きは通常の枠を通るので、抜け道としては小さい
+   * - 「次の問題へ」はその場で出題せず、同じ練習の play へ移る。URL は常に
+   *   その 1 問を指すので、同じ URL のまま別の問題に差し替えない
+   * - 正解は開いた人のルール設定で決める。そのルールで組み立てられない盤面は
+   *   「出題できない」案内を出し、ランダムな問題に差し替えない
+   * - URL のクエリ（出題条件・`problem`・回答時間の計測）は読まない
+   */
+  readonly pinnedProblem?: PinnedProblem;
+}
+
+function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
   const t = useTranslations("agariScore");
   const tt = useTranslations("training");
   const router = useLocalizedRouter();
@@ -79,10 +120,25 @@ function AgariScoreBoardInner() {
   const tq = useTranslations("practiceQuota");
   // 問題の生成はサーバーの許可（無料枠の消費）を挟む。生成そのものは
   // 今までどおりブラウザ側のストアが行う
-  const { requestQuestion, refreshGate, isChecking, gate } = usePracticeQuota(
-    "agari-score",
-    () => useAgariScoreStore.getState().generateNewQuestion(),
-  );
+  const quota = usePracticeQuota("agari-score", () => {
+    const store = useAgariScoreStore.getState();
+    // 返事は盤面を離れた後にも届く。「次の問題へ」で play へ移った直後に
+    // 戻ると、ストアはもう問題ページの固定の問題を出しているので、play の
+    // 返事でランダムな問題に差し替えない。同じ play の中では条件が必ず一致
+    // するので、ここで止まるのは固定の問題に替わっているときだけ
+    if (
+      store.isRelatedQuestion &&
+      store.appliedQuery !== searchParams.toString()
+    ) {
+      return;
+    }
+    store.generateNewQuestion();
+  });
+  const { requestQuestion, refreshGate } = quota;
+  // 固定の問題は無料枠を通さないので、同じ練習で前に残ったゲート（ペイウォール・
+  // 残数・レート制限・返事待ち）を盤面に効かせない
+  const gate = pinnedProblem === undefined ? quota.gate : undefined;
+  const isChecking = pinnedProblem === undefined && quota.isChecking;
 
   useEffect(() => {
     if (gate?.kind === "rateLimited") toast.error(tq("rateLimited"));
@@ -115,8 +171,37 @@ function AgariScoreBoardInner() {
   // 問題を引き継ぎ、無料枠を消費し直さない。引き継げる条件は
   // `canResumePractice` が決める（上限で止まっていたら聞き直す等）。
   // リロードはストアごと消えるので対象外で、これまでどおり 1 問消費する
+  //
+  // 固定の問題（問題ページ）はクエリの代わりに `key` を目印にし、許可を聞かずに
+  // その場で組み立てる。引き継ぎに `canResumePractice` を使わないのは、あちらが
+  // 「ゲートが許可した問題か」を見るため — 許可を聞かない固定の問題では常に
+  // 否になり、戻るたびに解答中の状態が消える。組み立てに失敗していたときは
+  // 引き継がない（ルール設定を変えて戻れば組み立てられることがあり、枠も減らない）
+  const pinnedKey = pinnedProblem?.key;
+  const pinnedBoard = pinnedProblem?.problem;
   useEffect(() => {
     if (!isClient) return;
+
+    if (pinnedKey !== undefined) {
+      if (appliedQueryRef.current === pinnedKey) return;
+      appliedQueryRef.current = pinnedKey;
+      const pinnedStore = useAgariScoreStore.getState();
+      if (
+        pinnedStore.appliedQuery === pinnedKey &&
+        pinnedStore.currentQuestion !== undefined
+      ) {
+        return;
+      }
+      pinnedStore.applyPracticeQuery(
+        pinnedKey,
+        parseGeneratorOptionsFromParams(new URLSearchParams(), {
+          readsTable: true,
+        }),
+        pinnedBoard,
+      );
+      pinnedStore.generateNewQuestion();
+      return;
+    }
 
     const query = searchParams.toString();
     if (appliedQueryRef.current === query) return;
@@ -149,7 +234,14 @@ function AgariScoreBoardInner() {
       searchParams.get("problem") ?? undefined,
     );
     void requestQuestion();
-  }, [isClient, searchParams, requestQuestion, refreshGate]);
+  }, [
+    isClient,
+    searchParams,
+    requestQuestion,
+    refreshGate,
+    pinnedKey,
+    pinnedBoard,
+  ]);
 
   // 答え方（役・翻数と符・その細目）は出題条件と分けて、保存した設定ストアから
   // 読む。上のクエリの effect の依存に入れないのが要点 — 答え方の切り替えは
@@ -202,11 +294,17 @@ function AgariScoreBoardInner() {
   // ゲート（`gates.request`）は重なった要求を弾かず、返事を捨てるだけなので、
   // 要求が重なるとログイン済みの無料枠が 1 回の操作で 2 回減る。他の 3 盤面
   // （聴牌形・アプリの両方）と同じく処理側でも止める
+  //
+  // 固定の問題では同じ練習の play へ移る（URL は常にその 1 問を指す）
   const handleNext = useCallback(() => {
+    if (pinnedKey !== undefined) {
+      router.push(`${AGARI_SCORE_PRACTICE_HREF}/play`);
+      return;
+    }
     if (isChecking) return;
     scrollToPracticeAnchor();
     void requestQuestion();
-  }, [isChecking, requestQuestion]);
+  }, [pinnedKey, router, isChecking, requestQuestion]);
 
   // 「わからない」: 無回答のまま正解を開示する（統計には入らない）。
   // 旧仕様のスキップ（開示なしで次問題へ）は、開示後の「次の問題へ」連打で代替できる
@@ -385,14 +483,17 @@ function AgariScoreBoardInner() {
 /**
  * 点数計算練習のメインボード
  * 練習ボード
+ *
+ * play（クエリの出題条件で出題し続ける）と、問題ページ（`pinnedProblem` の
+ * 1 問だけを解く）が使う。
  */
-export function AgariScoreBoard() {
+export function AgariScoreBoard({ pinnedProblem }: AgariScoreBoardProps) {
   return (
     <Suspense fallback={<AgariScoreBoardSkeleton />}>
       {/* 手牌の見せ方が決まるまで盤面をマウントしない。出題の開始・再開の
           判定（クエリの適用・回数制限のゲート）は盤面の effect のまま */}
       <HandPresentationProvider fallback={<AgariScoreBoardSkeleton />}>
-        <AgariScoreBoardInner />
+        <AgariScoreBoardInner pinnedProblem={pinnedProblem} />
       </HandPresentationProvider>
     </Suspense>
   );
