@@ -50,6 +50,18 @@ describe("resolveProblemShareUrl", () => {
     );
   });
 
+  // 端末の fetch（expo/fetch）の応答は global の Response のインスタンスではない
+  it("Response のインスタンスでない応答でも、発行できた短い URL を返す", async () => {
+    mocks.callMobileApi.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: PUBLIC_ID }),
+    });
+    expect(await resolveProblemShareUrl(agariProblem(), "ja")).toBe(
+      `${SITE}/problems/${PUBLIC_ID}`,
+    );
+  });
+
   it("英語のアプリからは英語のページの URL を返す", async () => {
     mocks.callMobileApi.mockResolvedValue(Response.json({ id: PUBLIC_ID }));
     expect(await resolveProblemShareUrl(agariProblem(), "en")).toBe(

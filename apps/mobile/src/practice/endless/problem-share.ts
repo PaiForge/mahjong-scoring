@@ -36,7 +36,9 @@ export async function resolveProblemShareUrl(
       body: problem,
       signal,
     });
-    return result instanceof Response ? result : undefined;
+    // `instanceof Response` で見分けない。アプリの fetch は expo/fetch で、応答は
+    // global の Response のインスタンスではない（成功しても常に偽になる）
+    return typeof result === "string" ? undefined : result;
   });
   return `${SITE_URL}${webLocalePath(path, locale)}`;
 }
