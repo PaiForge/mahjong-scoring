@@ -55,6 +55,7 @@ import { agariArchiveRequestOf } from "@mahjong-scoring/features/practice/archiv
 
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
 import { ProblemReportButton } from "../../_components/problem-report-button";
+import { ProblemShareButton } from "../../_components/problem-share-button";
 import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 
 /**
@@ -77,6 +78,8 @@ export interface PinnedProblem {
    * この問題を自分の条件の続きとみなして引き継ぐ。
    */
   readonly key: string;
+  /** 問題の公開 ID。答え合わせの「共有」がこのページの URL を配るのに使う */
+  readonly publicId: string;
 }
 
 /** {@link AgariScoreBoard} の props */
@@ -371,6 +374,17 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
       isAnswered={isAnswered}
       questionSeq={questionSeq}
       handleSubmit={handleSubmit}
+      // 報告と同じく、保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
+      // 三麻のルールの欄が無く、URL を開いた人に別の問題が出る
+      share={
+        currentQuestion.sanma === undefined && (
+          <ProblemShareButton
+            key={questionSeq}
+            problem={() => agariArchiveRequestOf(currentQuestion)}
+            publicId={pinnedProblem?.publicId}
+          />
+        )
+      }
     >
       <Button size="lg" fullWidth onClick={handleNext} disabled={isChecking}>
         {t("result.next")}

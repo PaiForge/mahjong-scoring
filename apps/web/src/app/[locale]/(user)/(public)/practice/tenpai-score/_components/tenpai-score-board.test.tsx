@@ -553,6 +553,7 @@ describe("固定の問題（pinnedProblem）", () => {
       pinnedProblem: {
         problem: JSON.stringify(request),
         key: "problem:test0001",
+        publicId: "0123456789abcdef",
       },
     };
   }
@@ -650,7 +651,11 @@ describe("固定の問題（pinnedProblem）", () => {
   });
 
   it("組み立てられない盤面は出題できない案内を出し、ランダムな問題に差し替えない", async () => {
-    await visitPinned({ problem: "{}", key: "problem:test0002" });
+    await visitPinned({
+      problem: "{}",
+      key: "problem:test0002",
+      publicId: "fedcba9876543210",
+    });
 
     expect(screen.getByText("related.unavailable")).toBeDefined();
     expect(useTenpaiScoreStore.getState().currentQuestion).toBeUndefined();

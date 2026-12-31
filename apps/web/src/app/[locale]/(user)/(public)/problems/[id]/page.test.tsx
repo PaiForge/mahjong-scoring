@@ -189,6 +189,7 @@ describe("問題ページ", () => {
       expect(JSON.parse(screen.getByTestId(testId).textContent ?? "")).toEqual({
         problem: JSON.stringify(request),
         key: `problem:${ID}`,
+        publicId: ID,
       });
     },
   );
