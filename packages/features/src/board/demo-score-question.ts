@@ -1,6 +1,7 @@
 import { HaiKind, sortHaiCodes } from "@mahjong-scoring/core";
 import type {
   HaiKindId,
+  SanmaScene,
   ScoreQuestion,
   YakuDetail,
 } from "@mahjong-scoring/core";
@@ -165,6 +166,11 @@ export type DemoScoreQuestionOptions = {
   readonly yakuDetails?: readonly YakuDetail[];
   /** 牌姿の差し替え（既定は面子手）。七対子のように別の形を見せる出題が渡す */
   readonly hand?: DemoHand;
+  /**
+   * 三麻の局面。渡すと盤面に「三麻」の表示と抜きドラが出る。牌姿も三麻の卓にある
+   * 牌だけのもの（{@link DEMO_SANMA_HAND} 等）を一緒に渡す
+   */
+  readonly sanma?: SanmaScene;
 } & (
   | {
       readonly isRiichi: true;

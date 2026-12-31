@@ -1,7 +1,13 @@
 import { HaiKind } from "@mahjong-scoring/core";
-import { DORA_NAME } from "@mahjong-scoring/core/core/yaku-names";
+import {
+  DORA_NAME,
+  NUKI_DORA_NAME,
+} from "@mahjong-scoring/core/core/yaku-names";
 
-import { buildDemoScoreQuestion } from "../../board/demo-score-question";
+import {
+  buildDemoScoreQuestion,
+  DEMO_SANMA_HAND,
+} from "../../board/demo-score-question";
 
 /**
  * 満貫以上の点数計算の遊び方デモの出題
@@ -25,3 +31,27 @@ export const MANGAN_SCORE_CALCULATION_DEMO_QUESTION = buildDemoScoreQuestion({
     { name: DORA_NAME, han: 1 },
   ],
 });
+
+/**
+ * 満貫以上の点数計算の遊び方デモの出題（三麻）
+ * 満貫以上点数計算デモ出題（三麻）
+ *
+ * 固定例: 立直 + 門前清自摸和 + 断么九 + 平和 + 抜きドラ1 = 5翻（満貫）。四麻の
+ * 固定例のドラを抜きドラに替えて、三麻の卓にある牌で組んだもの。ドラ（二索）も
+ * 裏ドラ（一筒）も手牌に乗らない。
+ */
+export const MANGAN_SCORE_CALCULATION_SANMA_DEMO_QUESTION =
+  buildDemoScoreQuestion({
+    hand: DEMO_SANMA_HAND,
+    sanma: { rule: "tenhou", nukiPeiCount: 1 },
+    doraMarkers: [HaiKind.SouZu1],
+    uraDoraMarkers: [HaiKind.PinZu9],
+    isRiichi: true,
+    yakuDetails: [
+      { name: "立直", han: 1 },
+      { name: "門前清自摸和", han: 1 },
+      { name: "断么九", han: 1 },
+      { name: "平和", han: 1 },
+      { name: NUKI_DORA_NAME, han: 1 },
+    ],
+  });

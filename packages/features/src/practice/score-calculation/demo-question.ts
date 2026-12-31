@@ -1,6 +1,9 @@
 import { HaiKind } from "@mahjong-scoring/core";
 
-import { buildDemoScoreQuestion } from "../../board/demo-score-question";
+import {
+  buildDemoScoreQuestion,
+  DEMO_SANMA_HAND,
+} from "../../board/demo-score-question";
 
 /**
  * 点数即答の遊び方デモの出題
@@ -11,6 +14,20 @@ import { buildDemoScoreQuestion } from "../../board/demo-score-question";
  * 二索（表示牌は一索）にして翻数を増やさない。web とモバイルのデモで共有する。
  */
 export const SCORE_CALCULATION_DEMO_QUESTION = buildDemoScoreQuestion({
+  doraMarkers: [HaiKind.SouZu1],
+  isRiichi: false,
+});
+
+/**
+ * 点数即答の遊び方デモの出題（三麻）
+ * 点数計算デモ出題（三麻）
+ *
+ * 四麻の固定例と同じ役の手を、三麻の卓にある牌で組んだもの。抜いた北を 1 枚
+ * 見せて、抜きドラも数える出題だと示す。
+ */
+export const SCORE_CALCULATION_SANMA_DEMO_QUESTION = buildDemoScoreQuestion({
+  hand: DEMO_SANMA_HAND,
+  sanma: { rule: "tenhou", nukiPeiCount: 1 },
   doraMarkers: [HaiKind.SouZu1],
   isRiichi: false,
 });
