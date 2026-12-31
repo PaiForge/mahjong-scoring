@@ -5,13 +5,11 @@ import { SettingCard } from "../../_components/setting-card";
 import { toggleInArray } from "@mahjong-scoring/features/practice/toggle-in-array";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
 import { useTranslations } from "next-intl";
-import {
-  SCORE_FILTERABLE_YAKU,
-  resolveSanmaRuleId,
-} from "@mahjong-scoring/core";
+import { SCORE_FILTERABLE_YAKU } from "@mahjong-scoring/core";
 import type { ScoreRange } from "@mahjong-scoring/core";
 import { useAgariScoreSettingsStore } from "../_hooks/use-agari-score-settings-store";
 import { useAgariScoreStore } from "../_hooks/use-agari-score-store";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import { useTrainingSettingsStore } from "@/app/_hooks/use-training-settings-store";
 import { InfoModal } from "@/app/[locale]/(user)/_components/info-modal";
 import { MultiSelect } from "@/app/[locale]/(user)/_components/multi-select";
@@ -21,7 +19,7 @@ import { useIsClient } from "../../../../../../_hooks/use-is-client";
 import { SettingToggle } from "./setting-toggle";
 import { AnswerItemsToggles } from "./answer-items-toggles";
 import { SmallCheckbox } from "./small-checkbox";
-import { TableFormatCard } from "./table-format-card";
+import { SanmaRuleCard } from "./sanma-rule-card";
 import { usePageLocale } from "../../_hooks/use-page-locale";
 import { ScoreSetupFormSkeleton } from "./score-setup-form-skeleton";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
@@ -51,12 +49,12 @@ interface ScoreSetupFormProps {
   /** 出題する役の絞り込みカードを出すか（既定 true） */
   readonly showYakuFilter?: boolean;
   /**
-   * 対局の形式（四麻 / 三麻）のカードを出すか（既定 true）
+   * 三麻のモードのとき三麻で出題するか（既定 true）
    *
-   * 聴牌形の点数計算は三麻に対応していないので false を渡す。出さないときは
-   * 保存値に三麻が残っていても読まず、play の URL にも載せない
+   * 聴牌形の点数計算は三麻に対応していないので false を渡す。false なら三麻の
+   * モードでもルールのカードを出さず、play の URL にも載せない（四麻で始まる）
    */
-  readonly showTableFormat?: boolean;
+  readonly supportsSanma?: boolean;
   /** 開始ボタンの下に添える注記（出題範囲の但し書きなど） */
   readonly children?: ReactNode;
 }
@@ -74,7 +72,7 @@ export function ScoreSetupForm({
   playPath = "/practice/agari-score/play",
   onStart = () => useAgariScoreStore.getState().setQuestion(undefined),
   showYakuFilter = true,
-  showTableFormat = true,
+  supportsSanma = true,
   children,
 }: ScoreSetupFormProps = {}) {
   const t = useTranslations("agariScore");
@@ -112,9 +110,10 @@ export function ScoreSetupForm({
     setIncludeChild,
     targetYaku,
     setTargetYaku,
-    tableFormat,
-    sanmaRule,
   } = useSettingsStore();
+  // 四麻か三麻かはこの画面で選ばせず、アプリ全体のモードに従う
+  const mode = useTableMode();
+  const sanmaRule = supportsSanma ? mode.sanmaRule : undefined;
   // 「正解したら自動で次へ」はトレーニングと共通の設定で、練習ごとの保存先
   // （settingsStore）には持たない。設定ページは会員限定なので、未ログインでも
   // 切り替えられるようここにもスイッチを置き、同じ値を読み書きする
@@ -151,9 +150,7 @@ export function ScoreSetupForm({
         includeParent,
         includeChild,
         targetYaku,
-        sanmaRule: showTableFormat
-          ? resolveSanmaRuleId(tableFormat, sanmaRule)
-          : undefined,
+        sanmaRule,
       },
       { hasPracticeTools, includeYakuFilter: showYakuFilter },
     );
@@ -175,7 +172,7 @@ export function ScoreSetupForm({
     return (
       <ScoreSetupFormSkeleton
         showYakuFilter={showYakuFilter}
-        showTableFormat={showTableFormat}
+        showSanmaRule={sanmaRule !== undefined}
       >
         {children}
       </ScoreSetupFormSkeleton>
@@ -186,8 +183,8 @@ export function ScoreSetupForm({
     // 要素間の余白を ContentContainer カードのパディング（p-4 sm:p-6 md:p-8）と同じ
     // レスポンシブ値に揃える。SectionTitle との間隔も親（page.tsx）の space-y が担う。
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
-      {/* 対局の形式は出題そのものを変えるので先頭に置く */}
-      {showTableFormat && <TableFormatCard settingsStore={useSettingsStore} />}
+      {/* 三麻のルールは採点そのものを変えるので先頭に置く */}
+      {sanmaRule !== undefined && <SanmaRuleCard sanmaRule={sanmaRule} />}
 
       <SettingCard title={t("setup.answerItems")} flush>
         <AnswerItemsToggles

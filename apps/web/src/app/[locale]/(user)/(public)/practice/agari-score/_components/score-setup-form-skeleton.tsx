@@ -17,22 +17,22 @@ import { SkeletonBar } from "@/app/_components/skeleton-bar";
  */
 export function ScoreSetupFormSkeleton({
   showYakuFilter,
-  showTableFormat = false,
+  showSanmaRule = false,
   children,
 }: {
   readonly showYakuFilter: boolean;
   /**
-   * 対局の形式のカードの場所を取るか。既定（四麻）の高さ（人数の 1 行）で取る。
-   * 三麻を保存している人は 2 行ぶん伸びるが、既定の人を優先する
+   * 三麻のルールのカードの場所を取るか。モードは端末の保存値なので、サーバーの HTML と
+   * ハイドレーション中は四麻（カード無し）で描く
    */
-  readonly showTableFormat?: boolean;
+  readonly showSanmaRule?: boolean;
   /** 開始ボタンの下の注記。静的なテキストなのでスケルトンでもそのまま描く（mounted の前後で高さが変わらない） */
   readonly children?: ReactNode;
 }) {
   return (
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
-      {/* 対局の形式: 人数の切り替え 1 行 */}
-      {showTableFormat && <SettingCardSkeleton rows={1} />}
+      {/* 三麻のルール: 切り替えの 1 行 + 注記 */}
+      {showSanmaRule && <SettingCardSkeleton rows={2} />}
 
       {/* 回答する項目: トグル 2 行 */}
       <SettingCardSkeleton>

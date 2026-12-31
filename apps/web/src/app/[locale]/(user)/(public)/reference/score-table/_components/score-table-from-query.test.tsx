@@ -11,6 +11,10 @@ import { renderToString } from "react-dom/server";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
+vi.mock(
+  "@/app/_contexts/auth-context",
+  async () => await import("@/test/auth-context-mock"),
+);
 import { LocaleIntlProvider } from "@/test/intl-render";
 
 import { ScoreTableFromQuery } from "./score-table-from-query";

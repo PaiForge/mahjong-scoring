@@ -9,6 +9,7 @@ import {
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
 import { useSupportedLocale } from "@/i18n/use-supported-locale";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import { ScoreTable } from "./score-table";
 
 /** URL のクエリから読み取った、表の注目対象とタブ初期値 */
@@ -70,10 +71,15 @@ function ScoreTableQueryReader({ onRead }: ScoreTableQueryReaderProps) {
  * 読めた時点で {@link ScoreTable} が focus に合わせてタブとハイライトを
  * 切り替える。以前は表ごと `useSearchParams()` の Suspense に入れていたため、
  * 初期 HTML にはスケルトンしか無かった。
+ *
+ * 四麻 / 三麻も同じで、四麻の表で描いてから今のモードに合わせる。表の中の切り替えは
+ * 残してあり、三麻のモードのまま四麻の点数を見比べられる（切り替えてもモードは
+ * 変わらない）。
  */
 export function ScoreTableFromQuery() {
   const [query, setQuery] = useState<ScoreTableQuery | undefined>(undefined);
   const locale = useSupportedLocale();
+  const { tableFormat } = useTableMode();
 
   return (
     <>
@@ -84,6 +90,7 @@ export function ScoreTableFromQuery() {
         focus={query?.focus}
         initialRole={query?.initialRole ?? "ko"}
         initialWinType={query?.initialWinType ?? "ron"}
+        initialTableFormat={tableFormat}
         pageLocale={locale}
       />
     </>
