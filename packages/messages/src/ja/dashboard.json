@@ -9,6 +9,13 @@
   },
   "recommendedPracticeTitle": "おすすめの練習",
   "agariScorePracticeHint": "段級位はすべて取得しました。和了形の点数計算で腕を磨き続けましょう。",
+  "sanma": {
+    "hint": "抜きドラとツモ損のある三麻の手牌で、役・翻・符・点数を通しで計算します。",
+    "practicesTitle": "三麻の練習",
+    "allPractices": "練習をすべて見る",
+    "differencesTitle": "四麻と違うところ",
+    "differencesSummary": "ツモ損・抜きドラ・使う牌"
+  },
   "nextStep": {
     "title": "次にやること",
     "steps": {

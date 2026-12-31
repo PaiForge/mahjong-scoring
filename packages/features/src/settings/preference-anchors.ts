@@ -10,6 +10,8 @@ import { PREFERENCES_PATH } from "../routes";
  * （{@link preferencesItemHref}）で渡す — ネイティブの画面にハッシュは無い。
  */
 export const PREFERENCE_ANCHORS = {
+  /** 三麻で使うルール（天鳳 / 雀魂） */
+  sanmaRule: "sanma-rule",
   /** 連風牌（場風＝自風）の雀頭を4符にするか */
   renfonpai: "renfonpai",
   /** 30符4翻・60符3翻を満貫に切り上げるか（切り上げ満貫） */

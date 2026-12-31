@@ -57,6 +57,34 @@ export const DEMO_MENTSU_HAND = defineDemoHand({
 });
 
 /**
+ * 三麻の面子手のデモ牌姿（234p 567p 345s 678s 55s）
+ *
+ * 三麻では二萬〜八萬を使わないので、{@link DEMO_MENTSU_HAND} をそのまま見せると
+ * 三麻に無い牌が並ぶ。同じく子・門前ツモ・両面待ちの形で、牌だけを三麻の卓に
+ * あるものに替えている。
+ */
+export const DEMO_SANMA_HAND = defineDemoHand({
+  closed: [
+    HaiKind.PinZu2,
+    HaiKind.PinZu3,
+    HaiKind.PinZu4,
+    HaiKind.PinZu5,
+    HaiKind.PinZu6,
+    HaiKind.PinZu7,
+    HaiKind.SouZu3,
+    HaiKind.SouZu4,
+    HaiKind.SouZu5,
+    HaiKind.SouZu6,
+    HaiKind.SouZu7,
+    HaiKind.SouZu8,
+    HaiKind.SouZu5,
+    HaiKind.SouZu5,
+  ],
+  agariHai: HaiKind.PinZu5,
+  isTsumo: true,
+});
+
+/**
  * 役牌の暗刻を持つ面子手のデモ牌姿（發發發 234m 567m 345p 55s）
  *
  * 子・門前ロン（三筒の両面待ち）で和了した形。符が副底20 + 三元牌の暗刻8 +

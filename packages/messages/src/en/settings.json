@@ -1,6 +1,9 @@
 {
   "pageTitle": "Settings",
   "rulesSectionTitle": "Mahjong rules",
+  "sanmaRulesTitle": "Rules for 3-player",
+  "sanmaRuleDescription": "The rules you choose decide the double wind pair fu, kiriage mangan and yakuman.",
+  "yonmaRulesTitle": "Rules for 4-player",
   "renfonpaiTitle": "Score a double wind pair as 4 fu",
   "renfonpaiDescription": "A pair of a wind that is both the round wind and your seat wind (a double wind)\nis scored as 4 fu: 2 fu for the round wind plus 2 fu for the seat wind.\nWhen off, it is 2 fu, the same as any other value tile pair.",
   "kiriageManganTitle": "Use kiriage mangan",

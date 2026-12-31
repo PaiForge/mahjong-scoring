@@ -10,6 +10,7 @@ import {
   buildDemoScoreQuestion,
   DEMO_CHIITOITSU_HAND,
   DEMO_MENTSU_HAND,
+  DEMO_SANMA_HAND,
   DEMO_YAKUHAI_KOUTSU_HAND,
   defineDemoHand,
   type DemoHand,
@@ -53,6 +54,15 @@ describe("defineDemoHand", () => {
 });
 
 describe("デモ牌姿", () => {
+  it("三麻の面子手は和了形で、三麻の卓に無い二萬〜八萬を含まない", () => {
+    expect(yakuNames(scoreHand(DEMO_SANMA_HAND))).toContain("平和");
+    expect(
+      DEMO_SANMA_HAND.closed.filter(
+        (hai) => hai > HaiKind.ManZu1 && hai < HaiKind.ManZu9,
+      ),
+    ).toEqual([]);
+  });
+
   it("面子手は門前ツモで平和・断么九・門前清自摸和が付く", () => {
     expect(yakuNames(scoreHand(DEMO_MENTSU_HAND))).toEqual(
       ["平和", "断么九", "門前清自摸和"].sort(),

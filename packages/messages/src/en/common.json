@@ -18,7 +18,16 @@
     "title": "Table",
     "players": "Players",
     "yonma": "4-player",
-    "sanma": "3-player"
+    "sanma": "3-player",
+    "long": {
+      "yonma": "Four-player mahjong",
+      "sanma": "Three-player mahjong"
+    },
+    "switchNote": "This switches your questions and records. Records for the other format are kept.",
+    "change": "Switch the table format (now {format})",
+    "yonmaOnlyPractice": "This practice uses four-player hands. Three-player mahjong is not supported here yet.",
+    "yonmaOnlyRank": "Ranks and rank exams are four-player only.",
+    "whereToChange": "Change the format on the home screen and the 3-player rules in settings."
   },
   "sanma": {
     "badge": "3-player",

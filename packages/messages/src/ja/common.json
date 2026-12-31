@@ -18,7 +18,16 @@
     "title": "対局の形式",
     "players": "人数",
     "yonma": "四麻",
-    "sanma": "三麻"
+    "sanma": "三麻",
+    "long": {
+      "yonma": "四人麻雀",
+      "sanma": "三人麻雀"
+    },
+    "switchNote": "出題と記録が切り替わります。もう一方の記録は消えません。",
+    "change": "対局の形式を切り替える（今は{format}）",
+    "yonmaOnlyPractice": "この練習は四麻の問題です。三麻にはまだ対応していません。",
+    "yonmaOnlyRank": "段級位と昇級試験は四麻だけです。",
+    "whereToChange": "形式はホームで、三麻のルールは設定で変えられます。"
   },
   "sanma": {
     "badge": "三麻",
