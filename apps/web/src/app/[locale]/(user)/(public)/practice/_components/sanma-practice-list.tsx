@@ -18,12 +18,9 @@ import { AgariScorePracticeBanner } from "./practical-practice-banners";
  * - 級の印・級での絞り込み・関連する段級位 — 段級位は四麻だけ
  * - 「挑戦済み」の印 — 四麻の記録から付けているため、三麻の一覧に出すと嘘になる
  * - 聴牌形の点数計算 — 三麻に対応していない
- *
- * 基礎練習が 1 つも三麻に対応していないあいだは、基礎練習の節ごと出さない。
  */
 export async function SanmaPracticeList() {
   const t = await getTranslations("practice");
-  const menus = listedPracticeMenusFor("sanma");
 
   return (
     <div className="space-y-8">
@@ -32,16 +29,14 @@ export async function SanmaPracticeList() {
         <AgariScorePracticeBanner tableFormat="sanma" />
       </section>
 
-      {menus.length > 0 && (
-        <section className="space-y-4">
-          <SectionTitle>{t("modes.basic")}</SectionTitle>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {menus.map(({ slug }) => (
-              <CatalogPracticeCard key={slug} slug={slug} tableFormat="sanma" />
-            ))}
-          </div>
-        </section>
-      )}
+      <section className="space-y-4">
+        <SectionTitle>{t("modes.basic")}</SectionTitle>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {listedPracticeMenusFor("sanma").map(({ slug }) => (
+            <CatalogPracticeCard key={slug} slug={slug} tableFormat="sanma" />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

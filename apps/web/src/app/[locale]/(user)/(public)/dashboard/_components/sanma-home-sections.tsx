@@ -25,8 +25,6 @@ import { SanmaDifferences } from "./sanma-differences";
  * 四麻のホームの「次にやること」（段級位の行程）・「本日の問題」・「レッスンの続き」は
  * 出さない。どれも四麻の問題か四麻の記録で決まるもので、三麻に切り替えた人の
  * 「今すること」にはならない。
- *
- * 三麻に対応した基礎練習が 1 つも無いあいだは「三麻の練習」を節ごと出さない。
  */
 export async function SanmaHomeSections({
   locale,
@@ -40,7 +38,6 @@ export async function SanmaHomeSections({
     getTranslations(),
   ]);
   const hrefFor = (path: string) => resolveNavTargetFor(path, locale).href;
-  const menus = listedPracticeMenusFor("sanma");
 
   return (
     <>
@@ -49,32 +46,30 @@ export async function SanmaHomeSections({
         <AgariScorePracticeBanner tableFormat="sanma" />
       </section>
 
-      {menus.length > 0 && (
-        <section className="space-y-4">
-          <SectionTitle>{t("sanma.practicesTitle")}</SectionTitle>
-          <LinkRowList>
-            {menus.map(({ slug, category }) => (
-              <LinkRow
-                key={slug}
-                href={hrefFor(practiceHref(slug))}
-                title={practiceDisplayTitle(tAll, slug, undefined)}
-                trailing={
-                  <span className="text-xs text-surface-500">
-                    {/* 完成形のキーの例: practice.categories.fu.short */}
-                    {tPractice(`categories.${category}.short`)}
-                  </span>
-                }
-              />
-            ))}
-          </LinkRowList>
-          <Link
-            href={hrefFor(PRACTICE_PATH)}
-            className={`inline-block text-sm font-medium ${TEXT_LINK_CLASSES}`}
-          >
-            {t("sanma.allPractices")}
-          </Link>
-        </section>
-      )}
+      <section className="space-y-4">
+        <SectionTitle>{t("sanma.practicesTitle")}</SectionTitle>
+        <LinkRowList>
+          {listedPracticeMenusFor("sanma").map(({ slug, category }) => (
+            <LinkRow
+              key={slug}
+              href={hrefFor(practiceHref(slug))}
+              title={practiceDisplayTitle(tAll, slug, undefined)}
+              trailing={
+                <span className="text-xs text-surface-500">
+                  {/* 完成形のキーの例: practice.categories.fu.short */}
+                  {tPractice(`categories.${category}.short`)}
+                </span>
+              }
+            />
+          ))}
+        </LinkRowList>
+        <Link
+          href={hrefFor(PRACTICE_PATH)}
+          className={`inline-block text-sm font-medium ${TEXT_LINK_CLASSES}`}
+        >
+          {t("sanma.allPractices")}
+        </Link>
+      </section>
 
       <section className="space-y-4">
         <SectionTitle>{t("sanma.differencesTitle")}</SectionTitle>

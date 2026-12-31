@@ -9,9 +9,18 @@ import { PINFU_EXAM_DEMO } from "@/app/[locale]/(user)/(public)/exam/pinfu/_comp
 import { SCORE_EXAM_DEMO } from "@/app/[locale]/(user)/(public)/exam/score/_components/score-exam-how-to-play";
 import type { ScoreExamHowToPlayConfig } from "@/app/[locale]/(user)/(public)/exam/_lib/create-exam-how-to-play";
 
-import { HAN_COUNT_DEMO_QUESTION } from "../../han-count/_components/han-count-how-to-play";
-import { MANGAN_SCORE_CALCULATION_DEMO_QUESTION } from "@mahjong-scoring/features/practice/mangan-score-calculation/demo-question";
-import { SCORE_CALCULATION_DEMO_QUESTION } from "@mahjong-scoring/features/practice/score-calculation/demo-question";
+import {
+  HAN_COUNT_DEMO_QUESTION,
+  HAN_COUNT_SANMA_DEMO_QUESTION,
+} from "../../han-count/_components/han-count-how-to-play";
+import {
+  MANGAN_SCORE_CALCULATION_DEMO_QUESTION,
+  MANGAN_SCORE_CALCULATION_SANMA_DEMO_QUESTION,
+} from "@mahjong-scoring/features/practice/mangan-score-calculation/demo-question";
+import {
+  SCORE_CALCULATION_DEMO_QUESTION,
+  SCORE_CALCULATION_SANMA_DEMO_QUESTION,
+} from "@mahjong-scoring/features/practice/score-calculation/demo-question";
 import { buildDemoScoreQuestion } from "@mahjong-scoring/features/board/demo-score-question";
 
 /** 昇級試験のデモ設定から出題を組む（ファクトリと同じ手順） */
@@ -43,6 +52,21 @@ const DEMOS: readonly {
     doraHan: 1,
   },
   { name: "翻数即答", question: HAN_COUNT_DEMO_QUESTION, doraHan: 0 },
+  {
+    name: "点数即答（三麻）",
+    question: SCORE_CALCULATION_SANMA_DEMO_QUESTION,
+    doraHan: 0,
+  },
+  {
+    name: "満貫以上の点数計算（三麻）",
+    question: MANGAN_SCORE_CALCULATION_SANMA_DEMO_QUESTION,
+    doraHan: 0,
+  },
+  {
+    name: "翻数即答（三麻）",
+    question: HAN_COUNT_SANMA_DEMO_QUESTION,
+    doraHan: 0,
+  },
   {
     name: "昇級試験（満貫以上）",
     question: examDemoQuestion(MANGAN_EXAM_DEMO),

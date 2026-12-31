@@ -3,7 +3,7 @@ import { ExamStartCta } from "@/app/[locale]/(user)/(public)/exam/_components/ex
 import { HowToPlaySection } from "./how-to-play-section";
 import { LeaderboardPreviewLoader } from "./leaderboard-preview-loader";
 import { PracticeRelatedChapters } from "./practice-related-chapters";
-import { PracticeStartCta } from "./practice-start-cta";
+import { TableModeStartCta } from "./table-mode-start-cta";
 import { VariantStartPanel } from "./variant-start-panel";
 import { buildPracticeStartCtaLabels } from "@mahjong-scoring/features/practice/start-cta-labels";
 import { getTranslations } from "next-intl/server";
@@ -26,6 +26,7 @@ import { PlayIcon } from "@/app/[locale]/(user)/_components/icons/play-icon";
 import { practiceMenuBySlug } from "@mahjong-scoring/features/practice-menu-types";
 import { isExamMenu } from "@mahjong-scoring/features/practice/catalog";
 import { practiceSupportsTableFormat } from "@mahjong-scoring/features/practice/table-formats";
+import { TableModeContent } from "@/app/[locale]/(user)/_components/table-mode-content";
 import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import { practiceListHref } from "../_lib/practice-web-routes";
 import {
@@ -86,8 +87,9 @@ interface PracticeIntroContentProps {
  * 先に走っている前提で、そうでないと headers を読み静的生成を失う。取った言語で
  * 広告（日本語以外では出さない）・開始ボタンと行リンクの href（その言語で公開して
  * いれば同じ言語の URL。`resolveNavTargetFor`）・ランキングのプレビューを決める。
- * 開始ボタンへ渡す href（`ExamStartCta`・`PracticeStartCta` の `playHref` 等）は
- * その言語の最終 URL で、受け取る側で接頭辞を付け直さない。
+ * `ExamStartCta` へ渡す href（`playHref` 等）はその言語の最終 URL で、受け取る側で
+ * 接頭辞を付け直さない。練習の開始ボタンは対局の形式（端末のモード）で行き先が
+ * 変わるので、クライアントの `TableModeStartCta`・`VariantStartPanel` が自分で組む。
  *
  * @design ランキングのプレビューは `/leaderboard` を公開している言語だけ
  * プレビューは他の利用者の表示名を見せ、行き先もランキングの画面。その言語で
@@ -95,6 +97,10 @@ interface PracticeIntroContentProps {
  * 判定は言語の分岐ではなく公開状態なので、英語のランキングを公開すれば何も
  * 書き換えずに現れる。判定はここ（サーバー）で行い、Server Action を呼ぶ
  * クライアントの `LeaderboardPreviewLoader` に公開状態の判定を持ち込まない。
+ *
+ * 三麻に対応した練習では、三麻のモードのあいだプレビューを出さない。ランキングは
+ * 四麻の記録だけで、三麻で始める人に見せても比べられない。対応していない練習は
+ * 三麻のモードでも四麻で始まるので、そのまま出す。
  */
 export async function PracticeIntroContent({
   namespace,
@@ -111,6 +117,7 @@ export async function PracticeIntroContent({
   const tRanks = await getTranslations("ranks");
   const locale = await currentLocale();
   const isExam = isExamMenu(slug);
+  const supportsSanma = practiceSupportsTableFormat(slug, "sanma");
   /** 今の言語で張る href（日本語は入力のまま） */
   const hrefFor = (path: string) => resolveNavTargetFor(path, locale).href;
   const showLeaderboard =
@@ -135,7 +142,7 @@ export async function PracticeIntroContent({
       <PageTitle>{t("title")}</PageTitle>
       {/* カード内のセクション間マージンは space-y で等間隔に統一する */}
       <div className="space-y-8">
-        {!practiceSupportsTableFormat(slug, "sanma") && (
+        {!supportsSanma && (
           <YonmaOnlyNotice subject={isExam ? "rank" : "practice"} />
         )}
 
@@ -175,13 +182,8 @@ export async function PracticeIntroContent({
              載せて送るため、開始ボタンだけを先に出すことができない */
           <VariantStartPanel slug={slug} />
         ) : showTraining ? (
-          <PracticeStartCta
-            playHref={hrefFor(
-              `${practicePlayHref(slug)}${PRACTICE_SCROLL_HASH}`,
-            )}
-            trainingHref={hrefFor(
-              `${practiceTrainingHref(slug)}${PRACTICE_SCROLL_HASH}`,
-            )}
+          <TableModeStartCta
+            slug={slug}
             labels={buildPracticeStartCtaLabels(
               { challenge: tc, practice: tp, training: tt },
               practiceMenuBySlug(slug),
@@ -237,7 +239,14 @@ export async function PracticeIntroContent({
 
         {/* ランキングはタブバーに置かず、練習の入口で上位を見せて導線にする。
             昇級試験は記録を残さないため出さない */}
-        {showLeaderboard && <LeaderboardPreviewLoader slug={slug} />}
+        {showLeaderboard &&
+          (supportsSanma ? (
+            <TableModeContent
+              yonma={<LeaderboardPreviewLoader slug={slug} />}
+            />
+          ) : (
+            <LeaderboardPreviewLoader slug={slug} />
+          ))}
       </div>
     </ContentContainer>
   );

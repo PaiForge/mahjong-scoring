@@ -23,6 +23,7 @@ import {
   PRACTICE_SCROLL_HASH,
   PRACTICE_SETUP_ANCHOR_ID,
 } from "../_lib/scroll-anchor";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import { localizedHref } from "@/i18n/public-path";
 import { usePageLocale } from "../_hooks/use-page-locale";
 import { PracticeStartCta } from "./practice-start-cta";
@@ -95,6 +96,7 @@ function VariantOptionsForm({
   const tt = useTranslations("training");
   const rememberVariant = usePracticeVariantStore((s) => s.rememberVariant);
   const locale = usePageLocale();
+  const { sanmaRule } = useTableMode();
 
   const [variant, setVariant] = useState<string>(initial);
 
@@ -132,11 +134,11 @@ function VariantOptionsForm({
       <PracticeStartCta
         // 今の言語の play / training へ送る（英語の説明から日本語へ落とさない）
         playHref={localizedHref(
-          `${practicePlayHref(slug, variant)}${PRACTICE_SCROLL_HASH}`,
+          `${practicePlayHref(slug, variant, sanmaRule)}${PRACTICE_SCROLL_HASH}`,
           locale,
         )}
         trainingHref={localizedHref(
-          `${practiceTrainingHref(slug, variant)}${PRACTICE_SCROLL_HASH}`,
+          `${practiceTrainingHref(slug, variant, sanmaRule)}${PRACTICE_SCROLL_HASH}`,
           locale,
         )}
         labels={buildPracticeStartCtaLabels(
@@ -178,7 +180,8 @@ function VariantOptionsSkeleton({ count }: { readonly count: number }) {
  * 設定 UI。選択肢はレジストリの列挙そのもので、ラベルと補足は
  * `<namespace>.variants.<key>.{label,hint}` から引く。チャレンジモードは
  * 開始直後にカウントダウンが始まる仕様のため、選択は説明ページ上で行い、
- * play / training への `?variant=` に載せて運ぶ。
+ * play / training への `?variant=` に載せて運ぶ。対局の形式は端末のモードから
+ * 足す（{@link import("./table-mode-start-cta").TableModeStartCta} と同じ）。
  *
  * 初期選択は URL の `?variant=`（教本の導線・結果ページの「設定を変更する」・
  * トレーニングの「終了する」・チャレンジの「やめる」が付ける）、無ければ前回
