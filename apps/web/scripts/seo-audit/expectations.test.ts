@@ -26,6 +26,7 @@ import {
   JA_ON_DEMAND_TEMPLATES,
   matchStaticMigrations,
   parseSiteUrl,
+  sitemapLocProblems,
 } from "./expectations";
 
 /**
@@ -323,6 +324,48 @@ describe("要求時に生成するルートの許可", () => {
     ]) {
       expect(isJaOnDemand(path), path).toBe(false);
     }
+  });
+});
+
+describe("sitemap の掲載 URL と baseline の突き合わせ（HTTP 監査）", () => {
+  const PROBLEM = "/problems/0123456789abcdef";
+  const baseline = ["/", "/practice"].map((path) => expectedUrl(path, "ja"));
+
+  it("日本語の問題ページは増えても減っても、移行前との差として指摘しない", () => {
+    const withProblem = [...baseline, expectedUrl(PROBLEM, "ja")];
+    expect(sitemapLocProblems(withProblem, baseline)).toEqual([]);
+    expect(sitemapLocProblems(baseline, withProblem)).toEqual([]);
+  });
+
+  it("英語の問題ページが載ったら失敗にする（英語は索引させない）", () => {
+    const loc = expectedUrl(PROBLEM, "en");
+    expect(sitemapLocProblems([...baseline, loc], baseline)).toEqual([
+      `英語の未公開 / noindex が載っている: ${loc}`,
+    ]);
+  });
+
+  it("英語の索引対象は、移行前に無くても指摘しない", () => {
+    expect(
+      sitemapLocProblems(
+        [...baseline, expectedUrl("/practice", "en")],
+        baseline,
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["/announcements/new-one"],
+    ["/problems"],
+    ["/problems/abc"],
+    ["/plan/extra"],
+  ])("ほかの日本語の URL（%s）の増減は、これまでどおり失敗にする", (path) => {
+    const loc = expectedUrl(path, "ja");
+    expect(sitemapLocProblems([...baseline, loc], baseline)).toEqual([
+      `unexpected-ja: ${loc}`,
+    ]);
+    expect(sitemapLocProblems(baseline, [...baseline, loc])).toEqual([
+      `missing: ${loc}`,
+    ]);
   });
 });
 

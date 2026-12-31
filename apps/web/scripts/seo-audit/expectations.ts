@@ -23,6 +23,8 @@ import {
 } from "@mahjong-scoring/features/i18n/locales";
 import { PRODUCTION_SITE_URL } from "@mahjong-scoring/features/site-url";
 
+import { difference } from "./_lib/report";
+
 /** 監査する言語（先頭が既定の言語。公開 URL に接頭辞を持たない） */
 export const AUDIT_LOCALES: readonly string[] = [
   DEFAULT_LOCALE,
@@ -359,8 +361,8 @@ export const ALLOWED_NEW_JA_STATIC: readonly string[] = ["/lessons"];
  *
  * 移行の後に足したルートで、sitemap に載る問題は本日の問題として 1 日 1 件ずつ増え、
  * 非公開にすれば減る。移行前で固定した baseline とは件数も並びも一致しようが無いので、
- * build 監査はこの形のパスを「ページの台帳の増加」と「sitemap の baseline との比較」
- * から外す。外すのは比較だけで、hreflang・重複・英語の混入はほかの URL と同じく見る。
+ * 監査はこの形のパスを「ページの台帳の増加」（build）と「sitemap の baseline との
+ * 比較」（build・HTTP）から外す。外すのは比較だけで、hreflang・重複・英語の混入はほかの URL と同じく見る。
  */
 export const JA_ON_DEMAND_TEMPLATES: ReadonlyMap<string, RegExp> = new Map([
   ["/problems/[id]", /^\/problems\/[0-9a-f]{16}$/],
@@ -472,4 +474,49 @@ export function parseSiteUrl(
     }
   }
   return { locale: DEFAULT_LOCALE, path: pathname };
+}
+
+/**
+ * sitemap の掲載 URL を baseline と突き合わせる（HTTP 監査）
+ *
+ * 日本語は移行前と同じ集合を期待する。ただし問題ページ（{@link isJaOnDemand}）は
+ * 本日の問題として日ごとに増減し、移行前で固定した baseline とは一致しようが無い
+ * ので、日本語の URL に限って両側から外す（200・canonical・hreflang は呼び出し側が
+ * ほかの URL と同じく実応答で見る）。英語は移行前に無いので baseline とは比べず、
+ * 索引させないもの（英語の問題ページを含む）が載っていれば失敗にする。
+ *
+ * @param locs - いまの sitemap の掲載 URL（本番の絶対 URL）
+ * @param baselineLocs - 移行前の sitemap の掲載 URL
+ * @returns 失敗の理由（空なら合格）
+ */
+export function sitemapLocProblems(
+  locs: readonly string[],
+  baselineLocs: readonly string[],
+): readonly string[] {
+  const isCompared = (loc: string) => {
+    const target = parseSiteUrl(loc);
+    return target?.locale === DEFAULT_LOCALE && !isJaOnDemand(target.path);
+  };
+  const japanese = new Set(locs.filter(isCompared));
+  const before = new Set(
+    baselineLocs.filter((loc) => {
+      const target = parseSiteUrl(loc);
+      return target === undefined || !isJaOnDemand(target.path);
+    }),
+  );
+  const notIndexableEnglish = locs.filter((loc) => {
+    const target = parseSiteUrl(loc);
+    return (
+      target !== undefined &&
+      target.locale !== DEFAULT_LOCALE &&
+      !isEnIndexable(target.path)
+    );
+  });
+  return [
+    ...difference(before, japanese).map((loc) => `missing: ${loc}`),
+    ...difference(japanese, before).map((loc) => `unexpected-ja: ${loc}`),
+    ...notIndexableEnglish.map(
+      (loc) => `英語の未公開 / noindex が載っている: ${loc}`,
+    ),
+  ];
 }
