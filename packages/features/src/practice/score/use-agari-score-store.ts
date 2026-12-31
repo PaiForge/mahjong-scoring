@@ -5,6 +5,7 @@ import {
 import { rebuildRelatedProblem } from "../related-practice";
 import { create } from "zustand";
 import type {
+  SanmaRuleId,
   ScoreQuestion,
   UserAnswer,
   JudgementResult,
@@ -13,6 +14,7 @@ import type {
 } from "@mahjong-scoring/core";
 import type { ScorePracticeModeFlags } from "./generator-options";
 import {
+  DEFAULT_SANMA_RULE_ID,
   SCORE_RANGES,
   allowsDoubleYakuman,
   generateValidScoreQuestion,
@@ -136,16 +138,19 @@ const INITIAL_ANSWERING: Pick<
  *   された問題（利用者が見ないこともある）も通知されるが、盤面の蓄積が目的なので
  *   許容する。コールバックが投げても握りつぶし（`console.warn` だけ）、出題は止めない
  *
+ * @param getSanmaRule URL で受けた三麻の盤面を組み立てるときに読む端末の三麻のルール。
+ *   三麻の問題を新しく作るときは、出題条件（`options.sanma`。URL の `?table=`）の
+ *   ルールを使う
+ *
  * 三麻の問題（`question.sanma` を持つ）では、採点のルールを問題が持つ三麻の
- * ルールから読み（端末のルール設定を読まない）、`onQuestionAdopted` と
- * `onYakuAnswered` を呼ばない。問題の蓄積の保存形式に抜きドラと三麻のルールの
- * 欄が無く、保存すると四麻の問題として読み戻されて別の点数になる。苦手な役の
- * 記録は、役別の練習（四麻）へ送る入口なので四麻の解答だけを数える。
+ * ルールから読む（端末のルール設定を読まない）。`onYakuAnswered` は呼ばない —
+ * 苦手な役の記録は、役別の練習（四麻）へ送る入口なので四麻の解答だけを数える。
  */
 export function createAgariScoreStore(
   getRuleSettings: () => RuleSettings,
   onQuestionAdopted?: (question: ScoreQuestion) => void,
   onYakuAnswered?: (record: YakuAnswerRecord) => void,
+  getSanmaRule: () => SanmaRuleId = () => DEFAULT_SANMA_RULE_ID,
 ) {
   return create<AgariScoreStore>((set, get) => ({
     currentQuestion: undefined,
@@ -171,7 +176,12 @@ export function createAgariScoreStore(
       const { renfonpaiAs4Fu, kiriageMangan } = rules;
       const question =
         pendingRelatedProblem !== undefined
-          ? rebuildRelatedProblem(pendingRelatedProblem, "agari-score", rules)
+          ? rebuildRelatedProblem(
+              pendingRelatedProblem,
+              "agari-score",
+              rules,
+              getSanmaRule(),
+            )
           : generateValidScoreQuestion(
               {
                 ...options,
@@ -193,7 +203,6 @@ export function createAgariScoreStore(
         questionSeq: state.questionSeq + 1,
       }));
       if (question === undefined || onQuestionAdopted === undefined) return;
-      if (question.sanma !== undefined) return;
       notifyListener("onQuestionAdopted", () => onQuestionAdopted(question));
     },
 

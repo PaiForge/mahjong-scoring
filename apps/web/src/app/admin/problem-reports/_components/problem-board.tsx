@@ -59,6 +59,11 @@ export async function ProblemBoard({
           </InfoRow>
         </>
       )}
+      {"sanma" in payload && payload.sanma && (
+        <InfoRow label={t("sanma")}>
+          {t("nukiPeiCount", { count: payload.sanma.nukiPeiCount })}
+        </InfoRow>
+      )}
       <InfoRow label={t("dora")}>
         <TileList hais={payload.doraMarkers} />
       </InfoRow>

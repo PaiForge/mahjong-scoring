@@ -234,16 +234,12 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
       isAnswered={isAnswered}
       questionSeq={questionSeq}
       handleSubmit={handleSubmit}
-      // 報告と同じく、保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
-      // 三麻のルールの欄が無く、URL を開いた人に別の問題が出る
       share={
-        currentQuestion.sanma === undefined && (
-          <ProblemShareButton
-            key={questionSeq}
-            problem={() => agariArchiveRequestOf(currentQuestion)}
-            publicId={pinnedProblem?.publicId}
-          />
-        )
+        <ProblemShareButton
+          key={questionSeq}
+          problem={() => agariArchiveRequestOf(currentQuestion)}
+          publicId={pinnedProblem?.publicId}
+        />
       }
     >
       <Button size="lg" fullWidth onClick={handleNext} disabled={isChecking}>
@@ -341,12 +337,11 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
             </PracticeFooterAction>
           </PracticeFooterActions>
         </div>
-        {/* 問題の報告は保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
-            抜いた北と三麻のルールの欄が無く、報告しても再現できない */}
-        {isAnswered && currentQuestion.sanma === undefined && (
+        {isAnswered && (
           <ProblemReportButton
             problem={() => agariArchiveRequestOf(currentQuestion)}
             context="agari-score"
+            sanmaRule={currentQuestion.sanma?.rule}
           />
         )}
       </ContentContainer>

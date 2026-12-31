@@ -15,6 +15,7 @@ import {
   ankanRiichiAgariQuestion,
   meldedAgariQuestion,
   riichiTenpaiQuestion,
+  sanmaAgariQuestion,
   tenpaiRequest,
 } from "@mahjong-scoring/core/problem/archive/test-fixtures";
 import type { SupportedLocale } from "@mahjong-scoring/features/i18n/locales";
@@ -142,6 +143,32 @@ describe("問題ページの metadata", () => {
     expect(metadata.description).not.toMatch(/待ち|裏ドラ|翻|符/);
   });
 
+  it("三麻の問題は title と description が三麻であることと抜いた北の枚数を言い、四麻と同じ条件で索引させる", async () => {
+    findProblemByPublicId.mockResolvedValue({
+      request: agariRequest(sanmaAgariQuestion()),
+      dailyDay: "2027-01-10",
+    });
+    const metadata = await generateMetadata(pageProps("ja"));
+
+    expect(metadata.title).toMatch(/^三麻の点数計算の問題：東場・南家・ツモ /);
+    expect(metadata.description).toMatch(/^三麻、東場・南家、/);
+    expect(metadata.description).toContain("、抜いた北は2枚。");
+    expect(metadata.description).not.toMatch(/翻|符|天鳳|雀魂/);
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates?.canonical).toBe(PATH);
+  });
+
+  it("四麻の問題の title と description は形式に触れない", async () => {
+    findProblemByPublicId.mockResolvedValue({
+      request: agariRequest(meldedAgariQuestion()),
+      dailyDay: undefined,
+    });
+    const metadata = await generateMetadata(pageProps("ja"));
+
+    expect(metadata.title).toMatch(/^点数計算の問題：/);
+    expect(metadata.description).not.toMatch(/三麻|四麻|北は/);
+  });
+
   it("見つからない問題は「見つかりません」の title だけを返す", async () => {
     findProblemByPublicId.mockResolvedValue(undefined);
     const metadata = await generateMetadata(pageProps("ja"));
@@ -222,6 +249,27 @@ describe("この問題の条件", () => {
       手牌: "六萬 六萬",
       副露: expect.stringContaining("チー（二萬 三萬 四萬） ポン（"),
     });
+  });
+
+  it("三麻の問題だけが、対局の形式と抜いた北の枚数の行を持つ", async () => {
+    const sanma = render(
+      await ProblemConditions({
+        summary: problemSummaryOf(agariRequest(sanmaAgariQuestion())),
+        locale: "ja",
+      }),
+    );
+    expect(rows(sanma.container)).toMatchObject({
+      対局の形式: "三麻",
+      抜いた北: "2枚",
+    });
+    const yonma = render(
+      await ProblemConditions({
+        summary: problemSummaryOf(agariRequest(meldedAgariQuestion())),
+        locale: "ja",
+      }),
+    );
+    expect(Object.keys(rows(yonma.container))).not.toContain("対局の形式");
+    expect(Object.keys(rows(yonma.container))).not.toContain("抜いた北");
   });
 
   it("聴牌形は和了の行を出さない（待ちが問いなので）", async () => {

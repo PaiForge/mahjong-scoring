@@ -48,6 +48,7 @@ const { AgariScoreBoard } = await import("./agari-score-board");
 const { useAgariScoreStore } = await import("../_hooks/use-agari-score-store");
 const { useAgariScoreSettingsStore } =
   await import("../_hooks/use-agari-score-settings-store");
+const { useTableModeStore } = await import("@/app/_hooks/use-table-mode");
 const { useTrainingSettingsStore } =
   await import("@/app/_hooks/use-training-settings-store");
 const { _resetPracticeQuota, usePracticeQuotaStore } =
@@ -744,6 +745,28 @@ describe("固定の問題（pinnedProblem）", () => {
     expect(beginPracticeQuestion).not.toHaveBeenCalled();
     expect(peekPracticeQuota).not.toHaveBeenCalled();
     expect(screen.queryByText("remaining")).toBeNull();
+  });
+
+  it("三麻の盤面は、四麻のモードでも端末の三麻のルールで出し、答え合わせで共有できる", async () => {
+    useAgariScoreStore.getState().applyPracticeQuery("", { sanma: "tenhou" });
+    const { request, pinnedProblem } = makePinned();
+    useAgariScoreStore.getState().applyPracticeQuery("", { sanma: undefined });
+    useAgariScoreStore.getState().setQuestion(undefined);
+    useTableModeStore.setState({
+      tableFormat: "yonma",
+      sanmaRule: "mahjongSoul",
+    });
+
+    await visitPinned(pinnedProblem);
+    expectPinnedQuestion(request);
+    expect(useAgariScoreStore.getState().currentQuestion?.sanma?.rule).toBe(
+      "mahjongSoul",
+    );
+
+    expect(screen.queryByText("button")).toBeNull();
+    fireEvent.click(screen.getByText("revealButton"));
+    expect(screen.getByText("button")).toBeDefined();
+    useTableModeStore.setState({ sanmaRule: "tenhou" });
   });
 
   it("無料枠を使い切った後でも、ペイウォールにせず問題を出す", async () => {

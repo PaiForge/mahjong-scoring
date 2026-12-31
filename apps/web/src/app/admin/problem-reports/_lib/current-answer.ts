@@ -3,6 +3,7 @@ import "server-only";
 import {
   parsePracticeProblemArchiveRequest,
   type RuleSettings,
+  type SanmaRuleId,
 } from "@mahjong-scoring/core";
 
 import type { PracticeProblem } from "@/lib/db";
@@ -20,10 +21,12 @@ import type { ComparableAnswer } from "./answer-comparison";
  *
  * @param problem - 報告された問題の行
  * @param ruleSettings - 報告者のルール設定（`problem_reports.snapshot.ruleSettings`）
+ * @param sanmaRule - 報告者に出していた三麻のルール（`snapshot.sanmaRule`。四麻は undefined）
  */
 export function rebuildCurrentAnswer(
   problem: Pick<PracticeProblem, "kind" | "schemaVersion" | "payload">,
   ruleSettings: RuleSettings,
+  sanmaRule: SanmaRuleId | undefined,
 ): ComparableAnswer {
   const parsed = parsePracticeProblemArchiveRequest({
     kind: problem.kind,
@@ -31,5 +34,6 @@ export function rebuildCurrentAnswer(
     payload: problem.payload,
   });
   if (parsed.isErr()) return { rebuildError: parsed.error };
-  return buildProblemReportSnapshot(parsed.value, ruleSettings).answer;
+  return buildProblemReportSnapshot(parsed.value, ruleSettings, sanmaRule)
+    .answer;
 }

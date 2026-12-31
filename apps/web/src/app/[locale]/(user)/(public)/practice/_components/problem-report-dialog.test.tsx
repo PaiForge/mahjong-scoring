@@ -170,6 +170,27 @@ describe("ProblemReportDialog", () => {
     );
   });
 
+  it("三麻の問題は、問題が持つ三麻のルールも渡す", async () => {
+    render(
+      <ProblemReportDialog
+        isOpen
+        onClose={vi.fn()}
+        problem={() => REQUEST}
+        context="agari-score"
+        sanmaRule="mahjongSoul"
+        stage="revealed"
+      />,
+    );
+    fireEvent.click(screen.getByLabelText(REASON_LABELS.wrong_score));
+    fireEvent.click(submitButton());
+
+    await waitFor(() =>
+      expect(mockReport).toHaveBeenCalledWith(
+        expect.objectContaining({ sanmaRule: "mahjongSoul" }),
+      ),
+    );
+  });
+
   it.each([
     ["dailyLimit", "1 日に報告できる件数の上限に達しました。"],
     [

@@ -1,14 +1,16 @@
 {
   "meta": {
-    "titleAgari": "Scoring problem: {bakaze} round, {jikaze} seat, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}{riichi, select, yes {, riichi} other {}}",
+    "titleAgari": "{table, select, sanma {3-player scoring problem} other {Scoring problem}}: {bakaze} round, {jikaze} seat, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}{riichi, select, yes {, riichi} other {}}",
     "titleTenpai": "Tenpai hand scoring problem: {bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}",
-    "descriptionAgari": "{bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}. Hand: {closed}. {hasExposed, select, yes {Called sets and kans: {exposed}. } other {}}Dora indicator: {doraMarkers}. How many points is it worth?",
+    "descriptionAgari": "{table, select, sanma {Three-player mahjong: } other {}}{bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}, {winType, select, tsumo {tsumo} other {ron}} on {agariHai}. Hand: {closed}. {hasExposed, select, yes {Called sets and kans: {exposed}. } other {}}Dora indicator: {doraMarkers}.{table, select, sanma { North tiles set aside: {nukiPeiCount}.} other {}} How many points is it worth?",
     "descriptionTenpai": "A tenpai hand: {bakaze} round, {jikaze} seat{riichi, select, yes {, riichi} other {}}. Hand: {closed}. {hasExposed, select, yes {Called sets and kans: {exposed}. } other {}}Dora indicator: {doraMarkers}. Which tiles win, and how many points is each worth?"
   },
   "conditions": {
     "title": "Conditions of this problem",
     "labels": {
       "kind": "Type",
+      "tableFormat": "Table",
+      "nukiDora": "North tiles set aside",
       "bakaze": "Round wind",
       "jikaze": "Seat wind",
       "agari": "Win",
@@ -20,6 +22,8 @@
     "values": {
       "agariScore": "Scoring a winning hand",
       "tenpaiScore": "Scoring a tenpai hand",
+      "sanma": "3-player",
+      "nukiPeiCount": "{count}",
       "tsumo": "Tsumo ({agariHai})",
       "ron": "Ron ({agariHai})",
       "yes": "Yes",

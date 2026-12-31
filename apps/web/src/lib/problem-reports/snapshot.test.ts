@@ -25,6 +25,7 @@ import {
   meldedAgariRequest,
   parsedRequest,
   riichiTenpaiRequest,
+  sanmaAgariRequest,
 } from "../practice-problems/test-requests";
 
 import { buildProblemReportSnapshot } from "./snapshot";
@@ -78,6 +79,36 @@ describe("buildProblemReportSnapshot", () => {
       expect(wait.tsumo.han).toBeGreaterThan(0);
       expect(wait.ron?.han).toBeGreaterThan(0);
     }
+  });
+
+  it("三麻の和了形は、報告者に出していた三麻のルールで組み立て、抜きドラも役の内訳に写す", () => {
+    const snapshot = buildProblemReportSnapshot(
+      parsedRequest(sanmaAgariRequest()),
+      DEFAULT_RULE_SETTINGS,
+      "mahjongSoul",
+    );
+
+    expect(snapshot.sanmaRule).toBe("mahjongSoul");
+    if (!("kind" in snapshot.answer)) throw new Error("rebuild failed");
+    if (snapshot.answer.kind !== "agari-score") throw new Error("kind");
+    const { score } = snapshot.answer;
+    expect(score.han).toBe(5);
+    expect(score.yaku).toContainEqual({ name: "抜きドラ", han: 2 });
+    // 2 人払い（子の満貫ツモは 2000/4000 で、払う子は 1 人）
+    expect(score.payment).toMatchObject({
+      type: "koTsumo",
+      amount: [2000, 4000],
+      koPayerCount: 1,
+    });
+  });
+
+  it("四麻の報告は三麻のルールの欄を持たない", () => {
+    expect(
+      buildProblemReportSnapshot(
+        parsedRequest(meldedAgariRequest()),
+        DEFAULT_RULE_SETTINGS,
+      ),
+    ).not.toHaveProperty("sanmaRule");
   });
 
   it("デプロイの版が無ければ null", () => {

@@ -12,6 +12,8 @@
  * - **裏ドラ表示牌は盤面にあるが出力に入れない。** 聴牌形では待ちを答えるまで裏ドラを
  *   伏せるので、ページの文に出すと盤面で伏せる意味が無くなる。リーチは有無だけを出す
  * - **鳴き元・鳴いた牌も入れない。** 点数に効かず、文字で読む条件としては要らない
+ * - **三麻の盤面なら、抜いた北の枚数を持つ。** 盤面に見えている条件で、三麻である
+ *   ことを知らないと点数を答えられない（ツモの支払いが違う）
  * - 将来 OGP 画像を作るときも、この関数の結果だけから描く。画像の側で盤面を読み直すと、
  *   伏せるものの判断が 2 箇所に分かれる
  *
@@ -46,6 +48,11 @@ export interface ProblemSummary {
   }[];
   /** 表ドラ表示牌（盤面の順） */
   readonly doraMarkers: readonly number[];
+  /** 三麻の問題だけが持つ */
+  readonly sanma?: {
+    /** 抜いた北の枚数（0〜4） */
+    readonly nukiPeiCount: number;
+  };
 }
 
 /**
@@ -69,6 +76,9 @@ export function problemSummaryOf(
         hai: request.payload.agariHai,
         isTsumo: request.payload.isTsumo,
       },
+      ...(request.payload.sanma !== undefined && {
+        sanma: { nukiPeiCount: request.payload.sanma.nukiPeiCount },
+      }),
     }),
     isRiichi: riichi !== null,
     closed: [...hand.closed],

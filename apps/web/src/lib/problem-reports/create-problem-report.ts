@@ -31,8 +31,10 @@
 import "server-only";
 
 import {
+  isSanmaRuleId,
   parsePracticeProblemArchiveRequest,
   type ArchiveKind,
+  type PracticeProblemArchiveRequest,
 } from "@mahjong-scoring/core";
 import { answerRuleSettingsSchema } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import {
@@ -69,7 +71,8 @@ export const PROBLEM_REPORT_DAILY_LIMIT = 20;
  * 報告の受付の結果
  *
  * - `done` — 受け付けた（同じ問題に自分の未対応の報告がすでにあれば、行を増やさずに `done`）
- * - `invalidRequest` — 盤面・画面・段階・ルール設定・理由のどれかが検証を通らない
+ * - `invalidRequest` — 盤面・画面・段階・ルール設定・三麻のルール・理由のどれかが
+ *   検証を通らない
  * - `dailyLimit` — 直近 24 時間の報告が {@link PROBLEM_REPORT_DAILY_LIMIT} 件に達している
  * - `accountClosing` — 報告した人の退会を受け付けた後なので書かなかった
  */
@@ -84,6 +87,21 @@ function contextMatchesKind(
   return context === "daily-problem"
     ? kind === "agari-score"
     : context === kind;
+}
+
+/**
+ * 三麻のルールの有無が、盤面の形式と合うか
+ *
+ * 三麻の盤面はルールの名前を持たないので、報告に無いと出していた正解を組み立てられない。
+ * 四麻の盤面に付いていれば、盤面か報告のどちらかが違う問題を指している。
+ */
+function sanmaRuleMatchesBoard(
+  problem: PracticeProblemArchiveRequest,
+  sanmaRule: unknown,
+): boolean {
+  const isSanma =
+    problem.kind === "agari-score" && problem.payload.sanma !== undefined;
+  return isSanma ? isSanmaRuleId(sanmaRule) : sanmaRule === undefined;
 }
 
 /**
@@ -113,6 +131,10 @@ export async function createProblemReport(
   // ルール設定はちょうど真偽値 7 つ（余分なキーも欠けたキーも受け付けない）
   const ruleSettings = answerRuleSettingsSchema.safeParse(request.ruleSettings);
   if (!ruleSettings.success) return "invalidRequest";
+  const { sanmaRule } = request;
+  if (!sanmaRuleMatchesBoard(problem.value, sanmaRule)) {
+    return "invalidRequest";
+  }
   if (!contextMatchesKind(context, problem.value.kind)) return "invalidRequest";
   // 入口が先に検証して個別の誤りを返している。ここでは信頼境界として確かめ直すだけ
   const input = validateProblemReportInput(request.reason, request.detail);
@@ -134,7 +156,11 @@ export async function createProblemReport(
   if ((recent?.count ?? 0) >= PROBLEM_REPORT_DAILY_LIMIT) return "dailyLimit";
 
   const problemId = await ensurePracticeProblem(problem.value, source);
-  const snapshot = buildProblemReportSnapshot(problem.value, ruleSettings.data);
+  const snapshot = buildProblemReportSnapshot(
+    problem.value,
+    ruleSettings.data,
+    sanmaRule,
+  );
 
   const outcome = await writeAsAccount(reporterId, async (tx) => {
     const [otherOpen] = await tx
