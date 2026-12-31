@@ -195,3 +195,71 @@ describe("useFinishRedirect integration", () => {
     expect(pushedUrl).toContain("grant=cr-shell-gameover");
   });
 });
+
+describe("useFinishRedirect 対局の形式", () => {
+  beforeEach(() => {
+    routerPush.mockClear();
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  /** その URL で走り終えたことにして、遷移先の URL を返す */
+  async function finishAt(
+    url: string,
+    slug: "score-calculation" | "jantou-fu",
+  ): Promise<URL> {
+    window.history.replaceState(null, "", url);
+    renderHook(() =>
+      useFinishRedirect({
+        isFinished: true,
+        finalResult: {
+          correctCount: 1,
+          incorrectCount: 0,
+          totalCount: 1,
+          reason: "timeUp",
+          finishedAt: 1,
+        },
+        elapsedMs: 0,
+        slug,
+        resultPath: `/practice/${slug}/result`,
+      }),
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return new URL(String(routerPush.mock.calls[0]?.[0]), "http://localhost");
+  }
+
+  it("三麻で走った回は、結果ページへ形式を引き継ぐ", async () => {
+    const url = await finishAt(
+      "/practice/score-calculation/play?table=sanma-mahjong-soul",
+      "score-calculation",
+    );
+    expect(url.searchParams.get("table")).toBe("sanma-mahjong-soul");
+  });
+
+  it("四麻の回には形式を付けない（指定なし・不正値）", async () => {
+    const plain = await finishAt(
+      "/practice/score-calculation/play",
+      "score-calculation",
+    );
+    expect(plain.searchParams.has("table")).toBe(false);
+    routerPush.mockClear();
+
+    const invalid = await finishAt(
+      "/practice/score-calculation/play?table=bogus",
+      "score-calculation",
+    );
+    expect(invalid.searchParams.has("table")).toBe(false);
+  });
+
+  it("三麻に対応していない練習では、指定があっても付けない", async () => {
+    const url = await finishAt(
+      "/practice/jantou-fu/play?table=sanma-tenhou",
+      "jantou-fu",
+    );
+    expect(url.searchParams.has("table")).toBe(false);
+  });
+});

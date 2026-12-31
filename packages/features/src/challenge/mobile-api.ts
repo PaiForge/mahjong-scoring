@@ -91,6 +91,12 @@ export interface MobileBeginChallengeRequest {
   readonly menuType: string;
   readonly variant: string;
   readonly settings: ChallengeSettings;
+  /**
+   * 対局の形式の URL トークン（`practice/score/table-param.ts`。`sanma-tenhou`
+   * 等）。無ければ四麻 — ストアに出ている版は送らない。読めない値・三麻に
+   * 対応していない練習は 422 `invalidChallenge`
+   */
+  readonly table?: string;
 }
 
 /**
@@ -163,6 +169,8 @@ export interface MobileChallengeStatus extends MobileChallengeEntry {
   readonly menuType: string;
   readonly variant: string;
   readonly settings: ChallengeSettings;
+  /** 三麻のチャレンジなら対局の形式の URL トークン。四麻には無い */
+  readonly table?: string;
   readonly score: number;
   readonly incorrectAnswers: number;
   readonly elapsedMs: number;
@@ -286,6 +294,7 @@ const statusSchema = entrySchema.extend({
   menuType: z.string(),
   variant: z.string(),
   settings: challengeSettingsSchema,
+  table: z.string().optional(),
   score: z.number(),
   incorrectAnswers: z.number(),
   elapsedMs: z.number(),

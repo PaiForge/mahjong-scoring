@@ -11,6 +11,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { useTranslations } from "use-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 import type { MobileChallengeStatus } from "@mahjong-scoring/features/challenge/mobile-api";
 import type { ChallengeQuestion } from "@mahjong-scoring/features/challenge/types";
 import {
@@ -28,6 +29,7 @@ import {
   practiceHref,
   practiceTrainingHref,
 } from "@mahjong-scoring/features/routes";
+import { tableTokenOf } from "@mahjong-scoring/features/practice/score/table-param";
 import { QuestionHostProvider } from "@mahjong-scoring/features/practice/use-question-host";
 import type { ClockReading } from "@mahjong-scoring/features/session/use-timed-session";
 
@@ -131,11 +133,14 @@ export function useRecordedChallenge(): RecordedChallenge | undefined {
 export function RecordedChallengeProvider({
   slug,
   variant,
+  sanmaRule,
   requireRecording = false,
   children,
 }: {
   readonly slug: PracticeMenuSlug;
   readonly variant: string;
+  /** 三麻のルール。四麻は undefined（開始の要求に形式を載せない） */
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly requireRecording?: boolean;
   readonly children: ReactNode;
 }) {
@@ -170,6 +175,7 @@ export function RecordedChallengeProvider({
       menuType,
       variant,
       settings: { renfonpaiAs4Fu },
+      table: tableTokenOf(sanmaRule),
     }).then((result) => {
       if (!active) return;
       if ("value" in result) {
@@ -191,7 +197,7 @@ export function RecordedChallengeProvider({
     return () => {
       active = false;
     };
-  }, [shouldBegin, userId, slug, variant, generation]);
+  }, [shouldBegin, userId, slug, variant, sanmaRule, generation]);
 
   const retry = useCallback(() => {
     if (accountUnreachable) void refreshAccount();
@@ -202,7 +208,14 @@ export function RecordedChallengeProvider({
   if (mode.kind === "local")
     return requireRecording ? <BackToIntro slug={slug} /> : children;
   if (mode.kind === "offline")
-    return <OfflineScreen slug={slug} variant={variant} onRetry={retry} />;
+    return (
+      <OfflineScreen
+        slug={slug}
+        variant={variant}
+        sanmaRule={sanmaRule}
+        onRetry={retry}
+      />
+    );
   if (mode.kind === "checking") return <PreparingScreen slug={slug} />;
   return (
     <RecordedSession
@@ -481,10 +494,12 @@ function BackToIntro({ slug }: { readonly slug: PracticeMenuSlug }) {
 function OfflineScreen({
   slug,
   variant,
+  sanmaRule,
   onRetry,
 }: {
   readonly slug: PracticeMenuSlug;
   readonly variant: string;
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly onRetry: () => void;
 }) {
   const styles = useStyles();
@@ -500,7 +515,9 @@ function OfflineScreen({
           {t("retry")}
         </Button>
         <TextLink
-          onPress={() => router.replace(practiceTrainingHref(slug, variant))}
+          onPress={() =>
+            router.replace(practiceTrainingHref(slug, variant, sanmaRule))
+          }
         >
           {t("training")}
         </TextLink>

@@ -17,8 +17,9 @@ import { challengeResults, type NewChallengeResult } from "./schema";
  * チャレンジ結果入力
  *
  * `challenge_results` / `challenge_best_scores` が共有する成績の列
- * （`scoreTupleColumns`）そのもの。DB に既定値がある `incorrectAnswers` も
- * 呼び出し側が必ず渡す（挑戦の確定時には確定しているため）。
+ * （`scoreTupleColumns`）そのもの。DB に既定値がある `incorrectAnswers` と
+ * `tableFormat` も呼び出し側が必ず渡す（どちらも挑戦の確定時には確定している。
+ * 形式を省けると、三麻の記録が黙って四麻の土俵に入る）。
  */
 export type ChallengeResultInput = Readonly<
   Required<
@@ -27,6 +28,7 @@ export type ChallengeResultInput = Readonly<
       | "userId"
       | "menuType"
       | "leaderboardKey"
+      | "tableFormat"
       | "score"
       | "incorrectAnswers"
       | "timeTaken"
@@ -66,6 +68,7 @@ export async function saveChallengeResult(
     userId,
     menuType,
     leaderboardKey,
+    tableFormat,
     score,
     incorrectAnswers,
     timeTaken,
@@ -79,18 +82,20 @@ export async function saveChallengeResult(
         userId,
         menuType,
         leaderboardKey,
+        tableFormat,
         score,
         incorrectAnswers,
         timeTaken,
       })
       .returning({ id: challengeResults.id });
 
-    // 2. UPSERT into challenge_best_scores (all-time best per user/menu/key)
+    // 2. UPSERT into challenge_best_scores (all-time best per user/menu/key/format)
     //    Only updates when the new result ranks strictly higher.
     await upsertBestScoreIfBetter(tx, {
       userId,
       menuType,
       leaderboardKey,
+      tableFormat,
       score,
       incorrectAnswers,
       timeTaken,
@@ -106,6 +111,7 @@ export async function saveChallengeResult(
       incorrectAnswers,
       timeTaken,
       leaderboardKey,
+      tableFormat,
     });
 
     return {
@@ -131,7 +137,7 @@ export async function saveChallengeResult(
   // 新記録が出て片方に出ない時間ができる。自己ベストを更新しなかった回も
   // 月間の最良は変わりうるので、更新の有無では絞らない
   if (isLeaderboardMenuType(menuType)) {
-    const board = { menuType, variant: leaderboardKey };
+    const board = { menuType, variant: leaderboardKey, tableFormat };
     if (isLeaderboardBoard(board)) {
       expireLeaderboardBoardCache(board);
     }

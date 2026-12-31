@@ -1,3 +1,4 @@
+import type { TableFormat } from "@mahjong-scoring/core";
 import { sql, type SQL } from "drizzle-orm";
 
 import { db } from "./index";
@@ -92,13 +93,15 @@ export async function getUserAllTimeRankedRow(
   userId: string,
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
 ): Promise<RankedLeaderboardRow | undefined> {
   const [row] = await db.execute<RawRankedRow>(
     buildRankedRowQuery(
       sql`challenge_best_scores
           ${visibleProfileJoinSql("challenge_best_scores")}
           WHERE challenge_best_scores.menu_type = ${menuType}
-            AND challenge_best_scores.leaderboard_key = ${leaderboardKey}`,
+            AND challenge_best_scores.leaderboard_key = ${leaderboardKey}
+            AND challenge_best_scores.table_format = ${tableFormat}`,
       "challenge_best_scores",
       userId,
     ),
@@ -119,6 +122,7 @@ export async function getUserMonthlyRankedRow(
   userId: string,
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   now: Date,
 ): Promise<RankedLeaderboardRow | undefined> {
   const periodStart = startOfCurrentMonth(now);
@@ -131,7 +135,7 @@ export async function getUserMonthlyRankedRow(
           challenge_results.incorrect_answers, challenge_results.time_taken
         FROM challenge_results
         ${visibleProfileJoinSql("challenge_results")}
-        WHERE ${periodResultsWhere(menuType, leaderboardKey, periodStart)}
+        WHERE ${periodResultsWhere(menuType, leaderboardKey, tableFormat, periodStart)}
         ORDER BY challenge_results.user_id, ${rankingOrderSql("challenge_results")}
       ) best`,
       "best",

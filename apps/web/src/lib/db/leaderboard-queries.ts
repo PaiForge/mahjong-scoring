@@ -1,5 +1,6 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 
+import type { TableFormat } from "@mahjong-scoring/core";
 import { jstStartOfMonth } from "@mahjong-scoring/features/jst";
 
 import { liveChallengeResult } from "./challenge-results-visibility";
@@ -86,16 +87,18 @@ export function startOfCurrentMonth(now: Date): Date {
  * 対象行の絞り込み部分の唯一の定義。Drizzle のクエリビルダから組む一覧取得と、
  * 生 SQL で ROW_NUMBER を回すユーザーランク取得の双方がここを通る
  * （期間の粒度を変えるときに片方だけ直す事故を防ぐ）。管理者が取り除いた記録
- * （{@link liveChallengeResult}）もここで落とす。
+ * （{@link liveChallengeResult}）と、もう一方の対局の形式の記録もここで落とす。
  */
 export function periodResultsWhere(
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   periodStart: Date,
 ) {
   return and(
     eq(challengeResults.menuType, menuType),
     eq(challengeResults.leaderboardKey, leaderboardKey),
+    eq(challengeResults.tableFormat, tableFormat),
     gte(challengeResults.createdAt, periodStart),
     liveChallengeResult(),
   );
@@ -109,13 +112,18 @@ export function periodResultsWhere(
  * 全期間ランキングの母集団を絞る条件
  * 全期間ランキング母集団
  *
- * profiles との結合を前提に、対象の練習・セグメントかつランキング非表示で
- * ないもの（BAN・退会も除く）へ絞る。一覧と件数で同じものを使う。
+ * profiles との結合を前提に、対象の練習・セグメント・対局の形式かつランキング
+ * 非表示でないもの（BAN・退会も除く）へ絞る。一覧と件数で同じものを使う。
  */
-function allTimeWhere(menuType: string, leaderboardKey: string) {
+function allTimeWhere(
+  menuType: string,
+  leaderboardKey: string,
+  tableFormat: TableFormat,
+) {
   return and(
     eq(challengeBestScores.menuType, menuType),
     eq(challengeBestScores.leaderboardKey, leaderboardKey),
+    eq(challengeBestScores.tableFormat, tableFormat),
     visibleOnLeaderboard(),
   );
 }
@@ -127,6 +135,7 @@ function allTimeWhere(menuType: string, leaderboardKey: string) {
 export async function getAllTimeRanking(
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   offset: number,
   limit: number,
 ): Promise<LeaderboardPage> {
@@ -142,7 +151,7 @@ export async function getAllTimeRanking(
     })
     .from(challengeBestScores)
     .innerJoin(profiles, eq(challengeBestScores.userId, profiles.id))
-    .where(allTimeWhere(menuType, leaderboardKey))
+    .where(allTimeWhere(menuType, leaderboardKey, tableFormat))
     .orderBy(...rankingOrder(challengeBestScores))
     .offset(offset)
     .limit(limit);
@@ -153,7 +162,7 @@ export async function getAllTimeRanking(
     .select({ count: sql<number>`count(*)::int` })
     .from(challengeBestScores)
     .innerJoin(profiles, eq(challengeBestScores.userId, profiles.id))
-    .where(allTimeWhere(menuType, leaderboardKey));
+    .where(allTimeWhere(menuType, leaderboardKey, tableFormat));
 
   return {
     rows: rows.map(toLeaderboardRow),
@@ -168,6 +177,7 @@ export async function getAllTimeRanking(
 async function getPeriodRanking(
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   periodStart: Date,
   offset: number,
   limit: number,
@@ -180,7 +190,9 @@ async function getPeriodRanking(
       timeTaken: challengeResults.timeTaken,
     })
     .from(challengeResults)
-    .where(periodResultsWhere(menuType, leaderboardKey, periodStart))
+    .where(
+      periodResultsWhere(menuType, leaderboardKey, tableFormat, periodStart),
+    )
     .orderBy(challengeResults.userId, ...rankingOrder(challengeResults))
     .as("best_per_user");
 
@@ -225,6 +237,7 @@ async function getPeriodRanking(
 export async function getMonthlyRanking(
   menuType: string,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   offset: number,
   limit: number,
   now: Date,
@@ -232,6 +245,7 @@ export async function getMonthlyRanking(
   return getPeriodRanking(
     menuType,
     leaderboardKey,
+    tableFormat,
     startOfCurrentMonth(now),
     offset,
     limit,

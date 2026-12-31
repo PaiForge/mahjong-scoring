@@ -3,6 +3,7 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
+import type { TableFormat } from "@mahjong-scoring/core";
 import type {
   MobileAnswerChallengeRequest,
   MobileAnswerChallengeResponse,
@@ -20,6 +21,7 @@ import {
   isPracticeMenuType,
   type PracticeMenuType,
 } from "@mahjong-scoring/features/practice-menu-types";
+import { tableTokenOf } from "@mahjong-scoring/features/practice/score/table-param";
 import { evaluateExamEligibility } from "@mahjong-scoring/features/ranks/exam-eligibility";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 
@@ -57,6 +59,7 @@ const beginSchema: z.ZodType<MobileBeginChallengeRequest> = z.object({
   menuType: z.string(),
   variant: z.string(),
   settings: challengeSettingsSchema,
+  table: z.string().optional(),
 });
 const answerSchema: z.ZodType<MobileAnswerChallengeRequest> = z.object({
   sequence: z.number().int().nonnegative(),
@@ -113,7 +116,7 @@ export async function handleBeginChallenge(
     SMALL_BODY_MAX_BYTES,
   );
   if (!body.ok) return body.response;
-  const { id, menuType, variant, settings } = body.data;
+  const { id, menuType, variant, settings, table } = body.data;
   if (!isPracticeMenuType(menuType))
     return challengeError("invalidChallenge", 422);
   try {
@@ -122,7 +125,7 @@ export async function handleBeginChallenge(
       menuType,
       variant,
       settings,
-      { requestedId: id },
+      { requestedId: id, table },
     );
     if (attempt) {
       // 終了の判定（`finishedChallengeTime`）が読むのと同じ合格ライン
@@ -246,6 +249,7 @@ export async function handleReadChallenge(
   try {
     const status = await readAttemptStatus(auth.user.id, attemptId);
     if (!status) return challengeError("invalidChallenge", 404);
+    const table = tableTokenOf(status.sanma);
     return mobileJson<MobileChallengeStatus>({
       id: status.id,
       sequence: status.sequence,
@@ -253,6 +257,7 @@ export async function handleReadChallenge(
       menuType: status.menuType,
       variant: status.variant,
       settings: status.settings,
+      ...(table === undefined ? {} : { table }),
       score: status.score,
       incorrectAnswers: status.incorrectAnswers,
       elapsedMs: status.elapsedMs,
@@ -367,6 +372,7 @@ async function readComparison(
     readonly challengeResultId: string;
     readonly menuType: PracticeMenuType;
     readonly variant: string;
+    readonly tableFormat: TableFormat;
   },
 ) {
   try {
@@ -375,6 +381,7 @@ async function readComparison(
         userId,
         result.menuType,
         result.variant,
+        result.tableFormat,
         result.challengeResultId,
       ),
     );

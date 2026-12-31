@@ -17,8 +17,9 @@ import { ScoreCalculationHowToPlay } from "./score-calculation-how-to-play";
 export const scoreCalculationScreens: PracticeScreens = {
   Play: createChallengePlayView<ScoreCalculationQuestionResult>({
     slug: PRACTICE_SLUG.scoreCalculation,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <ScoreCalculationBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         lastAnswerCorrect={args.lastAnswerCorrect}
         isCountingDown={args.isCountingDown}
@@ -30,8 +31,9 @@ export const scoreCalculationScreens: PracticeScreens = {
   }),
   Training: createTrainingView({
     slug: PRACTICE_SLUG.scoreCalculation,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <ScoreCalculationBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         lastAnswerCorrect={args.lastAnswerCorrect}
         isTraining={args.isTraining}

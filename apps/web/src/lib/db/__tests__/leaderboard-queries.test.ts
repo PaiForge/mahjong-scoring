@@ -42,7 +42,7 @@ vi.mock("../schema", async () => await import("@/test/schema-mock"));
 
 vi.mock("drizzle-orm", async () => await import("@/test/drizzle-orm-mock"));
 
-import { gte } from "drizzle-orm";
+import { eq, gte } from "drizzle-orm";
 
 import {
   getAllTimeRanking,
@@ -153,7 +153,13 @@ describe("getAllTimeRanking", () => {
       [{ count: 2 }],
     );
 
-    const result = await getAllTimeRanking("jantou_fu", "default", 0, 20);
+    const result = await getAllTimeRanking(
+      "jantou_fu",
+      "default",
+      "yonma",
+      0,
+      20,
+    );
 
     expect(result.rows).toHaveLength(2);
     expect(result.rows[0]).toEqual({
@@ -192,7 +198,13 @@ describe("getAllTimeRanking", () => {
       [{ count: 42 }],
     );
 
-    const result = await getAllTimeRanking("jantou_fu", "default", 0, 20);
+    const result = await getAllTimeRanking(
+      "jantou_fu",
+      "default",
+      "yonma",
+      0,
+      20,
+    );
 
     expect(result.total).toBe(42);
   });
@@ -200,7 +212,13 @@ describe("getAllTimeRanking", () => {
   it("returns total 0 when count row is missing", async () => {
     selectSequence.setResults([], []);
 
-    const result = await getAllTimeRanking("jantou_fu", "default", 0, 20);
+    const result = await getAllTimeRanking(
+      "jantou_fu",
+      "default",
+      "yonma",
+      0,
+      20,
+    );
 
     expect(result.total).toBe(0);
     expect(result.rows).toEqual([]);
@@ -210,7 +228,7 @@ describe("getAllTimeRanking", () => {
   it("applies the visibility filter to both the rows query and the count query", async () => {
     selectSequence.setResults([], [{ count: 0 }]);
 
-    await getAllTimeRanking("jantou_fu", "default", 0, 20);
+    await getAllTimeRanking("jantou_fu", "default", "yonma", 0, 20);
 
     expect(selectSequence.chains).toHaveLength(2);
     for (const chain of selectSequence.chains) {
@@ -222,6 +240,75 @@ describe("getAllTimeRanking", () => {
         }),
       );
     }
+  });
+});
+
+// 四麻と三麻は順位を別に数える。一覧・件数・自分の順位のどれか 1 つでも形式で
+// 絞り忘れると、四麻の順位表に三麻の記録が混ざる
+describe("対局の形式での絞り込み", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    selectSequence.setResults([], [{ count: 0 }]);
+    mockExecute.mockResolvedValue([]);
+  });
+
+  const inFormat = (format: string) => ({
+    op: "eq",
+    args: ["table_format", format],
+  });
+
+  it.each(["yonma", "sanma"] as const)(
+    "全期間の一覧と件数を %s だけに絞る",
+    async (format) => {
+      await getAllTimeRanking("score_calculation", "default", format, 0, 20);
+
+      expect(selectSequence.chains).toHaveLength(2);
+      for (const chain of selectSequence.chains) {
+        expect(chain.where).toHaveBeenCalledWith(
+          expect.objectContaining({
+            args: expect.arrayContaining([inFormat(format)]),
+          }),
+        );
+      }
+    },
+  );
+
+  it.each(["yonma", "sanma"] as const)(
+    "月間の母集団を %s だけに絞る（一覧も自分の順位も同じ条件を通る）",
+    async (format) => {
+      await getMonthlyRanking(
+        "score_calculation",
+        "default",
+        format,
+        0,
+        20,
+        NOW,
+      );
+      expect(eq).toHaveBeenCalledWith("table_format", format);
+
+      vi.mocked(eq).mockClear();
+      await getUserMonthlyRankedRow(
+        "user-a",
+        "score_calculation",
+        "default",
+        format,
+        NOW,
+      );
+      expect(eq).toHaveBeenCalledWith("table_format", format);
+    },
+  );
+
+  it("全期間の自分の順位を、渡した形式で絞る", async () => {
+    await getUserAllTimeRankedRow(
+      "user-a",
+      "score_calculation",
+      "default",
+      "sanma",
+    );
+
+    expect(JSON.stringify(mockExecute.mock.calls[0])).toMatch(
+      /table_format = .*"sanma"/,
+    );
   });
 });
 
@@ -249,7 +336,14 @@ describe("getMonthlyRanking", () => {
       [{ count: 1 }],
     );
 
-    const result = await getMonthlyRanking("jantou_fu", "default", 0, 20, NOW);
+    const result = await getMonthlyRanking(
+      "jantou_fu",
+      "default",
+      "yonma",
+      0,
+      20,
+      NOW,
+    );
 
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({
@@ -264,7 +358,14 @@ describe("getMonthlyRanking", () => {
   it("returns empty results when no monthly data", async () => {
     selectSequence.setResults([], []);
 
-    const result = await getMonthlyRanking("jantou_fu", "default", 0, 20, NOW);
+    const result = await getMonthlyRanking(
+      "jantou_fu",
+      "default",
+      "yonma",
+      0,
+      20,
+      NOW,
+    );
 
     expect(result.rows).toEqual([]);
     expect(result.total).toBe(0);
@@ -273,7 +374,7 @@ describe("getMonthlyRanking", () => {
   it("applies the visibility filter to both the rows query and the count query", async () => {
     selectSequence.setResults([], [{ count: 0 }]);
 
-    await getMonthlyRanking("jantou_fu", "default", 0, 20, NOW);
+    await getMonthlyRanking("jantou_fu", "default", "yonma", 0, 20, NOW);
 
     expect(selectSequence.chains).toHaveLength(2);
     for (const chain of selectSequence.chains) {
@@ -289,6 +390,7 @@ describe("getMonthlyRanking", () => {
     await getMonthlyRanking(
       "jantou_fu",
       "default",
+      "yonma",
       0,
       20,
       new Date("2026-08-31T23:30:00.000Z"),
@@ -314,6 +416,7 @@ describe("getUserAllTimeRankedRow", () => {
       "user-a",
       "jantou_fu",
       "default",
+      "yonma",
     );
 
     expect(result).toEqual({
@@ -335,6 +438,7 @@ describe("getUserAllTimeRankedRow", () => {
       "user-not-found",
       "jantou_fu",
       "default",
+      "yonma",
     );
 
     expect(result).toBeUndefined();
@@ -357,6 +461,7 @@ describe("getUserAllTimeRankedRow", () => {
       "user-b",
       "jantou_fu",
       "default",
+      "yonma",
     );
 
     expect(result?.displayName).toBeUndefined();
@@ -381,6 +486,7 @@ describe("getUserAllTimeRankedRow", () => {
       "user-c",
       "jantou_fu",
       "default",
+      "yonma",
     );
 
     expect(result?.displayName).toBe("Charlie");
@@ -411,6 +517,7 @@ describe("getUserMonthlyRankedRow", () => {
       "user-c",
       "jantou_fu",
       "default",
+      "yonma",
       NOW,
     );
 
@@ -433,6 +540,7 @@ describe("getUserMonthlyRankedRow", () => {
       "user-absent",
       "jantou_fu",
       "default",
+      "yonma",
       NOW,
     );
 
@@ -448,6 +556,7 @@ describe("getUserMonthlyRankedRow", () => {
       "user-c",
       "jantou_fu",
       "default",
+      "yonma",
       new Date("2026-08-31T23:30:00.000Z"),
     );
 

@@ -110,6 +110,7 @@ const baseParams = {
   incorrectAnswers: 1,
   timeTaken: 30,
   leaderboardKey: "default",
+  tableFormat: "yonma" as const,
 };
 
 // ---------------------------------------------------------------------------

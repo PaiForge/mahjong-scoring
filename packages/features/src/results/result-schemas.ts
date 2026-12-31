@@ -6,6 +6,7 @@ import {
   FuroType,
   JANTOU_FU_REASON_KEYS,
   MentsuType,
+  SANMA_RULE_IDS,
   Tacha,
   isHaiKindId,
 } from "@mahjong-scoring/core";
@@ -15,6 +16,7 @@ import type {
   Furo,
   HaiKindId,
   RuleConfig,
+  SanmaScene,
   ScoreTableAnswer,
   YakuDetail,
 } from "@mahjong-scoring/core";
@@ -49,6 +51,16 @@ export const ruleConfigSchema: z.ZodType<RuleConfig> = z.object({
   kokushiMusouJuusanmen: z.boolean().optional(),
   junseiChuurenPoutou: z.boolean().optional(),
   fukugouYakuman: z.boolean().optional(),
+  // 三麻の問題だけが持つ。`z.object` は知らない項目を落とすので、書かないと
+  // 復元した問題の面子分解が四麻のドラの送りで評価される
+  tsumoPayment: z.literal(["yonma", "sanmaTsumoZon", "sanmaSeppan"]).optional(),
+  manzuDoraCycle: z.literal(["all", "routou"]).optional(),
+});
+
+/** 三麻の局面（三麻のルールの名前と、抜いた北の枚数） */
+export const sanmaSceneSchema: z.ZodType<SanmaScene> = z.object({
+  rule: z.enum(SANMA_RULE_IDS),
+  nukiPeiCount: z.literal([0, 1, 2, 3, 4]),
 });
 
 /** 牌種ID（0〜33） */

@@ -6,6 +6,10 @@ import type {
 } from "@mahjong-scoring/core";
 
 import type { ScoreOptionRange } from "./get-available-scores";
+import {
+  questionAllowsDoubleYakuman,
+  questionAnswerRules,
+} from "./question-double-yakuman";
 
 /**
  * 点数回答フォームが答える対象（親子・ツモロン・翻数）
@@ -106,6 +110,11 @@ export interface ScoreAnswerFormProps extends ScoreAnswerTarget {
    */
   readonly allowDoubleYakuman?: boolean;
   /**
+   * 切り上げ満貫を採るルールでの出題か。省略時は端末のルール設定を読む。
+   * 三麻の問題は問題が持つルールで決まるので、呼び出し側が渡す
+   */
+  readonly kiriageMangan?: boolean;
+  /**
    * 選択肢を端末のルール設定（切り上げ満貫・ダブル役満）に依らない集合に
    * 固定する（既定 false）。
    * ルール固定
@@ -174,6 +183,8 @@ export function challengeScoreRangeOf(
  * 選択即送信・ルール固定の可否を 1 か所で決める。トレーニングだけが端末の
  * ルール設定でダブル役満を選択肢に足し、チャレンジ（記録あり）は選択肢を設定に
  * 依らない集合に固定する（`fixedRules`。理由は `challenge/rule-boundary.ts`）。
+ * 三麻のトレーニングは端末の設定ではなく、問題が持つ三麻のルールで選択肢を
+ * 決める（{@link questionAnswerRules}）。
  *
  * 端末のルール設定はフック（各アプリの `useAllowDoubleYakuman`）でしか読めないので、
  * 読んだ値を `allowsDoubleYakuman` で受ける。フックは条件付きで呼ばず、
@@ -194,13 +205,17 @@ export function scoreChallengeAnswerFormPropsOf(
       ScoreAnswerFormProps,
       "scoreRange" | "allowDoubleYakuman" | "autoSubmit" | "fixedRules"
     >
-  > {
+  > &
+  Pick<ScoreAnswerFormProps, "kiriageMangan"> {
   const isTraining = props.isTraining ?? false;
   return {
     ...scoreAnswerTargetOf(props.question),
     scoreRange: challengeScoreRangeOf(props.scoreRange),
     // トレーニングでダブル役満採用時のみ、その点数（子64000点等）を選択肢に足す
-    allowDoubleYakuman: isTraining && allowsDoubleYakuman,
+    allowDoubleYakuman:
+      isTraining &&
+      questionAllowsDoubleYakuman(props.question, allowsDoubleYakuman),
+    kiriageMangan: questionAnswerRules(props.question)?.kiriageMangan,
     autoSubmit: true,
     fixedRules: !isTraining,
   };

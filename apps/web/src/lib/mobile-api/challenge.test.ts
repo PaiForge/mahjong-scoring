@@ -111,6 +111,22 @@ describe("handleBeginChallenge", () => {
     );
   });
 
+  it("対局の形式を送ったら、開始へ渡す", async () => {
+    mockBegin.mockResolvedValue({ id: ATTEMPT_ID, sequence: 0, question: {} });
+
+    await handleBeginChallenge(
+      post({ ...body, menuType: "score_calculation", table: "sanma-tenhou" }),
+    );
+
+    expect(mockBegin).toHaveBeenCalledWith(
+      USER_ID,
+      "score_calculation",
+      "default",
+      { renfonpaiAs4Fu: false },
+      { requestedId: ATTEMPT_ID, table: "sanma-tenhou" },
+    );
+  });
+
   it("認証で弾かれたら、その応答をそのまま返す", async () => {
     mockAuthorizeMobileRequest.mockResolvedValue({
       ok: false,
@@ -303,6 +319,22 @@ describe("handleReadChallenge", () => {
     expect(body).toMatchObject({ remainingMs: 59_000, finished: false });
   });
 
+  it("三麻のチャレンジには対局の形式を添え、四麻には項目ごと無い", async () => {
+    const read = async (status: object): Promise<unknown> => {
+      mockStatus.mockResolvedValue(status);
+      const response = await handleReadChallenge(
+        new Request("https://example.test"),
+        ATTEMPT_ID,
+      );
+      return response.json();
+    };
+
+    expect(await read({ ...STATUS, sanma: "mahjongSoul" })).toMatchObject({
+      table: "sanma-mahjong-soul",
+    });
+    expect(await read(STATUS)).not.toHaveProperty("table");
+  });
+
   it("他人の・存在しない ID は 404", async () => {
     mockStatus.mockResolvedValue(undefined);
 
@@ -330,6 +362,7 @@ describe("handleFinishChallenge", () => {
     challengeResultId: "result-1",
     menuType: "jantou_fu",
     variant: "default",
+    tableFormat: "yonma",
   };
 
   const run = (score: number, incorrectAnswers = 1) => ({
@@ -362,11 +395,35 @@ describe("handleFinishChallenge", () => {
     });
     expect(mockFinish).toHaveBeenCalledWith(USER_ID, ATTEMPT_ID, false);
     expect(mockExp).toHaveBeenCalledWith(USER_ID, "result-1");
-    // 比べるのは今回と同じ土俵（練習種別とバリアント）の記録
+    // 比べるのは今回と同じ土俵（練習種別・バリアント・対局の形式）の記録
     expect(mockComparison).toHaveBeenCalledWith(
       USER_ID,
       "jantou_fu",
       "default",
+      "yonma",
+      "result-1",
+    );
+  });
+
+  it("三麻の成績は、三麻の過去の記録と比べる", async () => {
+    mockFinish.mockResolvedValue({
+      ...RECORDED,
+      menuType: "score_calculation",
+      tableFormat: "sanma",
+    });
+    mockComparison.mockResolvedValue({
+      current: run(5),
+      previousBest: undefined,
+      previousLast: undefined,
+    });
+
+    await handleFinishChallenge(request(), ATTEMPT_ID);
+
+    expect(mockComparison).toHaveBeenCalledWith(
+      USER_ID,
+      "score_calculation",
+      "default",
+      "sanma",
       "result-1",
     );
   });

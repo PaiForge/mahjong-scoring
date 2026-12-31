@@ -3,9 +3,12 @@ import type { RankSlug } from "./ranks/registry";
 import type { CurriculumChapterSlug } from "./curriculum/registry";
 import type { RankJourney } from "./journey/journey";
 import type { JourneyStage } from "./journey/journey-progress";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
+import { TABLE_PARAM, tableTokenOf } from "./practice/score/table-param";
 import {
   DEFAULT_VARIANT,
   practiceMenuBySlug,
+  practiceSanmaRuleOf,
   resolvePracticeVariant,
   type PracticeBoard,
   type PracticeMenuSlug,
@@ -36,6 +39,13 @@ import {
  * 正規化する — 未指定・不正値はその練習の既定（先頭）に落ちるので、
  * 盤面・保存・結果ページが同じ土俵に着地する。
  *
+ * @design 対局の形式の URL パラメータ
+ * 三麻に対応した練習（レジストリの `supportsSanma`）は、三麻のルールを
+ * `?table=<トークン>`（`practice/score/table-param.ts`）で play / training /
+ * result へ運ぶ。四麻は載せない — 形式の無い既存の URL は四麻のまま開く。
+ * 説明ページ（`practiceHref`）には載せない。説明ページは四麻の開始ボタンしか
+ * 持たず、形式の付いた URL が四麻を始めることになる。
+ *
  * @design パスの単数・複数
  * 同じ種類の文書が並ぶ一覧（1 件 = 1 ページ）は複数形にする（`/lessons`,
  * `/announcements`, `/dojo/ranks`）。活動の場・コーナーの名前は単数形にする
@@ -58,6 +68,28 @@ export const VARIANT_PARAM = "variant";
 export function variantQuery(slug: PracticeMenuSlug, variant: string): string {
   if (!practiceMenuBySlug(slug).hasSetup) return "";
   return `?${VARIANT_PARAM}=${encodeURIComponent(resolvePracticeVariant(slug, variant))}`;
+}
+
+/**
+ * 出題条件（バリアントと対局の形式）のクエリ文字列（先頭の `?` を含む。
+ * 既定のままなら空）
+ * 出題条件クエリ
+ *
+ * play / training / result の URL が共通で使う。三麻に対応していない練習では
+ * 三麻の指定を載せない（{@link practiceSanmaRuleOf}）。
+ *
+ * @param sanmaRule - 三麻のルール。四麻は undefined
+ */
+export function practiceConditionQuery(
+  slug: PracticeMenuSlug,
+  variant: string,
+  sanmaRule: SanmaRuleId | undefined,
+): string {
+  const byVariant = variantQuery(slug, variant);
+  const token = tableTokenOf(practiceSanmaRuleOf(slug, sanmaRule));
+  if (token === undefined) return byVariant;
+  const separator = byVariant === "" ? "?" : "&";
+  return `${byVariant}${separator}${TABLE_PARAM}=${encodeURIComponent(token)}`;
 }
 
 /**
@@ -222,21 +254,24 @@ export function rankHref(slug: RankSlug): string {
  * プレイページパス
  *
  * バリアントを持つ練習は `?variant=` を付ける（省略時はその練習の既定）。
- * 持たない練習では `variant` を渡しても付かない。
+ * 持たない練習では `variant` を渡しても付かない。三麻のルールを渡すと
+ * `?table=` を付ける（{@link practiceConditionQuery}）。省略は四麻。
  */
 export function practicePlayHref(
   slug: PracticeMenuSlug,
   variant?: string,
+  sanmaRule?: SanmaRuleId,
 ): string {
-  return `${practiceHref(slug)}/play${variantQuery(slug, variant ?? DEFAULT_VARIANT)}`;
+  return `${practiceHref(slug)}/play${practiceConditionQuery(slug, variant ?? DEFAULT_VARIANT, sanmaRule)}`;
 }
 
-/** 練習のトレーニングページのパス（バリアントの扱いは {@link practicePlayHref} と同じ） */
+/** 練習のトレーニングページのパス（出題条件の扱いは {@link practicePlayHref} と同じ） */
 export function practiceTrainingHref(
   slug: PracticeMenuSlug,
   variant?: string,
+  sanmaRule?: SanmaRuleId,
 ): string {
-  return `${practiceHref(slug)}/training${variantQuery(slug, variant ?? DEFAULT_VARIANT)}`;
+  return `${practiceHref(slug)}/training${practiceConditionQuery(slug, variant ?? DEFAULT_VARIANT, sanmaRule)}`;
 }
 
 /** マイレコード（チャレンジの成績）のパス */
@@ -248,6 +283,7 @@ export const MY_RECORD_PATH = "/mypage/challenges";
  *
  * 練習の結果画面の「マイレコードで推移を見る」が使う。クエリの語彙は
  * `menu`（menuType）と `variant`（`my-record/requested-board.ts` が読む）。
+ * マイレコードは四麻の土俵だけを並べるので、三麻の結果からは張らない。
  */
 export function myRecordHref(board: PracticeBoard): string {
   const params = new URLSearchParams({

@@ -47,11 +47,12 @@ describe("getQueriesForPeriod", () => {
     it("delegates getRanking to getMonthlyRanking with the bound now", () => {
       const { getRanking } = getQueriesForPeriod("monthly", NOW);
 
-      void getRanking("jantou_fu", "default", 0, 20);
+      void getRanking("jantou_fu", "default", "sanma", 0, 20);
 
       expect(mockGetMonthlyRanking).toHaveBeenCalledWith(
         "jantou_fu",
         "default",
+        "sanma",
         0,
         20,
         NOW,
@@ -61,12 +62,13 @@ describe("getQueriesForPeriod", () => {
     it("delegates getUserRankedRow to getUserMonthlyRankedRow with the bound now", () => {
       const { getUserRankedRow } = getQueriesForPeriod("monthly", NOW);
 
-      void getUserRankedRow("user-a", "jantou_fu", "default");
+      void getUserRankedRow("user-a", "jantou_fu", "default", "sanma");
 
       expect(mockGetUserMonthlyRankedRow).toHaveBeenCalledWith(
         "user-a",
         "jantou_fu",
         "default",
+        "sanma",
         NOW,
       );
     });
@@ -79,11 +81,11 @@ describe("getQueriesForPeriod", () => {
         NOW,
       );
 
-      void getRanking("jantou_fu", "default", 0, 20);
-      void getUserRankedRow("user-a", "jantou_fu", "default");
+      void getRanking("jantou_fu", "default", "sanma", 0, 20);
+      void getUserRankedRow("user-a", "jantou_fu", "default", "sanma");
 
-      expect(mockGetMonthlyRanking.mock.calls[0][4]).toBe(
-        mockGetUserMonthlyRankedRow.mock.calls[0][3],
+      expect(mockGetMonthlyRanking.mock.calls[0][5]).toBe(
+        mockGetUserMonthlyRankedRow.mock.calls[0][4],
       );
     });
   });

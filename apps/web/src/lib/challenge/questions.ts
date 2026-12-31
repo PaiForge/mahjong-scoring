@@ -1,15 +1,13 @@
 import "server-only";
 
-import {
-  clampHanToYakuman,
-  judgeScoreTableAnswer,
-} from "@mahjong-scoring/core";
+import { judgeScoreTableAnswer } from "@mahjong-scoring/core";
 import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
+import { toHanCountAnswer } from "@mahjong-scoring/features/practice/han-count/han-options";
 import { paymentToScoreTableAnswer } from "@mahjong-scoring/features/results/payment-adapter";
 import { scoreTableAnswerSchema } from "@mahjong-scoring/features/results/result-schemas";
 import type {
+  ChallengeConditions,
   ChallengeQuestion,
-  ChallengeSettings,
   ChallengeState,
 } from "@mahjong-scoring/features/challenge/types";
 import { CHALLENGE_QUESTION_GENERATORS } from "./generators";
@@ -30,15 +28,19 @@ export function askedChallengeQuestions(
 /**
  * 記録対象の問題をサーバーで生成する。出題条件はメニューから決める。
  *
+ * @param conditions - 挑戦の開始時に決まる条件。次の問題では挑戦の状態を渡す
  * @param asked - この挑戦で既に出した問題（{@link askedChallengeQuestions}）
  */
 export function generateChallengeQuestion(
-  menu: PracticeMenuType,
-  variant: string,
-  settings: ChallengeSettings,
+  { menuType, variant, settings, sanma }: ChallengeConditions,
   asked: readonly ChallengeQuestion[] = [],
 ): ChallengeQuestion | undefined {
-  return CHALLENGE_QUESTION_GENERATORS[menu]({ variant, settings, asked });
+  return CHALLENGE_QUESTION_GENERATORS[menuType]({
+    variant,
+    settings,
+    sanma,
+    asked,
+  });
 }
 
 /**
@@ -64,7 +66,8 @@ export function gradeChallengeAnswer(
     typeof question.answer === "object" &&
     menu === "han_count"
   )
-    return answer === clampHanToYakuman(question.answer.han);
+    // 画面の選択肢と同じ丸め。5翻以上は区分（満貫…役満）で答える
+    return answer === toHanCountAnswer(question.answer.han);
   return gradeScoreTable(question, answer);
 }
 

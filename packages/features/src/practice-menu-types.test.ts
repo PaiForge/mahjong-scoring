@@ -20,6 +20,7 @@ import {
   practiceBoardKey,
   practiceMenuBySlug,
   practiceMenuByType,
+  practiceSanmaRuleOf,
   resolveInitialPracticeVariant,
   resolvePracticeVariant,
   resultStorageKeyFor,
@@ -342,6 +343,23 @@ describe("変換関数", () => {
   it("isPracticeVariantOf は slug の列挙で判定する", () => {
     expect(isPracticeVariantOf("score-table", "oya_non_mangan")).toBe(true);
     expect(isPracticeVariantOf("score-table", "kuisagari")).toBe(false);
+  });
+});
+
+describe("三麻に対応した練習", () => {
+  it("点数即答・翻数即答・満貫以上の点数計算だけ", () => {
+    expect(
+      PRACTICE_MENU_SLUGS.filter(
+        (slug) => practiceMenuBySlug(slug).supportsSanma,
+      ),
+    ).toEqual(["score-calculation", "han-count", "mangan-score-calculation"]);
+  });
+
+  it("対応していない練習では三麻の指定を捨てて四麻にする", () => {
+    expect(practiceSanmaRuleOf("score-calculation", "tenhou")).toBe("tenhou");
+    expect(practiceSanmaRuleOf("score-calculation", undefined)).toBe(undefined);
+    expect(practiceSanmaRuleOf("jantou-fu", "tenhou")).toBeUndefined();
+    expect(practiceSanmaRuleOf("score-exam", "tenhou")).toBeUndefined();
   });
 });
 

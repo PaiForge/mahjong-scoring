@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ScoreQuestion } from "@mahjong-scoring/core";
+import type { SanmaRuleId, ScoreQuestion } from "@mahjong-scoring/core";
 import { manganScoreCalculationGenerateOptions } from "@mahjong-scoring/features/practice/score-calculation/generate-options";
 import type { ManganScoreCalculationQuestionResult } from "@mahjong-scoring/features/practice/mangan-score-calculation/types";
 
@@ -22,14 +22,23 @@ function renderYakuList(question: ScoreQuestion) {
  * {@link ScoreCalculationQuestionBoard}。満貫以上だけを出題し（features の
  * {@link manganScoreCalculationGenerateOptions}）、手牌の直下に役一覧を添える。
  */
-export function ManganScoreCalculationBoard(
-  props: RecordingPracticeBoardProps<ManganScoreCalculationQuestionResult>,
-) {
+export function ManganScoreCalculationBoard({
+  sanmaRule,
+  ...props
+}: RecordingPracticeBoardProps<ManganScoreCalculationQuestionResult> & {
+  /** 三麻のルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
+}) {
   const { isTraining = false } = props;
   const yakumanRules = useYakumanRules();
   const generateOptions = useMemo(
-    () => manganScoreCalculationGenerateOptions(yakumanRules, isTraining),
-    [yakumanRules, isTraining],
+    () =>
+      manganScoreCalculationGenerateOptions(
+        yakumanRules,
+        isTraining,
+        sanmaRule,
+      ),
+    [yakumanRules, isTraining, sanmaRule],
   );
 
   return (

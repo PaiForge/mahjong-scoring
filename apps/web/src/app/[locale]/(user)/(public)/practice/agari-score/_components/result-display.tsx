@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { tableFormatOf } from "@mahjong-scoring/core";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
 import { useYakuOrder } from "@/app/_hooks/use-yaku-order-store";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
@@ -15,6 +16,7 @@ import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
 import { useIsCompactViewport } from "@/app/_hooks/use-is-compact-viewport";
 import { FuPracticeEntries } from "@mahjong-scoring/features/practice/use-yaku-practice";
+import { SanmaResultNotesPanel } from "../../_components/sanma-result-notes-panel";
 import { PracticeEntryRows } from "./practice-entry-rows";
 import { ResultListLayout } from "./result-list-layout";
 import { ResultTableLayout } from "./result-table-layout";
@@ -70,8 +72,6 @@ export function ResultDisplay({
     question,
     useAllowDoubleYakuman(),
   );
-  // 三麻の補足（ツモの合計と四麻との差・抜いた北がドラになること）を表の下に添える
-  const sanmaNotes = buildSanmaResultNotes(question, t);
   // 点数表モーダル。値（点数・内訳の翻数と符）を押したときだけ正解のセルを
   // ハイライトする（表への補助リンクからは素の表を開く）。
   const scoreTable = useScoreTableModal();
@@ -101,7 +101,7 @@ export function ResultDisplay({
   // 使われず、区分行のハイライトに解決される（resolveScoreTableFocus）。
   const scoreTableFocus = scoreTableFocusOfQuestion(question);
   // 点数表（抜粋とモーダル）は問題と同じ形式で開く
-  const tableFormat = question.sanma === undefined ? "yonma" : "sanma";
+  const tableFormat = tableFormatOf(question.sanma?.rule);
 
   const hanDisplay = (hanValue: number) =>
     formatHan(hanValue, { t, exactHan, allowDoubleYakuman });
@@ -138,24 +138,7 @@ export function ResultDisplay({
         notes={notes}
       />
 
-      {/* 三麻の補足。回答欄は四麻と同じ「子から / 親から」のままなので、
-          受け取る合計が四麻より少ないことはここで必ず見せる。本筋（表）の隣に
-          置く補助の面で、正誤の色は使わない */}
-      {sanmaNotes && (
-        <div className="space-y-1 rounded-panel border border-panel bg-brand-subtle px-4 py-3 text-sm">
-          {sanmaNotes.tsumoTotal && (
-            <p className="font-bold">{sanmaNotes.tsumoTotal}</p>
-          )}
-          {sanmaNotes.tsumoLoss && (
-            <p className="text-xs text-surface-700">{sanmaNotes.tsumoLoss}</p>
-          )}
-          {sanmaNotes.nukiPeiIsDora && (
-            <p className="text-xs text-surface-700">
-              {sanmaNotes.nukiPeiIsDora}
-            </p>
-          )}
-        </div>
-      )}
+      <SanmaResultNotesPanel notes={buildSanmaResultNotes(question, t)} />
 
       <ScoreTableModal
         isOpen={scoreTable.isOpen}

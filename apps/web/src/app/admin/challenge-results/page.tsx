@@ -7,6 +7,7 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 
+import { DEFAULT_TABLE_FORMAT, isTableFormat } from "@mahjong-scoring/core";
 import {
   isPracticeMenuType,
   practiceMenuByType,
@@ -151,8 +152,35 @@ export default async function AdminChallengeResultsPage({
     return `/admin/challenge-results?${params.toString()}`;
   };
 
-  /** 練習名と、バリアントが複数ある練習ではバリアント名。レジストリに無い値は生のまま */
-  const practiceLabel = (menuType: string, leaderboardKey: string) => {
+  /**
+   * 練習名と、土俵の内訳（三麻の記録の「三麻」・バリアントが複数ある練習の
+   * バリアント名）。レジストリに無い値は生のまま
+   */
+  const practiceLabel = ({
+    menuType,
+    leaderboardKey,
+    tableFormat,
+  }: {
+    readonly menuType: string;
+    readonly leaderboardKey: string;
+    readonly tableFormat: string;
+  }) => {
+    const { title, variant } = variantLabel(menuType, leaderboardKey);
+    // 四麻は既定なので書かない。三麻だけを区別して出す
+    const format =
+      tableFormat === DEFAULT_TABLE_FORMAT
+        ? undefined
+        : isTableFormat(tableFormat)
+          ? // 例: common.tableFormat.sanma
+            tRoot(`common.tableFormat.${tableFormat}`)
+          : tableFormat;
+    const details = [format, variant].filter((label) => label !== undefined);
+    return {
+      title,
+      detail: details.length === 0 ? undefined : details.join(" / "),
+    };
+  };
+  const variantLabel = (menuType: string, leaderboardKey: string) => {
     if (!isPracticeMenuType(menuType)) {
       return { title: menuType, variant: leaderboardKey };
     }
@@ -199,7 +227,7 @@ export default async function AdminChallengeResultsPage({
               rows.map((row) => {
                 const isRemoved = row.deletedAt !== null;
                 const pace = secondsPerAnswer(row);
-                const label = practiceLabel(row.menuType, row.leaderboardKey);
+                const label = practiceLabel(row);
                 const player = row.username ?? row.userId;
                 return (
                   <tr key={row.id} className="border-t border-surface-200">
@@ -216,9 +244,9 @@ export default async function AdminChallengeResultsPage({
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div>{label.title}</div>
-                      {label.variant !== undefined && (
+                      {label.detail !== undefined && (
                         <div className="text-xs text-surface-500">
-                          {label.variant}
+                          {label.detail}
                         </div>
                       )}
                     </td>
@@ -268,9 +296,9 @@ export default async function AdminChallengeResultsPage({
                           target={t("deleteModal.target", {
                             player,
                             practice:
-                              label.variant === undefined
+                              label.detail === undefined
                                 ? label.title
-                                : `${label.title} / ${label.variant}`,
+                                : `${label.title} / ${label.detail}`,
                             score: row.score,
                             mistakes: row.incorrectAnswers,
                             seconds: row.timeTaken,

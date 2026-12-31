@@ -5,6 +5,7 @@
  * Server Action からもサーバーコンポーネントからも呼び出せるプレーン関数。
  */
 
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import { and, count, desc, eq, gte, lt, notInArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -28,6 +29,18 @@ import {
 } from "@mahjong-scoring/features/my-record/menu-scope";
 import type { ChallengeAttempt } from "@mahjong-scoring/features/my-record/types";
 import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
+
+/**
+ * マイレコードが扱う対局の形式（四麻だけ）に絞る条件
+ * マイレコードの対局の形式
+ *
+ * 画面もアプリ向け API も形式を表す項目を持たないので、三麻の記録を混ぜると
+ * 四麻の推移・平均・自己ベスト・全履歴に見分けのつかない行が入る。このファイルの
+ * クエリはすべてここを通す。三麻のマイレコードを出すときは、形式を引数にする。
+ */
+function inMyRecordTableFormat() {
+  return eq(challengeResults.tableFormat, DEFAULT_TABLE_FORMAT);
+}
 
 /** ChallengeAttempt の組み立てに使う challenge_results の列 */
 const CHALLENGE_ATTEMPT_COLUMNS = {
@@ -59,6 +72,7 @@ export async function getChallengeResultsPaginated(
   const conditions = [
     eq(challengeResults.userId, userId),
     notInArray(challengeResults.menuType, EXCLUDED_MENU_TYPES),
+    inMyRecordTableFormat(),
     liveChallengeResult(),
   ];
   if (board) {
@@ -145,6 +159,7 @@ async function queryAttemptsByRange(
         eq(challengeResults.userId, userId),
         eq(challengeResults.menuType, board.menuType),
         eq(challengeResults.leaderboardKey, board.variant),
+        inMyRecordTableFormat(),
         gte(challengeResults.createdAt, range.start),
         lt(challengeResults.createdAt, range.end),
         liveChallengeResult(),
@@ -203,6 +218,7 @@ export async function fetchAvailableBoards(
       and(
         eq(challengeResults.userId, userId),
         notInArray(challengeResults.menuType, EXCLUDED_MENU_TYPES),
+        inMyRecordTableFormat(),
         liveChallengeResult(),
       ),
     );

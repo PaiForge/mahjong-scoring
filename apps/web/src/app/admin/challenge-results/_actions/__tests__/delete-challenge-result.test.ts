@@ -48,6 +48,7 @@ const REMOVED = {
   userId: "player-1",
   menuType: "jantou_fu",
   leaderboardKey: "default",
+  tableFormat: "yonma",
   score: 40,
   incorrectAnswers: 0,
   timeTaken: 2,
@@ -108,6 +109,7 @@ describe("deleteChallengeResult", () => {
         challengeResultId: RESULT_ID,
         menuType: "jantou_fu",
         leaderboardKey: "default",
+        tableFormat: "yonma",
         score: 40,
         incorrectAnswers: 0,
         timeTaken: 2,
@@ -126,6 +128,7 @@ describe("deleteChallengeResult", () => {
     expect(mockExpireLeaderboardBoardCache).toHaveBeenCalledWith({
       menuType: "jantou_fu",
       variant: "default",
+      tableFormat: "yonma",
     });
     expect(mockRevalidateTag).toHaveBeenCalledWith("exp-heatmap:player-1", {
       expire: 0,

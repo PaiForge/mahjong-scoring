@@ -1,9 +1,17 @@
 import {
   HaiKind,
+  haiIdToMpsz,
   resolveSanmaTsumoTotals,
+  type SanmaScene,
+  type SanmaTsumoTotals,
   type ScoreQuestion,
+  type ScoreTableAnswer,
+  type YakuDetail,
 } from "@mahjong-scoring/core";
 import { NUKI_DORA_NAME } from "@mahjong-scoring/core/core/yaku-names";
+
+import { paymentToScoreTableAnswer } from "./payment-adapter";
+import type { ScoreQuestionResult } from "./score-question-result";
 
 /**
  * 三麻の問題の解説に添える補足
@@ -17,6 +25,9 @@ export interface SanmaResultNotes {
   /** 表示牌が西で、抜いた北がドラにも数えられていること */
   readonly nukiPeiIsDora?: string;
 }
+
+/** `agariScore` 名前空間の翻訳関数（`result.sanma.*` を引く） */
+type NotesTranslator = (key: string, values: Record<string, string>) => string;
 
 type NotesQuestion = Pick<
   ScoreQuestion,
@@ -54,46 +65,115 @@ type NotesQuestion = Pick<
  */
 export function buildSanmaResultNotes(
   question: NotesQuestion,
-  t: (key: string, values: Record<string, string>) => string,
+  t: NotesTranslator,
 ): SanmaResultNotes | undefined {
-  const { sanma } = question;
-  if (sanma === undefined) return undefined;
+  if (question.sanma === undefined) return undefined;
+  return notesOrUndefined({
+    ...tsumoNotes(
+      paymentToScoreTableAnswer(question.answer.payment),
+      resolveSanmaTsumoTotals(question),
+      t,
+    ),
+    ...buildSanmaHanNotes(question, t),
+  });
+}
 
-  const tsumo = tsumoNotes(question, t);
+/**
+ * 保存した結果（問題別一覧）から、三麻の補足の文を組む
+ * 三麻の結果の補足組み立て
+ *
+ * 文と出す条件は {@link buildSanmaResultNotes} と同じ。結果は採点の結果全体を
+ * 持たないので、ツモの合計は出題のときに保存した値から引く。
+ */
+export function buildSanmaResultNotesOfResult(
+  result: Pick<ScoreQuestionResult, "correctAnswer" | "question">,
+  t: NotesTranslator,
+): SanmaResultNotes | undefined {
+  const { correctAnswer, question: snapshot } = result;
+  if (snapshot?.sanma === undefined) return undefined;
+  const markers = [...snapshot.doraMarkers, ...(snapshot.uraDoraMarkers ?? [])];
+  return notesOrUndefined({
+    ...tsumoNotes(correctAnswer, snapshot.sanmaTsumoTotals, t),
+    nukiPeiIsDora: nukiPeiIsDoraNote(
+      snapshot.sanma,
+      snapshot.yakuDetails,
+      markers.includes(haiIdToMpsz(HaiKind.Sha)),
+      t,
+    ),
+  });
+}
+
+/**
+ * 翻数だけを答える練習の解説に添える三麻の補足
+ * 三麻の翻数の補足組み立て
+ *
+ * 支払いを答えない練習（翻数即答）ではツモの合計を出さず、翻数の数え方に
+ * 関わる「抜いた北がドラ」だけを出す。
+ */
+export function buildSanmaHanNotes(
+  question: Pick<
+    ScoreQuestion,
+    "sanma" | "yakuDetails" | "doraMarkers" | "uraDoraMarkers"
+  >,
+  t: NotesTranslator,
+): SanmaResultNotes | undefined {
+  if (question.sanma === undefined) return undefined;
   const markers = [...question.doraMarkers, ...(question.uraDoraMarkers ?? [])];
-  // 内訳に「抜きドラ」の行があるときだけ添える。役満は翻を数えないので行が無く、
-  // ドラの補足も要らない
-  const hasNukiDoraRow = question.yakuDetails.some(
+  return notesOrUndefined({
+    nukiPeiIsDora: nukiPeiIsDoraNote(
+      question.sanma,
+      question.yakuDetails,
+      markers.includes(HaiKind.Sha),
+      t,
+    ),
+  });
+}
+
+/** 添える文が 1 つも無ければ undefined（空の囲みを出さない） */
+function notesOrUndefined(
+  notes: SanmaResultNotes,
+): SanmaResultNotes | undefined {
+  return Object.values(notes).some((note) => note !== undefined)
+    ? notes
+    : undefined;
+}
+
+/**
+ * 「抜いた北がドラ」の文
+ *
+ * 内訳に「抜きドラ」の行があるときだけ添える。役満は翻を数えないので行が無く、
+ * ドラの補足も要らない。
+ */
+function nukiPeiIsDoraNote(
+  sanma: SanmaScene,
+  yakuDetails: readonly YakuDetail[],
+  hasShaMarker: boolean,
+  t: NotesTranslator,
+): string | undefined {
+  const hasNukiDoraRow = yakuDetails.some(
     (detail) => detail.name === NUKI_DORA_NAME,
   );
-  const nukiPeiIsDora =
-    hasNukiDoraRow && markers.includes(HaiKind.Sha)
-      ? t("result.sanma.nukiPeiIsDora", { count: String(sanma.nukiPeiCount) })
-      : undefined;
-
-  if (tsumo === undefined && nukiPeiIsDora === undefined) return undefined;
-  return { ...tsumo, nukiPeiIsDora };
+  return hasNukiDoraRow && hasShaMarker
+    ? t("result.sanma.nukiPeiIsDora", { count: String(sanma.nukiPeiCount) })
+    : undefined;
 }
 
 function tsumoNotes(
-  question: NotesQuestion,
-  t: (key: string, values: Record<string, string>) => string,
+  answer: ScoreTableAnswer,
+  totals: SanmaTsumoTotals | undefined,
+  t: NotesTranslator,
 ): Pick<SanmaResultNotes, "tsumoTotal" | "tsumoLoss"> | undefined {
-  const totals = resolveSanmaTsumoTotals(question);
-  if (totals === undefined) return undefined;
-  const { payment } = question.answer;
-  if (payment.type === "ron") return undefined;
-
+  if (totals === undefined || answer.type === "ron") return undefined;
   const total = String(totals.total);
   return {
     tsumoTotal:
-      payment.type === "koTsumo"
+      answer.type === "koTsumo"
         ? t("result.sanma.tsumoKo", {
-            ko: String(payment.amount[0]),
-            oya: String(payment.amount[1]),
+            ko: String(answer.fromKo),
+            oya: String(answer.fromOya),
             total,
           })
-        : t("result.sanma.tsumoOya", { each: String(payment.amount), total }),
+        : t("result.sanma.tsumoOya", { each: String(answer.all), total }),
     tsumoLoss: t("result.sanma.tsumoLoss", {
       loss: String(totals.yonmaTotal - totals.total),
     }),

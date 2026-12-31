@@ -1,7 +1,8 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import type {
   BuildJourneyInput,
   PracticeAttempt,
@@ -37,10 +38,13 @@ export async function getCompletedLessonSlugsOf(
  * 挑戦済み練習取得
  *
  * @remarks
- * `challenge_best_scores` は (userId, menuType, leaderboardKey) に 1 行なので、
+ * `challenge_best_scores` は (userId, menuType, leaderboardKey, tableFormat) に 1 行なので、
  * 「その土俵をやったことがあるか」は追記ログ（`challenge_results`）を走査せずに
  * ここから引ける。`leaderboard_key` はバリアントのキーそのもの（設定を持たない
  * 練習は `default`）で、変換せずそのまま `variant` に載せる。
+ *
+ * 数えるのは四麻の記録だけ。段級位の行程は四麻の試験へ向かう道で、三麻で
+ * 練習しても「練習した」にはしない。
  *
  * `menu_type` はレジストリから外れた過去の値を読み飛ばすが、`leaderboard_key`
  * は外れていても落とさない。黒帯への道はそれを「範囲は分からないが挑戦は
@@ -56,7 +60,12 @@ export async function getAttemptedPracticesOf(
       leaderboardKey: challengeBestScores.leaderboardKey,
     })
     .from(challengeBestScores)
-    .where(eq(challengeBestScores.userId, userId));
+    .where(
+      and(
+        eq(challengeBestScores.userId, userId),
+        eq(challengeBestScores.tableFormat, DEFAULT_TABLE_FORMAT),
+      ),
+    );
 
   return rows.flatMap((row) =>
     isPracticeMenuType(row.menuType)

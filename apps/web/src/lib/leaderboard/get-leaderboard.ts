@@ -5,7 +5,7 @@ import {
   isLeaderboardPeriod,
   type LeaderboardPeriod,
 } from "@mahjong-scoring/features/leaderboard/boards";
-import type { PracticeBoard } from "@mahjong-scoring/features/practice-menu-types";
+import type { RecordBoard } from "@mahjong-scoring/features/challenge/record-board";
 
 import {
   LEADERBOARD_CACHE_TAG,
@@ -53,7 +53,7 @@ export const EMPTY_LEADERBOARD: LeaderboardResult = {
 
 /** 全員で共有する、土俵・期間・ページのランキング */
 function getCachedRanking(
-  board: PracticeBoard,
+  board: RecordBoard,
   period: LeaderboardPeriod,
   offset: number,
   limit: number,
@@ -61,11 +61,19 @@ function getCachedRanking(
 ) {
   const { getRanking, cacheKey } = getQueriesForPeriod(period, now);
   return unstable_cache(
-    async () => getRanking(board.menuType, board.variant, offset, limit),
+    async () =>
+      getRanking(
+        board.menuType,
+        board.variant,
+        board.tableFormat,
+        offset,
+        limit,
+      ),
     [
       "leaderboard-ranking",
       board.menuType,
       board.variant,
+      board.tableFormat,
       cacheKey,
       String(offset),
       String(limit),
@@ -91,13 +99,13 @@ function getCachedRanking(
  * 土俵・期間・ページが不正なら空。DB の失敗は記録して undefined を返し、
  * 空で描くか失敗として返すかは呼び出し側が決める。
  *
- * @param board - 土俵（練習種別とバリアント）
+ * @param board - 土俵（練習種別・バリアント・対局の形式）
  * @param period - 期間（all-time / monthly）
  * @param page - ページ番号（1始まり）
  * @param currentUserId - 閲覧者の ID。順位の行を引かないなら省く
  */
 export async function getLeaderboard(
-  board: PracticeBoard,
+  board: RecordBoard,
   period: LeaderboardPeriod,
   page: number,
   currentUserId?: string,
@@ -149,6 +157,7 @@ export async function getLeaderboard(
         currentUserId,
         board.menuType,
         board.variant,
+        board.tableFormat,
       );
     }
 

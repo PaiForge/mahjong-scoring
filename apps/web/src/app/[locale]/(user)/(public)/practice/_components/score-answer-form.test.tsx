@@ -23,6 +23,49 @@ afterEach(() => {
   useDisplaySettingsStore.setState({ koTsumoInput: "combined" });
 });
 
+describe("ScoreAnswerForm 切り上げ満貫", () => {
+  /**
+   * 端末の設定と、問題のルールで渡す値を決めて描いたときの選択肢。切り上げ満貫で
+   * 変わるのは子ツモの組（2000/3900 の有無）だけなので、子ツモで見る
+   */
+  function optionValues(
+    device: boolean,
+    ruled: boolean | undefined,
+  ): readonly string[] {
+    useRuleSettingsStore.setState({ kiriageMangan: device });
+    const { unmount } = render(
+      <ScoreAnswerForm
+        isOya={false}
+        isTsumo
+        han={3}
+        onSubmit={vi.fn()}
+        translationNamespace="x"
+        kiriageMangan={ruled}
+      />,
+    );
+    const values = within(screen.getByRole("combobox"))
+      .getAllByRole("option")
+      .map((option) => (option as HTMLOptionElement).value);
+    unmount();
+    return values;
+  }
+
+  afterEach(() => {
+    useRuleSettingsStore.setState({ kiriageMangan: false });
+  });
+
+  it("渡されなければ端末の設定に従う（四麻）", () => {
+    expect(optionValues(true, undefined)).not.toEqual(
+      optionValues(false, undefined),
+    );
+  });
+
+  it("問題のルールで渡された値を、端末の設定より優先する（三麻）", () => {
+    expect(optionValues(true, false)).toEqual(optionValues(false, undefined));
+    expect(optionValues(false, true)).toEqual(optionValues(true, undefined));
+  });
+});
+
 describe("ScoreAnswerForm autoSubmit", () => {
   it("単一選択（子ロン）は選択した時点で送信し、ボタンを表示しない", () => {
     const onSubmit = vi.fn();

@@ -108,10 +108,13 @@ export function TrainingChallengeCta({
               落とすと、絞った設定で練習していた人が既定の設定のチャレンジに
               着地してしまうため、今の URL の値で play のパスを組み直す
               （クエリ文字列をそのまま継ぎ足すと、既定が付いたパスに二重に
-              付いて不正値になる） */}
+              付いて不正値になる）。三麻のトレーニングからは三麻の
+              チャレンジへ送る */}
           <WithUrlVariant slug={slug}>
-            {(urlVariant) => (
-              <ChallengeButton href={practicePlayHref(slug, urlVariant)} />
+            {(urlVariant, sanmaRule) => (
+              <ChallengeButton
+                href={practicePlayHref(slug, urlVariant, sanmaRule)}
+              />
             )}
           </WithUrlVariant>
           <p className={PRACTICE_START_CTA_HINT_CLASS}>

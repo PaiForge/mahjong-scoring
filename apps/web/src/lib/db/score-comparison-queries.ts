@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { TableFormat } from "@mahjong-scoring/core";
 import { and, desc, eq, lte, ne } from "drizzle-orm";
 
 import { liveChallengeResult } from "./challenge-results-visibility";
@@ -62,6 +63,7 @@ const scoreColumns = {
  * @param menuType - 練習種別
  * @param leaderboardKey - 土俵（出題設定のバリアント）。設定の異なる走行は
  *   難易度が違うため、同じ練習でも比較の母集団に混ぜない
+ * @param tableFormat - 対局の形式。四麻と三麻は土俵が別
  * @param currentResultId - 今回の `challenge_results.id`（`grant` クエリ由来）。
  *   未指定・他人の行・他練習の行の場合は基準点なしで過去記録だけを返す
  */
@@ -69,6 +71,7 @@ export async function getScoreComparison(
   userId: string,
   menuType: PracticeMenuType,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   currentResultId: string | undefined,
 ): Promise<ScoreComparison> {
   const current = currentResultId
@@ -76,6 +79,7 @@ export async function getScoreComparison(
         userId,
         menuType,
         leaderboardKey,
+        tableFormat,
         currentResultId,
       )
     : undefined;
@@ -84,6 +88,7 @@ export async function getScoreComparison(
     eq(challengeResults.userId, userId),
     eq(challengeResults.menuType, menuType),
     eq(challengeResults.leaderboardKey, leaderboardKey),
+    eq(challengeResults.tableFormat, tableFormat),
     liveChallengeResult(),
     ...(current
       ? [
@@ -127,12 +132,13 @@ export async function getScoreComparison(
  * 今回記録取得
  *
  * `grant` クエリはユーザーが書き換えられるため、本人の行かつ同じ土俵
- * （練習種別とバリアント）の行であることを条件に含める。一致しなければ undefined。
+ * （練習種別・バリアント・対局の形式）の行であることを条件に含める。一致しなければ undefined。
  */
 async function fetchCurrentResult(
   userId: string,
   menuType: PracticeMenuType,
   leaderboardKey: string,
+  tableFormat: TableFormat,
   currentResultId: string,
 ) {
   const rows = await db
@@ -148,6 +154,7 @@ async function fetchCurrentResult(
         eq(challengeResults.userId, userId),
         eq(challengeResults.menuType, menuType),
         eq(challengeResults.leaderboardKey, leaderboardKey),
+        eq(challengeResults.tableFormat, tableFormat),
         liveChallengeResult(),
       ),
     )

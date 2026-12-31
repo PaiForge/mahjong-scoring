@@ -6,6 +6,7 @@ import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { LeaderboardTableHeader } from "@/app/[locale]/(user)/(public)/leaderboard/_components/leaderboard-table-header";
 import { LeaderboardTableRow } from "@/app/[locale]/(user)/(public)/leaderboard/_components/leaderboard-table-row";
 import type { RankedLeaderboardRow } from "@/lib/db/leaderboard-queries";
+import { DEFAULT_TABLE_FORMAT, type TableFormat } from "@mahjong-scoring/core";
 import { getLeaderboard } from "@/lib/leaderboard/get-leaderboard";
 import { getOptionalUser } from "@/lib/auth";
 import { getBlockedUserIds, withoutBlocked } from "@/lib/blocks/blocks";
@@ -15,7 +16,8 @@ import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
 
 interface LeaderboardPreviewProps {
   readonly rows: readonly RankedLeaderboardRow[];
-  readonly detailPath: string;
+  /** 「もっと見る」の行き先。無ければリンクを出さない */
+  readonly detailPath: string | undefined;
   /** 「もっと見る」の下に続けて置くもの。上位が空でセクションごと出ないときは出さない */
   readonly footer?: ReactNode;
 }
@@ -52,14 +54,16 @@ export async function LeaderboardPreview({
           </tbody>
         </table>
       </div>
-      <div className="text-center pt-2">
-        <Link
-          href={detailPath}
-          className={`text-sm font-medium ${TEXT_LINK_CLASSES}`}
-        >
-          {t("viewMore")}
-        </Link>
-      </div>
+      {detailPath !== undefined && (
+        <div className="text-center pt-2">
+          <Link
+            href={detailPath}
+            className={`text-sm font-medium ${TEXT_LINK_CLASSES}`}
+          >
+            {t("viewMore")}
+          </Link>
+        </div>
+      )}
       {footer && <div className="pt-3">{footer}</div>}
     </div>
   );
@@ -79,17 +83,23 @@ const PREVIEW_COUNT = 3;
  *
  * `guestFooter` は未ログインの閲覧者にだけ表の下へ続けて出す（結果ページの
  * 登録 CTA）。ログイン状態はここで既に引いているので、呼び出し側で引き直さない。
+ *
+ * 三麻の上位（結果ページだけが出す）には「もっと見る」を付けない。ランキングの
+ * 画面は四麻の土俵だけを並べるため。
  */
 export async function BoardLeaderboardPreview({
   board,
+  tableFormat = DEFAULT_TABLE_FORMAT,
   guestFooter,
 }: {
   readonly board: PracticeBoard;
+  /** 上位を出す対局の形式（既定は四麻） */
+  readonly tableFormat?: TableFormat;
   readonly guestFooter?: ReactNode;
 }) {
   const user = await getOptionalUser();
   const [result, blockedIds] = await Promise.all([
-    getLeaderboard(board, "all-time", 1),
+    getLeaderboard({ ...board, tableFormat }, "all-time", 1),
     getBlockedUserIds(user?.id),
   ]);
 
@@ -100,7 +110,11 @@ export async function BoardLeaderboardPreview({
         0,
         PREVIEW_COUNT,
       )}
-      detailPath={leaderboardHref("all-time", board)}
+      detailPath={
+        tableFormat === DEFAULT_TABLE_FORMAT
+          ? leaderboardHref("all-time", board)
+          : undefined
+      }
       footer={user ? undefined : guestFooter}
     />
   );

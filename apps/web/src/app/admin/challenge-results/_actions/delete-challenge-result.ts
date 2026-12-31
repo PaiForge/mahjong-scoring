@@ -84,6 +84,7 @@ export async function deleteChallengeResult(
           challengeResultId: result.id,
           menuType: result.menuType,
           leaderboardKey: result.leaderboardKey,
+          tableFormat: result.tableFormat,
           score: result.score,
           incorrectAnswers: result.incorrectAnswers,
           timeTaken: result.timeTaken,
@@ -106,9 +107,9 @@ export async function deleteChallengeResult(
 
   if (!removed) return { error: "notFound" };
 
-  const { menuType, leaderboardKey } = removed;
+  const { menuType, leaderboardKey, tableFormat } = removed;
   if (isLeaderboardMenuType(menuType)) {
-    const board = { menuType, variant: leaderboardKey };
+    const board = { menuType, variant: leaderboardKey, tableFormat };
     if (isLeaderboardBoard(board)) {
       expireLeaderboardBoardCache(board);
     }

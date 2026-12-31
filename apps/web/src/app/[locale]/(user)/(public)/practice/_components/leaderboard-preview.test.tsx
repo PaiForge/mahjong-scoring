@@ -100,6 +100,15 @@ describe("LeaderboardPreview", () => {
     expect(link.closest("a")?.getAttribute("href")).toBe(detailPath);
   });
 
+  it("行き先が無いとき（三麻の上位）は「もっと見る」を出さない", async () => {
+    render(
+      await LeaderboardPreview({ rows: [createRow()], detailPath: undefined }),
+    );
+
+    expect(screen.getByTestId("row-user-1")).toBeDefined();
+    expect(screen.queryByText("viewMore")).toBeNull();
+  });
+
   it("renders exactly the number of rows passed", async () => {
     const rows = [
       createRow({ userId: "u1", rank: 1 }),

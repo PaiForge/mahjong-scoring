@@ -41,6 +41,7 @@ import { LeaderboardTableSkeleton } from "../../_components/leaderboard-table-sk
 import { PeriodSelector } from "../../_components/period-selector";
 import { boardTitle } from "../../_lib/board-title";
 import { PlayIcon } from "@/app/[locale]/(user)/_components/icons/play-icon";
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
 import {
   isLeaderboardPeriod,
   resolveLeaderboardBoard,
@@ -131,7 +132,8 @@ async function DetailContent({
   // 呼び出しは投げない。
   const [fetched, blockedIds] = await Promise.all([
     getLeaderboard(
-      board,
+      // ページは四麻の土俵だけを並べる
+      { ...board, tableFormat: DEFAULT_TABLE_FORMAT },
       period,
       page,
       viewerHidden ? undefined : currentUserId,
