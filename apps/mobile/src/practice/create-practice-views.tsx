@@ -7,12 +7,13 @@ import {
 } from "react";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 import { type PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
 import {
+  practiceConditionQuery,
   practiceHref,
   practicePlayHref,
   practiceResultHref,
-  variantQuery,
 } from "@mahjong-scoring/features/routes";
 import { useTimedSession } from "@mahjong-scoring/features/session/use-timed-session";
 import { useTrainingSession } from "@mahjong-scoring/features/session/use-training-session";
@@ -51,9 +52,11 @@ import { PracticeQuotaPaywall } from "./quota/practice-quota-paywall";
 import { PracticeQuotaRemaining } from "./quota/practice-quota-remaining";
 import { usePracticeQuota } from "./quota/use-practice-quota";
 
-/** 練習の画面が受け取る props（URL の `?variant=` を正規化した値） */
+/** 練習の画面が受け取る props（URL の `?variant=` と `?table=` を正規化した値） */
 export interface PracticeViewProps {
   readonly variant: string;
+  /** 三麻のルール。四麻（三麻に対応していない練習は必ず四麻）は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }
 
 interface ChallengePlayViewConfig<TResult> {
@@ -121,8 +124,9 @@ export function createChallengePlayView<TResult = never>(
         const finalResult = gameSession.finalResult;
         if (finalResult === undefined) return;
         if (!recorded) {
-          // 黒帯への道の「練習した」は一度でも終えたこと（web の記録と同じ数え方）
-          markAttempted(slug, props.variant);
+          // 黒帯への道の「練習した」は一度でも終えたこと（web の記録と同じ数え方）。
+          // 段級位は四麻のものなので、三麻の回は数えない
+          if (props.sanmaRule === undefined) markAttempted(slug, props.variant);
         } else if (finalResult.totalCount > 0) {
           // 送っている回答の応答を待ってから確定する。1 問も答えずに
           // 終わったチャレンジは記録しない（web と同じ）
@@ -148,7 +152,7 @@ export function createChallengePlayView<TResult = never>(
               : undefined,
         });
         router.replace(
-          `${practiceResultHref(slug)}${variantQuery(slug, props.variant)}`,
+          `${practiceResultHref(slug)}${practiceConditionQuery(slug, props.variant, props.sanmaRule)}`,
         );
       },
       [
@@ -157,6 +161,7 @@ export function createChallengePlayView<TResult = never>(
         markAttempted,
         setAttempt,
         props.variant,
+        props.sanmaRule,
         collect,
         router,
         sessionGoalCount,
@@ -215,6 +220,7 @@ export function createChallengePlayView<TResult = never>(
       <RecordedChallengeProvider
         slug={slug}
         variant={props.variant}
+        sanmaRule={props.sanmaRule}
         requireRecording={kind === "exam"}
       >
         <ChallengePlayView {...props} />
@@ -354,7 +360,7 @@ export function createTrainingView(
         correctCount={session.correctCount}
         totalCount={session.totalCount}
         challengeRules={{ timeLimit, mistakeLimit }}
-        challengeHref={practicePlayHref(slug, props.variant)}
+        challengeHref={practicePlayHref(slug, props.variant, props.sanmaRule)}
         exitHref={exitHref}
         onReveal={reveal}
         revealDisabled={revealDisabled}

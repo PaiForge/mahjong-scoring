@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 import { scoreCalculationGenerateOptions } from "@mahjong-scoring/features/practice/score-calculation/generate-options";
 import type { ScoreCalculationQuestionResult } from "@mahjong-scoring/features/practice/score-calculation/types";
 
@@ -16,9 +17,13 @@ import { ScoreCalculationQuestionBoard } from "../../components/score-calculatio
  * 共通の {@link ScoreCalculationQuestionBoard}。出題条件は features の
  * {@link scoreCalculationGenerateOptions}。
  */
-export function ScoreCalculationBoard(
-  props: RecordingPracticeBoardProps<ScoreCalculationQuestionResult>,
-) {
+export function ScoreCalculationBoard({
+  sanmaRule,
+  ...props
+}: RecordingPracticeBoardProps<ScoreCalculationQuestionResult> & {
+  /** 三麻のルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
+}) {
   const { isTraining = false } = props;
   const renfonpaiAs4Fu = useRuleSettingsStore((s) => s.renfonpaiAs4Fu);
   const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
@@ -28,8 +33,9 @@ export function ScoreCalculationBoard(
       scoreCalculationGenerateOptions(
         { renfonpaiAs4Fu, kiriageMangan, yakumanRules },
         isTraining,
+        sanmaRule,
       ),
-    [renfonpaiAs4Fu, kiriageMangan, yakumanRules, isTraining],
+    [renfonpaiAs4Fu, kiriageMangan, yakumanRules, isTraining, sanmaRule],
   );
 
   return (

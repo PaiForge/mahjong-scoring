@@ -1,7 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
-import type { ScoreTableAnswer } from "@mahjong-scoring/core";
+import {
+  tableFormatOf,
+  type ScoreTableAnswer,
+  type TableFormat,
+} from "@mahjong-scoring/core";
 import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
 import {
   restoreScoreQuestion,
@@ -12,6 +16,7 @@ import {
   scoreTableFocusOfResult,
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
+import { buildSanmaResultNotesOfResult } from "@mahjong-scoring/features/results/sanma-result-notes";
 import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-cap-note";
 
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
@@ -22,6 +27,7 @@ import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
 import { QuestionDisplay } from "./question-display";
+import { SanmaResultNotesPanel } from "./sanma-result-notes-panel";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 
 interface ScoreProblemListProps {
@@ -73,8 +79,12 @@ export function ScoreProblemList({
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
   const fuHanOrder = useFuHanOrder();
   const translate = (key: string) => t(key);
-  const [scoreTableFocus, setScoreTableFocus] =
-    useState<ScoreTableFocus | null>(null);
+  const tAgariScore = useTranslations("agariScore");
+  // 点数表のシートで開く位置と対局の形式。閉じている間は undefined
+  const [scoreTable, setScoreTable] = useState<
+    | { readonly focus: ScoreTableFocus; readonly tableFormat: TableFormat }
+    | undefined
+  >(undefined);
 
   return (
     <>
@@ -87,6 +97,8 @@ export function ScoreProblemList({
           const snapshot = result.question;
           const question =
             snapshot && restoreScoreQuestion(snapshot, result.isTsumo);
+          // 点数表（抜粋とシート）は問題と同じ形式で開く
+          const tableFormat = tableFormatOf(snapshot?.sanma?.rule);
 
           return (
             <View style={styles.detail}>
@@ -99,6 +111,7 @@ export function ScoreProblemList({
               )}
               <ScoreAnswerComparison
                 result={result}
+                tableFormat={tableFormat}
                 translationNamespace={translationNamespace}
                 correct={
                   renderCorrectAnswer?.(result.correctAnswer, result) ??
@@ -112,8 +125,14 @@ export function ScoreProblemList({
                 // 正解の値を差し替える練習は、抜粋を開く行にしない
                 expandable={renderCorrectAnswer === undefined}
                 onOpenFullScoreTable={() =>
-                  setScoreTableFocus(scoreTableFocusOfResult(result))
+                  setScoreTable({
+                    focus: scoreTableFocusOfResult(result),
+                    tableFormat,
+                  })
                 }
+              />
+              <SanmaResultNotesPanel
+                notes={buildSanmaResultNotesOfResult(result, tAgariScore)}
               />
               {/* 符と翻数の内訳。符は 5 翻以上の問題に無く、出題を持たない
                   点数表早引きにはどちらも無い */}
@@ -138,12 +157,13 @@ export function ScoreProblemList({
           );
         }}
       />
-      {scoreTableFocus !== null && (
+      {scoreTable !== undefined && (
         <ScoreTableModal
           isOpen
-          onClose={() => setScoreTableFocus(null)}
-          focus={scoreTableFocus}
+          onClose={() => setScoreTable(undefined)}
+          focus={scoreTable.focus}
           highlighted
+          tableFormat={scoreTable.tableFormat}
         />
       )}
     </>
@@ -157,6 +177,7 @@ export function ScoreProblemList({
  */
 function ScoreAnswerComparison({
   result,
+  tableFormat,
   translationNamespace,
   correct,
   user,
@@ -164,6 +185,7 @@ function ScoreAnswerComparison({
   onOpenFullScoreTable,
 }: {
   readonly result: ScoreQuestionResult;
+  readonly tableFormat: TableFormat;
   readonly translationNamespace: string;
   readonly correct: ReactNode;
   readonly user: ReactNode;
@@ -187,6 +209,7 @@ function ScoreAnswerComparison({
               content: (
                 <ScoreTableExcerpt
                   focus={scoreTableFocusOfResult(result)}
+                  tableFormat={tableFormat}
                   onOpenFull={onOpenFullScoreTable}
                   linkInset={0}
                 />

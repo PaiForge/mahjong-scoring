@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { tableFormatOf, type TableFormat } from "@mahjong-scoring/core";
 import { useTranslations } from "use-intl";
 import { MOBILE_AD_SLOTS } from "@mahjong-scoring/features/ads/native-ad";
 import {
@@ -33,6 +34,7 @@ import { PracticeRelatedChapters } from "../components/practice-chapter-section"
 import { RecordSection } from "../components/record-section";
 import { ResultScoreBar } from "../components/result-score-bar";
 import type { PracticeScreens } from "../practice-screens";
+import { useRouteSanmaRule } from "./use-route-sanma-rule";
 import { useRouteVariant } from "./use-route-variant";
 import { useCloseSession } from "../../hooks/use-close-session";
 
@@ -102,6 +104,7 @@ export function PracticeResultScreen({
   const tp = useTranslations("practice");
   const router = useRouter();
   const variant = useRouteVariant(slug);
+  const sanmaRule = useRouteSanmaRule(slug);
   const attempt = useChallengeResultStore((s) => s.attempt);
   const current = attempt?.slug === slug ? attempt : undefined;
   const { ProblemList } = screens;
@@ -117,7 +120,7 @@ export function PracticeResultScreen({
         color={buttonForeground("primary", false, colors)}
       />
     ),
-    onPress: () => router.replace(practicePlayHref(slug, variant)),
+    onPress: () => router.replace(practicePlayHref(slug, variant, sanmaRule)),
     testID: "result-retry",
   };
   // 出題設定を持つ練習は「設定を変更」を左に並べる。押すと × と同じく説明画面へ
@@ -180,6 +183,7 @@ export function PracticeResultScreen({
           attemptId={current?.recordedAttemptId}
           menuType={menuType}
           variant={variant}
+          tableFormat={tableFormatOf(sanmaRule)}
         />
 
         {/* 記録の後ろに置く。前に置くと結果より先に広告が目に入る */}
@@ -223,10 +227,12 @@ function RecordedSection({
   attemptId,
   menuType,
   variant,
+  tableFormat,
 }: {
   readonly attemptId: string | undefined;
   readonly menuType: PracticeMenuType;
   readonly variant: string;
+  readonly tableFormat: TableFormat;
 }) {
   const status = useFinishStatus(attemptId);
   const exp = useFinishExp(attemptId);
@@ -238,6 +244,7 @@ function RecordedSection({
       comparison={comparison}
       menuType={menuType}
       variant={variant}
+      tableFormat={tableFormat}
     />
   );
 }

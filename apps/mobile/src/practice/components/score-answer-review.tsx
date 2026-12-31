@@ -1,5 +1,6 @@
 import { useTranslations } from "use-intl";
-import type { ScoreQuestion } from "@mahjong-scoring/core";
+import { tableFormatOf, type ScoreQuestion } from "@mahjong-scoring/core";
+import { buildSanmaResultNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
 import {
   buildScoreAnswerBreakdown,
   hasScoreAnswerBreakdown,
@@ -9,6 +10,7 @@ import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table
 import { TehaiMentsuBreakdown } from "../../board/tehai-mentsu-breakdown";
 import { AgariTehaiPatternNotes } from "../../board/tehai-pattern-notes";
 import { AnswerReviewPanel } from "./answer-review-panel";
+import { SanmaResultNotesPanel } from "./sanma-result-notes-panel";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
 import { ScoreTableExcerptDisclosure } from "./score-table-excerpt-disclosure";
 
@@ -29,7 +31,8 @@ interface ScoreAnswerReviewProps {
  * 間だけ（出すかどうかは呼び出し側が決める）。符と翻数の内訳は 1 つの入口から
  * 切り替え、符は 4 翻以下だけ（5 翻以上は符が点数に効かない）。役一覧が与件の練習では
  * 翻数を出さない。面子分解を持たない手（七対子・国士無双）で内訳も無くても、点数表の
- * 抜粋の入口があるので面は出す。
+ * 抜粋の入口があるので面は出す。三麻の問題では、面の下に補足
+ * （{@link SanmaResultNotesPanel}）を添える。
  */
 export function ScoreAnswerReview({
   question,
@@ -37,26 +40,33 @@ export function ScoreAnswerReview({
   yakuGiven = false,
 }: ScoreAnswerReviewProps) {
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
+  const tAgariScore = useTranslations("agariScore");
   const breakdown = buildScoreAnswerBreakdown(question, tBreakdown, {
     yakuGiven,
   });
 
   return (
-    <AnswerReviewPanel>
-      <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
-      {hasScoreAnswerBreakdown(breakdown) && (
-        <ScoreBreakdownPanel
-          key={questionIndex}
-          {...breakdown}
-          surface="sunken"
+    <>
+      <AnswerReviewPanel>
+        <TehaiMentsuBreakdown tehai={question.tehai} context={question} />
+        {hasScoreAnswerBreakdown(breakdown) && (
+          <ScoreBreakdownPanel
+            key={questionIndex}
+            {...breakdown}
+            surface="sunken"
+          />
+        )}
+        <ScoreTableExcerptDisclosure
+          key={`score-table-${questionIndex}`}
+          focus={scoreTableFocusOfQuestion(question)}
+          tableFormat={tableFormatOf(question.sanma?.rule)}
         />
-      )}
-      <ScoreTableExcerptDisclosure
-        key={`score-table-${questionIndex}`}
-        focus={scoreTableFocusOfQuestion(question)}
+        {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
+        <AgariTehaiPatternNotes question={question} flush />
+      </AnswerReviewPanel>
+      <SanmaResultNotesPanel
+        notes={buildSanmaResultNotes(question, tAgariScore)}
       />
-      {/* 間違えやすい形に当たる問題だけ、面の末尾に閉じた入口を添える */}
-      <AgariTehaiPatternNotes question={question} flush />
-    </AnswerReviewPanel>
+    </>
   );
 }

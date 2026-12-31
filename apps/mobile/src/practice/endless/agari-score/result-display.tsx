@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
+import { tableFormatOf } from "@mahjong-scoring/core";
 import { formatHan } from "@mahjong-scoring/features/practice/score/format-answer";
 import { buildScoreResultValueRows } from "@mahjong-scoring/features/results/score-result-rows";
 import { resolveScoreResultView } from "@mahjong-scoring/features/results/score-result-view";
 import { questionAllowsDoubleYakuman } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
 import { buildSanmaResultNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
-import { radius } from "../../../lib/theme";
-import { themed } from "../../../lib/use-theme";
 
 import { useAllowDoubleYakuman } from "../../../hooks/use-rule-settings-store";
 import { useYakuOrder } from "../../../hooks/use-yaku-order-store";
@@ -26,6 +25,7 @@ import {
   ResultUnansweredValue,
 } from "./result-table-frame";
 import { ScoreTableExcerpt } from "../../../score-table/score-table-excerpt";
+import { SanmaResultNotesPanel } from "../../components/sanma-result-notes-panel";
 import { PracticeEntryRows } from "./practice-entry-rows";
 import { ScoreTableModal } from "./score-table-modal";
 import { scoreTableFocusOfQuestion } from "@mahjong-scoring/features/score-table/focus";
@@ -82,11 +82,10 @@ export function ResultDisplay({
     question,
     useAllowDoubleYakuman(),
   );
-  const styles = useStyles();
   // 三麻の補足（ツモの合計と四麻との差・抜いた北がドラになること）を一覧の下に添える
   const sanmaNotes = buildSanmaResultNotes(question, t);
   // 点数表（抜粋とシート）は問題と同じ形式で開く
-  const tableFormat = question.sanma === undefined ? "yonma" : "sanma";
+  const tableFormat = tableFormatOf(question.sanma?.rule);
   // 点数表の全体（切り替え付き）。点数の行の抜粋から正解のセルで開く
   const scoreTable = useScoreTableModal();
 
@@ -246,19 +245,9 @@ export function ResultDisplay({
         {notes}
       </ResultTableFrame>
 
-      {/* 三麻の補足。回答欄は四麻と同じ「子から / 親から」のままなので、受け取る
-          合計が四麻より少ないことはここで必ず見せる（補助の面。正誤の色は使わない） */}
       {sanmaNotes !== undefined && (
-        <View style={styles.sanmaNotes} testID="result-sanma-notes">
-          {sanmaNotes.tsumoTotal !== undefined && (
-            <Text style={styles.sanmaTotal}>{sanmaNotes.tsumoTotal}</Text>
-          )}
-          {sanmaNotes.tsumoLoss !== undefined && (
-            <Text style={styles.sanmaNote}>{sanmaNotes.tsumoLoss}</Text>
-          )}
-          {sanmaNotes.nukiPeiIsDora !== undefined && (
-            <Text style={styles.sanmaNote}>{sanmaNotes.nukiPeiIsDora}</Text>
-          )}
+        <View style={styles.sanmaNotes}>
+          <SanmaResultNotesPanel notes={sanmaNotes} />
         </View>
       )}
 
@@ -274,27 +263,8 @@ export function ResultDisplay({
   );
 }
 
-const useStyles = themed((colors) =>
-  StyleSheet.create({
-    sanmaNotes: {
-      marginTop: 16,
-      gap: 4,
-      borderWidth: 1,
-      borderColor: colors.panel,
-      borderRadius: radius.panel,
-      backgroundColor: colors.brandSubtle,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    sanmaTotal: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.foreground,
-    },
-    sanmaNote: {
-      fontSize: 12,
-      lineHeight: 18,
-      color: colors.surface700,
-    },
-  }),
-);
+const styles = StyleSheet.create({
+  sanmaNotes: {
+    marginTop: 16,
+  },
+});
