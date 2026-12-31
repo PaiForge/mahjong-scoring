@@ -9,6 +9,7 @@ import type {
 } from "@pai-forge/riichi-mahjong";
 import type { FuDetail } from "../../score/fu-calculator";
 import type { RandomSource } from "../../core/random";
+import type { SanmaRuleId, SanmaScene } from "../../rules/sanma";
 
 /**
  * 役の内訳詳細
@@ -55,6 +56,14 @@ export interface ScoreQuestion {
    * 50符でも候補が 40符になる
    */
   readonly ruleConfig: RuleConfig;
+  /**
+   * 三麻の局面（採点に使った三麻のルールの名前と、抜いた北の枚数）
+   *
+   * 三麻の問題だけが持つ。四麻の問題にはキーごと無い（保存済みの問題・結果の
+   * 形を変えない）。持つ問題は、手牌に二萬〜八萬とチーが無く、自風が北でなく、
+   * `ruleConfig` が三麻のルールから作られている
+   */
+  readonly sanma?: SanmaScene;
   /** 正解の点数計算結果 */
   readonly answer: ScoreResult;
   /**
@@ -64,7 +73,7 @@ export interface ScoreQuestion {
    * 持たない
    */
   readonly fuDetails?: readonly FuDetail[];
-  /** 役の内訳（ドラ・裏ドラを含む。役満の手は役満役だけ） */
+  /** 役の内訳（ドラ・裏ドラ・抜きドラを含む。役満の手は役満役だけ） */
   readonly yakuDetails: readonly YakuDetail[];
   /**
    * 採点に採用された構造解釈の待ちの形（七対子・国士無双、構造解釈の無い手は持たない）
@@ -267,6 +276,16 @@ export interface QuestionGeneratorOptions {
    * 符の知識を前提にしない出題（昇級試験等）が組める。
    */
   readonly minHan?: number;
+  /**
+   * 三麻で出題するときの、三麻のルールの名前（既定: 四麻）
+   * 三麻ルール指定
+   *
+   * 渡すと三麻の盤面（二萬〜八萬なし・チーなし・自風は東南西・北の抜きドラ）を
+   * 作り、採点のルールはこの名前のルールがすべて決める。`renfonpaiAs4Fu`・
+   * `kiriageMangan`・`yakumanRules` は読まない（「天鳳」を名乗って連風牌を
+   * 2 符で採点する、という食い違いを作らない）。
+   */
+  readonly sanma?: SanmaRuleId;
   /** 乱数供給源。既定: Math.random */
   readonly rng?: RandomSource;
 }

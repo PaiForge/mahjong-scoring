@@ -18,6 +18,21 @@ describe("resolveDoraTiles", () => {
     ]);
   });
 
+  it("一萬・九萬だけを使う卓（三麻）では、表示牌が一萬ならドラは九萬", () => {
+    const routou = { manzuDoraCycle: "routou" } as const;
+    expect(
+      resolveDoraTiles([HaiKind.ManZu1, HaiKind.ManZu9], "actual", routou),
+    ).toEqual([HaiKind.ManZu9, HaiKind.ManZu1]);
+    // ルール設定を渡さなければ四麻の送り（一萬の次は二萬）
+    expect(resolveDoraTiles([HaiKind.ManZu1], "actual")).toEqual([
+      HaiKind.ManZu2,
+    ]);
+    // 表示牌のまま出す設定では読み替えない
+    expect(resolveDoraTiles([HaiKind.ManZu1], "indicator", routou)).toEqual([
+      HaiKind.ManZu1,
+    ]);
+  });
+
   it("空配列はどちらのモードでも空", () => {
     expect(resolveDoraTiles([], "indicator")).toEqual([]);
     expect(resolveDoraTiles([], "actual")).toEqual([]);

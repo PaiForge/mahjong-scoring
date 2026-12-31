@@ -1,5 +1,6 @@
 import type {
   QuestionGeneratorOptions,
+  SanmaRuleId,
   ScoreJudgementMode,
   ScoreRange,
 } from "@mahjong-scoring/core";
@@ -19,6 +20,7 @@ export type ScoreGeneratorOptions = Pick<
   | "requiredYaku"
   | "includeFuro"
   | "requireFuro"
+  | "sanma"
 >;
 
 /** 出題条件の元になる絞り込み（web は URL、モバイルは設定ストアから読む） */
@@ -35,6 +37,12 @@ export interface ScoreGeneratorConditions {
   readonly requiredYaku: readonly string[];
   /** 手の形の絞り込み。undefined は門前・副露の両方 */
   readonly handShape: HandShape;
+  /**
+   * 三麻で出題するときの三麻のルール。省略・undefined は四麻
+   *
+   * 和了形の点数計算だけが渡す（聴牌形の点数計算は三麻に対応していない）
+   */
+  readonly sanmaRule?: SanmaRuleId;
 }
 
 /**
@@ -59,6 +67,7 @@ export function buildScoreGeneratorOptions(
     requireFuro: conditions.handShape === HAND_SHAPE_FURO,
     requiredYaku:
       conditions.requiredYaku.length > 0 ? conditions.requiredYaku : undefined,
+    sanma: conditions.sanmaRule,
   };
 }
 

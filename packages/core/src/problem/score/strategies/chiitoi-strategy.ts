@@ -9,7 +9,8 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from "../../../core/random";
-import { HaiUsageTracker } from "../../../core/hai-tracker";
+import type { SanmaScene } from "../../../rules/sanma";
+import { createTableTracker } from "../../shared/sanma-table";
 import { generateToitsu } from "../utils/shape-generator";
 
 /**
@@ -25,11 +26,13 @@ export interface ChiitoiTehaiResult {
  * 七対子生成
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻の局面。省略すると四麻
  */
 export function generateChiitoiTehai(
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaScene,
 ): ChiitoiTehaiResult | undefined {
-  const tracker = new HaiUsageTracker();
+  const tracker = createTableTracker(sanma);
   const pairs: HaiKindId[] = [];
 
   // 7つの対子を生成

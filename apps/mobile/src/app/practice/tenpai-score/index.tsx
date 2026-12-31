@@ -55,6 +55,7 @@ export default function TenpaiScoreSetupPage() {
         <ScoreSetupForm
           settingsStore={useTenpaiScoreSettingsStore}
           showYakuFilter={false}
+          showTableFormat={false}
         >
           {/* 始める前に読ませる告知ではなく、「なぜこの形しか出ないのか」を
               引くための脚注（web と同じ） */}

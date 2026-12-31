@@ -12,6 +12,7 @@ import { ScorePracticeAnswerForm } from "./score-practice-answer-form";
 import { ResultDisplay } from "./result-display";
 import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
 import { answerModeKey } from "@mahjong-scoring/features/practice/score/answer-mode";
+import { questionAnswerRules } from "@mahjong-scoring/features/practice/score/question-double-yakuman";
 import { AGARI_SCORE_TOUR_ID } from "../_lib/tour-ids";
 import type { ReactNode } from "react";
 
@@ -103,6 +104,8 @@ export function AgariQuestionPanel({
             requireHanFu={requireHanFu}
             exactHan={exactHan}
             requireFuForMangan={requireFuForMangan}
+            // 三麻の問題は、選択肢（切り上げ満貫・ダブル役満）を問題のルールで決める
+            rules={questionAnswerRules(currentQuestion)}
             autoSubmit
           />
         </div>

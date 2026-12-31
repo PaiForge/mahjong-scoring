@@ -23,12 +23,18 @@ import { usePlan } from "../../../billing/use-plan";
 import { SettingCard } from "./setting-card";
 import { AnswerItemsCard, TargetYakuCard } from "./setup-cards";
 import { SmallCheckbox } from "./small-checkbox";
+import { TableFormatCard } from "./table-format-card";
 
 interface ScoreSetupFormProps {
   /** 設定の保存先（和了形の点数計算と聴牌形の点数計算で保存名が違う） */
   readonly settingsStore: ScoreSettingsStoreHook;
   /** 出題する役の絞り込みカードを出すか（既定 true） */
   readonly showYakuFilter?: boolean;
+  /**
+   * 対局の形式（四麻 / 三麻）のカードを出すか（既定 true）。聴牌形の点数計算は
+   * 三麻に対応していないので false を渡す
+   */
+  readonly showTableFormat?: boolean;
   /** 設定の下に添える注記（出題範囲の但し書きなど） */
   readonly children?: ReactNode;
 }
@@ -50,6 +56,7 @@ interface ScoreSetupFormProps {
 export function ScoreSetupForm({
   settingsStore: useSettingsStore,
   showYakuFilter = true,
+  showTableFormat = true,
   children,
 }: ScoreSetupFormProps) {
   const t = useTranslations("agariScore");
@@ -80,6 +87,9 @@ export function ScoreSetupForm({
 
   return (
     <View style={styles.form}>
+      {/* 対局の形式は出題そのものを変えるので先頭に置く */}
+      {showTableFormat && <TableFormatCard settingsStore={useSettingsStore} />}
+
       <AnswerItemsCard
         settings={settings}
         onShowExactHanInfo={() => setShowExactHanInfo(true)}

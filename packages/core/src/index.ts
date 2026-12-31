@@ -250,6 +250,25 @@ export {
   doubleWindJantouFu,
 } from "./rules/settings";
 export type { RuleSettings, YakumanRuleSettings } from "./rules/settings";
+export { resolveSanmaTsumoTotals } from "./problem/score/sanma-tsumo";
+export type { SanmaTsumoTotals } from "./problem/score/sanma-tsumo";
+export {
+  DEFAULT_SANMA_RULE_ID,
+  DEFAULT_TABLE_FORMAT,
+  SANMA_RULE_IDS,
+  SANMA_RULES,
+  TABLE_FORMATS,
+  isSanmaRuleId,
+  isTableFormat,
+  resolveSanmaRuleId,
+  toSanmaRuleConfig,
+} from "./rules/sanma";
+export type {
+  SanmaRule,
+  SanmaRuleId,
+  SanmaScene,
+  TableFormat,
+} from "./rules/sanma";
 
 // === Problem: Machi Score（聴牌形の点数計算） ===
 export {
@@ -334,6 +353,7 @@ export {
   validateTehai13,
   validateTehai14,
   countDora,
+  getDoraHai,
   getDoraNext,
 } from "@pai-forge/riichi-mahjong";
 export type {

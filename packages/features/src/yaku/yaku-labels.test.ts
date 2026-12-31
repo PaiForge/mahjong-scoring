@@ -39,6 +39,7 @@ const CORE_YAKU_NAMES: readonly string[] = [
     ),
     "ドラ",
     "裏ドラ",
+    "抜きドラ",
     "場風牌",
     "自風牌",
     "連風牌",

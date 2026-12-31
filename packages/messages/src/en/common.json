@@ -14,6 +14,49 @@
   "doraIndicator": "Dora indicator",
   "uraDora": "Ura-dora",
   "uraDoraIndicator": "Ura-dora indicator",
+  "tableFormat": {
+    "title": "Table",
+    "players": "Players",
+    "yonma": "4-player",
+    "sanma": "3-player"
+  },
+  "sanma": {
+    "badge": "3-player",
+    "nukiDora": "Nuki dora",
+    "ruleLabel": "3-player rules",
+    "rules": {
+      "tenhou": "Tenhou",
+      "mahjongSoul": "Mahjong Soul"
+    },
+    "help": {
+      "open": "See the 3-player rules",
+      "title": "3-player rules",
+      "intro": "These settings follow the ranked-match rules of Tenhou and Mahjong Soul. They are not published by either service.",
+      "items": {
+        "tsumoLoss": {
+          "title": "Tsumo loss",
+          "body": "On a tsumo, 2 players pay and nobody pays the share of the missing North seat. A non-dealer mangan tsumo is 2000/4000 for a total of 6000 points, and a dealer mangan tsumo is 4000 all for a total of 8000 points. Ron scores are the same as in four-player mahjong."
+        },
+        "nukiDora": {
+          "title": "Nuki dora",
+          "body": "Each North tile you set aside adds 1 han. It is not a yaku, so you cannot win on nuki dora alone. If the dora indicator is West, each North tile you set aside is also a dora. A North tile kept in your hand is not a value tile."
+        },
+        "tiles": {
+          "title": "Tiles and calls",
+          "body": "2 man to 8 man are not used. You cannot call chii, only pon and kan. If the dora indicator is 1 man, the dora is 9 man."
+        },
+        "fu": {
+          "title": "Fu and mangan",
+          "body": "There are 3 seat winds: East, South and West. A pair of double wind tiles is 4 fu, and there is no kiriage mangan. Fu are counted as in four-player mahjong."
+        },
+        "yakuman": {
+          "title": "Yakuman",
+          "body": "Multiple yakuman add up. Mahjong Soul scores suuankou tanki, daisuushii, 13-sided kokushi musou and junsei chuuren poutou as a double yakuman, and Tenhou scores each as 1 yakuman."
+        }
+      },
+      "settingsNote": "In three-player mahjong, the rule settings (double wind pair, kiriage mangan and yakuman) are not used. The 3-player rules you chose decide the scoring."
+    }
+  },
   "round": " round",
   "wind": " seat",
   "dealer": "Dealer",

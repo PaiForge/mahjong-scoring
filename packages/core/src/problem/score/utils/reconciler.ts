@@ -1,6 +1,7 @@
 import {
   countDora,
   type HaiKindId,
+  type NukiPeiCount,
   type Tehai14,
   type Kazehai,
   type RuleConfig,
@@ -49,14 +50,26 @@ export function applyRiichiAndUraDora(input: {
   readonly uraDoraMarkers: readonly HaiKindId[];
   readonly isTsumo: boolean;
   readonly jikaze: Kazehai;
-  /** 点数区分に効くルール設定（切り上げ満貫）。元の点数計算と同じものを渡す */
+  /**
+   * ルール設定（切り上げ満貫・ツモの支払い方式・萬子のドラの送り）。元の点数
+   * 計算と同じものを渡す
+   */
   readonly ruleConfig?: RuleConfig;
+  /** 抜いた北の枚数（三麻）。裏ドラ表示牌が西なら抜いた北にも裏ドラが乗る */
+  readonly nukiPeiCount?: NukiPeiCount;
 }): ApplyRiichiResult {
-  const { tehai, currentAnswer, uraDoraMarkers, isTsumo, jikaze, ruleConfig } =
-    input;
+  const {
+    tehai,
+    currentAnswer,
+    uraDoraMarkers,
+    isTsumo,
+    jikaze,
+    ruleConfig,
+    nukiPeiCount,
+  } = input;
 
   // 裏ドラ翻数は表示牌から手牌を照合して算出する（表示牌と翻数の不一致を防ぐ）
-  const uraHan = countDora(tehai, uraDoraMarkers);
+  const uraHan = countDora(tehai, uraDoraMarkers, { nukiPeiCount, ruleConfig });
 
   const additionalYakuDetails: readonly YakuDetail[] = [
     { name: RIICHI_NAME, han: RIICHI_HAN },
@@ -88,8 +101,8 @@ export interface RiichiInput {
  * ライブラリは立直を判定しない（宣言を要する役）ので、立直の 1 翻と裏ドラは
  * アプリが足す。ただし役満の手には乗せない — 役満は通常役と複合せず、
  * ライブラリも役満の手では通常役を返さない（{@link hasYakumanYaku}）。
- * 役満の手ではライブラリが翻数に足している表ドラも落とし、翻数を役満の翻に
- * 揃える（支払いは役満単位で固定なので点数は変わらない）。
+ * 役満の手ではライブラリが翻数に足している表ドラ・抜きドラも落とし、翻数を
+ * 役満の翻に揃える（支払いは役満単位で固定なので点数は変わらない）。
  *
  * 問題の正解（`buildScoreQuestion`）と、面子分解の候補ごとの点数
  * （`resolveMentsuBreakdowns`）が同じ規則を通るための共通処理。候補だけが
@@ -108,9 +121,19 @@ export function applyAppScoringRules(input: {
   readonly ruleConfig?: RuleConfig;
   /** リーチしていれば渡す */
   readonly riichi?: RiichiInput;
+  /** 抜いた北の枚数（三麻）。ライブラリの点数計算に渡したものと同じ値 */
+  readonly nukiPeiCount?: NukiPeiCount;
 }): ApplyRiichiResult {
-  const { tehai, answer, yakuResult, isTsumo, jikaze, ruleConfig, riichi } =
-    input;
+  const {
+    tehai,
+    answer,
+    yakuResult,
+    isTsumo,
+    jikaze,
+    ruleConfig,
+    riichi,
+    nukiPeiCount,
+  } = input;
 
   if (hasYakumanYaku(yakuResult)) {
     const yakumanHan = yakuResult.reduce((total, [, han]) => total + han, 0);
@@ -136,5 +159,6 @@ export function applyAppScoringRules(input: {
     isTsumo,
     jikaze,
     ruleConfig,
+    nukiPeiCount,
   });
 }

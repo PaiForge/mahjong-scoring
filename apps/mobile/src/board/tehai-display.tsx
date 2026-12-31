@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import { isOya } from "@mahjong-scoring/core";
+import { HaiKind, isOya } from "@mahjong-scoring/core";
 import type { HaiKindId, Tehai } from "@mahjong-scoring/core";
 import { kazeContextLabel } from "@mahjong-scoring/features/board/kaze-context-label";
 import type { TehaiContext } from "@mahjong-scoring/features/board/tehai-context";
@@ -82,7 +82,8 @@ function DoraGroup({
  * 手牌表示
  *
  * web の `TehaiDisplay` の移植。麻雀卓の色（`table`。ライトは濃い緑、ダークは紺）の盤面に、上段で手牌の外から来る条件
- * （場・自風・親子・リーチ・ドラ）を 1 行で並べ、下段に手牌を置く。
+ * （場・自風・親子・リーチ・ドラ、三麻なら「三麻」の表示と抜いた北）を 1 行で並べ、
+ * 下段に手牌を置く。
  * 状況行も折り返さず、手牌と同じ倍率まで縮めて幅に収める。ドラの「?」で
  * ドラの見方（表示牌かドラそのものか）を説明し、設定へ送る。
  *
@@ -113,7 +114,17 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     () => resolveBoardDora(context, doraDisplay),
     [context, doraDisplay],
   );
-  const hasDoraTiles = doraTiles.length > 0 || uraDoraTiles.length > 0;
+  // 抜いた北（三麻）。0 枚なら名札ごと出さない
+  const nukiPeiTiles = useMemo(
+    () =>
+      Array.from(
+        { length: context.sanma?.nukiPeiCount ?? 0 },
+        (): HaiKindId => HaiKind.Pei,
+      ),
+    [context.sanma],
+  );
+  const hasDoraTiles =
+    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiTiles.length > 0;
   const oya = isOya(context.jikaze);
 
   // TehaiHand と同じ元の手牌・同じ規則で切り離す
@@ -146,6 +157,13 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
         >
           <View style={styles.infoContent}>
             <Text style={styles.infoText}>
+              {/* 三麻の盤面は先頭で名乗る（理由は web の `TehaiDisplay`） */}
+              {context.sanma !== undefined && (
+                <Text style={styles.sanma}>
+                  {t("sanma.badge")}
+                  {"  "}
+                </Text>
+              )}
               {kazeContextLabel(context.bakaze, context.jikaze, t)}
               <Text style={oya ? styles.oya : undefined}>
                 {"  "}
@@ -166,6 +184,10 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
                 label={t(isIndicator ? "uraDoraIndicator" : "uraDora")}
                 tiles={uraDoraTiles}
               />
+            )}
+            {/* 抜きドラは表示設定で読み替えない（抜いた北そのものを並べる） */}
+            {nukiPeiTiles.length > 0 && (
+              <DoraGroup label={t("sanma.nukiDora")} tiles={nukiPeiTiles} />
             )}
           </View>
         </AutoScale>
@@ -246,6 +268,9 @@ const useStyles = themed((colors) =>
     },
     oya: {
       color: "#fde047",
+    },
+    sanma: {
+      fontWeight: "700",
     },
     doraGroup: {
       flexDirection: "row",

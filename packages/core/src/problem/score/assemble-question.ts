@@ -7,6 +7,7 @@ import {
 } from "@pai-forge/riichi-mahjong";
 import { convertScoreDetailToFuDetails } from "../../score/fu-calculator";
 import { getYakuNameJa } from "../../core/yaku-names";
+import type { SanmaScene } from "../../rules/sanma";
 import type { ScoreQuestion, YakuDetail } from "./types";
 
 /**
@@ -37,6 +38,8 @@ interface AssembleScoreQuestionInput {
   readonly uraDoraMarkers: readonly HaiKindId[] | undefined;
   /** 採点に使ったルール設定。問題に残して表示側へ引き継ぐ */
   readonly ruleConfig: RuleConfig;
+  /** 三麻の局面。四麻なら渡さない（問題にキーごと残さない） */
+  readonly sanma: SanmaScene | undefined;
   /** 最終的な ScoreResult（リーチ・役牌補正適用済み） */
   readonly answer: ScoreResult;
   /** convertScoreDetailToFuDetails のソースとなる元の answer（補正前） */
@@ -66,6 +69,7 @@ export function assembleScoreQuestion(
     isRiichi,
     uraDoraMarkers,
     ruleConfig,
+    sanma,
     answer,
     originalAnswer,
     yakuDetails,
@@ -89,6 +93,7 @@ export function assembleScoreQuestion(
     isRiichi,
     uraDoraMarkers,
     ruleConfig,
+    ...(sanma === undefined ? {} : { sanma }),
     answer,
     fuDetails,
     yakuDetails,
