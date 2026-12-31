@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import { FU_VALUES } from "@mahjong-scoring/core";
 import { DemoFuChoiceGrid } from "../../_components/demo-fu-choice-grid";
 import { TehaiDisplay } from "../../_components/tehai-display";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import {
   DEMO_FU_CONTEXT,
+  DEMO_FU_SANMA_CONTEXT,
   DEMO_FU_TEHAI,
 } from "@mahjong-scoring/features/board/demo-tehai";
 import { QuestionPrompt } from "../../_components/question-prompt";
@@ -19,14 +21,19 @@ import { QuestionPrompt } from "../../_components/question-prompt";
  * （符の数え方は教本ページで扱う）。
  *
  * デモ用の固定例: 東場・南家・七筒ツモ（{@link DEMO_FU_TEHAI}）
- * 234m / 567p / 中中中(暗刻) / 678s / 南南(雀頭)
+ * 567p / 234s / 中中中(暗刻) / 678s / 南南(雀頭)。三麻のモードでは三麻の盤面を
+ * 見せる。
  */
 export function TotalFuHowToPlay() {
   const t = useTranslations("totalFu");
+  const isSanma = useTableMode().tableFormat === "sanma";
 
   return (
     <div className="space-y-4">
-      <TehaiDisplay tehai={DEMO_FU_TEHAI} context={DEMO_FU_CONTEXT} />
+      <TehaiDisplay
+        tehai={DEMO_FU_TEHAI}
+        context={isSanma ? DEMO_FU_SANMA_CONTEXT : DEMO_FU_CONTEXT}
+      />
 
       <QuestionPrompt>{t("prompt")}</QuestionPrompt>
 

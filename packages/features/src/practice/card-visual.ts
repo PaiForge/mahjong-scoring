@@ -22,7 +22,10 @@ type LabelKey = "naki" | "yakuName" | "manganHan";
 type Subject =
   | {
       readonly kind: "tiles";
-      /** 牌のまとまり。複数渡すと間隔を空けて並ぶ（面子 と 雀頭） */
+      /**
+       * 牌のまとまり。複数渡すと間隔を空けて並ぶ（面子 と 雀頭）。四麻と三麻の
+       * 一覧で同じものを出すので、三麻で使わない二萬〜八萬を入れない
+       */
       readonly groups: readonly (readonly HaiKindId[])[];
       /** 和了牌。待ちの練習だけが持ち、手の内と分けて描く */
       readonly agariHai?: HaiKindId;
@@ -121,7 +124,7 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
       subject: {
         kind: "tiles",
         groups: [
-          [HaiKind.ManZu2, HaiKind.ManZu3, HaiKind.ManZu4],
+          [HaiKind.PinZu2, HaiKind.PinZu3, HaiKind.PinZu4],
           [HaiKind.Chun, HaiKind.Chun],
         ],
         size: "xs",
@@ -131,7 +134,11 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
     // 符の付く暗刻を 2 つ持つ手。符を拾う対象が手牌のどこにあるかを見せる。
     // 字牌に東を使うのは、白が白紙の牌で「画像が出ていない」ように見えるため
     "total-fu": {
-      subject: { kind: "hand", mpsz: "23499m111p789s111z" },
+      subject: {
+        kind: "hand",
+        mpsz: "23499m111p789s111z",
+        sanmaMpsz: "99m111234p789s111z",
+      },
       unit: "fu",
     },
     // 役名と鳴きの状態だけが出る唯一の練習。牌は 1 枚も出ない。
@@ -142,7 +149,11 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
     },
     // 順子だけの門前手。役が 1 つに定まらない手を出す（すべて選ぶ練習のため）
     yaku: {
-      subject: { kind: "hand", mpsz: "234567m23455p678s" },
+      subject: {
+        kind: "hand",
+        mpsz: "234567m23455p678s",
+        sanmaMpsz: "234567p23455678s",
+      },
       unit: "yaku",
     },
     // 翻を生む役牌（中）の刻子を持つ手。数える対象は符ではなく役だと示す

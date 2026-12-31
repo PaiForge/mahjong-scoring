@@ -1,8 +1,14 @@
-import { HaiKind, sortTehai, validateTehai14 } from "@mahjong-scoring/core";
+import {
+  DEFAULT_SANMA_RULE_ID,
+  HaiKind,
+  sortTehai,
+  validateTehai14,
+} from "@mahjong-scoring/core";
 import type {
   AgariContext,
   CompletedMentsu,
   HaiKindId,
+  SanmaScene,
   Tehai14,
 } from "@mahjong-scoring/core";
 
@@ -38,16 +44,17 @@ export function buildDemoTehai(
  * 符の練習で使う共通のデモ牌姿
  * 符デモ手牌
  *
- * 234m / 567p / 中中中(暗刻) / 678s / 南南(雀頭)。
+ * 567p / 234s / 中中中(暗刻) / 678s / 南南(雀頭)。
  * 手牌符（要素ごとの符）と合計符（内訳の合算）で同じ手牌を見せる。
+ * 四麻と三麻で共通に使うため、三麻の卓に無い二萬〜八萬を入れない。
  */
 export const DEMO_FU_TEHAI = buildDemoTehai([
-  HaiKind.ManZu2,
-  HaiKind.ManZu3,
-  HaiKind.ManZu4,
   HaiKind.PinZu5,
   HaiKind.PinZu6,
   HaiKind.PinZu7,
+  HaiKind.SouZu2,
+  HaiKind.SouZu3,
+  HaiKind.SouZu4,
   HaiKind.Chun,
   HaiKind.Chun,
   HaiKind.Chun,
@@ -64,4 +71,12 @@ export const DEMO_FU_CONTEXT: AgariContext = {
   jikaze: HaiKind.Nan,
   agariHai: HaiKind.PinZu7,
   isTsumo: true,
+};
+
+/** {@link DEMO_FU_TEHAI} の和了状況の三麻版（盤面に「三麻」を出す） */
+export const DEMO_FU_SANMA_CONTEXT: AgariContext & {
+  readonly sanma: SanmaScene;
+} = {
+  ...DEMO_FU_CONTEXT,
+  sanma: { rule: DEFAULT_SANMA_RULE_ID, nukiPeiCount: 0 },
 };

@@ -3,6 +3,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useTranslations } from "use-intl";
 import {
   DEMO_FU_CONTEXT,
+  DEMO_FU_SANMA_CONTEXT,
   DEMO_FU_TEHAI,
 } from "@mahjong-scoring/features/board/demo-tehai";
 import { FU_OPTIONS } from "@mahjong-scoring/features/practice/fu-options";
@@ -13,6 +14,7 @@ import {
 
 import { TehaiDisplay } from "../../../board/tehai-display";
 import { Grid } from "../../../components/grid";
+import { useTableMode } from "../../../hooks/use-table-mode";
 import { radius } from "../../../lib/theme";
 import { themed, useColors } from "../../../lib/use-theme";
 import { QuestionPrompt } from "../../components/question-prompt";
@@ -29,6 +31,7 @@ const FADE_HEIGHT = ROWS_MAX_HEIGHT * 0.22;
  *
  * web の `MentsuJantouFuHowToPlay` の移植。実際の出題盤面（手牌の提示と
  * 要素ごとの符入力）を、出題時（未回答）のまま固定の手牌で静的に再現する。
+ * 三麻のモードでは三麻の盤面を見せる。
  * 各行の体裁は盤面の `FuItemRow` の未入力時に合わせ、和了牌の枠も盤面と
  * 同じ判定（{@link findAgariHighlight}）から出す。
  *
@@ -41,10 +44,14 @@ export function MentsuJantouFuHowToPlay() {
   const styles = useStyles();
   const colors = useColors();
   const t = useTranslations("mentsuJantouFu");
+  const isSanma = useTableMode().tableFormat === "sanma";
 
   return (
     <View style={styles.root}>
-      <TehaiDisplay tehai={DEMO_FU_TEHAI} context={DEMO_FU_CONTEXT} />
+      <TehaiDisplay
+        tehai={DEMO_FU_TEHAI}
+        context={isSanma ? DEMO_FU_SANMA_CONTEXT : DEMO_FU_CONTEXT}
+      />
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
 
       <View style={styles.clip}>

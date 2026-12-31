@@ -8,9 +8,13 @@ import { MACHI_FU_OPTIONS } from "@mahjong-scoring/features/practice/machi-fu/fu
 import { MachiFuPrompt } from "./machi-fu-prompt";
 import { QuestionPrompt } from "../../_components/question-prompt";
 
-/** デモ用の固定例: 嵌張待ち（二萬・四萬で三萬待ち） */
-const DEMO_TILES: readonly HaiKindId[] = [HaiKind.ManZu2, HaiKind.ManZu4];
-const DEMO_AGARI: HaiKindId = HaiKind.ManZu3;
+/**
+ * デモ用の固定例: 嵌張待ち（二索・四索で三索待ち）
+ *
+ * 四麻と三麻で同じものを見せるため、三麻の卓に無い二萬〜八萬を使わない。
+ */
+const DEMO_TILES: readonly HaiKindId[] = [HaiKind.SouZu2, HaiKind.SouZu4];
+const DEMO_AGARI: HaiKindId = HaiKind.SouZu3;
 
 /**
  * 待ち符練習の「問題方式」ビジュアルデモ
