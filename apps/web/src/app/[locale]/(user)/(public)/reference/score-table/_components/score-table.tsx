@@ -6,6 +6,7 @@ import { ToggleGroup } from "@/app/[locale]/(user)/_components/toggle-group";
 import { useIsClient } from "@/app/_hooks/use-is-client";
 import { useRuleSettingsStore } from "@/app/_hooks/use-rule-settings-store";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
+import { tableUsesKiriageMangan } from "@mahjong-scoring/features/score-table/kiriage-mangan";
 import { useScoreTableOptions } from "@mahjong-scoring/features/score-table/use-score-table-options";
 import { useScoreTableSelection } from "@mahjong-scoring/features/score-table/use-score-table-selection";
 import {
@@ -128,8 +129,10 @@ export function ScoreTable({
   const isClient = useIsClient();
   const deviceKiriageMangan =
     useRuleSettingsStore((s) => s.kiriageMangan) && isClient;
-  // 三麻のルール（天鳳・雀魂）は切り上げ満貫を採らない
-  const kiriageMangan = deviceKiriageMangan && !isSanma;
+  const kiriageMangan = tableUsesKiriageMangan(
+    tableFormat,
+    deviceKiriageMangan,
+  );
 
   /** 符・翻の点数計算結果グリッド（activeTab / winType / 切り上げ満貫設定に依存） */
   const scoreGrid = useMemo(

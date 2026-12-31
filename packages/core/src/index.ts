@@ -355,6 +355,7 @@ export {
   countDora,
   getDoraHai,
   getDoraNext,
+  getPaymentTotal,
 } from "@pai-forge/riichi-mahjong";
 export type {
   Fu,

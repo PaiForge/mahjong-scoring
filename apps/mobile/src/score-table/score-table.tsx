@@ -9,6 +9,7 @@ import {
 import { useTableFormatOptions } from "@mahjong-scoring/features/sanma/use-table-format-options";
 
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
+import { tableUsesKiriageMangan } from "@mahjong-scoring/features/score-table/kiriage-mangan";
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
 import { useScoreTableOptions } from "@mahjong-scoring/features/score-table/use-score-table-options";
 import { useScoreTableSelection } from "@mahjong-scoring/features/score-table/use-score-table-selection";
@@ -117,9 +118,10 @@ export function ScoreTable({
   });
   const { roleOptions, winTypeOptions, viewModeOptions } =
     useScoreTableOptions();
-  // 三麻のルール（天鳳・雀魂）は切り上げ満貫を採らない
-  const kiriageMangan =
-    useRuleSettingsStore((s) => s.kiriageMangan) && !isSanma;
+  const kiriageMangan = tableUsesKiriageMangan(
+    tableFormat,
+    useRuleSettingsStore((s) => s.kiriageMangan),
+  );
 
   // 注目セルが置かれたら一度だけ中央へ寄せる
   const focusAnchor = useFocusAnchor();

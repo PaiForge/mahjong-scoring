@@ -1,13 +1,12 @@
 import {
   buildScoreQuestion,
   DEFAULT_RULE_SETTINGS,
-  doubleWindJantouFu,
   HaiKind,
-  toYakumanRuleConfig,
 } from "@mahjong-scoring/core";
 import type { RuleConfig, ScoreQuestion } from "@mahjong-scoring/core";
 import { DEMO_YAKUHAI_KOUTSU_HAND } from "@mahjong-scoring/features/board/demo-score-question";
 import { buildDemoTehai } from "@mahjong-scoring/features/board/demo-tehai";
+import { ruleConfigOfSettings } from "@mahjong-scoring/features/daily-problem/question";
 
 /**
  * 体験問題が前提にするルール（標準ルール）
@@ -17,11 +16,7 @@ import { buildDemoTehai } from "@mahjong-scoring/features/board/demo-tehai";
  * 人が解く 1 問で、設定を触る前の状態が前提になるため。牌姿も設定で正解が
  * 割れない形（連風牌の雀頭なし・切り上げ満貫の対象外・役満なし）を選んでいる。
  */
-const STANDARD_RULES: RuleConfig = {
-  doubleWindJantouFu: doubleWindJantouFu(DEFAULT_RULE_SETTINGS.renfonpaiAs4Fu),
-  kiriageMangan: DEFAULT_RULE_SETTINGS.kiriageMangan,
-  ...toYakumanRuleConfig(DEFAULT_RULE_SETTINGS),
-};
+const STANDARD_RULES: RuleConfig = ruleConfigOfSettings(DEFAULT_RULE_SETTINGS);
 
 /**
  * 体験ページの固定問題を組み立てる

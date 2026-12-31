@@ -10,6 +10,7 @@ import {
   MOBILE_APPLE_TOKEN_API_PATH,
   type MobileAppleTokenRequest,
 } from "@mahjong-scoring/features/account/apple";
+import { withRetries } from "@mahjong-scoring/features/session/with-retries";
 
 import { isAuthNetworkError } from "./auth-error-status";
 import { callMobileApi } from "./api-client";
@@ -147,15 +148,16 @@ async function handOverAppleAuthorizationCode(
   authorizationCode: string,
 ): Promise<void> {
   const body: MobileAppleTokenRequest = { authorizationCode };
-  for (const delay of [0, ...HAND_OVER_RETRY_DELAYS_MS]) {
-    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
-    const response = await callMobileApi(MOBILE_APPLE_TOKEN_API_PATH, {
-      method: "POST",
-      body,
-      asUser: userId,
-    });
-    if (!shouldRetry(response)) return;
-  }
+  await withRetries(
+    () =>
+      callMobileApi(MOBILE_APPLE_TOKEN_API_PATH, {
+        method: "POST",
+        body,
+        asUser: userId,
+      }),
+    shouldRetry,
+    HAND_OVER_RETRY_DELAYS_MS,
+  );
 }
 
 /** 送り直せば通るかもしれない失敗か（通信・一時的な障害・回数制限） */

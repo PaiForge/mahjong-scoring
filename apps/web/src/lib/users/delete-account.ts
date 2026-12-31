@@ -35,6 +35,7 @@ import { logExternalError } from "@/lib/log-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { lockAccountForDeletion } from "./account-write-lock";
+import { AVATAR_BUCKET } from "./avatar-bucket";
 
 export type { AccountDeletionStatus };
 
@@ -349,7 +350,7 @@ async function deleteAccountData(userId: string): Promise<void> {
 
 /** アバター画像を Storage から消す。失敗は投げて再試行に回す */
 async function deleteAvatarFiles(userId: string): Promise<void> {
-  const bucket = createAdminClient().storage.from("avatars");
+  const bucket = createAdminClient().storage.from(AVATAR_BUCKET);
   const { data: files, error: listError } = await bucket.list(userId);
   if (listError) throw new Error(`storage list: ${listError.message}`);
   if (!files?.length) return;

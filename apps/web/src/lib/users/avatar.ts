@@ -13,6 +13,7 @@ import { logExternalError } from "@/lib/log-error";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { writeAsAccount } from "./account-write-lock";
+import { AVATAR_BUCKET } from "./avatar-bucket";
 
 /*
  * アバター画像の保存と削除（web の /api/profile/avatar の本体）
@@ -91,7 +92,7 @@ export async function saveAvatarForUser(
   const { storage } = createAdminClient();
 
   const { error: uploadError } = await storage
-    .from("avatars")
+    .from(AVATAR_BUCKET)
     .upload(filePath, processed, {
       contentType: "image/webp",
       upsert: true,
@@ -105,7 +106,7 @@ export async function saveAvatarForUser(
   // 同一パスを上書きするため URL は不変。キャッシュバストにタイムスタンプを付与する。
   const {
     data: { publicUrl },
-  } = storage.from("avatars").getPublicUrl(filePath);
+  } = storage.from(AVATAR_BUCKET).getPublicUrl(filePath);
   const avatarUrl = `${publicUrl}?t=${Date.now()}`;
 
   // 退会を受け付けた後なら URL を書かず、上げた画像も消す
@@ -247,7 +248,7 @@ export async function removeAvatarForUser(
  */
 export async function deleteAvatarObject(userId: string): Promise<void> {
   const { error } = await createAdminClient()
-    .storage.from("avatars")
+    .storage.from(AVATAR_BUCKET)
     .remove([avatarFilePath(userId)]);
   if (error) throw new Error(`storage remove: ${error.message}`);
 }
