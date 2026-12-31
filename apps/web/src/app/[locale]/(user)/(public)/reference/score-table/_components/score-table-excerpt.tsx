@@ -11,6 +11,7 @@ import {
   resolveScoreTableFocus,
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
+import { tableUsesKiriageMangan } from "@mahjong-scoring/features/score-table/kiriage-mangan";
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
 import type { TableFormat } from "@mahjong-scoring/core";
 import { HighScoreTable } from "./high-score-table";
@@ -62,10 +63,12 @@ export function ScoreTableExcerpt({
   const t = useTranslations("scoreTable");
   // ルール設定は端末ローカル。hydration 中は既定値で描く（`ScoreTable` と同じ）
   const isClient = useIsClient();
-  const kiriageMangan =
-    useRuleSettingsStore((s) => s.kiriageMangan) &&
-    isClient &&
-    tableFormat !== "sanma";
+  const deviceKiriageMangan =
+    useRuleSettingsStore((s) => s.kiriageMangan) && isClient;
+  const kiriageMangan = tableUsesKiriageMangan(
+    tableFormat,
+    deviceKiriageMangan,
+  );
   const target = resolveScoreTableFocus(focus);
   const excerpt = scoreTableExcerpt(target);
   const scoreGrid = useMemo(

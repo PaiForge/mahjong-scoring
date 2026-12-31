@@ -7,6 +7,7 @@ import {
   resolveScoreTableFocus,
   type ScoreTableFocus,
 } from "@mahjong-scoring/features/score-table/focus";
+import { tableUsesKiriageMangan } from "@mahjong-scoring/features/score-table/kiriage-mangan";
 import { buildScoreGrid } from "@mahjong-scoring/features/score-table/score-grid";
 
 import { TableIcon } from "../components/icons/icons";
@@ -62,8 +63,10 @@ export function ScoreTableExcerpt({
 }) {
   const colors = useColors();
   const t = useTranslations("scoreTable");
-  const kiriageMangan =
-    useRuleSettingsStore((s) => s.kiriageMangan) && tableFormat !== "sanma";
+  const kiriageMangan = tableUsesKiriageMangan(
+    tableFormat,
+    useRuleSettingsStore((s) => s.kiriageMangan),
+  );
   const target = resolveScoreTableFocus(focus);
   const excerpt = scoreTableExcerpt(target);
   const scoreGrid = useMemo(
