@@ -9,6 +9,7 @@ import type {
 import { isOya } from "../../core/kaze";
 import {
   DORA_NAME,
+  NUKI_DORA_NAME,
   scoreYakuIdOfName,
   URA_DORA_NAME,
   type ScoreYakuId,
@@ -20,7 +21,7 @@ import type { ScoreQuestion } from "./types";
  * 和了 1 つの正解（保存・比較に使う形）
  * 正解の事実
  *
- * 役は永続化用の役 ID で持ち、ドラ・裏ドラは役に含めず翻だけを別に持つ。
+ * 役は永続化用の役 ID で持ち、ドラ・裏ドラ・抜きドラは役に含めず翻だけを別に持つ。
  */
 export interface ScoreAnswerFacts {
   readonly han: number;
@@ -31,6 +32,13 @@ export interface ScoreAnswerFacts {
   readonly yaku: readonly { readonly id: ScoreYakuId; readonly han: number }[];
   readonly doraHan: number;
   readonly uraDoraHan: number;
+  /**
+   * 抜きドラの翻。三麻の問題だけが持つ（0 翻でも持つ）
+   *
+   * 四麻の正解にはキーごと足さない。三麻に対応する前に保存した正解と、形も
+   * 比較の結果も変えないため
+   */
+  readonly nukiDoraHan?: number;
 }
 
 /**
@@ -71,9 +79,8 @@ export interface ScoreFacts {
  * 役 ID に対応しない内訳名（ライブラリが未知の役名を返した）が 1 つでもあれば
  * undefined を返す。名前のまま保存すると、後から読めない値が永続化される。
  *
- * 三麻の問題も undefined を返す。保存する正解と属性の形に、抜きドラと三麻の
- * ルールの欄が無い。欄を足さずに保存すると、四麻の問題として読み戻されて別の
- * 点数になる。
+ * 三麻の問題では抜きドラの翻も持つ。三麻のルール（天鳳 / 雀魂）は持たない —
+ * 保存するのは盤面を既定のルールで組み立てた正解で、ルールは盤面の形式から決まる。
  *
  * @param question - `buildScoreQuestion` / `rebuildAgariQuestion` が組み立てた問題
  * @returns 正解と属性。役 ID に写せない内訳があれば undefined
@@ -81,13 +88,14 @@ export interface ScoreFacts {
 export function extractScoreFacts(
   question: Readonly<ScoreQuestion>,
 ): ScoreFacts | undefined {
-  if (question.sanma !== undefined) return undefined;
   const yaku: { id: ScoreYakuId; han: number }[] = [];
   let doraHan = 0;
   let uraDoraHan = 0;
+  let nukiDoraHan = 0;
   for (const { name, han } of question.yakuDetails) {
     if (name === DORA_NAME) doraHan += han;
     else if (name === URA_DORA_NAME) uraDoraHan += han;
+    else if (name === NUKI_DORA_NAME) nukiDoraHan += han;
     else {
       const id = scoreYakuIdOfName(name);
       if (id === undefined) return undefined;
@@ -105,6 +113,7 @@ export function extractScoreFacts(
       yaku,
       doraHan,
       uraDoraHan,
+      ...(question.sanma === undefined ? {} : { nukiDoraHan }),
     },
     facets: {
       isTsumo: question.isTsumo,

@@ -61,6 +61,7 @@ import {
   JapaneseOnlyMark,
   LocaleNavLink,
 } from "@/app/[locale]/(user)/_components/locale-nav-link";
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { fetchCompletedLessonSlugs } from "@/app/[locale]/(user)/(public)/lessons/_lib/lesson-progress";
@@ -155,6 +156,8 @@ export default async function DojoPage({
       <PageTitle action={<DojoSpotlightTour />}>{t("title")}</PageTitle>
 
       <div className="space-y-8">
+        <YonmaOnlyNotice subject="rank" />
+
         {/* 現在の段級位は節にせず、5級〜初段の区切り付きのバーで示す
             （見出し・帯色の扱いは RankProgressBar を参照）。未ログインの
             ログイン導線はバーの下に添える。 */}

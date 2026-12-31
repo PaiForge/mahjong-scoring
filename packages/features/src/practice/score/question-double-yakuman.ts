@@ -55,5 +55,6 @@ export function questionAnswerRules(
   return {
     kiriageMangan: questionUsesKiriageMangan(question, false),
     allowDoubleYakuman: questionAllowsDoubleYakuman(question, false),
+    sanmaRule: question.sanma.rule,
   };
 }

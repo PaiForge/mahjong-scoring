@@ -8,6 +8,7 @@ import {
   pickRuleSettings,
   type ArchiveKind,
   type PracticeProblemArchiveRequest,
+  type SanmaRuleId,
 } from "@mahjong-scoring/core";
 import {
   PROBLEM_REPORT_DETAIL_MAX_LENGTH,
@@ -75,6 +76,8 @@ interface ProblemReportDialogProps {
   /** 出している問題の保存要求。送るときに 1 回だけ組み立てる */
   readonly problem: () => PracticeProblemArchiveRequest;
   readonly context: ProblemReportContext;
+  /** 出している三麻の問題のルール。四麻の問題は undefined */
+  readonly sanmaRule?: SanmaRuleId;
   readonly stage: ProblemReportStage;
 }
 
@@ -94,13 +97,16 @@ interface ProblemReportDialogProps {
  * 咎める操作ではなく運営への協力なので、警告の色にしない。
  *
  * 送るときに端末ローカルのルール設定（`/preferences`）を添える。正解は設定で
- * 割れうるので、運営者が利用者の見た正解を同じ条件で組み立て直すため。
+ * 割れうるので、運営者が利用者の見た正解を同じ条件で組み立て直すため。三麻の問題は、
+ * 端末の設定ではなく問題が持つ三麻のルールを添える（練習の URL のルールで出した問題は、
+ * 端末に保存したルールと違いうる）。
  */
 export function ProblemReportDialog({
   isOpen,
   onClose,
   problem,
   context,
+  sanmaRule,
   stage,
 }: ProblemReportDialogProps) {
   const t = useTranslations("problemReport");
@@ -153,6 +159,7 @@ export function ProblemReportDialog({
             context,
             stage,
             ruleSettings: pickRuleSettings(ruleSettings),
+            ...(sanmaRule === undefined ? {} : { sanmaRule }),
             reason: input.value.reason,
             detail,
           });

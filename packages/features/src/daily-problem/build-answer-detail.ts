@@ -5,6 +5,7 @@ import {
 } from "@mahjong-scoring/core";
 import type {
   RuleSettings,
+  SanmaRuleId,
   ScoreYakuId,
   UserAnswer,
 } from "@mahjong-scoring/core";
@@ -31,6 +32,8 @@ export interface DailyAnswerDetailInput {
   readonly mode: ScorePracticeModeFlags;
   /** 盤面を組み立てたルール設定。ストアの状態（setter を含む）をそのまま渡してよい */
   readonly ruleSettings: RuleSettings;
+  /** 問題を組み立てた三麻のルール（`question.sanma?.rule`）。四麻の問題では undefined */
+  readonly sanmaRule?: SanmaRuleId;
   /** 端末のビルド（web は公開ビルド ID、アプリは版）。分からなければ undefined */
   readonly build: string | undefined;
   /** 点数の入力方式 */
@@ -70,7 +73,7 @@ function yakuIdsOf(names: readonly string[]): ScoreYakuId[] | undefined {
 export function buildDailyAnswerDetail(
   input: DailyAnswerDetailInput,
 ): DailyAnswerDetail | undefined {
-  const { answer, mode, ruleSettings, build, scoreInput } = input;
+  const { answer, mode, ruleSettings, sanmaRule, build, scoreInput } = input;
   const yaku = answer === undefined ? [] : yakuIdsOf(answer.yakus);
   if (yaku === undefined) return undefined;
   const common = {
@@ -85,6 +88,7 @@ export function buildDailyAnswerDetail(
       scoringVersion: SCORING_VERSION,
       ...(build === undefined || build === "" ? {} : { build }),
       ruleSettings: pickRuleSettings(ruleSettings),
+      ...(sanmaRule === undefined ? {} : { sanmaRule }),
       scoreInput,
       koTsumoInput: resolveKoTsumoInput(scoreInput, input.storedKoTsumoInput),
     },

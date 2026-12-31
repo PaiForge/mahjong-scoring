@@ -5,6 +5,7 @@
  *   土俵（練習種別 × バリアント）によるフィルタリングが可能（`?menu=&variant=`）。
  * @flow ダッシュボード「すべての結果を見る」 → 全履歴閲覧 → ページ遷移 → メニュー絞り込み
  */
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -87,6 +88,7 @@ export default async function ChallengeResultsPage({
       parents={[{ label: tChallenges("pageTitle"), href: MY_RECORD_PATH }]}
     >
       <div className="space-y-6">
+        <YonmaOnlyNotice subject="records" />
         <SectionTitle>{t("sectionTitle")}</SectionTitle>
         <ResultsTable
           items={items}

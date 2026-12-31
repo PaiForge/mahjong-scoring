@@ -49,6 +49,7 @@ export function ScoreAnswerForm({
   showFeedback = false,
   lastAnswerCorrect,
   allowDoubleYakuman = false,
+  kiriageMangan: ruledKiriageMangan,
   fixedRules = false,
 }: ScoreAnswerFormProps) {
   const t = useTranslations(translationNamespace);
@@ -58,7 +59,9 @@ export function ScoreAnswerForm({
   const koTsumoId = useId();
   const fromKoId = useId();
   const fromOyaId = useId();
-  const kiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  // 三麻の問題は端末の設定ではなく、問題のルールで選択肢を決める
+  const storedKiriageMangan = useRuleSettingsStore((s) => s.kiriageMangan);
+  const kiriageMangan = ruledKiriageMangan ?? storedKiriageMangan;
   const storedKoTsumoInput = useKoTsumoInput();
   const scoreInput = useScoreInput();
   const koTsumoInput = resolveKoTsumoInput(scoreInput, storedKoTsumoInput);

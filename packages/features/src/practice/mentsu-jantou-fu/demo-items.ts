@@ -8,18 +8,18 @@ import type { AgariHighlightItem } from "./find-agari-highlight";
  * 面子雀頭符デモ行
  *
  * 符の練習の共通デモ牌姿（`DEMO_FU_TEHAI`）を要素に分けたもの。
- * 234m / 567p / 中中中(暗刻) / 678s / 南南(雀頭)
+ * 567p / 234s / 中中中(暗刻) / 678s / 南南(雀頭)
  */
 export const MENTSU_JANTOU_FU_DEMO_ITEMS: readonly AgariHighlightItem[] = [
   {
-    id: "234m",
-    tiles: [HaiKind.ManZu2, HaiKind.ManZu3, HaiKind.ManZu4],
+    id: "567p",
+    tiles: [HaiKind.PinZu5, HaiKind.PinZu6, HaiKind.PinZu7],
     type: MentsuType.Shuntsu,
     isOpen: false,
   },
   {
-    id: "567p",
-    tiles: [HaiKind.PinZu5, HaiKind.PinZu6, HaiKind.PinZu7],
+    id: "234s",
+    tiles: [HaiKind.SouZu2, HaiKind.SouZu3, HaiKind.SouZu4],
     type: MentsuType.Shuntsu,
     isOpen: false,
   },

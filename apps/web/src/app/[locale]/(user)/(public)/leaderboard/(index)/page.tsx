@@ -13,6 +13,7 @@
  * 3. 各行にユーザーの順位を表示（ログイン時）
  * 4. 行を押すとその土俵の詳細ランキングへ遷移
  */
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -67,9 +68,12 @@ export default async function LeaderboardIndexPage({
     <ContentContainer breadcrumb={[{ label: t("title") }]}>
       <PageTitle>{t("title")}</PageTitle>
 
-      <Suspense key={period} fallback={<LeaderboardRowListSkeleton />}>
-        <LeaderboardTopContent period={period} />
-      </Suspense>
+      <div className="space-y-6">
+        <YonmaOnlyNotice subject="records" />
+        <Suspense key={period} fallback={<LeaderboardRowListSkeleton />}>
+          <LeaderboardTopContent period={period} />
+        </Suspense>
+      </div>
     </ContentContainer>
   );
 }

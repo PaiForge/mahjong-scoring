@@ -43,6 +43,45 @@ export function otherEligibleAgariPayload(): AgariProblemPayload {
   };
 }
 
+/**
+ * 三麻の適格な盤面: 白のポン + 456p 789p 234s 99m のツモ。北を 2 枚抜いている
+ *
+ * 役牌 白 + ドラ 2（表示牌の一萬は九萬を指す）+ 抜きドラ 2 の 5 翻。どの三麻のルールでも
+ * 同じ点数になる。
+ */
+export function eligibleSanmaAgariPayload(): AgariProblemPayload {
+  return {
+    hand: {
+      closed: [8, 8, 12, 13, 14, 15, 16, 17, 19, 20, 21],
+      exposed: [{ type: "pon", hais: [31, 31, 31], from: "shimocha" }],
+    },
+    agariHai: 21,
+    isTsumo: true,
+    jikaze: 28,
+    bakaze: 27,
+    doraMarkers: [0],
+    riichi: null,
+    sanma: { nukiPeiCount: 2 },
+  };
+}
+
+/** 三麻の役満: 四暗刻（ツモ）。三麻でも役満は出さない */
+export function sanmaYakumanAgariPayload(): AgariProblemPayload {
+  return {
+    hand: {
+      closed: [0, 0, 0, 9, 9, 9, 15, 15, 15, 23, 23, 26, 26, 26],
+      exposed: [],
+    },
+    agariHai: 26,
+    isTsumo: true,
+    jikaze: 29,
+    bakaze: 28,
+    doraMarkers: [28],
+    riichi: null,
+    sanma: { nukiPeiCount: 0 },
+  };
+}
+
 /** 切り上げ満貫で割れる: 30 符 4 翻（切り上げ満貫の有無で点数が変わる） */
 export function kiriageBoundaryAgariPayload(): AgariProblemPayload {
   return {

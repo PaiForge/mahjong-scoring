@@ -298,14 +298,14 @@ export type NewChallengeResult = typeof challengeResults.$inferInsert;
  * このテーブルはマテリアライズドキャッシュ。データ修正が必要な場合、
  * `challenge_results` から `DISTINCT ON` で再計算できる。
  *
- * @design 主キーを 3 列のまま残し、4 列の一意索引を足している（移行の途中）
+ * @design 主キーは 4 列で、張り替えは 2 回のデプロイに分けた
  *
- * 1 行は形式ごとなので、本来の主キーは形式を含む 4 列。だが本番のマイグレーションは
- * ビルド中に走り、その間は古い版のコードが動いている。古い UPSERT の衝突対象は
- * 3 列（`ON CONFLICT (user_id, menu_type, leaderboard_key)`）で、3 列ちょうどの
- * 一意制約が無くなると実行時エラーになり、成績の確定がすべて失敗する。そのため
- * まず 4 列の一意索引を足して UPSERT の対象をそちらへ移し、その版が本番で
- * 動いてから主キーを張り替える。3 列の主キーがある間は三麻のベストを入れられない。
+ * 形式の列を足す前の主キーは 3 列だった。本番のマイグレーションはビルド中に走り、
+ * その間は古い版のコードが動いているので、列を足すのと同時に主キーを張り替えると、
+ * 古い UPSERT の `ON CONFLICT (user_id, menu_type, leaderboard_key)` に合う一意制約が
+ * 無くなり、成績の確定がすべて失敗する。そのため先に 4 列の一意索引を足して
+ * UPSERT の衝突対象を移した版を出し、それが動いてから主キーを張り替えた。
+ * 主キーの列を次に変えるときも同じ順で分ける。
  */
 export const challengeBestScores = pgTable(
   "challenge_best_scores",
@@ -320,14 +320,15 @@ export const challengeBestScores = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [table.userId, table.menuType, table.leaderboardKey],
+      // 列名を並べた既定の名前は Postgres の上限（63 字）を超えて切り詰められる
+      name: "challenge_best_scores_pk",
+      columns: [
+        table.userId,
+        table.menuType,
+        table.leaderboardKey,
+        table.tableFormat,
+      ],
     }),
-    uniqueIndex("uq_cbs_board").on(
-      table.userId,
-      table.menuType,
-      table.leaderboardKey,
-      table.tableFormat,
-    ),
     index("idx_cbs_ranking").on(
       table.menuType,
       table.leaderboardKey,
@@ -1722,7 +1723,7 @@ export const practiceProblems = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     /** 練習の種別（`ARCHIVE_KINDS`。練習の slug と同じ文字列） */
     kind: text("kind").notNull(),
-    /** `payload` の形の版（`ARCHIVE_SCHEMA_VERSION`） */
+    /** `payload` の形の版（`ARCHIVE_SCHEMA_VERSIONS`。四麻が 1、三麻の和了形が 2） */
     schemaVersion: integer("schema_version").notNull(),
     /** 同一性の規約の版（`ARCHIVE_IDENTITY_VERSION`） */
     identityVersion: integer("identity_version").notNull(),
@@ -1915,18 +1916,18 @@ export const practiceProblemFacets = pgTable(
 ).enableRLS();
 
 /**
- * 本日の問題 — 日付（JST）ごとに全員へ出す 1 問
+ * 本日の問題 — 日付（JST）× 対局の形式ごとに全員へ出す 1 問
  * 本日の問題
  *
  * @description
- * 和了形の点数計算の盤面を 1 日 1 問、全員に同じものを出す。盤面は
+ * 和了形の点数計算の盤面を、四麻と三麻で別々に 1 日 1 問、全員に同じものを出す。盤面は
  * `practice_problems` の行を指すだけで、ここには持たない。その日の最初の
  * 読み取りがサーバー（直 DB 接続）で行を選んで入れる（`lib/daily-problem/today.ts`）。
  * クライアントからは読み書きさせない（作成マイグレーション内で RLS を有効にして
  * ポリシーを置かない。権限は `foreign_keys_and_grants.sql` 冒頭の一括 REVOKE が閉じる）。
  *
  * @design 日付と問題を結ぶ表に固定し、その日の最初の読み取りで遅延して選ぶ
- * 選ぶのは `INSERT ... ON CONFLICT (day) DO NOTHING` の後に読み直す形で、並行した
+ * 選ぶのは `INSERT ... ON CONFLICT DO NOTHING` の後に読み直す形で、並行した
  * 要求が別の行を選んでも、先に入った行に全員が揃う。採らなかった案:
  * - cron で前もって選ぶ: cron が落ちた日に問題が出ない
  * - 日付から決まる乱数で毎回選ぶ: 保存行の増減で同じ日の問題が変わる
@@ -1938,6 +1939,14 @@ export const practiceProblemFacets = pgTable(
  * 出した問題の盤面を消すと、その日の問題と解答の記録が宙に浮く。保存問題の
  * 掃除をするときは、本日の問題に使った行を残す。
  *
+ * @design 四麻と三麻は `table_format` で分け、主キーを (日付, 形式) にする
+ * 盤面の形式は `practice_problems.schema_version` からも分かるが、「その形式のその日の
+ * 1 問」を主キーで決めるために列で持つ（並行した選出を主キーの衝突で揃える）。
+ * 列を足す前の行と、列を知らない版が入れる行は既定値で四麻になる。
+ *
+ * 列を知らない版は日付だけで行を引くので、三麻の行がある日を読ませると、どちらが返るか
+ * 決まらない。三麻の行を入れ始めた後は、この列より前のデプロイへ戻さない。
+ *
  * `day` は JST の日付（`@mahjong-scoring/features/jst` の `jstDayKey`）。
  * `practice_quota_usage` と同じく、文字列 `YYYY-MM-DD` のまま読み書きする。
  */
@@ -1945,7 +1954,12 @@ export const dailyProblems = pgTable(
   "daily_problems",
   {
     /** JST の日付 */
-    day: date("day").primaryKey(),
+    day: date("day").notNull(),
+    /** どの形式の問題か（`TABLE_FORMATS`） */
+    tableFormat: varchar("table_format", { length: 10 })
+      .$type<TableFormat>()
+      .notNull()
+      .default("yonma"),
     /** その日の問題（`practice_problems.id`。同じ問題は 2 度出さない） */
     problemId: uuid("problem_id")
       .notNull()
@@ -1958,6 +1972,10 @@ export const dailyProblems = pgTable(
     createdAt: createdAtColumn(),
   },
   (table) => [
+    primaryKey({
+      name: "daily_problems_pk",
+      columns: [table.day, table.tableFormat],
+    }),
     unique("uq_daily_problems_problem_id").on(table.problemId),
     check(
       "daily_problems_chk_snapshot",
@@ -1969,7 +1987,7 @@ export const dailyProblems = pgTable(
 export type DailyProblemRow = typeof dailyProblems.$inferSelect;
 
 /**
- * 本日の問題の解答の記録 — ユーザー × 日（JST）
+ * 本日の問題の解答の記録 — ユーザー × 日（JST）× 対局の形式
  * 本日の問題解答
  *
  * @description
@@ -1999,9 +2017,12 @@ export const dailyProblemAnswers = pgTable(
     /** auth.users(id) への外部キー（Supabase SQL で定義） */
     userId: uuid("user_id").notNull(),
     /** 解答した本日の問題の日付（JST） */
-    day: date("day")
+    day: date("day").notNull(),
+    /** どの形式の本日の問題への解答か（`dailyProblems.tableFormat`） */
+    tableFormat: varchar("table_format", { length: 10 })
+      .$type<TableFormat>()
       .notNull()
-      .references(() => dailyProblems.day),
+      .default("yonma"),
     /** 正解したか（クライアントが採点した結果） */
     isCorrect: boolean("is_correct").notNull(),
     /** NULLは旧記録。以下の詳細列を既定値で埋めない。 */
@@ -2034,7 +2055,15 @@ export const dailyProblemAnswers = pgTable(
       .notNull(),
   },
   (table) => [
-    primaryKey({ columns: [table.userId, table.day] }),
+    primaryKey({
+      name: "daily_problem_answers_pk",
+      columns: [table.userId, table.day, table.tableFormat],
+    }),
+    foreignKey({
+      name: "daily_problem_answers_problem_fk",
+      columns: [table.day, table.tableFormat],
+      foreignColumns: [dailyProblems.day, dailyProblems.tableFormat],
+    }),
     // 外側のIS TRUEで、NULLを含む中途半端な状態も拒否する。
     // スナップショット有無との整合性とJSON内部は、書き込み側の検証が担う。
     check(

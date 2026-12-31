@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { buildScoreQuestion } from "@mahjong-scoring/core";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
 
-import { MANGAN_SCORE_CALCULATION_DEMO_QUESTION } from "./demo-question";
-
-const demo = MANGAN_SCORE_CALCULATION_DEMO_QUESTION;
+import {
+  MANGAN_SCORE_CALCULATION_DEMO_QUESTION,
+  MANGAN_SCORE_CALCULATION_SANMA_DEMO_QUESTION,
+} from "./demo-question";
 
 /** デモの盤面（手牌・状況・ドラ・裏ドラ）をそのまま core で採点する */
 function scoreDemo(question: ScoreQuestion): ScoreQuestion {
@@ -16,6 +17,7 @@ function scoreDemo(question: ScoreQuestion): ScoreQuestion {
     jikaze: question.jikaze,
     doraMarkers: question.doraMarkers,
     ruleConfig: {},
+    sanma: question.sanma,
     riichi: question.isRiichi
       ? { uraDoraMarkers: question.uraDoraMarkers ?? [] }
       : undefined,
@@ -29,7 +31,10 @@ function yakuMultiset(question: ScoreQuestion): readonly string[] {
     .sort();
 }
 
-describe("MANGAN_SCORE_CALCULATION_DEMO_QUESTION", () => {
+describe.each([
+  { format: "四麻", demo: MANGAN_SCORE_CALCULATION_DEMO_QUESTION },
+  { format: "三麻", demo: MANGAN_SCORE_CALCULATION_SANMA_DEMO_QUESTION },
+])("満貫以上の点数計算のデモ（$format）", ({ demo }) => {
   it("提示する役と翻数は、盤面を core で採点した結果と一致する", () => {
     expect(yakuMultiset(demo)).toEqual(yakuMultiset(scoreDemo(demo)));
   });

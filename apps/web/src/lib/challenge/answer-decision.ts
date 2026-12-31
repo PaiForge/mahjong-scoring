@@ -114,12 +114,7 @@ export function decideChallengeAnswer(
     return { kind: "rejected" };
   const correct = gradeChallengeAnswer(state.menuType, state.question, answer);
   const askedQuestions = askedChallengeQuestions(state);
-  const next = generateChallengeQuestion(
-    state.menuType,
-    state.variant,
-    state.settings,
-    askedQuestions,
-  );
+  const next = generateChallengeQuestion(state, askedQuestions);
   if (!next) return { kind: "rejected" };
   const answered = answeredChallenge(state, correct, next, receivedAt, clock());
   const nextState: ChallengeState = {

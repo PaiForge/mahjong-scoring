@@ -185,6 +185,45 @@ describe("daily answer recording", () => {
       expect(values.size).toBe(0);
     },
   );
+  it("三麻の預かりは四麻と別のキーに残し、互いに送りも消しもしない", async () => {
+    const { options, send, values, key } = fixture();
+    const sanmaDetail: DailyAnswerDetail = {
+      ...detail,
+      client: { ...detail.client, sanmaRule: "tenhou" },
+    };
+    const yonmaPending = JSON.stringify({ day, isCorrect: true, detail });
+    values.set(key, yonmaPending);
+    send.mockResolvedValueOnce("failed");
+    const sanma = { ...options, tableFormat: "sanma" } as const;
+    const first = renderHook(() => useAnswerRecord(sanma));
+    await waitFor(() => expect(first.result.current.ready).toBe(true));
+    expect(send).not.toHaveBeenCalled();
+    act(() => first.result.current.record(false, sanmaDetail));
+    await waitFor(() => expect(first.result.current.status).toBe("failed"));
+    expect([...values.keys()]).toEqual([
+      key,
+      `daily-problem-answer:alice:sanma:${day}`,
+    ]);
+    first.unmount();
+
+    const second = renderHook(() => useAnswerRecord(sanma));
+    await waitFor(() => expect(second.result.current.status).toBe("saved"));
+    expect(send).toHaveBeenLastCalledWith({
+      isCorrect: false,
+      detail: sanmaDetail,
+    });
+    expect([...values]).toEqual([[key, yonmaPending]]);
+  });
+  it("日をまたいだ三麻の預かりは、四麻の画面を開いたときにも捨てる", async () => {
+    const { options, values } = fixture();
+    values.set(
+      "daily-problem-answer:alice:sanma:2026-11-16",
+      JSON.stringify({ day: "2026-11-16", isCorrect: true }),
+    );
+    const { result } = renderHook(() => useAnswerRecord(options));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(values.size).toBe(0);
+  });
   it("can save when local storage is unavailable", async () => {
     const { options, send } = fixture();
     const storage = {

@@ -4,7 +4,7 @@ import { DailyProblemScreen } from "../../../daily-problem/daily-problem-board";
  * 本日の問題
  *
  * @description
- * 全員に同じ和了形の点数計算 1 問を 1 日 1 問解く画面（web の `/daily-problem`）。
+ * 全員に同じ四麻の和了形の点数計算 1 問を 1 日 1 問解く画面（web の `/daily-problem`）。
  * ログイン中だけ問題を読み、手牌と状況から翻数・符・点数を答えて正誤と内訳を
  * 確かめる。最初の回答（または「わからない」）の正誤だけを記録し、解答済みでも
  * 同じ盤面を解き直せる（記録は変わらない）。回数制限は掛からない。
@@ -17,5 +17,5 @@ import { DailyProblemScreen } from "../../../daily-problem/daily-problem-board";
  *    「ホームへ戻る」/ × でホームへ
  */
 export default function DailyProblemPage() {
-  return <DailyProblemScreen />;
+  return <DailyProblemScreen tableFormat="yonma" />;
 }

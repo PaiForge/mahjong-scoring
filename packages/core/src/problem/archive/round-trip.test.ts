@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isMenzen } from "@pai-forge/riichi-mahjong";
+import { SANMA_RULE_IDS } from "../../rules/sanma";
 import { ALL_YAKUMAN_RULES_ENABLED } from "../../rules/settings";
 import { sample } from "../../test/sampling";
 import { seededRandom } from "../../test/seeded-random";
@@ -16,6 +17,7 @@ import {
   noYakuRonTenpaiQuestion,
   overTheWire,
   riichiTenpaiQuestion,
+  sanmaAgariQuestion,
   STANDARD_RULES,
   tenpaiRequest,
 } from "./test-fixtures";
@@ -123,7 +125,51 @@ describe("生成した問題の保存と組み立て直し（性質）", () => {
   }
 });
 
+describe("三麻で生成した問題の保存と組み立て直し（性質）", () => {
+  it.each(SANMA_RULE_IDS)(
+    "%s で生成した問題は検証を通り、同じルールで組み立て直すと元の問題に一致する",
+    (rule) => {
+      const rng = seededRandom(3000);
+      const questions = collect(
+        () => generateScoreQuestion({ sanma: rule, includeChiitoi: true, rng }),
+        SAMPLES_PER_RULES,
+      );
+      for (const question of questions) {
+        const payload = acceptedAgari(question);
+        // 四麻のルールは三麻の盤面に効かない
+        const rebuilt = rebuildAgariQuestion(payload, STANDARD_RULES, rule);
+        expect(rebuilt._unsafeUnwrap()).toStrictEqual(question);
+      }
+      expect(questions.some((q) => q.tehai.exposed.length > 0)).toBe(true);
+      expect(questions.some((q) => q.isRiichi)).toBe(true);
+      expect(
+        new Set(questions.map((q) => q.sanma?.nukiPeiCount)).size,
+      ).toBeGreaterThan(3);
+    },
+    PROPERTY_TEST_TIMEOUT_MS,
+  );
+});
+
 describe("固定の盤面の保存と組み立て直し", () => {
+  it("三麻の盤面は抜いた北の枚数だけを足して往復し、三麻のルールの名前を持たない", () => {
+    const question = sanmaAgariQuestion();
+    expect(agariRequest(question).schemaVersion).toBe(2);
+    const payload = acceptedAgari(question);
+    expect(payload.sanma).toEqual({ nukiPeiCount: 2 });
+    expect(JSON.stringify(payload)).not.toContain("tenhou");
+    expect(
+      rebuildAgariQuestion(payload, STANDARD_RULES)._unsafeUnwrap(),
+    ).toStrictEqual(question);
+    // 読み戻す人のルールで組み立てる
+    expect(
+      rebuildAgariQuestion(
+        payload,
+        STANDARD_RULES,
+        "mahjongSoul",
+      )._unsafeUnwrap().sanma,
+    ).toEqual({ rule: "mahjongSoul", nukiPeiCount: 2 });
+  });
+
   it("チー・ポン・大明槓・加槓は鳴いた順・鳴いた牌・鳴き元のまま往復する", () => {
     const question = meldedAgariQuestion();
     const payload = acceptedAgari(question);

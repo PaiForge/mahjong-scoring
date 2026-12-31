@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ARCHIVE_SCHEMA_VERSION,
+  SANMA_ARCHIVE_SCHEMA_VERSION,
   generateValidScoreQuestion,
   generateValidTenpaiScoreQuestion,
   parsePracticeProblemArchiveRequest,
@@ -41,6 +42,22 @@ describe("agariArchiveRequestOf", () => {
       JSON.stringify(agariArchiveRequestOf(question)),
     );
 
+    expect(parsePracticeProblemArchiveRequest(wire).isOk()).toBe(true);
+  });
+});
+
+describe("agariArchiveRequestOf の三麻", () => {
+  it("三麻の問題は三麻の版と抜いた北の枚数を持ち、サーバーの検証を通る", () => {
+    const question = generateValidScoreQuestion({ sanma: "mahjongSoul" });
+    if (question === undefined) throw new Error("問題を生成できなかった");
+
+    const request = agariArchiveRequestOf(question);
+    expect(request.schemaVersion).toBe(SANMA_ARCHIVE_SCHEMA_VERSION);
+    expect(request.payload).toHaveProperty("sanma", {
+      nukiPeiCount: question.sanma?.nukiPeiCount,
+    });
+
+    const wire: unknown = JSON.parse(JSON.stringify(request));
     expect(parsePracticeProblemArchiveRequest(wire).isOk()).toBe(true);
   });
 });

@@ -20,7 +20,7 @@ import { getExpInfoByChallengeResultId } from "@/lib/db/save-exp";
 import { getScoreComparison } from "@/lib/db/score-comparison-queries";
 import { getOptionalUser } from "@/lib/auth";
 
-import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
+import { tableFormatOf, type TableFormat } from "@mahjong-scoring/core";
 import { isExamPassed } from "@mahjong-scoring/features/exam/exam-outcome";
 import { rankRequiringMenu } from "@mahjong-scoring/features/ranks/registry";
 import { ExamResultSummary } from "@/app/[locale]/(user)/(public)/exam/_components/exam-result-summary";
@@ -197,7 +197,7 @@ interface PracticeResultPageProps {
  *    - 出すのは遊んだ範囲を含む練習のランキング（`resolveLeaderboardBoard`）。
  *      範囲を絞った回も「すべて」の上位を出す — 絞った範囲はランキングを
  *      持たないので、遊んだ土俵そのままでは何も出ず、範囲によって結果ページの
- *      構成が変わる
+ *      構成が変わる。三麻の回は三麻の上位を出す
  *    - ランキングを持たない練習（昇級試験）では境界ごと出さない
  *
  * 2 と 3 は互いに並列に解決され、遅い方に全体が引っ張られないストリーミング表示となる。
@@ -243,6 +243,7 @@ export function createPracticeResultPage(
 
     const {
       variant,
+      sanmaRule,
       grantId,
       promotedSlugs,
       correct: safeCorrect,
@@ -251,6 +252,8 @@ export function createPracticeResultPage(
       finishReason,
       runId,
     } = parseResultSearchParams(resolvedSearchParams, slug);
+    // 記録・ランキングは走った形式の土俵で出す（四麻と三麻は混ぜない）
+    const tableFormat = tableFormatOf(sanmaRule);
     const variantLabel = hasSetup
       ? tp("variantLabel", { label: t(`variants.${variant}.label`) })
       : undefined;
@@ -264,7 +267,7 @@ export function createPracticeResultPage(
     return (
       <ResultView
         practiceTitle={practiceTitle}
-        playHref={practicePlayHref(slug, variant)}
+        playHref={practicePlayHref(slug, variant, sanmaRule)}
         introHref={practiceHref(slug)}
         settingsHref={practiceSetupHref(slug, variant)}
         correct={safeCorrect}
@@ -304,6 +307,7 @@ export function createPracticeResultPage(
                 grantId={grantId}
                 menuType={menuType}
                 variant={variant}
+                tableFormat={tableFormat}
                 returnTo={practiceHref(slug)}
               />
             </Suspense>
@@ -312,7 +316,10 @@ export function createPracticeResultPage(
         leaderboardBlock={
           leaderboardBoard === undefined ? undefined : (
             <Suspense fallback={<LeaderboardSkeleton />}>
-              <AsyncLeaderboardBlock board={leaderboardBoard} />
+              <AsyncLeaderboardBlock
+                board={leaderboardBoard}
+                tableFormat={tableFormat}
+              />
             </Suspense>
           )
         }
@@ -341,11 +348,13 @@ async function AsyncResultBlock({
   grantId,
   menuType,
   variant,
+  tableFormat,
   returnTo,
 }: {
   readonly grantId: string | undefined;
   readonly menuType: PracticeMenuType;
   readonly variant: string;
+  readonly tableFormat: TableFormat;
   /** 登録 CTA のログインのあとに戻す先（ロケール非依存。練習の説明ページ） */
   readonly returnTo: string;
 }) {
@@ -377,13 +386,7 @@ async function AsyncResultBlock({
         )
       : undefined,
     tryFetch(LOG_TAG, "failed to fetch score comparison", () =>
-      getScoreComparison(
-        userId,
-        menuType,
-        variant,
-        DEFAULT_TABLE_FORMAT,
-        grantId,
-      ),
+      getScoreComparison(userId, menuType, variant, tableFormat, grantId),
     ),
   ]);
 
@@ -400,6 +403,7 @@ async function AsyncResultBlock({
       comparison={fetchedComparison}
       menuType={menuType}
       variant={variant}
+      tableFormat={tableFormat}
     />
   );
 }
@@ -410,8 +414,10 @@ async function AsyncResultBlock({
  */
 async function AsyncLeaderboardBlock({
   board,
+  tableFormat,
 }: {
   readonly board: PracticeBoard;
+  readonly tableFormat: TableFormat;
 }) {
   // デバッグ用: `DEBUG_RESULT_DELAY_MS` が設定されていれば指定 ms 待機。
   // 本番では no-op（debugResultDelay 内で NODE_ENV をチェック）。
@@ -420,6 +426,7 @@ async function AsyncLeaderboardBlock({
   return (
     <BoardLeaderboardPreview
       board={board}
+      tableFormat={tableFormat}
       guestFooter={<LeaderboardSignUpCta />}
     />
   );

@@ -129,17 +129,23 @@ export type RevealExpiredResponse =
  * `unauthorized` ではなく `serviceUnavailable` を返す。`unauthorized` は盤面が
  * 非記録モードに読み替えるので、ログイン済みの人が不通の間だけ記録無しで
  * 遊ばされないようにする（盤面は「通信に失敗」で止めてやり直させる）。
+ *
+ * @param table - 対局の形式の URL トークン（`sanma-tenhou` 等）。省略は四麻。
+ *   デプロイの前に開いていた画面は送ってこない
  */
 export async function beginChallenge(
   menu: unknown,
   variant: unknown,
   settings: unknown,
+  table?: unknown,
 ) {
   const auth = await authenticateAndCheckBan();
   if ("error" in auth) return { error: auth.error };
   const rateLimited = await enforceIpRateLimit("beginChallenge");
   if (rateLimited) return rateLimited;
-  const attempt = await beginAttempt(auth.user.id, menu, variant, settings);
+  const attempt = await beginAttempt(auth.user.id, menu, variant, settings, {
+    table,
+  });
   return attempt ? { attempt } : { error: "invalid_challenge" };
 }
 /**

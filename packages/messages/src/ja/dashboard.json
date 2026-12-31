@@ -9,6 +9,12 @@
   },
   "recommendedPracticeTitle": "おすすめの練習",
   "agariScorePracticeHint": "段級位はすべて取得しました。和了形の点数計算で腕を磨き続けましょう。",
+  "sanma": {
+    "practicesTitle": "三麻の練習",
+    "allPractices": "練習をすべて見る",
+    "differencesTitle": "四麻と違うところ",
+    "differencesSummary": "ツモ損・抜きドラ・使う牌"
+  },
   "nextStep": {
     "title": "次にやること",
     "steps": {

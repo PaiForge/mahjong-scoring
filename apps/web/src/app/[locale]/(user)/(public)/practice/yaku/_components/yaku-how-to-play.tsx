@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { HaiKind } from "@mahjong-scoring/core";
+import { DEFAULT_SANMA_RULE_ID, HaiKind } from "@mahjong-scoring/core";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import { TehaiDisplay } from "../../_components/tehai-display";
 import { buildDemoTehai } from "@mahjong-scoring/features/board/demo-tehai";
 import { QuestionPrompt } from "../../_components/question-prompt";
@@ -10,23 +11,25 @@ import { YakuSelectedChips } from "./yaku-selected-chips";
 
 /**
  * デモ用の固定例: 断么九 + 一盃口
- * 234m 234m 345p 678s + 5s 単騎待ち（ロン）。単騎待ちのため平和は不成立。
+ * 234p 234p 678p 345s + 8s 単騎待ち（ロン）。単騎待ちのため平和は不成立。
+ *
+ * 四麻と三麻で同じものを見せるため、三麻の卓に無い二萬〜八萬を使わない。
  */
-const DEMO_TEHAI = buildDemoTehai([
-  HaiKind.ManZu2,
-  HaiKind.ManZu3,
-  HaiKind.ManZu4,
-  HaiKind.ManZu2,
-  HaiKind.ManZu3,
-  HaiKind.ManZu4,
+export const YAKU_DEMO_TEHAI = buildDemoTehai([
+  HaiKind.PinZu2,
   HaiKind.PinZu3,
   HaiKind.PinZu4,
-  HaiKind.PinZu5,
-  HaiKind.SouZu6,
-  HaiKind.SouZu7,
+  HaiKind.PinZu2,
+  HaiKind.PinZu3,
+  HaiKind.PinZu4,
+  HaiKind.PinZu6,
+  HaiKind.PinZu7,
+  HaiKind.PinZu8,
+  HaiKind.SouZu3,
+  HaiKind.SouZu4,
+  HaiKind.SouZu5,
   HaiKind.SouZu8,
-  HaiKind.SouZu5,
-  HaiKind.SouZu5,
+  HaiKind.SouZu8,
 ]);
 
 /**
@@ -36,17 +39,26 @@ const DEMO_TEHAI = buildDemoTehai([
  * ドラは役ではないので選ぶ役は変わらない。表示牌は手牌に乗らない一索
  * （ドラは二索）にして、ドラを役と取り違えたまま数える余地を残さない。
  */
-const DEMO_CONTEXT = {
+export const YAKU_DEMO_CONTEXT = {
   bakaze: HaiKind.Ton,
   jikaze: HaiKind.Nan,
-  agariHai: HaiKind.SouZu5,
+  agariHai: HaiKind.SouZu8,
   isTsumo: false,
   isRiichi: false,
   doraMarkers: [HaiKind.SouZu1],
 } as const;
 
+/** {@link YAKU_DEMO_CONTEXT} の三麻版（盤面に「三麻」を出す） */
+export const YAKU_DEMO_SANMA_CONTEXT = {
+  ...YAKU_DEMO_CONTEXT,
+  sanma: { rule: DEFAULT_SANMA_RULE_ID, nukiPeiCount: 0 },
+} as const;
+
 /** この手で成立している役。全役の一覧の中で選択済みにして見せる */
-const DEMO_SELECTED: ReadonlySet<string> = new Set(["断么九", "一盃口"]);
+export const YAKU_DEMO_SELECTED: ReadonlySet<string> = new Set([
+  "断么九",
+  "一盃口",
+]);
 
 const noop = () => {};
 
@@ -55,27 +67,39 @@ const noop = () => {};
  * 役判定 遊び方デモ
  *
  * 実際の出題盤面（手牌の提示と役の複数選択）を、出題時（未回答）のまま
- * 静的に再現する。
+ * 静的に再現する。三麻のモードでは三麻の盤面を見せる。
  */
 export function YakuHowToPlay() {
   const t = useTranslations("yaku");
+  const { sanmaRule } = useTableMode();
 
   return (
     <div className="space-y-4">
-      <TehaiDisplay tehai={DEMO_TEHAI} context={DEMO_CONTEXT} />
+      <TehaiDisplay
+        tehai={YAKU_DEMO_TEHAI}
+        context={
+          sanmaRule === undefined ? YAKU_DEMO_CONTEXT : YAKU_DEMO_SANMA_CONTEXT
+        }
+      />
 
       {/* Instruction */}
       <QuestionPrompt>{t("selectYaku")}</QuestionPrompt>
 
       {/* 選択欄（出題時と同じ形。押せないよう disabled で静止させる） */}
       <YakuSelectList
-        selected={DEMO_SELECTED}
+        selected={YAKU_DEMO_SELECTED}
+        sanmaRule={sanmaRule}
         disabled
         preview
         onToggle={noop}
       />
 
-      <YakuSelectedChips selected={DEMO_SELECTED} disabled onRemove={noop} />
+      <YakuSelectedChips
+        selected={YAKU_DEMO_SELECTED}
+        sanmaRule={sanmaRule}
+        disabled
+        onRemove={noop}
+      />
     </div>
   );
 }

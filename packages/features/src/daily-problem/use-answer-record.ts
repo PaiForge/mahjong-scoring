@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DEFAULT_TABLE_FORMAT,
+  type TableFormat,
+} from "@mahjong-scoring/core/rules/sanma";
 
 import {
   parseDailyAnswerDetail,
@@ -7,8 +11,26 @@ import {
 import type { DailyAnswerRecordStatus } from "./save-status";
 import { isJstDayKey } from "../jst";
 
-/** 端末に預かる解答のキーの接頭辞。キーは `<接頭辞><ユーザー id>:<日付キー>` */
+/** 端末に預かる解答のキーの接頭辞（{@link pendingKeyOf}） */
 const DAILY_ANSWER_KEY_PREFIX = "daily-problem-answer:";
+
+/**
+ * 端末に預かる解答のキー
+ *
+ * 四麻は `<接頭辞><ユーザー id>:<日付キー>`、三麻は日付の前に `sanma:` を挟む。同じ日の
+ * 四麻と三麻の預かりを取り違えないため。四麻のキーは変えない（預けたまま更新した人の
+ * 解答を送れなくしない）。末尾は必ず日付キーにする — 日をまたいだ預かりは末尾の
+ * 日付だけを見て捨てるので、三麻のキーを知らない版でも片付く。
+ */
+function pendingKeyOf(
+  userId: string,
+  day: string,
+  tableFormat: TableFormat,
+): string {
+  return tableFormat === "yonma"
+    ? `${DAILY_ANSWER_KEY_PREFIX}${userId}:${day}`
+    : `${DAILY_ANSWER_KEY_PREFIX}${userId}:${tableFormat}:${day}`;
+}
 
 /**
  * 本日の問題の保存結果
@@ -43,6 +65,7 @@ export interface DailyAnswerPending {
 function pendingOf(
   value: unknown,
   day: string,
+  tableFormat: TableFormat,
 ): DailyAnswerPending | undefined {
   if (
     typeof value !== "object" ||
@@ -55,6 +78,7 @@ function pendingOf(
     return undefined;
   const detail = parseDailyAnswerDetail(
     "detail" in value ? value.detail : undefined,
+    tableFormat,
   );
   if (detail.kind === "legacy") return { isCorrect: value.isCorrect };
   return detail.kind === "valid"
@@ -90,21 +114,22 @@ export interface DailyAnswerStorage {
  */
 export function useAnswerRecord({
   day,
+  tableFormat = DEFAULT_TABLE_FORMAT,
   userId,
   storage,
   send,
   answered,
 }: {
   readonly day: string;
+  /** どの形式の本日の問題への解答か（盤面の形式。端末のモードではない） */
+  readonly tableFormat?: TableFormat;
   readonly userId?: string;
   readonly storage: DailyAnswerStorage;
   readonly send: (answer: DailyAnswerPending) => Promise<DailyAnswerSaveResult>;
   readonly answered: boolean;
 }) {
   const key =
-    userId === undefined
-      ? undefined
-      : `${DAILY_ANSWER_KEY_PREFIX}${userId}:${day}`;
+    userId === undefined ? undefined : pendingKeyOf(userId, day, tableFormat);
   const first = useRef<DailyAnswerPending | undefined>(undefined);
   // 詳細を組み立てられず、送らないと決めた（以後の record も受けない）
   const rejected = useRef(false);
@@ -163,7 +188,7 @@ export function useAnswerRecord({
           const raw = await storage.getItem(key);
           const value: unknown = raw === null ? undefined : JSON.parse(raw);
           if (!active) return;
-          const pending = pendingOf(value, day);
+          const pending = pendingOf(value, day, tableFormat);
           if (!answered && pending !== undefined) {
             first.current = pending;
             void retry();
@@ -180,7 +205,7 @@ export function useAnswerRecord({
       active = false;
       mounted.current = false;
     };
-  }, [answered, day, key, retry, storage]);
+  }, [answered, day, key, retry, storage, tableFormat]);
 
   const record = useCallback(
     (isCorrect: boolean, detail: DailyAnswerDetail | undefined) => {

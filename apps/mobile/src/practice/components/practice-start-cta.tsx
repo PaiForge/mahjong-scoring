@@ -14,6 +14,7 @@ import {
 import { buttonForeground } from "../../components/button";
 import { FooterButtonPair } from "../../components/footer-button-pair";
 import { InfinityIcon, PlayIcon } from "../../components/icons/icons";
+import { useTableMode } from "../../hooks/use-table-mode";
 import { themed, useColors } from "../../lib/use-theme";
 
 /**
@@ -29,6 +30,9 @@ import { themed, useColors } from "../../lib/use-theme";
  * 写していた。主操作が本文と一緒に流れて画面の外へ出るうえ、「または」の線は
  * web のフォームの形に見える。トレーニングの説明（時間無制限・1 問ごとに答え合わせ）
  * は帯に 2 行目を足すことになるので載せていない。
+ *
+ * 三麻のモードなら、三麻に対応した練習は三麻で始める（URL に形式を載せる。対応して
+ * いない練習では `practicePlayHref` が載せない）。
  */
 export function PracticeStartCta({
   slug,
@@ -43,6 +47,7 @@ export function PracticeStartCta({
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
+  const { sanmaRule } = useTableMode();
   const challenge = useTranslations("challenge");
   const practice = useTranslations("practice");
   const training = useTranslations("training");
@@ -65,7 +70,7 @@ export function PracticeStartCta({
           ),
           onPress: () => {
             onStart?.();
-            router.push(practiceTrainingHref(slug, variant));
+            router.push(practiceTrainingHref(slug, variant, sanmaRule));
           },
           testID: "start-training",
         }}
@@ -79,7 +84,7 @@ export function PracticeStartCta({
           ),
           onPress: () => {
             onStart?.();
-            router.push(practicePlayHref(slug, variant));
+            router.push(practicePlayHref(slug, variant, sanmaRule));
           },
           testID: "start-challenge",
         }}

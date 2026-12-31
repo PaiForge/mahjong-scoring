@@ -5,11 +5,13 @@ import {
   isOya,
   judgeScoreTableAnswer,
   formatMpsz,
+  resolveSanmaTsumoTotals,
 } from "@mahjong-scoring/core";
 import type {
   FuDetail,
   RuleConfig,
   AgariTehaiPatternQuestion,
+  SanmaTsumoTotals,
   ScoreQuestion,
   ScoreTableAnswer,
   YakuDetail,
@@ -71,6 +73,14 @@ export interface ScoreQuestionSnapshot extends QuestionTilesSnapshot {
    * 結果ページの面子分解で候補を正解と同じ設定で評価するために持つ。
    */
   readonly ruleConfig: RuleConfig;
+  /**
+   * 三麻のツモで受け取る合計と、四麻でツモったときの合計
+   *
+   * 三麻のツモの問題だけが持つ。結果ページの補足（ツモ損）のための値で、
+   * 復元した結果からは採点し直せない（役満の数え方などが揃わない）ので、
+   * 出題のときに求めて保存する。
+   */
+  readonly sanmaTsumoTotals?: SanmaTsumoTotals;
 }
 
 /**
@@ -116,6 +126,7 @@ export interface ScoreQuestionResult {
 export function toScoreQuestionSnapshot(
   question: ScoreQuestion,
 ): ScoreQuestionSnapshot {
+  const sanmaTsumoTotals = resolveSanmaTsumoTotals(question);
   return {
     tehai: formatMpsz(question.tehai),
     agariHai: haiIdToMpsz(question.agariHai),
@@ -130,6 +141,8 @@ export function toScoreQuestionSnapshot(
         ? question.fuDetails
         : undefined,
     ruleConfig: question.ruleConfig,
+    ...(question.sanma === undefined ? {} : { sanma: question.sanma }),
+    ...(sanmaTsumoTotals === undefined ? {} : { sanmaTsumoTotals }),
   };
 }
 
@@ -183,6 +196,9 @@ export const scoreQuestionSnapshotSchema: z.ZodType<ScoreQuestionSnapshot> =
     yakuDetails: z.array(yakuDetailSchema),
     fuDetails: z.array(fuDetailSchema).optional(),
     ruleConfig: ruleConfigSchema,
+    sanmaTsumoTotals: z
+      .object({ total: z.number(), yonmaTotal: z.number() })
+      .optional(),
   });
 
 /**
@@ -238,6 +254,7 @@ export function restoreScoreQuestion(
     isRiichi: snapshot.isRiichi,
     uraDoraMarkers: parseMarkers(snapshot.uraDoraMarkers),
     ruleConfig: snapshot.ruleConfig,
+    ...(snapshot.sanma === undefined ? {} : { sanma: snapshot.sanma }),
   };
 }
 

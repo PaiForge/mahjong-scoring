@@ -1,4 +1,4 @@
-import type { UserAnswer } from "@mahjong-scoring/core";
+import type { SanmaRuleId, UserAnswer } from "@mahjong-scoring/core";
 
 import type { ScorePracticeModeFlags } from "./generator-options";
 
@@ -26,6 +26,8 @@ export interface QuestionAnswerRules {
   readonly kiriageMangan: boolean;
   /** 翻数・点数の選択肢にダブル役満を足すか */
   readonly allowDoubleYakuman: boolean;
+  /** 三麻のルール。役の選択肢から三麻で成立しない役を除く */
+  readonly sanmaRule: SanmaRuleId;
 }
 
 export interface ScorePracticeAnswerFormProps extends Partial<ScorePracticeModeFlags> {
@@ -77,7 +79,7 @@ export interface ScorePracticeAnswerFormProps extends Partial<ScorePracticeModeF
    */
   readonly prefill?: UserAnswer;
   /**
-   * 選択肢を決めるルール（切り上げ満貫・ダブル役満）。省略すると端末のルール
+   * 選択肢を決めるルール（切り上げ満貫・ダブル役満・三麻の役）。省略すると端末のルール
    * 設定に従う。三麻の問題は問題が持つ三麻のルールで決まるので、置く側が
    * `questionAnswerRules` の値を渡す
    */

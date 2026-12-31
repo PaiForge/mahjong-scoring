@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 
+import { DEFAULT_TABLE_FORMAT, TABLE_FORMATS } from "@mahjong-scoring/core";
 import { parseDailyAnswerDetail } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import { dailyProblemDaySchema } from "@mahjong-scoring/features/daily-problem/mobile-api";
 
@@ -57,6 +58,11 @@ const inputSchema = z.object({
   userId: z.string().optional(),
   /** 解いた問題の日付（JST の `YYYY-MM-DD`。ページがサーバーから渡した値） */
   day: dailyProblemDaySchema,
+  /**
+   * どの形式の本日の問題か。省略は四麻 — 形式を送らない古い版の画面を開いたままの人の
+   * 解答を、デプロイの後も四麻として受け取る
+   */
+  tableFormat: z.enum(TABLE_FORMATS).default(DEFAULT_TABLE_FORMAT),
   /** 閲覧者のルール設定で採点した正誤（「わからない」は false） */
   isCorrect: z.boolean(),
   /**
@@ -102,17 +108,17 @@ function revalidateAnswerReaders(): void {
  * - 既に解答済みなら何も書き換えない（最初の解答が残る）
  * - DB の失敗はログに残して `recordFailed` を返す。盤面は答え合わせを続ける
  *
- * @param input - `{ day, isCorrect, userId?, detail? }`。`day` はページがサーバーから渡した問題の日付
+ * @param input - `{ day, tableFormat?, isCorrect, userId?, detail? }`。`day` はページがサーバーから渡した問題の日付
  */
 export async function recordDailyProblemAnswerAction(
   input: unknown,
 ): Promise<RecordDailyProblemAnswerResult> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalidInput" };
-  const { day, isCorrect } = parsed.data;
+  const { day, tableFormat, isCorrect } = parsed.data;
   // 読めない詳細を旧記録に落として保存しない（理由は features の契約
   // `daily-problem/mobile-api.ts` の失敗の理由）
-  const detail = parseDailyAnswerDetail(parsed.data.detail);
+  const detail = parseDailyAnswerDetail(parsed.data.detail, tableFormat);
   // 種類を足したら型エラーで気付けるよう、保存に進める種類（`legacy` / `valid`）も列挙する
   switch (detail.kind) {
     case "unsupportedDetail":
@@ -121,7 +127,7 @@ export async function recordDailyProblemAnswerAction(
       logExternalError(
         "recordDailyProblemAnswer",
         "本日の問題の解答の詳細の形が不正",
-        day,
+        { day, tableFormat },
       );
       return { error: "invalidDetail" };
     case "legacy":
@@ -146,7 +152,7 @@ export async function recordDailyProblemAnswerAction(
   try {
     const result = await recordDailyProblemAnswer(
       recorder.user.id,
-      day,
+      { day, tableFormat },
       isCorrect,
       new Date(),
       detail.kind === "valid"

@@ -9,6 +9,7 @@ import {
 } from "@mahjong-scoring/features/practice/yaku/types";
 import { YAKU_VARIANT_RANGES } from "@mahjong-scoring/features/practice/yaku/variants";
 
+import { useTableMode } from "../../../hooks/use-table-mode";
 import {
   createChallengePlayView,
   createTrainingView,
@@ -24,6 +25,19 @@ function rangeOf(variant: string) {
   ];
 }
 
+/** 問題方式の見本。実際の盤面を、選んでいるモード（四麻 / 三麻）で 1 問出す */
+function YakuDemo() {
+  const { sanmaRule } = useTableMode();
+  return (
+    <YakuBoard
+      range={YAKU_VARIANT_RANGES[ALL_VARIANT]}
+      sanmaRule={sanmaRule}
+      showFeedback={false}
+      onAnswer={() => undefined}
+    />
+  );
+}
+
 /** 役の選択の画面一式 */
 export const yakuScreens: PracticeScreens = {
   Play: createChallengePlayView<YakuQuestionResult>({
@@ -31,6 +45,7 @@ export const yakuScreens: PracticeScreens = {
     renderBoard: (args, props) => (
       <YakuBoard
         range={rangeOf(props.variant)}
+        sanmaRule={props.sanmaRule}
         showFeedback={args.showFeedback}
         isCountingDown={args.isCountingDown}
         lastAnswerCorrect={args.lastAnswerCorrect}
@@ -45,6 +60,7 @@ export const yakuScreens: PracticeScreens = {
     renderBoard: (args, props) => (
       <YakuBoard
         range={rangeOf(props.variant)}
+        sanmaRule={props.sanmaRule}
         showFeedback={args.showFeedback}
         isTraining={args.isTraining}
         lastAnswerCorrect={args.lastAnswerCorrect}
@@ -52,13 +68,7 @@ export const yakuScreens: PracticeScreens = {
       />
     ),
   }),
-  Demo: () => (
-    <YakuBoard
-      range={YAKU_VARIANT_RANGES[ALL_VARIANT]}
-      showFeedback={false}
-      onAnswer={() => undefined}
-    />
-  ),
+  Demo: YakuDemo,
   ProblemList: ({ results }) => (
     <YakuProblemList results={parseYakuResults(results)} />
   ),

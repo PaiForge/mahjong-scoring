@@ -50,6 +50,7 @@ import { ScoreChart } from "../../../mypage/score-chart";
 import { StatsCard } from "../../../mypage/stats-card";
 import { useMypageRead } from "../../../mypage/use-mypage-read";
 import { useGoToTab } from "../../../hooks/use-go-to-tab";
+import { YonmaOnlyNotice } from "../../../sanma/yonma-only-notice";
 import { usePullToRefresh } from "../../../components/screen-refresh";
 
 /** 全履歴のパス */
@@ -89,6 +90,7 @@ export default function MyRecordScreen() {
     : "thisWeek";
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
+      <YonmaOnlyNotice subject="records" />
       <MypageGate>
         {(userId) => (
           <Dashboard

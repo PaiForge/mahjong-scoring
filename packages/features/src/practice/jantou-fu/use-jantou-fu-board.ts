@@ -2,7 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { generateJantouFuQuestion } from "@mahjong-scoring/core";
-import type { JantouFuChoice, JantouFuQuestion } from "@mahjong-scoring/core";
+import type {
+  JantouFuChoice,
+  JantouFuQuestion,
+  SanmaRuleId,
+} from "@mahjong-scoring/core";
 import type { QuestionBoardHandlers } from "../board-props";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAnswer } from "../use-grade-answer";
@@ -18,8 +22,10 @@ function toUnansweredResult(
 }
 
 interface UseJantouFuBoardParams extends QuestionBoardHandlers<JantouFuQuestionResult> {
-  /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定） */
+  /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定。四麻だけが読む） */
   readonly renfonpaiAs4Fu: boolean;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }
 
 interface UseJantouFuBoardResult {
@@ -39,6 +45,7 @@ interface UseJantouFuBoardResult {
  */
 export function useJantouFuBoard({
   renfonpaiAs4Fu,
+  sanmaRule,
   showFeedback,
   onAnswer,
   onRecordResult,
@@ -46,8 +53,9 @@ export function useJantouFuBoard({
 }: UseJantouFuBoardParams): UseJantouFuBoardResult {
   const gradeAnswer = useGradeAnswer<JantouFuQuestion>();
   const generateQuestion = useCallback(
-    (): JantouFuQuestion => generateJantouFuQuestion({ renfonpaiAs4Fu }),
-    [renfonpaiAs4Fu],
+    (): JantouFuQuestion =>
+      generateJantouFuQuestion({ renfonpaiAs4Fu, sanma: sanmaRule }),
+    [renfonpaiAs4Fu, sanmaRule],
   );
   const [question, setQuestion] = useGeneratedQuestion(generateQuestion);
   const [selectedHai, setSelectedHai] = useState<

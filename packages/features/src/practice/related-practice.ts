@@ -7,6 +7,7 @@ import {
   type ArchiveKind,
   type PracticeProblemArchiveRequest,
   type RuleSettings,
+  type SanmaRuleId,
   type ScoreQuestion,
   type TenpaiScoreQuestion,
 } from "@mahjong-scoring/core";
@@ -62,10 +63,19 @@ export function readRelatedProblem(
   }
 }
 
+/**
+ * URL で受けた盤面を、開いた人のルールで問題に組み立て直す
+ * 関連問題復元
+ *
+ * @param rules 四麻の盤面を採点する端末のルール設定
+ * @param sanmaRule 三麻の盤面を採点する端末の三麻のルール（和了形だけ）。どちらの
+ *   形式の盤面かは開くまで分からないので、呼び出し側は両方を渡す
+ */
 export function rebuildRelatedProblem(
   value: string,
   kind: "agari-score",
   rules: RuleSettings,
+  sanmaRule?: SanmaRuleId,
 ): ScoreQuestion | undefined;
 export function rebuildRelatedProblem(
   value: string,
@@ -76,13 +86,14 @@ export function rebuildRelatedProblem(
   value: string,
   kind: ArchiveKind,
   rules: RuleSettings,
+  sanmaRule?: SanmaRuleId,
 ): ScoreQuestion | TenpaiScoreQuestion | undefined {
   const problem = readRelatedProblem(value, kind);
   if (!problem) return undefined;
   const config = ruleConfigOfSettings(rules);
   const built =
     problem.kind === "agari-score"
-      ? rebuildAgariQuestion(problem.payload, config)
+      ? rebuildAgariQuestion(problem.payload, config, sanmaRule)
       : rebuildTenpaiQuestion(problem.payload, config);
   return built.isOk() ? built.value : undefined;
 }

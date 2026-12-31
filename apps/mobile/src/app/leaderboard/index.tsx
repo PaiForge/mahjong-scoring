@@ -31,6 +31,7 @@ import {
   fetchLeaderboardRanks,
   type LeaderboardApiFailure,
 } from "../../leaderboard/leaderboard-api";
+import { YonmaOnlyNotice } from "../../sanma/yonma-only-notice";
 import { panelFrameStyle } from "../../lib/panel-styles";
 import { useFocusRead, type FocusReadState } from "../../lib/use-focus-read";
 import { themed } from "../../lib/use-theme";
@@ -68,6 +69,7 @@ export default function LeaderboardIndexScreen() {
 
   return (
     <Screen title={t("app.title")} back contentStyle={styles.content}>
+      <YonmaOnlyNotice subject="records" />
       <View style={styles.intro}>
         <Text style={styles.description}>{t("app.description")}</Text>
         <ToggleGroup

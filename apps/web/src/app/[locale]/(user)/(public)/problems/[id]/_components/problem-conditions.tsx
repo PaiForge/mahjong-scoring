@@ -64,6 +64,20 @@ export async function ProblemConditions({
         ? t("conditions.values.agariScore")
         : t("conditions.values.tenpaiScore"),
     },
+    ...(summary.sanma === undefined
+      ? []
+      : [
+          {
+            label: t("conditions.labels.tableFormat"),
+            value: t("conditions.values.sanma"),
+          },
+          {
+            label: t("conditions.labels.nukiDora"),
+            value: t("conditions.values.nukiPeiCount", {
+              count: summary.sanma.nukiPeiCount,
+            }),
+          },
+        ]),
     {
       label: t("conditions.labels.bakaze"),
       value: tiles.nameOf(summary.bakaze),

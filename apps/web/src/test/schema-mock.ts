@@ -213,6 +213,7 @@ export const practiceProblems = {
 export const dailyProblems = {
   _name: "daily_problems",
   day: "day",
+  tableFormat: "table_format",
   problemId: "problem_id",
   createdAt: "created_at",
 } as const;
@@ -222,6 +223,7 @@ export const dailyProblemAnswers = {
   _name: "daily_problem_answers",
   userId: "user_id",
   day: "day",
+  tableFormat: "table_format",
   isCorrect: "is_correct",
   answeredAt: "answered_at",
 } as const;

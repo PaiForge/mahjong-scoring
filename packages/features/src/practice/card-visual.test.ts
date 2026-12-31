@@ -8,10 +8,16 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { HaiKind, type HaiKindId } from "@mahjong-scoring/core";
 import { messages as messagesJson } from "@mahjong-scoring/messages/ja";
 
-import { hasPracticeCardVisual, practiceCardVisual } from "./card-visual";
+import {
+  hasPracticeCardVisual,
+  practiceCardVisual,
+  type ResolvedSubject,
+} from "./card-visual";
 import { listedPracticeMenus } from "@mahjong-scoring/features/practice/catalog";
+import { listedPracticeMenusFor } from "@mahjong-scoring/features/practice/table-formats";
 import { PRACTICE_MENU_SLUGS } from "@mahjong-scoring/features/practice-menu-types";
 
 /** キーをそのまま返すスタブ（文言そのものは検証しない） */
@@ -35,6 +41,16 @@ function dictionaryT(key: string): string {
   return node;
 }
 
+/** 例示に出る牌（牌を出さない例示は空） */
+function tilesOf(subject: ResolvedSubject | undefined): readonly HaiKindId[] {
+  if (subject?.kind === "hand") return subject.tiles;
+  if (subject?.kind !== "tiles") return [];
+  return [
+    ...subject.groups.flat(),
+    ...(subject.agariHai === undefined ? [] : [subject.agariHai]),
+  ];
+}
+
 describe("練習カードの例示", () => {
   it("一覧に並ぶ練習はすべて例示を持つ", () => {
     const missing = listedPracticeMenus()
@@ -53,6 +69,23 @@ describe("練習カードの例示", () => {
     expect(hands.length).toBeGreaterThan(0);
     for (const hand of hands) {
       expect(hand.tiles).toHaveLength(14);
+    }
+  });
+
+  it("三麻の一覧の例示は、三麻の卓に無い二萬〜八萬を含まず、手牌は 14 枚", () => {
+    const menus = listedPracticeMenusFor("sanma");
+    expect(menus.length).toBeGreaterThan(0);
+    for (const { slug } of menus) {
+      const subject = practiceCardVisual(slug, t, "sanma")?.subject;
+      if (subject?.kind === "hand") {
+        expect(subject.tiles, slug).toHaveLength(14);
+      }
+      expect(
+        tilesOf(subject).filter(
+          (hai) => hai > HaiKind.ManZu1 && hai < HaiKind.ManZu9,
+        ),
+        slug,
+      ).toEqual([]);
     }
   });
 

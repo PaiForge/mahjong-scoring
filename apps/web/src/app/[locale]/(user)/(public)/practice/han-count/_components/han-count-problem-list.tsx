@@ -3,8 +3,10 @@
 import { useTranslations } from "next-intl";
 import { AnswerComparison } from "../../_components/answer-comparison";
 import { ProblemListAccordion } from "../../_components/problem-list-accordion";
+import { SanmaResultNotesPanel } from "../../_components/sanma-result-notes-panel";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
 import { QuestionDisplay } from "../../agari-score/_components/question-display";
+import { buildSanmaHanNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
 import { restoreScoreQuestion } from "@mahjong-scoring/features/results/score-question-result";
 import {
   hanCountAnswerComparison,
@@ -34,6 +36,7 @@ interface HanCountProblemListProps {
  */
 export function HanCountProblemList({ results }: HanCountProblemListProps) {
   const t = useTranslations("hanCountChallenge");
+  const tAgariScore = useTranslations("agariScore");
 
   return (
     <ProblemListAccordion
@@ -73,6 +76,14 @@ export function HanCountProblemList({ results }: HanCountProblemListProps) {
                 )
               }
             />
+            {question && (
+              <SanmaResultNotesPanel
+                notes={buildSanmaHanNotes(
+                  { ...question, yakuDetails: result.question.yakuDetails },
+                  tAgariScore,
+                )}
+              />
+            )}
           </div>
         );
       }}

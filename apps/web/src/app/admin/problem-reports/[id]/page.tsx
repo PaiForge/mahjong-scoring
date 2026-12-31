@@ -64,7 +64,11 @@ export default async function AdminProblemReportDetailPage({
   const { report, problem, otherReports, dailyProblemDays, profileMap } =
     detail;
   const { snapshot } = report;
-  const currentAnswer = rebuildCurrentAnswer(problem, snapshot.ruleSettings);
+  const currentAnswer = rebuildCurrentAnswer(
+    problem,
+    snapshot.ruleSettings,
+    snapshot.sanmaRule,
+  );
   const comparison = compareShownAnswers(snapshot.answer, currentAnswer);
   const username = (userId: string | null) =>
     userId === null
@@ -142,6 +146,13 @@ export default async function AdminProblemReportDetailPage({
 
         <DetailSection title={t("rules.title")}>
           <dl>
+            {/* 三麻の盤面の正解はこのルールだけで決まり、下の設定は効かない。
+                辞書キーの例: admin.problemReports.rules.sanmaRules.tenhou */}
+            {snapshot.sanmaRule && (
+              <InfoRow label={t("rules.sanmaRule")}>
+                {t(`rules.sanmaRules.${snapshot.sanmaRule}`)}
+              </InfoRow>
+            )}
             {Object.entries(snapshot.ruleSettings).map(([key, value]) => (
               <InfoRow key={key} label={key}>
                 {value ? t("rules.on") : t("rules.off")}

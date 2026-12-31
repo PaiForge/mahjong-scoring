@@ -4,7 +4,12 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useIsOverlayOpen } from "@/app/_hooks/use-body-scroll-lock";
-import { TAB_BAR_NAV_ITEMS, isNavItemActive } from "./_lib/nav-items";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
+import {
+  TAB_BAR_NAV_ITEMS,
+  isNavItemActive,
+  navItemsFor,
+} from "./_lib/nav-items";
 import { isSessionRoute } from "@/app/_components/_lib/session-routes";
 import { DeferredPrefetchLink } from "./deferred-prefetch-link";
 import { FOCUS_RING_CLASSES } from "@/app/_components/_lib/link-classes";
@@ -27,6 +32,8 @@ const SCROLL_DEAD_ZONE = 10;
  * 添えて残す）。残るタブが 1 つ以下ならタブバーごと出さない — 行き先が
  * 今のページしか無いバーは画面の下端を塞ぐだけになる。日本語のページでは
  * 全タブを今までどおり出す。
+ *
+ * 三麻のモードでは道場のタブを出さない（`navItemsFor`）。
  */
 export function MobileTabBarView({
   localeLinks,
@@ -38,6 +45,7 @@ export function MobileTabBarView({
   const t = useTranslations("nav");
   const [isVisible, setIsVisible] = useState(true);
   const isOverlayOpen = useIsOverlayOpen();
+  const { tableFormat } = useTableMode();
   const lastScrollY = useRef(0);
 
   const handleScroll = useCallback(() => {
@@ -64,7 +72,7 @@ export function MobileTabBarView({
     return undefined;
   }
 
-  const items = TAB_BAR_NAV_ITEMS.flatMap((item) => {
+  const items = navItemsFor(TAB_BAR_NAV_ITEMS, tableFormat).flatMap((item) => {
     const target = resolveNavTarget(item.href, localeLinks);
     return target.crossLocale ? [] : [{ item, href: target.href }];
   });

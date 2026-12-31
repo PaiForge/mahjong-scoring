@@ -8,6 +8,7 @@ import {
   buildDemoScoreQuestion,
   defineDemoHand,
 } from "@mahjong-scoring/features/board/demo-score-question";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import { QuestionPrompt } from "../../_components/question-prompt";
 import {
   HAN_COUNT_OPTIONS,
@@ -54,18 +55,55 @@ export const HAN_COUNT_DEMO_QUESTION = buildDemoScoreQuestion({
 });
 
 /**
+ * 三麻のデモの出題: 立直 + 門前清自摸和 + 断么九 + 抜きドラ1（4翻）
+ * 234p 567p 345s 666s 88s（門前ツモ・リーチ）。四麻の例と同じ形を、三麻の卓に
+ * ある牌で組んだもの。ドラ（二索）・裏ドラ（一筒）は手牌に乗らない。
+ */
+export const HAN_COUNT_SANMA_DEMO_QUESTION = buildDemoScoreQuestion({
+  hand: defineDemoHand({
+    closed: [
+      HaiKind.PinZu2,
+      HaiKind.PinZu3,
+      HaiKind.PinZu4,
+      HaiKind.PinZu5,
+      HaiKind.PinZu6,
+      HaiKind.PinZu7,
+      HaiKind.SouZu3,
+      HaiKind.SouZu4,
+      HaiKind.SouZu5,
+      HaiKind.SouZu6,
+      HaiKind.SouZu6,
+      HaiKind.SouZu6,
+      HaiKind.SouZu8,
+      HaiKind.SouZu8,
+    ],
+    agariHai: HaiKind.SouZu8,
+    isTsumo: true,
+  }),
+  sanma: { rule: "tenhou", nukiPeiCount: 1 },
+  doraMarkers: [HaiKind.SouZu1],
+  isRiichi: true,
+  uraDoraMarkers: [HaiKind.PinZu9],
+});
+
+/**
  * 翻数即答練習の「問題方式」ビジュアルデモ
  * 翻数即答 遊び方デモ
  *
  * 実際の出題盤面（手牌の提示と翻数の選択）を、出題時（未回答）のまま
- * 静的に再現する。
+ * 静的に再現する。三麻のモードでは三麻の盤面を見せる。
  */
 export function HanCountHowToPlay() {
   const t = useTranslations("hanCountChallenge");
+  const isSanma = useTableMode().tableFormat === "sanma";
 
   return (
     <div className="space-y-4">
-      <QuestionDisplay question={HAN_COUNT_DEMO_QUESTION} />
+      <QuestionDisplay
+        question={
+          isSanma ? HAN_COUNT_SANMA_DEMO_QUESTION : HAN_COUNT_DEMO_QUESTION
+        }
+      />
 
       {/* Instruction */}
       <QuestionPrompt>{t("selectHan")}</QuestionPrompt>

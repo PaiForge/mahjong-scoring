@@ -13,8 +13,9 @@
  * 受付のたびに適格判定（`eligibility.ts`）を掛け、通った盤面だけを判定する。
  * 適格判定は「連風牌の符 × 切り上げ満貫の 4 通りで正解が一致し、役満でない」ことを
  * 判定に使うのと同じ採点の版で確かめるので、閲覧者のルール設定は判定に要らない
- * （非役満の正解に対して、ダブル役満の採否は判定を変えない）。選出時に通ったことは
- * 根拠にしない — 選出後の採点の改修で不適格になった盤面は「採点不能」として残す。
+ * （非役満の正解に対して、ダブル役満の採否は判定を変えない）。三麻の盤面は既定の
+ * 三麻のルールで採点する（適格判定が、どの三麻のルールでも正解が同じことを確かめて
+ * いる）。選出時に通ったことは根拠にしない — 選出後の採点の改修で不適格になった盤面は「採点不能」として残す。
  *
  * @design 「わからない」にも適格判定とスナップショットの比較を行う
  * 採点不能の日の「わからない」を統計の分母に入れないため。適格なら欄ごとの判定は
@@ -123,9 +124,12 @@ function normalizedAnswerKey(answer: ScoreAnswerFacts): string {
     answer.yakumanMultiplier,
     payment.type,
     payment.amount,
+    // 三麻だけが持つ 2 つ。四麻は持たないので、どちらの側も null になる
+    payment.type === "ron" ? null : (payment.koPayerCount ?? null),
     yaku,
     answer.doraHan,
     answer.uraDoraHan,
+    answer.nukiDoraHan ?? null,
   ]);
 }
 
@@ -133,7 +137,7 @@ function normalizedAnswerKey(answer: ScoreAnswerFacts): string {
  * 2 つの正解が同じか（役の順序は見ない）
  * 正解一致判定
  *
- * 比べるのは正解（翻・符・点数区分・役満の倍数・支払い・役・ドラの翻）だけ。
+ * 比べるのは正解（翻・符・点数区分・役満の倍数・支払い・役・ドラと抜きドラの翻）だけ。
  * 属性・版・デプロイは比べない — 属性の取り出しだけが変わった日も、選出時の分類を使える。
  */
 export function isSameDailyAnswer(

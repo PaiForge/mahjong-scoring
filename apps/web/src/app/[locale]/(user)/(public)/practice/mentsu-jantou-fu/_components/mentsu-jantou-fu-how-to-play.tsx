@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import { LocaleHai } from "@/app/[locale]/(user)/_components/locale-hai";
 import { QuestionPrompt } from "../../_components/question-prompt";
 import { TehaiDisplay } from "../../_components/tehai-display";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
 import {
   DEMO_FU_CONTEXT,
+  DEMO_FU_SANMA_CONTEXT,
   DEMO_FU_TEHAI,
 } from "@mahjong-scoring/features/board/demo-tehai";
 import { FU_OPTIONS } from "@mahjong-scoring/features/practice/fu-options";
@@ -19,7 +21,7 @@ import {
  * 面子・雀頭符 遊び方デモ
  *
  * 実際の出題盤面（手牌の提示と要素ごとの符入力）を、出題時（未回答）のまま
- * 静的に再現する。各行の体裁は盤面の
+ * 静的に再現する。三麻のモードでは三麻の盤面を見せる。各行の体裁は盤面の
  * {@link import("./fu-item-row").FuItemRow} の未入力時に合わせる。
  *
  * 和了牌の枠も盤面と同じ判定（{@link findAgariHighlight}）から出す。デモは
@@ -32,10 +34,14 @@ import {
  */
 export function MentsuJantouFuHowToPlay() {
   const t = useTranslations("mentsuJantouFu");
+  const isSanma = useTableMode().tableFormat === "sanma";
 
   return (
     <div className="space-y-4">
-      <TehaiDisplay tehai={DEMO_FU_TEHAI} context={DEMO_FU_CONTEXT} />
+      <TehaiDisplay
+        tehai={DEMO_FU_TEHAI}
+        context={isSanma ? DEMO_FU_SANMA_CONTEXT : DEMO_FU_CONTEXT}
+      />
 
       <QuestionPrompt>{t("questionPrompt")}</QuestionPrompt>
 

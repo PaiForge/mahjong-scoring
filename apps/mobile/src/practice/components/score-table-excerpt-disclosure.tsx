@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
+import { DEFAULT_TABLE_FORMAT, type TableFormat } from "@mahjong-scoring/core";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 
 import {
@@ -31,9 +32,12 @@ import { ScoreTableModal } from "../endless/agari-score/score-table-modal";
  */
 export function ScoreTableExcerptDisclosure({
   focus,
+  tableFormat = DEFAULT_TABLE_FORMAT,
 }: {
   /** この問題の正解の位置（親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
+  /** 問題の対局の形式。抜粋とシートを同じ形式で開く（既定は四麻） */
+  readonly tableFormat?: TableFormat;
 }) {
   const t = useTranslations("scoreTable");
   const [isOpen, setIsOpen] = useState(false);
@@ -52,6 +56,7 @@ export function ScoreTableExcerptDisclosure({
         <View style={styles.body}>
           <ScoreTableExcerpt
             focus={focus}
+            tableFormat={tableFormat}
             onOpenFull={() => setIsFullOpen(true)}
             linkInset={0}
           />
@@ -62,6 +67,7 @@ export function ScoreTableExcerptDisclosure({
         onClose={() => setIsFullOpen(false)}
         focus={focus}
         highlighted
+        tableFormat={tableFormat}
       />
     </View>
   );

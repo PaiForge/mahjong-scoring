@@ -2,7 +2,7 @@
 
 import { recordYakuAnswer } from "../../_lib/yaku-answer-record";
 import { useTranslations } from "next-intl";
-import type { YakuRange } from "@mahjong-scoring/core";
+import type { SanmaRuleId, YakuRange } from "@mahjong-scoring/core";
 import { AnswerReviewPanel } from "../../_components/answer-review-panel";
 import { ChallengeSubmitButton } from "../../_components/challenge-submit-button";
 import { TehaiDisplay } from "../../_components/tehai-display";
@@ -21,6 +21,8 @@ import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-break
 interface YakuBoardProps extends RecordingPracticeBoardProps<YakuQuestionResult> {
   /** 出題範囲（URL のバリアントから引く） */
   readonly range: YakuRange;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   /** 直前の回答が正解だったか。トレーニングの答え合わせの色に使う */
   readonly lastAnswerCorrect?: boolean;
 }
@@ -37,6 +39,7 @@ interface YakuBoardProps extends RecordingPracticeBoardProps<YakuQuestionResult>
  */
 export function YakuBoard({
   range,
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   isTraining = false,
@@ -55,6 +58,7 @@ export function YakuBoard({
     handleSubmit,
   } = useYakuBoard({
     range,
+    sanmaRule,
     showFeedback,
     onAnswer,
     onRecordResult,
@@ -103,6 +107,7 @@ export function YakuBoard({
       ) : (
         <YakuSelectList
           selected={selectedYaku}
+          sanmaRule={sanmaRule}
           disabled={isCountingDown || showFeedback}
           questionIndex={questionIndex}
           onToggle={handleToggleYaku}
@@ -115,6 +120,7 @@ export function YakuBoard({
           「あなたの回答」と重なるが、消すと盤面の丈がその分縮む */}
       <YakuSelectedChips
         selected={selectedYaku}
+        sanmaRule={sanmaRule}
         disabled={isCountingDown || showFeedback}
         showFeedback={showFeedback}
         lastAnswerCorrect={lastAnswerCorrect}

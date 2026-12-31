@@ -64,6 +64,36 @@ export function meldedAgariRequest({
   };
 }
 
+/**
+ * 三麻の和了形（ツモ）: 白のポン + 456p 789p 234s 99m。北を抜いている
+ *
+ * 表示牌の一萬は九萬を指すので、雀頭の 2 枚がドラになる。北を 2 枚抜くと
+ * 役牌 白 1 翻 + ドラ 2 + 抜きドラ 2 の 5 翻
+ *
+ * @param options.nukiPeiCount - 抜いた北の枚数（同一性に入る）
+ */
+export function sanmaAgariRequest({
+  nukiPeiCount = 2,
+}: { readonly nukiPeiCount?: number } = {}): Record<string, unknown> {
+  return {
+    kind: "agari-score",
+    schemaVersion: 2,
+    payload: {
+      hand: {
+        closed: [8, 8, 12, 13, 14, 15, 16, 17, 19, 20, 21],
+        exposed: [{ type: "pon", hais: [31, 31, 31], from: "shimocha" }],
+      },
+      agariHai: 21,
+      isTsumo: true,
+      jikaze: 28,
+      bakaze: 27,
+      doraMarkers: [0],
+      riichi: null,
+      sanma: { nukiPeiCount },
+    },
+  };
+}
+
 /** リーチした門前の両面待ち（2・5・8p の三面）の聴牌形: 234m 34567p 678s 55s */
 export function riichiTenpaiRequest(): Record<string, unknown> {
   return {

@@ -1,6 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { TABLE_FORMATS } from "@mahjong-scoring/core";
+import {
+  DAILY_PROBLEM_HREF,
+  SANMA_DAILY_PROBLEM_HREF,
+} from "@mahjong-scoring/features/routes";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { revalidateLocalizedPaths } from "@/i18n/revalidate-localized-paths";
 import { dailyProblems, db } from "@/lib/db";
@@ -10,11 +15,13 @@ import { requireAdminActor } from "../../_lib/auth";
 import {
   ContentActionKind,
   ContentActionTargetType,
+  dailyProblemTargetKey,
   recordContentAction,
 } from "../../_lib/content-action";
 
 const inputSchema = z.object({
   day: z.iso.date(),
+  tableFormat: z.enum(TABLE_FORMATS),
   hidden: z.boolean(),
   reason: z.string().trim().min(1).max(500),
 });
@@ -23,7 +30,7 @@ const inputSchema = z.object({
  * 本日の問題を理由付きで非公開・再公開にする。盤面と解答は保持する。
  * 本日の問題公開設定
  *
- * 日付の行をロックして変更前後を監査ログへ残す。解答保存もこの行を共有
+ * 四麻と三麻は別々に切り替える。日付と形式の行をロックして変更前後を監査ログへ残す。解答保存もこの行を共有
  * ロックするので、非公開の完了後に新しい解答を挿入することはない。
  */
 export async function setDailyProblemVisibility(
@@ -35,24 +42,28 @@ export async function setDailyProblemVisibility(
   if ("error" in actor) return actor;
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { error: "invalidInput" };
-  const { day, hidden, reason } = parsed.data;
+  const { day, tableFormat, hidden, reason } = parsed.data;
+  const target = and(
+    eq(dailyProblems.day, day),
+    eq(dailyProblems.tableFormat, tableFormat),
+  );
   try {
     const changed = await db.transaction(async (tx) => {
       const [before] = await tx
         .select()
         .from(dailyProblems)
-        .where(eq(dailyProblems.day, day))
+        .where(target)
         .for("update");
       if (!before) return false;
       const withheldReason = hidden ? reason : null;
-      await tx
-        .update(dailyProblems)
-        .set({ withheldReason })
-        .where(eq(dailyProblems.day, day));
+      await tx.update(dailyProblems).set({ withheldReason }).where(target);
       await recordContentAction(tx, {
         ...actor,
         action: ContentActionKind.SetDailyProblemVisibility,
-        target: { type: ContentActionTargetType.DailyProblem, key: day },
+        target: {
+          type: ContentActionTargetType.DailyProblem,
+          key: dailyProblemTargetKey(day, tableFormat),
+        },
         metadata: {
           reason,
           before: before.withheldReason,
@@ -62,7 +73,11 @@ export async function setDailyProblemVisibility(
       return true;
     });
     if (!changed) return { error: "notFound" };
-    revalidateLocalizedPaths(["/daily-problem", "/dashboard"]);
+    revalidateLocalizedPaths([
+      DAILY_PROBLEM_HREF,
+      SANMA_DAILY_PROBLEM_HREF,
+      "/dashboard",
+    ]);
     revalidatePath("/admin/practice-problems");
     return { success: true };
   } catch (error) {

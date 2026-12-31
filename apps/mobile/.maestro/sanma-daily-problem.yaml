@@ -1,0 +1,91 @@
+# 三麻の本日の問題。四麻とは別の 1 問で、記録も別に残る。bob で開く。
+# 1. 三麻に切り替えると、ホームの先頭に三麻の本日の問題のカードが出る
+# 2. カードから開くと三麻の問題（盤面の状況行の先頭に「三麻」）が出る。「わからない」で
+#    答え合わせへ進み、「もっと解く」に和了形の点数計算のカードが出る
+# 3. × でホームへ戻ると、カードが解答済み（「もう一度解く」）になっている
+# 4. 四麻に戻すと四麻の「本日の問題」のカードに替わる（三麻の解答は四麻の状態に効かない）
+# 5. 三麻の本日の問題のリンクは、四麻のモードで開いても三麻の問題が出る
+# 手元の web（:3200）の DB に三麻の今日の問題があること（dev seed）。bob が今日もう解いて
+# いればカードは最初から「もう一度解く」になる（どちらでも同じ流れで進む）
+appId: help.mahjong.score
+---
+- runFlow:
+    file: _start-signed-in.yaml
+    env:
+      EMAIL: bob@example.local
+# 1. ホーム
+- extendedWaitUntil:
+    visible:
+      id: "table-mode-sanma"
+    timeout: 15000
+- tapOn:
+    id: "table-mode-sanma"
+- extendedWaitUntil:
+    notVisible: "次にやること"
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: "home-daily-problem"
+    timeout: 15000
+- takeScreenshot: sanma-daily-home-card
+# 2. 出題画面
+- tapOn:
+    id: "home-daily-problem-(start|review)"
+- extendedWaitUntil:
+    visible:
+      id: "score-tiles"
+    timeout: 15000
+- assertVisible: "本日の問題（三麻）"
+- assertVisible: "三麻.*"
+- takeScreenshot: sanma-daily-board
+- scrollUntilVisible:
+    element:
+      id: "daily-problem-reveal"
+    direction: DOWN
+- tapOn:
+    id: "daily-problem-reveal"
+- waitForAnimationToEnd
+- takeScreenshot: sanma-daily-answered
+- scrollUntilVisible:
+    element:
+      id: "daily-problem-more"
+    direction: DOWN
+- assertVisible:
+    id: "practical-practice-card-agari-score"
+- takeScreenshot: sanma-daily-more
+# 3. ホームへ戻る
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible:
+      id: "home-daily-problem-review"
+    timeout: 15000
+- takeScreenshot: sanma-daily-home-answered
+# 4. 四麻へ戻す（端末に残る設定を、後に流すフローのために既定へ戻す）
+- tapOn:
+    id: "table-mode-yonma"
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "home-daily-problem"
+    direction: DOWN
+- takeScreenshot: sanma-daily-home-yonma
+# 5. リンク
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://daily-problem/sanma"
+- extendedWaitUntil:
+    visible: "本日の問題（三麻）"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "三麻.*"
+    timeout: 15000
+- takeScreenshot: sanma-daily-link-from-yonma
+- tapOn:
+    id: "screen-close"
+- extendedWaitUntil:
+    visible: "次にやること"
+    timeout: 15000

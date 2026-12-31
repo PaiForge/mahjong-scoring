@@ -15,6 +15,7 @@ import {
 } from "../../core/random";
 import { randomHaiKindId } from "./tile-random";
 import type { HaiUsageTracker } from "../../core/hai-tracker";
+import type { SanmaRuleId } from "../../rules/sanma";
 import {
   createRandomMentsu,
   type MentsuResult,
@@ -142,9 +143,10 @@ function drawAvailableMentsu(
   tracker: HaiUsageTracker,
   weights: Readonly<MentsuWeights>,
   rng: RandomSource,
+  sanma: SanmaRuleId | undefined,
 ): MentsuResult | undefined {
   for (let retry = 0; retry < MAX_RETRY; retry++) {
-    const result = createRandomMentsu(weights, rng);
+    const result = createRandomMentsu(weights, rng, sanma);
     const outcome = reserveMentsuHais(tracker, result.mentsu.hais);
     if (outcome === "reserved") return result;
     if (outcome === "failed") return undefined;
@@ -163,16 +165,19 @@ function drawAvailableMentsu(
  * @param weights - 面子種別の確率重み
  * @param count - 生成する面子数（既定 4）
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻のルールの名前。省略すると四麻。渡すなら `tracker` も同じ
+ *   ルールの卓（`createTableTracker`）から作ったものにする
  */
 export function generateMentsuSet(
   tracker: HaiUsageTracker,
   weights: Readonly<MentsuWeights>,
   count = 4,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): MentsuResult[] | undefined {
   const results: MentsuResult[] = [];
   for (let i = 0; i < count; i++) {
-    const found = drawAvailableMentsu(tracker, weights, rng);
+    const found = drawAvailableMentsu(tracker, weights, rng, sanma);
     if (!found) return undefined;
     results.push(found);
   }
@@ -182,6 +187,8 @@ export function generateMentsuSet(
 /**
  * トラッカーで使用可能な雀頭牌をランダムに1つ選び、2枚使用登録する
  * 雀頭牌生成
+ *
+ * 三麻の卓に無い牌種（二萬〜八萬）は、トラッカーが使い切った牌として弾く。
  *
  * @param tracker - 牌の使用状況トラッカー（生成成功時に2枚使用登録する）
  * @param rng - 乱数供給源（既定 `Math.random`）

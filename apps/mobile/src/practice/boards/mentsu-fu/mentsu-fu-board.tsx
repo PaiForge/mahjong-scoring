@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { generateMentsuFuQuestion } from "@mahjong-scoring/core";
@@ -8,7 +9,7 @@ import {
 } from "@mahjong-scoring/features/practice/mentsu-fu/types";
 
 import { FuroTiles } from "../../../board/furo-tiles";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { FuChoiceGrid } from "../../components/fu-choice-grid";
 import { PromptLabel } from "../../components/prompt-label";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
@@ -25,15 +26,20 @@ import { CountdownCover } from "../../components/countdown-cover";
  * 横倒しの牌を含む槓子でも画面幅に収まるよう lg の牌で描く。
  */
 export function MentsuFuBoard({
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<MentsuFuQuestionResult>) {
+}: SanmaReadyBoardProps<MentsuFuQuestionResult>) {
   const t = useTranslations("mentsuFu");
+  const generateQuestion = useCallback(
+    () => generateMentsuFuQuestion(undefined, undefined, sanmaRule),
+    [sanmaRule],
+  );
   const { question, selectedFu, handleSelect } = useFuChoiceBoard({
-    generateQuestion: generateMentsuFuQuestion,
+    generateQuestion,
     options: FU_OPTIONS,
     toResult: toQuestionResult,
     showFeedback,

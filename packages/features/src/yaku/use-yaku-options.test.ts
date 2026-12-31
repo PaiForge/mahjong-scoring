@@ -34,12 +34,20 @@ describe("useYakuLabel", () => {
 describe("useYakuOptions", () => {
   it("与えた並び順のまま表示名を付けた選択肢を返す", () => {
     const order = ["平和", "立直"];
-    const { result } = renderHook(() => useYakuOptions(order), {
+    const { result } = renderHook(() => useYakuOptions(order, undefined), {
       wrapper: IntlWrapper,
     });
     expect(result.current).toEqual([
       { value: "平和", label: messages.agariScore.yaku.pinfu },
       { value: "立直", label: messages.agariScore.yaku.riichi },
     ]);
+  });
+
+  it("三麻では、成立しない役（三色同順・役牌 北）を並びを変えずに除く", () => {
+    const order = ["三色同順", "平和", "役牌 北", "立直"];
+    const { result } = renderHook(() => useYakuOptions(order, "tenhou"), {
+      wrapper: IntlWrapper,
+    });
+    expect(result.current.map(({ value }) => value)).toEqual(["平和", "立直"]);
   });
 });

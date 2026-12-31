@@ -77,6 +77,7 @@ describe("rebuildAgariQuestion", () => {
     ["範囲外の表ドラ表示牌", { doraMarkers: [34] }],
     ["範囲外の裏ドラ表示牌", { riichi: { uraDoraMarkers: [-1] } }],
     ["範囲外の和了牌", { agariHai: 34 }],
+    ["範囲外の抜いた北", { sanma: { nukiPeiCount: 5 } }],
   ])("%sを持つ盤面は invalidPayload", (_label, overrides) => {
     expect(
       rebuildAgariQuestion(

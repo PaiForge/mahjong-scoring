@@ -24,6 +24,7 @@ function renderHolding() {
     >
       <YakuBoard
         range="all"
+        sanmaRule={undefined}
         showFeedback
         isTraining
         lastAnswerCorrect={false}

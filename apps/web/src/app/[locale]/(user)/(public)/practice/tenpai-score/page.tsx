@@ -19,6 +19,7 @@ import { ContentContainer } from "@/app/[locale]/(user)/_components/content-cont
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
 import { LinkRowList } from "@/app/[locale]/(user)/_components/link-row";
 import { NativeAdRow } from "@/app/[locale]/(user)/_components/native-ad-row";
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { getNativeAdCreative } from "@/lib/ads/creatives";
 import { TenpaiScoreHelpTour } from "./_components/tenpai-score-help-tour";
@@ -57,6 +58,8 @@ export default async function TenpaiScoreSetupPage({
       <PageTitle action={<TenpaiScoreHelpTour />}>{t("title")}</PageTitle>
 
       <div className="space-y-8">
+        <YonmaOnlyNotice subject="practice" />
+
         <div className="space-y-4 sm:space-y-6 md:space-y-8">
           <SectionTitle>{tp("settingsTitle")}</SectionTitle>
           <TenpaiScoreSetupForm>

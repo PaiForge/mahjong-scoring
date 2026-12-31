@@ -1,14 +1,17 @@
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { tableFormatOf } from "@mahjong-scoring/core";
 import {
   isPracticeMenuType,
   isPracticeVariant,
+  practiceMenuByType,
+  practiceSanmaRuleOf,
   upgradeFormerDefaultVariant,
-  type PracticeMenuType,
 } from "@mahjong-scoring/features/practice-menu-types";
+import { parseTableParam } from "@mahjong-scoring/features/practice/score/table-param";
 import type {
+  ChallengeConditions,
   ChallengeOutcome,
-  ChallengeSettings,
   ChallengeState,
 } from "@mahjong-scoring/features/challenge/types";
 import { challengeSettingsSchema } from "@mahjong-scoring/features/challenge/settings-schema";
@@ -37,25 +40,50 @@ export function isAttemptId(id: unknown): id is string {
 }
 
 /** 検証を通った開始の要求 */
-export interface BeginRequest {
-  readonly menuType: PracticeMenuType;
-  readonly variant: string;
-  readonly settings: ChallengeSettings;
+export interface BeginRequest extends ChallengeConditions {
   /** 呼び出し側が決めた挑戦 ID。無ければ DB が決める */
   readonly id: string | undefined;
 }
 
 /**
- * 開始の要求の形を検証する。練習・バリアント・設定・ID のどれかが不正なら undefined
+ * 開始の要求が指定した対局の形式を読む
+ * 開始の形式の読み取り
+ *
+ * 形式を送らない要求（ストアに出ている版のアプリ）は四麻。値があるのに読めない・
+ * 三麻に対応していない練習のときは要求ごと受け付けない。URL の解釈
+ * （`parseTableParam`）と違って四麻に落とさないのは、三麻で始めたつもりの
+ * 端末の成績を四麻の土俵に記録しないため。
+ *
+ * @returns 四麻は空、三麻はルール。受け付けないなら undefined
+ */
+function requestedTable(
+  menuType: ChallengeConditions["menuType"],
+  table: unknown,
+): Pick<ChallengeConditions, "sanma"> | undefined {
+  if (table === undefined) return {};
+  if (typeof table !== "string") return undefined;
+  const sanma = practiceSanmaRuleOf(
+    practiceMenuByType(menuType).slug,
+    parseTableParam(table),
+  );
+  return sanma === undefined ? undefined : { sanma };
+}
+
+/**
+ * 開始の要求の形を検証する。練習・バリアント・設定・ID・対局の形式のどれかが
+ * 不正なら undefined
  *
  * 設定を後から足した練習の `default`（ストアに出ている古いアプリが送る）は、
  * 検証の前に今のバリアントへ読み替える（`upgradeFormerDefaultVariant`）。
+ *
+ * @param table - 対局の形式の URL トークン（`sanma-tenhou` 等）。省略は四麻
  */
 export function parseBeginRequest(
   menuType: unknown,
   variant: unknown,
   settings: unknown,
   requestedId: unknown,
+  table?: unknown,
 ): BeginRequest | undefined {
   if (!isPracticeMenuType(menuType) || typeof variant !== "string")
     return undefined;
@@ -63,7 +91,14 @@ export function parseBeginRequest(
   if (!isPracticeVariant(menuType, upgradedVariant)) return undefined;
   const parsed = challengeSettingsSchema.safeParse(settings);
   if (!parsed.success) return undefined;
-  const base = { menuType, variant: upgradedVariant, settings: parsed.data };
+  const tableFields = requestedTable(menuType, table);
+  if (!tableFields) return undefined;
+  const base = {
+    menuType,
+    variant: upgradedVariant,
+    settings: parsed.data,
+    ...tableFields,
+  };
   if (requestedId === undefined) return { ...base, id: undefined };
   return isAttemptId(requestedId) ? { ...base, id: requestedId } : undefined;
 }
@@ -107,19 +142,17 @@ export function withUpgradedVariant<
 /**
  * 開始の再送で既存の挑戦を返せるなら、その入口を返す。
  *
- * 同じ ID で別の練習・バリアント・ルール設定を送った要求は再送ではなく
- * 競合なので返さない。設定まで比べるのは、違う設定で始めたつもりの
+ * 同じ ID で別の練習・バリアント・対局の形式・ルール設定を送った要求は再送では
+ * なく競合なので返さない。設定まで比べるのは、違う設定で始めたつもりの
  * 端末に、サーバーが固定した別の設定の挑戦を渡すと、端末の表示と
  * サーバーの採点の条件が食い違うため。確定済みの挑戦にも返さない。
  */
-export function resumableEntry(
-  row: AttemptRow,
-  request: Pick<BeginRequest, "menuType" | "variant" | "settings">,
-) {
+export function resumableEntry(row: AttemptRow, request: ChallengeConditions) {
   if (
     row.consumed ||
     row.state.menuType !== request.menuType ||
     row.state.variant !== request.variant ||
+    row.state.sanma !== request.sanma ||
     !isDeepStrictEqual(row.state.settings, request.settings)
   )
     return undefined;
@@ -148,14 +181,19 @@ export function outcomeResult(
 }
 
 /**
- * 確定結果を `finishAttempt` の戻り値にする。記録した練習には土俵（練習種別と
- * バリアント）を添える — 呼び出し側が今回の成績を過去の記録と比べるとき
+ * 確定結果を `finishAttempt` の戻り値にする。記録した練習には土俵（練習種別・
+ * バリアント・対局の形式）を添える — 呼び出し側が今回の成績を過去の記録と比べるとき
  * （`getScoreComparison`）に、行を読み直さずに済むようにするため。
  */
 export function finishResult(state: ChallengeState, outcome: ChallengeOutcome) {
   const result = outcomeResult(outcome);
   return result !== undefined && "challengeResultId" in result
-    ? { ...result, menuType: state.menuType, variant: state.variant }
+    ? {
+        ...result,
+        menuType: state.menuType,
+        variant: state.variant,
+        tableFormat: tableFormatOf(state.sanma),
+      }
     : result;
 }
 
@@ -171,6 +209,7 @@ export function attemptStatus(row: AttemptRow, now: number) {
     variant: state.variant,
     // 採点の条件。復帰した端末は手元の設定ではなくこれで表示し直す
     settings: state.settings,
+    sanma: state.sanma,
     score: state.score,
     incorrectAnswers: state.incorrectAnswers,
     elapsedMs: challengeElapsed(state, now),

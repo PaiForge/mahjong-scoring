@@ -16,6 +16,7 @@ import { SessionColumn } from "../../../components/session-panes";
 
 import { Screen } from "../../../components/screen";
 import { useAgariScoreSettingsStore } from "../../../hooks/use-score-settings-store";
+import { useTableMode } from "../../../hooks/use-table-mode";
 
 import { ScoreCounter } from "../../components/score-counter";
 import { AnswerTimeBadge } from "../../quota/answer-time-badge";
@@ -50,7 +51,7 @@ import { HandPresentationProvider } from "../../hand-presentation-provider";
  * web と違い、答え合わせの「次の問題へ」は画面の下端の帯に固定し、答え合わせ
  * では押せない「わからない」を出さない。
  *
- * 出題条件は開いたときの設定から組む（web はクエリから読む）。レッスンの
+ * 出題条件は開いたときの設定と対局の形式から組む（web はクエリから読む）。レッスンの
  * 「関連する練習」から開いたときは章の絞り込み（`pick`）で出題する。問題は
  * 回数制限のゲート（{@link usePracticeQuota}）の許可を待ってから作り、
  * 無料枠を使い切ったら盤面の代わりにペイウォールを出す（iOS で販売中の
@@ -82,6 +83,9 @@ function AgariScoreBoardInner({
   const t = useTranslations("agariScore");
   // 出題条件と回答時間の計測は盤面を開いたときの設定で通す（1 問ごとに読み直さない）
   const [settings] = useState(() => useAgariScoreSettingsStore.getState());
+  // 対局の形式も同じ。解答中にログインが切れて四麻に戻っても、出題をやり直さない
+  const tableMode = useTableMode();
+  const [sanmaRule] = useState(tableMode.sanmaRule);
   const {
     currentQuestion,
     userAnswer,
@@ -105,7 +109,7 @@ function AgariScoreBoardInner({
       settings,
       true,
       relatedProblem === undefined ? pick : {},
-      true,
+      sanmaRule,
     );
     const store = useAgariScoreStore.getState();
     store.applyPracticeQuery(
@@ -113,7 +117,7 @@ function AgariScoreBoardInner({
       options,
       relatedProblem,
     );
-  }, [settings, pick, relatedProblem]);
+  }, [settings, sanmaRule, pick, relatedProblem]);
   const {
     scrollRef,
     scrollToTop,
@@ -184,10 +188,9 @@ function AgariScoreBoardInner({
         onBack={handleBackToSetup}
         // 回答する項目の切り替えは常に出し、回答中だけ回答欄の各項目の説明
         // （「?」）を並べる（答え合わせでは「?」を出さない。web と同じ）。
-        // 答え合わせでは「?」の場所に共有を出す（三麻の問題は URL に載せられない
-        // ので出さない）。切り替えを先に置く: ヘッダー右は登録順に並び、「?」と
-        // 共有は問題ごとに外れて付け直されるので、後に置くと 2 問目から並びが
-        // 入れ替わる
+        // 答え合わせでは「?」の場所に共有を出す。切り替えを先に置く: ヘッダー右は
+        // 登録順に並び、「?」と共有は問題ごとに外れて付け直されるので、後に置くと
+        // 2 問目から並びが入れ替わる
         titleAction={
           <>
             <AnswerSettings
@@ -202,14 +205,12 @@ function AgariScoreBoardInner({
                 requireFuForMangan={requireFuForMangan}
               />
             )}
-            {isAnswered &&
-              currentQuestion !== undefined &&
-              currentQuestion.sanma === undefined && (
-                <ProblemShareButton
-                  key={questionSeq}
-                  problem={() => agariArchiveRequestOf(currentQuestion)}
-                />
-              )}
+            {isAnswered && currentQuestion !== undefined && (
+              <ProblemShareButton
+                key={questionSeq}
+                problem={() => agariArchiveRequestOf(currentQuestion)}
+              />
+            )}
           </>
         }
         contentStyle={styles.content}

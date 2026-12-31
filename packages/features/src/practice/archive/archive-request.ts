@@ -1,5 +1,6 @@
 import {
   ARCHIVE_SCHEMA_VERSION,
+  agariArchiveRequest,
   toAgariProblemPayload,
   toTenpaiProblemPayload,
   type PracticeProblemArchiveRequest,
@@ -13,17 +14,14 @@ import {
  *
  * 盤面は core の {@link toAgariProblemPayload} の出力をそのまま載せる
  * （サーバーの検証が求める並び（チーの牌の昇順など）を満たすため、ここで組み替えない）。
+ * 三麻の問題は三麻の盤面（抜いた北の枚数を持つ）になり、保存形式の版も変わる。
  *
  * @param question 採用された和了形の問題
  */
 export function agariArchiveRequestOf(
   question: ScoreQuestion,
 ): PracticeProblemArchiveRequest {
-  return {
-    kind: "agari-score",
-    schemaVersion: ARCHIVE_SCHEMA_VERSION,
-    payload: toAgariProblemPayload(question),
-  };
+  return agariArchiveRequest(toAgariProblemPayload(question));
 }
 
 /**

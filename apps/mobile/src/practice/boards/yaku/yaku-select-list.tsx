@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { useTranslations } from "use-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { SelectOptionList } from "../../../components/select-option-list";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
@@ -29,11 +30,14 @@ export function useYakuListHeight(): number {
  */
 export function YakuSelectList({
   selected,
+  sanmaRule,
   disabled,
   onToggle,
   questionIndex,
 }: {
   readonly selected: ReadonlySet<string>;
+  /** 三麻で出題するルール。三麻では成立しない役を並べない。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly disabled: boolean;
   readonly onToggle: (yakuName: string) => void;
   /**
@@ -45,7 +49,7 @@ export function YakuSelectList({
   readonly questionIndex?: number;
 }) {
   const t = useTranslations("common.yakuPicker");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
   const height = useYakuListHeight();
   const listRef = useRef<ScrollViewInstance>(null);
 

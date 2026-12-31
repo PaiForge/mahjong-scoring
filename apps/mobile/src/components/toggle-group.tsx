@@ -14,6 +14,8 @@ export interface ToggleOption<T extends string> {
    * 選択状態に合わせる
    */
   readonly label: string | ReactNode;
+  /** 読み上げの文言。見える文言を短く詰めたときに、詰める前の文言を渡す */
+  readonly accessibilityLabel?: string;
 }
 
 interface ToggleGroupProps<T extends string> {
@@ -33,6 +35,11 @@ interface ToggleGroupProps<T extends string> {
    * 指で押す 44pt（点数のタイル入力の「満貫未満 / 満貫以上」）
    */
   readonly size?: "sm" | "lg";
+  /**
+   * 文字を OS の文字サイズの設定に追従させない。ヘッダーに置くときだけ渡す
+   * （理由は `HeaderControl`）
+   */
+  readonly fixedTextSize?: boolean;
   /** 切り替えを受け付けない（回答直後の正誤を見せている間など）。見た目は変えない */
   readonly disabled?: boolean;
   /** Maestro のフローで引く印。選択肢ごとに `<testID>-<値>` を付ける */
@@ -70,6 +77,7 @@ export function ToggleGroup<T extends string>({
   accessibilityLabel,
   fill = false,
   size = "sm",
+  fixedTextSize = false,
   disabled = false,
   testID,
 }: ToggleGroupProps<T>) {
@@ -93,6 +101,7 @@ export function ToggleGroup<T extends string>({
               testID === undefined ? undefined : `${testID}-${option.value}`
             }
             accessibilityRole="radio"
+            accessibilityLabel={option.accessibilityLabel}
             accessibilityState={{ selected: isActive, disabled }}
             hitSlop={size === "lg" ? HIT_SLOP_LG : HIT_SLOP_SM}
             style={[
@@ -104,6 +113,7 @@ export function ToggleGroup<T extends string>({
           >
             {typeof option.label === "string" ? (
               <Text
+                allowFontScaling={!fixedTextSize}
                 style={[
                   styles.label,
                   size === "lg" && styles.labelLg,

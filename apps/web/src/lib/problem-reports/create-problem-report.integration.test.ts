@@ -29,6 +29,7 @@ import { archivePracticeProblem } from "../practice-problems/archive";
 import {
   meldedAgariRequest,
   riichiTenpaiRequest,
+  sanmaAgariRequest,
 } from "../practice-problems/test-requests";
 
 import {
@@ -175,6 +176,25 @@ describe.skipIf(!url)("問題の報告の受付（PostgreSQL）", () => {
     expect((await reports())[0]?.problemId).toBe(problemId);
   });
 
+  it("三麻の盤面の報告は、出していた三麻のルールと一緒に受け付けて残す", async () => {
+    expect(
+      await createProblemReport(
+        REPORTER,
+        reportRequest({
+          problem: sanmaAgariRequest(),
+          sanmaRule: "mahjongSoul",
+        }),
+        "web",
+      ),
+    ).toBe("done");
+
+    expect((await problems())[0]).toMatchObject({
+      schemaVersion: 2,
+      payload: { sanma: { nukiPeiCount: 2 } },
+    });
+    expect((await reports())[0]?.snapshot.sanmaRule).toBe("mahjongSoul");
+  });
+
   it("本日の問題（和了形）と聴牌形の待ちの報告も受け付ける", async () => {
     expect(
       await createProblemReport(
@@ -244,6 +264,12 @@ describe.skipIf(!url)("問題の報告の受付（PostgreSQL）", () => {
     ["正解を見る前に「点数が違う」", { stage: "answering" }],
     ["和了形に「待ち牌が違う」", { reason: "wrong_machi" }],
     ["理由が定数に無い", { reason: "boring" }],
+    ["三麻の盤面に三麻のルールが無い", { problem: sanmaAgariRequest() }],
+    [
+      "三麻のルールの名前が定数に無い",
+      { problem: sanmaAgariRequest(), sanmaRule: "kansai" },
+    ],
+    ["四麻の盤面に三麻のルールが付いている", { sanmaRule: "tenhou" }],
   ])(
     "%s要求は invalidRequest で、盤面も報告も保存せず知らせない",
     async (_name, overrides) => {

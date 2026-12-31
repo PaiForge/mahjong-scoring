@@ -57,6 +57,42 @@ describe("解答詳細の保存契約", () => {
       "invalidDetail",
     );
   });
+  describe("三麻の解答", () => {
+    const sanmaDetail = {
+      ...detail,
+      client: { ...detail.client, sanmaRule: "mahjongSoul" },
+    };
+
+    it("三麻のルールを持つ詳細だけを受ける", () => {
+      expect(parseDailyAnswerDetail(sanmaDetail, "sanma")).toEqual({
+        kind: "valid",
+        detail: sanmaDetail,
+      });
+      expect(parseDailyAnswerDetail(detail, "sanma").kind).toBe(
+        "invalidDetail",
+      );
+      expect(
+        parseDailyAnswerDetail(
+          { ...detail, client: { ...detail.client, sanmaRule: "kansai" } },
+          "sanma",
+        ).kind,
+      ).toBe("invalidDetail");
+    });
+
+    it("詳細の省略を旧形式として受けない（三麻を知る版は必ず詳細を送る）", () => {
+      expect(parseDailyAnswerDetail(undefined, "sanma")).toEqual({
+        kind: "invalidDetail",
+      });
+      expect(parseDailyAnswerDetail({ v: 2 }, "sanma")).toEqual({
+        kind: "unsupportedDetail",
+      });
+    });
+
+    it("四麻の問題への解答に三麻のルールが付いていれば受けない", () => {
+      expect(parseDailyAnswerDetail(sanmaDetail).kind).toBe("invalidDetail");
+    });
+  });
+
   it("タイル入力の実効方式にsplitを記録しない", () => {
     expect(
       parseDailyAnswerDetail({

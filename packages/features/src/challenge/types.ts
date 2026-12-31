@@ -8,6 +8,7 @@ import type {
   YakuHanQuestion,
   ScoreTableQuestion,
   ScoreQuestion,
+  SanmaRuleId,
 } from "@mahjong-scoring/core";
 import type { PracticeMenuType } from "@mahjong-scoring/features/practice-menu-types";
 import type { RankSlug } from "@mahjong-scoring/features/ranks/registry";
@@ -27,11 +28,27 @@ export type ChallengeQuestion =
 export interface ChallengeSettings {
   readonly renfonpaiAs4Fu: boolean;
 }
-/** DBに保管する挑戦の状態。クライアントからこの構造を受け取らない。 */
-export interface ChallengeState {
+/**
+ * 挑戦の開始時に決まり、終わるまで変わらない出題の条件
+ * 挑戦の出題条件
+ *
+ * 次の問題を作る側（回答・再開）は {@link ChallengeState} をそのまま渡す。
+ * 項目を足したときに、どれかの呼び出しだけが渡し忘れて途中から別の条件で
+ * 出題する、ということが起きないようにするため。
+ */
+export interface ChallengeConditions {
   readonly menuType: PracticeMenuType;
   readonly variant: string;
   readonly settings: ChallengeSettings;
+  /**
+   * 三麻で出題するルール。四麻の挑戦にはキーごと無い（形式を持つ前に始まった
+   * 挑戦の行も四麻として読む）。三麻では `settings` を採点に使わない
+   */
+  readonly sanma?: SanmaRuleId;
+}
+
+/** DBに保管する挑戦の状態。クライアントからこの構造を受け取らない。 */
+export interface ChallengeState extends ChallengeConditions {
   readonly question: ChallengeQuestion;
   readonly sequence: number;
   readonly score: number;

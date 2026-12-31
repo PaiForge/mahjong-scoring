@@ -7,7 +7,12 @@ import { useTranslations } from "next-intl";
 
 import { useBodyScrollLock } from "@/app/_hooks/use-body-scroll-lock";
 import { useIsClient } from "@/app/_hooks/use-is-client";
-import { DRAWER_NAV_ITEMS, isNavItemActive } from "./_lib/nav-items";
+import { useTableMode } from "@/app/_hooks/use-table-mode";
+import {
+  DRAWER_NAV_ITEMS,
+  isNavItemActive,
+  navItemsFor,
+} from "./_lib/nav-items";
 import { FOCUS_RING_CLASSES } from "@/app/_components/_lib/link-classes";
 import { stripLocalePrefix } from "@/i18n/public-path";
 import { resolveNavTarget, type LocaleLinks } from "./_lib/locale-links";
@@ -34,6 +39,7 @@ export function NavMenu({
 }) {
   const t = useTranslations("nav");
   const pathname = stripLocalePrefix(usePathname());
+  const { tableFormat } = useTableMode();
   const [isOpen, setIsOpen] = useState(false);
   // ドロワーの中のリンクを先読みしてよいか。ドロワーは閉じていても描画したままで、
   // `<Link>` の監視範囲（画面外 200px まで）に掛かるため、放っておくとページを開いた
@@ -126,7 +132,7 @@ export function NavMenu({
               </div>
 
               <nav className="space-y-1 px-4 py-6">
-                {DRAWER_NAV_ITEMS.map((item) => {
+                {navItemsFor(DRAWER_NAV_ITEMS, tableFormat).map((item) => {
                   const isActive = isNavItemActive(pathname, item.href);
                   const target = resolveNavTarget(item.href, localeLinks);
                   return (

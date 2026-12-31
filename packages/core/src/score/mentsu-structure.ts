@@ -21,7 +21,11 @@ import { isOpenMentsuAt } from "../core/score-table-math";
 import { isExposedMentsu } from "../problem/shared/hand-skeleton";
 import { applyAppScoringRules } from "../problem/score/utils/reconciler";
 import type { AgariContext } from "../problem/shared/agari-context";
-import type { SanmaScene } from "../rules/sanma";
+import {
+  SANMA_RULES,
+  toSanmaRuleConfig,
+  type SanmaScene,
+} from "../rules/sanma";
 
 /**
  * 面子分解表示の1面子
@@ -143,6 +147,7 @@ export interface MentsuBreakdownCandidate {
  */
 export interface MentsuBreakdownContext extends AgariContext {
   readonly doraMarkers?: readonly HaiKindId[];
+  /** 省略すると、三麻なら三麻のルール（`sanma.rule`）、四麻なら既定の設定 */
   readonly ruleConfig?: RuleConfig;
   /** リーチを宣言しているか。立直の 1 翻と裏ドラを候補の点数に乗せる */
   readonly isRiichi?: boolean;
@@ -293,6 +298,20 @@ function scoreCandidate(
 }
 
 /**
+ * 候補の評価に使うルール設定
+ *
+ * 三麻の問題のうち役の練習は、ルール設定を持たず三麻のルールの名前だけを持つ。
+ * 四麻の既定で評価すると、連風牌の雀頭符が正解と食い違う。
+ */
+function ruleConfigOf({
+  ruleConfig,
+  sanma,
+}: MentsuBreakdownContext): RuleConfig | undefined {
+  if (ruleConfig !== undefined || sanma === undefined) return ruleConfig;
+  return toSanmaRuleConfig(SANMA_RULES[sanma.rule]);
+}
+
+/**
  * 手牌の面子分解の候補を、高点法の順に解決する
  * 面子分解候補解決
  *
@@ -317,6 +336,8 @@ export function resolveMentsuBreakdowns(
 ): readonly MentsuBreakdownCandidate[] {
   const tehai14 = validateTehai14(tehai);
   if (tehai14.isErr()) return [];
+  const ruleConfig = ruleConfigOf(context);
+  const scoringContext = { ...context, ruleConfig };
 
   const ranked = rankScoresForTehai(tehai14.value, {
     agariHai: context.agariHai,
@@ -324,17 +345,17 @@ export function resolveMentsuBreakdowns(
     jikaze: context.jikaze,
     bakaze: context.bakaze,
     doraMarkers: context.doraMarkers ?? [],
-    ...(context.ruleConfig ? { ruleConfig: context.ruleConfig } : {}),
+    ...(ruleConfig ? { ruleConfig } : {}),
     ...(context.sanma ? { nukiPeiCount: context.sanma.nukiPeiCount } : {}),
   });
   const [best] = ranked;
   if (best === undefined) return [];
-  const bestScore = scoreCandidate(best, tehai14.value, context);
+  const bestScore = scoreCandidate(best, tehai14.value, scoringContext);
 
   return ranked.flatMap((result): MentsuBreakdownCandidate[] => {
     const { structure, fuResult } = result.detail;
     if (structure.type !== "Mentsu") return [];
-    const score = scoreCandidate(result, tehai14.value, context);
+    const score = scoreCandidate(result, tehai14.value, scoringContext);
     return [
       {
         key: candidateKeyOf(structure),

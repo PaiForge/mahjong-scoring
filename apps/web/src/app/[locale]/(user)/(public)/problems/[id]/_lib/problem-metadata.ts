@@ -63,6 +63,8 @@ async function problemTexts(
   }
   const win = {
     ...seat,
+    table: summary.sanma === undefined ? "yonma" : "sanma",
+    nukiPeiCount: summary.sanma?.nukiPeiCount ?? 0,
     winType: summary.agari.isTsumo ? "tsumo" : "ron",
     agariHai: tiles.nameOf(summary.agari.hai),
   };

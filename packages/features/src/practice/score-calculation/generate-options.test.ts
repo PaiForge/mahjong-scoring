@@ -36,6 +36,16 @@ describe("scoreCalculationGenerateOptions", () => {
     expect(options.excludeKiriageBoundary).toBe(false);
     expect(options.excludeYakumanRuleBoundary).toBe(false);
   });
+
+  it("三麻では端末のルール設定を渡さず、三麻のルールの名前だけを渡す", () => {
+    expect(
+      scoreCalculationGenerateOptions(
+        { renfonpaiAs4Fu: false, kiriageMangan: true, yakumanRules },
+        false,
+        "tenhou",
+      ),
+    ).toEqual({ sanma: "tenhou", ...ruleBoundaryExclusions(false, "tenhou") });
+  });
 });
 
 describe("manganScoreCalculationGenerateOptions", () => {
@@ -44,6 +54,16 @@ describe("manganScoreCalculationGenerateOptions", () => {
       allowedRanges: ["manganPlus"],
       yakumanRules,
       ...ruleBoundaryExclusions(false),
+    });
+  });
+
+  it("三麻では範囲と三麻のルールの名前だけを渡す", () => {
+    expect(
+      manganScoreCalculationGenerateOptions(yakumanRules, true, "mahjongSoul"),
+    ).toEqual({
+      allowedRanges: ["manganPlus"],
+      sanma: "mahjongSoul",
+      ...ruleBoundaryExclusions(true, "mahjongSoul"),
     });
   });
 });

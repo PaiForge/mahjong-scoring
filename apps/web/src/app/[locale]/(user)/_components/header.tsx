@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { AuthNavItem } from "./auth-nav-item";
-import { BrandLogo } from "@/app/_components/brand-logo";
+import { HeaderBrand } from "./header-brand";
 import { getLocaleLinks } from "./_lib/locale-link-table";
 import { resolveNavTarget } from "./_lib/locale-links";
 import { LanguageSwitcher } from "./language-switcher";
@@ -42,7 +42,7 @@ export async function Header() {
               linkKind="deferred"
               className="flex items-center"
             >
-              <BrandLogo size="md" />
+              <HeaderBrand />
               {homeTarget.crossLocale && (
                 <JapaneseOnlyMark
                   label={t("language.japaneseOnly")}

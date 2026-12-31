@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
-import type { ExpInfo } from "@mahjong-scoring/core";
+import {
+  DEFAULT_TABLE_FORMAT,
+  type ExpInfo,
+  type TableFormat,
+} from "@mahjong-scoring/core";
 import type { RecordView } from "@mahjong-scoring/features/challenge/record-view";
 import {
   formatSignedDelta,
@@ -40,6 +44,7 @@ export function RecordSection({
   comparison,
   menuType,
   variant,
+  tableFormat,
 }: {
   /** 獲得経験値。経験値の対象外の練習・読めなかったときは undefined */
   readonly exp: ExpInfo | undefined;
@@ -48,6 +53,11 @@ export function RecordSection({
   /** マイレコードを、この土俵を選んだ状態で開くために使う */
   readonly menuType: PracticeMenuType;
   readonly variant: string;
+  /**
+   * 走った対局の形式。マイレコードは四麻の記録だけを並べるので、三麻では
+   * 導線を出さない（web と同じ）
+   */
+  readonly tableFormat: TableFormat;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -114,14 +124,16 @@ export function RecordSection({
         </HighlightPanel>
       )}
 
-      <View style={styles.myRecord}>
-        <TextLink
-          testID="result-my-record"
-          onPress={() => router.push(myRecordHref({ menuType, variant }))}
-        >
-          {t("viewMyRecords")}
-        </TextLink>
-      </View>
+      {tableFormat === DEFAULT_TABLE_FORMAT && (
+        <View style={styles.myRecord}>
+          <TextLink
+            testID="result-my-record"
+            onPress={() => router.push(myRecordHref({ menuType, variant }))}
+          >
+            {t("viewMyRecords")}
+          </TextLink>
+        </View>
+      )}
     </View>
   );
 }

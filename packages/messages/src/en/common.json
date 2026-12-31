@@ -16,9 +16,21 @@
   "uraDoraIndicator": "Ura-dora indicator",
   "tableFormat": {
     "title": "Table",
-    "players": "Players",
     "yonma": "4-player",
-    "sanma": "3-player"
+    "sanma": "3-player",
+    "short": {
+      "yonma": "4P",
+      "sanma": "3P"
+    },
+    "long": {
+      "yonma": "Four-player mahjong",
+      "sanma": "Three-player mahjong"
+    },
+    "switchNote": "This switches your questions. Records are kept separately for each format.",
+    "change": "Switch the table format (now {format})",
+    "yonmaOnlyPractice": "This practice uses four-player hands. Three-player mahjong is not supported here yet.",
+    "yonmaOnlyRank": "Ranks and rank exams are four-player only.",
+    "yonmaOnlyRecords": "Only four-player records appear here. Your three-player records are saved, but they are not shown here yet."
   },
   "sanma": {
     "badge": "3-player",
@@ -54,7 +66,7 @@
           "body": "Multiple yakuman add up. Mahjong Soul scores suuankou tanki, daisuushii, 13-sided kokushi musou and junsei chuuren poutou as a double yakuman, and Tenhou scores each as 1 yakuman."
         }
       },
-      "settingsNote": "In three-player mahjong, the rule settings (double wind pair, kiriage mangan and yakuman) are not used. The 3-player rules you chose decide the scoring."
+      "settingsNote": "In three-player mahjong, the \"Rules for 4-player\" settings (double wind pair, kiriage mangan and yakuman) are not used. The 3-player rules you chose decide the scoring."
     }
   },
   "round": " round",

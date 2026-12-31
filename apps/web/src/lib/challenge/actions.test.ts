@@ -54,6 +54,18 @@ describe("beginChallenge", () => {
       "jantou_fu",
       "default",
       {},
+      { table: undefined },
+    );
+  });
+
+  it("対局の形式の指定を挑戦の開始へ渡す", async () => {
+    await beginChallenge("score_calculation", "default", {}, "sanma-tenhou");
+    expect(mockBeginAttempt).toHaveBeenCalledWith(
+      AUTHENTICATED_USER.id,
+      "score_calculation",
+      "default",
+      {},
+      { table: "sanma-tenhou" },
     );
   });
 

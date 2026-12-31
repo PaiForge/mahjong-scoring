@@ -4,6 +4,7 @@ import { render } from "@/test/tile-image-render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl", async () => await import("@/test/intl-mock"));
+vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
 
 const { MentsuJantouFuBoard } = await import("./mentsu-jantou-fu-board");
 

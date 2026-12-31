@@ -3,14 +3,14 @@ import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
-import type { AgariProblemPayload } from "@mahjong-scoring/core";
+import type { AgariProblemPayload, TableFormat } from "@mahjong-scoring/core";
 import type { DailyProblemAnswerState } from "@mahjong-scoring/features/daily-problem/mobile-api";
 import { buildDailyProblemQuestion } from "@mahjong-scoring/features/daily-problem/question";
 import {
   HAI_SM_HEIGHT,
   REFERENCE_HAND_WIDTH,
 } from "@mahjong-scoring/features/board/hand-layout";
-import { DAILY_PROBLEM_HREF } from "@mahjong-scoring/features/routes";
+import { dailyProblemHref } from "@mahjong-scoring/features/routes";
 
 import { useAuth } from "../auth/use-auth";
 import { AGARI_LABEL_HEIGHT, TehaiHand } from "../board/tehai-hand";
@@ -62,18 +62,42 @@ import { hiddenFromAccessibility } from "../lib/accessibility-hidden";
  * チェック、不正解は灰。web の段級位状態バッジと同じ記号）と文字の操作「もう一度
  * 解く」（解き直しても記録は変わらないので、始める面にはしない）。手牌の
  * プレビューは解答の有無に依らず出す。
+ *
+ * 四麻と三麻は別々の 1 問で、ホームはモードに合う方だけを出す。見出しは三麻でも
+ * 「本日の問題」のまま — どちらの形式かはヘッダーの切り替えが示している（web と同じ）。
+ * 三麻の問題が貯まるまでは三麻の「今日は問題が無い」日が続き、その間は節ごと出ない。
  */
-export function DailyProblemSection() {
+export function DailyProblemSection({
+  tableFormat,
+}: {
+  /** 四麻と三麻のどちらの本日の問題か */
+  readonly tableFormat: TableFormat;
+}) {
   const { status, user } = useAuth();
   const userId = status === "signedIn" ? user?.id : undefined;
   if (userId === undefined) return null;
-  return <AccountDailyProblemSection key={userId} userId={userId} />;
+  return (
+    <AccountDailyProblemSection
+      key={userId}
+      userId={userId}
+      tableFormat={tableFormat}
+    />
+  );
 }
 
 /** 本人の読み取り状態はアカウント変更時に破棄する。 */
-function AccountDailyProblemSection({ userId }: { readonly userId: string }) {
+function AccountDailyProblemSection({
+  userId,
+  tableFormat,
+}: {
+  readonly userId: string;
+  readonly tableFormat: TableFormat;
+}) {
   const { state, reload } = useFocusRead(
-    useMemo(() => () => fetchDailyProblem(userId), [userId]),
+    useMemo(
+      () => () => fetchDailyProblem(userId, tableFormat),
+      [userId, tableFormat],
+    ),
   );
   usePullToRefresh(reload);
   useEffect(
@@ -87,14 +111,22 @@ function AccountDailyProblemSection({ userId }: { readonly userId: string }) {
   if (state.kind !== "loaded") return null;
   const { problem, answer } = state.value;
   if (problem === null) return null;
-  return <DailyProblemCard payload={problem.payload} answer={answer} />;
+  return (
+    <DailyProblemCard
+      tableFormat={tableFormat}
+      payload={problem.payload}
+      answer={answer}
+    />
+  );
 }
 
 /** 今日の問題があるときのカード */
 function DailyProblemCard({
+  tableFormat,
   payload,
   answer,
 }: {
+  readonly tableFormat: TableFormat;
   readonly payload: AgariProblemPayload;
   readonly answer: DailyProblemAnswerState | null;
 }) {
@@ -109,7 +141,7 @@ function DailyProblemCard({
     const built = buildDailyProblemQuestion(payload, DEFAULT_RULE_SETTINGS);
     return built.isOk() ? built.value : undefined;
   }, [payload]);
-  const open = () => router.push(DAILY_PROBLEM_HREF);
+  const open = () => router.push(dailyProblemHref(tableFormat));
 
   return (
     <View style={styles.section} testID="home-daily-problem">

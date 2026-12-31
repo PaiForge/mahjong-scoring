@@ -1,4 +1,8 @@
-import { HaiKind, generateValidScoreQuestion } from "@mahjong-scoring/core";
+import {
+  HaiKind,
+  SANMA_RULE_IDS,
+  generateValidScoreQuestion,
+} from "@mahjong-scoring/core";
 import { describe, expect, it } from "vitest";
 
 import { generateOrThrow } from "../../test/generate-or-throw";
@@ -76,6 +80,30 @@ describe("scoreChallengeAnswerFormPropsOf", () => {
     );
     expect(notAdopted.allowDoubleYakuman).toBe(false);
   });
+
+  it("四麻は切り上げ満貫を渡さず、フォームが端末のルール設定を読む", () => {
+    const props = scoreChallengeAnswerFormPropsOf(
+      { question, isTraining: true },
+      true,
+    );
+    expect(props.kiriageMangan).toBeUndefined();
+  });
+
+  it.each(SANMA_RULE_IDS)(
+    "三麻（%s）のトレーニングは端末の設定ではなく、問題のルールで選択肢を決める",
+    (sanma) => {
+      const sanmaQuestion = generateOrThrow(() =>
+        generateValidScoreQuestion({ sanma }),
+      );
+      // どちらのルールも役満の複合を合算するので、ダブル役満の点数が要る
+      expect(
+        scoreChallengeAnswerFormPropsOf(
+          { question: sanmaQuestion, isTraining: true },
+          false,
+        ),
+      ).toMatchObject({ allowDoubleYakuman: true, kiriageMangan: false });
+    },
+  );
 
   it("回答対象は出題から、点数範囲は未指定なら全範囲になる", () => {
     const props = scoreChallengeAnswerFormPropsOf({ question }, false);

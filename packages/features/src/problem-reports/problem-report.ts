@@ -23,6 +23,7 @@ import type {
   ArchiveKind,
   PracticeProblemArchiveRequest,
   RuleSettings,
+  SanmaRuleId,
 } from "@mahjong-scoring/core";
 
 /**
@@ -219,6 +220,7 @@ export function validateProblemReportInput(
  * 盤面は保存と同じ形（`problem`）で送り、サーバーが `practice_problems` の行に
  * 結び付ける。`ruleSettings` は利用者の端末のルール設定で、正解はこの設定で
  * 組み立てたもの（同じ盤面でも設定で正解が変わるので、調べるときに要る）。
+ * 三麻の盤面では `ruleSettings` が正解に効かず、代わりに `sanmaRule` で組み立てる。
  * `reason`・`detail` は信頼しない入力で、{@link validateProblemReportInput} で検証する。
  */
 export interface ProblemReportRequest {
@@ -226,6 +228,8 @@ export interface ProblemReportRequest {
   readonly context: ProblemReportContext;
   readonly stage: ProblemReportStage;
   readonly ruleSettings: RuleSettings;
+  /** 出していた三麻のルール。三麻の盤面だけが持ち、必ず持つ */
+  readonly sanmaRule?: SanmaRuleId;
   readonly reason: string;
   readonly detail: string;
 }

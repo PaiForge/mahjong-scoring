@@ -37,8 +37,10 @@ const NOW = new Date("2026-11-16T16:00:00Z");
 const TODAY = "2026-11-17";
 const PAYLOAD = { kind: "agari", marker: "payload" };
 
-function getRequest(): Request {
-  return new Request("https://example.test/api/mobile/v1/daily-problem");
+function getRequest(search = ""): Request {
+  return new Request(
+    `https://example.test/api/mobile/v1/daily-problem${search}`,
+  );
 }
 
 function answerRequest(body: unknown): Request {
@@ -74,12 +76,33 @@ describe("handleReadDailyProblem", () => {
     const response = await handleReadDailyProblem(getRequest());
 
     expect(response.status).toBe(200);
-    expect(mockReadAnswer).toHaveBeenCalledWith("user-1", TODAY);
+    // 形式を付けない要求（三麻を知らない版のアプリ）は四麻
+    expect(mockGetDailyProblem).toHaveBeenCalledWith(expect.any(Date), "yonma");
+    expect(mockReadAnswer).toHaveBeenCalledWith("user-1", TODAY, "yonma");
     expect(await response.json()).toEqual({
       day: TODAY,
       problem: { payload: PAYLOAD },
       answer: { isCorrect: false },
     });
+  });
+
+  it("tableFormat=sanma なら三麻の問題と解答を読む", async () => {
+    const response = await handleReadDailyProblem(
+      getRequest("?tableFormat=sanma"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockGetDailyProblem).toHaveBeenCalledWith(expect.any(Date), "sanma");
+    expect(mockReadAnswer).toHaveBeenCalledWith("user-1", TODAY, "sanma");
+  });
+
+  it("知らない形式は四麻に読み替えず 400", async () => {
+    const response = await handleReadDailyProblem(
+      getRequest("?tableFormat=gonma"),
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockGetDailyProblem).not.toHaveBeenCalled();
   });
 
   it("未解答なら answer は null", async () => {
@@ -149,7 +172,7 @@ describe("handleRecordDailyProblemAnswer", () => {
     expect(response.status).toBe(200);
     expect(mockRecordAnswer).toHaveBeenCalledWith(
       "user-1",
-      TODAY,
+      { day: TODAY, tableFormat: "yonma" },
       true,
       expect.any(Date),
       undefined,
@@ -207,6 +230,7 @@ describe("handleRecordDailyProblemAnswer", () => {
     ["正誤が無い", { day: TODAY }],
     ["正誤が真偽値でない", { day: TODAY, isCorrect: "yes" }],
     ["日付の形が違う", { day: "2026/11/17", isCorrect: true }],
+    ["知らない形式", { day: TODAY, tableFormat: "gonma", isCorrect: true }],
     ["壊れた JSON", "{"],
   ])("本文の形が違えば記録せず 400（%s）", async (_, body) => {
     const response = await handleRecordDailyProblemAnswer(answerRequest(body));
@@ -222,7 +246,7 @@ describe("handleRecordDailyProblemAnswer", () => {
 
     expect(mockRecordAnswer).toHaveBeenCalledWith(
       "user-1",
-      TODAY,
+      { day: TODAY, tableFormat: "yonma" },
       true,
       expect.any(Date),
       undefined,
@@ -265,11 +289,45 @@ describe("handleRecordDailyProblemAnswer", () => {
       expect(response.status).toBe(200);
       expect(mockRecordAnswer).toHaveBeenCalledWith(
         "user-1",
-        TODAY,
+        { day: TODAY, tableFormat: "yonma" },
         false,
         expect.any(Date),
         { detail, source: "android" },
       );
+    });
+
+    it("三麻の解答は、三麻のルールを持つ詳細だけを三麻の問題へ記録する", async () => {
+      const sanmaDetail = {
+        ...detail,
+        client: { ...detail.client, sanmaRule: "tenhou" },
+      };
+      const response = await handleRecordDailyProblemAnswer(
+        detailRequest({
+          day: TODAY,
+          tableFormat: "sanma",
+          isCorrect: true,
+          detail: sanmaDetail,
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(mockRecordAnswer).toHaveBeenCalledWith(
+        "user-1",
+        { day: TODAY, tableFormat: "sanma" },
+        true,
+        expect.any(Date),
+        { detail: sanmaDetail, source: "ios" },
+      );
+      mockRecordAnswer.mockClear();
+      // 形式と詳細が食い違えば、どちらの向きでも記録しない
+      for (const body of [
+        { day: TODAY, tableFormat: "sanma", isCorrect: true, detail },
+        { day: TODAY, isCorrect: true, detail: sanmaDetail },
+      ])
+        expect(
+          (await handleRecordDailyProblemAnswer(detailRequest(body))).status,
+        ).toBe(422);
+      expect(mockRecordAnswer).not.toHaveBeenCalled();
     });
 
     it("解答時に固定したビルドを、再送のヘッダの版で上書きしない", async () => {

@@ -5,6 +5,9 @@
  * 実戦練習は問題のプレビューと利用枠を示す。選択は URL と端末に保存する。
  * ログイン中は、チャレンジを終えた練習のカードに「挑戦済み」の印を出す
  * （静的ページのまま、クライアントが Server Action で取る）。
+ *
+ * 三麻のモードでは、三麻で出題できる練習だけの一覧（`SanmaPracticeList`）に替わる。
+ * 静的な HTML に載るのは四麻の一覧で、クローラーと未ログインの人にはこちらが届く。
  * @flow 各練習の設定・説明ページへ遷移する。
  *
  * route group `(index)` は、この indexの loading.tsx を兄弟ルート（`<slug>/play` / `<slug>/result` 等）の祖先にせずに置くための
@@ -17,12 +20,14 @@ import { getTranslations } from "next-intl/server";
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { NativeAdCard } from "@/app/[locale]/(user)/(public)/_components/native-ad-card";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
+import { TableModeContent } from "@/app/[locale]/(user)/_components/table-mode-content";
 import { createNamespaceMetadata } from "@/app/_lib/metadata";
 import { getNativeAdCreative } from "@/lib/ads/creatives";
 import {
   AgariScorePracticeBanner,
   TenpaiScorePracticeBanner,
 } from "../_components/practical-practice-banners";
+import { SanmaPracticeList } from "../_components/sanma-practice-list";
 import { PracticeModeSwitcher } from "../_components/practice-mode-switcher";
 import { AttemptedPracticesProvider } from "../_components/attempted-practices";
 import { CatalogPracticeCard } from "../_components/catalog-practice-card";
@@ -103,46 +108,51 @@ export default async function PracticePage({
     <ContentContainer breadcrumb={[{ label: t("title") }]}>
       <PageTitle>{t("title")}</PageTitle>
 
-      <PracticeModeSwitcher
-        basic={
-          <AttemptedPracticesProvider>
-            <PracticeFilter
-              items={items}
-              filterLabel={t("filter.label")}
-              listHeading={t("filter.listHeading")}
-              adCard={ad && <NativeAdCard creative={ad} />}
-              guides={guides}
-              optionGroups={[
-                [{ label: t("filter.all") }],
-                // 級の並びはレジストリの順（5級 → 4級 の学習順）。一覧の
-                // 並びも学習順なので、選択肢だけ級位の数字順にはしない。
-                // 昇級試験だけで完結する級（1級）は一覧に並ぶ練習を持たないため
-                // 選択肢にも出ない
-                listedPracticeRanks().map((rank) => ({
-                  filter: { kind: "rank" as const, value: rank },
-                  label: tRanks(`names.${rank}`),
-                })),
-                // 分野は 1 本のトグルに 6 つ並ぶため、見出しに使っていた
-                // 「符の計算」ではなく短い名前を使う（狭い画面で折り返さない）
-                PRACTICE_CATEGORIES.map((category) => ({
-                  filter: { kind: "category" as const, value: category },
-                  label: t(`categories.${category}.short`),
-                })),
-              ]}
-            />
-          </AttemptedPracticesProvider>
-        }
-        practical={
-          <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <AgariScorePracticeBanner />
-              <TenpaiScorePracticeBanner />
-            </div>
-            <PracticeListGuides
-              chapters={practicalPracticeChapters()}
-              ranks={practicalPracticeRanks()}
-            />
-          </div>
+      <TableModeContent
+        sanma={<SanmaPracticeList />}
+        yonma={
+          <PracticeModeSwitcher
+            basic={
+              <AttemptedPracticesProvider>
+                <PracticeFilter
+                  items={items}
+                  filterLabel={t("filter.label")}
+                  listHeading={t("filter.listHeading")}
+                  adCard={ad && <NativeAdCard creative={ad} />}
+                  guides={guides}
+                  optionGroups={[
+                    [{ label: t("filter.all") }],
+                    // 級の並びはレジストリの順（5級 → 4級 の学習順）。一覧の
+                    // 並びも学習順なので、選択肢だけ級位の数字順にはしない。
+                    // 昇級試験だけで完結する級（1級）は一覧に並ぶ練習を持たないため
+                    // 選択肢にも出ない
+                    listedPracticeRanks().map((rank) => ({
+                      filter: { kind: "rank" as const, value: rank },
+                      label: tRanks(`names.${rank}`),
+                    })),
+                    // 分野は 1 本のトグルに 6 つ並ぶため、見出しに使っていた
+                    // 「符の計算」ではなく短い名前を使う（狭い画面で折り返さない）
+                    PRACTICE_CATEGORIES.map((category) => ({
+                      filter: { kind: "category" as const, value: category },
+                      label: t(`categories.${category}.short`),
+                    })),
+                  ]}
+                />
+              </AttemptedPracticesProvider>
+            }
+            practical={
+              <div className="space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <AgariScorePracticeBanner />
+                  <TenpaiScorePracticeBanner />
+                </div>
+                <PracticeListGuides
+                  chapters={practicalPracticeChapters()}
+                  ranks={practicalPracticeRanks()}
+                />
+              </div>
+            }
+          />
         }
       />
     </ContentContainer>

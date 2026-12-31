@@ -3,15 +3,16 @@ import type {
   HaiKindId,
   Kazehai,
   RuleConfig,
+  SanmaScene,
   Tehai,
 } from "@mahjong-scoring/core";
 
 /**
- * 結果に保存された牌まわりの MPSZ 文字列
+ * 結果に保存された牌まわりの MPSZ 文字列と三麻の局面
  * 出題牌スナップショット
  *
  * sessionStorage を経由する都合上、ブランド型（`Tehai` 等）はそのまま往復
- * できないため、牌はすべて MPSZ 文字列で保存されている。この 4 つは点数系・
+ * できないため、牌はすべて MPSZ 文字列で保存されている。どれも点数系・
  * 符系・役系のどの練習でも同じ名前で保存する共通の最小単位。
  */
 export interface QuestionTilesSnapshot {
@@ -23,6 +24,11 @@ export interface QuestionTilesSnapshot {
   readonly bakaze: string;
   /** 自風（MPSZ） */
   readonly jikaze: string;
+  /**
+   * 三麻の局面。三麻の問題だけが持ち、四麻の結果にはキーごと無い。結果の
+   * 一覧の手牌にも「三麻」を出し、面子分解を三麻のルールで評価するために持つ
+   */
+  readonly sanma?: SanmaScene;
 }
 
 /** {@link parseQuestionTiles} が復元した牌 */
@@ -63,6 +69,8 @@ export interface RestoredTehaiQuestion {
     readonly isTsumo: boolean;
     /** 採点に使ったルール設定（保存していれば）。面子分解の候補の評価に使う */
     readonly ruleConfig?: RuleConfig;
+    /** 三麻の局面。三麻の問題だけが持つ */
+    readonly sanma?: SanmaScene;
   };
 }
 
@@ -91,6 +99,7 @@ export function restoreTehaiQuestion(
       ...context,
       isTsumo: result.isTsumo,
       ruleConfig: result.ruleConfig,
+      ...(result.sanma === undefined ? {} : { sanma: result.sanma }),
     },
   };
 }

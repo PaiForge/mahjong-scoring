@@ -1,30 +1,36 @@
 "use client";
 
 import { Suspense, type ReactNode } from "react";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 import type {
   PracticeMenuSlug,
   PracticeVariantOf,
 } from "@mahjong-scoring/features/practice-menu-types";
+import { useSanmaRuleQuery } from "../_hooks/use-sanma-rule-query";
 import { useVariantQuery } from "../_hooks/use-variant-query";
 
 interface WithUrlVariantProps<S extends PracticeMenuSlug> {
   readonly slug: S;
   /**
-   * 今の URL のバリアントで描く。URL を読み出す前（プリレンダー HTML と
-   * hydrate 直後）は undefined で呼ばれる
+   * 今の URL のバリアントと三麻のルールで描く。URL を読み出す前（プリレンダー
+   * HTML と hydrate 直後）はどちらも undefined で呼ばれる。三麻のルールは四麻でも
+   * undefined
    */
-  readonly children: (variant: PracticeVariantOf<S> | undefined) => ReactNode;
+  readonly children: (
+    variant: PracticeVariantOf<S> | undefined,
+    sanmaRule: SanmaRuleId | undefined,
+  ) => ReactNode;
 }
 
 function Resolved<S extends PracticeMenuSlug>({
   slug,
   children,
 }: WithUrlVariantProps<S>) {
-  return <>{children(useVariantQuery(slug))}</>;
+  return <>{children(useVariantQuery(slug), useSanmaRuleQuery(slug))}</>;
 }
 
 /**
- * 今の URL の出題設定（バリアント）で描く境界
+ * 今の URL の出題設定（バリアント・対局の形式）で描く境界
  * URL バリアント境界
  *
  * トレーニング画面の「終了する」「チャレンジに挑戦」のように、遷移先へ今の
@@ -44,7 +50,7 @@ export function WithUrlVariant<S extends PracticeMenuSlug>({
   children,
 }: WithUrlVariantProps<S>) {
   return (
-    <Suspense fallback={children(undefined)}>
+    <Suspense fallback={children(undefined, undefined)}>
       <Resolved slug={slug}>{children}</Resolved>
     </Suspense>
   );

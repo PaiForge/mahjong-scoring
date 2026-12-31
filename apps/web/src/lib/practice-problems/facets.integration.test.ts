@@ -55,7 +55,11 @@ import {
   practiceProblemsTestDb,
   setupPracticeProblemsTestDb,
 } from "./test-database";
-import { meldedAgariRequest, riichiTenpaiRequest } from "./test-requests";
+import {
+  meldedAgariRequest,
+  riichiTenpaiRequest,
+  sanmaAgariRequest,
+} from "./test-requests";
 
 const url = process.env.BILLING_TEST_DATABASE_URL;
 
@@ -356,6 +360,20 @@ describe.skipIf(!url)("問題の属性の補充（PostgreSQL）", () => {
     await archivePracticeProblem(riichiTenpaiRequest(), "ios");
     expect(await facetSets()).toHaveLength(1);
     expect(computeProblemFacets).toHaveBeenCalledTimes(1);
+  });
+
+  it("三麻の盤面は保存しても属性を書かず、不足にも保存数にも数えない", async () => {
+    expect((await archivePracticeProblem(sanmaAgariRequest(), "web")).ok).toBe(
+      true,
+    );
+    expect(await fillMissingProblemFacets()).toMatchObject({
+      computed: 0,
+      failed: 0,
+      skipped: 0,
+      errored: 0,
+    });
+    expect(await facetSets()).toHaveLength(0);
+    expect(await countProblemFacetCoverage()).toEqual([]);
   });
 
   it("報告の保存（ID 取得）も、新しく入れた問題の属性を書く", async () => {

@@ -8,13 +8,14 @@ import type { ChallengeBoardArgs } from "@mahjong-scoring/features/practice/boar
 import { YakuHanBoard } from "./yaku-han-board";
 import { YakuHanGeneratingPlaceholder } from "./yaku-han-generating-placeholder";
 import { useVariantQuery } from "../../_hooks/use-variant-query";
+import { useSanmaRuleQuery } from "../../_hooks/use-sanma-rule-query";
 import { YAKU_HAN_VARIANT_RANGES } from "@mahjong-scoring/features/practice/yaku-han/variants";
 import type { YakuHanQuestionResult } from "@mahjong-scoring/features/practice/yaku-han/types";
 
 /**
- * URL のバリアント（出題範囲）で盤面を描く
+ * URL のバリアント（出題範囲）と対局の形式で盤面を描く
  *
- * バリアントを `useSearchParams()` で読むため、静的ルートではこのサブツリーだけが
+ * どちらも `useSearchParams()` で読むため、静的ルートではこのサブツリーだけが
  * クライアント描画になる。シェル（タイトル・タイマー・ライフ）は
  * プリレンダーされたまま残る。
  */
@@ -24,12 +25,14 @@ function YakuHanBoardFromQuery({
   readonly args: ChallengeBoardArgs<YakuHanQuestionResult>;
 }) {
   const range = YAKU_HAN_VARIANT_RANGES[useVariantQuery(PRACTICE_SLUG.yakuHan)];
+  const sanmaRule = useSanmaRuleQuery(PRACTICE_SLUG.yakuHan);
 
   return (
     <YakuHanBoard
       showFeedback={args.showFeedback}
       isCountingDown={args.isCountingDown}
       range={range}
+      sanmaRule={sanmaRule}
       onAnswer={args.onAnswer}
       onRecordResult={args.recordResult}
       onPresentQuestion={args.presentQuestion}

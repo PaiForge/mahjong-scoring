@@ -47,6 +47,7 @@ import {
   CHALLENGE_TIME_LIMIT,
   MISTAKE_LIMIT,
 } from "@mahjong-scoring/core/challenge/constants";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 // ---------------------------------------------------------------------------
 // Registry — single source of truth
@@ -108,6 +109,17 @@ interface PracticeMenuEntry {
    * マイグレーションが行う（`apps/web/drizzle/`）。
    */
   readonly formerDefaultVariant?: string;
+  /**
+   * 三麻でも出題できるか（省略時は四麻だけ）。
+   * 三麻対応
+   *
+   * 立てた練習だけが URL・アプリ向け API の三麻の指定を読む。立てていない
+   * 練習は指定があっても四麻で出す（`practiceSanmaRuleOf`）。立てるには、
+   * サーバーの出題（web の `lib/challenge/generators.ts`）と端末の出題の両方が
+   * 三麻の問題を作れること。バリアントとは別の軸で、記録は `leaderboard_key`
+   * ではなく対局の形式の列で四麻と分ける。
+   */
+  readonly supportsSanma?: true;
   /**
    * ランキングに載せるバリアントの上書き（省略時は既定の規則。
    * `resolveDescriptor` 参照）。
@@ -243,6 +255,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "jantouFu",
     namespace: "jantouFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "machi_fu",
@@ -250,6 +263,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "machiFu",
     namespace: "machiFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "mentsu_fu",
@@ -257,6 +271,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "mentsuFu",
     namespace: "mentsuFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "mentsu_jantou_fu",
@@ -264,6 +279,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "mentsuJantouFu",
     namespace: "mentsuJantouFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "total_fu",
@@ -271,6 +287,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "totalFu",
     namespace: "totalFu",
     hasProblemList: true,
+    supportsSanma: true,
     // 正解の符の上限で区切る累積の範囲。実戦の大半を占める 40符までから、
     // 50・60符を足し、まれな 70符以上まで広げる（core の `TotalFuRange`）
     variants: ["up_to_40", "up_to_60", "all"],
@@ -281,6 +298,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "yaku",
     namespace: "yaku",
     hasProblemList: true,
+    supportsSanma: true,
     // 正解の役の門前翻数で区切る（core の `YakuRange`）。1翻の役だけの手は
     // 役牌と断么九の見分けが中心で、2翻以上の役を含む手は対々和・三暗刻・
     // 混一色が中心になる。「すべて」は範囲を持つ前の出題と同じ
@@ -312,6 +330,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "scoreCalculation",
     namespace: "scoreCalculationChallenge",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "han_count",
@@ -319,6 +338,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "hanCount",
     namespace: "hanCountChallenge",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "yaku_han",
@@ -326,6 +346,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "yakuHan",
     namespace: "yakuHanChallenge",
     hasProblemList: true,
+    supportsSanma: true,
     variants: ["no_kuisagari", "kuisagari", "all"],
   },
   {
@@ -334,6 +355,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "manganScoreCalculation",
     namespace: "manganScoreCalculationChallenge",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "mangan_exam",
@@ -472,6 +494,8 @@ export interface PracticeMenuDescriptor {
   readonly rankedVariants: readonly [string, ...string[]];
   /** 設定を持たなかった頃の `DEFAULT_VARIANT` の読み替え先（無ければ undefined） */
   readonly formerDefaultVariant: string | undefined;
+  /** 三麻でも出題できるか（`practiceSanmaRuleOf` が見る） */
+  readonly supportsSanma: boolean;
   readonly mistakeLimit: number;
   readonly timeLimit: number;
   /** ルートのベースパス（説明ページの URL。play / result はこの配下） */
@@ -539,6 +563,7 @@ function resolveDescriptor(
     rankedVariants:
       overrides.rankedVariants ?? defaultRankedVariants(overrides.variants),
     formerDefaultVariant: overrides.formerDefaultVariant,
+    supportsSanma: overrides.supportsSanma ?? false,
     mistakeLimit: overrides.mistakeLimit ?? MISTAKE_LIMIT,
     timeLimit: overrides.timeLimit ?? CHALLENGE_TIME_LIMIT,
     basePath: overrides.basePath ?? `/practice/${entry.slug}`,
@@ -752,6 +777,24 @@ export function resolvePracticeVariant<S extends PracticeMenuSlug>(
   if (isPracticeVariantOf(slug, fallback)) return fallback;
   // variants[0] は列挙そのものなので必ず通る。型の絞り込みのためだけの残余
   throw new Error(`Unreachable: ${slug} の既定バリアントが列挙に無い`);
+}
+
+/**
+ * 外から来た三麻の指定を、その練習で出す三麻のルールに正規化する
+ * 練習の三麻ルール解決
+ *
+ * 三麻に対応していない練習（{@link PracticeMenuDescriptor.supportsSanma}）では
+ * 指定を捨てて四麻（undefined）にする。盤面の出題・挑戦の開始・結果ページが
+ * すべてここを通すことで、同じ URL から同じ土俵に着地する
+ * （バリアントの {@link resolvePracticeVariant} と同じ役目）。
+ *
+ * @param requested - URL やアプリの要求が指した三麻のルール。四麻は undefined
+ */
+export function practiceSanmaRuleOf(
+  slug: PracticeMenuSlug,
+  requested: SanmaRuleId | undefined,
+): SanmaRuleId | undefined {
+  return practiceMenuBySlug(slug).supportsSanma ? requested : undefined;
 }
 
 /**

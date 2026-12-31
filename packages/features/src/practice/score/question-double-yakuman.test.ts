@@ -57,6 +57,7 @@ describe("問題の回答欄のルール", () => {
       expect(questionAnswerRules(sanma(rule))).toEqual({
         kiriageMangan: false,
         allowDoubleYakuman: true,
+        sanmaRule: rule,
       });
     }
   });

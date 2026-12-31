@@ -4,7 +4,7 @@
  *
  * @description
  * ログイン済みの利用者の、本日の問題への解答（正誤）を表 `daily_problem_answers` に
- * 1 日 1 件残し、読む。web の Server Action とアプリ向け API の入口が、認証を
+ * 1 日 1 件（四麻と三麻は別々に）残し、読む。web の Server Action とアプリ向け API の入口が、認証を
  * 済ませてからここを呼ぶ。記録は本人にしか見せない。
  *
  * @design 最初の解答だけを残す（`ON CONFLICT DO NOTHING`）
@@ -18,6 +18,7 @@ import {
   SCORING_VERSION,
   parsePracticeProblemArchiveRequest,
   type AgariProblemPayload,
+  type TableFormat,
 } from "@mahjong-scoring/core";
 import type { DailyAnswerDetail } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import {
@@ -61,6 +62,7 @@ export type RecordDailyProblemAnswerResult =
  *
  * @param userId - 認証済みの利用者の ID
  * @param day - JST の日付（`YYYY-MM-DD`）
+ * @param tableFormat - どの形式の本日の問題への解答か
  * @param client - 保存後の読込では同じトランザクションを渡す
  * @returns 記録されている最初の解答。まだ解答していなければ undefined
  * @throws DB の読み取りに失敗したとき
@@ -68,6 +70,7 @@ export type RecordDailyProblemAnswerResult =
 export async function readDailyProblemAnswer(
   userId: string,
   day: string,
+  tableFormat: TableFormat,
   client: Pick<TransactionClient, "select"> = db,
 ): Promise<DailyProblemAnswerState | undefined> {
   const [row] = await client
@@ -77,6 +80,7 @@ export async function readDailyProblemAnswer(
       and(
         eq(dailyProblemAnswers.userId, userId),
         eq(dailyProblemAnswers.day, day),
+        eq(dailyProblemAnswers.tableFormat, tableFormat),
       ),
     )
     .limit(1);
@@ -92,6 +96,17 @@ export interface DailyAnswerSubmission {
   readonly detail: DailyAnswerDetail;
   /** 届いた入口。サーバーが決める（本文の申告は使わない） */
   readonly source: PracticeProblemSource;
+}
+
+/**
+ * どの本日の問題への解答か（日付 × 形式）
+ * 解答の対象
+ */
+export interface DailyProblemTarget {
+  /** 解いた問題の日付（JST の `YYYY-MM-DD`。クライアントが問題と一緒に受け取った値） */
+  readonly day: string;
+  /** どの形式の本日の問題か（四麻と三麻は別々の 1 問） */
+  readonly tableFormat: TableFormat;
 }
 
 /** 保存行を和了形の盤面にする。現行の保存形式の検証を通らなければ undefined */
@@ -125,7 +140,7 @@ function detailColumnsOf(
     readonly payload: unknown;
     readonly answerSnapshot: unknown;
   },
-  day: string,
+  target: DailyProblemTarget,
 ) {
   const snapshot =
     problem.answerSnapshot === null
@@ -135,7 +150,7 @@ function detailColumnsOf(
     logExternalError(
       "recordDailyProblemAnswer",
       "選出時のスナップショットを読めない",
-      day,
+      target,
     );
   const payload = agariPayloadOf(problem);
   const receipt: DailyAnswerReceipt =
@@ -203,7 +218,7 @@ function detailColumnsOf(
  * 受付が先なら書かず、保存が先なら退会の削除工程で消える。
  *
  * @param userId - 認証済みの利用者の ID
- * @param day - 解いた問題の日付（JST の `YYYY-MM-DD`。クライアントが問題と一緒に受け取った値）
+ * @param target - 解いた問題の日付と形式
  * @param isCorrect - クライアントが閲覧者のルール設定で採点した正誤（「わからない」は false）
  * @param now - 今の時刻（今日の日付の判定に使う）
  * @param submission - 詳細付きの解答。省くと旧記録として残す
@@ -211,7 +226,7 @@ function detailColumnsOf(
  */
 export async function recordDailyProblemAnswer(
   userId: string,
-  day: string,
+  { day, tableFormat }: DailyProblemTarget,
   isCorrect: boolean,
   now: Date,
   submission?: DailyAnswerSubmission,
@@ -235,7 +250,12 @@ export async function recordDailyProblemAnswer(
           practiceProblems,
           eq(dailyProblems.problemId, practiceProblems.id),
         )
-        .where(eq(dailyProblems.day, day))
+        .where(
+          and(
+            eq(dailyProblems.day, day),
+            eq(dailyProblems.tableFormat, tableFormat),
+          ),
+        )
         .limit(1)
         .for("share", { of: dailyProblems });
       if (!problem || problem.withheldReason) return { kind: "staleDay" };
@@ -244,11 +264,14 @@ export async function recordDailyProblemAnswer(
         .values({
           userId,
           day,
+          tableFormat,
           isCorrect,
-          ...(submission ? detailColumnsOf(submission, problem, day) : {}),
+          ...(submission
+            ? detailColumnsOf(submission, problem, { day, tableFormat })
+            : {}),
         })
         .onConflictDoNothing();
-      const answer = await readDailyProblemAnswer(userId, day, tx);
+      const answer = await readDailyProblemAnswer(userId, day, tableFormat, tx);
       // 直前に入れたか、先に入っていた行がある。消す経路は退会だけ
       if (!answer)
         throw new Error("Daily problem answer vanished after insert");

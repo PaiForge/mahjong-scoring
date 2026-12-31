@@ -2,7 +2,11 @@
 
 import { useCallback } from "react";
 import { generateYakuHanQuestion } from "@mahjong-scoring/core";
-import type { YakuHanQuestion, YakuHanRange } from "@mahjong-scoring/core";
+import type {
+  SanmaRuleId,
+  YakuHanQuestion,
+  YakuHanRange,
+} from "@mahjong-scoring/core";
 import type { QuestionBoardHandlers } from "../board-props";
 import {
   useQuestionBoard,
@@ -20,14 +24,17 @@ import { toQuestionResult, type YakuHanQuestionResult } from "./types";
  */
 export function useYakuHanBoard({
   range,
+  sanmaRule,
   ...handlers
 }: QuestionBoardHandlers<YakuHanQuestionResult> & {
   readonly range: YakuHanRange;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }): UseQuestionBoardResult<YakuHanQuestion, number> {
   const generateQuestion = useCallback(
     (asked: readonly YakuHanQuestion[]): YakuHanQuestion =>
-      generateYakuHanQuestion(range, asked),
-    [range],
+      generateYakuHanQuestion(range, asked, undefined, sanmaRule),
+    [range, sanmaRule],
   );
   return useQuestionBoard({
     generateQuestion,

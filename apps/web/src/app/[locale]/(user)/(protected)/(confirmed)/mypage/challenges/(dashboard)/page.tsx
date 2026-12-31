@@ -8,6 +8,7 @@
  *   表示する（練習結果ページの「記録」セクションからの導線で使う）。
  * @flow ダッシュボード閲覧 → 期間/種別変更 → 全履歴ページへ遷移
  */
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -97,12 +98,15 @@ export default async function ChallengesPage({
 
   return (
     <MypageSubpageLayout title={t("pageTitle")}>
-      <ChallengeDashboard
-        initialBoards={availableBoards}
-        initialBoard={initialBoard}
-        initialPeriod={initialPeriod}
-        initialAttempts={initialAttempts}
-      />
+      <div className="space-y-6">
+        <YonmaOnlyNotice subject="records" />
+        <ChallengeDashboard
+          initialBoards={availableBoards}
+          initialBoard={initialBoard}
+          initialPeriod={initialPeriod}
+          initialAttempts={initialAttempts}
+        />
+      </div>
     </MypageSubpageLayout>
   );
 }

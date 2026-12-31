@@ -1,44 +1,167 @@
-# 三麻（和了形の点数計算と点数早見表）。bob（Pro。回数制限に掛からない）で開く。
-# 1. 設定: 「対局の形式」の既定は四麻で、三麻のルールの行は無い。三麻にすると三麻のルール
-#    （既定は天鳳）と注記が出る。「?」で三麻のルールの説明のシートが開く
-# 2. 雀魂にして開始: 盤面の状況行の先頭に「三麻」が出る。「わからない」で答え合わせへ進み、
+# 三麻のモード（ホームの切り替え・三麻の練習・点数早見表・設定）。bob（Pro。回数制限に
+# 掛からない）で開く。
+# 1. ホーム: ヘッダー右の「四麻 | 三麻」で三麻にすると、三麻の練習が並び「四麻と違うところ」の
+#    行から三麻のルールの説明のシートが開く
+# 2. 道場: 段級位は四麻だけという注記と「三麻」の札が出る
+# 3. 練習: 三麻で出題できる練習だけが並ぶ（聴牌形の点数計算と基礎 / 実戦の切り替えは出ない）
+#    符・役・点数の練習が並び、点数表早引きは出ない。役の選択と翻数即答を開いてトレーニングを
+#    始めると、見本も問題も三麻（盤面の状況行の先頭に「三麻」）になる。役の選択の一覧には、
+#    三麻で成立しない三色同順が無い
+# 4. 和了形の設定: 三麻のルール（既定は天鳳）と注記が出る。四麻と三麻の切り替えは無い
+# 5. 雀魂にして開始: 盤面の状況行の先頭に「三麻」が出る。「わからない」で答え合わせへ進み、
 #    点数の行を押すと点数表の抜粋が開く（撮るだけ。ツモなら合計の補足と合計つきの抜粋が写る。
 #    ロンか自摸かは問題ごとに違うので文言は待たない）
-# 3. 設定へ戻り四麻に戻す（端末に残る設定を、後に流すフローのために既定へ戻す）
-# 4. 点数表: 三麻・ツモにすると「合計は 2 人ぶん」の注記とセルの合計（計）、表の下に
-#    ルールの名札と「三麻のルールを見る」が出る。満貫+ では「合計」の列が出る
+# 6. 聴牌形の設定: 三麻に対応していないという注記が出て、三麻のルールは出ない
+# 7. 点数表: 三麻の表で開く。ツモにすると「合計は 2 人ぶん」の注記とセルの合計（計）、表の
+#    下にルールの名札と「三麻のルールを見る」が出る。満貫+ では「合計」の列が出る
+# 8. 設定: 「三麻で使うルール」と「四麻で使うルール」が並び、選んだ雀魂が残っている。天鳳へ戻す
+# 9. 点数表の「三麻」の札からシートを開いて四麻に戻す（端末に残る設定を、後に流すフローの
+#    ために既定へ戻す）。表が四麻に替わり、札が消える
 appId: help.mahjong.score
 ---
 - runFlow:
     file: _start-signed-in.yaml
     env:
       EMAIL: bob@example.local
-# 1. 設定
-- runFlow:
-    file: _open-link.yaml
-    env:
-      LINK: "mahjong-scoring://practice/agari-score"
+# 1. ホーム
 - extendedWaitUntil:
     visible:
-      id: "setup-table-format-sanma"
+      id: "table-mode-sanma"
     timeout: 15000
-- assertVisible: "対局の形式"
-- assertNotVisible: "三麻のルール"
+- takeScreenshot: sanma-home-yonma
 - tapOn:
-    id: "setup-table-format-sanma"
-- assertVisible: "三麻のルール"
-- assertVisible: "三麻では、選んだルールが.*"
-- takeScreenshot: sanma-setup
-- tapOn: "三麻のルールを見る"
+    id: "table-mode-sanma"
+# 先頭の本日の問題のカードは今日の問題がある日だけ出る（sanma-daily-problem.yaml で見る）
+- scrollUntilVisible:
+    element:
+      id: "practical-practice-card-agari-score"
+    direction: DOWN
+- assertNotVisible: "次にやること"
+- takeScreenshot: sanma-home
+- scrollUntilVisible:
+    element: "三麻の練習"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "ツモ損・抜きドラ・使う牌"
+    direction: DOWN
+    centerElement: true
+- assertVisible: "四麻と違うところ"
+- tapOn: "ツモ損・抜きドラ・使う牌"
 - extendedWaitUntil:
-    visible: "ツモ損"
+    visible: "天鳳・雀魂の段位戦のルールに合わせた設定です。.*"
     timeout: 5000
-- assertVisible: "天鳳・雀魂の段位戦のルールに合わせた設定です。.*"
 - takeScreenshot: sanma-rules-sheet
 - tapOn:
     id: "bottom-sheet-close"
 - waitForAnimationToEnd
-# 2. 雀魂で開始
+# 2. 道場（ホームを下へ送るとタブバーが縮み、上へ戻しても開かずタブを引けないので、リンクで開く）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://dojo"
+- extendedWaitUntil:
+    visible: "段級位と昇級試験は四麻だけです。"
+    timeout: 15000
+- assertVisible:
+    id: "table-mode-badge"
+- takeScreenshot: sanma-dojo
+# 3. 練習
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- extendedWaitUntil:
+    visible:
+      id: "practical-practice-card-agari-score"
+    timeout: 5000
+- assertVisible:
+    id: "table-mode-badge"
+- assertNotVisible:
+    id: "practical-practice-card-tenpai-score"
+- assertNotVisible:
+    id: "practice-mode-basic"
+- takeScreenshot: sanma-practice
+- scrollUntilVisible:
+    element:
+      id: "practice-card-yaku"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: sanma-practice-yaku
+- tapOn:
+    id: "practice-card-yaku"
+- extendedWaitUntil:
+    visible:
+      id: "start-training"
+    timeout: 15000
+- takeScreenshot: sanma-yaku-intro
+- tapOn:
+    id: "start-training"
+- extendedWaitUntil:
+    visible: "三麻.*"
+    timeout: 15000
+- takeScreenshot: sanma-yaku-training
+# 練習の一覧へ戻す（一覧は前のスクロール位置のまま開く）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- extendedWaitUntil:
+    visible:
+      id: "practice-card-yaku"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "practice-card-jantou-fu"
+    direction: DOWN
+- takeScreenshot: sanma-practice-fu
+- scrollUntilVisible:
+    element:
+      id: "practice-card-score-calculation"
+    direction: DOWN
+- assertNotVisible:
+    id: "practice-card-score-table"
+- takeScreenshot: sanma-practice-score
+- scrollUntilVisible:
+    element:
+      id: "practice-card-han-count"
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: "practice-card-han-count"
+- extendedWaitUntil:
+    visible:
+      id: "start-training"
+    timeout: 15000
+- takeScreenshot: sanma-han-count-intro
+- tapOn:
+    id: "start-training"
+- extendedWaitUntil:
+    visible: "三麻.*"
+    timeout: 15000
+- takeScreenshot: sanma-han-count-training
+# 練習の一覧へ戻す（一覧は前のスクロール位置のまま開くので、先頭のカードまで上へ送る）
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice"
+- extendedWaitUntil:
+    visible:
+      id: "practice-card-han-count"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "practical-practice-card-agari-score"
+    direction: UP
+# 4. 和了形の設定
+- tapOn:
+    id: "practical-practice-card-agari-score"
+- extendedWaitUntil:
+    visible:
+      id: "setup-sanma-rule-tenhou"
+    timeout: 15000
+- assertVisible: "三麻では、選んだルールが.*"
+- takeScreenshot: sanma-setup
+# 5. 雀魂で開始
 - tapOn:
     id: "setup-sanma-rule-mahjongSoul"
 - tapOn:
@@ -62,30 +185,32 @@ appId: help.mahjong.score
     id: "result-correct-score"
 - waitForAnimationToEnd
 - takeScreenshot: sanma-result-score-table
-# 3. 四麻へ戻す
 - tapOn:
     id: "screen-close"
 - extendedWaitUntil:
     visible:
-      id: "setup-table-format-yonma"
+      id: "setup-sanma-rule-mahjongSoul"
     timeout: 5000
-- tapOn:
-    id: "setup-table-format-yonma"
-- assertNotVisible: "三麻のルール"
-# 4. 点数表
+# 6. 聴牌形の設定
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://practice/tenpai-score"
+- extendedWaitUntil:
+    visible: "この練習は四麻の問題です。三麻にはまだ対応していません。"
+    timeout: 15000
+- assertNotVisible:
+    id: "setup-sanma-rule-tenhou"
+- takeScreenshot: sanma-tenpai-setup
+# 7. 点数表
 - runFlow:
     file: _open-link.yaml
     env:
       LINK: "mahjong-scoring://score-table"
 - extendedWaitUntil:
-    visible:
-      id: "score-table-format-sanma"
+    visible: "三麻：ツモ損（天鳳・雀魂の段位戦）"
     timeout: 15000
-- assertVisible: "切り上げ満貫：.*"
-- tapOn:
-    id: "score-table-format-sanma"
 - assertNotVisible: "切り上げ満貫：.*"
-- assertVisible: "三麻：ツモ損（天鳳・雀魂の段位戦）"
 - tapOn: "ツモ"
 - assertVisible: "※ 三麻のツモは 2 人が払います。合計は 2 人ぶん"
 - takeScreenshot: sanma-score-table-normal
@@ -93,3 +218,44 @@ appId: help.mahjong.score
 - assertVisible: "合計"
 - assertVisible: "四麻 8000"
 - takeScreenshot: sanma-score-table-high
+- tapOn: "符×翻"
+# 8. 設定
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://preferences"
+- extendedWaitUntil:
+    visible: "三麻で使うルール"
+    timeout: 15000
+- assertVisible: "四麻で使うルール"
+- assertVisible:
+    id: "sanma-rule-mahjongSoul"
+    selected: true
+- takeScreenshot: sanma-preferences
+- tapOn:
+    id: "sanma-rule-tenhou"
+# 9. 札から四麻へ戻す
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: "mahjong-scoring://score-table"
+- extendedWaitUntil:
+    visible:
+      id: "table-mode-badge"
+    timeout: 15000
+- tapOn:
+    id: "table-mode-badge"
+- extendedWaitUntil:
+    visible:
+      id: "table-mode-sheet-yonma"
+    timeout: 5000
+- takeScreenshot: sanma-switch-sheet
+- tapOn:
+    id: "table-mode-sheet-yonma"
+- extendedWaitUntil:
+    notVisible:
+      id: "table-mode-badge"
+    timeout: 5000
+- assertVisible: "※ ツモの点数は.*"
+- assertNotVisible: "※ 三麻のツモは.*"
+- takeScreenshot: sanma-back-to-yonma

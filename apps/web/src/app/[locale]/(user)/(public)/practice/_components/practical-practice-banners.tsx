@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { HaiKind } from "@mahjong-scoring/core";
-import { DEMO_MENTSU_HAND } from "@mahjong-scoring/features/board/demo-score-question";
+import { HaiKind, type TableFormat } from "@mahjong-scoring/core";
+import {
+  DEMO_MENTSU_HAND,
+  DEMO_SANMA_HAND,
+} from "@mahjong-scoring/features/board/demo-score-question";
 import { splitAgariHai } from "@mahjong-scoring/features/board/agari-hai";
 import {
   AGARI_SCORE_PRACTICE_HREF,
@@ -25,8 +28,11 @@ const TENPAI_TILES = splitAgariHai(
 async function PracticalPracticeCard({
   menu,
   planLink,
+  tableFormat = "yonma",
 }: {
   readonly menu: QuotaMenu;
+  /** どちらの形式の入口か。三麻は三麻の牌姿と説明で見せる */
+  readonly tableFormat?: TableFormat;
   /** 利用枠の料金のリンクをいつ出すか（{@link PracticeEntryQuota} の `planLink`） */
   readonly planLink?: "always" | "whenExhausted";
 }) {
@@ -36,6 +42,8 @@ async function PracticalPracticeCard({
   ]);
   const isScore = menu === "agari-score";
   const key = isScore ? "agariScoreBanner" : "tenpaiScoreBanner";
+  const isSanma = tableFormat === "sanma";
+  const scoreHand = isSanma ? DEMO_SANMA_HAND : DEMO_MENTSU_HAND;
   // 行き先の説明・設定のページは練習一覧と同じ言語で公開している（その言語の URL）
   const href = resolveNavTargetFor(
     isScore ? AGARI_SCORE_PRACTICE_HREF : TENPAI_SCORE_PRACTICE_HREF,
@@ -59,10 +67,10 @@ async function PracticalPracticeCard({
         >
           <TehaiHand
             tehai={{
-              closed: isScore ? DEMO_MENTSU_HAND.closed : TENPAI_TILES,
+              closed: isScore ? scoreHand.closed : TENPAI_TILES,
               exposed: [],
             }}
-            agariHai={isScore ? DEMO_MENTSU_HAND.agariHai : undefined}
+            agariHai={isScore ? scoreHand.agariHai : undefined}
             agariLabel={isScore ? t("preview.tsumo") : undefined}
           />
           {isScore ? (
@@ -85,7 +93,11 @@ async function PracticalPracticeCard({
           )}
         </div>
         <p className="mt-4 flex-1 text-sm leading-relaxed text-surface-500">
-          {t(`${key}.description`)}
+          {t(
+            isScore && isSanma
+              ? "agariScoreBanner.sanmaDescription"
+              : `${key}.description`,
+          )}
         </p>
         <div className="mt-4 flex justify-end">
           <Link
@@ -109,13 +121,22 @@ async function PracticalPracticeCard({
  *
  * @param planLink - 利用枠の料金のリンクをいつ出すか。本日の問題のように練習の外から
  *   誘う場所では、使い切ったときだけにする（`"whenExhausted"`）
+ * @param tableFormat - 三麻のモードの画面に出すときは `"sanma"`（牌姿と説明が三麻になる）
  */
 export function AgariScorePracticeBanner({
   planLink,
+  tableFormat,
 }: {
   readonly planLink?: "always" | "whenExhausted";
+  readonly tableFormat?: TableFormat;
 } = {}) {
-  return <PracticalPracticeCard menu="agari-score" planLink={planLink} />;
+  return (
+    <PracticalPracticeCard
+      menu="agari-score"
+      planLink={planLink}
+      tableFormat={tableFormat}
+    />
+  );
 }
 
 export function TenpaiScorePracticeBanner() {

@@ -34,7 +34,7 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
   `practice/use-yaku-practice.ts` の TSDoc: 入口を出す場所・出さない場所（練習の中では出さない）は
   `YakuPracticeContext`、無料枠の見せ方は `resolvePracticeEntryList`。題材の選び方は
   `practice/yaku-practice.ts` の `PracticeTopic`
-- チャレンジの記録・自己ベスト・ランキングは `(menu_type, leaderboard_key)` の土俵ごとに引く。
+- チャレンジの記録・自己ベスト・ランキングは `(menu_type, leaderboard_key, table_format)` の土俵ごとに引く。
   `leaderboard_key` はレジストリの `variants` に列挙したバリアント（設定の無い練習は
   `DEFAULT_VARIANT`）で、URL の `?variant=`・辞書キー（`<namespace>.variants.<key>`）と同じ文字列を
   使う（変換の表を持たない）
@@ -46,6 +46,11 @@ https://raw.githubusercontent.com/PaiForge/docs/0b464878e4e24b6b8c154d90f96e1657
     ランキングに寄せる
   - 読む側は必ず `resolvePracticeVariant()` で正規化する（盤面・保存・結果ページが同じ URL から
     同じ土俵に着地するため）。説明ページの選択 UI は共通の `VariantStartPanel`
+  - `table_format`（`TableFormat`）は四麻 / 三麻。読む側は必ずどちらか 1 つに絞る（絞り忘れると
+    四麻の画面に三麻の記録が混ざる）。マイレコード・ランキング・公開プロフィール・行程は四麻だけを
+    読む。三麻に対応する練習はレジストリの `supportsSanma` で、URL の `?table=`
+    （`practice/score/table-param.ts`）を読む側は必ず `practiceSanmaRuleOf()` で正規化する。
+    三麻のルール（天鳳 / 雀魂）では土俵を分けず、正解が割れる手を出題から落とす
   - `/preferences` のルール設定（連風牌 4 符・切り上げ満貫等）は端末ローカルで `leaderboard_key` に
     載せない。チャレンジでは設定で正解が割れる手を出題から落とす（`challenge/rule-boundary.ts`）
   - 昇級試験は記録を残さない（`submitExamResult` が合否だけ判定して `user_ranks` に付与し、

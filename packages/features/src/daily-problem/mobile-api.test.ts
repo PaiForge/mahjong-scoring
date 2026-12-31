@@ -5,9 +5,11 @@ import {
   isMobileDailyProblemErrorCode,
   MOBILE_DAILY_PROBLEM_ANSWER_API_PATH,
   MOBILE_DAILY_PROBLEM_API_PATH,
+  mobileDailyProblemApiPath,
   parseMobileDailyProblemAnswerResponse,
   parseMobileDailyProblemResponse,
 } from "./mobile-api";
+import { eligibleSanmaAgariPayload } from "./test-fixtures";
 
 /** 222m 456p 789s 234s 東東 を 3s の嵌張でツモ（東場・東家） */
 const PAYLOAD = {
@@ -33,6 +35,15 @@ describe("パス", () => {
     expect(MOBILE_DAILY_PROBLEM_API_PATH).toBe("/api/mobile/v1/daily-problem");
     expect(MOBILE_DAILY_PROBLEM_ANSWER_API_PATH).toBe(
       "/api/mobile/v1/daily-problem/answer",
+    );
+  });
+
+  it("四麻はクエリを付けず、三麻だけ形式を指す", () => {
+    expect(mobileDailyProblemApiPath("yonma")).toBe(
+      MOBILE_DAILY_PROBLEM_API_PATH,
+    );
+    expect(mobileDailyProblemApiPath("sanma")).toBe(
+      "/api/mobile/v1/daily-problem?tableFormat=sanma",
     );
   });
 });
@@ -73,6 +84,33 @@ describe("parseMobileDailyProblemResponse", () => {
     ).toEqual({
       day: "2026-11-17",
       problem: { payload: PAYLOAD },
+      answer: null,
+    });
+  });
+
+  it("三麻を頼んだときは三麻の盤面を読む", () => {
+    const payload = eligibleSanmaAgariPayload();
+    const body = overTheWire({
+      day: "2027-01-10",
+      problem: { payload },
+      answer: { isCorrect: false },
+    });
+    expect(parseMobileDailyProblemResponse(body, "sanma")).toEqual({
+      day: "2027-01-10",
+      problem: { payload },
+      answer: { isCorrect: false },
+    });
+  });
+
+  it("三麻を頼んで四麻が返ったら（三麻を知らないサーバー）、問題も解答も無いものとして扱う", () => {
+    const body = overTheWire({
+      day: "2027-01-10",
+      problem: { payload: PAYLOAD },
+      answer: { isCorrect: true },
+    });
+    expect(parseMobileDailyProblemResponse(body, "sanma")).toEqual({
+      day: "2027-01-10",
+      problem: null,
       answer: null,
     });
   });

@@ -6,6 +6,7 @@ import { createDisplaySettingsStore } from "./use-display-settings-store";
 import { createPracticeVariantStore } from "./use-practice-variant-store";
 import { createRuleSettingsStore } from "./use-rule-settings-store";
 import { createScoreSettingsStore } from "./use-score-settings-store";
+import { createTableModeStore } from "./use-table-mode-store";
 import { createTrainingSettingsStore } from "./use-training-settings-store";
 import {
   createAsyncStorage,
@@ -131,17 +132,13 @@ describe("点数練習の設定ストア", () => {
     expect(saved.state.requireYaku).toBe(true);
     expect(saved.version).toBe(0);
   });
+});
 
-  it("対局の形式を足す前の保存値は四麻で始まり、選んだ形式とルールを保存する", () => {
-    const { data, storage } = createMemoryStorage({
-      "score-settings": JSON.stringify({
-        state: { requireYaku: true },
-        version: 0,
-      }),
-    });
-    const useStore = createScoreSettingsStore("score-settings", {
-      storage: () => storage,
-    });
+describe("対局の形式のモード", () => {
+  it("保存値が無ければ四麻で始まり、選んだ形式とルールを保存する", () => {
+    // 保存名を変えると、切り替えた人が四麻に戻る
+    const { data, storage } = createMemoryStorage();
+    const useStore = createTableModeStore({ storage: () => storage });
 
     expect(useStore.getState().tableFormat).toBe("yonma");
     expect(useStore.getState().sanmaRule).toBe("tenhou");
@@ -150,10 +147,23 @@ describe("点数練習の設定ストア", () => {
       useStore.getState().setTableFormat("sanma");
       useStore.getState().setSanmaRule("mahjongSoul");
     });
-    const saved = JSON.parse(data.get("score-settings") ?? "{}");
-    expect(saved.state.tableFormat).toBe("sanma");
-    expect(saved.state.sanmaRule).toBe("mahjongSoul");
-    expect(saved.state.requireYaku).toBe(true);
+    const saved = JSON.parse(data.get("mahjong-table-mode") ?? "{}");
+    expect(saved.state).toEqual({
+      tableFormat: "sanma",
+      sanmaRule: "mahjongSoul",
+    });
+  });
+
+  it("四麻に戻しても、選んだ三麻のルールを忘れない", () => {
+    const { storage } = createMemoryStorage();
+    const useStore = createTableModeStore({ storage: () => storage });
+
+    act(() => {
+      useStore.getState().setTableFormat("sanma");
+      useStore.getState().setSanmaRule("mahjongSoul");
+      useStore.getState().setTableFormat("yonma");
+    });
+    expect(useStore.getState().sanmaRule).toBe("mahjongSoul");
   });
 });
 

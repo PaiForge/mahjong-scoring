@@ -33,6 +33,7 @@ export const yakuHanScreens: PracticeScreens = {
         showFeedback={args.showFeedback}
         isCountingDown={args.isCountingDown}
         range={rangeOf(props.variant)}
+        sanmaRule={props.sanmaRule}
         onAnswer={args.onAnswer}
         onRecordResult={args.recordResult}
         onPresentQuestion={args.presentQuestion}
@@ -45,6 +46,7 @@ export const yakuHanScreens: PracticeScreens = {
       <YakuHanBoard
         showFeedback={args.showFeedback}
         range={rangeOf(props.variant)}
+        sanmaRule={props.sanmaRule}
         onAnswer={args.onAnswer}
       />
     ),

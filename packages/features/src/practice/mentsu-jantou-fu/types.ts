@@ -92,6 +92,7 @@ export function toQuestionResult(
     agariHai: haiIdToMpsz(context.agariHai),
     bakaze: haiIdToMpsz(context.bakaze),
     jikaze: haiIdToMpsz(context.jikaze),
+    ...(context.sanma === undefined ? {} : { sanma: context.sanma }),
     isTsumo: context.isTsumo,
     items,
     outcome: toAnswerOutcome(

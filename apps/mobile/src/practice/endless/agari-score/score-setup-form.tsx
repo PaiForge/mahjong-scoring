@@ -12,6 +12,7 @@ import {
   SettingToggleRow,
 } from "../../../components/setting-toggle-row";
 import type { ScoreSettingsStoreHook } from "../../../hooks/use-score-settings-store";
+import { useTableMode } from "../../../hooks/use-table-mode";
 import { useTrainingSettingsStore } from "../../../hooks/use-training-settings-store";
 import { hasPracticeTools } from "@mahjong-scoring/features/billing/plans";
 import { toggleInArray } from "@mahjong-scoring/features/practice/toggle-in-array";
@@ -23,7 +24,7 @@ import { usePlan } from "../../../billing/use-plan";
 import { SettingCard } from "./setting-card";
 import { AnswerItemsCard, TargetYakuCard } from "./setup-cards";
 import { SmallCheckbox } from "./small-checkbox";
-import { TableFormatCard } from "./table-format-card";
+import { SanmaRuleCard } from "./sanma-rule-card";
 
 interface ScoreSetupFormProps {
   /** 設定の保存先（和了形の点数計算と聴牌形の点数計算で保存名が違う） */
@@ -31,10 +32,10 @@ interface ScoreSetupFormProps {
   /** 出題する役の絞り込みカードを出すか（既定 true） */
   readonly showYakuFilter?: boolean;
   /**
-   * 対局の形式（四麻 / 三麻）のカードを出すか（既定 true）。聴牌形の点数計算は
-   * 三麻に対応していないので false を渡す
+   * 三麻で出題できる練習か（既定 true）。三麻のモードのときに三麻のルールの
+   * カードを出す。聴牌形の点数計算は三麻に対応していないので false を渡す
    */
-  readonly showTableFormat?: boolean;
+  readonly supportsSanma?: boolean;
   /** 設定の下に添える注記（出題範囲の但し書きなど） */
   readonly children?: ReactNode;
 }
@@ -56,7 +57,7 @@ interface ScoreSetupFormProps {
 export function ScoreSetupForm({
   settingsStore: useSettingsStore,
   showYakuFilter = true,
-  showTableFormat = true,
+  supportsSanma = true,
   children,
 }: ScoreSetupFormProps) {
   const t = useTranslations("agariScore");
@@ -71,6 +72,7 @@ export function ScoreSetupForm({
     (s) => s.setAutoAdvanceOnCorrect,
   );
   const [showExactHanInfo, setShowExactHanInfo] = useState(false);
+  const { sanmaRule } = useTableMode();
   const settings = useSettingsStore();
   const {
     targetScoreRanges,
@@ -87,8 +89,10 @@ export function ScoreSetupForm({
 
   return (
     <View style={styles.form}>
-      {/* 対局の形式は出題そのものを変えるので先頭に置く */}
-      {showTableFormat && <TableFormatCard settingsStore={useSettingsStore} />}
+      {/* 三麻のルールは採点そのものを変えるので先頭に置く */}
+      {supportsSanma && sanmaRule !== undefined && (
+        <SanmaRuleCard sanmaRule={sanmaRule} />
+      )}
 
       <AnswerItemsCard
         settings={settings}

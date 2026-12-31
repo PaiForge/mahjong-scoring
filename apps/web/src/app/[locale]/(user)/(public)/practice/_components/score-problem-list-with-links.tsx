@@ -6,6 +6,7 @@ import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/scor
 import { formatScoreAnswer } from "@mahjong-scoring/features/results/format-score-answer";
 import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-modal";
 import { ScoreProblemList } from "./score-problem-list";
+import type { TableFormat } from "@mahjong-scoring/core";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 
 interface ScoreProblemListWithLinksProps {
@@ -37,8 +38,11 @@ export function ScoreProblemListWithLinks({
   translationNamespace,
 }: ScoreProblemListWithLinksProps) {
   const t = useTranslations(translationNamespace);
-  const [scoreTableFocus, setScoreTableFocus] =
-    useState<ScoreTableFocus | null>(null);
+  // 点数表モーダルで開く位置と対局の形式。閉じている間は undefined
+  const [scoreTable, setScoreTable] = useState<
+    | { readonly focus: ScoreTableFocus; readonly tableFormat: TableFormat }
+    | undefined
+  >(undefined);
 
   return (
     <>
@@ -48,14 +52,17 @@ export function ScoreProblemListWithLinks({
         // 押せるのは行全体（値は文字のまま）
         renderCorrectAnswer={(answer) => formatScoreAnswer(answer, t)}
         formatAnswer={formatScoreAnswer}
-        onOpenFullScoreTable={setScoreTableFocus}
+        onOpenFullScoreTable={(focus, tableFormat) =>
+          setScoreTable({ focus, tableFormat })
+        }
       />
-      {scoreTableFocus !== null && (
+      {scoreTable !== undefined && (
         <ScoreTableModal
           isOpen
-          onClose={() => setScoreTableFocus(null)}
-          tab={scoreTableFocus}
-          highlight={scoreTableFocus}
+          onClose={() => setScoreTable(undefined)}
+          tab={scoreTable.focus}
+          highlight={scoreTable.focus}
+          tableFormat={scoreTable.tableFormat}
         />
       )}
     </>

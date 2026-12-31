@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { SelectOptionList } from "@/app/[locale]/(user)/_components/select-option-list";
 import { useYakuOptions } from "@/app/_hooks/use-yaku-options";
@@ -20,6 +21,8 @@ export const YAKU_LIST_HEIGHT_CLASSES =
 
 interface YakuSelectListProps {
   readonly selected: ReadonlySet<string>;
+  /** 三麻で出題するルール。三麻では成立しない役を並べない。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly disabled: boolean;
   readonly onToggle: (yakuName: string) => void;
   /**
@@ -50,13 +53,14 @@ interface YakuSelectListProps {
  */
 export function YakuSelectList({
   selected,
+  sanmaRule,
   disabled,
   onToggle,
   questionIndex,
   preview = false,
 }: YakuSelectListProps) {
   const t = useTranslations("common.yakuPicker");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

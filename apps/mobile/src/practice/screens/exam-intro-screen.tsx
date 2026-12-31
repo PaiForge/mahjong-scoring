@@ -13,6 +13,7 @@ import { NativeAdRow } from "../../ads/native-ad-row";
 import { useNativeAds } from "../../ads/use-native-ads";
 import { LinkRow, LinkRowList } from "../../components/link-row";
 import { Screen } from "../../components/screen";
+import { YonmaOnlyNotice } from "../../sanma/yonma-only-notice";
 import { ExamConditions } from "../exam/exam-conditions";
 import { ExamStartFooter } from "../exam/exam-start-footer";
 import { PracticeEntryQuota } from "../quota/practice-entry-quota";
@@ -58,6 +59,8 @@ export function ExamIntroScreen({
       contentStyle={styles.content}
       footer={<ExamStartFooter slug={slug} />}
     >
+      <YonmaOnlyNotice subject="rank" />
+
       <HowToPlaySection namespace={namespace} Demo={Demo} />
 
       <ExamConditions slug={slug} />

@@ -14,6 +14,10 @@ import {
   judgeDailyProblemAnswer,
   ruleConfigOfSettings,
 } from "./question";
+import {
+  eligibleSanmaAgariPayload,
+  sanmaYakumanAgariPayload,
+} from "./test-fixtures";
 
 /**
  * 222m 456p 789s 234s 東東 を 3s の嵌張でツモ。東場の東家で、東の雀頭は連風牌。
@@ -76,6 +80,32 @@ describe("buildDailyProblemQuestion", () => {
   it("盤面は閲覧者のルール設定で組み立て直す（連風牌の設定で符が変わる）", () => {
     expect(built(DEFAULT_RULE_SETTINGS).answer.fu).toBe(30);
     expect(built(RENFONPAI_4FU).answer.fu).toBe(40);
+  });
+
+  it("三麻の盤面は四麻のルール設定を読まず、渡した三麻のルールで組み立てる", () => {
+    const payload = eligibleSanmaAgariPayload();
+    const question = buildDailyProblemQuestion(
+      payload,
+      { ...RENFONPAI_4FU, kiriageMangan: true },
+      "mahjongSoul",
+    )._unsafeUnwrap();
+    expect(question.sanma).toEqual({ rule: "mahjongSoul", nukiPeiCount: 2 });
+    expect(question).toEqual(
+      buildDailyProblemQuestion(
+        payload,
+        DEFAULT_RULE_SETTINGS,
+        "mahjongSoul",
+      )._unsafeUnwrap(),
+    );
+  });
+
+  it("三麻のルールを省くと既定のルール（天鳳）で組み立てる", () => {
+    expect(
+      buildDailyProblemQuestion(
+        eligibleSanmaAgariPayload(),
+        DEFAULT_RULE_SETTINGS,
+      )._unsafeUnwrap().sanma?.rule,
+    ).toBe("tenhou");
   });
 
   it("和了形として成り立たない盤面は失敗を返す", () => {
@@ -183,6 +213,28 @@ describe("judgeDailyProblemAnswer", () => {
       expect(single.answer.han).toBe(13);
       expect(result.isHanCorrect).toBe(true);
     });
+  });
+
+  it("三麻ではダブル役満の扱いを、端末の設定ではなく問題の三麻のルールから決める", () => {
+    // 端末は役満の複合もダブルも認めない設定（四麻なら 26 翻を役満と同じ答えに丸める）
+    const singleOnly: RuleSettings = {
+      ...DEFAULT_RULE_SETTINGS,
+      fukugouYakuman: false,
+    };
+    const question = buildDailyProblemQuestion(
+      sanmaYakumanAgariPayload(),
+      singleOnly,
+      "tenhou",
+    )._unsafeUnwrap();
+    const result = judgeDailyProblemAnswer(
+      question,
+      { ...correctAnswerOf(question), han: 26 },
+      singleOnly,
+      HAN_FU_MODE,
+    );
+    expect(question.answer.han).toBe(13);
+    // 三麻のルールはどちらも役満の複合を認めるので、ダブル役満は別の答え
+    expect(result.isHanCorrect).toBe(false);
   });
 
   it("翻数と符を答えない設定では、点数が合っていれば翻数・符が違っても正解", () => {

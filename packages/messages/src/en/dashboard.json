@@ -9,6 +9,12 @@
   },
   "recommendedPracticeTitle": "Recommended practice",
   "agariScorePracticeHint": "You have earned every rank. Keep sharpening your skills with score calculation for winning hands.",
+  "sanma": {
+    "practicesTitle": "3-player practice",
+    "allPractices": "See all practices",
+    "differencesTitle": "What differs from 4-player",
+    "differencesSummary": "Tsumo loss, nuki dora and tiles used"
+  },
   "nextStep": {
     "title": "What to do next",
     "steps": {

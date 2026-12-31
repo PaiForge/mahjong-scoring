@@ -5,11 +5,13 @@ import {
   hanCountOptionLabel,
 } from "@mahjong-scoring/features/practice/han-count/han-options";
 import type { HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
+import { buildSanmaHanNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
 import { restoreScoreQuestion } from "@mahjong-scoring/features/results/score-question-result";
 
 import { TehaiDisplay } from "../../../board/tehai-display";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
 import { AnswerComparison } from "../../components/answer-comparison";
+import { SanmaResultNotesPanel } from "../../components/sanma-result-notes-panel";
 import { ProblemListAccordion } from "../../components/problem-list-accordion";
 import { HanBreakdownTable } from "./han-breakdown";
 
@@ -28,6 +30,7 @@ export function HanCountProblemList({
   readonly results: readonly HanCountQuestionResult[];
 }) {
   const t = useTranslations("hanCountChallenge");
+  const tAgariScore = useTranslations("agariScore");
 
   return (
     <ProblemListAccordion
@@ -68,6 +71,14 @@ export function HanCountProblemList({
                 )
               }
             />
+            {question && (
+              <SanmaResultNotesPanel
+                notes={buildSanmaHanNotes(
+                  { ...question, yakuDetails: result.question.yakuDetails },
+                  tAgariScore,
+                )}
+              />
+            )}
           </View>
         );
       }}

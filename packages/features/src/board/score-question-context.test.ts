@@ -35,5 +35,15 @@ describe("tehaiContextOf", () => {
     expect(context.isRiichi).toBe(false);
     expect(context.isTsumo).toBe(true);
     expect(context.uraDoraMarkers).toBeUndefined();
+    expect(context).not.toHaveProperty("sanma");
+  });
+
+  it("三麻の出題は抜いた北の枚数を渡す（盤面が抜きドラを出す）", () => {
+    const sanma = { rule: "tenhou", nukiPeiCount: 2 } as const;
+    const question = buildDemoScoreQuestion({
+      doraMarkers: [HaiKind.SouZu1],
+      isRiichi: false,
+    });
+    expect(tehaiContextOf({ ...question, sanma }).sanma).toEqual(sanma);
   });
 });

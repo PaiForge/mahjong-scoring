@@ -5,8 +5,15 @@ import { useLocalizedRouter } from "./use-localized-router";
 import type { PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
 import { RUN_PARAM } from "@mahjong-scoring/features/challenge/challenge-run";
 import { FINISH_REASON_PARAM } from "@mahjong-scoring/features/challenge/finish-reason";
+import {
+  TABLE_PARAM,
+  tableTokenOf,
+} from "@mahjong-scoring/features/practice/score/table-param";
 import { VARIANT_PARAM } from "@mahjong-scoring/features/routes";
-import { readVariantFromLocation } from "../_lib/variant-param";
+import {
+  readSanmaRuleFromLocation,
+  readVariantFromLocation,
+} from "../_lib/variant-param";
 import type { FinalResult } from "@mahjong-scoring/features/session/use-timed-session";
 
 /** 練習終了時に呼び出されるコールバックの引数 */
@@ -78,7 +85,8 @@ interface UseFinishRedirectOptions {
  * 結果ページの URL（`?variant=`）の両方へ同じ値を渡す。終了理由
  * （`?reason=`）も URL に載せる。結果ページはこれで
  * 「もう一度」のリンク・過去記録の比較・ランキングのプレビューを同じ土俵に
- * 向ける。
+ * 向ける。三麻で走った回は対局の形式（`?table=`）も同じ理由で載せる（四麻には
+ * 付けない）。
  *
  * 回 ID（`?run=`、終了時刻）も載せる。結果ページの問題別一覧は
  * sessionStorage に残した保存のうち、この回のものだけを出す
@@ -99,6 +107,7 @@ export function useFinishRedirect({
     const { correctCount, incorrectCount, totalCount, reason, finishedAt } =
       final;
     const variant = readVariantFromLocation(slug);
+    const tableToken = tableTokenOf(readSanmaRuleFromLocation(slug));
 
     const buildResultUrl = (result?: FinishCallbackResult): string => {
       const params = new URLSearchParams({
@@ -107,6 +116,7 @@ export function useFinishRedirect({
         time: elapsedMs.toString(),
       });
       params.set(VARIANT_PARAM, variant);
+      if (tableToken !== undefined) params.set(TABLE_PARAM, tableToken);
       // 結果ページは時間切れなら問題別一覧に最後の 1 問（回答なし）が
       // 足されるので、スケルトンの行数を合わせるために理由も渡す
       params.set(FINISH_REASON_PARAM, reason);

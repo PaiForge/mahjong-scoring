@@ -243,6 +243,7 @@ export const EN_NOINDEX_PATHS: readonly string[] = [
   "/contact/success",
   "/announcements",
   "/daily-problem",
+  "/daily-problem/sanma",
 ];
 
 /**

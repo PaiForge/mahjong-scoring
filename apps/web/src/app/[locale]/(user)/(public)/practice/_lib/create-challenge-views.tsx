@@ -53,19 +53,7 @@ import { BOARD_HEIGHT_BY_SLUG } from "./board-area-height";
  * チャレンジ本体ビューの生成設定
  * チャレンジビュー設定
  */
-/**
- * 盤面の状態を持たない設定の既定 `useBoardState`
- *
- * `useBoardState` を省略した設定では `TState` が既定の `undefined` になる。
- * 「省略」と「TState = undefined」が同時に決まることを型では結べないため、
- * ここで undefined を TState として返す。
- */
-function useNoBoardState<TState>(): TState {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- useBoardState 省略時の TState は既定の undefined（上の TSDoc 参照）
-  return undefined as TState;
-}
-
-export interface ChallengePlayViewConfig<TResult, TProps, TState> {
+export interface ChallengePlayViewConfig<TResult, TProps> {
   /**
    * ルートスラッグ（例: "jantou-fu"）。
    * 辞書の namespace とスコア保存に使う練習メニュー種別はレジストリから導出し、
@@ -74,18 +62,10 @@ export interface ChallengePlayViewConfig<TResult, TProps, TState> {
   readonly slug: PracticeMenuSlug;
   /** シェル内部ラッパーの max-w クラス（未指定時はシェルの既定値） */
   readonly maxWidth?: string;
-  /**
-   * 盤面が必要とする追加状態を用意するフック
-   *
-   * 出題状態の管理（`useScoreTableQuestion` など）やクエリ参照が要る練習向け。
-   * ビュー先頭で無条件に呼ばれる。
-   */
-  readonly useBoardState?: (props: TProps) => TState;
   /** 盤面の描画 */
   readonly renderBoard: (
     args: ChallengeBoardArgs<TResult>,
     props: TProps,
-    state: TState,
   ) => ReactNode;
 }
 
@@ -99,9 +79,8 @@ export interface ChallengePlayViewConfig<TResult, TProps, TState> {
 export function createChallengePlayView<
   TResult = never,
   TProps extends object = Record<string, never>,
-  TState = undefined,
 >(
-  config: ChallengePlayViewConfig<TResult, TProps, TState>,
+  config: ChallengePlayViewConfig<TResult, TProps>,
 ): (props: TProps) => ReactNode {
   const { slug, maxWidth, renderBoard } = config;
   // 開始前の待ち画面も本体と同じ列幅で描く（替わるときに幅が揺れない）
@@ -129,12 +108,10 @@ export function createChallengePlayView<
   // フックの呼び出し順は毎レンダー同じ
   const useFinishHandler =
     variant === "exam" ? useSubmitExamOnFinish : useSaveOnFinish;
-  const useBoardState = config.useBoardState ?? useNoBoardState;
 
   function ChallengePlayView(props: TProps) {
     const t = useTranslations(namespace);
     const verified = useVerifiedChallenge();
-    const boardState = useBoardState(props);
     // チャレンジのルール（制限時間・ミス上限）はレジストリが正典。
     // 練習ごとの上書き（昇級試験のミス1回等）もここ経由で効く
     const { gameSession, timerControl } = useTimedSession({
@@ -196,7 +173,6 @@ export function createChallengePlayView<
               presentQuestion,
             },
             props,
-            boardState,
           )}
         </Fragment>
       </ChallengeShell>
@@ -258,7 +234,7 @@ function PracticePlayFallback({
  * トレーニングビューの生成設定
  * トレーニングビュー設定
  */
-export interface TrainingViewConfig<TProps, TState> {
+export interface TrainingViewConfig<TProps> {
   /**
    * ルートスラッグ（例: "jantou-fu"）。
    * 辞書の namespace はレジストリから導出し、終了リンクのパス生成にも使う。
@@ -279,22 +255,11 @@ export interface TrainingViewConfig<TProps, TState> {
    */
   readonly help?: ReactNode;
   /**
-   * 盤面が必要とする追加状態を用意するフック
-   *
-   * チャレンジ側の {@link ChallengePlayViewConfig.useBoardState} と同じ役割。
-   * 出題条件をクエリから読む練習など、盤面の外に状態が要るとき使う。
-   */
-  readonly useBoardState?: (props: TProps) => TState;
-  /**
    * 盤面の描画
    *
    * ビューの render 中に無条件で呼ばれるため、この中でフックを呼んでもよい。
    */
-  readonly renderBoard: (
-    args: TrainingBoardArgs,
-    props: TProps,
-    state: TState,
-  ) => ReactNode;
+  readonly renderBoard: (args: TrainingBoardArgs, props: TProps) => ReactNode;
   /**
    * 回数制限に通す模試の出題（問題を 1 問作る。成立しなければ undefined）
    *
@@ -326,8 +291,7 @@ function useNoQuotaHost(): QuotaQuestionHost | undefined {
  */
 export function createTrainingView<
   TProps extends object = Record<string, never>,
-  TState = undefined,
->(config: TrainingViewConfig<TProps, TState>): (props: TProps) => ReactNode {
+>(config: TrainingViewConfig<TProps>): (props: TProps) => ReactNode {
   const { slug, maxWidth, hasSubmitButton, help, renderBoard } = config;
   // チャレンジ側のルール（制限時間・ミス上限）は CTA の補足文に出す
   const {
@@ -336,7 +300,6 @@ export function createTrainingView<
     timeLimit,
     kind: variant,
   } = challengeViewSettings(slug);
-  const useBoardState = config.useBoardState ?? useNoBoardState;
   // 回数制限の対象かはスラッグで決まる（生成時に固定。フックの呼び順が毎レンダー同じ）
   const quotaMenu = isQuotaMenu(slug) ? slug : undefined;
   const { generateQuestion } = config;
@@ -359,7 +322,6 @@ export function createTrainingView<
     const tq = useTranslations("practiceQuota");
     const tt = useTranslations("training");
     const router = useLocalizedRouter();
-    const boardState = useBoardState(props);
     const session = useTrainingSession();
     const {
       correctCount,
@@ -420,7 +382,6 @@ export function createTrainingView<
         onAnswer: handleAnswer,
       },
       props,
-      boardState,
     );
 
     return (

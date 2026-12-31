@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
+import type { TableFormat } from "@mahjong-scoring/core";
 import {
   practiceMenuFromCatalog,
   relatedChaptersForPractice,
@@ -45,6 +46,7 @@ export function PracticeCard({
   slug,
   variant,
   attempted = false,
+  tableFormat = "yonma",
 }: {
   readonly slug: PracticeMenuSlug;
   /**
@@ -54,6 +56,11 @@ export function PracticeCard({
   readonly variant?: string;
   /** チャレンジを 1 回でも終えたか（どのバリアントでも） */
   readonly attempted?: boolean;
+  /**
+   * 並べる一覧の対局の形式。三麻では級のピルを出さず（段級位は四麻だけ）、例示の
+   * 手牌を三麻のものにする
+   */
+  readonly tableFormat?: TableFormat;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -61,9 +68,10 @@ export function PracticeCard({
   const tRanks = useTranslations("ranks");
   const tAll = useTranslations();
   const router = useRouter();
-  const rank = practiceMenuFromCatalog(slug)?.rank;
+  const rank =
+    tableFormat === "yonma" ? practiceMenuFromCatalog(slug)?.rank : undefined;
   const firstChapter = relatedChaptersForPractice(slug)[0];
-  const visual = practiceCardVisual(slug, (key) => t(key));
+  const visual = practiceCardVisual(slug, (key) => t(key), tableFormat);
 
   return (
     <Pressable

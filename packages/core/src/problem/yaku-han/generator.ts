@@ -9,6 +9,7 @@ import {
   getYakuHanEntries,
 } from "./constants";
 import type { YakuHanRange } from "./constants";
+import type { SanmaRuleId } from "../../rules/sanma";
 import type { YakuHanQuestion } from "./types";
 
 /** 役名と門前 / 鳴きの組を 1 つの文字列にする（同じ問題かどうかの比較に使う） */
@@ -23,8 +24,11 @@ function questionKey(question: YakuHanQuestion): string {
  * 役ごとに門前の問題を 1 つ、鳴き状態で出題してよい役（{@link canPromptNaki}）
  * には鳴きの問題をもう 1 つ持つ。それ以外の役は常に門前で出題する。
  */
-function listYakuHanQuestions(range: YakuHanRange): readonly YakuHanQuestion[] {
-  return getYakuHanEntries(range).flatMap((entry) => [
+function listYakuHanQuestions(
+  range: YakuHanRange,
+  sanma: SanmaRuleId | undefined,
+): readonly YakuHanQuestion[] {
+  return getYakuHanEntries(range, sanma).flatMap((entry) => [
     { yakuName: entry.name, isMenzen: true, correctHan: entry.menzenHan },
     ...(canPromptNaki(entry)
       ? [{ yakuName: entry.name, isMenzen: false, correctHan: entry.nakiHan }]
@@ -48,13 +52,16 @@ function listYakuHanQuestions(range: YakuHanRange): readonly YakuHanQuestion[] {
  * @param range - 出題範囲
  * @param asked - このセッションで既に出した問題（古い順。今出している問題を含む）
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻で出題するときのルールの名前（既定: 四麻）。三麻で成立
+ *   しない役（三色同順）を出題しない
  */
 export function generateYakuHanQuestion(
   range: YakuHanRange = DEFAULT_YAKU_HAN_RANGE,
   asked: readonly YakuHanQuestion[] = [],
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): YakuHanQuestion {
-  const pool = listYakuHanQuestions(range);
+  const pool = listYakuHanQuestions(range, sanma);
   const poolKeys = new Set(pool.map(questionKey));
 
   let askedInRound = new Set<string>();

@@ -208,6 +208,28 @@ describe("TrainingShell チャレンジ導線", () => {
   });
 });
 
+describe("TrainingShell 三麻のトレーニング", () => {
+  it("三麻のトレーニングからは三麻のチャレンジへ渡す", () => {
+    setSearchParams("table=sanma-tenhou");
+    renderShell({ slug: "score-calculation" });
+
+    const cta = screen.getByRole("link", { name: /challengeButton/ });
+    expect(cta.getAttribute("href")).toBe(
+      "/practice/score-calculation/play?table=sanma-tenhou",
+    );
+  });
+
+  it("三麻に対応していない練習では、URL に指定があっても四麻のまま渡す", () => {
+    setSearchParams("table=sanma-tenhou");
+    renderShell({ slug: "score-table" });
+
+    const cta = screen.getByRole("link", { name: /challengeButton/ });
+    expect(cta.getAttribute("href")).toBe(
+      "/practice/score-table/play?variant=ko_mangan_plus",
+    );
+  });
+});
+
 describe("TrainingShell 模試（昇級試験のトレーニング）", () => {
   function renderExamShell() {
     return renderShell({

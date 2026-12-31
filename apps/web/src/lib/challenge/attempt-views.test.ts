@@ -28,7 +28,11 @@ const T0 = 1_000_000;
 const LIMIT_MS = practiceMenuByType(MENU).timeLimit * 1000;
 
 function generatedQuestion(): ChallengeQuestion {
-  const generated = generateChallengeQuestion(MENU, "default", SETTINGS);
+  const generated = generateChallengeQuestion({
+    menuType: MENU,
+    variant: "default",
+    settings: SETTINGS,
+  });
   if (!generated) throw new Error("出題を作れなかった");
   return generated;
 }
@@ -92,6 +96,40 @@ describe("parseBeginRequest", () => {
     expect(parseBeginRequest("yaku_han", "default", SETTINGS, undefined)).toBe(
       undefined,
     );
+  });
+});
+
+describe("parseBeginRequest の対局の形式", () => {
+  const parse = (menuType: string, table?: unknown) =>
+    parseBeginRequest(menuType, "default", SETTINGS, undefined, table);
+
+  it("送らなければ四麻で、三麻のルールのキーを持たない", () => {
+    expect(parse("score_calculation")).not.toHaveProperty("sanma");
+  });
+
+  it.each([
+    ["sanma-tenhou", "tenhou"],
+    ["sanma-mahjong-soul", "mahjongSoul"],
+  ])("%s を三麻のルールとして読む", (table, sanma) => {
+    expect(parse("score_calculation", table)?.sanma).toBe(sanma);
+    expect(parse("mangan_score_calculation", table)?.sanma).toBe(sanma);
+    expect(parse("han_count", table)?.sanma).toBe(sanma);
+    expect(parse(MENU, table)?.sanma).toBe(sanma);
+  });
+
+  it("読めない値・三麻に対応していない練習と昇級試験は、四麻に落とさず断る", () => {
+    expect(parse("score_calculation", "sanma")).toBeUndefined();
+    expect(parse("score_calculation", 3)).toBeUndefined();
+    expect(
+      parseBeginRequest(
+        "score_table",
+        "all",
+        SETTINGS,
+        undefined,
+        "sanma-tenhou",
+      ),
+    ).toBeUndefined();
+    expect(parse("score_exam", "sanma-tenhou")).toBeUndefined();
   });
 });
 
@@ -163,6 +201,12 @@ describe("resumableEntry", () => {
         { ...request, settings: { renfonpaiAs4Fu: true } },
       ),
     ).toBeUndefined();
+    expect(
+      resumableEntry(
+        { id: ID, state, consumed: false },
+        { ...request, sanma: "tenhou" },
+      ),
+    ).toBeUndefined();
   });
 });
 
@@ -177,11 +221,22 @@ describe("outcomeResult / finishResult", () => {
     expect(outcomeResult({ kind: "unrecorded" })).toBeUndefined();
   });
 
-  it("記録した練習の確定結果にだけ土俵（練習種別とバリアント）を添える", () => {
+  it("記録した練習の確定結果にだけ土俵（練習種別・バリアント・形式）を添える", () => {
     const state = running();
     expect(
       finishResult(state, { kind: "recorded", challengeResultId: "r1" }),
-    ).toEqual({ challengeResultId: "r1", menuType: MENU, variant: "default" });
+    ).toEqual({
+      challengeResultId: "r1",
+      menuType: MENU,
+      variant: "default",
+      tableFormat: "yonma",
+    });
+    expect(
+      finishResult(running({ sanma: "mahjongSoul" }), {
+        kind: "recorded",
+        challengeResultId: "r1",
+      }),
+    ).toMatchObject({ tableFormat: "sanma" });
     expect(finishResult(state, { kind: "graded", grantedRanks: [] })).toEqual({
       grantedRanks: [],
     });

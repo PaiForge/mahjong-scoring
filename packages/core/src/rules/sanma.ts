@@ -18,9 +18,16 @@ import {
  * 対局の形式（四人麻雀 / 三人麻雀）
  * 対局の形式
  *
- * 画面ごとに選ぶ（練習の設定・点数早見表）。アプリ全体では切り替えない —
- * 記録の土俵（チャレンジ・ランキング）と全員共通の出題（本日の問題）は四麻の
- * ままで、全体の切り替えにすると未対応の画面すべてに「ここは四麻」の表示が要る。
+ * 利用者はアプリ全体で 1 つを選ぶ（ホームの切り替え。features の
+ * `sanma/table-mode.ts`）。三麻のあいだは三麻に対応した練習と三麻の本日の問題だけを
+ * 並べ、段級位のような四麻だけのものは入口を出さない。どの形式の問題かを決めるのは
+ * 選んだモードではなく問題や URL の側で、モードは「これから何を始めるか」にだけ効く。
+ *
+ * チャレンジの記録はこの値で分ける。四麻と三麻は牌もツモの支払いも違い、同じ
+ * 練習でも難易度が別になるため、自己ベスト・ランキングを混ぜない。三麻の
+ * ルール（{@link SanmaRuleId}）では分けない — チャレンジの出題からルールで
+ * 正解が割れる手を落とすので、どのルールで遊んでも同じ問題になる
+ * （features の `challenge/rule-boundary.ts`）。
  */
 export type TableFormat = (typeof TABLE_FORMATS)[number];
 
@@ -142,6 +149,17 @@ export interface SanmaScene {
   readonly nukiPeiCount: NukiPeiCount;
 }
 
+/** 抜ける北の枚数（卓に 4 枚） */
+const NUKI_PEI_COUNTS: readonly NukiPeiCount[] = [0, 1, 2, 3, 4];
+
+/**
+ * 値が抜いた北の枚数として正しいか
+ * 抜きドラ枚数判定
+ */
+export function isNukiPeiCount(value: unknown): value is NukiPeiCount {
+  return NUKI_PEI_COUNTS.some((count) => count === value);
+}
+
 /**
  * 文字列が三麻のルールの名前か
  * 三麻ルールID判定
@@ -172,6 +190,18 @@ export function resolveSanmaRuleId(
 ): SanmaRuleId | undefined {
   if (tableFormat !== "sanma") return undefined;
   return isSanmaRuleId(sanmaRule) ? sanmaRule : DEFAULT_SANMA_RULE_ID;
+}
+
+/**
+ * 出題に使う三麻のルールの名前から、対局の形式を決める
+ * 対局の形式導出
+ *
+ * 出題と URL はルールの名前まで持ち、記録は形式だけで分ける。その間の変換。
+ *
+ * @param sanmaRule - 三麻のルールの名前。四麻は undefined
+ */
+export function tableFormatOf(sanmaRule: SanmaRuleId | undefined): TableFormat {
+  return sanmaRule === undefined ? DEFAULT_TABLE_FORMAT : "sanma";
 }
 
 /**

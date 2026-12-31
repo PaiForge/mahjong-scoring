@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslations } from "use-intl";
 import { generateMachiFuQuestion } from "@mahjong-scoring/core";
@@ -7,7 +8,7 @@ import {
   type MachiFuQuestionResult,
 } from "@mahjong-scoring/features/practice/machi-fu/types";
 
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { FuChoiceGrid } from "../../components/fu-choice-grid";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
@@ -23,15 +24,20 @@ import { CountdownCover } from "../../components/countdown-cover";
  * トレーニング両モードで共有する。
  */
 export function MachiFuBoard({
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<MachiFuQuestionResult>) {
+}: SanmaReadyBoardProps<MachiFuQuestionResult>) {
   const t = useTranslations("machiFu");
+  const generateQuestion = useCallback(
+    () => generateMachiFuQuestion(undefined, undefined, sanmaRule),
+    [sanmaRule],
+  );
   const { question, selectedFu, handleSelect } = useFuChoiceBoard({
-    generateQuestion: generateMachiFuQuestion,
+    generateQuestion,
     options: MACHI_FU_OPTIONS,
     toResult: toQuestionResult,
     showFeedback,

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { MultiSelect } from "../../../components/multi-select";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
@@ -36,15 +37,18 @@ export function YakuSelect({
   onChange,
   disabled = false,
   labelAction,
+  sanmaRule,
 }: {
   readonly value: readonly string[];
   readonly onChange: (value: string[]) => void;
   readonly disabled?: boolean;
   /** ラベルの右端に添える操作（{@link YakuLabelRow} に渡す） */
   readonly labelAction?: ReactNode;
+  /** 三麻の問題のルール。三麻では成立しない役を並べない。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }) {
   const tPicker = useTranslations("common.yakuPicker");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
 
   return (
     <View>

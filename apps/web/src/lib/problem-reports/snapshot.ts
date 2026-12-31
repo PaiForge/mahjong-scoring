@@ -12,7 +12,8 @@
  * 現行の採点で組み立て直す（採点の修正に追随させるため）。そのままだと、採点を
  * 直した後は誤って出ていた正解が残らない。クライアントが画面の正解を送る形は、
  * 検証しきれない自由な JSON を受け取ることになるので採らない。入力は盤面と
- * 報告者のルール設定（真偽値 7 つ）だけにし、サーバーが同じ採点（core の
+ * 報告者のルール設定（真偽値 7 つ。三麻の盤面では三麻のルールの名前も）だけにし、
+ * サーバーが同じ採点（core の
  * `rebuildAgariQuestion` / `rebuildTenpaiQuestion`）で組み立てる。サーバーの採点は
  * 同じデプロイのクライアントと同じコードなので、受付時に組み立てれば画面に
  * 出ていたものと同じ正解になる（どのデプロイかを `revision` に残す）。
@@ -33,6 +34,7 @@ import {
   type Payment,
   type PracticeProblemArchiveRequest,
   type RuleSettings,
+  type SanmaRuleId,
   type ScoreQuestion,
 } from "@mahjong-scoring/core";
 import { ruleConfigOfSettings } from "@mahjong-scoring/features/daily-problem/question";
@@ -52,7 +54,7 @@ export interface ShownScore {
   readonly payment: Payment;
   /** 役満何個分か（0 は役満でない） */
   readonly yakumanMultiplier: number;
-  /** 役の内訳（ドラ・裏ドラを含む） */
+  /** 役の内訳（ドラ・裏ドラ・抜きドラを含む） */
   readonly yaku: readonly { readonly name: string; readonly han: number }[];
 }
 
@@ -80,6 +82,13 @@ export type ShownAnswer =
 export interface ProblemReportSnapshot {
   /** 報告者のルール設定（正解はこの設定で組み立てた） */
   readonly ruleSettings: RuleSettings;
+  /**
+   * 報告者に出していた三麻のルール。三麻の盤面の報告だけが持つ
+   *
+   * このとき正解はこのルールで組み立て、`ruleSettings` は使わない（三麻では
+   * ルールの名前が採点をすべて決める）。
+   */
+  readonly sanmaRule?: SanmaRuleId;
   /** 受付時のデプロイ（`VERCEL_GIT_COMMIT_SHA`。無ければ null） */
   readonly revision: string | null;
   /** 受付時の採点で組み立て直した正解。組み立てられなければ理由 */
@@ -103,10 +112,15 @@ function shownScoreOf(question: ScoreQuestion): ShownScore {
 function shownAnswerOf(
   request: PracticeProblemArchiveRequest,
   ruleSettings: RuleSettings,
+  sanmaRule: SanmaRuleId | undefined,
 ): ProblemReportSnapshot["answer"] {
   const ruleConfig = ruleConfigOfSettings(ruleSettings);
   if (request.kind === "agari-score") {
-    const rebuilt = rebuildAgariQuestion(request.payload, ruleConfig);
+    const rebuilt = rebuildAgariQuestion(
+      request.payload,
+      ruleConfig,
+      sanmaRule,
+    );
     if (rebuilt.isErr()) return { rebuildError: rebuilt.error };
     return { kind: "agari-score", score: shownScoreOf(rebuilt.value) };
   }
@@ -128,14 +142,17 @@ function shownAnswerOf(
  *
  * @param request - 検証済みの盤面（`parsePracticeProblemArchiveRequest` を通ったもの）
  * @param ruleSettings - 報告者のルール設定（検証済みの真偽値 7 つ）
+ * @param sanmaRule - 報告者に出していた三麻のルール。四麻の盤面では undefined
  */
 export function buildProblemReportSnapshot(
   request: PracticeProblemArchiveRequest,
   ruleSettings: RuleSettings,
+  sanmaRule?: SanmaRuleId,
 ): ProblemReportSnapshot {
   return {
     ruleSettings,
+    ...(sanmaRule === undefined ? {} : { sanmaRule }),
     revision: deploymentRevision(),
-    answer: shownAnswerOf(request, ruleSettings),
+    answer: shownAnswerOf(request, ruleSettings, sanmaRule),
   };
 }

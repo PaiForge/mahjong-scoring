@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 // 手牌のプレビュー（牌）を描くので TileImageProvider で包む render を使う
 import { render } from "@/test/tile-image-render";
 
-import { eligibleAgariPayload } from "@/lib/daily-problem/test-payloads";
+import {
+  eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
+} from "@/lib/daily-problem/test-payloads";
 
 vi.mock("next-intl/server", async () => await import("@/test/intl-mock"));
 // 主ボタン（LinkButton）が遷移待ちの表示でクライアント側の辞書を引く
@@ -56,6 +59,21 @@ describe("DailyProblemSection", () => {
 
     expect(getByText("card.answeredIncorrect")).toBeTruthy();
     expect(queryByText("card.answeredCorrect")).toBeNull();
+  });
+
+  it("三麻の盤面なら三麻の本日の問題へ送る", async () => {
+    const { container, getByRole } = render(
+      await DailyProblemSection({
+        payload: eligibleSanmaAgariPayload(),
+        answer: undefined,
+        locale: "ja",
+      }),
+    );
+
+    expect(container.querySelector("img")).toBeTruthy();
+    expect(getByRole("link", { name: "card.start" }).getAttribute("href")).toBe(
+      "/daily-problem/sanma",
+    );
   });
 
   it("英語のページでは英語の本日の問題へ送る", async () => {

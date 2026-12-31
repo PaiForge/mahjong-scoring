@@ -50,6 +50,10 @@ import {
   useScoreBoardQuestion,
 } from "../../_hooks/use-score-board-question";
 import type { ScoreGeneratorOptions } from "@mahjong-scoring/features/practice/score/generator-options";
+import {
+  TABLE_PARAM,
+  tableTokenOf,
+} from "@mahjong-scoring/features/practice/score/table-param";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 
 import { AGARI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
@@ -157,17 +161,22 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
   // 要求が重なるとログイン済みの無料枠が 1 回の操作で 2 回減る。他の 3 盤面
   // （聴牌形・アプリの両方）と同じく処理側でも止める
   //
-  // 固定の問題では同じ練習の play へ移る（URL は常にその 1 問を指す）
+  // 固定の問題では同じ練習の play へ移る（URL は常にその 1 問を指す）。三麻の問題からは
+  // 三麻の play へ — 形式は URL で決まるので、付けないと次から四麻になる
   const isPinned = pinnedProblem !== undefined;
+  const pinnedSanmaRule = isPinned ? currentQuestion?.sanma?.rule : undefined;
   const handleNext = useCallback(() => {
     if (isPinned) {
-      router.push(`${AGARI_SCORE_PRACTICE_HREF}/play`);
+      const table = tableTokenOf(pinnedSanmaRule);
+      router.push(
+        `${AGARI_SCORE_PRACTICE_HREF}/play${table === undefined ? "" : `?${TABLE_PARAM}=${table}`}`,
+      );
       return;
     }
     if (isChecking) return;
     scrollToPracticeAnchor();
     void requestQuestion();
-  }, [isPinned, router, isChecking, requestQuestion]);
+  }, [isPinned, pinnedSanmaRule, router, isChecking, requestQuestion]);
 
   // 「わからない」: 無回答のまま正解を開示する（統計には入らない）。
   // 旧仕様のスキップ（開示なしで次問題へ）は、開示後の「次の問題へ」連打で代替できる
@@ -234,16 +243,12 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
       isAnswered={isAnswered}
       questionSeq={questionSeq}
       handleSubmit={handleSubmit}
-      // 報告と同じく、保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
-      // 三麻のルールの欄が無く、URL を開いた人に別の問題が出る
       share={
-        currentQuestion.sanma === undefined && (
-          <ProblemShareButton
-            key={questionSeq}
-            problem={() => agariArchiveRequestOf(currentQuestion)}
-            publicId={pinnedProblem?.publicId}
-          />
-        )
+        <ProblemShareButton
+          key={questionSeq}
+          problem={() => agariArchiveRequestOf(currentQuestion)}
+          publicId={pinnedProblem?.publicId}
+        />
       }
     >
       <Button size="lg" fullWidth onClick={handleNext} disabled={isChecking}>
@@ -341,12 +346,11 @@ function AgariScoreBoardInner({ pinnedProblem }: AgariScoreBoardProps) {
             </PracticeFooterAction>
           </PracticeFooterActions>
         </div>
-        {/* 問題の報告は保存できる形の盤面（四麻）だけ。三麻の盤面は保存形式に
-            抜いた北と三麻のルールの欄が無く、報告しても再現できない */}
-        {isAnswered && currentQuestion.sanma === undefined && (
+        {isAnswered && (
           <ProblemReportButton
             problem={() => agariArchiveRequestOf(currentQuestion)}
             context="agari-score"
+            sanmaRule={currentQuestion.sanma?.rule}
           />
         )}
       </ContentContainer>

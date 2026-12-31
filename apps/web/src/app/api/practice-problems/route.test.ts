@@ -102,7 +102,7 @@ describe("POST /api/practice-problems", () => {
 
   it.each([
     ["形の違う本文", { kind: "agari-score" }],
-    ["未知の版", { ...meldedAgariRequest(), schemaVersion: 2 }],
+    ["未知の版", { ...meldedAgariRequest(), schemaVersion: 3 }],
     ["JSON でない本文", "{not json"],
     [
       "上限（4096 バイト）を超える本文",

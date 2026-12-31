@@ -5,7 +5,10 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import type { PracticeProblemArchiveRequest } from "@mahjong-scoring/core";
+import type {
+  PracticeProblemArchiveRequest,
+  SanmaRuleId,
+} from "@mahjong-scoring/core";
 import type {
   ProblemReportContext,
   ProblemReportStage,
@@ -36,6 +39,8 @@ interface ProblemReportButtonProps {
   readonly problem: () => PracticeProblemArchiveRequest;
   /** 報告を出す画面 */
   readonly context: ProblemReportContext;
+  /** 出している三麻の問題のルール。四麻の問題は undefined */
+  readonly sanmaRule?: SanmaRuleId;
 }
 
 /** ボタンを出すのは答え合わせの後だけなので、段階は常に「全部見せた」 */
@@ -79,6 +84,7 @@ const STAGE: ProblemReportStage = "revealed";
 export function ProblemReportButton({
   problem,
   context,
+  sanmaRule,
 }: ProblemReportButtonProps) {
   const t = useTranslations("problemReport");
   const { user, isLoading } = useAuth();
@@ -108,6 +114,7 @@ export function ProblemReportButton({
         onClose={() => setIsOpen(false)}
         problem={problem}
         context={context}
+        sanmaRule={sanmaRule}
         stage={STAGE}
       />
     </>,

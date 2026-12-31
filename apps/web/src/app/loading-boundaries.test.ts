@@ -110,6 +110,7 @@ const DYNAMIC_ROUTES: ReadonlySet<string> = new Set([
   "/banned",
   "/contact/confirm",
   "/daily-problem",
+  "/daily-problem/sanma",
   "/dashboard",
   "/dojo",
   "/dojo/ranks/[slug]",

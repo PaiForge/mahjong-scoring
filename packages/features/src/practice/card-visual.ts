@@ -1,5 +1,5 @@
 import { HaiKind, parseHais } from "@mahjong-scoring/core";
-import type { HaiKindId } from "@mahjong-scoring/core";
+import type { HaiKindId, TableFormat } from "@mahjong-scoring/core";
 
 import type { Translate } from "../i18n/translate";
 import type { PracticeMenuSlug } from "../practice-menu-types";
@@ -22,7 +22,10 @@ type LabelKey = "naki" | "yakuName" | "manganHan";
 type Subject =
   | {
       readonly kind: "tiles";
-      /** 牌のまとまり。複数渡すと間隔を空けて並ぶ（面子 と 雀頭） */
+      /**
+       * 牌のまとまり。複数渡すと間隔を空けて並ぶ（面子 と 雀頭）。四麻と三麻の
+       * 一覧で同じものを出すので、三麻で使わない二萬〜八萬を入れない
+       */
       readonly groups: readonly (readonly HaiKindId[])[];
       /** 和了牌。待ちの練習だけが持ち、手の内と分けて描く */
       readonly agariHai?: HaiKindId;
@@ -40,6 +43,11 @@ type Subject =
       readonly kind: "hand";
       /** 手牌の MPSZ 表記。読めるように文字列で持ち、牌 ID へは引くときに直す */
       readonly mpsz: string;
+      /**
+       * 三麻の一覧に出す手牌。三麻に対応した練習（レジストリの `supportsSanma`）
+       * だけが持つ。四麻の例示には三麻で使わない二萬〜八萬が入るため
+       */
+      readonly sanmaMpsz?: string;
     }
   | {
       /** 牌が出ず、文言だけが出る出題 */
@@ -116,7 +124,7 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
       subject: {
         kind: "tiles",
         groups: [
-          [HaiKind.ManZu2, HaiKind.ManZu3, HaiKind.ManZu4],
+          [HaiKind.PinZu2, HaiKind.PinZu3, HaiKind.PinZu4],
           [HaiKind.Chun, HaiKind.Chun],
         ],
         size: "xs",
@@ -126,7 +134,11 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
     // 符の付く暗刻を 2 つ持つ手。符を拾う対象が手牌のどこにあるかを見せる。
     // 字牌に東を使うのは、白が白紙の牌で「画像が出ていない」ように見えるため
     "total-fu": {
-      subject: { kind: "hand", mpsz: "23499m111p789s111z" },
+      subject: {
+        kind: "hand",
+        mpsz: "23499m111p789s111z",
+        sanmaMpsz: "99m111234p789s111z",
+      },
       unit: "fu",
     },
     // 役名と鳴きの状態だけが出る唯一の練習。牌は 1 枚も出ない。
@@ -137,12 +149,20 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
     },
     // 順子だけの門前手。役が 1 つに定まらない手を出す（すべて選ぶ練習のため）
     yaku: {
-      subject: { kind: "hand", mpsz: "234567m23455p678s" },
+      subject: {
+        kind: "hand",
+        mpsz: "234567m23455p678s",
+        sanmaMpsz: "234567p23455678s",
+      },
       unit: "yaku",
     },
     // 翻を生む役牌（中）の刻子を持つ手。数える対象は符ではなく役だと示す
     "han-count": {
-      subject: { kind: "hand", mpsz: "234m456p67899s777z" },
+      subject: {
+        kind: "hand",
+        mpsz: "234m456p67899s777z",
+        sanmaMpsz: "123789p67899s777z",
+      },
       unit: "han",
     },
     // 符と翻から表を引く練習。手牌は出ず、引くための 2 つの数だけが出る
@@ -151,14 +171,23 @@ const PRACTICE_CARD_VISUALS: Partial<Record<PracticeMenuSlug, CatalogVisual>> =
       unit: "score",
     },
     // 断幺九・平和・一盃口・三色同順で門前 5翻（満貫）の手。翻数は先に
-    // 示されるため、手牌と一緒にその翻数も出す
+    // 示されるため、手牌と一緒にその翻数も出す。三麻は三色同順が作れないので、
+    // 断幺九・平和・二盃口の 5翻にする
     "mangan-score-calculation": {
-      subject: { kind: "hand", mpsz: "234m23455p223344s" },
+      subject: {
+        kind: "hand",
+        mpsz: "234m23455p223344s",
+        sanmaMpsz: "223344p55667788s",
+      },
       unit: "score",
       note: "manganHan",
     },
     "score-calculation": {
-      subject: { kind: "hand", mpsz: "123456m789p23455s" },
+      subject: {
+        kind: "hand",
+        mpsz: "123456m789p23455s",
+        sanmaMpsz: "123456p23455789s",
+      },
       unit: "score",
     },
   };
@@ -203,16 +232,18 @@ export type ResolvedSubject =
  *
  * @param slug 練習スラッグ
  * @param t `practice` 名前空間の翻訳関数
+ * @param tableFormat 並べる一覧の対局の形式。三麻なら三麻の卓にある牌の手牌を出す
  */
 export function practiceCardVisual(
   slug: PracticeMenuSlug,
   t: PracticeTranslator,
+  tableFormat: TableFormat = "yonma",
 ): PracticeCardVisual | undefined {
   const visual = PRACTICE_CARD_VISUALS[slug];
   if (visual === undefined) return undefined;
 
   return {
-    subject: resolveSubject(visual.subject, t),
+    subject: resolveSubject(visual.subject, t, tableFormat),
     unitLabel: t(`cardExample.units.${visual.unit}`),
     note:
       visual.note === undefined ? undefined : t(`cardExample.${visual.note}`),
@@ -223,10 +254,15 @@ export function practiceCardVisual(
 function resolveSubject(
   subject: Subject,
   t: PracticeTranslator,
+  tableFormat: TableFormat,
 ): ResolvedSubject {
   if (subject.kind === "tiles") return subject;
   if (subject.kind === "hand") {
-    return { kind: "hand", tiles: parseHais(subject.mpsz) };
+    const mpsz =
+      tableFormat === "sanma"
+        ? (subject.sanmaMpsz ?? subject.mpsz)
+        : subject.mpsz;
+    return { kind: "hand", tiles: parseHais(mpsz) };
   }
   if (subject.kind === "fuHan") {
     return {

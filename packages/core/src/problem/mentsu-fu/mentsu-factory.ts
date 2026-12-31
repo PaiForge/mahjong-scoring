@@ -7,7 +7,6 @@ import {
   type Kantsu,
 } from "@pai-forge/riichi-mahjong";
 import { pickMentsuType, type MentsuWeights } from "../shared/pick-mentsu-type";
-import { SUIT_BASES } from "../../core/constants";
 import {
   randomBool,
   randomInt,
@@ -17,6 +16,9 @@ import {
 } from "../../core/random";
 import { calculateMentsuFu } from "../../core/score-table-math";
 import { isHaiKindId } from "../../core/type-guards";
+import type { SanmaRuleId } from "../../rules/sanma";
+import { SANMA_FURO } from "../score/utils/shape-generator";
+import { tableSuitBases } from "../shared/sanma-table";
 import { randomSimple, randomYaochu } from "../shared/tile-random";
 
 /**
@@ -28,15 +30,35 @@ export interface MentsuResult {
 }
 
 /**
+ * ポン・大明槓の鳴き元を決める
+ * 鳴き元選択
+ *
+ * 四麻は対面に固定する（乱数を引かない）。三麻に対面はいないので、上家か
+ * 下家を抽選する。
+ */
+function pickFuroFrom(
+  rng: RandomSource,
+  sanma: SanmaRuleId | undefined,
+): (typeof Tacha)[keyof typeof Tacha] {
+  return sanma === undefined
+    ? Tacha.Toimen
+    : randomChoice(SANMA_FURO.from, rng);
+}
+
+/**
  * ランダムな順子を生成する（0符）
  * 順子生成
  *
+ * 三麻ではチーができないので、鳴いた順子は作らない。
+ *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻のルールの名前。省略すると四麻
  */
 export function createRandomShuntsu(
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): MentsuResult | undefined {
-  const base = randomChoice(SUIT_BASES, rng);
+  const base = randomChoice(tableSuitBases(sanma), rng);
   const start = randomInt(0, 6, rng);
   const t1 = base + start;
   const t2 = base + start + 1;
@@ -46,7 +68,8 @@ export function createRandomShuntsu(
     return undefined;
   }
 
-  const isFuro = randomBool(0.5, rng);
+  const allowsChi = sanma === undefined || SANMA_FURO.allowsChi;
+  const isFuro = allowsChi && randomBool(0.5, rng);
   const hais = [t1, t2, t3] as const;
 
   const mentsu: Shuntsu = isFuro
@@ -65,21 +88,29 @@ export function createRandomShuntsu(
  * 刻子生成
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻のルールの名前。省略すると四麻
  */
 export function createRandomKoutsu(
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): MentsuResult {
   const isYaochu = randomBool(0.5, rng);
   const isOpen = randomBool(0.5, rng);
 
-  const tile = isYaochu ? randomYaochu(rng) : randomSimple(rng);
+  const tile = isYaochu
+    ? randomYaochu(rng)
+    : randomSimple(rng, tableSuitBases(sanma));
   const hais = [tile, tile, tile] as const;
 
   const mentsu: Koutsu = isOpen
     ? {
         type: MentsuType.Koutsu,
         hais,
-        furo: { type: FuroType.Pon, from: Tacha.Toimen, nakiHai: tile },
+        furo: {
+          type: FuroType.Pon,
+          from: pickFuroFrom(rng, sanma),
+          nakiHai: tile,
+        },
       }
     : { type: MentsuType.Koutsu, hais };
 
@@ -93,21 +124,29 @@ export function createRandomKoutsu(
  * 槓子生成
  *
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻のルールの名前。省略すると四麻
  */
 export function createRandomKantsu(
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): MentsuResult {
   const isYaochu = randomBool(0.5, rng);
   const isOpen = randomBool(0.5, rng);
 
-  const tile = isYaochu ? randomYaochu(rng) : randomSimple(rng);
+  const tile = isYaochu
+    ? randomYaochu(rng)
+    : randomSimple(rng, tableSuitBases(sanma));
   const hais = [tile, tile, tile, tile] as const;
 
   const mentsu: Kantsu = isOpen
     ? {
         type: MentsuType.Kantsu,
         hais,
-        furo: { type: FuroType.Daiminkan, from: Tacha.Toimen, nakiHai: tile },
+        furo: {
+          type: FuroType.Daiminkan,
+          from: pickFuroFrom(rng, sanma),
+          nakiHai: tile,
+        },
       }
     : { type: MentsuType.Kantsu, hais };
 
@@ -122,17 +161,19 @@ export function createRandomKantsu(
  *
  * @param weights - 面子種別の確率重み
  * @param rng - 乱数供給源（既定 `Math.random`）
+ * @param sanma - 三麻のルールの名前。省略すると四麻
  */
 export function createRandomMentsu(
   weights: Readonly<MentsuWeights>,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): MentsuResult {
   switch (pickMentsuType(weights, rng)) {
     case "shuntsu":
-      return createRandomShuntsu(rng) ?? createRandomKoutsu(rng);
+      return createRandomShuntsu(rng, sanma) ?? createRandomKoutsu(rng, sanma);
     case "koutsu":
-      return createRandomKoutsu(rng);
+      return createRandomKoutsu(rng, sanma);
     case "kantsu":
-      return createRandomKantsu(rng);
+      return createRandomKantsu(rng, sanma);
   }
 }

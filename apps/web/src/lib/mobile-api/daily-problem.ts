@@ -13,6 +13,10 @@
  * アプリには他の利用者を見せる画面を持ち込まない規約があり、本日の問題も
  * その外に置く。
  *
+ * @design 四麻と三麻のどちらかは要求で選び、省略は四麻
+ * 三麻を知らない版のアプリは何も付けないので、これまでどおり四麻だけを読み書きする。
+ * 知らない形式の名前は、四麻に読み替えず 400 にする（別の問題を黙って返さない）。
+ *
  * @design ユーザー名を決める前でも読み書きできる
  * レッスンの完了（`handleCompleteLessons`）と同じく、本人にしか見せない記録なので
  * ユーザー名を条件にしない（記録は `auth.users` に紐づき、プロフィールを要らない）。
@@ -22,8 +26,14 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
+import {
+  DEFAULT_TABLE_FORMAT,
+  TABLE_FORMATS,
+  isTableFormat,
+} from "@mahjong-scoring/core";
 import { parseDailyAnswerDetail } from "@mahjong-scoring/features/daily-problem/answer-detail";
 import {
+  DAILY_PROBLEM_TABLE_FORMAT_PARAM,
   dailyProblemDaySchema,
   type MobileDailyProblemAnswerResponse,
   type MobileDailyProblemErrorCode,
@@ -45,7 +55,12 @@ import { logExternalError } from "../log-error";
 import { authorizeMobileRequest } from "./auth";
 import { mobilePlatformOf } from "./platform";
 import { parseMobileBody } from "./request";
-import { mobileDeleted, mobileJson, mobileServerError } from "./response";
+import {
+  mobileDeleted,
+  mobileInvalidRequest,
+  mobileJson,
+  mobileServerError,
+} from "./response";
 
 // 詳細（解答の中身・回答モード・解答時のルール設定）を含む本文の上限。役を上限まで
 // 選んだ解答でも 2KB に届かない
@@ -57,6 +72,7 @@ const BODY_MAX_BYTES = 4096;
 // `parseDailyAnswerDetail` に通す
 const answerSchema = z.object({
   day: dailyProblemDaySchema,
+  tableFormat: z.enum(TABLE_FORMATS).default(DEFAULT_TABLE_FORMAT),
   isCorrect: z.boolean(),
   detail: z.unknown().optional(),
 });
@@ -95,12 +111,16 @@ export async function handleReadDailyProblem(
 ): Promise<NextResponse> {
   const auth = await authorizeMobileRequest(request, "readMobileDailyProblem");
   if (!auth.ok) return auth.response;
+  const tableFormat =
+    new URL(request.url).searchParams.get(DAILY_PROBLEM_TABLE_FORMAT_PARAM) ??
+    DEFAULT_TABLE_FORMAT;
+  if (!isTableFormat(tableFormat)) return mobileInvalidRequest();
   const now = new Date();
   const day = jstDayKey(now);
   try {
     const [problem, answer] = await Promise.all([
-      getDailyProblem(now),
-      readDailyProblemAnswer(auth.user.id, day),
+      getDailyProblem(now, tableFormat),
+      readDailyProblemAnswer(auth.user.id, day, tableFormat),
     ]);
     return mobileJson<MobileDailyProblemResponse>({
       day,
@@ -155,15 +175,15 @@ export async function handleRecordDailyProblemAnswer(
   if (!body.ok) return body.response;
   // 止めている間は GET が問題を出さないので、解答も今日の問題への解答として扱わない
   if (isDailyProblemDisabled()) return mobileStaleDay();
-  const { day, isCorrect } = body.data;
-  const detail = parseDailyAnswerDetail(body.data.detail);
+  const { day, tableFormat, isCorrect } = body.data;
+  const detail = parseDailyAnswerDetail(body.data.detail, tableFormat);
   // 種類を足したら型エラーで気付けるよう、保存に進める種類（`legacy` / `valid`）も列挙する
   switch (detail.kind) {
     case "invalidDetail":
       logExternalError(
         "POST /api/mobile/v1/daily-problem/answer",
         "本日の問題の解答の詳細の形が不正",
-        day,
+        { day, tableFormat },
       );
       return mobileDetailRejected(detail.kind);
     case "unsupportedDetail":
@@ -179,7 +199,7 @@ export async function handleRecordDailyProblemAnswer(
   try {
     const result = await recordDailyProblemAnswer(
       auth.user.id,
-      day,
+      { day, tableFormat },
       isCorrect,
       new Date(),
       detail.kind === "valid"

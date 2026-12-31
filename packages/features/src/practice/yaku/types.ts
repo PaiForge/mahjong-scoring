@@ -71,6 +71,7 @@ export function toQuestionResult(
     bakaze: haiIdToMpsz(context.bakaze),
     jikaze: haiIdToMpsz(context.jikaze),
     agariHai: haiIdToMpsz(context.agariHai),
+    ...(context.sanma === undefined ? {} : { sanma: context.sanma }),
     isTsumo: context.isTsumo,
     isRiichi: context.isRiichi,
     doraMarkers: context.doraMarkers.map(haiIdToMpsz),

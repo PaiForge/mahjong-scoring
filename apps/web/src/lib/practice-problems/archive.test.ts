@@ -33,6 +33,7 @@ import {
   meldedAgariRequest,
   parsedRequest,
   riichiTenpaiRequest,
+  sanmaAgariRequest,
 } from "./test-requests";
 
 let chain: QueryChainMock;
@@ -123,6 +124,27 @@ describe("archivePracticeProblem", () => {
     expect(insertedRow(0).contentHash).not.toBe(insertedRow(1).contentHash);
   });
 
+  it("三麻の盤面は三麻の版で保存し、抜いた北の枚数が違えば別のハッシュになる", async () => {
+    await archivePracticeProblem(sanmaAgariRequest(), "web");
+    await archivePracticeProblem(sanmaAgariRequest({ nukiPeiCount: 0 }), "web");
+
+    expect(insertedRow(0)).toMatchObject({
+      kind: "agari-score",
+      schemaVersion: 2,
+      identityVersion: 1,
+      payload: { sanma: { nukiPeiCount: 2 } },
+    });
+    expect(insertedRow(0).contentHash).not.toBe(insertedRow(1).contentHash);
+  });
+
+  it("四麻の盤面のハッシュ（配った URL の元）は三麻に対応する前と変わらない", async () => {
+    await archivePracticeProblem(meldedAgariRequest(), "web");
+    expect(insertedRow().contentHash).toBe(
+      "26e1a4290052199972246aa6c1847a72c89e54bb1b6be3c91e3210421d911c5f",
+    );
+    expect(insertedRow().payload).not.toHaveProperty("sanma");
+  });
+
   it("聴牌形も保存する", async () => {
     expect(
       await archivePracticeProblem(riichiTenpaiRequest(), "android"),
@@ -142,7 +164,7 @@ describe("archivePracticeProblem", () => {
     ],
     [
       "未知の版",
-      { kind: "agari-score", schemaVersion: 2, payload: {} },
+      { kind: "agari-score", schemaVersion: 3, payload: {} },
       "unsupportedSchemaVersion",
     ],
   ])(

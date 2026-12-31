@@ -10,6 +10,7 @@ import { TenpaiScoreHelpTour } from "../../../practice/endless/tenpai-score/tenp
 import { SectionTitle } from "../../../components/section-title";
 import { useTenpaiScoreSettingsStore } from "../../../hooks/use-score-settings-store";
 import { themed } from "../../../lib/use-theme";
+import { YonmaOnlyNotice } from "../../../sanma/yonma-only-notice";
 import { useTenpaiScoreStore } from "../../../practice/endless/tenpai-score/use-tenpai-score-store";
 import {
   ScoreSetupForm,
@@ -50,12 +51,13 @@ export default function TenpaiScoreSetupPage() {
         />
       }
     >
+      <YonmaOnlyNotice subject="practice" />
       <View style={styles.section}>
         <SectionTitle>{tp("settingsTitle")}</SectionTitle>
         <ScoreSetupForm
           settingsStore={useTenpaiScoreSettingsStore}
           showYakuFilter={false}
-          showTableFormat={false}
+          supportsSanma={false}
         >
           {/* 始める前に読ませる告知ではなく、「なぜこの形しか出ないのか」を
               引くための脚注（web と同じ） */}

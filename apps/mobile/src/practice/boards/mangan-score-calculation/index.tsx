@@ -17,8 +17,9 @@ import { ManganScoreCalculationHowToPlay } from "./mangan-score-calculation-how-
 export const manganScoreCalculationScreens: PracticeScreens = {
   Play: createChallengePlayView<ManganScoreCalculationQuestionResult>({
     slug: PRACTICE_SLUG.manganScoreCalculation,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <ManganScoreCalculationBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         lastAnswerCorrect={args.lastAnswerCorrect}
         isCountingDown={args.isCountingDown}
@@ -30,8 +31,9 @@ export const manganScoreCalculationScreens: PracticeScreens = {
   }),
   Training: createTrainingView({
     slug: PRACTICE_SLUG.manganScoreCalculation,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <ManganScoreCalculationBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         lastAnswerCorrect={args.lastAnswerCorrect}
         isTraining={args.isTraining}

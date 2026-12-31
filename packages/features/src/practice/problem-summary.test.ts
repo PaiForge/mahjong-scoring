@@ -5,6 +5,7 @@ import {
   meldedAgariQuestion,
   noYakuRonTenpaiQuestion,
   riichiTenpaiQuestion,
+  sanmaAgariQuestion,
   tenpaiRequest,
 } from "@mahjong-scoring/core/problem/archive/test-fixtures";
 import { describe, expect, it } from "vitest";
@@ -60,6 +61,15 @@ describe("problemSummaryOf", () => {
         doraMarkers: [Pei, ManZu1, SouZu5],
       },
     );
+  });
+
+  it("三麻の和了形は抜いた北の枚数を持つ（四麻はキーごと持たない）", () => {
+    expect(
+      problemSummaryOf(agariRequest(sanmaAgariQuestion())).sanma,
+    ).toStrictEqual({ nukiPeiCount: 2 });
+    expect(
+      problemSummaryOf(agariRequest(meldedAgariQuestion())),
+    ).not.toHaveProperty("sanma");
   });
 
   it("和了形・リーチあり: 純手牌は和了牌を含み、裏ドラ表示牌はリーチの有無だけになる", () => {

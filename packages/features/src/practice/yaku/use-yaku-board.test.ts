@@ -3,7 +3,11 @@ import { createElement } from "react";
 import { QuestionHostProvider, type QuestionHost } from "../use-question-host";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isYakuQuestionInRange, type YakuRange } from "@mahjong-scoring/core";
+import {
+  isYakuQuestionInRange,
+  type SanmaRuleId,
+  type YakuRange,
+} from "@mahjong-scoring/core";
 
 import { useYakuBoard } from "./use-yaku-board";
 
@@ -11,13 +15,21 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function render(range: YakuRange = "all") {
+function render(range: YakuRange = "all", sanmaRule?: SanmaRuleId) {
   const onAnswer = vi.fn();
   const onRecordResult = vi.fn();
+  const onYakuAnswered = vi.fn();
   const view = renderHook(() =>
-    useYakuBoard({ range, showFeedback: false, onAnswer, onRecordResult }),
+    useYakuBoard({
+      range,
+      sanmaRule,
+      showFeedback: false,
+      onAnswer,
+      onRecordResult,
+      onYakuAnswered,
+    }),
   );
-  return { ...view, onAnswer, onRecordResult };
+  return { ...view, onAnswer, onRecordResult, onYakuAnswered };
 }
 
 describe("useYakuBoard", () => {
@@ -37,6 +49,25 @@ describe("useYakuBoard", () => {
       expect(isYakuQuestionInRange(next.correctYakuNames, range)).toBe(true);
     },
   );
+
+  it("三麻では三麻の問題を出し、苦手な役の記録（四麻の成績）には渡さない", () => {
+    const sanma = render("two-han-plus", "tenhou");
+    const question = sanma.result.current.question!;
+    expect(question.context.sanma?.rule).toBe("tenhou");
+    expect(
+      isYakuQuestionInRange(question.correctYakuNames, "two-han-plus"),
+    ).toBe(true);
+    act(() => sanma.result.current.handleToggleYaku("立直"));
+    act(() => sanma.result.current.handleSubmit());
+    expect(sanma.onRecordResult).toHaveBeenCalledTimes(1);
+    expect(sanma.onYakuAnswered).not.toHaveBeenCalled();
+
+    const yonma = render();
+    expect(yonma.result.current.question?.context).not.toHaveProperty("sanma");
+    act(() => yonma.result.current.handleToggleYaku("立直"));
+    act(() => yonma.result.current.handleSubmit());
+    expect(yonma.onYakuAnswered).toHaveBeenCalledTimes(1);
+  });
 
   it("役を 1 つも選んでいなければ送らない", () => {
     const { result, onAnswer } = render();
@@ -88,6 +119,7 @@ it("サーバーが受理した解答だけを採点後の正解で記録する"
     () =>
       useYakuBoard({
         range: "all",
+        sanmaRule: undefined,
         showFeedback: false,
         onAnswer: vi.fn(),
         onYakuAnswered,
@@ -133,6 +165,7 @@ it("役の解答の通知が投げても記録と採点は続き、例外は外�
   const { result } = renderHook(() =>
     useYakuBoard({
       range: "all",
+      sanmaRule: undefined,
       showFeedback: false,
       onAnswer,
       onRecordResult,

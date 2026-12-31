@@ -77,6 +77,7 @@ const EN_NOINDEX_EXACT_PATHS = [
   "/contact/success",
   "/announcements",
   "/daily-problem",
+  "/daily-problem/sanma",
 ];
 
 /** 英語で出すが索引させない会員の画面（認証・ダッシュボード・マイページ・設定の 19 ページ） */
@@ -146,7 +147,7 @@ describe("getTranslatedPublication", () => {
     ).toBe("published-noindex");
   });
 
-  it("完全一致の行は公開単位どおり（索引対象 25 + 公開教材 + 法務・料金 6、noindex 54 + お問い合わせ・お知らせ・本日の問題 4 + 会員の画面 18）", () => {
+  it("完全一致の行は公開単位どおり（索引対象 25 + 公開教材 + 法務・料金 6、noindex 54 + お問い合わせ・お知らせ・本日の問題 5 + 会員の画面 18）", () => {
     expect([...translatedPublishedPaths("en")].sort()).toEqual(
       [
         ...EN_INDEXABLE_EXACT_PATHS,
@@ -154,7 +155,7 @@ describe("getTranslatedPublication", () => {
         ...EN_MEMBER_PATHS,
       ].sort(),
     );
-    expect(EN_NOINDEX_EXACT_PATHS).toHaveLength(54 + 4);
+    expect(EN_NOINDEX_EXACT_PATHS).toHaveLength(54 + 5);
     expect(
       translatedPublishedPaths("en").filter((path) =>
         path.startsWith("/lessons/"),

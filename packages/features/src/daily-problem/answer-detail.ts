@@ -3,6 +3,12 @@ import {
   isAnswerYakuId,
   type ScoreYakuId,
 } from "@mahjong-scoring/core/core/yaku-names";
+import {
+  DEFAULT_TABLE_FORMAT,
+  SANMA_RULE_IDS,
+  tableFormatOf,
+  type TableFormat,
+} from "@mahjong-scoring/core/rules/sanma";
 import type { RuleSettings } from "@mahjong-scoring/core/rules/settings";
 import { KO_TSUMO_INPUT_MODES } from "../settings/ko-tsumo-input";
 import { SCORE_INPUT_MODES } from "../settings/score-input";
@@ -40,12 +46,21 @@ export const submittedDailyAnswerSchema = z.strictObject({
   yaku: z.array(z.custom<ScoreYakuId>(isAnswerYakuId)).max(47),
 });
 
-/** 解答時に固定する端末情報。buildを再送時のヘッダーで上書きしない。 */
+/**
+ * 解答時に固定する端末情報。buildを再送時のヘッダーで上書きしない。
+ *
+ * `sanmaRule` は三麻の問題を組み立てたルールで、三麻の解答だけが持つ。三麻では
+ * `ruleSettings`（四麻のルール設定）は採点に効かないが、端末の状態として残す。
+ *
+ * 三麻を知らない版のサーバーは余分な項目を拒む（`strictObject`）ので、三麻の解答が
+ * 届いても `invalidDetail` になり、四麻の本日の問題への解答としては残らない。
+ */
 export const dailyAnswerClientSchema = z
   .strictObject({
     scoringVersion: positiveInteger.max(32767),
     build: z.string().min(1).max(256).optional(),
     ruleSettings: answerRuleSettingsSchema,
+    sanmaRule: z.enum(SANMA_RULE_IDS).optional(),
     scoreInput: z.enum(SCORE_INPUT_MODES),
     koTsumoInput: z.enum(KO_TSUMO_INPUT_MODES),
   })
@@ -88,16 +103,28 @@ export type ParsedDailyAnswerDetail =
   | { readonly kind: "unsupportedDetail" }
   | { readonly kind: "invalidDetail" };
 
-/** detailだけを検証する。省略だけが旧形式。未対応版は同じ内容で再送できる。 */
+/**
+ * detailだけを検証する。省略だけが旧形式。未対応版は同じ内容で再送できる。
+ *
+ * 三麻の解答は必ず詳細を持つ（詳細を送らない版は三麻の本日の問題を知らない）ので、
+ * 三麻では省略を旧形式とせず `invalidDetail` にする。どの形式の問題への解答かと、
+ * 詳細が持つ三麻のルールの有無が食い違うときも `invalidDetail`。
+ *
+ * @param value - 届いた詳細（信頼しない値）
+ * @param tableFormat - どの形式の本日の問題への解答か
+ */
 export function parseDailyAnswerDetail(
   value: unknown,
+  tableFormat: TableFormat = DEFAULT_TABLE_FORMAT,
 ): ParsedDailyAnswerDetail {
-  if (value === undefined) return { kind: "legacy" };
+  if (value === undefined)
+    return { kind: tableFormat === "yonma" ? "legacy" : "invalidDetail" };
   const version = z.object({ v: positiveInteger }).safeParse(value);
   if (!version.success) return { kind: "invalidDetail" };
   if (version.data.v !== 1) return { kind: "unsupportedDetail" };
   const parsed = dailyAnswerDetailSchema.safeParse(value);
-  return parsed.success
+  return parsed.success &&
+    tableFormatOf(parsed.data.client.sanmaRule) === tableFormat
     ? { kind: "valid", detail: parsed.data }
     : { kind: "invalidDetail" };
 }

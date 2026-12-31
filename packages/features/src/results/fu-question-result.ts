@@ -65,6 +65,7 @@ export function toFuQuestionResult(
     outcome: toNumericAnswerOutcome(userFu, question.answer),
     fuDetails: question.fuDetails,
     ruleConfig: context.ruleConfig,
+    ...(context.sanma === undefined ? {} : { sanma: context.sanma }),
   };
 }
 

@@ -8,13 +8,14 @@ import type { ChallengeBoardArgs } from "@mahjong-scoring/features/practice/boar
 import type { TotalFuQuestionResult } from "@mahjong-scoring/features/practice/total-fu/types";
 import { TOTAL_FU_VARIANT_RANGES } from "@mahjong-scoring/features/practice/total-fu/variants";
 import { useVariantQuery } from "../../_hooks/use-variant-query";
+import { useSanmaRuleQuery } from "../../_hooks/use-sanma-rule-query";
 import { TotalFuBoard } from "./total-fu-board";
 import { TotalFuGeneratingPlaceholder } from "./total-fu-generating-placeholder";
 
 /**
- * URL のバリアント（出題範囲）で盤面を描く
+ * URL のバリアント（出題範囲）と対局の形式で盤面を描く
  *
- * バリアントを `useSearchParams()` で読むため、静的ルートではこのサブツリーだけが
+ * どちらも `useSearchParams()` で読むため、静的ルートではこのサブツリーだけが
  * クライアント描画になる。シェル（タイトル・タイマー・ライフ）は
  * プリレンダーされたまま残る。
  */
@@ -24,11 +25,13 @@ function TotalFuBoardFromQuery({
   readonly args: ChallengeBoardArgs<TotalFuQuestionResult>;
 }) {
   const range = TOTAL_FU_VARIANT_RANGES[useVariantQuery(PRACTICE_SLUG.totalFu)];
+  const sanmaRule = useSanmaRuleQuery(PRACTICE_SLUG.totalFu);
 
   // onProceed は渡さない。チャレンジ中は符の内訳を出さず、結果ページで振り返る。
   return (
     <TotalFuBoard
       range={range}
+      sanmaRule={sanmaRule}
       showFeedback={args.showFeedback}
       isCountingDown={args.isCountingDown}
       onAnswer={args.onAnswer}

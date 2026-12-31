@@ -58,6 +58,18 @@ describe("buildDailyAnswerDetail", () => {
     });
   });
 
+  it("三麻の問題では組み立てた三麻のルールを持ち、四麻では持たない", () => {
+    const sanma = buildDailyAnswerDetail({
+      ...input,
+      sanmaRule: "mahjongSoul",
+    });
+    expect(sanma?.client.sanmaRule).toBe("mahjongSoul");
+    expect(parseDailyAnswerDetail(sanma, "sanma").kind).toBe("valid");
+    expect(buildDailyAnswerDetail(input)?.client).not.toHaveProperty(
+      "sanmaRule",
+    );
+  });
+
   it("「わからない」は解答を持たない", () => {
     const detail = buildDailyAnswerDetail({ ...input, answer: undefined });
     expect(detail).toMatchObject({ outcome: "gaveUp" });

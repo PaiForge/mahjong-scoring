@@ -2,6 +2,7 @@ import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
 import type { ScoreQuestion } from "@mahjong-scoring/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { agariArchiveRequestOf } from "../archive/archive-request";
 import { createAgariScoreStore } from "./use-agari-score-store";
 
 afterEach(() => {
@@ -181,7 +182,7 @@ describe("和了形の点数計算のストアの三麻", () => {
     requireFuForMangan: false,
   };
 
-  it("三麻の出題条件なら三麻の問題を作り、採用も役の解答も通知しない", () => {
+  it("三麻の出題条件なら三麻の問題を作って採用を通知し、役の解答は通知しない", () => {
     const onQuestionAdopted = vi.fn();
     const onYakuAnswered = vi.fn();
     const store = createAgariScoreStore(
@@ -202,16 +203,44 @@ describe("和了形の点数計算のストアの三麻", () => {
 
     store.getState().submitAnswer({ han: 1, fu: 30, yakus: [] } as never, mode);
     expect(store.getState().isAnswered).toBe(true);
-    expect(onQuestionAdopted).not.toHaveBeenCalled();
+    expect(onQuestionAdopted).toHaveBeenCalledExactlyOnceWith(question);
     expect(onYakuAnswered).not.toHaveBeenCalled();
   });
 
-  it("四麻に戻すと、次の問題は三麻の局面を持たず通知も戻る", () => {
-    const onQuestionAdopted = vi.fn();
+  it("URL で受けた三麻の盤面は、出題条件に関わらず端末の三麻のルールで組み立てる", () => {
+    const source = createAgariScoreStore(() => DEFAULT_RULE_SETTINGS);
+    source.getState().applyPracticeQuery("", { sanma: "tenhou" });
+    source.getState().generateNewQuestion();
+    const original = source.getState().currentQuestion;
+    if (original === undefined) throw new Error("問題を生成できなかった");
+
     const store = createAgariScoreStore(
       () => DEFAULT_RULE_SETTINGS,
-      onQuestionAdopted,
+      undefined,
+      undefined,
+      () => "mahjongSoul",
     );
+    store
+      .getState()
+      .applyPracticeQuery(
+        "problem:abc",
+        {},
+        JSON.stringify(agariArchiveRequestOf(original)),
+      );
+    store.getState().generateNewQuestion();
+
+    const question = store.getState().currentQuestion;
+    expect(question?.sanma).toEqual({
+      rule: "mahjongSoul",
+      nukiPeiCount: original.sanma?.nukiPeiCount,
+    });
+    expect(question?.tehai).toEqual(original.tehai);
+    // 端末の設定では採らないダブル役満を、雀魂のルールでは採る
+    expect(question?.ruleConfig.suuankouTanki).toBe(true);
+  });
+
+  it("四麻に戻すと、次の問題は三麻の局面を持たない", () => {
+    const store = createAgariScoreStore(() => DEFAULT_RULE_SETTINGS);
     store.getState().applyPracticeQuery("table=sanma-tenhou", {
       sanma: "tenhou",
     });
@@ -222,6 +251,5 @@ describe("和了形の点数計算のストアの三麻", () => {
     const question = store.getState().currentQuestion;
     expect(question).toBeDefined();
     expect(question && "sanma" in question).toBe(false);
-    expect(onQuestionAdopted).toHaveBeenCalledTimes(1);
   });
 });

@@ -44,7 +44,8 @@ function toArchivedRiichi(
  * 和了形問題保存変換
  *
  * 盤面だけを写す。ルール設定・正解・役と符の内訳は写さない（読み戻すときに
- * 閲覧者のルールで採点し直す）。
+ * 閲覧者のルールで採点し直す）。三麻の問題は抜いた北の枚数も写し、三麻のルールの
+ * 名前は写さない。
  */
 export function toAgariProblemPayload(
   question: ScoreQuestion,
@@ -57,6 +58,9 @@ export function toAgariProblemPayload(
     bakaze: question.bakaze,
     doraMarkers: [...question.doraMarkers],
     riichi: toArchivedRiichi(question.isRiichi, question.uraDoraMarkers),
+    ...(question.sanma === undefined
+      ? {}
+      : { sanma: { nukiPeiCount: question.sanma.nukiPeiCount } }),
   };
 }
 

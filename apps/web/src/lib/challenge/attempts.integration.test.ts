@@ -134,8 +134,51 @@ describe.skipIf(!url)("challenge transactions (PostgreSQL)", () => {
       challengeResultId: "saved",
       menuType: "machi_fu",
       variant: "default",
+      tableFormat: "yonma",
     });
     expect(mocked.save).toHaveBeenCalledTimes(1);
+  });
+  it("始めたときの対局の形式で記録し、確定の再送にも同じ形式を返す", async () => {
+    const settings = { renfonpaiAs4Fu: false };
+    for (const [table, tableFormat] of [
+      ["sanma-tenhou", "sanma"],
+      ["sanma-mahjong-soul", "sanma"],
+      [undefined, "yonma"],
+    ] as const) {
+      mocked.save.mockClear();
+      const attempt = await beginAttempt(
+        owner,
+        "score_calculation",
+        "default",
+        settings,
+        { table },
+      );
+      if (!attempt) throw new Error("start failed");
+      now += 3000;
+      await answerAttempt(owner, attempt.id, 0, 0);
+      // 回答の応答の猶予のぶん、時計は制限時間より少し後で切れる
+      now += practiceMenuByType("score_calculation").timeLimit * 1000 + 1000;
+      for (let i = 0; i < 2; i++)
+        expect(await finishAttempt(owner, attempt.id, false)).toMatchObject({
+          challengeResultId: "saved",
+          tableFormat,
+        });
+      expect(mocked.save).toHaveBeenCalledTimes(1);
+      expect(mocked.save.mock.calls[0][0]).toMatchObject({ tableFormat });
+    }
+  });
+  it("三麻に対応していない練習・読めない形式では開始しない", async () => {
+    const settings = { renfonpaiAs4Fu: false };
+    expect(
+      await beginAttempt(owner, "machi_fu", "default", settings, {
+        table: "sanma-tenhou",
+      }),
+    ).toBeUndefined();
+    expect(
+      await beginAttempt(owner, "score_calculation", "default", settings, {
+        table: "sanma",
+      }),
+    ).toBeUndefined();
   });
   it("直前の問題へ別の回答を送り直しても受け付けない", async () => {
     const attempt = await start();
@@ -249,6 +292,7 @@ describe.skipIf(!url)("challenge transactions (PostgreSQL)", () => {
       challengeResultId: "saved",
       menuType: "machi_fu",
       variant: "default",
+      tableFormat: "yonma",
     });
   });
   it("カウントダウン・フィードバック・停止中は回答を拒否する", async () => {

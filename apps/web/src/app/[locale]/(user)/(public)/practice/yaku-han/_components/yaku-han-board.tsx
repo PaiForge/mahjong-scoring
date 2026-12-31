@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { DEFAULT_YAKU_HAN_RANGE } from "@mahjong-scoring/core";
-import type { YakuHanRange } from "@mahjong-scoring/core";
+import type { SanmaRuleId, YakuHanRange } from "@mahjong-scoring/core";
 import { QuestionGeneratingPlaceholder } from "../../_components/question-generating-placeholder";
 import { YakuHanPrompt } from "./yaku-han-prompt";
 import { YakuHanAnswerForm } from "./yaku-han-answer-form";
@@ -13,6 +13,8 @@ import { useYakuHanBoard } from "@mahjong-scoring/features/practice/yaku-han/use
 interface YakuHanBoardProps extends RecordingPracticeBoardProps<YakuHanQuestionResult> {
   /** 出題範囲（役のフィルタ）。未指定時は全役から出題する */
   readonly range?: YakuHanRange;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }
 
 /**
@@ -24,6 +26,7 @@ export function YakuHanBoard({
   showFeedback,
   isCountingDown = false,
   range = DEFAULT_YAKU_HAN_RANGE,
+  sanmaRule,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
@@ -31,6 +34,7 @@ export function YakuHanBoard({
   const t = useTranslations("yakuHanChallenge");
   const { question, questionIndex, handleSubmit } = useYakuHanBoard({
     range,
+    sanmaRule,
     showFeedback,
     onAnswer,
     onRecordResult,
