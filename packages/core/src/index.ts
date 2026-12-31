@@ -310,14 +310,18 @@ export type {
 export {
   ARCHIVE_KINDS,
   ARCHIVE_SCHEMA_VERSION,
+  ARCHIVE_SCHEMA_VERSIONS,
+  SANMA_ARCHIVE_SCHEMA_VERSION,
   ARCHIVE_IDENTITY_VERSION,
 } from "./problem/archive/types";
 export type {
   ArchiveKind,
+  ArchiveSchemaVersion,
   ArchivedFrom,
   ArchivedMeld,
   ArchivedHand,
   ArchivedRiichi,
+  ArchivedSanma,
   AgariProblemPayload,
   TenpaiProblemPayload,
   PracticeProblemArchiveRequest,
@@ -328,6 +332,10 @@ export {
   toAgariProblemPayload,
   toTenpaiProblemPayload,
 } from "./problem/archive/to-payload";
+export {
+  agariArchiveRequest,
+  tableFormatOfPayload,
+} from "./problem/archive/request";
 export { parsePracticeProblemArchiveRequest } from "./problem/archive/validate";
 export {
   rebuildAgariQuestion,

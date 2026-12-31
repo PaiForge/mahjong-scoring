@@ -16,12 +16,17 @@
  *   満たす想定で、性質テスト（全ルール無効・全ルール有効で生成した問題が通る）で
  *   確かめている。標準ルールで落ちる生成例が見つかっても検証を緩めず、
  *   生成器か検証のどちらが正しいかを決め直す
+ * - 三麻の盤面は、標準ルールの代わりに既定の三麻のルール（天鳳）で採点し、三麻の
+ *   生成器の不変条件（卓に無い牌・チー・対面からの鳴き・北家が無い、抜いた北を
+ *   含めて同種 4 枚以下）を足す。天鳳は単独のダブル役満を採らず役満の数が最も
+ *   少なくなるので、雀魂で生成した盤面も通る
  *
  * 検証は安い順に進め、早い段で落とす: 1. 形 → 2. 手牌 → 3. 表示牌とリーチ →
  * 4. 和了形 / 5. 聴牌形の採点（ここだけ採点ロジックを動かす）。
  */
 import { err, ok, type Result } from "neverthrow";
 import {
+  HaiKind,
   isKazehai,
   type CompletedMentsu,
   type HaiKindId,
@@ -30,6 +35,14 @@ import {
 } from "@pai-forge/riichi-mahjong";
 import { listTehaiHais } from "../../core/hai-count";
 import { isHaiKindId } from "../../core/type-guards";
+import {
+  DEFAULT_SANMA_RULE_ID,
+  SANMA_JIKAZE,
+  SANMA_RULES,
+  isNukiPeiCount,
+  sanmaUnusedHais,
+  type TableFormat,
+} from "../../rules/sanma";
 import { countKantsu } from "../shared/count-kantsu";
 import { finalizeTehai13, finalizeTehai14 } from "../shared/hand-skeleton";
 import { fromArchivedMeld, toHaiKindIds } from "./melds";
@@ -37,13 +50,16 @@ import { rebuildAgariQuestion, rebuildTenpaiQuestion } from "./rebuild";
 import {
   ARCHIVE_KINDS,
   ARCHIVE_SCHEMA_VERSION,
+  SANMA_ARCHIVE_SCHEMA_VERSION,
   type AgariProblemPayload,
   type ArchiveKind,
+  type ArchiveSchemaVersion,
   type ArchiveValidationError,
   type ArchivedFrom,
   type ArchivedHand,
   type ArchivedMeld,
   type ArchivedRiichi,
+  type ArchivedSanma,
   type PracticeProblemArchiveRequest,
   type TenpaiProblemPayload,
 } from "./types";
@@ -197,6 +213,15 @@ function parseScene(value: UnknownRecord): TenpaiProblemPayload | undefined {
   return { hand, jikaze, bakaze, doraMarkers, riichi };
 }
 
+/** 1. 三麻の局面の形 */
+function parseSanma(value: unknown): ArchivedSanma | undefined {
+  if (!isRecord(value) || !hasExactKeys(value, ["nukiPeiCount"])) {
+    return undefined;
+  }
+  const { nukiPeiCount } = value;
+  return isNukiPeiCount(nukiPeiCount) ? { nukiPeiCount } : undefined;
+}
+
 const TENPAI_PAYLOAD_KEYS = [
   "hand",
   "jikaze",
@@ -209,11 +234,36 @@ const AGARI_PAYLOAD_KEYS = [
   "agariHai",
   "isTsumo",
 ] as const;
+const SANMA_AGARI_PAYLOAD_KEYS = [...AGARI_PAYLOAD_KEYS, "sanma"] as const;
 
-function parseAgariPayload(value: unknown): AgariProblemPayload | undefined {
-  if (!isRecord(value) || !hasExactKeys(value, AGARI_PAYLOAD_KEYS)) {
-    return undefined;
+/**
+ * 1. 和了形の盤面の形。三麻の版だけが `sanma` の欄を持ち、必ず持つ
+ *
+ * 四麻の版に `sanma` の欄があっても、三麻の版に無くても形の誤りにする。どちらかを
+ * 黙って読むと、三麻の盤面が四麻の点数で出る。
+ */
+function parseAgariPayload(
+  value: unknown,
+  tableFormat: TableFormat,
+): AgariProblemPayload | undefined {
+  if (!isRecord(value)) return undefined;
+  if (tableFormat === "sanma") {
+    const sanma = parseSanma(value.sanma);
+    if (!sanma || !hasExactKeys(value, SANMA_AGARI_PAYLOAD_KEYS)) {
+      return undefined;
+    }
+    const board = parseAgariBoard(value);
+    return board && { ...board, sanma };
   }
+  return hasExactKeys(value, AGARI_PAYLOAD_KEYS)
+    ? parseAgariBoard(value)
+    : undefined;
+}
+
+/** 1. 和了形の盤面のうち、四麻と三麻に共通する欄の形 */
+function parseAgariBoard(
+  value: UnknownRecord,
+): Omit<AgariProblemPayload, "sanma"> | undefined {
   const scene = parseScene(value);
   const agariHai = parseHai(value.agariHai);
   const { isTsumo } = value;
@@ -237,6 +287,7 @@ function parseTenpaiPayload(value: unknown): TenpaiProblemPayload | undefined {
 function checkScene<P extends TenpaiProblemPayload>(
   kind: ArchiveKind,
   payload: P,
+  sanma?: ArchivedSanma,
 ): Result<P, ArchiveValidationError> {
   // 2. 手牌
   const exposed: CompletedMentsu[] = [];
@@ -270,6 +321,7 @@ function checkScene<P extends TenpaiProblemPayload>(
     ...listTehaiHais(tehai),
     ...payload.doraMarkers,
     ...uraDoraMarkers,
+    ...nukiPeiHais(sanma),
   ];
   const overflows = visible.some(
     (hai) => visible.filter((other) => other === hai).length > COPIES_PER_KIND,
@@ -283,6 +335,46 @@ function checkScene<P extends TenpaiProblemPayload>(
     ...payload,
     hand: { closed: [...tehai.closed], exposed: payload.hand.exposed },
   });
+}
+
+/** 抜いた北を牌の列にする（同種 4 枚以下の数え上げに手牌と一緒に入れる） */
+function nukiPeiHais(sanma: ArchivedSanma | undefined): number[] {
+  return Array.from({ length: sanma?.nukiPeiCount ?? 0 }, () => HaiKind.Pei);
+}
+
+/**
+ * 三麻の卓に無い牌種（保存した三麻の盤面が使ってはいけない牌）
+ *
+ * 保存形式はルールの名前を持たないので、どのルールの卓にも同じ牌があることを
+ * 前提に既定のルールから引く（前提は `rules/sanma.test.ts` が固定する）。
+ */
+const SANMA_UNUSED_HAIS: ReadonlySet<number> = new Set(
+  sanmaUnusedHais(SANMA_RULES[DEFAULT_SANMA_RULE_ID]),
+);
+
+/** 3人の卓で起こる鳴きか（チーは無く、鳴く相手は上家と下家だけ） */
+function isSanmaMeld(meld: ArchivedMeld): boolean {
+  if (meld.type === "chi") return false;
+  return meld.type === "ankan" || meld.from !== "toimen";
+}
+
+/** 3'. 三麻の盤面なら、三麻の卓で起こる盤面か */
+function checkSanmaTable(
+  payload: AgariProblemPayload,
+): Result<AgariProblemPayload, ArchiveValidationError> {
+  if (payload.sanma === undefined) return ok(payload);
+  const { hand, doraMarkers, riichi } = payload;
+  const hais = [
+    ...hand.closed,
+    ...hand.exposed.flatMap((meld) => meld.hais),
+    ...doraMarkers,
+    ...(riichi?.uraDoraMarkers ?? []),
+  ];
+  const isOnTable =
+    SANMA_JIKAZE.some((kaze) => kaze === payload.jikaze) &&
+    hand.exposed.every(isSanmaMeld) &&
+    !hais.some((hai) => SANMA_UNUSED_HAIS.has(hai));
+  return isOnTable ? ok(payload) : err("notOnSanmaTable");
 }
 
 /** 4. 和了形を標準ルールで採点できるか */
@@ -303,6 +395,26 @@ function checkTenpai(
 ): Result<TenpaiProblemPayload, ArchiveValidationError> {
   const rebuilt = rebuildTenpaiQuestion(payload, STANDARD_RULE_CONFIG);
   return rebuilt.isErr() ? err(rebuilt.error) : ok(payload);
+}
+
+/** その種別の保存形式の版か。形式（四麻 / 三麻）を返し、知らない版は undefined */
+function tableFormatOfVersion(
+  kind: ArchiveKind,
+  schemaVersion: unknown,
+):
+  | {
+      readonly tableFormat: TableFormat;
+      readonly version: ArchiveSchemaVersion;
+    }
+  | undefined {
+  if (schemaVersion === ARCHIVE_SCHEMA_VERSION) {
+    return { tableFormat: "yonma", version: ARCHIVE_SCHEMA_VERSION };
+  }
+  // 聴牌形の点数計算は三麻に対応していない
+  return kind === "agari-score" &&
+    schemaVersion === SANMA_ARCHIVE_SCHEMA_VERSION
+    ? { tableFormat: "sanma", version: SANMA_ARCHIVE_SCHEMA_VERSION }
+    : undefined;
 }
 
 /**
@@ -326,20 +438,28 @@ export function parsePracticeProblemArchiveRequest(
   }
   const { kind, schemaVersion } = input;
   if (!isArchiveKind(kind)) return err("unknownKind");
-  if (schemaVersion !== ARCHIVE_SCHEMA_VERSION) {
-    return err("unsupportedSchemaVersion");
-  }
+  const format = tableFormatOfVersion(kind, schemaVersion);
+  if (!format) return err("unsupportedSchemaVersion");
 
   if (kind === "agari-score") {
-    const payload = parseAgariPayload(input.payload);
+    const payload = parseAgariPayload(input.payload, format.tableFormat);
     if (!payload) return err("malformed");
-    return checkScene(kind, payload)
+    return checkScene(kind, payload, payload.sanma)
+      .andThen(checkSanmaTable)
       .andThen(checkAgari)
-      .map((checked) => ({ kind, schemaVersion, payload: checked }));
+      .map((checked) => ({
+        kind,
+        schemaVersion: format.version,
+        payload: checked,
+      }));
   }
   const payload = parseTenpaiPayload(input.payload);
   if (!payload) return err("malformed");
   return checkScene(kind, payload)
     .andThen(checkTenpai)
-    .map((checked) => ({ kind, schemaVersion, payload: checked }));
+    .map((checked) => ({
+      kind,
+      schemaVersion: ARCHIVE_SCHEMA_VERSION,
+      payload: checked,
+    }));
 }

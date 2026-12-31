@@ -6,6 +6,7 @@ import {
   meldedAgariQuestion,
   noYakuRonTenpaiQuestion,
   riichiTenpaiQuestion,
+  sanmaAgariQuestion,
   tenpaiRequest,
 } from "./test-fixtures";
 import type {
@@ -168,6 +169,23 @@ describe("archiveIdentityInput: 別の問題とみなすもの", () => {
     expect(otherUra).not.toBe(riichi);
   });
 
+  it("三麻の盤面は、同じ牌の四麻の盤面・抜いた北の枚数が違う盤面と別の文字列", () => {
+    const request = agariRequest(sanmaAgariQuestion());
+    if (request.kind !== "agari-score") throw new Error(request.kind);
+    const { sanma: _sanma, ...yonmaPayload } = request.payload;
+    const yonma: PracticeProblemArchiveRequest = {
+      kind: "agari-score",
+      schemaVersion: 1,
+      payload: yonmaPayload,
+    };
+    const otherCount: PracticeProblemArchiveRequest = {
+      ...request,
+      payload: { ...request.payload, sanma: { nukiPeiCount: 0 } },
+    };
+    const inputs = [request, yonma, otherCount].map(archiveIdentityInput);
+    expect(new Set(inputs).size).toBe(3);
+  });
+
   it("和了形と聴牌形は同じ牌でも別の文字列", () => {
     const tenpai = tenpaiRequest(noYakuRonTenpaiQuestion());
     const agari = agariRequest(ankanRiichiAgariQuestion());
@@ -190,6 +208,14 @@ describe("archiveIdentityInput: identity v1 の固定値（変えると保存済
       archiveIdentityInput(agariRequest(ankanRiichiAgariQuestion())),
     ).toMatchInlineSnapshot(
       `"["agari-score",1,[0,1,2,3,4,5,20,20,24,25,26],[["ankan",[10,10,10,10]]],26,true,29,28,[30,0],[29,13]]"`,
+    );
+  });
+
+  it("三麻の和了形（四麻の要素の後ろに三麻の要素を足す）", () => {
+    expect(
+      archiveIdentityInput(agariRequest(sanmaAgariQuestion())),
+    ).toMatchInlineSnapshot(
+      `"["agari-score",1,[8,8,12,13,14,15,16,17,19,20,21],[["pon",[31,31,31]]],21,true,28,27,[0],null,["sanma",2]]"`,
     );
   });
 

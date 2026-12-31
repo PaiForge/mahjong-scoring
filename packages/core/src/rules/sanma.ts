@@ -149,6 +149,17 @@ export interface SanmaScene {
   readonly nukiPeiCount: NukiPeiCount;
 }
 
+/** 抜ける北の枚数（卓に 4 枚） */
+const NUKI_PEI_COUNTS: readonly NukiPeiCount[] = [0, 1, 2, 3, 4];
+
+/**
+ * 値が抜いた北の枚数として正しいか
+ * 抜きドラ枚数判定
+ */
+export function isNukiPeiCount(value: unknown): value is NukiPeiCount {
+  return NUKI_PEI_COUNTS.some((count) => count === value);
+}
+
 /**
  * 文字列が三麻のルールの名前か
  * 三麻ルールID判定

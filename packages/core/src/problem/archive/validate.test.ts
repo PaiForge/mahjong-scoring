@@ -6,6 +6,8 @@ import {
   meldedAgariQuestion,
   noYakuRonTenpaiQuestion,
   overTheWire,
+  sanmaAgariQuestion,
+  tenpaiRequest,
 } from "./test-fixtures";
 import type {
   AgariProblemPayload,
@@ -125,9 +127,16 @@ describe("parsePracticeProblemArchiveRequest: 形", () => {
   it("未知の種別・未知の版は拒む", () => {
     const request = agariRequest(meldedAgariQuestion());
     expect(errorOf({ ...request, kind: "machi-fu" })).toBe("unknownKind");
-    expect(errorOf({ ...request, schemaVersion: 2 })).toBe(
+    expect(errorOf({ ...request, schemaVersion: 3 })).toBe(
       "unsupportedSchemaVersion",
     );
+    // 聴牌形は三麻に対応していないので、三麻の版も知らない版として扱う
+    expect(
+      errorOf({
+        ...tenpaiRequest(noYakuRonTenpaiQuestion()),
+        schemaVersion: 2,
+      }),
+    ).toBe("unsupportedSchemaVersion");
   });
 
   it("牌種 ID の範囲外・整数でない値・風でない風は拒む", () => {
@@ -369,6 +378,114 @@ describe("parsePracticeProblemArchiveRequest: 和了形の採点", () => {
     // 親の満貫未満でも満貫以上でも、標準ルールで採点できれば受け付ける
     expect(
       parse(agari({ closed: PLAIN_AGARI, jikaze: HaiKind.Ton })).isOk(),
+    ).toBe(true);
+  });
+});
+
+describe("parsePracticeProblemArchiveRequest: 三麻の盤面", () => {
+  /** 北を 2 枚抜いた三麻の和了形の盤面を一部だけ差し替えた要求 */
+  function sanma(patch: Readonly<Record<string, unknown>> = {}): unknown {
+    const request = agariRequest(sanmaAgariQuestion());
+    return { ...request, payload: { ...request.payload, ...patch } };
+  }
+
+  it("出題した三麻の和了形は、抜いた北の枚数を持ったまま受け付ける", () => {
+    const accepted = parse(overTheWire(sanma()))._unsafeUnwrap();
+    expect(accepted.schemaVersion).toBe(2);
+    expect(accepted.payload).toHaveProperty("sanma", { nukiPeiCount: 2 });
+  });
+
+  it("三麻の欄と版が食い違う要求は拒む", () => {
+    const request = agariRequest(sanmaAgariQuestion());
+    expect(errorOf({ ...request, schemaVersion: 1 })).toBe("malformed");
+    expect(
+      errorOf({ ...agariRequest(meldedAgariQuestion()), schemaVersion: 2 }),
+    ).toBe("malformed");
+  });
+
+  it.each<[string, unknown]>([
+    ["オブジェクトでない", 2],
+    ["枚数が無い", {}],
+    ["枚数が負", { nukiPeiCount: -1 }],
+    ["枚数が 5 枚以上", { nukiPeiCount: 5 }],
+    ["枚数が整数でない", { nukiPeiCount: 1.5 }],
+    ["枚数が文字列", { nukiPeiCount: "2" }],
+    ["ルールの名前を持つ", { nukiPeiCount: 2, rule: "tenhou" }],
+  ])("三麻の欄が%s要求は拒む", (_label, value) => {
+    expect(errorOf(sanma({ sanma: value }))).toBe("malformed");
+  });
+
+  it("抜いた北と表示牌の北を合わせて 5 枚目になる盤面は拒む", () => {
+    expect(
+      parse(
+        sanma({ doraMarkers: [HaiKind.Pei], sanma: { nukiPeiCount: 3 } }),
+      ).isOk(),
+    ).toBe(true);
+    expect(
+      errorOf(
+        sanma({ doraMarkers: [HaiKind.Pei], sanma: { nukiPeiCount: 4 } }),
+      ),
+    ).toBe("tooManyCopies");
+  });
+
+  it("二萬〜八萬は、手牌にも表示牌にもあれば拒む", () => {
+    expect(errorOf(sanma({ doraMarkers: [m(2)] }))).toBe("notOnSanmaTable");
+    expect(errorOf(sanma({ doraMarkers: [m(8)] }))).toBe("notOnSanmaTable");
+    expect(parse(sanma({ doraMarkers: [m(9)] })).isOk()).toBe(true);
+    const request = agariRequest(sanmaAgariQuestion());
+    const { hand } = request.payload;
+    expect(
+      errorOf(
+        sanma({
+          hand: { ...hand, closed: [m(5), m(5), ...hand.closed.slice(2)] },
+        }),
+      ),
+    ).toBe("notOnSanmaTable");
+  });
+
+  it("自風が北・チー・対面からの鳴きは拒む", () => {
+    expect(errorOf(sanma({ jikaze: HaiKind.Pei }))).toBe("notOnSanmaTable");
+    const { hand } = agariRequest(sanmaAgariQuestion()).payload;
+    const withMeld = (meld: unknown) =>
+      sanma({ hand: { ...hand, exposed: [meld] } });
+    expect(
+      errorOf(
+        withMeld({
+          type: "chi",
+          hais: [p(1), p(2), p(3)],
+          nakiHai: p(1),
+        }),
+      ),
+    ).toBe("notOnSanmaTable");
+    const haku = [z(5), z(5), z(5)];
+    expect(errorOf(withMeld({ type: "pon", hais: haku, from: "toimen" }))).toBe(
+      "notOnSanmaTable",
+    );
+    expect(
+      parse(withMeld({ type: "pon", hais: haku, from: "kamicha" })).isOk(),
+    ).toBe(true);
+  });
+
+  it("裏ドラ表示牌の二萬〜八萬も拒む", () => {
+    // 白を暗刻で持つ門前の手にしてリーチする
+    const closed = [m(9), m(9), p(4), p(5), p(6), p(7), p(8), p(9)];
+    const hand = {
+      closed: [...closed, s(2), s(3), s(4), z(5), z(5), z(5)],
+      exposed: [],
+    };
+    const withUra = (ura: number) =>
+      sanma({ hand, riichi: { uraDoraMarkers: [ura] } });
+    expect(parse(withUra(m(1))).isOk()).toBe(true);
+    expect(errorOf(withUra(m(4)))).toBe("notOnSanmaTable");
+  });
+
+  it("四麻の盤面は北家・チーのまま受け付ける", () => {
+    const request = agariRequest(meldedAgariQuestion());
+    expect(
+      parse({
+        ...request,
+        payload: { ...request.payload, jikaze: HaiKind.Pei },
+      }).isOk(),
     ).toBe(true);
   });
 });

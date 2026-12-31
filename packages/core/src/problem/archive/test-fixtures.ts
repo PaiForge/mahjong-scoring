@@ -12,6 +12,7 @@ import {
   Tacha,
   type RuleConfig,
 } from "@pai-forge/riichi-mahjong";
+import { SANMA_RULES, toSanmaRuleConfig } from "../../rules/sanma";
 import { tehaiOf } from "../../test-utils/tehai";
 import { buildScoreQuestion } from "../score/build-question";
 import { parseHais } from "../score/mpsz-serializer";
@@ -19,6 +20,7 @@ import type { ScoreQuestion } from "../score/types";
 import { finalizeTehai13 } from "../shared/hand-skeleton";
 import { buildTenpaiScoreQuestion } from "../tenpai-score/generator";
 import type { TenpaiScoreQuestion } from "../tenpai-score/types";
+import { agariArchiveRequest } from "./request";
 import { toAgariProblemPayload, toTenpaiProblemPayload } from "./to-payload";
 import type { PracticeProblemArchiveRequest } from "./types";
 
@@ -32,11 +34,7 @@ export const STANDARD_RULES: RuleConfig = {
 export function agariRequest(
   question: ScoreQuestion,
 ): PracticeProblemArchiveRequest {
-  return {
-    kind: "agari-score",
-    schemaVersion: 1,
-    payload: toAgariProblemPayload(question),
-  };
+  return agariArchiveRequest(toAgariProblemPayload(question));
 }
 
 /** 問題を保存の要求にする */
@@ -133,6 +131,39 @@ export function ankanRiichiAgariQuestion(): ScoreQuestion {
     doraMarkers: [HaiKind.Pei, HaiKind.ManZu1],
     ruleConfig: STANDARD_RULES,
     riichi: { uraDoraMarkers: [HaiKind.Sha, HaiKind.PinZu5] },
+  })._unsafeUnwrap();
+}
+
+/**
+ * 三麻の和了形（ツモ）。北を 2 枚抜いている
+ *
+ * 白のポン（下家）+ 456p 789p 234s 99m。表示牌の一萬は九萬を指すので、ドラは雀頭の
+ * 2 枚。役牌 白 1 翻 + ドラ 2 + 抜きドラ 2
+ */
+export function sanmaAgariQuestion(): ScoreQuestion {
+  const tehai = tehaiOf({
+    closed: parseHais("99m456789p234s"),
+    exposed: [
+      {
+        type: MentsuType.Koutsu,
+        hais: [HaiKind.Haku, HaiKind.Haku, HaiKind.Haku],
+        furo: {
+          type: FuroType.Pon,
+          from: Tacha.Shimocha,
+          nakiHai: HaiKind.Haku,
+        },
+      },
+    ],
+  });
+  return buildScoreQuestion({
+    tehai,
+    agariHai: HaiKind.SouZu4,
+    isTsumo: true,
+    jikaze: HaiKind.Nan,
+    bakaze: HaiKind.Ton,
+    doraMarkers: [HaiKind.ManZu1],
+    ruleConfig: toSanmaRuleConfig(SANMA_RULES.tenhou),
+    sanma: { rule: "tenhou", nukiPeiCount: 2 },
   })._unsafeUnwrap();
 }
 

@@ -12,11 +12,15 @@
  * - 自風・場風
  * - 表ドラ表示牌の列・リーチの有無・裏ドラ表示牌の列。表示牌の順は点数に
  *   効かないが、盤面の見た目なので順のまま入れる
+ * - 三麻の盤面なら、三麻であることと抜いた北の枚数。四麻の盤面の文字列には何も
+ *   足さない（保存済みの行のハッシュ = 配った URL を変えないため）。同じ牌でも
+ *   四麻と三麻ではツモの支払いが違うので、別の問題として扱う
  *
  * 入れないもの:
  * - 鳴き元（`from`）。生成器が決めるもので点数に効かず、入れると同じ問題が
  *   鳴き元の数（3）だけ別の行に分かれる。盤面の見た目には要るので payload には残す
- * - ルール設定。閲覧者のルールで組み立て直すため（`types.ts`）
+ * - ルール設定（三麻のルールの名前も）。閲覧者のルールで組み立て直すため
+ *   （`types.ts`）
  * - 保存形式の版（`schemaVersion`）。形の版が上がっても同じ盤面は同じ問題
  *
  * 色の入れ替えなど、点数が同じになる盤面の同型は判定しない。
@@ -38,6 +42,7 @@ import {
   ARCHIVE_IDENTITY_VERSION,
   type ArchivedMeld,
   type ArchivedRiichi,
+  type ArchivedSanma,
   type PracticeProblemArchiveRequest,
 } from "./types";
 
@@ -63,6 +68,11 @@ function meldIdentity(meld: ArchivedMeld): unknown[] {
 /** リーチ: していなければ null、していれば裏ドラ表示牌の列 */
 function riichiIdentity(riichi: ArchivedRiichi): number[] | null {
   return riichi === null ? null : [...riichi.uraDoraMarkers];
+}
+
+/** 三麻の局面: 四麻の盤面には要素を足さない */
+function sanmaIdentity(sanma: ArchivedSanma | undefined): unknown[] {
+  return sanma === undefined ? [] : [["sanma", sanma.nukiPeiCount]];
 }
 
 /**
@@ -95,6 +105,7 @@ export function archiveIdentityInput(
       request.payload.agariHai,
       request.payload.isTsumo,
       ...scene,
+      ...sanmaIdentity(request.payload.sanma),
     ]);
   }
   return JSON.stringify([

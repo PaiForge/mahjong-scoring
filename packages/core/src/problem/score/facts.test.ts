@@ -72,6 +72,37 @@ describe("extractScoreFacts", () => {
     expect(facts?.answer.han).toBe(5);
   });
 
+  it("三麻の問題は、抜きドラも役に入れずに翻だけを持つ（0 翻でも持つ）", () => {
+    // 白のポン + 456p 789p 234s 99m のツモ。表示牌の一萬は九萬を指す
+    const sanma: AgariProblemPayload = {
+      hand: {
+        closed: [8, 8, 12, 13, 14, 15, 16, 17, 19, 20, 21],
+        exposed: [{ type: "pon", hais: [31, 31, 31], from: "shimocha" }],
+      },
+      agariHai: 21,
+      isTsumo: true,
+      jikaze: 28,
+      bakaze: 27,
+      doraMarkers: [0],
+      riichi: null,
+      sanma: { nukiPeiCount: 2 },
+    };
+    const { facts } = factsOf(sanma);
+    expect(facts?.answer).toMatchObject({
+      han: 5,
+      yaku: [{ id: "Haku", han: 1 }],
+      doraHan: 2,
+      uraDoraHan: 0,
+      nukiDoraHan: 2,
+    });
+    const none = factsOf({ ...sanma, sanma: { nukiPeiCount: 0 } });
+    expect(none.facts?.answer).toMatchObject({ han: 3, nukiDoraHan: 0 });
+    // 四麻の正解にはキーごと無い
+    expect(factsOf(riichiTsumo).facts?.answer).not.toHaveProperty(
+      "nukiDoraHan",
+    );
+  });
+
   it("役 ID に写せない内訳があれば取り出さない", () => {
     const { question } = factsOf(riichiTsumo);
     expect(

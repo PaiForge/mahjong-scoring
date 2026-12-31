@@ -22,7 +22,20 @@
  *   含める案は採らなかった — 同じ盤面がルールの組み合わせの数（最大 128）に
  *   分かれて別の行になる
  * - 版（`schemaVersion`）は形の版。形を変えたら版を上げ、旧版の読み方を残す
+ * - **三麻の盤面は、四麻の盤面に `sanma` の欄を足した形**（和了形だけ。聴牌形の
+ *   点数計算は三麻に対応していない）。卓の違いのうち盤面から読めないもの
+ *   （三麻であることと、抜いた北の枚数）だけを持つ。採点のルールの名前（天鳳 /
+ *   雀魂）は、四麻のルール設定と同じ理由で保存しない。読み戻す人のルールで
+ *   組み立て直すので、同じ盤面の行と URL は 1 つのままになる。どのルールの卓にも
+ *   同じ牌があり（二萬〜八萬が無い・北を抜く）、違うのは役満の数え方だけなので、
+ *   盤面はどのルールでも成り立つ。卓の牌が違う三麻のルールを足すときは、この欄に
+ *   その違いも持たせる
+ * - 三麻の盤面だけ版を分ける（{@link SANMA_ARCHIVE_SCHEMA_VERSION}）。四麻の形・版・
+ *   同一性は三麻を足す前と 1 バイトも変わらない。三麻を知らないコード（配布済みの
+ *   アプリ・切り替え中の古いデプロイ）は、知らない版として三麻の行を読まずに済む
+ *   （`sanma` を読み落として四麻の点数を出すことが無い）
  */
+import type { TableFormat } from "../../rules/sanma";
 
 /** 保存する問題の種別。練習の slug と同じ文字列 */
 export const ARCHIVE_KINDS = ["agari-score", "tenpai-score"] as const;
@@ -33,8 +46,29 @@ export const ARCHIVE_KINDS = ["agari-score", "tenpai-score"] as const;
  */
 export type ArchiveKind = (typeof ARCHIVE_KINDS)[number];
 
-/** 保存形式の版。形（キー・型）を変えたら上げる */
+/** 四麻の盤面の保存形式の版。形（キー・型）を変えたら上げる */
 export const ARCHIVE_SCHEMA_VERSION = 1;
+
+/** 三麻の盤面（`sanma` の欄を持つ和了形）の保存形式の版 */
+export const SANMA_ARCHIVE_SCHEMA_VERSION = 2;
+
+/**
+ * 対局の形式ごとの保存形式の版
+ * 保存形式版表
+ *
+ * 保存した行から「四麻だけ」「三麻だけ」を選ぶときもこの版で絞る。
+ */
+export const ARCHIVE_SCHEMA_VERSIONS = {
+  yonma: ARCHIVE_SCHEMA_VERSION,
+  sanma: SANMA_ARCHIVE_SCHEMA_VERSION,
+} as const satisfies Readonly<Record<TableFormat, number>>;
+
+/**
+ * 保存形式の版
+ * 保存形式版
+ */
+export type ArchiveSchemaVersion =
+  (typeof ARCHIVE_SCHEMA_VERSIONS)[TableFormat];
 
 /**
  * 同一性の規約の版（`identity.ts`）
@@ -90,6 +124,15 @@ export interface ArchivedHand {
 export type ArchivedRiichi = { uraDoraMarkers: number[] } | null;
 
 /**
+ * 三麻の局面のうち、盤面として保存するもの
+ * 保存三麻局面
+ */
+export interface ArchivedSanma {
+  /** 抜いた北の枚数（0〜4）。手牌には含めない */
+  nukiPeiCount: number;
+}
+
+/**
  * 和了形の点数計算の問題の盤面
  * 和了形問題盤面
  */
@@ -105,6 +148,8 @@ export interface AgariProblemPayload {
   /** 表ドラ表示牌（盤面の順） */
   doraMarkers: number[];
   riichi: ArchivedRiichi;
+  /** 三麻の盤面だけが持つ。四麻の盤面にはキーごと無い */
+  sanma?: ArchivedSanma;
 }
 
 /**
@@ -125,16 +170,24 @@ export interface TenpaiProblemPayload {
 /**
  * 問題を保存する要求（アプリ・web からサーバーへ送る本文）
  * 問題保存要求
+ *
+ * 和了形の `schemaVersion` は盤面の形式と対応する（`sanma` があれば
+ * {@link SANMA_ARCHIVE_SCHEMA_VERSION}）。食い違いを作らないよう、和了形の要求は
+ * `agariArchiveRequest`（`request.ts`）で組む。
  */
 export type PracticeProblemArchiveRequest =
-  | { kind: "agari-score"; schemaVersion: 1; payload: AgariProblemPayload }
+  | {
+      kind: "agari-score";
+      schemaVersion: ArchiveSchemaVersion;
+      payload: AgariProblemPayload;
+    }
   | { kind: "tenpai-score"; schemaVersion: 1; payload: TenpaiProblemPayload };
 
 /**
  * 盤面から問題を組み立て直せない理由
  * 問題再構築エラー
  *
- * - `invalidPayload`: 牌種 ID・風が範囲外、副露の構造が不正
+ * - `invalidPayload`: 牌種 ID・風・抜いた北の枚数が範囲外、副露の構造が不正
  * - `invalidHand`: 手牌として成り立たない（枚数・同種 5 枚以上）
  * - `agariHaiNotInHand`: 和了牌が純手牌に無い
  * - `riichiWithFuro`: 門前でない手がリーチしている
@@ -168,11 +221,14 @@ export type ArchiveRebuildError = (typeof ARCHIVE_REBUILD_ERRORS)[number];
  *
  * - `malformed`: 形が違う（未知のキー・型・配列の長さ・牌種 ID・風）
  * - `unknownKind`: 種別が {@link ARCHIVE_KINDS} に無い
- * - `unsupportedSchemaVersion`: 版が {@link ARCHIVE_SCHEMA_VERSION} でない
+ * - `unsupportedSchemaVersion`: その種別に無い版（和了形は四麻と三麻の版、聴牌形は
+ *   四麻の版だけ）
  * - `invalidMeld`: 副露の構造が不正（チーが連番でない、ポンが同種でない等）
  * - `invalidHaiCount`: 手牌の枚数が和了形 14 枚・聴牌形 13 枚相当でない
  * - `invalidDoraMarkerCount` / `invalidUraDoraMarkerCount`: 表示牌が 1 + 槓子数でない
- * - `tooManyCopies`: 手牌・表ドラ・裏ドラの表示牌を通して同種が 5 枚以上
+ * - `tooManyCopies`: 手牌・表ドラ・裏ドラの表示牌・抜いた北を通して同種が 5 枚以上
+ * - `notOnSanmaTable`: 三麻の卓では起こらない盤面（二萬〜八萬・チー・対面からの
+ *   鳴き・自風が北）
  * - それ以外: 標準ルールで組み立て直せない（{@link ArchiveRebuildError}）
  */
 export type ArchiveValidationError =
@@ -184,4 +240,5 @@ export type ArchiveValidationError =
   | "invalidDoraMarkerCount"
   | "invalidUraDoraMarkerCount"
   | "tooManyCopies"
+  | "notOnSanmaTable"
   | ArchiveRebuildError;

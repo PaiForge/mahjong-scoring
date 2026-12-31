@@ -8,6 +8,14 @@ import {
   type RuleConfig,
 } from "@pai-forge/riichi-mahjong";
 import { isHaiKindId } from "../../core/type-guards";
+import {
+  DEFAULT_SANMA_RULE_ID,
+  SANMA_RULES,
+  isNukiPeiCount,
+  toSanmaRuleConfig,
+  type SanmaRuleId,
+  type SanmaScene,
+} from "../../rules/sanma";
 import { isFu } from "../../score/constants";
 import { buildScoreQuestion, type RiichiInput } from "../score/build-question";
 import type { ScoreQuestion } from "../score/types";
@@ -20,6 +28,7 @@ import type {
   ArchiveRebuildError,
   ArchivedHand,
   ArchivedRiichi,
+  ArchivedSanma,
   TenpaiProblemPayload,
 } from "./types";
 
@@ -91,6 +100,18 @@ function restoreScene(
   });
 }
 
+/** 三麻の局面を、読み戻す人の三麻のルールと合わせて戻す。四麻は undefined */
+function restoreSanma(
+  sanma: ArchivedSanma | undefined,
+  rule: SanmaRuleId,
+): Result<SanmaScene | undefined, "invalidPayload"> {
+  if (sanma === undefined) return ok(undefined);
+  const { nukiPeiCount } = sanma;
+  return isNukiPeiCount(nukiPeiCount)
+    ? ok({ rule, nukiPeiCount })
+    : err("invalidPayload");
+}
+
 /**
  * 和了形の盤面から、指定したルールで点数計算の問題を組み立て直す
  * 和了形問題再構築
@@ -108,15 +129,25 @@ function restoreScene(
  * 連風牌の雀頭を 4 符とするルールでは、標準ルールで 110 符に収まっていた手が
  * 選択肢の外へ出うる。ここで見ないと、保存時の検証（標準ルール）を通った盤面が、
  * 閲覧者のルールでは答えを選べない問題として出る。
+ *
+ * @param payload - 保存した盤面
+ * @param ruleConfig - 四麻の盤面を採点するルール。三麻の盤面では読まない
+ * @param sanmaRule - 三麻の盤面を採点するルールの名前。四麻の盤面では読まない。
+ *   三麻では名前が採点をすべて決めるので（`SanmaRule` の TSDoc）、`ruleConfig` と
+ *   混ぜない。どちらの盤面が来るかは開くまで分からないので、呼び出し側は両方を渡す。
+ *   閲覧者のいない所（サーバーの検証・選出）は省略して既定のルールで組む
  */
 export function rebuildAgariQuestion(
   payload: AgariProblemPayload,
   ruleConfig: RuleConfig,
+  sanmaRule: SanmaRuleId = DEFAULT_SANMA_RULE_ID,
 ): Result<ScoreQuestion, ArchiveRebuildError> {
   const scene = restoreScene(payload);
   if (scene.isErr()) return err(scene.error);
   const { agariHai } = payload;
   if (!isHaiKindId(agariHai)) return err("invalidPayload");
+  const sanma = restoreSanma(payload.sanma, sanmaRule);
+  if (sanma.isErr()) return err(sanma.error);
   const tehai = finalizeTehai14(scene.value.closed, scene.value.exposed);
   if (!tehai) return err("invalidHand");
   if (!tehai.closed.includes(agariHai)) return err("agariHaiNotInHand");
@@ -129,8 +160,12 @@ export function rebuildAgariQuestion(
     jikaze: scene.value.jikaze,
     bakaze: scene.value.bakaze,
     doraMarkers: scene.value.doraMarkers,
-    ruleConfig,
+    ruleConfig:
+      sanma.value === undefined
+        ? ruleConfig
+        : toSanmaRuleConfig(SANMA_RULES[sanma.value.rule]),
     riichi: scene.value.riichi,
+    sanma: sanma.value,
   });
   if (built.isErr()) return err(built.error);
   if (!isFu(built.value.answer.fu)) return err("fuOutOfOptions");
