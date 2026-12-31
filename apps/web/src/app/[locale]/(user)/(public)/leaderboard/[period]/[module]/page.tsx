@@ -16,6 +16,7 @@
  * 4. 20件ごとにページネーション
  * 5. ログイン中のユーザーがページ外にいる場合、画面下部に自分の順位を表示
  */
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -183,6 +184,8 @@ export default async function LeaderboardDetailPage({
       ]}
     >
       <PageTitle>{t("title")}</PageTitle>
+
+      <YonmaOnlyNotice subject="records" />
 
       <SectionTitle>{moduleTitle}</SectionTitle>
 

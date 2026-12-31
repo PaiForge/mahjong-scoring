@@ -4,9 +4,21 @@ import { useTranslations } from "next-intl";
 
 import { useTableMode } from "@/app/_hooks/use-table-mode";
 
+/** 注記の文言（`common` のキー） */
+const MESSAGE_KEYS = {
+  practice: "tableFormat.yonmaOnlyPractice",
+  rank: "tableFormat.yonmaOnlyRank",
+  records: "tableFormat.yonmaOnlyRecords",
+} as const;
+
+type YonmaOnlySubject = keyof typeof MESSAGE_KEYS;
+
 interface YonmaOnlyNoticeProps {
-  /** 何が四麻だけなのか。練習 1 つか、段級位（道場・昇級試験）か */
-  readonly subject: "practice" | "rank";
+  /**
+   * 何が四麻だけなのか。練習 1 つか、段級位（道場・昇級試験）か、記録を見せる画面
+   * （マイレコード・ランキング）か
+   */
+  readonly subject: YonmaOnlySubject;
 }
 
 /**
@@ -25,11 +37,7 @@ export function YonmaOnlyNotice({ subject }: YonmaOnlyNoticeProps) {
       role="note"
       className="rounded-panel border border-panel bg-surface-50 px-4 py-3 text-sm text-surface-700"
     >
-      {t(
-        subject === "practice"
-          ? "tableFormat.yonmaOnlyPractice"
-          : "tableFormat.yonmaOnlyRank",
-      )}
+      {t(MESSAGE_KEYS[subject])}
     </p>
   );
 }

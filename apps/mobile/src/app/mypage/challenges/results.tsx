@@ -12,6 +12,7 @@ import { fetchRecordResults } from "../../../mypage/mypage-api";
 import { MypageGate, MypageLoadFailed } from "../../../mypage/mypage-gate";
 import { LoadingIndicator } from "../../../components/load-state";
 import { useMypageRead } from "../../../mypage/use-mypage-read";
+import { YonmaOnlyNotice } from "../../../sanma/yonma-only-notice";
 import { usePullToRefresh } from "../../../components/screen-refresh";
 
 /**
@@ -31,6 +32,7 @@ export default function ChallengeResultsScreen() {
   const t = useTranslations("mypage.challengeResults");
   return (
     <Screen title={t("pageTitle")} back contentStyle={styles.content}>
+      <YonmaOnlyNotice subject="records" />
       <MypageGate>{(userId) => <Results userId={userId} />}</MypageGate>
     </Screen>
   );

@@ -5,6 +5,15 @@ import { useTableMode } from "../hooks/use-table-mode";
 import { panelFrameStyle } from "../lib/panel-styles";
 import { themed } from "../lib/use-theme";
 
+/** 注記の文言（`common` のキー） */
+const MESSAGE_KEYS = {
+  practice: "tableFormat.yonmaOnlyPractice",
+  rank: "tableFormat.yonmaOnlyRank",
+  records: "tableFormat.yonmaOnlyRecords",
+} as const;
+
+type YonmaOnlySubject = keyof typeof MESSAGE_KEYS;
+
 /**
  * 三麻のモードで四麻だけの画面を開いた人への注記（web の同名の部品）
  * 四麻のみの注記
@@ -16,8 +25,11 @@ import { themed } from "../lib/use-theme";
 export function YonmaOnlyNotice({
   subject,
 }: {
-  /** 何が四麻だけなのか。練習 1 つか、段級位（道場・昇級試験）か */
-  readonly subject: "practice" | "rank";
+  /**
+   * 何が四麻だけなのか。練習 1 つか、段級位（道場・昇級試験）か、記録を見せる画面
+   * （マイレコード・ランキング）か
+   */
+  readonly subject: YonmaOnlySubject;
 }) {
   const styles = useStyles();
   const t = useTranslations("common");
@@ -25,13 +37,7 @@ export function YonmaOnlyNotice({
   if (tableFormat !== "sanma") return undefined;
   return (
     <View style={styles.notice} testID="yonma-only-notice">
-      <Text style={styles.text}>
-        {t(
-          subject === "practice"
-            ? "tableFormat.yonmaOnlyPractice"
-            : "tableFormat.yonmaOnlyRank",
-        )}
-      </Text>
+      <Text style={styles.text}>{t(MESSAGE_KEYS[subject])}</Text>
     </View>
   );
 }

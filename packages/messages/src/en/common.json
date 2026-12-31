@@ -26,10 +26,11 @@
       "yonma": "Four-player mahjong",
       "sanma": "Three-player mahjong"
     },
-    "switchNote": "This switches your questions and records. Records for the other format are kept.",
+    "switchNote": "This switches your questions. Records are kept separately for each format.",
     "change": "Switch the table format (now {format})",
     "yonmaOnlyPractice": "This practice uses four-player hands. Three-player mahjong is not supported here yet.",
-    "yonmaOnlyRank": "Ranks and rank exams are four-player only."
+    "yonmaOnlyRank": "Ranks and rank exams are four-player only.",
+    "yonmaOnlyRecords": "Only four-player records appear here. Your three-player records are saved, but they are not shown here yet."
   },
   "sanma": {
     "badge": "3-player",
