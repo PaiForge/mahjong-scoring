@@ -17,6 +17,7 @@ const testDb = createIsolatedSchemaTestDb({
     "20261117223813_add_daily_problem_visibility.sql",
     "20261122001626_add_daily_answer_statistics.sql",
     "20261122002406_create_practice_problem_facets.sql",
+    "20261231031230_add_practice_problems_public_id.sql",
   ],
 });
 

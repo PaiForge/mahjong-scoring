@@ -157,7 +157,8 @@ describe.skipIf(!url)("分類の条件の SQL（PostgreSQL）", () => {
           kind: input.kind,
           schemaVersion: input.schemaVersion,
           identityVersion: 1,
-          contentHash: index.toString(16).padStart(64, "0"),
+          // 公開 ID（先頭 16 桁）も行ごとに別の値にする
+          contentHash: index.toString(16).padStart(16, "0").padEnd(64, "0"),
           // 検証済みの固定値。型だけ列の形に合わせる
           payload: input.payload as never,
           source: "web",
