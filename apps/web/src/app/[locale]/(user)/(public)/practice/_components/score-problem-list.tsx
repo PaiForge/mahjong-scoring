@@ -2,7 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { ScoreTableAnswer } from "@mahjong-scoring/core";
+import {
+  tableFormatOf,
+  type ScoreTableAnswer,
+  type TableFormat,
+} from "@mahjong-scoring/core";
 import { useFuHanOrder } from "@/app/_hooks/use-display-settings-store";
 import { QuestionDisplay } from "../agari-score/_components/question-display";
 import type { ScoreQuestionResult } from "@mahjong-scoring/features/results/score-question-result";
@@ -10,6 +14,7 @@ import {
   restoreScoreQuestion,
   scoreResultSummary,
 } from "@mahjong-scoring/features/results/score-question-result";
+import { buildSanmaResultNotesOfResult } from "@mahjong-scoring/features/results/sanma-result-notes";
 import { buildYakumanCapNote } from "@mahjong-scoring/features/results/yakuman-cap-note";
 import {
   scoreTableFocusOfResult,
@@ -18,6 +23,7 @@ import {
 import { ScoreTableExcerpt } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-excerpt";
 import { AnswerComparison } from "./answer-comparison";
 import { ProblemListAccordion } from "./problem-list-accordion";
+import { SanmaResultNotesPanel } from "./sanma-result-notes-panel";
 import { TehaiMentsuBreakdown } from "./tehai-mentsu-breakdown";
 import { ScoreResultTehaiPatternNotes } from "./tehai-pattern-notes";
 import { ScoreBreakdownPanel } from "./score-breakdown-panel";
@@ -40,7 +46,10 @@ interface ScoreProblemListProps {
    * 渡すと正解の行を押せる行にし、押すと行のすぐ下に点数表の抜粋（正解の行と
    * 前後 1 行）を開閉する。抜粋の「点数表全体を見る」でこれを呼ぶ
    */
-  readonly onOpenFullScoreTable?: (focus: ScoreTableFocus) => void;
+  readonly onOpenFullScoreTable?: (
+    focus: ScoreTableFocus,
+    tableFormat: TableFormat,
+  ) => void;
 }
 
 /**
@@ -77,6 +86,7 @@ export function ScoreProblemList({
   onOpenFullScoreTable,
 }: ScoreProblemListProps) {
   const t = useTranslations(translationNamespace);
+  const tAgariScore = useTranslations("agariScore");
   // 役満止まりの注記は内訳表（challenge.yakuBreakdown）と同じ語彙で組む
   const tBreakdown = useTranslations("challenge.yakuBreakdown");
   const fuHanOrder = useFuHanOrder();
@@ -108,6 +118,9 @@ export function ScoreProblemList({
                   : formatAnswer(result.userAnswer, t)
               }
               onOpenFullScoreTable={onOpenFullScoreTable}
+            />
+            <SanmaResultNotesPanel
+              notes={buildSanmaResultNotesOfResult(result, tAgariScore)}
             />
 
             {/* 符と翻数の内訳。符は 5 翻以上の問題に無く、出題を持たない
@@ -152,11 +165,13 @@ function ScoreAnswerComparison({
   readonly translationNamespace: string;
   readonly correct: ReactNode;
   readonly user: ReactNode;
-  readonly onOpenFullScoreTable?: (focus: ScoreTableFocus) => void;
+  readonly onOpenFullScoreTable?: ScoreProblemListProps["onOpenFullScoreTable"];
 }) {
   const tChallenge = useTranslations("challenge");
   const [isExcerptOpen, setIsExcerptOpen] = useState(false);
   const focus = scoreTableFocusOfResult(result);
+  // 点数表（抜粋とモーダル）は問題と同じ形式で開く
+  const tableFormat = tableFormatOf(result.question?.sanma?.rule);
   return (
     <AnswerComparison
       translationNamespace={translationNamespace}
@@ -173,7 +188,8 @@ function ScoreAnswerComparison({
               content: (
                 <ScoreTableExcerpt
                   focus={focus}
-                  onOpenFull={() => onOpenFullScoreTable(focus)}
+                  tableFormat={tableFormat}
+                  onOpenFull={() => onOpenFullScoreTable(focus, tableFormat)}
                   insetLink={false}
                 />
               ),

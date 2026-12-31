@@ -7,7 +7,11 @@ import {
   type PracticeMenuSlug,
 } from "@mahjong-scoring/features/practice-menu-types";
 import { useRuleSettingsStore } from "../../../../../_hooks/use-rule-settings-store";
-import { readVariantFromLocation } from "../_lib/variant-param";
+import { tableTokenOf } from "@mahjong-scoring/features/practice/score/table-param";
+import {
+  readSanmaRuleFromLocation,
+  readVariantFromLocation,
+} from "../_lib/variant-param";
 
 // Server Actions は呼ぶ時に解決し、ローカルの練習盤面はサーバー実装を評価しない。
 const actions = () => import("../../../../../../lib/challenge/actions");
@@ -34,7 +38,9 @@ export type ChallengeStartMode = "loading" | "ready" | "anonymous" | "error";
  * サーバーに挑戦の開始を頼み、その結果を持つ
  * 挑戦の開始
  *
- * 出題条件は URL のバリアント（`readVariantFromLocation`）と端末のルール設定。
+ * 出題条件は URL のバリアントと対局の形式（`readVariantFromLocation`・
+ * `readSanmaRuleFromLocation`）と端末のルール設定。三麻ではルール設定を採点に
+ * 使わない（三麻のルールの名前がすべて決める）。
  * `restart` で同じ条件でもう一度頼む（通信に失敗したときのやり直し）。
  */
 export function useChallengeStart(slug: PracticeMenuSlug): {
@@ -61,9 +67,12 @@ export function useChallengeStart(slug: PracticeMenuSlug): {
     const { renfonpaiAs4Fu } = useRuleSettingsStore.getState();
     void actions()
       .then((api) =>
-        api.beginChallenge(menuType, readVariantFromLocation(slug), {
-          renfonpaiAs4Fu,
-        }),
+        api.beginChallenge(
+          menuType,
+          readVariantFromLocation(slug),
+          { renfonpaiAs4Fu },
+          tableTokenOf(readSanmaRuleFromLocation(slug)),
+        ),
       )
       .then((result) => {
         if (!active) return;

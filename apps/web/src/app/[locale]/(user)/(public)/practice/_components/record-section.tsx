@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { resolveNavTargetFor } from "@/app/[locale]/(user)/_components/_lib/locale-nav-target";
 import { currentLocale } from "@/i18n/current-locale";
-import type { ExpInfo } from "@mahjong-scoring/core";
+import { DEFAULT_TABLE_FORMAT } from "@mahjong-scoring/core";
+import type { ExpInfo, TableFormat } from "@mahjong-scoring/core";
 import { HighlightPanel } from "@/app/[locale]/(user)/_components/highlight-panel";
 import { SectionTitle } from "@/app/[locale]/(user)/_components/section-title";
 import { TEXT_LINK_CLASSES } from "@/app/_components/_lib/link-classes";
@@ -33,6 +34,11 @@ interface RecordSectionProps {
   readonly menuType: PracticeMenuType;
   /** 同上。この土俵（バリアント）を選択した状態で開く */
   readonly variant: string;
+  /**
+   * 走った対局の形式。マイレコードは四麻の記録だけを並べるので、三麻では
+   * 導線を出さない（押した先に今の記録が無い）
+   */
+  readonly tableFormat: TableFormat;
 }
 
 /**
@@ -68,6 +74,7 @@ export async function RecordSection({
   comparison,
   menuType,
   variant,
+  tableFormat,
 }: RecordSectionProps) {
   const t = await getTranslations("challenge");
   // マイレコードがその言語で未公開なら「日本語のみ」の印付きで日本語のページへ
@@ -131,14 +138,16 @@ export async function RecordSection({
         </HighlightPanel>
       )}
 
-      <p className="text-center">
-        <PracticeNavLink
-          navTarget={recordsTarget}
-          className={`text-sm ${TEXT_LINK_CLASSES}`}
-        >
-          <span aria-hidden="true">📈</span> {t("record.viewMyRecords")}
-        </PracticeNavLink>
-      </p>
+      {tableFormat === DEFAULT_TABLE_FORMAT && (
+        <p className="text-center">
+          <PracticeNavLink
+            navTarget={recordsTarget}
+            className={`text-sm ${TEXT_LINK_CLASSES}`}
+          >
+            <span aria-hidden="true">📈</span> {t("record.viewMyRecords")}
+          </PracticeNavLink>
+        </p>
+      )}
     </ResultBlockSection>
   );
 }

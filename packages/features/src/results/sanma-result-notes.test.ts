@@ -139,9 +139,7 @@ describe("保存した結果から組む補足", () => {
 
   it("翻数だけを答える練習では、ドラの補足だけを出す", () => {
     for (const question of questions) {
-      const { question: snapshot } = toScoreQuestionResult(question, undefined);
-      if (snapshot === undefined) throw new Error("出題が無い");
-      const note = buildSanmaHanNotes(snapshot, t);
+      const note = buildSanmaHanNotes(question, t);
       expect(note?.tsumoTotal).toBeUndefined();
       expect(note?.nukiPeiIsDora).toBe(
         buildSanmaResultNotes(question, t)?.nukiPeiIsDora,

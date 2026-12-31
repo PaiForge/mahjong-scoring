@@ -1,26 +1,22 @@
 "use client";
 
 import { tehaiContextOf } from "@mahjong-scoring/features/board/score-question-context";
-import { QuestionGeneratingPlaceholder } from "../../_components/question-generating-placeholder";
 import { useTranslations } from "next-intl";
 import type { useGeneratedScoreQuestion } from "@mahjong-scoring/features/practice/use-generated-score-question";
 import { TehaiDisplay } from "../../_components/tehai-display";
 import { TehaiMentsuBreakdown } from "../../_components/tehai-mentsu-breakdown";
 import { AnswerReviewPanel } from "../../_components/answer-review-panel";
+import { SanmaResultNotesPanel } from "../../_components/sanma-result-notes-panel";
 import { HanBreakdown } from "./han-breakdown";
 import { HanCountAnswerForm } from "./han-count-answer-form";
+import { HanCountGeneratingPlaceholder } from "./han-count-generating-placeholder";
+import { buildSanmaHanNotes } from "@mahjong-scoring/features/results/sanma-result-notes";
 import type { HanCountQuestionResult } from "@mahjong-scoring/features/practice/han-count/types";
 import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
 import { useHanCountAnswer } from "@mahjong-scoring/features/practice/han-count/use-han-count-answer";
 
-/**
- * 出題状態（{@link useGeneratedScoreQuestion} の戻り値）
- *
- * チャレンジ・トレーニングどちらのビューも同じ形の状態を作って渡す。
- */
-export type HanCountQuestionState = ReturnType<
-  typeof useGeneratedScoreQuestion
->;
+/** 出題状態（{@link useGeneratedScoreQuestion} の戻り値） */
+type HanCountQuestionState = ReturnType<typeof useGeneratedScoreQuestion>;
 
 type HanCountBoardProps = RecordingPracticeBoardProps<HanCountQuestionResult> &
   HanCountQuestionState;
@@ -41,6 +37,8 @@ type HanCountBoardProps = RecordingPracticeBoardProps<HanCountQuestionResult> &
  * 問題別詳細と同じ ▶ で、内訳を見る操作が画面によって変わらない。面子分解と
  * 内訳は 1 枚の面（{@link AnswerReviewPanel}）に入れ、直下の「次の問題へ」と
  * 境目を付ける。
+ *
+ * 出題は {@link import("./han-count-board-from-query").HanCountBoardFromQuery} が作って渡す。
  */
 export function HanCountBoard({
   question,
@@ -53,7 +51,7 @@ export function HanCountBoard({
   onRecordResult,
   onPresentQuestion,
 }: HanCountBoardProps) {
-  const t = useTranslations("hanCountChallenge");
+  const tAgariScore = useTranslations("agariScore");
   const { handleSubmit, correctHan, showBreakdown } = useHanCountAnswer({
     question,
     advanceQuestion,
@@ -64,12 +62,7 @@ export function HanCountBoard({
   });
 
   if (!question) {
-    return (
-      <QuestionGeneratingPlaceholder
-        label={t("generating")}
-        boardHeight="hanCount"
-      />
-    );
+    return <HanCountGeneratingPlaceholder />;
   }
 
   return (
@@ -100,6 +93,11 @@ export function HanCountBoard({
             surface="sunken"
           />
         </AnswerReviewPanel>
+      )}
+      {showBreakdown && (
+        <SanmaResultNotesPanel
+          notes={buildSanmaHanNotes(question, tAgariScore)}
+        />
       )}
     </div>
   );

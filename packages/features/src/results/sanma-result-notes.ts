@@ -11,10 +11,7 @@ import {
 import { NUKI_DORA_NAME } from "@mahjong-scoring/core/core/yaku-names";
 
 import { paymentToScoreTableAnswer } from "./payment-adapter";
-import type {
-  ScoreQuestionResult,
-  ScoreQuestionSnapshot,
-} from "./score-question-result";
+import type { ScoreQuestionResult } from "./score-question-result";
 
 /**
  * 三麻の問題の解説に添える補足
@@ -71,19 +68,13 @@ export function buildSanmaResultNotes(
   t: NotesTranslator,
 ): SanmaResultNotes | undefined {
   if (question.sanma === undefined) return undefined;
-  const markers = [...question.doraMarkers, ...(question.uraDoraMarkers ?? [])];
   return notesOrUndefined({
     ...tsumoNotes(
       paymentToScoreTableAnswer(question.answer.payment),
       resolveSanmaTsumoTotals(question),
       t,
     ),
-    nukiPeiIsDora: nukiPeiIsDoraNote(
-      question.sanma,
-      question.yakuDetails,
-      markers.includes(HaiKind.Sha),
-      t,
-    ),
+    ...buildSanmaHanNotes(question, t),
   });
 }
 
@@ -99,34 +90,40 @@ export function buildSanmaResultNotesOfResult(
   t: NotesTranslator,
 ): SanmaResultNotes | undefined {
   const { correctAnswer, question: snapshot } = result;
-  if (snapshot === undefined) return undefined;
+  if (snapshot?.sanma === undefined) return undefined;
+  const markers = [...snapshot.doraMarkers, ...(snapshot.uraDoraMarkers ?? [])];
   return notesOrUndefined({
     ...tsumoNotes(correctAnswer, snapshot.sanmaTsumoTotals, t),
-    ...buildSanmaHanNotes(snapshot, t),
+    nukiPeiIsDora: nukiPeiIsDoraNote(
+      snapshot.sanma,
+      snapshot.yakuDetails,
+      markers.includes(haiIdToMpsz(HaiKind.Sha)),
+      t,
+    ),
   });
 }
 
 /**
- * 翻数だけを答える練習の、保存した出題に添える三麻の補足
+ * 翻数だけを答える練習の解説に添える三麻の補足
  * 三麻の翻数の補足組み立て
  *
  * 支払いを答えない練習（翻数即答）ではツモの合計を出さず、翻数の数え方に
  * 関わる「抜いた北がドラ」だけを出す。
  */
 export function buildSanmaHanNotes(
-  snapshot: Pick<
-    ScoreQuestionSnapshot,
+  question: Pick<
+    ScoreQuestion,
     "sanma" | "yakuDetails" | "doraMarkers" | "uraDoraMarkers"
   >,
   t: NotesTranslator,
 ): SanmaResultNotes | undefined {
-  if (snapshot.sanma === undefined) return undefined;
-  const markers = [...snapshot.doraMarkers, ...(snapshot.uraDoraMarkers ?? [])];
+  if (question.sanma === undefined) return undefined;
+  const markers = [...question.doraMarkers, ...(question.uraDoraMarkers ?? [])];
   return notesOrUndefined({
     nukiPeiIsDora: nukiPeiIsDoraNote(
-      snapshot.sanma,
-      snapshot.yakuDetails,
-      markers.includes(haiIdToMpsz(HaiKind.Sha)),
+      question.sanma,
+      question.yakuDetails,
+      markers.includes(HaiKind.Sha),
       t,
     ),
   });

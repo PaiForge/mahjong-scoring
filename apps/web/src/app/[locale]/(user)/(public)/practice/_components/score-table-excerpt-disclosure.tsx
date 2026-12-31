@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
+import { DEFAULT_TABLE_FORMAT, type TableFormat } from "@mahjong-scoring/core";
 import type { ScoreTableFocus } from "@mahjong-scoring/features/score-table/focus";
 import { ChevronDownIcon } from "@/app/[locale]/(user)/_components/icons/chevron-down-icon";
 import { ScoreTableExcerpt } from "@/app/[locale]/(user)/(public)/reference/score-table/_components/score-table-excerpt";
@@ -27,9 +28,12 @@ import { ScoreTableModal } from "@/app/[locale]/(user)/(public)/reference/score-
  */
 export function ScoreTableExcerptDisclosure({
   focus,
+  tableFormat = DEFAULT_TABLE_FORMAT,
 }: {
   /** この問題の正解の位置（親子・ロンツモ・翻・符） */
   readonly focus: ScoreTableFocus;
+  /** 問題の対局の形式。抜粋とモーダルを同じ形式で開く（既定は四麻） */
+  readonly tableFormat?: TableFormat;
 }) {
   const t = useTranslations("scoreTable");
   const [isOpen, setIsOpen] = useState(false);
@@ -54,6 +58,7 @@ export function ScoreTableExcerptDisclosure({
         <div id={panelId} className="pb-1">
           <ScoreTableExcerpt
             focus={focus}
+            tableFormat={tableFormat}
             onOpenFull={() => setIsFullOpen(true)}
             insetLink={false}
           />
@@ -64,6 +69,7 @@ export function ScoreTableExcerptDisclosure({
         onClose={() => setIsFullOpen(false)}
         tab={focus}
         highlight={focus}
+        tableFormat={tableFormat}
       />
     </div>
   );
