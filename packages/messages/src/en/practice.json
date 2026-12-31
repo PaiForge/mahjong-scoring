@@ -112,7 +112,8 @@
   },
   "agariScoreBanner": {
     "title": "Winning Hand Scoring Practice",
-    "description": "Calculate the yaku, han, fu and points from a winning hand, and practice all the way to calling out the score."
+    "description": "Calculate the yaku, han, fu and points from a winning hand, and practice all the way to calling out the score.",
+    "sanmaDescription": "Work through yaku, han, fu and points on three-player hands with nuki dora and tsumo loss."
   },
   "tenpaiScoreBanner": {
     "title": "Tenpai Hand Scoring Practice",

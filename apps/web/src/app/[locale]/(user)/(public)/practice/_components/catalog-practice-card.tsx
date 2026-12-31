@@ -11,6 +11,7 @@ import { practiceMenuBySlug } from "@mahjong-scoring/features/practice-menu-type
 import type { PracticeMenuSlug } from "@mahjong-scoring/features/practice-menu-types";
 import { chapterHref, practiceHref } from "@mahjong-scoring/features/routes";
 
+import type { TableFormat } from "@mahjong-scoring/core";
 import { practiceDisplayTitle } from "@mahjong-scoring/features/practice/practice-variant-label";
 import { practiceCardRank } from "../_lib/practice-card-rank";
 import { practiceCardVisual } from "@mahjong-scoring/features/practice/card-visual";
@@ -24,6 +25,11 @@ interface CatalogPracticeCardProps {
    * バリアント名を添える（「点数表早引き（子・満貫以上）」）
    */
   readonly variant?: string;
+  /**
+   * どちらの形式の一覧に並べるか（既定は四麻）。段級位は四麻だけなので、三麻の
+   * 一覧では級の印を出さない
+   */
+  readonly tableFormat?: TableFormat;
 }
 
 /**
@@ -46,6 +52,7 @@ interface CatalogPracticeCardProps {
 export async function CatalogPracticeCard({
   slug,
   variant,
+  tableFormat = "yonma",
 }: CatalogPracticeCardProps) {
   const [t, tRanks, tAll, locale] = await Promise.all([
     getTranslations("practice"),
@@ -56,7 +63,10 @@ export async function CatalogPracticeCard({
   const hrefFor = (path: string) => resolveNavTargetFor(path, locale).href;
   const firstChapter = relatedChaptersForPractice(slug)[0];
   const title = practiceDisplayTitle(tAll, slug, variant);
-  const rank = practiceCardRank(practiceMenuFromCatalog(slug)?.rank, tRanks);
+  const rank =
+    tableFormat === "yonma"
+      ? practiceCardRank(practiceMenuFromCatalog(slug)?.rank, tRanks)
+      : undefined;
 
   return (
     <PracticeCard

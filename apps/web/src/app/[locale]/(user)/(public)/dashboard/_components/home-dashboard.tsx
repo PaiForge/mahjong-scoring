@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { fetchCompletedLessonSlugs } from "@/app/[locale]/(user)/(public)/lessons/_lib/lesson-progress";
 import { ContentContainer } from "@/app/[locale]/(user)/_components/content-container";
 import { PageTitle } from "@/app/[locale]/(user)/_components/page-title";
+import { TableModeContent } from "@/app/[locale]/(user)/_components/table-mode-content";
+import { TableModeSwitch } from "@/app/[locale]/(user)/_components/table-mode-switch";
 import { readDailyProblemAnswer } from "@/lib/daily-problem/answers";
 import { getDailyProblem } from "@/lib/daily-problem/today";
 import { logExternalError } from "@/lib/log-error";
@@ -19,6 +21,7 @@ import { DailyProblemSection } from "./daily-problem-section";
 import { HomeAnnouncements } from "./home-announcements";
 import { NextStepSection } from "./next-step-section";
 import { PendingLessonSync } from "./pending-lesson-sync";
+import { SanmaHomeSections } from "./sanma-home-sections";
 
 interface HomeDashboardProps {
   /** ログインしている本人の id（ページが cookie から確定したもの） */
@@ -82,6 +85,11 @@ async function fetchHomeDailyProblem(
  * 先頭に {@link PendingLessonSync} を置く。登録前に終えたレッスンや保存に
  * 失敗した完了が端末に残っていれば、ここで本人の記録にして「次にやること」を
  * 組み直す。
+ *
+ * 見出しの右に四麻 / 三麻の切り替え（{@link TableModeSwitch}）を置く。三麻のあいだは
+ * 上の並びの代わりに {@link SanmaHomeSections} を出す。お知らせと
+ * {@link PendingLessonSync} は形式によらない。モードは端末にあるので、両方を描いて
+ * クライアントに選ばせる。
  */
 export async function HomeDashboard({ userId, locale }: HomeDashboardProps) {
   const [
@@ -107,29 +115,36 @@ export async function HomeDashboard({ userId, locale }: HomeDashboardProps) {
 
   return (
     <ContentContainer>
-      <PageTitle>{t("home")}</PageTitle>
+      <PageTitle end={<TableModeSwitch />}>{t("home")}</PageTitle>
 
       <div className="space-y-8">
         <PendingLessonSync userId={userId} />
 
-        <NextStepSection journey={journey} locale={locale} />
+        <TableModeContent
+          sanma={<SanmaHomeSections locale={locale} />}
+          yonma={
+            <>
+              <NextStepSection journey={journey} locale={locale} />
 
-        {dailyProblem && (
-          <DailyProblemSection
-            payload={dailyProblem.payload}
-            answer={dailyProblem.answer}
-            locale={locale}
-          />
-        )}
+              {dailyProblem && (
+                <DailyProblemSection
+                  payload={dailyProblem.payload}
+                  answer={dailyProblem.answer}
+                  locale={locale}
+                />
+              )}
 
-        {nextChapter && (
-          <ContinueLearningSection
-            completedSlugs={completedLessonSlugs}
-            nextChapter={nextChapter}
-          />
-        )}
+              {nextChapter && (
+                <ContinueLearningSection
+                  completedSlugs={completedLessonSlugs}
+                  nextChapter={nextChapter}
+                />
+              )}
 
-        {showAgariScorePractice && <AgariScorePracticeSection />}
+              {showAgariScorePractice && <AgariScorePracticeSection />}
+            </>
+          }
+        />
 
         <HomeAnnouncements locale={locale} />
       </div>

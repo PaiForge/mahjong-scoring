@@ -25,6 +25,8 @@ import { LinkButton } from "@/app/[locale]/(user)/_components/link-button";
 import { PlayIcon } from "@/app/[locale]/(user)/_components/icons/play-icon";
 import { practiceMenuBySlug } from "@mahjong-scoring/features/practice-menu-types";
 import { isExamMenu } from "@mahjong-scoring/features/practice/catalog";
+import { practiceSupportsTableFormat } from "@mahjong-scoring/features/practice/table-formats";
+import { YonmaOnlyNotice } from "@/app/[locale]/(user)/_components/yonma-only-notice";
 import { practiceListHref } from "../_lib/practice-web-routes";
 import {
   DOJO_PATH,
@@ -133,6 +135,10 @@ export async function PracticeIntroContent({
       <PageTitle>{t("title")}</PageTitle>
       {/* カード内のセクション間マージンは space-y で等間隔に統一する */}
       <div className="space-y-8">
+        {!practiceSupportsTableFormat(slug, "sanma") && (
+          <YonmaOnlyNotice subject={isExam ? "rank" : "practice"} />
+        )}
+
         {/* 説明文は問題方式デモが冗長になるため、デモ未指定時のみ表示 */}
         {!howToPlay && (
           <p className="text-sm text-surface-500">{t("description")}</p>

@@ -5,6 +5,7 @@ import { BookIcon } from "../icons/book-icon";
 import { TableIcon } from "../icons/table-icon";
 import { ChartIcon } from "../icons/chart-icon";
 import { SettingsIcon } from "../icons/settings-icon";
+import type { TableFormat } from "@mahjong-scoring/core";
 import {
   DOJO_PATH,
   LEADERBOARD_PATH,
@@ -22,6 +23,22 @@ export interface NavItemDef {
   readonly href: string;
   readonly labelKey: string;
   readonly icon: React.ReactNode;
+  /** 四麻だけの画面か。三麻のモードではナビゲーションに出さない */
+  readonly yonmaOnly?: boolean;
+}
+
+/**
+ * 今の対局の形式で出すナビゲーション項目を選ぶ
+ *
+ * 段級位は四麻だけなので、三麻では道場への入口を出さない。
+ */
+export function navItemsFor(
+  items: readonly NavItemDef[],
+  tableFormat: TableFormat,
+): readonly NavItemDef[] {
+  return tableFormat === "yonma"
+    ? items
+    : items.filter((item) => !item.yonmaOnly);
 }
 
 /**
@@ -33,7 +50,7 @@ export interface NavItemDef {
 export const TAB_BAR_NAV_ITEMS: readonly NavItemDef[] = [
   // ログイン済みは proxy がダッシュボードへ rewrite するので「次にやること」へ戻れる
   { href: "/", labelKey: "home", icon: <HomeIcon /> },
-  { href: DOJO_PATH, labelKey: "dojo", icon: <BeltIcon /> },
+  { href: DOJO_PATH, labelKey: "dojo", icon: <BeltIcon />, yonmaOnly: true },
   { href: PRACTICE_PATH, labelKey: "practice", icon: <DumbbellIcon /> },
   { href: LESSONS_PATH, labelKey: "learn", icon: <BookIcon /> },
   // 対局中に片手で開くタブバーからは、早見表ハブを経由せず最も使う点数表へ直接飛ばす
@@ -52,7 +69,7 @@ export const TAB_BAR_NAV_ITEMS: readonly NavItemDef[] = [
 export const DRAWER_NAV_ITEMS: readonly NavItemDef[] = [
   { href: PRACTICE_PATH, labelKey: "practice", icon: <DumbbellIcon /> },
   { href: LESSONS_PATH, labelKey: "learn", icon: <BookIcon /> },
-  { href: DOJO_PATH, labelKey: "dojo", icon: <BeltIcon /> },
+  { href: DOJO_PATH, labelKey: "dojo", icon: <BeltIcon />, yonmaOnly: true },
   { href: REFERENCE_PATH, labelKey: "reference", icon: <TableIcon /> },
   { href: LEADERBOARD_PATH, labelKey: "leaderboard", icon: <ChartIcon /> },
   { href: PREFERENCES_PATH, labelKey: "settings", icon: <SettingsIcon /> },

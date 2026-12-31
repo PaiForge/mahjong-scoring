@@ -8,8 +8,14 @@ import { LOCALE_LINK_TABLE } from "./_lib/locale-link-table";
 import type { LocaleLinkTable } from "./_lib/locale-links";
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
+vi.mock(
+  "@/app/_contexts/auth-context",
+  async () => await import("@/test/auth-context-mock"),
+);
 
+import { useAuth as mockUseAuth } from "@/test/auth-context-mock";
 import { setPathname } from "@/test/navigation-mock";
+import { useTableModeStore } from "@/app/_hooks/use-table-mode";
 
 /** 画面を覆う UI が開いている状態を作る（モーダル・ドロワーと同じ経路で） */
 function OpenOverlay() {
@@ -90,6 +96,21 @@ describe("MobileTabBarView", () => {
 
     const labels = screen.getAllByRole("link").map((link) => link.textContent);
     expect(labels).toEqual(["ホーム", "道場", "練習", "教本", "点数表"]);
+  });
+
+  it("三麻のモードでは、四麻だけの道場を出さない", () => {
+    mockUseAuth.mockReturnValue({ user: { id: "u1" }, isLoading: false });
+    useTableModeStore.setState({ tableFormat: "sanma" });
+    try {
+      renderAt("/practice");
+
+      expect(
+        screen.getAllByRole("link").map((link) => link.textContent),
+      ).toEqual(["ホーム", "練習", "教本", "点数表"]);
+    } finally {
+      useTableModeStore.setState({ tableFormat: "yonma" });
+      mockUseAuth.mockReturnValue({ user: undefined, isLoading: false });
+    }
   });
 
   it("配下のページでも親のタブを選択中にする", () => {

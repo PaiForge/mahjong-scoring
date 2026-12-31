@@ -26,18 +26,36 @@ interface PageTitleProps {
    * `transform` を使う配置は子孫の `position: fixed`（モーダル等）の基準を壊すため避ける。
    */
   action?: React.ReactNode;
+  /**
+   * タイトル帯の右端に置く操作要素（ホームの四麻 / 三麻の切り替え）。
+   * 見出しは中央のまま動かさない。`action` とは併用しない。
+   */
+  end?: React.ReactNode;
 }
 
 export function PageTitle({
   children,
   className = "",
   action,
+  end,
 }: PageTitleProps) {
   const heading = (
     <h1 aria-live="polite" className={`${PAGE_TITLE_CLASSES} ${className}`}>
       {children}
     </h1>
   );
+
+  if (end) {
+    return (
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <span />
+        {heading}
+        {/* 切り替えは見出しの行（スマホで 27px）より少し高い。行を押し広げると
+            読み込み中の見出しと高さがずれるので、はみ出す分を帯の余白へ逃がす */}
+        <div className="-my-1 flex justify-end">{end}</div>
+      </div>
+    );
+  }
 
   if (!action) return heading;
 

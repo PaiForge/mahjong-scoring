@@ -16,6 +16,10 @@ vi.mock("next-intl", async () => await import("@/test/intl-mock"));
 vi.mock("next/link", async () => await import("@/test/next-link-mock"));
 
 vi.mock("next/navigation", async () => await import("@/test/navigation-mock"));
+vi.mock(
+  "@/app/_contexts/auth-context",
+  async () => await import("@/test/auth-context-mock"),
+);
 
 import { setPathname, setSearchParams } from "@/test/navigation-mock";
 

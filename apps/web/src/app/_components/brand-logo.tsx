@@ -34,6 +34,11 @@ import { useTranslations } from "next-intl";
 interface BrandLogoProps {
   /** ロゴの表示サイズ */
   readonly size: "sm" | "md" | "lg";
+  /**
+   * スマホの幅（sm 未満）でマークを隠し、横に置くもの（ヘッダーの「三麻」の札）の
+   * 場所を空けるか
+   */
+  readonly compactOnPhone?: boolean;
 }
 
 /**
@@ -73,7 +78,7 @@ const MARK_HIDDEN_CLASS = "max-[340px]:hidden";
  */
 const MARK_BASE_PX = 32;
 
-export function BrandLogo({ size }: BrandLogoProps) {
+export function BrandLogo({ size, compactOnPhone = false }: BrandLogoProps) {
   const t = useTranslations("nav");
 
   return (
@@ -104,7 +109,7 @@ export function BrandLogo({ size }: BrandLogoProps) {
         // 2026-10 に本番の Chrome で確認済みで、Googlebot 等は踏まないので放置する。
         // preload を外せば消えるが、得られるのはこの 404 が消えることだけ。
         loading="eager"
-        className={`ml-1 h-[1.6em] w-[1.6em] dark:brightness-[.85] ${MARK_HIDDEN_CLASS}`}
+        className={`ml-1 h-[1.6em] w-[1.6em] dark:brightness-[.85] ${compactOnPhone ? "max-sm:hidden" : MARK_HIDDEN_CLASS}`}
       />
     </span>
   );

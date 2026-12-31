@@ -26,8 +26,7 @@
     "switchNote": "This switches your questions and records. Records for the other format are kept.",
     "change": "Switch the table format (now {format})",
     "yonmaOnlyPractice": "This practice uses four-player hands. Three-player mahjong is not supported here yet.",
-    "yonmaOnlyRank": "Ranks and rank exams are four-player only.",
-    "whereToChange": "Change the format on the home screen and the 3-player rules in settings."
+    "yonmaOnlyRank": "Ranks and rank exams are four-player only."
   },
   "sanma": {
     "badge": "3-player",
