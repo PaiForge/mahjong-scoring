@@ -154,6 +154,20 @@ const DYNAMIC_ROUTES: ReadonlySet<string> = new Set([
   "/u/[username]",
 ]);
 
+/**
+ * ビルド時には 1 件も生成せず、要求時に生成して再検証する静的ルート
+ *
+ * `generateStaticParams` が空配列を返す（route table では ● でも、プリレンダーは 0 件）。
+ *
+ * - `/problems/[id]`: ID は DB の行で、任意の文字列から無限に URL を作れる。存在しない
+ *   ID・形の違う ID に HTTP 404 を返すため、loading.tsx を置かず（祖先にあると
+ *   `notFound()` が 200 のソフト 404 になる）静的ルートにしている。cookie を読まない
+ *   ので要求ごとの描画も要らない。{@link DYNAMIC_ROUTES} には足さない
+ */
+const ON_DEMAND_STATIC_ROUTES: ReadonlySet<string> = new Set([
+  "/problems/[id]",
+]);
+
 /** page のディレクトリから src/app までを遡り、loading.tsx を持つディレクトリを返す */
 function findLoadingBoundaries(pageDir: string): string[] {
   const boundaries: string[] = [];
@@ -253,7 +267,7 @@ describe("DYNAMIC_ROUTES とビルド成果物", () => {
   );
 
   it.skipIf(!hasBuild)(
-    "generateStaticParams で列挙するルートは日本語で 1 件以上プリレンダーされる",
+    "generateStaticParams で列挙するルートは、要求時に生成すると明示したもの以外、日本語で 1 件以上プリレンダーされる",
     () => {
       const artifacts = loadArtifacts();
       const empty = [...pages.values()]
@@ -268,8 +282,8 @@ describe("DYNAMIC_ROUTES とビルド成果物", () => {
         .map((page) => page.template);
       expect(
         empty,
-        `generateStaticParams が日本語で 0 件を返し、日本語のページが 1 枚も無いルート: ${empty.join(", ")}`,
-      ).toEqual([]);
+        `generateStaticParams が日本語で 0 件を返し、日本語のページが 1 枚も無いルート（意図して要求時に生成するなら ON_DEMAND_STATIC_ROUTES に理由付きで足す）: ${empty.join(", ")}`,
+      ).toEqual([...ON_DEMAND_STATIC_ROUTES]);
     },
   );
 

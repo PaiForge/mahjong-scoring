@@ -91,6 +91,10 @@ const DYNAMIC_TEMPLATES: ReadonlyMap<string, string> = new Map([
     "/leaderboard/[period]/[module]",
     "ランキングの詳細。sitemap に載せない（期間 × 練習の組み合わせ）",
   ],
+  [
+    "/problems/[id]",
+    "DB 由来。sitemap.ts が本日の問題として出した問題の ID を実行時に引き、ページがその分だけ canonical を持つ。それ以外の問題と英語はページが noindex を返す",
+  ],
   ["/u/[username]", "公開プロフィール。robots で除外（ソフト 404 対策）"],
 ]);
 
