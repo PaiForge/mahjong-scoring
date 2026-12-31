@@ -18,6 +18,7 @@ import {
 import {
   detectAgariTehaiPatterns,
   detectTenpaiTehaiPatterns,
+  matchesAgariTehaiPattern,
   TEHAI_PATTERNS,
 } from "./registry";
 import { resolveMentsuBreakdowns } from "../score/mentsu-structure";
@@ -71,7 +72,7 @@ function findTenpai(key: TehaiPatternKey, mpsz: string) {
 describe("手牌パターンの契約", () => {
   it("すべてのキーが一度ずつ登録され、判定する対象を持つ", () => {
     expect(TEHAI_PATTERNS.map(({ key }) => key)).toEqual(TEHAI_PATTERN_KEYS);
-    expect(new Set(TEHAI_PATTERN_KEYS).size).toBe(10);
+    expect(new Set(TEHAI_PATTERN_KEYS).size).toBe(11);
     expect(
       TEHAI_PATTERNS.every((entry) => entry.detectAgari || entry.detectTenpai),
     ).toBe(true);
@@ -92,6 +93,23 @@ describe("手牌パターンの契約", () => {
       "kata-iipeikou",
       "kata-tanyao",
     ]);
+  });
+});
+
+describe("matchesAgariTehaiPattern", () => {
+  it("全パターンの判定と同じ結果を、1 つの形だけについて返す", () => {
+    for (const question of [
+      agari("123234m456p678s55z", "4p", { isTsumo: true }),
+      agari("23444m567p678s234s", "4m"),
+      agari("222m456p678s555z99m", "2m"),
+    ]) {
+      const hits = detectAgariTehaiPatterns(question).map(({ key }) => key);
+      expect(
+        TEHAI_PATTERN_KEYS.filter((key) =>
+          matchesAgariTehaiPattern(question, key),
+        ),
+      ).toEqual(hits);
+    }
   });
 });
 

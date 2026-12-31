@@ -376,6 +376,8 @@ export {
   detectAgariTehaiPatterns,
   detectTenpaiTehaiPatterns,
 } from "./tehai-patterns/registry";
+export { resolveMachiHenka } from "./tehai-patterns/machi-henka";
+export type { MachiHenka, MachiHenkaKind } from "./tehai-patterns/machi-henka";
 export { TEHAI_PATTERN_KEYS } from "./tehai-patterns/types";
 export type {
   AgariTehaiPatternQuestion,

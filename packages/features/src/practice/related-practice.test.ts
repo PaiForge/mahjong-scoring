@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_RULE_SETTINGS,
   HaiKind,
+  detectAgariTehaiPatterns,
+  generateValidScoreQuestion,
+  mulberry32,
   parseHais,
   parseTehai,
   rebuildAgariQuestion,
@@ -230,6 +233,72 @@ describe("関連問題の採用と保存通知", () => {
       );
     store.getState().applyPracticeQuery("normal", {});
     expect(store.getState().pendingRelatedProblem).toBeUndefined();
+  });
+});
+
+describe("別の待ちで変わる手の関連問題", () => {
+  it("符が同じでも、役と翻数が変わる待ちを出す", () => {
+    // 3456s のノベタン。3s は断么九だけ、6s なら三色も付く（どちらも 40 符）
+    const source = rebuildAgariQuestion(
+      {
+        ...toAgariProblemPayload(agari("345m567m345p33456s", "3s")),
+        riichi: null,
+      },
+      {},
+    )._unsafeUnwrap();
+    const related = relatedPracticeFromAgari(source);
+    expect(related.agari.map(({ question }) => question.agariHai)).toEqual(
+      parseHais("6s"),
+    );
+    expect(related.agari[0]?.question.answer.fu).toBe(source.answer.fu);
+    expect(related.agari[0]?.question.answer.han).toBe(source.answer.han + 2);
+    expect(related.tenpaiHref).toBeDefined();
+  });
+
+  it("聴牌形の問題にできない手でも、解ける待ちのカードは出す", () => {
+    // 1m のロンは立直のみで聴牌形の採点の対象外。ツモなら 1m も解ける
+    const related = relatedPracticeFromAgari(
+      agari("234m456p66p678s777s", "4m", true),
+    );
+    expect(related.agari.map(({ question }) => question.agariHai)).toEqual(
+      parseHais("1m"),
+    );
+    expect(related.tenpaiHref).toBeUndefined();
+  });
+
+  it("注意書きの入口と関連問題は、必ず同じ問題に付く", () => {
+    const rng = mulberry32(20261230);
+    const seen = { changed: 0, unchanged: 0 };
+    for (let i = 0; i < 150; i++) {
+      const question = generateValidScoreQuestion({ rng });
+      if (!question) continue;
+      const hasNote = detectAgariTehaiPatterns(question).some(
+        ({ key }) => key === "machi-henka",
+      );
+      const related = relatedPracticeFromAgari(question);
+      expect(related.agari.length > 0 || related.tenpaiHref !== undefined).toBe(
+        hasNote,
+      );
+      for (const { question: other } of related.agari) {
+        expect(
+          JSON.stringify([
+            other.yakuDetails,
+            other.answer.han,
+            other.answer.fu,
+          ]),
+        ).not.toBe(
+          JSON.stringify([
+            question.yakuDetails,
+            question.answer.han,
+            question.answer.fu,
+          ]),
+        );
+      }
+      seen[hasNote ? "changed" : "unchanged"]++;
+    }
+    // 比較が空振りしていないこと
+    expect(seen.changed).toBeGreaterThan(20);
+    expect(seen.unchanged).toBeGreaterThan(20);
   });
 });
 

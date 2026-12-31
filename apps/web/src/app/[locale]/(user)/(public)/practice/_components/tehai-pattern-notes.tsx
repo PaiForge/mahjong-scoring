@@ -32,9 +32,11 @@ import {
  * 手牌パターンの注意書き（開閉する 1 行と、開いたときの面）
  * 手牌パターン注意書き
  *
- * 点数を間違えやすい形（待ちの取り方で符が変わる・ロンで明刻になる・片和了り等）に
- * 当たる問題で、形の名前と短い説明を答え合わせに添える。当たらない問題（和了形では
- * およそ 8 問に 7 問）では何も描かない。
+ * 点数を間違えやすい形（待ちの取り方で符が変わる・ロンで明刻になる・片和了り等）と、
+ * 別の待ちで和了ると役・翻・符が変わる形（和了形だけ）に当たる問題で、形の名前と短い
+ * 説明を答え合わせに添える。当たらない問題（和了形ではおよそ 10 問に 7 問）では何も
+ * 描かない。後者は間違えやすさに依らず必ず入口を出す。変わる待ちの問題（「次に解く」）
+ * へ誘導するのが目的で、入口が無いとその待ちを解く機会に気づけない。
  *
  * 既定では閉じていて、入口の 1 行（見出しと形の名前）だけを答え合わせの末尾、
  * 「次の問題へ」の直上に置く。答え合わせの表の面があるときはその面の中、「内訳を確認」の
@@ -102,7 +104,9 @@ function TehaiPatternNotes({
         aria-expanded={isOpen}
         // 面は開いたときだけ描くので、閉じている間は指す先が無い
         aria-controls={isOpen ? panelId : undefined}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
+        // 上下の余白は、形の名前が 2 つ以上付いて折り返したときに上の線へ詰まらないため。
+        // 1 行のときは min-h-11 に収まり、高さは変わらない
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 py-2 text-left text-sm text-surface-600 transition-colors hover:text-foreground"
       >
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{title}</span>

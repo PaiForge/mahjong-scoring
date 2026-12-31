@@ -101,7 +101,7 @@ describe("AgariTehaiPatternNotes", () => {
 
   it("解説ページを持たない形では、解説ページへのリンクを置かない", () => {
     render(
-      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z88m", "2m")} />,
     );
     fireEvent.click(entry());
     expect(screen.queryByRole("link", { name: "readGuide" })).toBeNull();
@@ -109,7 +109,7 @@ describe("AgariTehaiPatternNotes", () => {
 
   it("パターンに当たる問題では、閉じた入口の行に形の名前だけを出す", () => {
     render(
-      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z88m", "2m")} />,
     );
     expect(entry().getAttribute("aria-expanded")).toBe("false");
     expect(entry().textContent).toContain("patterns.ron-minkou.name");
@@ -118,7 +118,7 @@ describe("AgariTehaiPatternNotes", () => {
 
   it("入口を押すと説明が開き、もう一度押すと閉じる", () => {
     render(
-      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z88m", "2m")} />,
     );
     fireEvent.click(entry());
     expect(entry().getAttribute("aria-expanded")).toBe("true");
@@ -132,13 +132,23 @@ describe("AgariTehaiPatternNotes", () => {
     expect(screen.queryByText("patterns.ron-minkou.summary")).toBeNull();
   });
 
+  it("別の待ちで役が変わる手は、ほかの注意点が無くても入口を出す", () => {
+    // 23m の両面。4m なら断么九・平和、1m なら平和だけ
+    render(
+      <AgariTehaiPatternNotes question={agari("234m456p678s234s88p", "4m")} />,
+    );
+    expect(entry().textContent).toContain("patterns.machi-henka.name");
+    fireEvent.click(entry());
+    expect(screen.getByText("patterns.machi-henka.summary")).toBeDefined();
+  });
+
   it("問題が変わると閉じた状態に戻る", () => {
     const { rerender } = render(
-      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z88m", "2m")} />,
     );
     fireEvent.click(entry());
     rerender(
-      <AgariTehaiPatternNotes question={agari("222m456p678s555z99m", "2m")} />,
+      <AgariTehaiPatternNotes question={agari("222m456p678s555z88m", "2m")} />,
     );
     expect(entry().getAttribute("aria-expanded")).toBe("false");
   });
@@ -177,7 +187,7 @@ describe("TenpaiTehaiPatternNotes", () => {
 describe("ScoreResultTehaiPatternNotes", () => {
   it("保存された結果からも同じ注意書きを出し、再描画しても開いたままにする", () => {
     const result = toScoreQuestionResult(
-      agari("222m456p678s555z99m", "2m"),
+      agari("222m456p678s555z88m", "2m"),
       undefined,
     );
     const { rerender } = render(
@@ -191,7 +201,7 @@ describe("ScoreResultTehaiPatternNotes", () => {
 
   it("出題を持たない結果では何も描かない", () => {
     const { question: _question, ...withoutQuestion } = toScoreQuestionResult(
-      agari("222m456p678s555z99m", "2m"),
+      agari("222m456p678s555z88m", "2m"),
       undefined,
     );
     const { container } = render(
