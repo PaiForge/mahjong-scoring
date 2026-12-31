@@ -1,10 +1,12 @@
 import { z } from "zod";
 
 import {
-  ARCHIVE_SCHEMA_VERSION,
+  ARCHIVE_SCHEMA_VERSIONS,
+  DEFAULT_TABLE_FORMAT,
   parsePracticeProblemArchiveRequest,
+  tableFormatOfPayload,
 } from "@mahjong-scoring/core";
-import type { AgariProblemPayload } from "@mahjong-scoring/core";
+import type { AgariProblemPayload, TableFormat } from "@mahjong-scoring/core";
 
 import type { DailyAnswerDetail } from "./answer-detail";
 import { isJstDayKey } from "../jst";
@@ -33,6 +35,14 @@ import { createCodeGuard } from "../mobile-api-parse";
  * `daily-problem/question.ts` の規則で組み立て直し、その場で採点して答え合わせを
  * 出す。サーバーへは端末の正誤と、解答の中身（`detail`）を送る。統計が使う判定は
  * サーバーが受付時に付けるが、その結果は応答に載せない（答え合わせは端末のもの）。
+ *
+ * @design 四麻と三麻は別々の 1 問。要求で選び、省略は四麻
+ *
+ * GET はクエリ（{@link DAILY_PROBLEM_TABLE_FORMAT_PARAM}）、POST は本文の `tableFormat` で
+ * 選ぶ。三麻を知らない版のアプリは何も付けないので、これまでどおり四麻だけを受け取る。
+ * 逆に、三麻を知らない版のサーバーは GET の指定を読み飛ばして四麻を返す。アプリは
+ * 盤面の形式を見て、頼んだ形式でなければ「今日は問題が無い」として扱う
+ * （{@link parseMobileDailyProblemResponse}）。
  */
 
 const MOBILE_API_PREFIX = "/api/mobile/v1";
@@ -42,6 +52,21 @@ const MOBILE_API_PREFIX = "/api/mobile/v1";
  * 本日の問題APIパス
  */
 export const MOBILE_DAILY_PROBLEM_API_PATH = `${MOBILE_API_PREFIX}/daily-problem`;
+
+/** どの形式の本日の問題を読むかを指す GET のクエリの名前。省略は四麻 */
+export const DAILY_PROBLEM_TABLE_FORMAT_PARAM = "tableFormat";
+
+/**
+ * その形式の今日の問題を読む API のパス（クエリを含む）
+ * 形式別の本日の問題APIパス
+ *
+ * 四麻はクエリを付けない（{@link MOBILE_DAILY_PROBLEM_API_PATH} のまま）。
+ */
+export function mobileDailyProblemApiPath(tableFormat: TableFormat): string {
+  return tableFormat === DEFAULT_TABLE_FORMAT
+    ? MOBILE_DAILY_PROBLEM_API_PATH
+    : `${MOBILE_DAILY_PROBLEM_API_PATH}?${DAILY_PROBLEM_TABLE_FORMAT_PARAM}=${tableFormat}`;
+}
 
 /**
  * 今日の問題の解答（正誤）を記録する API のパス（POST。要ログイン）
@@ -81,9 +106,13 @@ export interface MobileDailyProblemResponse {
  * `detail` は解答の中身と解答時の条件（`answer-detail.ts`）。省略できる — 詳細を
  * 送らない版のアプリは `{ day, isCorrect }` のまま送り、サーバーは旧記録として残す。
  * 端末は最初の解答のときに作った `detail` を預かり、再送でも作り直さない。
+ *
+ * `tableFormat` はどの形式の本日の問題への解答か。省略は四麻。三麻の解答では `detail` を
+ * 省略できない（`parseDailyAnswerDetail`）。
  */
 export interface MobileDailyProblemAnswerRequest {
   readonly day: string;
+  readonly tableFormat?: TableFormat;
   readonly isCorrect: boolean;
   readonly detail?: DailyAnswerDetail;
 }
@@ -151,11 +180,14 @@ const answerResponseSchema = z.object({ answer: answerStateSchema });
  *
  * 盤面の形はここで書き直さず、保存のときと同じ検証（core の
  * `parsePracticeProblemArchiveRequest`）を通す。形の定義を 2 つ持たないため。
+ * 応答は版を持たないので、三麻の局面（`sanma`）の有無から版を決める。
  */
 function agariPayloadOf(payload: unknown): AgariProblemPayload | undefined {
+  const isSanma =
+    typeof payload === "object" && payload !== null && "sanma" in payload;
   const parsed = parsePracticeProblemArchiveRequest({
     kind: "agari-score",
-    schemaVersion: ARCHIVE_SCHEMA_VERSION,
+    schemaVersion: ARCHIVE_SCHEMA_VERSIONS[isSanma ? "sanma" : "yonma"],
     payload,
   });
   if (parsed.isErr()) return undefined;
@@ -169,9 +201,16 @@ function agariPayloadOf(payload: unknown): AgariProblemPayload | undefined {
  *
  * 盤面が和了形の保存形式として受け付けられないときも undefined（盤面を
  * 組み立てられない応答を「問題なし」と取り違えない）。
+ *
+ * 盤面の形式が頼んだ形式と違うときは「今日は問題が無い」にし、解答の状態も捨てる。
+ * 三麻を知らない版のサーバーが四麻の問題と四麻の解答を返したときに起き、四麻の問題を
+ * 三麻の本日の問題として見せない。
+ *
+ * @param tableFormat - 頼んだ形式
  */
 export function parseMobileDailyProblemResponse(
   body: unknown,
+  tableFormat: TableFormat = DEFAULT_TABLE_FORMAT,
 ): MobileDailyProblemResponse | undefined {
   const parsed = dailyProblemSchema.safeParse(body);
   if (!parsed.success) return undefined;
@@ -179,6 +218,8 @@ export function parseMobileDailyProblemResponse(
   if (problem === null) return { day, problem: null, answer };
   const payload = agariPayloadOf(problem.payload);
   if (payload === undefined) return undefined;
+  if (tableFormatOfPayload(payload) !== tableFormat)
+    return { day, problem: null, answer: null };
   return { day, problem: { payload }, answer };
 }
 

@@ -3,7 +3,7 @@ import type { RankSlug } from "./ranks/registry";
 import type { CurriculumChapterSlug } from "./curriculum/registry";
 import type { RankJourney } from "./journey/journey";
 import type { JourneyStage } from "./journey/journey-progress";
-import type { SanmaRuleId } from "@mahjong-scoring/core";
+import type { SanmaRuleId, TableFormat } from "@mahjong-scoring/core";
 import { TABLE_PARAM, tableTokenOf } from "./practice/score/table-param";
 import {
   DEFAULT_VARIANT,
@@ -343,6 +343,23 @@ export const TENPAI_SCORE_PRACTICE_HREF = "/practice/tenpai-score";
  * トレーニングでもレッスンでもないので、練習（`/practice`）の下に置かない。
  */
 export const DAILY_PROBLEM_HREF = "/daily-problem";
+
+/**
+ * 三麻の本日の問題（`/daily-problem/sanma`）のパス
+ *
+ * 四麻と三麻は別々の 1 問なので、URL も分ける。利用者の四麻 / 三麻のモードでは
+ * どちらを開くかを決めない（同じ URL が人によって別の問題を指さない）。クエリでは
+ * なくパスにするのは、アプリのルートとディープリンク、web の公開状態の表
+ * （どちらもパスで決まる）にそのまま載せるため。
+ */
+export const SANMA_DAILY_PROBLEM_HREF = `${DAILY_PROBLEM_HREF}/sanma`;
+
+/** その形式の本日の問題のパス */
+export function dailyProblemHref(tableFormat: TableFormat): string {
+  return tableFormat === "sanma"
+    ? SANMA_DAILY_PROBLEM_HREF
+    : DAILY_PROBLEM_HREF;
+}
 
 /**
  * 購入状況（プランの状態と購入履歴）のパス

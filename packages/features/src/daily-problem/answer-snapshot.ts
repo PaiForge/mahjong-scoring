@@ -10,7 +10,12 @@ const count = z.number().int().nonnegative().max(2147483647);
 const amount = count.positive();
 const wind = z.literal([27, 28, 29, 30]);
 
-/** 選出時の正解と属性の保存形式。将来もvごとの読み方を残す。 */
+/**
+ * 選出時の正解と属性の保存形式。将来もvごとの読み方を残す。
+ *
+ * 三麻の問題だけが持つ項目（`koPayerCount`・`nukiDoraHan`）は省略可能にして v 1 の
+ * まま足す。四麻のスナップショットの形は変わらず、保存済みの行もそのまま読める。
+ */
 export const dailyAnswerSnapshotSchema = z.strictObject({
   v: z.literal(1),
   scoringVersion: count.positive().max(32767),
@@ -22,10 +27,16 @@ export const dailyAnswerSnapshotSchema = z.strictObject({
     yakumanMultiplier: count,
     payment: z.discriminatedUnion("type", [
       z.strictObject({ type: z.literal("ron"), amount }),
-      z.strictObject({ type: z.literal("oyaTsumo"), amount }),
+      z.strictObject({
+        type: z.literal("oyaTsumo"),
+        amount,
+        /** ツモで払う子の人数。三麻のツモだけが持つ（四麻の支払いには無い） */
+        koPayerCount: z.literal([2, 3]).optional(),
+      }),
       z.strictObject({
         type: z.literal("koTsumo"),
         amount: z.tuple([amount, amount]),
+        koPayerCount: z.literal([1, 2]).optional(),
       }),
     ]),
     yaku: z
@@ -38,6 +49,8 @@ export const dailyAnswerSnapshotSchema = z.strictObject({
       .max(47),
     doraHan: count,
     uraDoraHan: count,
+    /** 抜きドラの翻。三麻の問題だけが持つ（0 翻でも持つ） */
+    nukiDoraHan: count.optional(),
   }),
   facets: z.strictObject({
     isTsumo: z.boolean(),

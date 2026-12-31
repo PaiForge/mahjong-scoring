@@ -21,23 +21,30 @@
  * 同じ。役満はルール（ダブル役満・複合）で割れやすく、日課の 1 問として極端なので
  * 外す。採らなかった案: サーバーで標準ルールに固定して採点する — 練習の「ルールは
  * 閲覧者のもの」と食い違い、解説の符が利用者の設定と合わなくなる。
+ *
+ * @design 三麻は、選べる三麻のルールすべてで確かめる
+ * 三麻の盤面の正解を決めるのは三麻のルール（天鳳 / 雀魂）で、上の 4 通りは読まない。
+ * 今の 2 つのルールは役満のダブルの扱いしか違わず、役満を落とした時点で割れない。
+ * それでも比べるのは、別の違いを持つルールを足したときに、割れる手を黙って
+ * 出し続けないため。
  */
 import {
   DEFAULT_RULE_SETTINGS,
+  SANMA_RULE_IDS,
   isYakumanHan,
-  rebuildAgariQuestion,
   type AgariProblemPayload,
   type RuleSettings,
+  type SanmaRuleId,
   type ScoreQuestion,
 } from "@mahjong-scoring/core";
 
-import { ruleConfigOfSettings } from "./question";
+import { buildDailyProblemQuestion } from "./question";
 
 /** 正解の点数計算結果（ライブラリの `ScoreResult`） */
 type ScoreResult = ScoreQuestion["answer"];
 
 /**
- * 正解が割れないことを確かめるルール設定（連風牌の符 × 切り上げ満貫の 4 通り）
+ * 四麻の正解が割れないことを確かめるルール設定（連風牌の符 × 切り上げ満貫の 4 通り）
  *
  * 役満のルールは既定のまま。役満の手は別に落とすので、役満のルールの組み合わせは
  * 試さなくてよい。
@@ -52,6 +59,22 @@ export const DAILY_PROBLEM_RULE_VARIANTS: readonly RuleSettings[] = [
     kiriageMangan,
   })),
 );
+
+/** 組み立て直しに使うルール 1 組（四麻は `settings`、三麻は `sanmaRule` が効く） */
+interface RuleVariant {
+  readonly settings: RuleSettings;
+  readonly sanmaRule?: SanmaRuleId;
+}
+
+/** その盤面の正解を変えうるルールの組。盤面が四麻か三麻かで決まる */
+function ruleVariantsOf(payload: AgariProblemPayload): readonly RuleVariant[] {
+  return payload.sanma === undefined
+    ? DAILY_PROBLEM_RULE_VARIANTS.map((settings) => ({ settings }))
+    : SANMA_RULE_IDS.map((sanmaRule) => ({
+        settings: DEFAULT_RULE_SETTINGS,
+        sanmaRule,
+      }));
+}
 
 /**
  * 2 つの正解が構造的に同じか
@@ -83,15 +106,12 @@ function isYakumanAnswer(answer: ScoreResult): boolean {
  * 常に同じ答えを返す（採点ロジックが変われば答えも変わりうる）。
  *
  * @param payload - 保存してある和了形の盤面
- * @returns 4 通りのルールすべてで組み立てられ、正解が一致し、役満でなければ true
+ * @returns 確かめるルールすべてで組み立てられ、正解が一致し、役満でなければ true
  */
 export function isDailyProblemEligible(payload: AgariProblemPayload): boolean {
   let first: ScoreResult | undefined;
-  for (const settings of DAILY_PROBLEM_RULE_VARIANTS) {
-    const rebuilt = rebuildAgariQuestion(
-      payload,
-      ruleConfigOfSettings(settings),
-    );
+  for (const { settings, sanmaRule } of ruleVariantsOf(payload)) {
+    const rebuilt = buildDailyProblemQuestion(payload, settings, sanmaRule);
     if (rebuilt.isErr()) return false;
     const { answer } = rebuilt.value;
     if (isYakumanAnswer(answer)) return false;

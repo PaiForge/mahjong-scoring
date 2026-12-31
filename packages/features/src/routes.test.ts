@@ -12,6 +12,8 @@ import {
   AGARI_SCORE_PRACTICE_HREF,
   ANNOUNCEMENTS_PATH,
   DAILY_PROBLEM_HREF,
+  SANMA_DAILY_PROBLEM_HREF,
+  dailyProblemHref,
   DOJO_PATH,
   LEADERBOARD_PATH,
   LESSONS_PATH,
@@ -262,6 +264,17 @@ describe("固定のパス", () => {
       "/practice/tenpai-score",
     ],
     ["DAILY_PROBLEM_HREF", DAILY_PROBLEM_HREF, "/daily-problem"],
+    [
+      "SANMA_DAILY_PROBLEM_HREF",
+      SANMA_DAILY_PROBLEM_HREF,
+      "/daily-problem/sanma",
+    ],
+    ["四麻の dailyProblemHref", dailyProblemHref("yonma"), DAILY_PROBLEM_HREF],
+    [
+      "三麻の dailyProblemHref",
+      dailyProblemHref("sanma"),
+      SANMA_DAILY_PROBLEM_HREF,
+    ],
     ["MYPAGE_PLAN_PATH", MYPAGE_PLAN_PATH, "/mypage/plan"],
     [
       "MYPAGE_NOTIFICATIONS_PATH",

@@ -10,6 +10,7 @@ import {
 } from "./answer-receipt";
 import {
   eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
   kiriageBoundaryAgariPayload,
   otherEligibleAgariPayload,
   yakumanAgariPayload,
@@ -72,6 +73,26 @@ describe("buildDailyAnswerSnapshot", () => {
     ).toMatchObject({ revision: null });
   });
 
+  it("三麻の盤面は、抜きドラの翻とツモで払う子の人数も写す", () => {
+    expect(snapshotOf(eligibleSanmaAgariPayload()).answer).toEqual({
+      han: 5,
+      fu: 30,
+      scoreLevel: "Mangan",
+      yakumanMultiplier: 0,
+      payment: { type: "koTsumo", amount: [2000, 4000], koPayerCount: 1 },
+      yaku: [{ id: "Haku", han: 1 }],
+      doraHan: 2,
+      uraDoraHan: 0,
+      nukiDoraHan: 2,
+    });
+  });
+
+  it("四麻のスナップショットは三麻だけの項目を持たない", () => {
+    const { answer } = snapshotOf();
+    expect(answer).not.toHaveProperty("nukiDoraHan");
+    expect(answer.payment).not.toHaveProperty("koPayerCount");
+  });
+
   it("ルールで正解が割れる盤面・役満の盤面には作らない", () => {
     expect(
       buildDailyAnswerSnapshot(kiriageBoundaryAgariPayload(), null),
@@ -108,6 +129,21 @@ describe("isSameDailyAnswer", () => {
       { ...answer, yaku: [{ ...first, han: 2 }, ...rest] },
       { ...answer, doraHan: 1 },
       { ...answer, uraDoraHan: 1 },
+    ];
+    for (const variant of variants)
+      expect(isSameDailyAnswer(answer, variant)).toBe(false);
+  });
+});
+
+describe("isSameDailyAnswer（三麻）", () => {
+  const { answer } = snapshotOf(eligibleSanmaAgariPayload());
+
+  it("抜きドラの翻・ツモで払う子の人数が違えば別の正解", () => {
+    expect(isSameDailyAnswer(answer, { ...answer })).toBe(true);
+    const variants: ScoreAnswerFacts[] = [
+      { ...answer, nukiDoraHan: 1 },
+      { ...answer, nukiDoraHan: undefined },
+      { ...answer, payment: { type: "koTsumo", amount: [2000, 4000] } },
     ];
     for (const variant of variants)
       expect(isSameDailyAnswer(answer, variant)).toBe(false);
@@ -232,6 +268,25 @@ describe("judgeDailyAnswerAtReceipt", () => {
       judgedCorrect: false,
       snapshotConsistent: true,
     });
+  });
+
+  it("三麻の盤面は、端末の三麻のルールに依らず同じ判定になる", () => {
+    const sanma = eligibleSanmaAgariPayload();
+    for (const sanmaRule of ["tenhou", "mahjongSoul"] as const)
+      expect(
+        judgeDailyAnswerAtReceipt(
+          sanma,
+          {
+            ...answered({ scoreFromKo: 2000, scoreFromOya: 4000, yaku: [] }),
+            client: { ...client, sanmaRule },
+          },
+          snapshotOf(sanma),
+        ),
+      ).toMatchObject({
+        kind: "judged",
+        judgedCorrect: true,
+        snapshotConsistent: true,
+      });
   });
 
   it("受付時に不適格な盤面は、解答も「わからない」も採点不能にする", () => {

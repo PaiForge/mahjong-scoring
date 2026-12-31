@@ -10,18 +10,20 @@ import type {
   JudgementResult,
   RuleConfig,
   RuleSettings,
+  SanmaRuleId,
   ScoreQuestion,
   UserAnswer,
 } from "@mahjong-scoring/core";
 
 import type { ScorePracticeModeFlags } from "../practice/score/generator-options";
+import { questionAllowsDoubleYakuman } from "../practice/score/question-double-yakuman";
 
 /**
  * 本日の問題の盤面の組み立てと採点 — web とアプリで共有する規則
  * 本日の問題の組み立て
  *
- * 本日の問題は全員に同じ和了形の点数計算 1 問を 1 日 1 問出す。保存してある
- * のは盤面（{@link AgariProblemPayload}）だけで、正解は持たない。盤面を
+ * 本日の問題は全員に同じ和了形の点数計算 1 問を、四麻と三麻で別々に 1 日 1 問
+ * 出す（四麻か三麻かは盤面が持つ）。保存してあるのは盤面（{@link AgariProblemPayload}）だけで、正解は持たない。盤面を
  * 問題にする規則（ルール設定の読み方）と採点の規則をここに 1 つだけ置き、
  * web とアプリが同じ答えを出すようにする。
  */
@@ -68,15 +70,26 @@ export function ruleConfigOfSettings(settings: RuleSettings): RuleConfig {
  * 固定して組み立てる案は採らなかった — 練習の「ルールは閲覧者のもの」と
  * 食い違い、解説の符が利用者の設定と合わなくなるため。
  *
+ * 三麻の盤面は `settings` を読まず、三麻のルール（天鳳 / 雀魂）で組み立てる。選ぶ
+ * 段階で 2 つのルールの正解が一致する手だけに絞ってあるので、どちらで組み立てても
+ * 正解は変わらない。
+ *
  * @param payload - 保存してある和了形の盤面
- * @param settings - 閲覧者のルール設定
+ * @param settings - 閲覧者のルール設定（四麻の盤面だけが読む）
+ * @param sanmaRule - 閲覧者の三麻のルール（三麻の盤面だけが読む）。閲覧者のいない所と、
+ *   手牌だけを見せるプレビューは省略して既定のルールで組む
  * @returns 組み立てた問題。盤面が和了形として成り立たなければ組み立て直しの失敗
  */
 export function buildDailyProblemQuestion(
   payload: AgariProblemPayload,
   settings: RuleSettings,
+  sanmaRule?: SanmaRuleId,
 ): DailyProblemQuestionResult {
-  return rebuildAgariQuestion(payload, ruleConfigOfSettings(settings));
+  return rebuildAgariQuestion(
+    payload,
+    ruleConfigOfSettings(settings),
+    sanmaRule,
+  );
 }
 
 /**
@@ -84,8 +97,9 @@ export function buildDailyProblemQuestion(
  * 本日の問題採点
  *
  * 判定モードは、閲覧者の和了形の点数計算（実践練習）の「回答する項目」の設定
- * （`mode`。役・翻数と符・5翻以上の翻数・満貫以上の符を答えるか）に、ルール設定から
- * ダブル役満を別の答えとして扱うかを重ねる（練習の和了形の点数計算と同じ扱い）。
+ * （`mode`。役・翻数と符・5翻以上の翻数・満貫以上の符を答えるか）に、ルール設定
+ * （三麻は問題が持つ三麻のルール）からダブル役満を別の答えとして扱うかを重ねる
+ * （練習の和了形の点数計算と同じ扱い）。
  * 回答欄も同じ設定で組むので、問う項目と判定する項目は一致する。
  *
  * @design 答える項目は人によって変わってよい
@@ -122,6 +136,9 @@ export function judgeDailyProblemAnswer(
   return judgeAnswer(question, answer, {
     ...mode,
     // ダブル役満採用時は 26 翻を役満へ丸めずに別の答えとして判定する
-    allowDoubleYakuman: allowsDoubleYakuman(toYakumanRuleConfig(settings)),
+    allowDoubleYakuman: questionAllowsDoubleYakuman(
+      question,
+      allowsDoubleYakuman(toYakumanRuleConfig(settings)),
+    ),
   });
 }

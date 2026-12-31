@@ -1,4 +1,4 @@
-import { DEFAULT_RULE_SETTINGS } from "@mahjong-scoring/core";
+import { DEFAULT_RULE_SETTINGS, SANMA_RULE_IDS } from "@mahjong-scoring/core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -8,10 +8,12 @@ import {
 import { buildDailyProblemQuestion } from "./question";
 import {
   eligibleAgariPayload,
+  eligibleSanmaAgariPayload,
   kazoeYakumanAgariPayload,
   kiriageBoundaryAgariPayload,
   otherEligibleAgariPayload,
   renfonpaiAgariPayload,
+  sanmaYakumanAgariPayload,
   yakumanAgariPayload,
 } from "./test-fixtures";
 
@@ -58,6 +60,31 @@ describe("isDailyProblemEligible", () => {
     expect(answer.han).toBeGreaterThanOrEqual(13);
 
     expect(isDailyProblemEligible(payload)).toBe(false);
+  });
+
+  it("三麻の手は、どの三麻のルールでも正解が同じなら出せる", () => {
+    const payload = eligibleSanmaAgariPayload();
+    const answers = SANMA_RULE_IDS.map((rule) =>
+      JSON.stringify(
+        buildDailyProblemQuestion(
+          payload,
+          DEFAULT_RULE_SETTINGS,
+          rule,
+        )._unsafeUnwrap().answer,
+      ),
+    );
+    expect(new Set(answers).size).toBe(1);
+    expect(isDailyProblemEligible(payload)).toBe(true);
+  });
+
+  it("三麻でも、役満の手と組み立て直せない盤面（抜いた北が範囲の外）は出さない", () => {
+    expect(isDailyProblemEligible(sanmaYakumanAgariPayload())).toBe(false);
+    expect(
+      isDailyProblemEligible({
+        ...eligibleSanmaAgariPayload(),
+        sanma: { nukiPeiCount: 9 },
+      }),
+    ).toBe(false);
   });
 
   it("組み立て直せない盤面（和了牌が手牌に無い）は出さない", () => {
