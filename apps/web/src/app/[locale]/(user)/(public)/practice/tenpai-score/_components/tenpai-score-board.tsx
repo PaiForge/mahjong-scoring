@@ -2,12 +2,12 @@
 
 import { YakuPracticeContext } from "@mahjong-scoring/features/practice/use-yaku-practice";
 import { YakuPracticeHost } from "../../agari-score/_components/yaku-practice-sheet";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocalizedRouter } from "../../_hooks/use-localized-router";
 import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
-import { isOya } from "@mahjong-scoring/core";
+import { isOya, type TenpaiScoreGeneratorOptions } from "@mahjong-scoring/core";
 import { toastOnArrival } from "@/app/_components/_lib/toast-on-arrival";
 import { useAllowDoubleYakuman } from "@/app/_hooks/use-rule-settings-store";
 import { useAutoAdvanceOnCorrect } from "@/app/_hooks/use-training-settings-store";
@@ -23,14 +23,20 @@ import { ScoreCounter } from "../../_components/score-counter";
 import { AnswerTimeBadge } from "../../_components/answer-time-badge";
 import { PracticeQuotaPaywall } from "../../_components/practice-quota-paywall";
 import { PracticeQuotaRemaining } from "../../_components/practice-quota-remaining";
-import { usePracticeQuota } from "../../_hooks/use-practice-quota";
+import {
+  type PinnedProblem,
+  type ScoreBoardQuestionSource,
+  useScoreBoardQuestion,
+} from "../../_hooks/use-score-board-question";
 import { showsAnswerTime } from "@mahjong-scoring/features/quota/gate";
 import {
   PracticeFooterAction,
   PracticeFooterActions,
 } from "../../_components/practice-footer-actions";
-import { parseMeasureTimeFromParams } from "../../agari-score/_lib/parse-practice-params";
-import type { PinnedProblem } from "../../agari-score/_components/agari-score-board";
+import {
+  parseGeneratorOptionsFromParams,
+  parseMeasureTimeFromParams,
+} from "../../agari-score/_lib/parse-practice-params";
 import { GenerationFailedNotice } from "../../agari-score/_components/generation-failed-notice";
 import { TENPAI_SCORE_PRACTICE_HREF } from "@mahjong-scoring/features/routes";
 import { tenpaiArchiveRequestOf } from "@mahjong-scoring/features/practice/archive/archive-request";
@@ -40,7 +46,6 @@ import { AnswerSettingsButton } from "../../_components/answer-settings-button";
 import { useTenpaiScoreStore } from "../_hooks/use-tenpai-score-store";
 import { useTenpaiScoreSettingsStore } from "../_hooks/use-tenpai-score-settings-store";
 import { useQuestionAnswerMode } from "@mahjong-scoring/features/practice/score/use-question-answer-mode";
-import { useTenpaiScoreQuery } from "../_hooks/use-tenpai-score-query";
 import { cellAnswerFormatters } from "@mahjong-scoring/features/practice/tenpai-score/format-cell-answer";
 import { TENPAI_SCORE_TOUR_ID } from "../_lib/tour-ids";
 import { TenpaiScoreBoardSkeleton } from "./tenpai-score-board-skeleton";
@@ -51,22 +56,23 @@ import { TenpaiMachiPhase } from "./tenpai-machi-phase";
 import { TenpaiScoreResult } from "./tenpai-score-result";
 import { TenpaiDisplay } from "./tenpai-display";
 
+/** この盤面の出題（{@link useScoreBoardQuestion}） */
+const QUESTION_SOURCE: ScoreBoardQuestionSource<
+  Partial<TenpaiScoreGeneratorOptions>
+> = {
+  menu: "tenpai-score",
+  store: useTenpaiScoreStore,
+  // クエリの出題条件のうち、聴牌形の出題に使うものだけを取り出す
+  optionsOf: (params) => {
+    const { allowedRanges, includeParent, includeChild, includeFuro } =
+      parseGeneratorOptionsFromParams(params);
+    return { allowedRanges, includeParent, includeChild, includeFuro };
+  },
+};
+
 /** {@link TenpaiScoreBoard} の props */
 interface TenpaiScoreBoardProps {
-  /**
-   * URL が指す 1 問（問題ページ用）。渡さなければ、クエリの出題条件で
-   * 出題し続ける play の盤面になる
-   *
-   * - 無料枠を通さない（出題の許可も残数も聞かず、上限に達していても問題を
-   *   隠さない）。共有や検索で初めて来た人が、その日の枠（未ログインは各練習
-   *   1 問）を使い切っていても解けるようにするため。開けるのは保存済みの問題
-   *   だけで ID は列挙できず、続きは通常の枠を通るので、抜け道としては小さい
-   * - 「次の問題へ」はその場で出題せず、同じ練習の play へ移る。URL は常に
-   *   その 1 問を指すので、同じ URL のまま別の問題に差し替えない
-   * - 正解は開いた人のルール設定で決める。そのルールで組み立てられない盤面は
-   *   「出題できない」案内を出し、ランダムな問題に差し替えない
-   * - URL のクエリ（出題条件・`problem`・回答時間の計測）は読まない
-   */
+  /** URL が指す 1 問（問題ページ用）。渡さなければ play の盤面になる */
   readonly pinnedProblem?: PinnedProblem;
 }
 
@@ -100,41 +106,14 @@ function TenpaiScoreBoardInner({ pinnedProblem }: TenpaiScoreBoardProps) {
   } = useTenpaiScoreStore();
 
   const isClient = useIsClient();
-  const tq = useTranslations("practiceQuota");
-  const quota = usePracticeQuota("tenpai-score", () => {
-    const store = useTenpaiScoreStore.getState();
-    // 返事は盤面を離れた後にも届く。「次の問題へ」で play へ移った直後に
-    // 戻ると、ストアはもう問題ページの固定の問題を出しているので、play の
-    // 返事でランダムな問題に差し替えない。同じ play の中では条件が必ず一致
-    // するので、ここで止まるのは固定の問題に替わっているときだけ
-    if (
-      store.isRelatedQuestion &&
-      store.appliedQuery !== searchParams.toString()
-    ) {
-      return;
-    }
-    store.generateNewQuestion();
-  });
-  const { requestQuestion, refreshGate } = quota;
-  // 固定の問題は無料枠を通さないので、同じ練習で前に残ったゲート（ペイウォール・
-  // 残数・レート制限・返事待ち）を盤面に効かせない
-  const gate = pinnedProblem === undefined ? quota.gate : undefined;
-  const isChecking = pinnedProblem === undefined && quota.isChecking;
-
-  useEffect(() => {
-    if (gate?.kind === "rateLimited") toast.error(tq("rateLimited"));
-  }, [gate, tq]);
   const allowDoubleYakuman = useAllowDoubleYakuman();
 
   // 問題ができるのを待たずに送る（理由は agari-score-board と同じ）
   useScrollToElement(PRACTICE_SCROLL_ANCHOR_ID);
-  useTenpaiScoreQuery({
-    isClient,
-    searchParams,
-    requestQuestion,
-    refreshGate,
-    pinnedProblem,
-  });
+  const { requestQuestion, gate, isChecking } = useScoreBoardQuestion(
+    QUESTION_SOURCE,
+    { isClient, searchParams, pinnedProblem },
+  );
 
   // 答え方は出題条件と分けて、保存した設定ストアから読む（理由は
   // agari-score-board と同じ。切り替えは出題ではないので、問題・成績・無料枠・
