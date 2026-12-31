@@ -37,8 +37,9 @@ type DailyProblemQuestionResult = ReturnType<typeof rebuildAgariQuestion>;
  * 端末ローカルのルール設定を点数計算ライブラリへ渡すルールにする
  * ルール設定変換
  *
- * 連風牌の雀頭の符・切り上げ満貫・役満ルールの 3 つを写す。体験ページの
- * 固定問題（標準ルール）の組み立てと同じ式。
+ * 連風牌の雀頭の符・切り上げ満貫・役満ルールの 3 つを写す。関連問題の
+ * 組み立て直し（`practice/related-practice.ts`）と体験ページの固定問題も
+ * これを使う。`RuleConfig` は全項目が任意で、写し漏れが型エラーにならない。
  *
  * @param settings - 閲覧者のルール設定（`/preferences`）
  */

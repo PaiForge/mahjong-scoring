@@ -1,10 +1,8 @@
 import {
-  doubleWindJantouFu,
   parsePracticeProblemArchiveRequest,
   rebuildAgariQuestion,
   rebuildTenpaiQuestion,
   resolveMachiHenka,
-  toYakumanRuleConfig,
   type AgariTehaiPatternQuestion,
   type ArchiveKind,
   type PracticeProblemArchiveRequest,
@@ -12,6 +10,8 @@ import {
   type ScoreQuestion,
   type TenpaiScoreQuestion,
 } from "@mahjong-scoring/core";
+
+import { ruleConfigOfSettings } from "../daily-problem/question";
 import {
   agariArchiveRequestOf,
   tenpaiArchiveRequestOf,
@@ -73,11 +73,7 @@ export function rebuildRelatedProblem(
 ): ScoreQuestion | TenpaiScoreQuestion | undefined {
   const problem = readRelatedProblem(value, kind);
   if (!problem) return undefined;
-  const config = {
-    doubleWindJantouFu: doubleWindJantouFu(rules.renfonpaiAs4Fu),
-    kiriageMangan: rules.kiriageMangan,
-    ...toYakumanRuleConfig(rules),
-  };
+  const config = ruleConfigOfSettings(rules);
   const built =
     problem.kind === "agari-score"
       ? rebuildAgariQuestion(problem.payload, config)
