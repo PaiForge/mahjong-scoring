@@ -7,6 +7,7 @@ import {
 } from "../problem/score/build-question";
 import { parseHais, parseTehai } from "../problem/score/mpsz-serializer";
 import { buildTenpaiScoreQuestion } from "../problem/tenpai-score/generator";
+import { SANMA_RULES, toSanmaRuleConfig } from "../rules/sanma";
 import { resolveMachiHenka } from "./machi-henka";
 
 const RIICHI = { uraDoraMarkers: [HaiKind.Sha] };
@@ -188,6 +189,17 @@ describe("resolveMachiHenka", () => {
     expect(
       resolveMachiHenka({ ...question, uraDoraMarkers: undefined }),
     ).toBeUndefined();
+  });
+
+  it("三麻の問題では、四麻の採点で比べずに undefined", () => {
+    // 23p の両面。四麻なら 4p は断么九・平和、1p は平和だけで役が変わる
+    const yonma = agari("234p456p678s234s88p", "4p");
+    expect(resolveMachiHenka(yonma)?.kind).toBe("yaku");
+    const sanma = agari("234p456p678s234s88p", "4p", {
+      ruleConfig: toSanmaRuleConfig(SANMA_RULES.tenhou),
+      sanma: { rule: "tenhou", nukiPeiCount: 2 },
+    });
+    expect(resolveMachiHenka(sanma)).toBeUndefined();
   });
 
   it("採点に使ったルールで比べる", () => {

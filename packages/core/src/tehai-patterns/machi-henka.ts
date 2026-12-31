@@ -78,11 +78,16 @@ function henkaKindOf(
  *
  * 局面が欠けている問題（表示牌を持たない保存結果など）は、架空のドラを補わずに
  * undefined を返す。
+ *
+ * 三麻の問題も undefined を返す。別の待ちの採点と、その待ちを解く問題の保存形は
+ * 四麻のもので、抜きドラと三麻のルールを運べない。比べた結果も行き先の問題も
+ * 別のルールのものになる。
  */
 export function resolveMachiHenka(
   question: Readonly<AgariTehaiPatternQuestion>,
 ): MachiHenka | undefined {
   const { tehai, agariHai, isTsumo, doraMarkers, uraDoraMarkers } = question;
+  if (question.sanma !== undefined) return undefined;
   const isRiichi = question.isRiichi ?? false;
   if (!doraMarkers || (isRiichi && !uraDoraMarkers)) return undefined;
   const index = tehai.closed.indexOf(agariHai);
