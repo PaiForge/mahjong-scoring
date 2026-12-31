@@ -12,16 +12,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockAuthenticateAndCheckBan } from "@/test/auth-mocks";
 import { createQueryChain, type QueryChainMock } from "@/test/drizzle-mock";
 
-const { mockGetClientIp, mockInsert } = vi.hoisted(() => ({
+const { mockGetClientIp, mockInsert, mockSelect } = vi.hoisted(() => ({
   mockGetClientIp: vi.fn(),
   mockInsert: vi.fn(),
+  mockSelect: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", async () => await import("@/test/auth-mocks"));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: mockGetClientIp }));
 vi.mock("@/lib/db", async () => ({
   ...(await import("@/lib/db/schema")),
-  db: { insert: mockInsert },
+  db: { insert: mockInsert, select: mockSelect },
 }));
 vi.mock("@/lib/log-error", async () => await import("@/test/log-error-mock"));
 
@@ -54,8 +55,10 @@ function signedInAs(userId: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   _resetStore();
+  // INSERT は既存の行に当たって何も返さず、続く読み取りがその行を返す
   chain = createQueryChain([]);
   mockInsert.mockReturnValue(chain);
+  mockSelect.mockImplementation(() => createQueryChain([{ id: "problem-1" }]));
   mockGetClientIp.mockResolvedValue("203.0.113.1");
   signedInAs("user-1");
   vi.spyOn(console, "warn").mockImplementation(() => {});

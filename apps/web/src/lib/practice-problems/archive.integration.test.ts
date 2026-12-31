@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { sql } from "drizzle-orm";
 import {
   afterAll,
   beforeAll,
@@ -131,5 +132,28 @@ describe.skipIf(!url)("問題の保存（PostgreSQL）", () => {
     const saved = await rows();
     expect(saved).toHaveLength(1);
     expect(new Set(ids)).toEqual(new Set([saved[0].id]));
+  });
+
+  it("別の盤面と公開 ID だけが衝突したら、保存も報告の経路も失敗し、先にある行は変わらない", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await archivePracticeProblem(meldedAgariRequest(), "web");
+    // 先頭 16 桁（公開 ID）を残してハッシュを変え、別の盤面の行に見せる
+    await practiceProblemsTestDb()
+      .update(practiceProblems)
+      .set({
+        contentHash: sql`left(${practiceProblems.contentHash}, 16) || repeat('0', 48)`,
+      });
+    const before = await rows();
+
+    expect(await archivePracticeProblem(meldedAgariRequest(), "ios")).toEqual({
+      ok: false,
+      error: { type: "saveFailed" },
+    });
+    await expect(
+      ensurePracticeProblem(parsedRequest(meldedAgariRequest()), "ios"),
+    ).rejects.toThrow("no practice problem has the same identity");
+
+    expect(await rows()).toEqual(before);
+    error.mockRestore();
   });
 });

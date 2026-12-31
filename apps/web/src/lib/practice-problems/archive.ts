@@ -120,19 +120,7 @@ function contentHashOf(identityInput: string): string {
   return createHash("sha256").update(identityInput, "utf8").digest("hex");
 }
 
-/** 同じ盤面を 1 行にまとめる一意制約の列（`uq_practice_problems_identity`） */
-const PRACTICE_PROBLEM_IDENTITY = [
-  practiceProblems.kind,
-  practiceProblems.identityVersion,
-  practiceProblems.contentHash,
-];
-
-/**
- * 検証済みの盤面から保存する行を組み立てる（ハッシュはサーバーが計算する）
- *
- * 出題時の保存（{@link archivePracticeProblem}）と報告の保存
- * （{@link ensurePracticeProblem}）が同じ行を作るために共有する。
- */
+/** 検証済みの盤面から保存する行を組み立てる（ハッシュはサーバーが計算する） */
 function practiceProblemRowOf(
   request: PracticeProblemArchiveRequest,
   source: PracticeProblemSource,
@@ -171,15 +159,13 @@ async function fillFacetsOfNewProblem(problemId: string): Promise<void> {
  * 未知の本文を検証し、同じ盤面が無ければ 1 行保存する
  * 問題保存
  *
- * 検証（`parsePracticeProblemArchiveRequest`）→ 同一性の入力
- * （`archiveIdentityInput`）→ SHA-256 → `INSERT ... ON CONFLICT
- * (kind, identity_version, content_hash) DO NOTHING` の 1 回で終える。
+ * 検証（`parsePracticeProblemArchiveRequest`）を通った盤面を
+ * {@link ensurePracticeProblem} で保存し、行の ID は捨てる。
  *
- * @design 正規化とハッシュはサーバーが行い、保存は ON CONFLICT DO NOTHING の 1 回
+ * @design 正規化とハッシュはサーバーが行い、保存は一意制約に任せる
  * クライアントのハッシュは信頼しない（本文に持たせない）。事前の SELECT をせず
  * 一意制約に任せるので、再送・並行保存・応答が消えた後の再送が 1 行に収まる。
- * 新規か既存かを呼び出し側に返さない（入口はどちらも 204）。新しく入った行は、
- * 続けて属性（分類に使う派生値）を書く（{@link fillFacetsOfNewProblem}）。ハッシュの計算
+ * 新規か既存かを呼び出し側に返さない（入口はどちらも 204）。ハッシュの計算
  * （Node の crypto）をここに置くのは、core / features に入れるとアプリ（Hermes）へ
  * 持ち込むことになるため。
  *
@@ -199,15 +185,8 @@ export async function archivePracticeProblem(
     );
     return { ok: false, error: { type: "invalid", reason: parsed.error } };
   }
-  const request = parsed.value;
-  let insertedId: string | undefined;
   try {
-    const [inserted] = await db
-      .insert(practiceProblems)
-      .values(practiceProblemRowOf(request, source))
-      .onConflictDoNothing({ target: PRACTICE_PROBLEM_IDENTITY })
-      .returning({ id: practiceProblems.id });
-    insertedId = inserted?.id;
+    await ensurePracticeProblem(parsed.value, source);
   } catch (error) {
     // 例外をそのまま記録しない。Drizzle の失敗のメッセージは SQL のパラメータ
     // （盤面の JSON）を含むので、PostgreSQL のエラーコードだけを残す
@@ -218,7 +197,6 @@ export async function archivePracticeProblem(
     );
     return { ok: false, error: { type: "saveFailed" } };
   }
-  if (insertedId !== undefined) await fillFacetsOfNewProblem(insertedId);
   return { ok: true };
 }
 
@@ -228,9 +206,21 @@ export async function archivePracticeProblem(
  *
  * 問題の報告（`lib/problem-reports/create-problem-report.ts`）が、報告を結ぶ
  * 行を得るために呼ぶ。`INSERT ... ON CONFLICT DO NOTHING RETURNING id` で入れ、
- * 返らなければ（同じ盤面が既にある）一意制約の列 `(kind, identity_version,
- * content_hash)` で読み直す。行の組み立て（ハッシュの計算を含む）は
- * {@link archivePracticeProblem} と共有するので、出題時に保存された行と同じ行に着地する。
+ * 返らなければ（同じ盤面が既にある）同一性の列 `(kind, identity_version,
+ * content_hash)` で読み直す。出題時の保存（{@link archivePracticeProblem}）も
+ * ここを通るので、出題時に保存された行と同じ行に着地する。新しく入った行は、続けて
+ * 属性（分類に使う派生値）を書く（{@link fillFacetsOfNewProblem}）。
+ *
+ * @design ON CONFLICT に対象の列を書かず、返らなかったら必ず同一性の列で読み直す
+ * この表の一意制約は、同一性（`uq_practice_problems_identity`）と公開 ID
+ * （`uq_practice_problems_public_id`。`content_hash` の先頭 16 桁）の 2 つで、同じ
+ * 盤面は両方に当たる。対象を同一性だけにすると、PostgreSQL が握りつぶすのは
+ * その制約の衝突だけになる。同じ盤面が同時に届くと、事前の確認をすり抜けた側が
+ * 公開 ID の制約で 23505 になり、保存も報告も失敗する。
+ *
+ * 対象を書かないと、別の盤面で先頭 16 桁だけが一致したときも INSERT は黙って
+ * 何もしない。保存できたことにはできないので（`db/schema.ts` の `practiceProblems` の
+ * 説明）、読み直して同じ盤面の行が無ければ失敗にする。
  *
  * @design 報告の要求は盤面を本文に持ち、ここで行を確かめてから報告を結ぶ
  * 出題時の保存は取りこぼしを許す（通信断・停止スイッチ・待ちの上限）ので、
@@ -249,7 +239,7 @@ export async function archivePracticeProblem(
  * @param request - 検証済みの盤面（`parsePracticeProblemArchiveRequest` を通ったもの）
  * @param source - 届いた入口（`web` / `ios` / `android`）。新しく入れるときの由来にだけ使う
  * @returns `practice_problems.id`
- * @throws DB への書き込み・読み取りが失敗したとき
+ * @throws DB への書き込み・読み取りが失敗したとき、公開 ID が別の盤面と衝突したとき
  */
 export async function ensurePracticeProblem(
   request: PracticeProblemArchiveRequest,
@@ -259,7 +249,7 @@ export async function ensurePracticeProblem(
   const [inserted] = await db
     .insert(practiceProblems)
     .values(row)
-    .onConflictDoNothing({ target: PRACTICE_PROBLEM_IDENTITY })
+    .onConflictDoNothing()
     .returning({ id: practiceProblems.id });
   if (inserted) {
     await fillFacetsOfNewProblem(inserted.id);
@@ -277,9 +267,12 @@ export async function ensurePracticeProblem(
     )
     .limit(1);
   if (!existing) {
-    // 一意制約に当たったのに行が無い = 間に消された。保存問題は報告・本日の問題が
-    // RESTRICT で参照するので、通常は起こらない
-    throw new Error("practice problem vanished after a conflicting insert");
+    // 一意制約に当たったのに同じ盤面の行が無い = 公開 ID だけが別の盤面と衝突したか、
+    // 間に消された。どちらも通常は起こらない（保存問題は報告・本日の問題が RESTRICT で
+    // 参照する）
+    throw new Error(
+      "conflicting insert, but no practice problem has the same identity",
+    );
   }
   return existing.id;
 }
