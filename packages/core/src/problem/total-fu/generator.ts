@@ -170,6 +170,7 @@ export function generateTotalFuQuestion(
     bakaze,
     jikaze: randomChoice(jikazeOptions(bakaze, excludeRenfonpai, sanma), rng),
     ruleConfig,
+    ...(scene === undefined ? {} : { sanma: scene }),
   };
 
   // 3. 符の算出（ライブラリ境界）

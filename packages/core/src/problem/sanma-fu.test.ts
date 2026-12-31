@@ -229,6 +229,12 @@ describe.each(SANMA_RULE_IDS)("三麻の符の出題（%s）", (sanma) => {
       expect(questions).toHaveLength(SEED_COUNT);
     });
 
+    it("盤面が三麻だと名乗るための局面を持つ（抜いた北は 0 枚）", () => {
+      for (const { context } of questions) {
+        expect(context.sanma).toEqual({ rule: sanma, nukiPeiCount: 0 });
+      }
+    });
+
     it("二萬〜八萬・チー・対面からの鳴き・5 枚目の牌が出ない", () => {
       for (const { tehai, context, items } of questions) {
         const hais = listTehaiHais(tehai);
@@ -278,6 +284,12 @@ describe.each(SANMA_RULE_IDS)("三麻の符の出題（%s）", (sanma) => {
 
     it("四麻（約 48%）より低くない割合で問題を作れる", () => {
       expect(questions.length / SEED_COUNT).toBeGreaterThan(0.5);
+    });
+
+    it("盤面が三麻だと名乗るための局面を持つ（抜いた北は 0 枚）", () => {
+      for (const { context } of questions) {
+        expect(context.sanma).toEqual({ rule: sanma, nukiPeiCount: 0 });
+      }
     });
 
     it("二萬〜八萬・チー・対面からの鳴き・5 枚目の牌が出ない", () => {

@@ -1,4 +1,5 @@
 import type { Tehai14, HaiKindId } from "@pai-forge/riichi-mahjong";
+import type { SanmaScene } from "../../rules/sanma";
 import type { AgariContext } from "../shared/agari-context";
 
 /**
@@ -27,6 +28,8 @@ export interface YakuQuestion {
      * めくられていない盤面は実戦にない見え方になるため出題データに含める。
      */
     readonly uraDoraMarkers?: readonly HaiKindId[];
+    /** 三麻の局面。三麻の問題だけが持つ（抜いた北は出題しないので 0 枚） */
+    readonly sanma?: SanmaScene;
   };
   /** 正解となる役名（日本語表示名）のリスト */
   readonly correctYakuNames: readonly string[];

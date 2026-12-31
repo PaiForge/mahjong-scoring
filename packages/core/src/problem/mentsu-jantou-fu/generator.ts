@@ -61,7 +61,8 @@ export function generateMentsuJantouFuQuestion(
     idGen = defaultIdGenerator,
     rng = defaultRandomSource,
   } = options;
-  const tracker = createTableTracker(sanmaSceneWithoutNukiPei(sanma));
+  const scene = sanmaSceneWithoutNukiPei(sanma);
+  const tracker = createTableTracker(scene);
 
   // 1. 4面子を生成
   const mentsuList = generateMentsuSet(
@@ -145,7 +146,13 @@ export function generateMentsuJantouFuQuestion(
   return {
     id: idGen(),
     tehai,
-    context: { bakaze, jikaze, agariHai, isTsumo },
+    context: {
+      bakaze,
+      jikaze,
+      agariHai,
+      isTsumo,
+      ...(scene === undefined ? {} : { sanma: scene }),
+    },
     items: orderedItems,
   };
 }

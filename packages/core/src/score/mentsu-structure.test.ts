@@ -934,6 +934,13 @@ describe("resolveMentsuBreakdowns", () => {
         ruleConfig: { doubleWindJantouFu: 4 },
       }).map((c) => c.fu),
     ).toEqual([50, 50]);
+    // 三麻の問題はルール設定を省いても、三麻のルール（連風牌 4 符）で評価する
+    expect(
+      resolveMentsuBreakdowns(tehai, {
+        ...context,
+        sanma: { rule: "tenhou", nukiPeiCount: 0 },
+      }).map((c) => c.fu),
+    ).toEqual([50, 50]);
   });
 
   it("面子手でない解釈は候補に入らず、成立する和了が無ければ空配列", () => {

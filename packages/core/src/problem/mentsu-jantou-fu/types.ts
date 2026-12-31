@@ -4,6 +4,7 @@ import type {
   MentsuType,
   CompletedMentsu,
 } from "@pai-forge/riichi-mahjong";
+import type { SanmaScene } from "../../rules/sanma";
 import type { AgariContext } from "../shared/agari-context";
 
 /**
@@ -26,6 +27,9 @@ export interface MentsuJantouFuItem {
 export interface MentsuJantouFuQuestion {
   readonly id: string;
   readonly tehai: Tehai14;
-  readonly context: AgariContext;
+  readonly context: AgariContext & {
+    /** 三麻の局面。三麻の問題だけが持つ（抜いた北は出題しないので 0 枚） */
+    readonly sanma?: SanmaScene;
+  };
   readonly items: readonly MentsuJantouFuItem[];
 }

@@ -60,6 +60,12 @@ describe.each(SANMA_RULE_IDS)("三麻の役の選択の出題（%s）", (sanma) 
     expect(questions.length / SEED_COUNT).toBeGreaterThan(0.5);
   });
 
+  it("盤面が三麻だと名乗るための局面を持つ（抜いた北は 0 枚）", () => {
+    for (const { context } of questions) {
+      expect(context.sanma).toEqual({ rule: sanma, nukiPeiCount: 0 });
+    }
+  });
+
   it("手牌にも和了牌にも表示牌にも二萬〜八萬が出ず、同じ牌は 4 枚まで", () => {
     for (const { tehai, context } of questions) {
       const visible = [

@@ -159,6 +159,7 @@ export function generateYakuQuestion(
       isRiichi,
       doraMarkers,
       uraDoraMarkers,
+      ...(scene === undefined ? {} : { sanma: scene }),
     },
     correctYakuNames: yakuNames,
   };
