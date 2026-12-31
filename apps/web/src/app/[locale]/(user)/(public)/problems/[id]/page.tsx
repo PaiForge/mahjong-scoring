@@ -9,7 +9,7 @@
  *
  * @flow 共有された URL・検索結果 → 盤面で回答（または「わからない」で正解を開示）→
  * 答え合わせ → 「次の問題へ」で同じ練習の play（/practice/agari-score/play か
- * /practice/tenpai-score/play）へ。下のリンクから練習の説明ページ・点数表へ
+ * /practice/tenpai-score/play。三麻の問題からは三麻の play）へ。下のリンクから練習の説明ページ・点数表へ
  *
  * @design このページが 200 で盤面を出す。既存の play へ転送しない
  * 転送すると URL ごとのメタデータ（title・description）を返せない。転送先は noindex の

@@ -747,7 +747,7 @@ describe("固定の問題（pinnedProblem）", () => {
     expect(screen.queryByText("remaining")).toBeNull();
   });
 
-  it("三麻の盤面は、四麻のモードでも端末の三麻のルールで出し、答え合わせで共有できる", async () => {
+  it("三麻の盤面は、四麻のモードでも端末の三麻のルールで出し、答え合わせで共有でき、次も三麻へ進む", async () => {
     useAgariScoreStore.getState().applyPracticeQuery("", { sanma: "tenhou" });
     const { request, pinnedProblem } = makePinned();
     useAgariScoreStore.getState().applyPracticeQuery("", { sanma: undefined });
@@ -766,6 +766,12 @@ describe("固定の問題（pinnedProblem）", () => {
     expect(screen.queryByText("button")).toBeNull();
     fireEvent.click(screen.getByText("revealButton"));
     expect(screen.getByText("button")).toBeDefined();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "result.next" }));
+    });
+    expect(routerPush).toHaveBeenCalledExactlyOnceWith(
+      "/practice/agari-score/play?table=sanma-mahjong-soul",
+    );
     useTableModeStore.setState({ sanmaRule: "tenhou" });
   });
 
