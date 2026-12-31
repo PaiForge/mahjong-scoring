@@ -6,19 +6,25 @@ import {
   type CompletedMentsu,
 } from "@pai-forge/riichi-mahjong";
 import type { MentsuJantouFuQuestion, MentsuJantouFuItem } from "./types";
-import { BAKAZE_OPTIONS, KAZEHAI } from "../../core/constants";
+import { BAKAZE_OPTIONS } from "../../core/constants";
 import {
   randomBool,
   randomChoice,
   defaultRandomSource,
   type RandomSource,
 } from "../../core/random";
-import { HaiUsageTracker } from "../../core/hai-tracker";
+import type { SanmaRuleId } from "../../rules/sanma";
 import {
   calculateMentsuFu,
   isOpenMentsuForFu,
 } from "../../core/score-table-math";
 import { calculateJantouFu } from "../shared/jantou-fu";
+import {
+  createTableTracker,
+  resolveRenfonpaiAs4Fu,
+  sanmaSceneWithoutNukiPei,
+  tableJikaze,
+} from "../shared/sanma-table";
 import { defaultIdGenerator, type IdGenerator } from "../../core/id";
 import {
   finalizeTehai14,
@@ -35,23 +41,27 @@ const MENTSU_JANTOU_FU_WEIGHTS = { shuntsu: 0.2, koutsu: 0.5 } as const;
  * 手牌のすべての面子と雀頭について、要素ごとの符を問う問題を生成する
  * 面子・雀頭符問題ジェネレータ
  *
- * @param options.renfonpaiAs4Fu - 連風牌の雀頭を4符として扱うか（既定 false=2符）
+ * @param options.renfonpaiAs4Fu - 連風牌の雀頭を4符として扱うか（既定 false=2符）。
+ *   三麻では読まない（三麻のルールが決める）
+ * @param options.sanma - 三麻で出題するときのルールの名前（既定: 四麻）
  * @param options.idGen - 問題・回答行 ID の採番（既定 crypto.randomUUID）
  * @param options.rng - 乱数供給源（既定 Math.random）
  */
 export function generateMentsuJantouFuQuestion(
   options: {
     readonly renfonpaiAs4Fu?: boolean;
+    readonly sanma?: SanmaRuleId;
     readonly idGen?: IdGenerator;
     readonly rng?: RandomSource;
   } = {},
 ): MentsuJantouFuQuestion | undefined {
   const {
     renfonpaiAs4Fu = false,
+    sanma,
     idGen = defaultIdGenerator,
     rng = defaultRandomSource,
   } = options;
-  const tracker = new HaiUsageTracker();
+  const tracker = createTableTracker(sanmaSceneWithoutNukiPei(sanma));
 
   // 1. 4面子を生成
   const mentsuList = generateMentsuSet(
@@ -59,12 +69,13 @@ export function generateMentsuJantouFuQuestion(
     MENTSU_JANTOU_FU_WEIGHTS,
     4,
     rng,
+    sanma,
   );
   if (!mentsuList) return undefined;
 
   // 2. コンテキスト生成
   const bakaze = randomChoice(BAKAZE_OPTIONS, rng);
-  const jikaze = randomChoice(KAZEHAI, rng);
+  const jikaze = randomChoice(tableJikaze(sanma), rng);
 
   // 3. 雀頭を生成
   const headTile = generatePairTile(tracker, rng);
@@ -98,7 +109,12 @@ export function generateMentsuJantouFuQuestion(
     id: idGen(),
     tiles: [headTile, headTile],
     type: "Pair",
-    fu: calculateJantouFu(headTile, bakaze, jikaze, renfonpaiAs4Fu),
+    fu: calculateJantouFu(
+      headTile,
+      bakaze,
+      jikaze,
+      resolveRenfonpaiAs4Fu(renfonpaiAs4Fu, sanma),
+    ),
     isOpen: false,
   });
 
