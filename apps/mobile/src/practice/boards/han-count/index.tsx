@@ -4,6 +4,7 @@ import {
   type HanCountQuestionResult,
 } from "@mahjong-scoring/features/practice/han-count/types";
 
+import { useTableMode } from "../../../hooks/use-table-mode";
 import {
   createChallengePlayView,
   createTrainingView,
@@ -11,6 +12,18 @@ import {
 import type { PracticeScreens } from "../../practice-screens";
 import { HanCountBoard } from "./han-count-board";
 import { HanCountProblemList } from "./han-count-problem-list";
+
+/** 問題方式の見本。実際の盤面を、選んでいるモード（四麻 / 三麻）で 1 問出す */
+function HanCountDemo() {
+  const { sanmaRule } = useTableMode();
+  return (
+    <HanCountBoard
+      sanmaRule={sanmaRule}
+      showFeedback={false}
+      onAnswer={() => undefined}
+    />
+  );
+}
 
 /** 翻数即答の画面一式 */
 export const hanCountScreens: PracticeScreens = {
@@ -37,13 +50,7 @@ export const hanCountScreens: PracticeScreens = {
       />
     ),
   }),
-  Demo: () => (
-    <HanCountBoard
-      sanmaRule={undefined}
-      showFeedback={false}
-      onAnswer={() => undefined}
-    />
-  ),
+  Demo: HanCountDemo,
   ProblemList: ({ results }) => (
     <HanCountProblemList results={parseHanCountResults(results)} />
   ),

@@ -15,7 +15,7 @@ import { PracticeCard } from "./practice-card";
  * 三麻で出題できる練習だけを、実戦練習（和了形の点数計算）→ 基礎練習の順に並べる。
  * 四麻の一覧にある、基礎 / 実戦の切り替えと絞り込み・級の印と関連する級・「挑戦済み」の
  * 印（四麻の記録から付けている）・聴牌形の点数計算は出さない。理由は web の同名の部品の
- * TSDoc。三麻に対応した基礎練習が 1 つも無いあいだは、基礎練習の節ごと出さない。
+ * TSDoc。
  */
 export function SanmaPracticeList({ gap }: { readonly gap: number }) {
   const t = useTranslations("practice");
@@ -28,16 +28,14 @@ export function SanmaPracticeList({ gap }: { readonly gap: number }) {
         <SectionTitle>{t("modes.practical")}</SectionTitle>
         <PracticalPracticeCard menu="agari-score" tableFormat="sanma" />
       </View>
-      {menus.length > 0 && (
-        <View style={styles.section}>
-          <SectionTitle>{t("modes.basic")}</SectionTitle>
-          <CollectionGrid gap={gap}>
-            {menus.map(({ slug }) => (
-              <PracticeCard key={slug} slug={slug} tableFormat="sanma" />
-            ))}
-          </CollectionGrid>
-        </View>
-      )}
+      <View style={styles.section}>
+        <SectionTitle>{t("modes.basic")}</SectionTitle>
+        <CollectionGrid gap={gap}>
+          {menus.map(({ slug }) => (
+            <PracticeCard key={slug} slug={slug} tableFormat="sanma" />
+          ))}
+        </CollectionGrid>
+      </View>
     </View>
   );
 }
