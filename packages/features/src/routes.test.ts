@@ -4,6 +4,11 @@ import { buildJourney } from "./journey/journey";
 import { input } from "./journey/journey-input.fixture";
 
 import {
+  PRACTICE_MENU_SLUGS,
+  practiceSanmaRuleOf,
+} from "./practice-menu-types";
+import { TABLE_PARAM, parseTableParam } from "./practice/score/table-param";
+import {
   AGARI_SCORE_PRACTICE_HREF,
   ANNOUNCEMENTS_PATH,
   DAILY_PROBLEM_HREF,
@@ -29,6 +34,7 @@ import {
   lessonsListHref,
   myRecordHref,
   myRecordPracticeHref,
+  practiceConditionQuery,
   practiceHref,
   practiceListHrefForRank,
   practicePlayHref,
@@ -126,6 +132,29 @@ describe("variantQuery", () => {
   });
 });
 
+describe("practiceConditionQuery", () => {
+  it("四麻は既存の URL と同じ（形式を載せない）", () => {
+    expect(
+      practiceConditionQuery("score-calculation", "default", undefined),
+    ).toBe("");
+    expect(practiceConditionQuery("yaku-han", "all", undefined)).toBe(
+      "?variant=all",
+    );
+  });
+
+  it.each(PRACTICE_MENU_SLUGS)(
+    "%s の三麻の指定は、対応しているときだけ載り、読み戻せる",
+    (slug) => {
+      const query = new URLSearchParams(
+        practiceConditionQuery(slug, "default", "tenhou"),
+      );
+      expect(parseTableParam(query.get(TABLE_PARAM))).toBe(
+        practiceSanmaRuleOf(slug, "tenhou"),
+      );
+    },
+  );
+});
+
 describe("chapterHref", () => {
   it("レッスンの目次の下に章の slug を置く", () => {
     expect(chapterHref("jantou-fu")).toBe("/lessons/jantou-fu");
@@ -152,6 +181,21 @@ describe("practicePlayHref", () => {
   it("試験は /exam の下の play", () => {
     expect(practicePlayHref("mangan-exam")).toBe("/exam/mangan/play");
   });
+
+  it("三麻のルールを渡すと table に載せる", () => {
+    expect(
+      practicePlayHref("score-calculation", undefined, "mahjongSoul"),
+    ).toBe("/practice/score-calculation/play?table=sanma-mahjong-soul");
+  });
+
+  it("三麻に対応していない練習・試験には table を載せない", () => {
+    expect(practicePlayHref("score-table", "all", "tenhou")).toBe(
+      "/practice/score-table/play?variant=all",
+    );
+    expect(practicePlayHref("mangan-exam", undefined, "tenhou")).toBe(
+      "/exam/mangan/play",
+    );
+  });
 });
 
 describe("practiceTrainingHref", () => {
@@ -164,6 +208,12 @@ describe("practiceTrainingHref", () => {
   it("バリアントを省略すると既定のバリアントを載せる", () => {
     expect(practiceTrainingHref("score-table")).toBe(
       "/practice/score-table/training?variant=ko_mangan_plus",
+    );
+  });
+
+  it("三麻のルールを渡すと table に載せる", () => {
+    expect(practiceTrainingHref("han-count", undefined, "tenhou")).toBe(
+      "/practice/han-count/training?table=sanma-tenhou",
     );
   });
 

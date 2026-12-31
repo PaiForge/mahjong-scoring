@@ -18,9 +18,13 @@ import {
  * 対局の形式（四人麻雀 / 三人麻雀）
  * 対局の形式
  *
- * 画面ごとに選ぶ（練習の設定・点数早見表）。アプリ全体では切り替えない —
- * 記録の土俵（チャレンジ・ランキング）と全員共通の出題（本日の問題）は四麻の
- * ままで、全体の切り替えにすると未対応の画面すべてに「ここは四麻」の表示が要る。
+ * チャレンジの記録はこの値で分ける。四麻と三麻は牌もツモの支払いも違い、同じ
+ * 練習でも難易度が別になるため、自己ベスト・ランキングを混ぜない。三麻の
+ * ルール（{@link SanmaRuleId}）では分けない — チャレンジの出題からルールで
+ * 正解が割れる手を落とすので、どのルールで遊んでも同じ問題になる
+ * （features の `challenge/rule-boundary.ts`）。
+ *
+ * 三麻に対応していない画面（昇級試験・レッスン・本日の問題など）は四麻で出す。
  */
 export type TableFormat = (typeof TABLE_FORMATS)[number];
 
@@ -172,6 +176,18 @@ export function resolveSanmaRuleId(
 ): SanmaRuleId | undefined {
   if (tableFormat !== "sanma") return undefined;
   return isSanmaRuleId(sanmaRule) ? sanmaRule : DEFAULT_SANMA_RULE_ID;
+}
+
+/**
+ * 出題に使う三麻のルールの名前から、対局の形式を決める
+ * 対局の形式導出
+ *
+ * 出題と URL はルールの名前まで持ち、記録は形式だけで分ける。その間の変換。
+ *
+ * @param sanmaRule - 三麻のルールの名前。四麻は undefined
+ */
+export function tableFormatOf(sanmaRule: SanmaRuleId | undefined): TableFormat {
+  return sanmaRule === undefined ? DEFAULT_TABLE_FORMAT : "sanma";
 }
 
 /**

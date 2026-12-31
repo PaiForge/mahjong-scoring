@@ -1,9 +1,11 @@
 import {
   HaiKind,
   MANGAN_MIN_HAN,
+  SANMA_RULE_IDS,
   detectAgariTehaiPatterns,
   generateValidScoreQuestion,
   mulberry32,
+  resolveSanmaTsumoTotals,
 } from "@mahjong-scoring/core";
 import { describe, expect, it } from "vitest";
 import { messages } from "@mahjong-scoring/messages/ja";
@@ -401,6 +403,37 @@ describe("toScoreQuestionSnapshot", () => {
       yakuDetails: [],
     });
   });
+
+  it("四麻の結果には三麻の項目がキーごと無い", () => {
+    const snapshot = toScoreQuestionSnapshot(
+      generateOrThrow(() => generateValidScoreQuestion()),
+    );
+    expect(snapshot).not.toHaveProperty("sanma");
+    expect(snapshot).not.toHaveProperty("sanmaTsumoTotals");
+  });
+
+  it.each(SANMA_RULE_IDS)(
+    "三麻（%s）の局面・ルール・ツモの合計は、保存して読み戻しても残る",
+    (sanma) => {
+      const question = generateOrThrow(() => {
+        const generated = generateValidScoreQuestion({ sanma });
+        return generated?.isTsumo ? generated : undefined;
+      });
+      // sessionStorage を通すのと同じく JSON にしてから読む
+      const stored: unknown = JSON.parse(
+        JSON.stringify([toScoreQuestionResult(question, undefined)]),
+      );
+      const snapshot = parseQuestionResults(stored)[0]?.question;
+      expect(snapshot?.sanma).toEqual(question.sanma);
+      expect(snapshot?.ruleConfig).toEqual(question.ruleConfig);
+      expect(snapshot?.sanmaTsumoTotals).toEqual(
+        resolveSanmaTsumoTotals(question),
+      );
+      expect(
+        snapshot && restoreScoreQuestion(snapshot, question.isTsumo)?.sanma,
+      ).toEqual(question.sanma);
+    },
+  );
 
   it("採点に使ったルール設定を保存し、復元した出題に引き継ぐ", () => {
     const question = generateOrThrow(() =>

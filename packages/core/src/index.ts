@@ -261,6 +261,7 @@ export {
   isSanmaRuleId,
   isTableFormat,
   resolveSanmaRuleId,
+  tableFormatOf,
   toSanmaRuleConfig,
 } from "./rules/sanma";
 export type {

@@ -6,7 +6,13 @@ import {
   type ScoreQuestion,
 } from "@mahjong-scoring/core";
 
-import { buildSanmaResultNotes } from "./sanma-result-notes";
+import { generateValidScoreQuestion, mulberry32 } from "@mahjong-scoring/core";
+import {
+  buildSanmaHanNotes,
+  buildSanmaResultNotes,
+  buildSanmaResultNotesOfResult,
+} from "./sanma-result-notes";
+import { toScoreQuestionResult } from "./score-question-result";
 
 const t = (key: string, values: Record<string, string>) =>
   `${key}:${Object.entries(values)
@@ -102,6 +108,54 @@ describe("buildSanmaResultNotes", () => {
         },
         t,
       ),
+    ).toBeUndefined();
+  });
+});
+
+describe("保存した結果から組む補足", () => {
+  const questions = Array.from({ length: 400 }, (_, seed) =>
+    generateValidScoreQuestion({
+      sanma: "tenhou",
+      rng: mulberry32(seed + 1),
+    }),
+  ).filter((question) => question !== undefined);
+
+  it("答え合わせ（出題から組む補足）と同じ文になる", () => {
+    const notes = questions.map((question) =>
+      buildSanmaResultNotes(question, t),
+    );
+    // ツモの合計とドラの補足の両方が実際に出ている列で比べる
+    expect(notes.some((note) => note?.tsumoTotal !== undefined)).toBe(true);
+    expect(notes.some((note) => note?.nukiPeiIsDora !== undefined)).toBe(true);
+    expect(
+      questions.map((question) =>
+        buildSanmaResultNotesOfResult(
+          toScoreQuestionResult(question, undefined),
+          t,
+        ),
+      ),
+    ).toEqual(notes);
+  });
+
+  it("翻数だけを答える練習では、ドラの補足だけを出す", () => {
+    for (const question of questions) {
+      const { question: snapshot } = toScoreQuestionResult(question, undefined);
+      if (snapshot === undefined) throw new Error("出題が無い");
+      const note = buildSanmaHanNotes(snapshot, t);
+      expect(note?.tsumoTotal).toBeUndefined();
+      expect(note?.nukiPeiIsDora).toBe(
+        buildSanmaResultNotes(question, t)?.nukiPeiIsDora,
+      );
+    }
+  });
+
+  it("四麻の結果・出題を持たない結果には何も添えない", () => {
+    const question = generateValidScoreQuestion({ rng: mulberry32(1) });
+    if (!question) throw new Error("出題が無い");
+    const result = toScoreQuestionResult(question, undefined);
+    expect(buildSanmaResultNotesOfResult(result, t)).toBeUndefined();
+    expect(
+      buildSanmaResultNotesOfResult({ ...result, question: undefined }, t),
     ).toBeUndefined();
   });
 });
