@@ -1,4 +1,6 @@
 import type { YakuHanEntry } from "./types";
+import type { SanmaRuleId } from "../../rules/sanma";
+import { filterYakuForTable } from "../../rules/sanma-yaku";
 import { YAKUMAN_HAN } from "../../score/tiers";
 
 // 役満の翻数は MANGAN_PLUS_TIERS が唯一の定義。役の一覧と一緒に引けるよう再エクスポートする。
@@ -150,6 +152,10 @@ export function isKuisagariEntry(entry: YakuHanEntry): boolean {
  *   「ポンで刻子を 3 つ揃えれば三暗刻」と読めてしまう。副露があっても
  *   三暗刻が成立することは、実際の手牌を並べられる早見表（`reference/yaku`）が
  *   副露形の例で扱う
+ *
+ * 三麻の一気通貫は外さない。チーが無く、役の順子を鳴いて作れない点は三暗刻と
+ * 同じだが、三麻にはチーそのものが無いので「順子を鳴いて作った」とは読まれない。
+ * 残りの 1 面子をポンすると 1 翻に下がることは三麻でも問う価値がある。
  */
 export function canPromptNaki(
   entry: YakuHanEntry,
@@ -158,21 +164,44 @@ export function canPromptNaki(
 }
 
 /**
+ * その卓で成立する役エントリの一覧
+ * 卓の役翻数一覧
+ *
+ * 三麻では三色同順が入らない。「役牌」は風牌・三元牌をまとめた 1 エントリなので、
+ * 北が役牌にならない三麻でも残る。
+ */
+function tableYakuHanEntries(
+  sanma: SanmaRuleId | undefined,
+): readonly YakuHanEntry[] {
+  if (sanma === undefined) return YAKU_HAN_ENTRIES;
+  const names = new Set(
+    filterYakuForTable(
+      YAKU_HAN_ENTRIES.map((entry) => entry.name),
+      sanma,
+    ),
+  );
+  return YAKU_HAN_ENTRIES.filter((entry) => names.has(entry.name));
+}
+
+/**
  * 指定した出題範囲に含まれる役エントリを返す
  * 役翻数出題範囲フィルタ
+ *
+ * @param range - 出題範囲
+ * @param sanma - 三麻のルールの名前（成立しない役を除く）。省略すると四麻
  */
 export function getYakuHanEntries(
   range: YakuHanRange,
+  sanma?: SanmaRuleId,
 ): readonly YakuHanEntry[] {
+  const entries = tableYakuHanEntries(sanma);
   switch (range) {
     case "no-kuisagari":
-      return YAKU_HAN_ENTRIES.filter(
-        (e) => !isKuisagariEntry(e) && !isYakumanEntry(e),
-      );
+      return entries.filter((e) => !isKuisagariEntry(e) && !isYakumanEntry(e));
     case "kuisagari":
-      return YAKU_HAN_ENTRIES.filter(isKuisagariEntry);
+      return entries.filter(isKuisagariEntry);
     case "all":
-      return YAKU_HAN_ENTRIES;
+      return entries;
   }
 }
 

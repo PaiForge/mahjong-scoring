@@ -5,7 +5,7 @@ import {
   EXCLUDED_YAKU_FROM_ANSWER,
   getKazeYakuhaiDisplayName,
 } from "./constants";
-import { BAKAZE_OPTIONS, KAZEHAI } from "../../core/constants";
+import { BAKAZE_OPTIONS } from "../../core/constants";
 import { hasYakumanYaku } from "../../core/yaku-names";
 import { defaultIdGenerator, type IdGenerator } from "../../core/id";
 import {
@@ -14,8 +14,17 @@ import {
   defaultRandomSource,
   type RandomSource,
 } from "../../core/random";
-import { HaiUsageTracker } from "../../core/hai-tracker";
+import {
+  SANMA_RULES,
+  toSanmaRuleConfig,
+  type SanmaRuleId,
+} from "../../rules/sanma";
 import { generateDoraMarkers } from "../shared/dora-utils";
+import {
+  createTableTracker,
+  sanmaSceneWithoutNukiPei,
+  tableJikaze,
+} from "../shared/sanma-table";
 import { retryGenerate } from "../retry-generate";
 import { isYakuQuestionInRange, type YakuRange } from "./range";
 import {
@@ -71,22 +80,34 @@ export function toYakuAnswerNames(
  * ランダムな手牌を構築し、成立する役を正解として返す
  * 役選択問題ジェネレータ
  *
+ * 三麻では、成立しない役（三色同順・役牌 北）が正解に入ることは無い。選択肢の
+ * 側は画面が `filterYakuForTable` で除く。
+ *
  * @param idGen - 問題 ID の採番（既定 crypto.randomUUID）
  * @param rng - 乱数供給源（既定 Math.random）
+ * @param sanma - 三麻で出題するときのルールの名前（既定: 四麻）
  */
 export function generateYakuQuestion(
   idGen: IdGenerator = defaultIdGenerator,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): YakuQuestion | undefined {
-  const tracker = new HaiUsageTracker();
+  const scene = sanmaSceneWithoutNukiPei(sanma);
+  const tracker = createTableTracker(scene);
 
   // 1. 4面子を生成
-  const mentsuList = generateMentsuSet(tracker, YAKU_MENTSU_WEIGHTS, 4, rng);
+  const mentsuList = generateMentsuSet(
+    tracker,
+    YAKU_MENTSU_WEIGHTS,
+    4,
+    rng,
+    sanma,
+  );
   if (!mentsuList) return undefined;
 
   // 2. コンテキスト生成
   const bakaze = randomChoice(BAKAZE_OPTIONS, rng);
-  const jikaze = randomChoice(KAZEHAI, rng);
+  const jikaze = randomChoice(tableJikaze(sanma), rng);
 
   // 3. 雀頭を生成
   const headTile = generatePairTile(tracker, rng);
@@ -103,17 +124,20 @@ export function generateYakuQuestion(
 
   // 裏ドラは立直の手だけがめくる。役の正解には効かないが、リーチ棒と表ドラだけ
   // 出して裏ドラが無い盤面は実戦にない見え方になるため出題データに持たせる。
-  const markers = generateDoraMarkers(validTehai, isRiichi, rng);
+  const markers = generateDoraMarkers(validTehai, isRiichi, rng, scene);
   if (!markers) return undefined;
   const { doraMarkers, uraDoraMarkers } = markers;
 
-  // detectYaku で手牌役を取得
+  // detectYaku で手牌役を取得。三麻のルールを渡すのは、高点法で採る解釈
+  // （＝成立する役の組）が符にも依り、連風牌の雀頭符で変わりうるため
   const yakuResult = detectYaku(validTehai, {
     agariHai,
     bakaze,
     jikaze,
     doraMarkers: [],
     isTsumo,
+    ruleConfig:
+      sanma === undefined ? undefined : toSanmaRuleConfig(SANMA_RULES[sanma]),
   });
 
   const yakuNames = toYakuAnswerNames(yakuResult, {
@@ -147,6 +171,11 @@ export function generateYakuQuestion(
  * そのうち約 25% のため、1 試行あたり約 12% しか範囲に入らない。範囲なしの
  * 練習と同じ 100 回では約 3e-6/問で生成に失敗する。500 回なら失敗確率は
  * 1e-27 程度で実質ゼロになり、平均の試行回数は 8 回前後にとどまる。
+ *
+ * 三麻は四麻より成立しやすく、同じ上限でよい。6 万回の試行で、手を作るだけの
+ * 成功率が約 61%、2 翻以上の範囲に入るのは 1 試行あたり約 18%（500 回で失敗
+ * 確率 1e-44 程度）。順子を鳴かないので門前の手が増え、門前清自摸和が 6% →
+ * 27%、立直が 3% → 11% の手に付くため。
  */
 export const YAKU_RANGE_MAX_ATTEMPTS = 500;
 
@@ -160,14 +189,16 @@ export const YAKU_RANGE_MAX_ATTEMPTS = 500;
  * @param range - 出題範囲
  * @param idGen - 問題 ID の採番（既定 crypto.randomUUID）
  * @param rng - 乱数供給源（既定 Math.random）
+ * @param sanma - 三麻で出題するときのルールの名前（既定: 四麻）
  */
 export function generateYakuQuestionInRange(
   range: YakuRange,
   idGen: IdGenerator = defaultIdGenerator,
   rng: RandomSource = defaultRandomSource,
+  sanma?: SanmaRuleId,
 ): YakuQuestion | undefined {
   return retryGenerate(() => {
-    const question = generateYakuQuestion(idGen, rng);
+    const question = generateYakuQuestion(idGen, rng, sanma);
     return question !== undefined &&
       isYakuQuestionInRange(question.correctYakuNames, range)
       ? question

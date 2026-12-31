@@ -250,6 +250,7 @@ export {
   doubleWindJantouFu,
 } from "./rules/settings";
 export type { RuleSettings, YakumanRuleSettings } from "./rules/settings";
+export { filterYakuForTable } from "./rules/sanma-yaku";
 export { resolveSanmaTsumoTotals } from "./problem/score/sanma-tsumo";
 export type { SanmaTsumoTotals } from "./problem/score/sanma-tsumo";
 export {
