@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { MultiSelect } from "@/app/[locale]/(user)/_components/multi-select";
 import { useYakuOptions } from "@/app/_hooks/use-yaku-options";
@@ -38,6 +39,8 @@ interface YakuSelectProps {
   readonly disabled?: boolean;
   /** ラベルの右端に添える操作（{@link YakuLabelRow} に渡す） */
   readonly labelAction?: ReactNode;
+  /** 三麻の問題のルール。三麻では成立しない役を並べない。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }
 
 /**
@@ -51,10 +54,11 @@ export function YakuSelect({
   onChange,
   disabled,
   labelAction,
+  sanmaRule,
 }: YakuSelectProps) {
   const tPicker = useTranslations("common.yakuPicker");
   const tCommon = useTranslations("common");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
 
   const labels = useMemo(
     () => ({

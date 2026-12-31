@@ -8,7 +8,7 @@ import { type YakuQuestionResult } from "@mahjong-scoring/features/practice/yaku
 import { TehaiDisplay } from "../../../board/tehai-display";
 import { TehaiMentsuBreakdown } from "../../../board/tehai-mentsu-breakdown";
 import { hasMentsuBreakdown } from "@mahjong-scoring/features/board/mentsu-breakdown";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { AnswerReviewPanel } from "../../components/answer-review-panel";
 import { ChallengeSubmitButton } from "../../components/challenge-submit-button";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
@@ -33,6 +33,7 @@ import { CountdownCover } from "../../components/countdown-cover";
  */
 export function YakuBoard({
   range,
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   isTraining = false,
@@ -40,7 +41,7 @@ export function YakuBoard({
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<YakuQuestionResult> & {
+}: SanmaReadyBoardProps<YakuQuestionResult> & {
   /** 出題範囲（URL のバリアントから引く） */
   readonly range: YakuRange;
 }) {
@@ -54,6 +55,7 @@ export function YakuBoard({
     handleSubmit,
   } = useYakuBoard({
     range,
+    sanmaRule,
     showFeedback,
     onAnswer,
     onRecordResult,
@@ -97,6 +99,7 @@ export function YakuBoard({
       ) : (
         <YakuSelectList
           selected={selectedYaku}
+          sanmaRule={sanmaRule}
           disabled={isCountingDown || showFeedback}
           questionIndex={questionIndex}
           onToggle={handleToggleYaku}
@@ -108,6 +111,7 @@ export function YakuBoard({
           この箱が正誤の色に光る */}
       <YakuSelectedChips
         selected={selectedYaku}
+        sanmaRule={sanmaRule}
         disabled={isCountingDown || showFeedback}
         showFeedback={showFeedback}
         lastAnswerCorrect={lastAnswerCorrect}

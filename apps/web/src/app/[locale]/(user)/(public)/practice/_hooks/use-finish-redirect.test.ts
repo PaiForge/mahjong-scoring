@@ -208,7 +208,7 @@ describe("useFinishRedirect 対局の形式", () => {
   /** その URL で走り終えたことにして、遷移先の URL を返す */
   async function finishAt(
     url: string,
-    slug: "score-calculation" | "jantou-fu",
+    slug: "score-calculation" | "score-table",
   ): Promise<URL> {
     window.history.replaceState(null, "", url);
     renderHook(() =>
@@ -257,8 +257,8 @@ describe("useFinishRedirect 対局の形式", () => {
 
   it("三麻に対応していない練習では、指定があっても付けない", async () => {
     const url = await finishAt(
-      "/practice/jantou-fu/play?table=sanma-tenhou",
-      "jantou-fu",
+      "/practice/score-table/play?table=sanma-tenhou",
+      "score-table",
     );
     expect(url.searchParams.has("table")).toBe(false);
   });

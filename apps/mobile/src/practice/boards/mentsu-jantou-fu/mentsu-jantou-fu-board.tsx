@@ -5,7 +5,7 @@ import { type MentsuJantouFuQuestionResult } from "@mahjong-scoring/features/pra
 
 import { TehaiDisplay } from "../../../board/tehai-display";
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
 import { FuItemRow } from "./fu-item-row";
@@ -23,17 +23,19 @@ import { CountdownCover } from "../../components/countdown-cover";
  * 共有する。
  */
 export function MentsuJantouFuBoard({
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<MentsuJantouFuQuestionResult>) {
+}: SanmaReadyBoardProps<MentsuJantouFuQuestionResult>) {
   const t = useTranslations("mentsuJantouFu");
   const renfonpaiAs4Fu = useRuleSettingsStore((s) => s.renfonpaiAs4Fu);
   const { question, answers, isRevealed, handleSelect } =
     useMentsuJantouFuBoard({
       renfonpaiAs4Fu,
+      sanmaRule,
       showFeedback,
       onAnswer,
       onRecordResult,

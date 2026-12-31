@@ -347,18 +347,29 @@ describe("変換関数", () => {
 });
 
 describe("三麻に対応した練習", () => {
-  it("点数即答・翻数即答・満貫以上の点数計算だけ", () => {
+  it("点数表早引きと昇級試験を除くすべて", () => {
     expect(
       PRACTICE_MENU_SLUGS.filter(
         (slug) => practiceMenuBySlug(slug).supportsSanma,
       ),
-    ).toEqual(["score-calculation", "han-count", "mangan-score-calculation"]);
+    ).toEqual([
+      "jantou-fu",
+      "machi-fu",
+      "mentsu-fu",
+      "mentsu-jantou-fu",
+      "total-fu",
+      "yaku",
+      "score-calculation",
+      "han-count",
+      "yaku-han",
+      "mangan-score-calculation",
+    ]);
   });
 
   it("対応していない練習では三麻の指定を捨てて四麻にする", () => {
     expect(practiceSanmaRuleOf("score-calculation", "tenhou")).toBe("tenhou");
     expect(practiceSanmaRuleOf("score-calculation", undefined)).toBe(undefined);
-    expect(practiceSanmaRuleOf("jantou-fu", "tenhou")).toBeUndefined();
+    expect(practiceSanmaRuleOf("score-table", "tenhou")).toBeUndefined();
     expect(practiceSanmaRuleOf("score-exam", "tenhou")).toBeUndefined();
   });
 });

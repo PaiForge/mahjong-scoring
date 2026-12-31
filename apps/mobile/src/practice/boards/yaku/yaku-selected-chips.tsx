@@ -1,4 +1,5 @@
 import { useTranslations } from "use-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { SelectValueBox } from "../../../components/select-value-box";
 import { useYakuOptions } from "../../../hooks/use-yaku-options";
@@ -15,12 +16,15 @@ import { feedbackFrameStyle } from "../../feedback-styles";
  */
 export function YakuSelectedChips({
   selected,
+  sanmaRule,
   disabled,
   onRemove,
   showFeedback = false,
   lastAnswerCorrect,
 }: {
   readonly selected: ReadonlySet<string>;
+  /** 三麻で出題するルール。三麻では成立しない役を並べない。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly disabled: boolean;
   readonly onRemove: (yakuName: string) => void;
   /** 正誤フィードバック表示中か。回答直後だけ箱の色が正誤に変わる */
@@ -29,7 +33,7 @@ export function YakuSelectedChips({
   readonly lastAnswerCorrect?: boolean;
 }) {
   const t = useTranslations("common.yakuPicker");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
   const colors = useColors();
 
   return (

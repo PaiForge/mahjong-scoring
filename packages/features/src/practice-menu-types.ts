@@ -255,6 +255,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "jantouFu",
     namespace: "jantouFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "machi_fu",
@@ -262,6 +263,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "machiFu",
     namespace: "machiFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "mentsu_fu",
@@ -269,6 +271,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "mentsuFu",
     namespace: "mentsuFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "mentsu_jantou_fu",
@@ -276,6 +279,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "mentsuJantouFu",
     namespace: "mentsuJantouFu",
     hasProblemList: true,
+    supportsSanma: true,
   },
   {
     menuType: "total_fu",
@@ -283,6 +287,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "totalFu",
     namespace: "totalFu",
     hasProblemList: true,
+    supportsSanma: true,
     // 正解の符の上限で区切る累積の範囲。実戦の大半を占める 40符までから、
     // 50・60符を足し、まれな 70符以上まで広げる（core の `TotalFuRange`）
     variants: ["up_to_40", "up_to_60", "all"],
@@ -293,6 +298,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "yaku",
     namespace: "yaku",
     hasProblemList: true,
+    supportsSanma: true,
     // 正解の役の門前翻数で区切る（core の `YakuRange`）。1翻の役だけの手は
     // 役牌と断么九の見分けが中心で、2翻以上の役を含む手は対々和・三暗刻・
     // 混一色が中心になる。「すべて」は範囲を持つ前の出題と同じ
@@ -340,6 +346,7 @@ const PRACTICE_MENU_REGISTRY = [
     messageKey: "yakuHan",
     namespace: "yakuHanChallenge",
     hasProblemList: true,
+    supportsSanma: true,
     variants: ["no_kuisagari", "kuisagari", "all"],
   },
   {

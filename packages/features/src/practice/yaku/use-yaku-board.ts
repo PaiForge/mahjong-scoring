@@ -6,7 +6,11 @@ import {
 } from "../../yaku-weakness/record";
 import { useCallback, useRef, useState } from "react";
 import { generateYakuQuestionInRange } from "@mahjong-scoring/core";
-import type { YakuQuestion, YakuRange } from "@mahjong-scoring/core";
+import type {
+  SanmaRuleId,
+  YakuQuestion,
+  YakuRange,
+} from "@mahjong-scoring/core";
 import type { QuestionBoardHandlers } from "../board-props";
 import { notifyListener } from "../notify-listener";
 import { useGeneratedQuestion } from "../use-generated-question";
@@ -56,6 +60,7 @@ interface UseYakuBoardResult {
  */
 export function useYakuBoard({
   range,
+  sanmaRule,
   showFeedback,
   onAnswer,
   onRecordResult,
@@ -64,15 +69,21 @@ export function useYakuBoard({
 }: QuestionBoardHandlers<YakuQuestionResult> & {
   /** 出題範囲（URL のバリアントから引く） */
   readonly range: YakuRange;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   /**
    * 解答を確定したときに、役ごとの結果（選べた・見落とした・誤って選んだ）を渡す
    * （苦手な役の記録へ送る入口。チャレンジでもトレーニングでも呼ぶ）
+   *
+   * 三麻では呼ばない。苦手な役は四麻の成績で、三麻は役の出やすさも選択肢も
+   * 違うため混ぜない（和了形の点数計算の三麻と同じ扱い）
    */
   readonly onYakuAnswered?: (record: YakuAnswerRecord) => void;
 }): UseYakuBoardResult {
   const generateQuestion = useCallback(
-    (): YakuQuestion | undefined => generateYakuQuestionInRange(range),
-    [range],
+    (): YakuQuestion | undefined =>
+      generateYakuQuestionInRange(range, undefined, undefined, sanmaRule),
+    [range, sanmaRule],
   );
   const [question, setQuestion] = useGeneratedQuestion(generateQuestion);
   const [selectedYaku, setSelectedYaku] =
@@ -94,6 +105,7 @@ export function useYakuBoard({
       onRecordResult?.(result);
       // サーバー採点では回答前の正解は空。受理された採点結果だけを記録する。
       const { correctYakuNames, selectedYakuNames } = result;
+      if (sanmaRule !== undefined) return;
       if (!onYakuAnswered || !selectedYakuNames) return;
       notifyListener("onYakuAnswered", () => {
         const record = yakuAnswerRecordOfNames(

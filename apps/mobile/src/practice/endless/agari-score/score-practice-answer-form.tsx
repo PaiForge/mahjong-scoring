@@ -122,6 +122,7 @@ export function ScorePracticeAnswerForm({
           onChange={form.setYakus}
           disabled={disabled}
           labelAction={noYakuButton}
+          sanmaRule={rules?.sanmaRule}
         />
       ) : reserveYakuRow ? (
         <YakuLabelRow action={noYakuButton} />

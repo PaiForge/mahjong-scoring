@@ -5,7 +5,10 @@ import {
   generateMentsuJantouFuQuestion,
   retryGenerate,
 } from "@mahjong-scoring/core";
-import type { MentsuJantouFuQuestion } from "@mahjong-scoring/core";
+import type {
+  MentsuJantouFuQuestion,
+  SanmaRuleId,
+} from "@mahjong-scoring/core";
 import type { QuestionBoardHandlers } from "../board-props";
 import { useGeneratedQuestion } from "../use-generated-question";
 import { useGradeAndRecord } from "../use-grade-answer";
@@ -58,18 +61,23 @@ interface UseMentsuJantouFuBoardResult {
  */
 export function useMentsuJantouFuBoard({
   renfonpaiAs4Fu,
+  sanmaRule,
   showFeedback,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
 }: QuestionBoardHandlers<MentsuJantouFuQuestionResult> & {
-  /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定） */
+  /** 連風牌の雀頭を 4 符とするか（端末ローカルのルール設定。四麻だけが読む） */
   readonly renfonpaiAs4Fu: boolean;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
 }): UseMentsuJantouFuBoardResult {
   const generate = useCallback(
     (): MentsuJantouFuQuestion | undefined =>
-      retryGenerate(() => generateMentsuJantouFuQuestion({ renfonpaiAs4Fu })),
-    [renfonpaiAs4Fu],
+      retryGenerate(() =>
+        generateMentsuJantouFuQuestion({ renfonpaiAs4Fu, sanma: sanmaRule }),
+      ),
+    [renfonpaiAs4Fu, sanmaRule],
   );
   const [question, setQuestion] = useGeneratedQuestion(generate);
   const [answers, setAnswers] = useState<MentsuJantouFuRowAnswers>(NO_ANSWERS);

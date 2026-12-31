@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useTranslations } from "use-intl";
+import { filterYakuForTable, type SanmaRuleId } from "@mahjong-scoring/core";
 
 import { yakuLabel } from "./yaku-labels";
 
@@ -37,15 +38,24 @@ export function useYakuLabel(): (yakuName: string) => string {
  * 表示名の解決をここに寄せる。並びはアプリの役の並び設定ストア
  * （`createYakuOrderStore` の `useYakuOrder`）から渡す。
  *
+ * 三麻では成立しない役（三色同順・役牌 北）を除く。並びの保存は四麻と共通の
+ * ままで、並べ替えの設定画面はすべての役を出す。
+ *
  * @param yakuOrder ユーザーの役の並び
+ * @param sanmaRule 三麻で出題するルール。四麻は undefined
  */
 export function useYakuOptions(
   yakuOrder: readonly string[],
+  sanmaRule: SanmaRuleId | undefined,
 ): readonly YakuOption[] {
   const labelOf = useYakuLabel();
 
   return useMemo(
-    () => yakuOrder.map((yaku) => ({ value: yaku, label: labelOf(yaku) })),
-    [labelOf, yakuOrder],
+    () =>
+      filterYakuForTable(yakuOrder, sanmaRule).map((yaku) => ({
+        value: yaku,
+        label: labelOf(yaku),
+      })),
+    [labelOf, yakuOrder, sanmaRule],
   );
 }

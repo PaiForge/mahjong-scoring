@@ -3,14 +3,24 @@ import {
   SANMA_RULES,
   SANMA_RULE_IDS,
   buildScoreQuestion,
+  generateJantouFuQuestion,
+  generateMachiFuQuestion,
+  generateMentsuFuQuestion,
+  generateMentsuJantouFuQuestion,
+  generateTotalFuQuestionInRange,
   generateValidScoreQuestion,
+  generateYakuHanQuestion,
+  generateYakuQuestionInRange,
   mulberry32,
   parseHais,
   toSanmaRuleConfig,
   toYakumanRuleConfig,
   DEFAULT_RULE_SETTINGS,
   type QuestionGeneratorOptions,
+  type RandomSource,
+  type RuleConfig,
   type SanmaRuleId,
+  type SanmaScene,
   type ScoreQuestion,
 } from "@mahjong-scoring/core";
 import { describe, expect, it } from "vitest";
@@ -84,6 +94,27 @@ function visibleQuestion(question: ScoreQuestion | undefined) {
   return { ...rest, nukiPeiCount: sanma?.nukiPeiCount };
 }
 
+const idGen = () => "id";
+
+/** 盤面の文脈から、三麻のルールの名前と設定を除く（利用者に見える出題だけを比べる） */
+function withoutRule<
+  T extends { readonly context: { readonly sanma?: SanmaScene } },
+>(question: T | undefined) {
+  if (question === undefined) return undefined;
+  const {
+    sanma,
+    ruleConfig: _ruleConfig,
+    ...context
+  }: {
+    readonly sanma?: SanmaScene;
+    readonly ruleConfig?: RuleConfig;
+  } = question.context;
+  return {
+    ...question,
+    context: { ...context, nukiPeiCount: sanma?.nukiPeiCount },
+  };
+}
+
 /** 三麻の土俵が練習ごとに 1 つで足りる条件: どのルールでも同じ問題・同じ正解になる */
 describe("三麻のチャレンジの出題は、三麻のルールで変わらない", () => {
   const cases: readonly {
@@ -134,6 +165,54 @@ describe("三麻のチャレンジの出題は、三麻のルールで変わら�
       ),
     );
     expect(base?.every((answer) => answer !== undefined)).toBe(true);
+    for (const other of others) expect(other).toEqual(base);
+  });
+
+  // 符・役の練習はルールの設定に分岐が無く、落とす手も無い
+  const fuYakuCases: readonly {
+    readonly name: string;
+    readonly generate: (rule: SanmaRuleId, rng: RandomSource) => unknown;
+  }[] = [
+    {
+      name: "雀頭の符",
+      generate: (sanma, rng) => generateJantouFuQuestion({ sanma, rng, idGen }),
+    },
+    {
+      name: "待ちの符",
+      generate: (sanma, rng) => generateMachiFuQuestion(idGen, rng, sanma),
+    },
+    {
+      name: "面子の符",
+      generate: (sanma, rng) => generateMentsuFuQuestion(idGen, rng, sanma),
+    },
+    {
+      name: "面子と雀頭の符",
+      generate: (sanma, rng) =>
+        withoutRule(generateMentsuJantouFuQuestion({ sanma, rng, idGen })),
+    },
+    {
+      name: "手牌の合計符",
+      generate: (sanma, rng) =>
+        withoutRule(
+          generateTotalFuQuestionInRange("all", { sanma, rng, idGen }),
+        ),
+    },
+    {
+      name: "役の選択",
+      generate: (sanma, rng) =>
+        withoutRule(generateYakuQuestionInRange("all", idGen, rng, sanma)),
+    },
+    {
+      name: "役の翻数",
+      generate: (sanma, rng) => generateYakuHanQuestion("all", [], rng, sanma),
+    },
+  ];
+
+  it.each(fuYakuCases)("$name", ({ generate }) => {
+    const [base, ...others] = SANMA_RULE_IDS.map((rule) =>
+      SEEDS.map((seed) => generate(rule, mulberry32(seed))),
+    );
+    expect(base?.some((question) => question !== undefined)).toBe(true);
     for (const other of others) expect(other).toEqual(base);
   });
 

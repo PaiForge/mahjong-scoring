@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 
 import { SelectValueBox } from "@/app/[locale]/(user)/_components/select-value-box";
 import { useYakuOptions } from "@/app/_hooks/use-yaku-options";
@@ -8,6 +9,8 @@ import { getFeedbackBorderClass } from "../../_lib/feedback-styles";
 
 interface YakuSelectedChipsProps {
   readonly selected: ReadonlySet<string>;
+  /** 三麻で出題するルール。四麻は undefined */
+  readonly sanmaRule: SanmaRuleId | undefined;
   readonly disabled: boolean;
   readonly onRemove: (yakuName: string) => void;
   /** 正誤フィードバック表示中か。回答直後だけ箱の色が正誤に変わる */
@@ -32,13 +35,14 @@ interface YakuSelectedChipsProps {
  */
 export function YakuSelectedChips({
   selected,
+  sanmaRule,
   disabled,
   onRemove,
   showFeedback = false,
   lastAnswerCorrect,
 }: YakuSelectedChipsProps) {
   const t = useTranslations("common.yakuPicker");
-  const options = useYakuOptions();
+  const options = useYakuOptions(sanmaRule);
 
   return (
     <SelectValueBox

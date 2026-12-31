@@ -6,7 +6,7 @@ import { type YakuHanQuestionResult } from "@mahjong-scoring/features/practice/y
 
 import { borderWidth, radius } from "../../../lib/theme";
 import { themed } from "../../../lib/use-theme";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { YakuHanAnswerForm } from "./yaku-han-answer-form";
 import { YakuHanPrompt } from "./yaku-han-prompt";
@@ -23,10 +23,11 @@ export function YakuHanBoard({
   showFeedback,
   isCountingDown = false,
   range = DEFAULT_YAKU_HAN_RANGE,
+  sanmaRule,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<YakuHanQuestionResult> & {
+}: SanmaReadyBoardProps<YakuHanQuestionResult> & {
   /** 出題範囲（役のフィルタ）。未指定時は全役から出題する */
   readonly range?: YakuHanRange;
 }) {
@@ -34,6 +35,7 @@ export function YakuHanBoard({
   const t = useTranslations("yakuHanChallenge");
   const { question, questionIndex, handleSubmit } = useYakuHanBoard({
     range,
+    sanmaRule,
     showFeedback,
     onAnswer,
     onRecordResult,

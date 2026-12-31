@@ -221,10 +221,12 @@ describe("TrainingShell 三麻のトレーニング", () => {
 
   it("三麻に対応していない練習では、URL に指定があっても四麻のまま渡す", () => {
     setSearchParams("table=sanma-tenhou");
-    renderShell({ slug: "jantou-fu" });
+    renderShell({ slug: "score-table" });
 
     const cta = screen.getByRole("link", { name: /challengeButton/ });
-    expect(cta.getAttribute("href")).toBe("/practice/jantou-fu/play");
+    expect(cta.getAttribute("href")).toBe(
+      "/practice/score-table/play?variant=ko_mangan_plus",
+    );
   });
 });
 

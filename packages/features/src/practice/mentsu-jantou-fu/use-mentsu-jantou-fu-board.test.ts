@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
+import type { SanmaRuleId } from "@mahjong-scoring/core";
 import { describe, expect, it, vi } from "vitest";
 
 import { useMentsuJantouFuBoard } from "./use-mentsu-jantou-fu-board";
 
-function render() {
+function render(sanmaRule?: SanmaRuleId) {
   const onAnswer = vi.fn();
   const onRecordResult = vi.fn();
   const view = renderHook(() =>
     useMentsuJantouFuBoard({
       renfonpaiAs4Fu: false,
+      sanmaRule,
       showFeedback: false,
       onAnswer,
       onRecordResult,
@@ -32,6 +34,15 @@ describe("useMentsuJantouFuBoard", () => {
 
     expect(onRecordResult).toHaveBeenCalledTimes(1);
     expect(onAnswer).toHaveBeenCalledWith(true, expect.any(Function));
+  });
+
+  it("三麻のルールを渡すと三麻の問題を出し、渡さなければ四麻の問題を出す", () => {
+    expect(render("tenhou").result.current.question?.context.sanma?.rule).toBe(
+      "tenhou",
+    );
+    expect(render().result.current.question?.context).not.toHaveProperty(
+      "sanma",
+    );
   });
 
   it("選んだ符は行ごとに数値で持つ", () => {

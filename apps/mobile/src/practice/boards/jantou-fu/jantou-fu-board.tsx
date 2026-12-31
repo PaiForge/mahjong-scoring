@@ -8,7 +8,7 @@ import { useJantouFuBoard } from "@mahjong-scoring/features/practice/jantou-fu/u
 
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
 import { themed, useColors } from "../../../lib/use-theme";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import { ChoiceButton } from "../../components/choice-button";
 import { QuestionPlaceholder } from "../../components/question-placeholder";
 import { QuestionPrompt } from "../../components/question-prompt";
@@ -50,18 +50,20 @@ function KazeContext({
  * トレーニング両モードで共有する。
  */
 export function JantouFuBoard({
+  sanmaRule,
   showFeedback,
   isCountingDown = false,
   onAnswer,
   onRecordResult,
   onPresentQuestion,
-}: RecordingPracticeBoardProps<JantouFuQuestionResult>) {
+}: SanmaReadyBoardProps<JantouFuQuestionResult>) {
   const styles = useStyles();
   const colors = useColors();
   const t = useTranslations("jantouFu");
   const renfonpaiAs4Fu = useRuleSettingsStore((s) => s.renfonpaiAs4Fu);
   const { question, selectedHai, handleSelect } = useJantouFuBoard({
     renfonpaiAs4Fu,
+    sanmaRule,
     showFeedback,
     onAnswer,
     onRecordResult,

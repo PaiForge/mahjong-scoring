@@ -35,7 +35,12 @@ export function ChallengePreview() {
           mistakeLimit={MISTAKE_LIMIT}
         />
       </View>
-      <JantouFuBoard showFeedback={false} onAnswer={noop} />
+      {/* レッスンは四麻の説明なので、三麻のモードでも四麻の盤面を見せる */}
+      <JantouFuBoard
+        sanmaRule={undefined}
+        showFeedback={false}
+        onAnswer={noop}
+      />
       <ScoreCounter correct={CORRECT_COUNT} incorrect={INCORRECT_COUNT} />
     </View>
   );

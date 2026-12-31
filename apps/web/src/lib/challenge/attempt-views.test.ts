@@ -114,12 +114,21 @@ describe("parseBeginRequest の対局の形式", () => {
     expect(parse("score_calculation", table)?.sanma).toBe(sanma);
     expect(parse("mangan_score_calculation", table)?.sanma).toBe(sanma);
     expect(parse("han_count", table)?.sanma).toBe(sanma);
+    expect(parse(MENU, table)?.sanma).toBe(sanma);
   });
 
   it("読めない値・三麻に対応していない練習と昇級試験は、四麻に落とさず断る", () => {
     expect(parse("score_calculation", "sanma")).toBeUndefined();
     expect(parse("score_calculation", 3)).toBeUndefined();
-    expect(parse(MENU, "sanma-tenhou")).toBeUndefined();
+    expect(
+      parseBeginRequest(
+        "score_table",
+        "all",
+        SETTINGS,
+        undefined,
+        "sanma-tenhou",
+      ),
+    ).toBeUndefined();
     expect(parse("score_exam", "sanma-tenhou")).toBeUndefined();
   });
 });

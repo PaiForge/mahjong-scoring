@@ -18,8 +18,9 @@ import { MentsuJantouFuProblemList } from "./mentsu-jantou-fu-problem-list";
 export const mentsuJantouFuScreens: PracticeScreens = {
   Play: createChallengePlayView<MentsuJantouFuQuestionResult>({
     slug: PRACTICE_SLUG.mentsuJantouFu,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <MentsuJantouFuBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         isCountingDown={args.isCountingDown}
         onAnswer={args.onAnswer}
@@ -31,8 +32,9 @@ export const mentsuJantouFuScreens: PracticeScreens = {
   Training: createTrainingView({
     slug: PRACTICE_SLUG.mentsuJantouFu,
     help: <MentsuJantouFuHelp />,
-    renderBoard: (args) => (
+    renderBoard: (args, { sanmaRule }) => (
       <MentsuJantouFuBoard
+        sanmaRule={sanmaRule}
         showFeedback={args.showFeedback}
         onAnswer={args.onAnswer}
       />

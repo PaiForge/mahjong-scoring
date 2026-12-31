@@ -63,6 +63,6 @@ describe("TableModeStartCta", () => {
   });
 
   it("三麻に対応していない練習は、三麻のモードでも四麻で始める", () => {
-    expect(tablesOf(PRACTICE_SLUG.jantouFu)).toEqual([null, null]);
+    expect(tablesOf(PRACTICE_SLUG.scoreTable)).toEqual([null, null]);
   });
 });

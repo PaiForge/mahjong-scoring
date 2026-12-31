@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
+  HaiKind,
   SANMA_RULE_IDS,
   isYakuQuestionInRange,
+  type HaiKindId,
   type SanmaRuleId,
   type ScoreQuestion,
 } from "@mahjong-scoring/core";
@@ -233,6 +235,90 @@ describe("三麻の出題と採点", () => {
       yakuDetails: [],
       fuDetails: [],
     });
+  });
+});
+
+/** 出題に出てくる牌（役の翻数は牌を出さない） */
+function tilesOf(question: ChallengeQuestion): readonly HaiKindId[] {
+  if ("choices" in question) return question.choices.map(({ hai }) => hai);
+  if ("tiles" in question) return [...question.tiles, question.agariHai];
+  if ("mentsu" in question) return question.mentsu.hais;
+  if ("tehai" in question)
+    return [
+      ...question.tehai.closed,
+      ...question.tehai.exposed.flatMap(({ hais }) => hais),
+    ];
+  return [];
+}
+
+describe("三麻の符と役の出題", () => {
+  const MENUS = [
+    "jantou_fu",
+    "machi_fu",
+    "mentsu_fu",
+    "mentsu_jantou_fu",
+    "total_fu",
+    "yaku",
+    "yaku_han",
+  ] as const;
+  const DRAWS = 60;
+
+  const draw = (
+    menuType: (typeof MENUS)[number],
+    sanma?: SanmaRuleId,
+  ): readonly ChallengeQuestion[] =>
+    Array.from({ length: DRAWS }, () => {
+      const question = generateChallengeQuestion({
+        menuType,
+        variant: practiceMenuByType(menuType).variants[0],
+        settings: { renfonpaiAs4Fu: false },
+        ...(sanma === undefined ? {} : { sanma }),
+      });
+      if (question === undefined) throw new Error("出題できない");
+      return question;
+    });
+
+  it.each(
+    MENUS.flatMap((menuType) =>
+      SANMA_RULE_IDS.map((sanma) => [menuType, sanma] as const),
+    ),
+  )("%s（%s）は、三麻に無い牌・自風・役を出さない", (menuType, sanma) => {
+    for (const question of draw(menuType, sanma)) {
+      expect(
+        tilesOf(question).filter(
+          (hai) => hai > HaiKind.ManZu1 && hai < HaiKind.ManZu9,
+        ),
+      ).toEqual([]);
+      if ("context" in question)
+        expect(question.context.jikaze).not.toBe(HaiKind.Pei);
+      if ("yakuName" in question)
+        expect(["三色同順", "役牌 北"]).not.toContain(question.yakuName);
+    }
+  });
+
+  it.each(["mentsu_jantou_fu", "total_fu", "yaku"] as const)(
+    "%s は盤面の「三麻」に要る局面を持ち、回答前の問題にも残す",
+    (menuType) => {
+      const [question] = draw(menuType, "mahjongSoul");
+      if (question === undefined) throw new Error("出題できない");
+      expect(publicChallengeQuestion(question, menuType)).toMatchObject({
+        context: { sanma: { rule: "mahjongSoul", nukiPeiCount: 0 } },
+      });
+    },
+  );
+
+  it.each(MENUS)("%s は指定が無ければ四麻で出題する", (menuType) => {
+    const questions = draw(menuType);
+    for (const question of questions)
+      if ("context" in question)
+        expect(question.context).not.toHaveProperty("sanma");
+    // 60 問も引けば、三麻に無い牌（二萬〜八萬）が必ず出る（役の翻数は牌を出さない）
+    expect(
+      menuType === "yaku_han" ||
+        questions
+          .flatMap(tilesOf)
+          .some((hai) => hai > HaiKind.ManZu1 && hai < HaiKind.ManZu9),
+    ).toBe(true);
   });
 });
 

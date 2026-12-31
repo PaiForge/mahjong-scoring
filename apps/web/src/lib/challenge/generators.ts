@@ -103,25 +103,35 @@ const scoreGeneratorWithSanma =
 export const CHALLENGE_QUESTION_GENERATORS: Readonly<
   Record<PracticeMenuType, ChallengeQuestionGenerator>
 > = {
-  jantou_fu: ({ settings }) => generateJantouFuQuestion(settings),
-  machi_fu: () => generateMachiFuQuestion(),
-  mentsu_fu: () => generateMentsuFuQuestion(),
-  mentsu_jantou_fu: ({ settings }) =>
-    retryGenerate(() => generateMentsuJantouFuQuestion(settings), 100),
-  total_fu: ({ variant, settings }) =>
+  jantou_fu: ({ settings, sanma }) =>
+    generateJantouFuQuestion({ ...settings, sanma }),
+  machi_fu: ({ sanma }) => generateMachiFuQuestion(undefined, undefined, sanma),
+  mentsu_fu: ({ sanma }) =>
+    generateMentsuFuQuestion(undefined, undefined, sanma),
+  mentsu_jantou_fu: ({ settings, sanma }) =>
+    retryGenerate(
+      () => generateMentsuJantouFuQuestion({ ...settings, sanma }),
+      100,
+    ),
+  total_fu: ({ variant, settings, sanma }) =>
     generateTotalFuQuestionInRange(
       TOTAL_FU_VARIANT_RANGES[resolvePracticeVariant("total-fu", variant)],
-      settings,
+      { ...settings, sanma },
     ),
   fu_exam: () => retryGenerate(() => generateTotalFuQuestion(fu), 100),
-  yaku: ({ variant }) =>
+  yaku: ({ variant, sanma }) =>
     generateYakuQuestionInRange(
       YAKU_VARIANT_RANGES[resolvePracticeVariant("yaku", variant)],
+      undefined,
+      undefined,
+      sanma,
     ),
-  yaku_han: ({ variant, asked }) =>
+  yaku_han: ({ variant, asked, sanma }) =>
     generateYakuHanQuestion(
       YAKU_HAN_VARIANT_RANGES[resolvePracticeVariant("yaku-han", variant)],
       asked.filter(isYakuHanQuestion),
+      undefined,
+      sanma,
     ),
   score_table: ({ variant }) =>
     generateScoreTableQuestion({

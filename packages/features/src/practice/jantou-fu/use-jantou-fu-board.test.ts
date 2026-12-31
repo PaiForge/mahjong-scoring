@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
+import { HaiKind, type SanmaRuleId } from "@mahjong-scoring/core";
 import { describe, expect, it, vi } from "vitest";
 
 import { useJantouFuBoard } from "./use-jantou-fu-board";
 
-function render() {
+function render(sanmaRule?: SanmaRuleId) {
   const onAnswer = vi.fn();
   const onRecordResult = vi.fn();
   const view = renderHook(
     ({ showFeedback }) =>
       useJantouFuBoard({
         renfonpaiAs4Fu: false,
+        sanmaRule,
         showFeedback,
         onAnswer,
         onRecordResult,
@@ -46,6 +48,23 @@ describe("useJantouFuBoard", () => {
 
     expect(result.current.selectedHai).toBeUndefined();
     expect(result.current.question).not.toBe(first);
+  });
+
+  it("三麻のルールを渡すと、三麻の問題を出し続ける（連風牌は設定によらず 4 符）", () => {
+    const { result, onAnswer } = render("tenhou");
+    for (let i = 0; i < 40; i++) {
+      const { context, choices } = result.current.question!;
+      expect(context.jikaze).not.toBe(HaiKind.Pei);
+      const correct = choices.findIndex((c) => c.isCorrect);
+      expect(choices[correct].fu).toBe(
+        context.bakaze === context.jikaze &&
+          choices[correct].hai === context.bakaze
+          ? 4
+          : 2,
+      );
+      act(() => result.current.handleSelect(correct));
+      act(() => onAnswer.mock.calls[i][1]());
+    }
   });
 
   it("答え合わせの表示中は回答を受け付けない", () => {

@@ -14,9 +14,10 @@ import {
 import { TOTAL_FU_VARIANT_RANGES } from "@mahjong-scoring/features/practice/total-fu/variants";
 
 import { useRuleSettingsStore } from "../../../hooks/use-rule-settings-store";
-import type { RecordingPracticeBoardProps } from "@mahjong-scoring/features/practice/board-props";
+import { useTableMode } from "../../../hooks/use-table-mode";
 import { FuProblemList } from "../../components/fu-problem-list";
 import { TotalFuQuestionBoard } from "../../components/total-fu-question-board";
+import type { SanmaReadyBoardProps } from "../../create-recording-board-screens";
 import {
   createChallengePlayView,
   createTrainingView,
@@ -26,8 +27,9 @@ import type { PracticeScreens } from "../../practice-screens";
 /** 手牌の合計符の盤面（web の `TotalFuBoard`）。`variant` は出題範囲のバリアント */
 function TotalFuBoard({
   variant,
+  sanmaRule,
   ...props
-}: RecordingPracticeBoardProps<TotalFuQuestionResult> & {
+}: SanmaReadyBoardProps<TotalFuQuestionResult> & {
   readonly variant: string;
 }) {
   const range =
@@ -36,8 +38,12 @@ function TotalFuBoard({
     ];
   const renfonpaiAs4Fu = useRuleSettingsStore((s) => s.renfonpaiAs4Fu);
   const generateQuestion = useCallback(
-    () => generateTotalFuQuestionInRange(range, { renfonpaiAs4Fu }),
-    [range, renfonpaiAs4Fu],
+    () =>
+      generateTotalFuQuestionInRange(range, {
+        renfonpaiAs4Fu,
+        sanma: sanmaRule,
+      }),
+    [range, renfonpaiAs4Fu, sanmaRule],
   );
   const options = useMemo(() => totalFuChoices(range), [range]);
   return (
@@ -50,6 +56,19 @@ function TotalFuBoard({
   );
 }
 
+/** 問題方式の見本。実際の盤面を、選んでいるモード（四麻 / 三麻）で 1 問出す */
+function TotalFuDemo() {
+  const { sanmaRule } = useTableMode();
+  return (
+    <TotalFuBoard
+      variant="all"
+      sanmaRule={sanmaRule}
+      showFeedback={false}
+      onAnswer={() => undefined}
+    />
+  );
+}
+
 /** 手牌の合計符の画面一式 */
 export const totalFuScreens: PracticeScreens = {
   Play: createChallengePlayView<TotalFuQuestionResult>({
@@ -57,6 +76,7 @@ export const totalFuScreens: PracticeScreens = {
     renderBoard: (args, props) => (
       <TotalFuBoard
         variant={props.variant}
+        sanmaRule={props.sanmaRule}
         showFeedback={args.showFeedback}
         isCountingDown={args.isCountingDown}
         onAnswer={args.onAnswer}
@@ -70,18 +90,13 @@ export const totalFuScreens: PracticeScreens = {
     renderBoard: (args, props) => (
       <TotalFuBoard
         variant={props.variant}
+        sanmaRule={props.sanmaRule}
         showFeedback={args.showFeedback}
         onAnswer={args.onAnswer}
       />
     ),
   }),
-  Demo: () => (
-    <TotalFuBoard
-      variant="all"
-      showFeedback={false}
-      onAnswer={() => undefined}
-    />
-  ),
+  Demo: TotalFuDemo,
   ProblemList: ({ results }) => (
     <FuProblemList
       results={parseFuQuestionResults(results)}

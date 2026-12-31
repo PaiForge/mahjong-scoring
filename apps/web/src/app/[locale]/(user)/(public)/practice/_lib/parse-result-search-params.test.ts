@@ -25,7 +25,8 @@ describe("parseResultSearchParams 対局の形式", () => {
 
   it("三麻に対応していない練習では、指定があっても四麻", () => {
     expect(
-      parseResultSearchParams({ table: "sanma-tenhou" }, "jantou-fu").sanmaRule,
+      parseResultSearchParams({ table: "sanma-tenhou" }, "score-table")
+        .sanmaRule,
     ).toBeUndefined();
   });
 });
