@@ -2,8 +2,8 @@ import { ARCHIVE_KINDS, type ArchiveKind } from "@mahjong-scoring/core";
 import { roundedPercent } from "@mahjong-scoring/features/percent";
 
 import {
-  PRACTICE_PROBLEM_SOURCES,
-  type PracticeProblemSource,
+  PRACTICE_PROBLEM_ROW_SOURCES,
+  type PracticeProblemRowSource,
 } from "@/lib/practice-problems/source";
 
 import { compareStrings, summarizeStatRows } from "@/app/admin/_lib/stat-rows";
@@ -19,7 +19,7 @@ interface PracticeProblemStatCounts {
 /**
  * 由来の表の 1 行
  *
- * `known` は種別・由来の両方が定数（`ARCHIVE_KINDS` / `PRACTICE_PROBLEM_SOURCES`）に
+ * `known` は種別・由来の両方が定数（`ARCHIVE_KINDS` / `PRACTICE_PROBLEM_ROW_SOURCES`）に
  * あるか。`known: true` の行だけが定数の型を持ち、表示名の辞書キーを引ける
  * （定数に無い値でキーを引くと next-intl が欠落キーで落ちる）。
  */
@@ -28,7 +28,7 @@ export type PracticeProblemStatRow = PracticeProblemStatCounts &
     | {
         readonly known: true;
         readonly kind: ArchiveKind;
-        readonly source: PracticeProblemSource;
+        readonly source: PracticeProblemRowSource;
       }
     | { readonly known: false; readonly kind: string; readonly source: string }
   );
@@ -42,7 +42,7 @@ export interface PracticeProblemKindTotal {
 
 /** 由来の表の行と合計 */
 export interface PracticeProblemStats {
-  /** `ARCHIVE_KINDS` × `PRACTICE_PROBLEM_SOURCES` の全組（定数の順。0 件も含む）の後ろに、定数に無い組（kind, source の昇順） */
+  /** `ARCHIVE_KINDS` × `PRACTICE_PROBLEM_ROW_SOURCES` の全組（定数の順。0 件も含む）の後ろに、定数に無い組（kind, source の昇順） */
   readonly rows: readonly PracticeProblemStatRow[];
   /** `ARCHIVE_KINDS` の順の種別ごとの合計（KPI 用。定数に無い種別は含めない） */
   readonly kindTotals: readonly PracticeProblemKindTotal[];
@@ -64,9 +64,9 @@ function pairKey(kind: string, source: string): string {
  * 問題保存状況組み立て
  *
  * @design 定数を正とし、0 件の組も 0 として並べる
- * 行の元は DB ではなく `ARCHIVE_KINDS` × `PRACTICE_PROBLEM_SOURCES` の全組み合わせ
+ * 行の元は DB ではなく `ARCHIVE_KINDS` × `PRACTICE_PROBLEM_ROW_SOURCES` の全組み合わせ
  * （種別の順 → 由来の順）。0 件の組（例: android）こそ「届いていない」の答えなので
- * 落とせない。行は 6 つで、並び替えのタブは持たない。
+ * 落とせない。行は 8 つで、並び替えのタブは持たない。
  *
  * @design 定数に無い値の組は捨てずに末尾へ生の値で出す
  * DB にあって定数に無い種別・由来（廃止した種別等）の組は `known: false` の行にして
@@ -84,7 +84,7 @@ export function buildPracticeProblemStats(
   );
 
   const knownRows: PracticeProblemStatRow[] = ARCHIVE_KINDS.flatMap((kind) =>
-    PRACTICE_PROBLEM_SOURCES.map((source) => {
+    PRACTICE_PROBLEM_ROW_SOURCES.map((source) => {
       const count = countByPair.get(pairKey(kind, source));
       return {
         kind,
@@ -98,7 +98,9 @@ export function buildPracticeProblemStats(
   );
 
   const knownKinds: ReadonlySet<string> = new Set(ARCHIVE_KINDS);
-  const knownSources: ReadonlySet<string> = new Set(PRACTICE_PROBLEM_SOURCES);
+  const knownSources: ReadonlySet<string> = new Set(
+    PRACTICE_PROBLEM_ROW_SOURCES,
+  );
   const unknownRows: PracticeProblemStatRow[] = counts
     .filter((row) => !knownKinds.has(row.kind) || !knownSources.has(row.source))
     .map((row) => ({

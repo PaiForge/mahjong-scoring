@@ -76,7 +76,7 @@ import { extractPgErrorCode } from "../db/extract-pg-error-code";
 import { logExternalError } from "../log-error";
 
 import { fillMissingProblemFacets } from "./facets";
-import type { PracticeProblemSource } from "./source";
+import type { PracticeProblemRowSource, PracticeProblemSource } from "./source";
 
 /**
  * 保存の要求本文の上限（UTF-8 のバイト数）
@@ -123,7 +123,7 @@ function contentHashOf(identityInput: string): string {
 /** 検証済みの盤面から保存する行を組み立てる（ハッシュはサーバーが計算する） */
 function practiceProblemRowOf(
   request: PracticeProblemArchiveRequest,
-  source: PracticeProblemSource,
+  source: PracticeProblemRowSource,
 ): NewPracticeProblem {
   return {
     kind: request.kind,
@@ -237,13 +237,14 @@ export async function archivePracticeProblem(
  * 失敗のメッセージは SQL のパラメータ（盤面の JSON）を含む）。
  *
  * @param request - 検証済みの盤面（`parsePracticeProblemArchiveRequest` を通ったもの）
- * @param source - 届いた入口（`web` / `ios` / `android`）。新しく入れるときの由来にだけ使う
+ * @param source - 届いた入口（`web` / `ios` / `android`）か、管理画面での作成（`admin`）。
+ *   新しく入れるときの由来にだけ使う
  * @returns `practice_problems.id`
  * @throws DB への書き込み・読み取りが失敗したとき、公開 ID が別の盤面と衝突したとき
  */
 export async function ensurePracticeProblem(
   request: PracticeProblemArchiveRequest,
-  source: PracticeProblemSource,
+  source: PracticeProblemRowSource,
 ): Promise<string> {
   const row = practiceProblemRowOf(request, source);
   const [inserted] = await db

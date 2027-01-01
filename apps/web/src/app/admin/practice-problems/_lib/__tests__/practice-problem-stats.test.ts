@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ARCHIVE_KINDS } from "@mahjong-scoring/core";
 
-import { PRACTICE_PROBLEM_SOURCES } from "@/lib/practice-problems/source";
+import { PRACTICE_PROBLEM_ROW_SOURCES } from "@/lib/practice-problems/source";
 
 import {
   buildPracticeProblemStats,
@@ -12,7 +12,7 @@ import type { PracticeProblemCountRow } from "../queries";
 
 /** 定数の種別 × 由来の全組（種別の順 → 由来の順。期待値は定数から導く） */
 const KNOWN_PAIRS = ARCHIVE_KINDS.flatMap((kind) =>
-  PRACTICE_PROBLEM_SOURCES.map((source) => `${kind}/${source}`),
+  PRACTICE_PROBLEM_ROW_SOURCES.map((source) => `${kind}/${source}`),
 );
 
 function count(

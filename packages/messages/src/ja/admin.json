@@ -226,7 +226,8 @@
     "sources": {
       "web": "Web",
       "ios": "iOS",
-      "android": "Android"
+      "android": "Android",
+      "admin": "管理画面"
     },
     "sourceTable": {
       "title": "由来ごとの保存数",

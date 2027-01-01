@@ -20,6 +20,12 @@ export const ACCOUNT_DELETIONS_MIGRATIONS = [
 export const PRACTICE_PROBLEMS_MIGRATIONS = [
   "20261115230546_create_practice_problems.sql",
   "20261231031230_add_practice_problems_public_id.sql",
+  "20270101015846_allow_admin_practice_problem_source.sql",
+] as const;
+
+/** 管理画面で作成した問題（{@link PRACTICE_PROBLEMS_MIGRATIONS} の後に流す） */
+export const CURATED_PROBLEMS_MIGRATIONS = [
+  "20270101015848_create_curated_problems.sql",
 ] as const;
 
 /** 本日の問題（{@link PRACTICE_PROBLEMS_MIGRATIONS} の後に流す） */
