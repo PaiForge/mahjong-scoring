@@ -342,6 +342,15 @@ export {
   rebuildTenpaiQuestion,
 } from "./problem/archive/rebuild";
 export { archiveIdentityInput } from "./problem/archive/identity";
+export {
+  PROBLEM_DRAFT_INPUT_ERRORS,
+  parseProblemDraft,
+} from "./problem/archive/draft";
+export type {
+  ProblemDraft,
+  ProblemDraftError,
+  ProblemDraftInputError,
+} from "./problem/archive/draft";
 
 export { compareNumbers } from "./core/compare";
 
