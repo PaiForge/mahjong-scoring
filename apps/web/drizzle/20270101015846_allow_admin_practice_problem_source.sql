@@ -1,0 +1,2 @@
+ALTER TABLE "practice_problems" DROP CONSTRAINT "practice_problems_chk_source";--> statement-breakpoint
+ALTER TABLE "practice_problems" ADD CONSTRAINT "practice_problems_chk_source" CHECK ("practice_problems"."source" IN ('web', 'ios', 'android', 'admin'));

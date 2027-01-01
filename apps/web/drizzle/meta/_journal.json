@@ -435,6 +435,20 @@
       "when": 1798715997017,
       "tag": "20261231111957_add_table_format_to_daily_problems",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798768726598,
+      "tag": "20270101015846_allow_admin_practice_problem_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798768728292,
+      "tag": "20270101015848_create_curated_problems",
+      "breakpoints": true
     }
   ]
 }

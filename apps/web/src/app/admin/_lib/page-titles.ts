@@ -26,6 +26,8 @@ export const ADMIN_PAGE_TITLES = [
   { route: "/admin/challenges", key: "challengeStats.title" },
   { route: "/admin/practice-problems", key: "practiceProblemStats.title" },
   { route: "/admin/problem-categories", key: "problemCategories.title" },
+  { route: "/admin/curated-problems", key: "curatedProblems.listTitle" },
+  { route: "/admin/curated-problems/new", key: "curatedProblems.createTitle" },
   { route: "/admin/audit-log", key: "auditLog" },
   { route: "/admin/activity-log", key: "activityLog" },
 ] as const;

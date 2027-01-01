@@ -40,7 +40,7 @@ const SECTION_HEADING_CLASSES = "mb-4 text-lg font-semibold text-surface-900";
  * @description
  * 和了形・聴牌形の点数計算（`agari-score` / `tenpai-score`）で出題し、表
  * `practice_problems` に保存した問題の貯まり方を、SQL を書かずに読むページ。
- * 種別ごとの累計と期間内の新規保存数、種別 × 由来（web / ios / android）の数と
+ * 種別ごとの累計と期間内の新規保存数、種別 × 由来（web / ios / android / 管理画面）の数と
  * 最終保存日時、期間内の日次の新規保存数、停止スイッチの状態、種別ごとの盤面の内訳
  * （リーチ・副露あり・ツモ・親の数と割合）を出す。
  *
@@ -57,7 +57,7 @@ const SECTION_HEADING_CLASSES = "mb-4 text-lg font-semibold text-surface-900";
  * - 保存された盤面 1 件ずつの閲覧（このページの範囲外）
  *
  * 期間は URL の `from` / `to`（JST の日付、既定は直近 28 日）で、ほかの統計ページと
- * 同じ `DateRangePicker` で選ぶ。並び替えは持たない（由来の表の行は 6 つ）。
+ * 同じ `DateRangePicker` で選ぶ。並び替えは持たない（由来の表の行は 8 つ）。
  *
  * @design ダッシュボードの節にせず、「統計」グループの 3 つ目の独立したページにする
  * レッスン・チャレンジの統計ページと同じ並び・同じ期間ピッカーにすると覚えることが

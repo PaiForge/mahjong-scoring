@@ -4,7 +4,7 @@ import { TableSkeleton } from "@/app/admin/_components/table-skeleton";
 import { SkeletonBar } from "@/app/_components/skeleton-bar";
 import { ARCHIVE_KINDS } from "@mahjong-scoring/core";
 
-import { PRACTICE_PROBLEM_SOURCES } from "@/lib/practice-problems/source";
+import { PRACTICE_PROBLEM_ROW_SOURCES } from "@/lib/practice-problems/source";
 
 /**
  * 問題の保存状況のローディング状態
@@ -48,7 +48,7 @@ export default function AdminPracticeProblemStatsLoading() {
           <SkeletonBar className="mb-4 h-7 w-40" />
           <TableSkeleton
             columns={5}
-            rows={ARCHIVE_KINDS.length * PRACTICE_PROBLEM_SOURCES.length}
+            rows={ARCHIVE_KINDS.length * PRACTICE_PROBLEM_ROW_SOURCES.length}
           />
         </section>
 

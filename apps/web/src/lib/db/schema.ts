@@ -55,7 +55,11 @@ import {
   TERMS_ACCEPTANCE_METHODS,
   TERMS_ACCEPTANCE_PLATFORMS,
 } from "../legal/terms";
-import { PRACTICE_PROBLEM_SOURCES } from "../practice-problems/source";
+import { CURATED_PROBLEM_NOTE_MAX_LENGTH } from "../curated-problems/note";
+import {
+  PRACTICE_PROBLEM_ROW_SOURCES,
+  PRACTICE_PROBLEM_SOURCES,
+} from "../practice-problems/source";
 import type { ProblemReportSnapshot } from "../problem-reports/snapshot";
 import {
   PROBLEM_REPORT_STATUSES,
@@ -1692,8 +1696,9 @@ export const appleRefreshTokens = pgTable("apple_refresh_tokens", {
  * 残す。一意制約 `(kind, identity_version, content_hash)` が再送・並行保存を 1 行に
  * まとめる。同一性の規約を変えるときは版を上げ、旧行の移行を別に設計する。
  *
- * @design 由来は `source`（`web` / `ios` / `android`）だけ。保存者のユーザー ID は持たない
+ * @design 由来は `source`（`web` / `ios` / `android` / `admin`）だけ。保存者のユーザー ID は持たない
  * 想定外の盤面が混ざったとき、経路と時期（`created_at`）で切り分けられる最小の情報。
+ * `admin` は管理画面で盤面を手で作った行（`curated_problems`）。
  * ユーザー ID を持つと退会の工程で消す・匿名化する連動が要る。アプリの値は要求の
  * 申告（`X-App-Platform`）で偽れるので、権利や制限の判断には使わない。
  *
@@ -1739,7 +1744,7 @@ export const practiceProblems = pgTable(
     payload: jsonb("payload")
       .$type<PracticeProblemArchiveRequest["payload"]>()
       .notNull(),
-    /** 届いた入口（`PRACTICE_PROBLEM_SOURCES`） */
+    /** 届いた入口か、管理画面での作成（`PRACTICE_PROBLEM_ROW_SOURCES`） */
     source: text("source").notNull(),
     /** 最初に保存した日時（同じ盤面の再保存では変わらない） */
     createdAt: createdAtColumn(),
@@ -1757,7 +1762,7 @@ export const practiceProblems = pgTable(
     ),
     check(
       "practice_problems_chk_source",
-      sql`${table.source} IN (${sqlInList(PRACTICE_PROBLEM_SOURCES)})`,
+      sql`${table.source} IN (${sqlInList(PRACTICE_PROBLEM_ROW_SOURCES)})`,
     ),
     check(
       "practice_problems_chk_content_hash",
@@ -1768,6 +1773,59 @@ export const practiceProblems = pgTable(
 
 export type PracticeProblem = typeof practiceProblems.$inferSelect;
 export type NewPracticeProblem = typeof practiceProblems.$inferInsert;
+
+/**
+ * 管理画面で作成した問題 — 管理者が盤面を手で入力して保存した問題の一覧とメモ
+ * 作成した問題
+ *
+ * @description
+ * ネットで見かけた難問のように、練習の生成器からは出にくい盤面を管理者が手で入力して
+ * 保存したもの。盤面は `practice_problems` の行を指すだけで、ここには持たない（公開 URL・
+ * 属性の計算・報告は保存問題の仕組みをそのまま使う）。ここが持つのは「管理者が選んで
+ * 残した」という事実とメモ（出典・難しい点）だけ。書くのも読むのも管理画面のサーバー
+ * （直 DB 接続。`lib/curated-problems/`）だけで、クライアントからは読み書きさせない
+ * （作成マイグレーション内で RLS を有効にしてポリシーを置かない）。
+ *
+ * @design 盤面を複製せず、保存問題の行を指す
+ * 同じ盤面が練習から先に保存されていれば、その行を指す（`practice_problems` の同一性の
+ * 一意制約で 1 盤面 = 1 行 = 1 URL のまま）。盤面をここに複製すると、公開 URL と
+ * 同一性の仕組みをもう 1 つ持つことになる。
+ *
+ * @design 1 つの問題に 1 行（`problem_id` の一意制約）
+ * 同じ盤面をもう一度作ろうとしたら、新しい行を作らずに既にある行を示す。
+ *
+ * @design `problem_id` は `practice_problems` を RESTRICT で参照する
+ * 一覧から外す（この表の行を消す）ことはできるが、盤面の行は消さない。公開 URL を
+ * 配った後かもしれず、本日の問題や報告が同じ行を指していることもある。
+ *
+ * @design 作成者のユーザー ID を持たない
+ * 誰が作った・外した・メモを直したかは監査ログ（`moderation_actions`）に残る。ここに
+ * 持つと、退会の工程で消す・匿名化する連動が要る。利用者が問題を作れるようにするときは、
+ * 作者と公開範囲の扱いを決めてから列を足す。
+ */
+export const curatedProblems = pgTable(
+  "curated_problems",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** 作成した問題の盤面（`practice_problems.id`） */
+    problemId: uuid("problem_id")
+      .notNull()
+      .references(() => practiceProblems.id, { onDelete: "restrict" }),
+    /** 管理者のメモ（出典・難しい点など。空でもよい） */
+    note: text("note").notNull().default(""),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+  },
+  (table) => [
+    unique("uq_curated_problems_problem_id").on(table.problemId),
+    check(
+      "curated_problems_chk_note_length",
+      sql`char_length(${table.note}) <= ${sql.raw(String(CURATED_PROBLEM_NOTE_MAX_LENGTH))}`,
+    ),
+  ],
+).enableRLS();
+
+export type CuratedProblem = typeof curatedProblems.$inferSelect;
 
 /**
  * 保存問題の属性（問題 × 採点の版で 1 行）— 計算の状態と、盤面に共通の属性
