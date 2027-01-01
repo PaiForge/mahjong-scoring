@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
 import type { PracticeProblem } from "@/lib/db";
 
@@ -20,13 +20,16 @@ function meldLabel(
  * 出題の部品（`QuestionDisplay`）は使わない — 管理画面からユーザー向けの部品を
  * import しない決まりで、ここでは見た目より「保存された値が何か」を読めればよい。
  * 和了形は和了牌とツモ / ロンも出し、聴牌形の待ち牌は正解の欄に出す。
+ *
+ * サーバーコンポーネントからも、問題の作成フォームのプレビュー（クライアント）からも
+ * 使うので、辞書は `useTranslations` で引く（`async` にしない）。
  */
-export async function ProblemBoard({
+export function ProblemBoard({
   payload,
 }: {
   readonly payload: PracticeProblem["payload"];
 }) {
-  const t = await getTranslations("admin.problemReports.board");
+  const t = useTranslations("admin.problemReports.board");
   return (
     <dl>
       <InfoRow label={t("closed")}>
