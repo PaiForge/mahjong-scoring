@@ -7,8 +7,8 @@ import type { TransactionClient } from "../../../lib/db";
  * 利用者以外を対象にした管理者の操作の種類（`moderation_actions.action` の値）
  * コンテンツ操作種別
  *
- * 広告・お知らせ・トラッキング ID・本日の問題・問題の報告の Server Action と
- * 1 対 1。利用者を対象にした
+ * 広告・お知らせ・トラッキング ID・本日の問題・問題の報告・作成した問題の
+ * Server Action と 1 対 1。利用者を対象にした
  * 操作は `admin/users/_lib/moderation.ts` の `ModerationActionKind`。どちらも
  * 監査ログの絞り込み（`audit-log/page.tsx`）の選択肢と同じ文字列。
  */
@@ -30,6 +30,11 @@ export const ContentActionKind = {
   SetDailyProblemVisibility: "set_daily_problem_visibility",
   /** 同じ問題への未対応の報告をまとめて閉じた */
   CloseProblemReport: "close_problem_report",
+  /** 盤面を手で入力して、作成した問題の一覧に足した */
+  CreateCuratedProblem: "create_curated_problem",
+  UpdateCuratedProblemNote: "update_curated_problem_note",
+  /** 作成した問題の一覧から外した（盤面の行は残る） */
+  DeleteCuratedProblem: "delete_curated_problem",
 } as const;
 export type ContentActionKind =
   (typeof ContentActionKind)[keyof typeof ContentActionKind];
@@ -47,6 +52,8 @@ export type ContentActionKind =
  * - `daily_problem` — {@link dailyProblemTargetKey} の形（`2026-11-17`・`2026-11-17:sanma`）
  * - `practice_problem` — 問題の id（`practice_problems.id`）。問題の報告を閉じる
  *   操作の対象は報告ではなく問題で、閉じた報告の id は metadata に残す
+ * - `curated_problem` — 作成した問題の id（`curated_problems.id`）。盤面の行の id は
+ *   metadata に残す
  */
 export const ContentActionTargetType = {
   AdCreative: "ad_creative",
@@ -55,6 +62,7 @@ export const ContentActionTargetType = {
   Announcement: "announcement",
   DailyProblem: "daily_problem",
   PracticeProblem: "practice_problem",
+  CuratedProblem: "curated_problem",
 } as const;
 export type ContentActionTargetType =
   (typeof ContentActionTargetType)[keyof typeof ContentActionTargetType];

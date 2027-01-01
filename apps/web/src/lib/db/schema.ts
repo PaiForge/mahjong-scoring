@@ -55,6 +55,7 @@ import {
   TERMS_ACCEPTANCE_METHODS,
   TERMS_ACCEPTANCE_PLATFORMS,
 } from "../legal/terms";
+import { CURATED_PROBLEM_NOTE_MAX_LENGTH } from "../curated-problems/note";
 import {
   PRACTICE_PROBLEM_ROW_SOURCES,
   PRACTICE_PROBLEM_SOURCES,
@@ -1772,9 +1773,6 @@ export const practiceProblems = pgTable(
 
 export type PracticeProblem = typeof practiceProblems.$inferSelect;
 export type NewPracticeProblem = typeof practiceProblems.$inferInsert;
-
-/** 作成した問題のメモの長さの上限（文字数。CHECK とフォームの両方が使う） */
-export const CURATED_PROBLEM_NOTE_MAX_LENGTH = 2000;
 
 /**
  * 管理画面で作成した問題 — 管理者が盤面を手で入力して保存した問題の一覧とメモ
