@@ -44,6 +44,10 @@ const EXCLUDED_FILES: ReadonlyMap<string, string> = new Map([
     "1.x の表記を読み捨てることのテスト",
   ],
   [
+    "packages/core/src/problem/archive/draft.test.ts",
+    "手で入力した問題の下書きの検証のテスト。読めない表記を入力に使う",
+  ],
+  [
     "packages/core/src/problem/score/mpsz-serializer.ts",
     "受け付けない旧表記をコメントで例示している",
   ],
