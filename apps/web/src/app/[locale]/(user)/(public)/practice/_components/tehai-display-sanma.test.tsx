@@ -24,8 +24,8 @@ describe("TehaiDisplay の三麻の表示", () => {
     expect(screen.queryByText("sanma.nukiDora")).toBeNull();
   });
 
-  it("三麻の盤面は「三麻」を名乗り、抜いた北を枚数ぶん並べる", () => {
-    const { container } = render(
+  it("三麻の盤面は「三麻」を名乗り、抜いた北は 1 枚に枚数を添える", () => {
+    render(
       <TehaiDisplay
         tehai={tehai}
         context={{ ...context, sanma: { rule: "tenhou", nukiPeiCount: 2 } }}
@@ -34,9 +34,9 @@ describe("TehaiDisplay の三麻の表示", () => {
 
     expect(screen.getByText("sanma.badge")).toBeDefined();
     const label = screen.getByText("sanma.nukiDora");
-    // 名札の隣の牌列が 2 枚
-    expect(label.parentElement?.querySelectorAll("img, svg").length).toBe(2);
-    expect(container).toBeDefined();
+    // 枚数ぶん並べず、牌 1 枚 + 「×2」
+    expect(label.parentElement?.querySelectorAll("img, svg").length).toBe(1);
+    expect(label.parentElement?.textContent).toContain("×2");
   });
 
   it("抜いた北が 0 枚なら抜きドラの名札ごと出さない", () => {

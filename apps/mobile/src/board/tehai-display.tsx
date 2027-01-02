@@ -39,6 +39,15 @@ import { LocaleHai } from "../components/locale-hai";
 /** 牌を含まない状況行の高さ（px）。リーチ棒とその名札が収まる高さ */
 const TEXT_ROW_HEIGHT = 22;
 
+/**
+ * 抜きドラの名札に添える牌（抜いた北）
+ * 抜きドラ牌
+ *
+ * 枚数ぶん並べず、1 枚に「×枚数」を添える（理由は web の
+ * `TehaiDisplay`）。
+ */
+const NUKI_DORA_TILES: readonly HaiKindId[] = [HaiKind.Pei];
+
 interface TehaiDisplayProps {
   /** 表示する手牌（純手牌 + 副露） */
   readonly tehai: Pick<Tehai, "closed" | "exposed">;
@@ -53,11 +62,14 @@ interface TehaiDisplayProps {
 function DoraGroup({
   label,
   tiles,
+  count,
   onHelp,
   helpLabel,
 }: {
   readonly label: string;
   readonly tiles: readonly HaiKindId[];
+  /** 牌の後ろに「×枚数」で添える枚数。省くと牌だけを出す */
+  readonly count?: number;
   readonly onHelp?: () => void;
   readonly helpLabel?: string;
 }) {
@@ -73,6 +85,7 @@ function DoraGroup({
           <LocaleHai key={i} hai={tile} size="sm" />
         ))}
       </View>
+      {count !== undefined && <Text style={styles.doraCount}>×{count}</Text>}
     </View>
   );
 }
@@ -114,17 +127,10 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     () => resolveBoardDora(context, doraDisplay),
     [context, doraDisplay],
   );
-  // 抜いた北（三麻）。0 枚なら名札ごと出さない
-  const nukiPeiTiles = useMemo(
-    () =>
-      Array.from(
-        { length: context.sanma?.nukiPeiCount ?? 0 },
-        (): HaiKindId => HaiKind.Pei,
-      ),
-    [context.sanma],
-  );
+  // 抜いた北の枚数（三麻）。0 枚なら名札ごと出さない
+  const nukiPeiCount = context.sanma?.nukiPeiCount ?? 0;
   const hasDoraTiles =
-    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiTiles.length > 0;
+    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiCount > 0;
   const oya = isOya(context.jikaze);
 
   // TehaiHand と同じ元の手牌・同じ規則で切り離す
@@ -185,9 +191,13 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
                 tiles={uraDoraTiles}
               />
             )}
-            {/* 抜きドラは表示設定で読み替えない（抜いた北そのものを並べる） */}
-            {nukiPeiTiles.length > 0 && (
-              <DoraGroup label={t("sanma.nukiDora")} tiles={nukiPeiTiles} />
+            {/* 抜きドラは表示設定で読み替えない（抜いた北そのものと枚数を出す） */}
+            {nukiPeiCount > 0 && (
+              <DoraGroup
+                label={t("sanma.nukiDora")}
+                tiles={NUKI_DORA_TILES}
+                count={nukiPeiCount}
+              />
             )}
           </View>
         </AutoScale>
@@ -280,6 +290,11 @@ const useStyles = themed((colors) =>
     doraLabel: {
       fontSize: 12,
       color: "rgba(255,255,255,0.7)",
+    },
+    doraCount: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.white,
     },
     doraTiles: {
       flexDirection: "row",

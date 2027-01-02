@@ -33,6 +33,16 @@ import { useHandPresentation } from "@mahjong-scoring/features/board/use-hand-pr
 /** 牌を含まない状況行の高さ（px）。リーチ棒とその名札が収まる高さ */
 const TEXT_ROW_HEIGHT = 22;
 
+/**
+ * 抜きドラの名札に添える牌（抜いた北）
+ * 抜きドラ牌
+ *
+ * 枚数ぶん並べず、1 枚に「×枚数」を添える。北は必ず同じ牌なので、並べても
+ * 増えるのは枚数だけで、読む側は数えることになる。手牌の北の刻子にも見え、
+ * 4 枚抜きでは状況行が幅に収まらず場風やドラまで縮む。
+ */
+const NUKI_DORA_TILES: readonly HaiKindId[] = [HaiKind.Pei];
+
 interface TehaiDisplayProps {
   /** 表示する手牌（純手牌 + 副露）。Tehai14 もそのまま渡せる。 */
   readonly tehai: Pick<Tehai, "closed" | "exposed">;
@@ -142,18 +152,11 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     [onScaleChange],
   );
 
-  // 抜いた北（三麻）。0 枚なら名札ごと出さない
-  const nukiPeiTiles = useMemo(
-    () =>
-      Array.from(
-        { length: context.sanma?.nukiPeiCount ?? 0 },
-        (): HaiKindId => HaiKind.Pei,
-      ),
-    [context.sanma],
-  );
+  // 抜いた北の枚数（三麻）。0 枚なら名札ごと出さない
+  const nukiPeiCount = context.sanma?.nukiPeiCount ?? 0;
 
   const hasDoraTiles =
-    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiTiles.length > 0;
+    doraTiles.length > 0 || uraDoraTiles.length > 0 || nukiPeiCount > 0;
   const infoRowHeight = hasDoraTiles ? HAI_SM_HEIGHT : TEXT_ROW_HEIGHT;
 
   // 状況行は折り返さず、手牌と同じ倍率まで縮めて幅に収める。牌の大きさが
@@ -166,7 +169,7 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
     wrapperRef: infoWrapperRef,
     contentRef: infoContentRef,
     referenceScale,
-  } = useAutoScale([context, doraTiles, uraDoraTiles, nukiPeiTiles], {
+  } = useAutoScale([context, doraTiles, uraDoraTiles], {
     maxScale: scale,
     referenceWidth: REFERENCE_HAND_WIDTH,
   });
@@ -221,9 +224,13 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
             />
           )}
 
-          {/* 抜きドラは表示設定で読み替えない（抜いた北そのものを並べる） */}
-          {nukiPeiTiles.length > 0 && (
-            <DoraGroup label={t("sanma.nukiDora")} tiles={nukiPeiTiles} />
+          {/* 抜きドラは表示設定で読み替えない（抜いた北そのものと枚数を出す） */}
+          {nukiPeiCount > 0 && (
+            <DoraGroup
+              label={t("sanma.nukiDora")}
+              tiles={NUKI_DORA_TILES}
+              count={nukiPeiCount}
+            />
           )}
         </div>
       </div>
@@ -270,12 +277,14 @@ export const TehaiDisplay = memo(function TehaiDisplayComponent({
 interface DoraGroupProps {
   readonly label: string;
   readonly tiles: readonly HaiKindId[];
+  /** 牌の後ろに「×枚数」で添える枚数。省くと牌だけを出す */
+  readonly count?: number;
   /** ラベルの直後に挟む要素（ドラの見方を開く「?」ボタン） */
   readonly children?: ReactNode;
 }
 
-/** 状況行のドラ・裏ドラ（名札 + 牌列） */
-function DoraGroup({ label, tiles, children }: DoraGroupProps) {
+/** 状況行のドラ・裏ドラ・抜きドラ（名札 + 牌列 + 枚数） */
+function DoraGroup({ label, tiles, count, children }: DoraGroupProps) {
   return (
     <div className="flex items-center gap-1">
       <span className="text-xs text-white/70">{label}</span>
@@ -285,6 +294,9 @@ function DoraGroup({ label, tiles, children }: DoraGroupProps) {
           <LocaleHai key={i} hai={tile} size="sm" />
         ))}
       </div>
+      {count !== undefined && (
+        <span className="text-base font-bold">×{count}</span>
+      )}
     </div>
   );
 }
